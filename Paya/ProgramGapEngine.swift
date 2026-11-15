@@ -221,6 +221,7 @@ enum ProgramGapEngine {
             ?? Optional(CustomSessionStore.createSeeded(code: gap.targetDayCode, context: context)) else { return }
         let nextIndex = (custom.exercises.map(\.orderIndex).max() ?? -1) + 1
         let ex = gap.recommendedExercise
+        guard !CustomSessionStore.containsExercise(named: ex.name, in: custom) else { return }
         let cse = CustomSessionExercise(
             exerciseId: "pool_\(ex.name.lowercased().replacingOccurrences(of: " ", with: "_"))",
             exerciseName: ex.name,

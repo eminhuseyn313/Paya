@@ -417,8 +417,7 @@ struct TrendsView: View {
 
         dashboardVM.load(context: modelContext)
         Task {
-            todaysPicture = await PersonalHealthTimelineEngine.build(for: .now, context: modelContext)
-            await dashboardVM.loadAppleHealthData(context: modelContext, profile: appState.profile)
+            todaysPicture = await dashboardVM.loadDashboardSnapshot(context: modelContext, profile: appState.profile)
         }
 
         nutritionVM.appStateRef = appState

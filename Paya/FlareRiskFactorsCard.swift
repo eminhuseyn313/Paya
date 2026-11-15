@@ -48,7 +48,7 @@ struct FlareRiskFactorsCard: View {
                 id: "pressure",
                 icon: "barometer",
                 label: "Barometric pressure",
-                value: drop > 0 ? String(format: "↓ %.1f kPa vs yesterday", drop) : String(format: "↑ %.1f kPa vs yesterday", -drop),
+                value: drop > 0 ? Tr.f("↓ %.1f kPa vs yesterday", drop) : Tr.f("↑ %.1f kPa vs yesterday", -drop),
                 elevated: drop >= 1.0,
                 note: "Sharp pressure drops are linked to joint pain flares in older adults (Timmermans et al., 2015)."
             ))
@@ -60,7 +60,7 @@ struct FlareRiskFactorsCard: View {
                 id: "aqi",
                 icon: "aqi.medium",
                 label: "Air quality",
-                value: "AQI \(Int(aqi))",
+                value: Tr.f("AQI %lld", Int(aqi)),
                 elevated: elevated,
                 note: aqi > 150 ? "Unhealthy — consider limiting time outdoors." : (elevated ? "Unhealthy for sensitive groups." : "Good to moderate.")
             ))
@@ -73,7 +73,7 @@ struct FlareRiskFactorsCard: View {
                 id: "noise",
                 icon: "waveform",
                 label: "Ambient noise",
-                value: String(format: "%.0f dB avg", noiseDb),
+                value: Tr.f("%.0f dB avg", noiseDb),
                 elevated: elevated,
                 note: "WHO guidance flags sustained exposure above ~70dB as a stress and sleep-disruption risk."
             ))

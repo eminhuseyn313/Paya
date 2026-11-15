@@ -277,7 +277,7 @@ class NutritionViewModel {
         load(context: context)
         mealVersion += 1
         appStateRef?.dataRefreshTrigger = UUID()
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        Haptics.medium()
     }
 
     // MARK: - Add manual meal
@@ -314,7 +314,7 @@ class NutritionViewModel {
         context.insert(template)
         try? context.save()
         load(context: context)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
     }
 
     func deleteCustomTemplate(_ template: CustomMealTemplate, context: ModelContext) {

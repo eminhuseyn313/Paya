@@ -233,7 +233,7 @@ struct ScanControlsCard: View {
                     ble.stopScan()
                 } else {
                     ble.startScan()
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    Haptics.medium()
                 }
             } label: {
                 HStack {
@@ -260,7 +260,7 @@ struct ConnectedActionsCard: View {
     var body: some View {
         Button {
             ble.disconnect()
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.medium()
         } label: {
             HStack {
                 Image(systemName: "xmark.circle.fill")

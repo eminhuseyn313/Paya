@@ -246,6 +246,8 @@ class AppState {
     // Bumped whenever the user switches tabs so dashboards reload fresh data
 
     var dataRefreshTrigger: UUID = UUID()
+    /// Deep-link target requested by a tapped notification; consumed by the Home screen.
+    var pendingNotificationRoute: String? = nil
 
     // MARK: - Deep-Link Navigation
     //
@@ -329,10 +331,10 @@ class AppState {
     var greeting: String {
         let hour = Calendar.current.component(.hour, from: Date())
         switch hour {
-        case 5..<12:  return "Good morning"
-        case 12..<17: return "Good afternoon"
-        case 17..<22: return "Good evening"
-        default:      return "Good night"
+        case 5..<12:  return Tr.t("Good morning")
+        case 12..<17: return Tr.t("Good afternoon")
+        case 17..<22: return Tr.t("Good evening")
+        default:      return Tr.t("Good night")
         }
     }
 
@@ -345,9 +347,13 @@ class AppState {
     func startSession() {
         isSessionActive = true
         sessionStartTime = Date()
+        // A flare/risk ping mid-workout is noise — drop today's pending one.
+        UserDefaults.standard.set(true, forKey: "paya_session_active")
+        NotificationManager.shared.cancelPreFlareAlertForToday()
     }
 
     func endSession() {
+        UserDefaults.standard.set(false, forKey: "paya_session_active")
         isSessionActive = false
         isSessionPaused = false
         sessionStartTime = nil

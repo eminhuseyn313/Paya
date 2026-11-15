@@ -4,8 +4,62 @@ import StoreKit
 import UniformTypeIdentifiers
 import CoreLocation
 
+enum SettingsGroup: String, CaseIterable, Identifiable {
+    case profile, training, preferences, data, account, about
+    var id: String { rawValue }
+    var title: LocalizedStringKey {
+        switch self {
+        case .profile: return "Profile & Health"
+        case .training: return "Training & Devices"
+        case .preferences: return "Notifications & Preferences"
+        case .data: return "Data & Backup"
+        case .account: return "Account & Pro"
+        case .about: return "About & Legal"
+        }
+    }
+    var subtitle: LocalizedStringKey {
+        switch self {
+        case .profile: return "Goal, body targets, health journey"
+        case .training: return "Training days, wearables, heart-rate monitor"
+        case .preferences: return "Reminders, language, haptics"
+        case .data: return "Export, backup, restore, reports"
+        case .account: return "Sign in, Paya Pro, security"
+        case .about: return "Privacy, terms, version"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .profile: return "person.crop.circle.fill"
+        case .training: return "dumbbell.fill"
+        case .preferences: return "bell.badge.fill"
+        case .data: return "externaldrive.fill"
+        case .account: return "star.circle.fill"
+        case .about: return "info.circle.fill"
+        }
+    }
+    var color: Color {
+        switch self {
+        case .profile: return Color(hex: "2563EB")
+        case .training: return Color(hex: "7C3AED")
+        case .preferences: return Color(hex: "DC2626")
+        case .data: return Color(hex: "0891B2")
+        case .account: return Color(hex: "D97706")
+        case .about: return Color(hex: "6B7280")
+        }
+    }
+}
+
 struct SettingsView: View {
 
+    /// nil = the hub (list of categories). A group shows only that category's sections.
+    var onlyGroup: SettingsGroup? = nil
+    /// True when pushed from the hub (it already lives inside a NavigationStack).
+    var embedded: Bool = false
+
+    private func inGroup(_ g: SettingsGroup) -> Bool { onlyGroup == g }
+
+    @AppStorage("hapticsEnabled") private var hapticsEnabled = true
+    @AppStorage("paya_language") private var language = "system"
     @Environment(AppState.self) private var appState
     @Environment(\.modelContext) private var modelContext
 
@@ -35,6 +89,7 @@ struct SettingsView: View {
     @State private var showPaywall = false
     @State private var showPrivacyPolicy = false
     @State private var showTermsOfService = false
+    @State private var showPhotoCredits = false
     @State private var showDeleteAccountConfirm = false
     @State private var showSignOutConfirm = false
     @State private var accountActionError: String? = nil
@@ -45,10 +100,44 @@ struct SettingsView: View {
     @State private var showHealthJourney = false
 
     var body: some View {
-        NavigationStack {
+        Group {
+            if embedded { settingsContent } else { NavigationStack { settingsContent } }
+        }
+        .onAppear {
+            apiKeyInput = appState.anthropicAPIKey
+        }
+    }
+
+    /// Category list shown on the Settings root — each row opens that group's settings.
+    @ViewBuilder
+    private var settingsHub: some View {
+        Section {
+            ForEach(SettingsGroup.allCases) { g in
+                NavigationLink {
+                    SettingsView(onlyGroup: g, embedded: true)
+                } label: {
+                    HStack(spacing: 14) {
+                        SettingsIcon(icon: g.icon, color: g.color)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(g.title).font(.body.weight(.semibold))
+                            Text(g.subtitle).font(.caption).foregroundColor(.secondary)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+        }
+        .listRowBackground(Pulse.surfaceFallback)
+    }
+
+    @ViewBuilder
+    private var settingsContent: some View {
             List {
 
+                if onlyGroup == nil { settingsHub }
+
                 // MARK: - Training Goal
+                                if inGroup(.profile) {
                                 Section {
                                     Button {
                                         showGoalPicker = true
@@ -74,6 +163,9 @@ struct SettingsView: View {
                                 } header: {
                                     SectionHeader(title: "Goal", icon: "target")
                                 }
+                                .listRowBackground(Pulse.surfaceFallback)
+                                }
+                if inGroup(.profile) {
                 Section {
                     ProfileNameRow()
                     ProfileWeightRow()
@@ -96,8 +188,11 @@ struct SettingsView: View {
                 } header: {
                     SectionHeader(title: "Profile", icon: "person.fill")
                 }
+                .listRowBackground(Pulse.surfaceFallback)
+                }
 
                 // MARK: - Health Journey
+                if inGroup(.profile) {
                 Section {
                     Button {
                         showHealthJourney = true
@@ -127,8 +222,11 @@ struct SettingsView: View {
                 } header: {
                     SectionHeader(title: "Health Profile", icon: "stethoscope")
                 }
+                .listRowBackground(Pulse.surfaceFallback)
+                }
 
                 // MARK: - Training
+                if inGroup(.training) {
                 Section {
                     TrainingDaysRow()
                     Button {
@@ -150,8 +248,11 @@ struct SettingsView: View {
                 } header: {
                     SectionHeader(title: "Training", icon: "dumbbell.fill")
                 }
+                .listRowBackground(Pulse.surfaceFallback)
+                }
 
                 // MARK: - Wearables
+                                if inGroup(.training) {
                                 Section {
                                     Button {
                                         showConnectWearable = true
@@ -203,15 +304,53 @@ struct SettingsView: View {
                                                 .foregroundColor(.secondary)
                                         }
                                     }
+                                    SetEffortSettingToggle()
+                                    LiveSetCueSettingToggle()
                                 } header: {
                                     SectionHeader(title: "Wearables", icon: "applewatch")
                                 } footer: {
                                     Text("Wearable data uses Apple Health. Heart Rate Monitor pairs directly via Bluetooth.")
                                         .font(.caption)
                                 }
+                                .listRowBackground(Pulse.surfaceFallback)
+                                }
+
+                // MARK: - Feel
+                if inGroup(.preferences) {
+                Section {
+                    CoachSettingsRows()
+                } header: {
+                    SectionHeader(title: "Coaching", icon: "text.bubble")
+                }
+                .listRowBackground(Pulse.surfaceFallback)
+                Section {
+                    Picker(selection: $language) {
+                        Text("System default").tag("system")
+                        Text("English").tag("en")
+                        Text("Azərbaycanca").tag("az")
+                        Text("Türkçe").tag("tr")
+                        Text("Русский").tag("ru")
+                    } label: {
+                        Label("Language", systemImage: "globe")
+                    }
+                    .onChange(of: language) { _, new in
+                        if new == "system" {
+                            UserDefaults.standard.removeObject(forKey: "AppleLanguages")
+                        } else {
+                            UserDefaults.standard.set([new], forKey: "AppleLanguages")
+                        }
+                    }
+                    Toggle(isOn: $hapticsEnabled) {
+                        Label("Haptic feedback", systemImage: "hand.tap")
+                    }
+                    .tint(Color(hex: "059669"))
+                }
+                .listRowBackground(Pulse.surfaceFallback)
+                }
 
                 if FeatureFlags.externalAI {
                 // MARK: - AI & Privacy
+                if inGroup(.preferences) {
                 Section {
                     Toggle(isOn: Bindable(appState).hasConsentedToExternalAI) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -257,10 +396,13 @@ struct SettingsView: View {
                     Text("API keys stored in iOS Keychain. Claude: console.anthropic.com · Gemini (free): aistudio.google.com · USDA (free, adds government-verified whole-food data to search): api.data.gov/signup")
                         .font(.caption)
                 }
+                .listRowBackground(Pulse.surfaceFallback)
+                }
 
                 }
 
                 // MARK: - Notifications & Focus
+                                if inGroup(.preferences) {
                                 Section {
                                     NotificationRow()
                                     HStack {
@@ -319,8 +461,11 @@ struct SettingsView: View {
                                 } header: {
                                     SectionHeader(title: "Notifications", icon: "bell.fill")
                                 }
+                                .listRowBackground(Pulse.surfaceFallback)
+                                }
 
                 // MARK: - Data & Backup
+                if inGroup(.data) {
                 Section {
                     CloudSyncSettingsRow()
 
@@ -384,15 +529,18 @@ struct SettingsView: View {
                 } header: {
                     SectionHeader(title: "Data & Backup", icon: "externaldrive.fill")
                 }
+                .listRowBackground(Pulse.surfaceFallback)
+                }
 
                 // MARK: - Paya Pro
+                if inGroup(.account) {
                 Section {
                     if PurchaseManager.shared.isPro {
                         HStack {
                             SettingsIcon(icon: "star.fill", color: Color(hex: "059669"))
                             Text("Paya Pro")
                             Spacer()
-                            Text("Active")
+                            Text(PurchaseManager.shared.role == .admin ? "Admin" : "Active")
                                 .font(.caption.weight(.bold))
                                 .foregroundColor(Color(hex: "059669"))
                                 .padding(.horizontal, 8)
@@ -433,8 +581,11 @@ struct SettingsView: View {
                 } header: {
                     SectionHeader(title: "Paya Pro", icon: "star.fill")
                 }
+                .listRowBackground(Pulse.surfaceFallback)
+                }
 
                 // MARK: - Account
+                if inGroup(.account) {
                 Section {
                     if SupabaseClient.shared.isGuestMode {
                         // Guest mode — prompt to create an account
@@ -510,8 +661,11 @@ struct SettingsView: View {
                 } header: {
                     SectionHeader(title: "Account", icon: "person.crop.circle")
                 }
+                .listRowBackground(Pulse.surfaceFallback)
+                }
 
                 // MARK: - About & Legal
+                if inGroup(.about) {
                 Section {
                     HStack {
                         Text("Paya")
@@ -547,6 +701,19 @@ struct SettingsView: View {
                                 .foregroundColor(.secondary)
                         }
                     }
+
+                    Button {
+                        showPhotoCredits = true
+                    } label: {
+                        HStack {
+                            Text("Photo credits")
+                                .foregroundColor(.primary)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
                 } header: {
                     SectionHeader(title: "About", icon: "info.circle.fill")
                 } footer: {
@@ -554,9 +721,11 @@ struct SettingsView: View {
                     Text("Paya is a fitness tracking tool, not a medical device. Readiness scores, sleep analysis, and recovery suggestions are for informational purposes only — not medical advice. Consult a healthcare professional before making changes to your routine.")
                         .font(.caption)
                 }
+                .listRowBackground(Pulse.surfaceFallback)
+                }
             }
-            .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.large)
+            .navigationTitle(onlyGroup?.title ?? "Settings")
+            .navigationBarTitleDisplayMode(onlyGroup == nil ? .large : .inline)
             .scrollContentBackground(.hidden)
             .background(Pulse.canvasFallback)
             .preferredColorScheme(.dark)
@@ -629,6 +798,9 @@ struct SettingsView: View {
                         .sheet(isPresented: $showTermsOfService) {
                             TermsOfServiceView()
                         }
+                        .sheet(isPresented: $showPhotoCredits) {
+                            PhotoCreditsView()
+                        }
                         .fullScreenCover(isPresented: $showHealthJourney) {
                             if let profile = ProfileStore.current(context: modelContext) {
                                 HealthJourneyView(profile: profile)
@@ -689,10 +861,7 @@ struct SettingsView: View {
                         } message: {
                             Text("Your password has been changed successfully.")
                         }
-                    }
-        .onAppear {
-            apiKeyInput = appState.anthropicAPIKey
-        }
+                    
     }
 
     // MARK: - Export CSV
@@ -832,7 +1001,7 @@ struct SettingsView: View {
         keysToRemove.forEach { UserDefaults.standard.removeObject(forKey: $0) }
 
         try? context.save()
-        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        Haptics.warning()
     }
 }
 
@@ -1101,7 +1270,7 @@ struct APIKeyRow: View {
                         guard !trimmedInput.isEmpty else { return }
                         writeKey(trimmedInput)
                         saved = true
-                        UINotificationFeedbackGenerator().notificationOccurred(.success)
+                        Haptics.success()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                             saved = false
                             showAPIKeyField = false
@@ -1277,6 +1446,7 @@ struct NotificationPreferencesView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var appState
+    @AppStorage(SmartRestCoach.enabledKey) private var smartRestNudges = true
 
     private static let groups: [(String, [NotificationCategory])] = [
         ("Activity", [.training, .restTimer]),
@@ -1300,6 +1470,12 @@ struct NotificationPreferencesView: View {
                             }
                         }
                     }
+                }
+
+                Section {
+                    Toggle("Smart rest nudges", isOn: $smartRestNudges)
+                } footer: {
+                    Text("Suggests starting your next set sooner when your heart rate has recovered, and gently reminds you if you rest much longer than planned. Never forces anything; needs heart rate data from your Apple Watch or chest strap.")
                 }
 
                 Section("Quiet hours") {
@@ -1406,5 +1582,45 @@ struct SettingsIcon: View {
                 .font(.pulse(size: 13, weight: .semibold))
                 .foregroundColor(.white)
         }
+    }
+}
+
+
+// MARK: - Live set cues toggle
+
+struct LiveSetCueSettingToggle: View {
+    @State private var isOn = LiveSetCueSettings.isEnabled
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Live set cues")
+                Text("During a set, your watch taps and your phone shows a short note when you reach your target reps, your reps slow down, or they get too fast. These are rough suggestions from wrist motion, not a form check.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+        }
+        .onChange(of: isOn) { _, v in
+            LiveSetCueSettings.isEnabled = v
+            WatchSessionManager.shared.pushPreferences(prefersLbs: WatchSessionManager.shared.prefersLbs)
+        }
+    }
+}
+
+// MARK: - Set effort check toggle
+
+struct SetEffortSettingToggle: View {
+    @State private var isOn = SetEffortSettings.isEnabled
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Set effort check")
+                Text("Checks rep count, rhythm and effort from your Apple Watch. It does not check form.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+        }
+        .onChange(of: isOn) { _, v in SetEffortSettings.isEnabled = v }
     }
 }

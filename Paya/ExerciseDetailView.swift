@@ -42,6 +42,15 @@ struct ExerciseDetailView: View {
                         localAssetName: exercise.localIllustrationAssetName
                     )
 
+                    if let credit = exercise.photoCredit {
+                        Link(destination: credit.sourcePageURL) {
+                            Text(credit.creditLine)
+                                .font(.pulse(size: 10, weight: .medium))
+                                .foregroundColor(Pulse.textSecondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+
                     // Header info
                     VStack(alignment: .leading, spacing: 8) {
                         Text(exercise.name)

@@ -41,6 +41,7 @@ struct ACWRCard: View {
     /// Number of prior weeks (of the 4-week chronic window) that actually
     /// exist in the user's history. < 4 → shown as an early estimate.
     @State private var chronicWeeksUsed = 4
+    @ScaledMetric(relativeTo: .caption2) private var trendChartHeight: CGFloat = 70
 
     var body: some View {
         Group {
@@ -162,26 +163,33 @@ struct ACWRCard: View {
                                     .symbolSize(16)
                                 }
                             }
-                            .frame(height: 70)
+                            .frame(height: trendChartHeight)
                             .chartYScale(domain: 0...2)
                             .chartXAxis {
                                 AxisMarks(values: .stride(by: .weekOfYear, count: 2)) {
                                     AxisValueLabel(format: .dateTime.month(.abbreviated).day())
-                                        .font(.pulse(size: 8))
+                                        .font(.caption2)
                                 }
                             }
                             .chartYAxis {
                                 AxisMarks(values: [0.5, 0.8, 1.0, 1.3, 1.5, 2.0]) {
                                     AxisValueLabel()
-                                        .font(.pulse(size: 8))
+                                        .font(.caption2)
                                     AxisGridLine()
                                 }
                             }
 
-                            HStack(spacing: 12) {
-                                legendDot(color: Pulse.positive, label: "0.8–1.3 sweet spot")
-                                legendDot(color: Pulse.nutrition, label: ">1.3 spike risk")
-                                legendDot(color: Pulse.critical, label: ">1.5 danger")
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: 12) {
+                                    legendDot(color: Pulse.positive, label: "0.8–1.3 sweet spot")
+                                    legendDot(color: Pulse.nutrition, label: ">1.3 spike risk")
+                                    legendDot(color: Pulse.critical, label: ">1.5 danger")
+                                }
+                                VStack(alignment: .leading, spacing: 4) {
+                                    legendDot(color: Pulse.positive, label: "0.8–1.3 sweet spot")
+                                    legendDot(color: Pulse.nutrition, label: ">1.3 spike risk")
+                                    legendDot(color: Pulse.critical, label: ">1.5 danger")
+                                }
                             }
                         }
                     }
@@ -213,7 +221,7 @@ struct ACWRCard: View {
                     }
 
                     Text("Gabbett (2016) ACWR framework. Uncoupled variant per Windt & Gabbett (2019). Sweet spot 0.8–1.3 minimizes injury risk while maintaining fitness gains.")
-                        .font(.pulse(size: 8))
+                        .font(.caption2)
                         .foregroundColor(.secondary.opacity(0.7))
                 }
                 .payaCard(padding: 14)
@@ -243,7 +251,7 @@ struct ACWRCard: View {
     private func legendDot(color: Color, label: String) -> some View {
         HStack(spacing: 3) {
             Circle().fill(color).frame(width: 5, height: 5)
-            Text(label).font(.pulse(size: 7)).foregroundColor(Pulse.textTertiary)
+            Text(label).font(.caption2).foregroundColor(Pulse.textTertiary)
         }
     }
 
@@ -359,9 +367,9 @@ struct ACWRCard: View {
         )
         if let healthLog = (try? modelContext.fetch(healthDesc))?.first {
             if healthLog.sleepHours < 6 {
-                sleepFactor = String(format: "Sleep was %.1fh — your effective recovery capacity is reduced. The ACWR number may understate actual fatigue.", healthLog.sleepHours)
+                sleepFactor = Tr.f("Sleep was %.1fh — your effective recovery capacity is reduced. The ACWR number may understate actual fatigue.", healthLog.sleepHours)
             } else if healthLog.sleepHours >= 8 {
-                sleepFactor = String(format: "Sleep was %.1fh — strong recovery support. Your body is better positioned to handle the current load.", healthLog.sleepHours)
+                sleepFactor = Tr.f("Sleep was %.1fh — strong recovery support. Your body is better positioned to handle the current load.", healthLog.sleepHours)
             }
         }
     }
@@ -407,9 +415,9 @@ private enum WorkloadZone {
         case .optimal:
             return "Training load is in the sweet spot. Your body is adapting well to the current stress. Maintain this level and focus on progressive overload within exercises."
         case .caution:
-            return "Training load is spiking vs your baseline. Drop \(sessionsThisWeek > 4 ? "1 session" : "2-3 sets per exercise") this week to stay in the adaptation zone. A spike above 1.5 sharply increases injury risk."
+            return Tr.f("Training load is spiking vs your baseline. Drop %@ this week to stay in the adaptation zone. A spike above 1.5 sharply increases injury risk.", Tr.t(sessionsThisWeek > 4 ? "1 session" : "2-3 sets per exercise"))
         case .danger:
-            return "Load spike detected — ACWR \(String(format: "%.2f", acwr)) is well above the safe zone. Reduce this week's volume by 30-40% immediately. The injury risk at this ratio is 2-4× baseline (Gabbett 2016)."
+            return Tr.f("Load spike detected — ACWR %@ is well above the safe zone. Reduce this week's volume by 30-40%% immediately. The injury risk at this ratio is 2-4× baseline (Gabbett 2016).", String(format: "%.2f", acwr))
         }
     }
 }

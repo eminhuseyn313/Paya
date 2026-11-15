@@ -195,10 +195,10 @@ enum AllostasisEngine {
                 id: "sleep_quality", label: "Sleep Quality", icon: "moon.fill",
                 score: sleepStress, weight: 0.20,
                 detail: avgHours < 6.5
-                    ? String(format: "Averaging %.1fh — sleep debt is accumulating.", avgHours)
+                    ? Tr.f("Averaging %.1fh — sleep debt is accumulating.", avgHours)
                     : sleepCV > 15
                         ? "Your sleep timing is inconsistent — consider a fixed schedule."
-                        : String(format: "Averaging %.1fh with consistent timing.", avgHours)
+                        : Tr.f("Averaging %.1fh with consistent timing.", avgHours)
             ))
         } else {
             sleepStress = 0.5
@@ -237,7 +237,7 @@ enum AllostasisEngine {
                 id: "wrist_temp", label: "Body Temperature", icon: "thermometer.medium",
                 score: tempStress, weight: 0.10,
                 detail: recentMean > 0.2
-                    ? String(format: "Wrist temp elevated by +%.1f°C — possible immune or stress response.", recentMean)
+                    ? Tr.f("Wrist temp elevated by +%.1f°C — possible immune or stress response.", recentMean)
                     : "Body temperature within normal range."
             ))
         } else {

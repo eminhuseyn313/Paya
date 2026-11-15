@@ -99,7 +99,7 @@ enum ReadinessEngine {
             weighted.append((s, 0.40))
             drivers.append(Driver(
                 id: "hrv", label: "HRV", score: s,
-                detail: String(format: "%.0fms · %@", today, trendWord(z: z, higherIsBetter: true))
+                detail: Tr.f("%.0fms · %@", today, trendWord(z: z, higherIsBetter: true))
             ))
         }
 
@@ -109,7 +109,7 @@ enum ReadinessEngine {
             weighted.append((s, 0.25))
             drivers.append(Driver(
                 id: "rhr", label: "Resting HR", score: s,
-                detail: String(format: "%.0fbpm · %@", today, trendWord(z: z, higherIsBetter: false))
+                detail: Tr.f("%.0fbpm · %@", today, trendWord(z: z, higherIsBetter: false))
             ))
         }
 
@@ -121,7 +121,7 @@ enum ReadinessEngine {
             weighted.append((s, 0.25))
             drivers.append(Driver(
                 id: "sleep", label: "Sleep", score: s,
-                detail: String(format: "%.1fh last night", hours)
+                detail: Tr.f("%.1fh last night", hours)
             ))
         }
 
@@ -175,8 +175,8 @@ enum ReadinessEngine {
         let isThin = weighted.count < 2 || (minBaseline.map { $0 < 7 } ?? false)
         var earlyNote: String? = nil
         if isThin {
-            earlyNote = "Early estimate · \(weighted.count) signal\(weighted.count == 1 ? "" : "s")"
-                + (minBaseline.map { " · \($0)-day baseline" } ?? "")
+            earlyNote = Tr.f(weighted.count == 1 ? "Early estimate · %lld signal" : "Early estimate · %lld signals", weighted.count)
+                + (minBaseline.map { Tr.f(" · %lld-day baseline", $0) } ?? "")
         }
         return Report(
             score: score,
@@ -215,7 +215,7 @@ enum ReadinessEngine {
     private static func sorenessDetail(_ soreness: Int, energy: Int) -> String {
         let sorenessWord = ["", "fresh", "a little tight", "noticeably sore", "quite sore", "very sore"][min(soreness, 5)]
         let energyWord = ["", "drained", "okay", "great"][min(max(energy, 0), 3)]
-        return "Feeling \(sorenessWord) · energy \(energyWord)"
+        return Tr.f("Feeling %@ · energy %@", Tr.t(sorenessWord), Tr.t(energyWord))
     }
 
     /// Synthesizes biometrics + subjective input into short, plain-language
@@ -226,31 +226,31 @@ enum ReadinessEngine {
 
         if hasSymptomFlag, let checkIn {
             let names = checkIn.symptomTags
-                .map { $0.replacingOccurrences(of: "_", with: " ") }
+                .map { Tr.t($0.replacingOccurrences(of: "_", with: " ")) }
                 .joined(separator: ", ")
-            notes.append("You flagged \(names) this morning — today's plan leans on gentler alternatives regardless of what your biometrics show.")
+            notes.append(Tr.f("You flagged %@ this morning — today's plan leans on gentler alternatives regardless of what your biometrics show.", names))
         }
 
         if let hrv = drivers.first(where: { $0.id == "hrv" }), let checkIn {
             if hrv.score < 55 && checkIn.soreness >= 4 {
-                notes.append("Your HRV is below your norm and you're reporting real soreness — both signals agree, this is a genuine recovery day.")
+                notes.append(Tr.t("Your HRV is below your norm and you're reporting real soreness — both signals agree, this is a genuine recovery day."))
             } else if hrv.score >= 70 && checkIn.soreness >= 4 {
-                notes.append("Your HRV looks normal but you're feeling sore — how you feel matters as much as the numbers, so this still counts.")
+                notes.append(Tr.t("Your HRV looks normal but you're feeling sore — how you feel matters as much as the numbers, so this still counts."))
             } else if hrv.score < 55 && checkIn.soreness <= 2 {
-                notes.append("Your HRV is suppressed even though you feel fine — worth going easier today; subjective feel can lag objective recovery.")
+                notes.append(Tr.t("Your HRV is suppressed even though you feel fine — worth going easier today; subjective feel can lag objective recovery."))
             }
         }
 
         if let load = drivers.first(where: { $0.id == "load" }), load.score < 50 {
-            notes.append("Yesterday's session was harder than your typical week — today's readiness reflects that carry-over fatigue.")
+            notes.append(Tr.t("Yesterday's session was harder than your typical week — today's readiness reflects that carry-over fatigue."))
         }
 
         if notes.isEmpty {
             switch band {
-            case .primed: notes.append("Everything you've logged — biometrics and how you feel — points the same direction: good day to push.")
-            case .steady: notes.append("Nothing in your data or check-in is flagging concern — a normal training day.")
-            case .caution: notes.append("Something's a little off today — not a red flag, just a reason to ease the intensity slightly.")
-            case .recover: notes.append("Multiple signals are pointing to fatigue — today is better spent recovering than pushing.")
+            case .primed: notes.append(Tr.t("Everything you've logged — biometrics and how you feel — points the same direction: good day to push."))
+            case .steady: notes.append(Tr.t("Nothing in your data or check-in is flagging concern — a normal training day."))
+            case .caution: notes.append(Tr.t("Something's a little off today — not a red flag, just a reason to ease the intensity slightly."))
+            case .recover: notes.append(Tr.t("Multiple signals are pointing to fatigue — today is better spent recovering than pushing."))
             }
         }
 
@@ -285,13 +285,13 @@ enum ReadinessEngine {
             .reduce(0.0) { $0 + ($1.sessionTrimpScore ?? 0) }
 
         if yesterdayTrimp == 0 {
-            return (85, "Rest day yesterday")
+            return (85, Tr.t("Rest day yesterday"))
         }
         guard dailyAvg > 0 else { return nil }
         let ratio = yesterdayTrimp / max(dailyAvg, 1)
         // ratio 1 (typical day) → 70; 2× typical → 50; 3×+ → 30 floor
         let score = min(100, max(30, 90 - ratio * 20))
-        return (score, String(format: "TRIMP %.0f yesterday", yesterdayTrimp))
+        return (score, Tr.f("TRIMP %.0f yesterday", yesterdayTrimp))
     }
 
     // MARK: - Copy
@@ -299,9 +299,9 @@ enum ReadinessEngine {
     private static func trendWord(z: Double, higherIsBetter: Bool) -> String {
         let good = higherIsBetter ? z : -z
         switch good {
-        case 0.5...: return "above your norm"
-        case -0.5..<0.5: return "at your norm"
-        default: return "below your norm"
+        case 0.5...: return Tr.t("above your norm")
+        case -0.5..<0.5: return Tr.t("at your norm")
+        default: return Tr.t("below your norm")
         }
     }
 
@@ -309,19 +309,19 @@ enum ReadinessEngine {
         let weakest = drivers.min { $0.score < $1.score }
         switch band {
         case .primed:
-            return "Green light — a good day to push for progression."
+            return Tr.t("Green light — a good day to push for progression.")
         case .steady:
-            return "Train as planned. Nothing is holding you back."
+            return Tr.t("Train as planned. Nothing is holding you back.")
         case .caution:
             if let weakest {
-                return "\(weakest.label) is dragging today — keep the session, drop intensity a notch (RPE −1)."
+                return Tr.f("%@ is dragging today — keep the session, drop intensity a notch (RPE −1).", Tr.t(weakest.label))
             }
-            return "Slightly suppressed — keep the session, drop intensity a notch."
+            return Tr.t("Slightly suppressed — keep the session, drop intensity a notch.")
         case .recover:
             if let weakest {
-                return "\(weakest.label) is well below your norm. Light movement beats a hard session today."
+                return Tr.f("%@ is well below your norm. Light movement beats a hard session today.", Tr.t(weakest.label))
             }
-            return "Your body is asking for a break — light movement only."
+            return Tr.t("Your body is asking for a break — light movement only.")
         }
     }
 }

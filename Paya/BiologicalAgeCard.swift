@@ -195,7 +195,7 @@ struct BiologicalAgeCard: View {
         ageAdjustments.append(rhrAgeImpact)
         components.append(BioAgeComponent(
             id: "rhr", label: "Resting HR", icon: "heart.fill",
-            colorHex: "DC2626", valueText: "\(Int(avgRHR)) bpm",
+            colorHex: "DC2626", valueText: Tr.f("%lld bpm", Int(avgRHR)),
             impact: rhrAgeImpact, weight: 0.25
         ))
 
@@ -294,8 +294,8 @@ private struct BiologicalAgeEstimate {
     let dataDays: Int
 
     var deltaText: String {
-        if delta < 0 { return "\(abs(delta)) years younger" }
-        if delta > 0 { return "\(delta) years older" }
+        if delta < 0 { return Tr.f("%lld years younger", abs(delta)) }
+        if delta > 0 { return Tr.f("%lld years older", delta) }
         return "Same as calendar age"
     }
 

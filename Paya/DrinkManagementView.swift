@@ -475,7 +475,7 @@ struct DrinkManagementView: View {
         drinkCalories = WaterStore.todayDrinkCalories(context: modelContext)
         drinkSugar = WaterStore.todayDrinkSugar(context: modelContext)
         WatchSessionManager.shared.pushWaterTotal(waterMl)
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
         loadTodayEvents()
     }
 

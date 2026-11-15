@@ -345,6 +345,7 @@ final class SupabaseClient {
         KeychainStore.set(nil, for: "supabase_access_token")
         KeychainStore.set(nil, for: "supabase_refresh_token")
         UserDefaults.standard.removeObject(forKey: "paya_guest_mode")
+        Task { @MainActor in PurchaseManager.shared.clearRole() }   // roles belong to the account, not the device
     }
 
     // MARK: - Guest Mode
@@ -452,6 +453,7 @@ final class SupabaseClient {
         // configure() runs at app launch before sign-in, so isDeveloper
         // was false then — this catches the post-auth case.
         PurchaseManager.shared.checkDeveloperAccess(email: auth.user.email)
+        Task { @MainActor in await PurchaseManager.shared.refreshRole() }
     }
 
     private func restoreSession() {
@@ -480,6 +482,7 @@ final class SupabaseClient {
         isSignedIn = true
         authState = .signedIn
         PurchaseManager.shared.checkDeveloperAccess(email: userEmail)
+        Task { @MainActor in await PurchaseManager.shared.refreshRole() }
     }
 
     private func refreshAccessToken() async {

@@ -34,7 +34,7 @@ struct SessionIntensityCard: View {
                     }
                 }
 
-                HStack(spacing: 10) {
+                FlowLayout(spacing: 10) {
                     legendDot(.light)
                     legendDot(.moderate)
                     legendDot(.vigorous)
@@ -75,6 +75,7 @@ struct SessionIntensityCard: View {
                 .buttonStyle(PulsePress())
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .payaCard(padding: 14)
         .sheet(isPresented: $showHRMonitorSetup) {
             HeartRateMonitorView()
@@ -86,7 +87,7 @@ struct SessionIntensityCard: View {
             Circle()
                 .fill(Color(hex: zone.colorHex))
                 .frame(width: 6, height: 6)
-            Text(zone.rawValue)
+            Text(zone.label)
                 .font(.pulse(size: 9))
                 .foregroundColor(Pulse.textTertiary)
         }
@@ -101,7 +102,8 @@ private struct IntensityRow: View {
             Text(intensity.exerciseName)
                 .font(.caption.weight(.semibold))
                 .lineLimit(1)
-                .frame(width: 120, alignment: .leading)
+                .minimumScaleFactor(0.75)
+                .frame(width: 108, alignment: .leading)
 
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -119,7 +121,9 @@ private struct IntensityRow: View {
             Text(intensity.avgHR.map { "\(Int($0))" } ?? "—")
                 .font(.caption.weight(.bold))
                 .foregroundColor(Color(hex: intensity.zone.colorHex))
-                .frame(width: 32, alignment: .trailing)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(width: 40, alignment: .trailing)
         }
     }
 }

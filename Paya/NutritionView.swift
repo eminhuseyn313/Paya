@@ -691,7 +691,7 @@ struct MealSuggestionCard: View {
                             Spacer()
                             Button {
                                 vm.addMeal(name: "Snack", food: option.name, protein: option.proteinG, calories: option.calories, context: modelContext)
-                                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                                Haptics.success()
                             } label: {
                                 Image(systemName: "plus.circle.fill")
                                     .font(.title3)
@@ -1358,6 +1358,6 @@ struct DrinkQuickCard: View {
     private func add(_ ml: Int) {
         waterMl = WaterStore.addWater(ml, drinkType: selectedDrink, context: modelContext)
         WatchSessionManager.shared.pushWaterTotal(waterMl)
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
     }
 }

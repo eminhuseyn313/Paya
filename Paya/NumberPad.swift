@@ -204,7 +204,7 @@ struct NumberPadSheet: View {
                 if activeField == .weight {
                     Button {
                         activeField = .reps
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         HStack {
                             Text("Next: Reps")
@@ -221,7 +221,7 @@ struct NumberPadSheet: View {
                     if measurement.showsWeightField {
                         Button {
                             activeField = .weight
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.light()
                         } label: {
                             Image(systemName: "arrow.left")
                                 .font(.headline)
@@ -270,7 +270,7 @@ struct NumberPadSheet: View {
     // MARK: - Logic
 
     private func tap(_ digit: String) {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
 
         if activeField == .weight {
             if digit == "." && weightText.contains(".") { return }
@@ -286,7 +286,7 @@ struct NumberPadSheet: View {
     }
 
     private func backspace() {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
 
         if activeField == .weight {
             if !weightText.isEmpty { weightText.removeLast() }
@@ -300,21 +300,21 @@ struct NumberPadSheet: View {
     }
 
     private func adjustWeight(_ delta: Double) {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
         let displayVal = max(0, toDisplay(weight) + delta)
         weight = toKg(displayVal)
         weightText = formatWeight(displayVal)
     }
 
     private func adjustReps(_ delta: Int) {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
         let newVal = max(0, reps + delta)
         reps = newVal
         repsText = "\(newVal)"
     }
 
     private func commit() {
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         onComplete()
         isPresented = false
     }

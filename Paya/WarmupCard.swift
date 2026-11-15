@@ -29,7 +29,7 @@ struct WarmupCard: View {
                 withAnimation(.spring(response: 0.3)) {
                     isExpanded.toggle()
                 }
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                Haptics.light()
             } label: {
                 HStack(spacing: 12) {
 
@@ -116,9 +116,9 @@ struct WarmupCard: View {
                                         completedMoves.insert(move.id)
                                     }
                                 }
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                Haptics.light()
                                 if completedMoves.count == routine.moves.count {
-                                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                                    Haptics.success()
                                 }
                             }
                         )
@@ -129,7 +129,7 @@ struct WarmupCard: View {
                             withAnimation(.spring(response: 0.3)) {
                                 completedMoves.removeAll()
                             }
-                            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                            Haptics.medium()
                         } label: {
                             Label("Reset", systemImage: "arrow.uturn.backward")
                                 .font(.caption.weight(.semibold))
@@ -144,7 +144,7 @@ struct WarmupCard: View {
                             withAnimation(.spring(response: 0.3)) {
                                 completedMoves = Set(routine.moves.map { $0.id })
                             }
-                            UINotificationFeedbackGenerator().notificationOccurred(.success)
+                            Haptics.success()
                         } label: {
                             Label("Skip all", systemImage: "forward.fill")
                                 .font(.caption.weight(.semibold))

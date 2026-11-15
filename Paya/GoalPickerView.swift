@@ -29,7 +29,7 @@ struct GoalPickerView: View {
                             withAnimation(.spring(response: 0.25)) {
                                 selected = goal
                             }
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.light()
                         } label: {
                             HStack(spacing: 14) {
                                 ZStack {
@@ -170,7 +170,7 @@ struct GoalPickerView: View {
         if goalChanged {
             UserSupplementStore.syncForGoal(selected, context: modelContext)
         }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         dismiss()
     }
 }

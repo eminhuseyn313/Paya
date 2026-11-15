@@ -149,7 +149,7 @@ struct TrainingTimeAnalysisCard: View {
                     .font(.pulse(size: 9, weight: .semibold))
                     .foregroundColor(Pulse.textTertiary)
                 if let rpe = bracket.avgRPE {
-                    Text(String(format: "RPE %.1f", rpe))
+                    Text(Tr.f("RPE %.1f", rpe))
                         .font(.pulse(size: 8))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -254,9 +254,9 @@ struct TrainingTimeAnalysisCard: View {
                 let advantage = ((best.avgVolume - otherAvg) / otherAvg) * 100
 
                 if advantage > 10 {
-                    insight = "You lift \(String(format: "%.0f%%", advantage)) more volume in the \(bestBracket.lowercased()). Lock in this time slot — Sedliak et al. found consistent timing alone adds 22% to strength gains."
+                    insight = Tr.f("You lift %@ more volume in the %@. Lock in this time slot — Sedliak et al. found consistent timing alone adds 22%% to strength gains.", String(format: "%.0f%%", advantage), Tr.t(bestBracket).lowercased())
                 } else if advantage > 3 {
-                    insight = "Slight \(bestBracket.lowercased()) advantage (\(String(format: "+%.0f%%", advantage)) volume). The difference is small — consistency matters more than optimal timing."
+                    insight = Tr.f("Slight %@ advantage (%@ volume). The difference is small — consistency matters more than optimal timing.", Tr.t(bestBracket).lowercased(), String(format: "+%.0f%%", advantage))
                 } else {
                     insight = "Your performance is roughly equal across time brackets. This is actually ideal — you're not dependent on a specific training time."
                 }

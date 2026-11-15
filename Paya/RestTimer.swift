@@ -28,6 +28,18 @@ class RestTimerManager {
     /// display back to real remaining time.
     private var restEndDate: Date? = nil
 
+    /// The exact wall-clock deadline, shared with every other surface (watch,
+    /// Live Activity, notification) so they all count down to the same instant.
+    var deadline: Date? { restEndDate }
+
+    /// Posted whenever the deadline changes (start, +/-, skip, stop) so the
+    /// watch and Live Activity are re-pushed — before, only starting a set
+    /// pushed, so adding 15s or skipping left them counting the old time.
+    static let didChange = Notification.Name("payaRestTimerDidChange")
+    private func announceChange() {
+        NotificationCenter.default.post(name: Self.didChange, object: nil)
+    }
+
     private var tickTask: Task<Void, Never>?
     private var foregroundObserver: Any? = nil
     private var hasWarned: Bool = false
@@ -48,7 +60,9 @@ class RestTimerManager {
         exerciseName: String,
         sessionColor: Color,
         profile: UserProfile? = nil,
-        exerciseId: String = ""
+        exerciseId: String = "",
+        exerciseIsHeavy: Bool? = nil,
+        lastSetRPE: Int? = nil
     ) {
         // Record rest from the previous timer before starting a new one
         if isActive && !currentExerciseId.isEmpty {
@@ -65,6 +79,9 @@ class RestTimerManager {
         self.hasWarned = false
         self.hasFinished = false
         self.peakBPM = LiveHRManager.shared.currentBPM
+        SmartRestCoach.shared.begin(plannedSeconds: seconds, profile: profile,
+                                    exerciseIsHeavy: exerciseIsHeavy,
+                                    lastSetRPE: (lastSetRPE ?? 0) > 0 ? lastSetRPE : nil)
 
         notificationScheduled = false
         if let profile, NotificationManager.shared.isCategoryEnabled(.restTimer, profile: profile) {
@@ -96,17 +113,21 @@ class RestTimerManager {
                 self.recalculateFromWallClock()
             }
         }
+        announceChange()
     }
 
     private func scheduleCompletionNotification(in seconds: Int, exerciseName: String) {
         let content = UNMutableNotificationContent()
-        content.title = "⏱ Rest complete — \(seconds)s"
-        content.body = "Back to \(exerciseName) — next set is ready. Tap to open."
+        content.title = "⏱ Rest over — next set"
+        content.body = "\(exerciseName) is ready. Tap to open."
         content.sound = .default
         content.interruptionLevel = .timeSensitive
         content.userInfo = ["destination": NotificationDestination.train.rawValue]
         content.categoryIdentifier = "REST_TIMER"
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, Double(seconds)), repeats: false)
+        // Fire at the exact wall-clock deadline the in-app timer, Live Activity and
+        // Watch use, so every surface shows the same moment.
+        let fireIn = max(1, restEndDate?.timeIntervalSinceNow ?? Double(seconds))
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: fireIn, repeats: false)
         let request = UNNotificationRequest(identifier: Self.pendingNotificationId, content: content, trigger: trigger)
         UNUserNotificationCenter.current().add(request)
 
@@ -121,7 +142,7 @@ class RestTimerManager {
             headsUpContent.interruptionLevel = .timeSensitive
             headsUpContent.userInfo = ["destination": NotificationDestination.train.rawValue]
             let headsUpTrigger = UNTimeIntervalNotificationTrigger(
-                timeInterval: max(1, Double(seconds - 10)),
+                timeInterval: max(1, fireIn - 10),
                 repeats: false
             )
             let headsUpRequest = UNNotificationRequest(
@@ -174,7 +195,7 @@ class RestTimerManager {
 
         if secondsRemaining <= 10 && !hasWarned {
             hasWarned = true
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.medium()
         }
 
         if secondsRemaining == 0 {
@@ -193,7 +214,7 @@ class RestTimerManager {
         }
         cancelPendingNotification()
         AudioServicesPlaySystemSound(1322)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         let strong = UIImpactFeedbackGenerator(style: .heavy)
         strong.impactOccurred()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { strong.impactOccurred() }
@@ -204,13 +225,16 @@ class RestTimerManager {
         // so the timer bar doesn't linger indefinitely.
         DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) { [weak self] in
             guard let self, self.hasFinished, self.isActive else { return }
-            self.stop()
+            self.stop(keepSmartCoach: true)
         }
     }
 
     // MARK: Stop / Skip
 
-    func stop() {
+    func stop(keepSmartCoach: Bool = false) {
+        // After a natural finish the coach keeps watching (for the "overdue" state)
+        // until the next rest starts or the user taps "Start next set".
+        if !keepSmartCoach { SmartRestCoach.shared.end() }
         tickTask?.cancel()
         tickTask = nil
         if let obs = foregroundObserver {
@@ -223,10 +247,11 @@ class RestTimerManager {
         restEndDate = nil
         peakBPM = nil
         cancelPendingNotification()
+        announceChange()
     }
 
     func skip() {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
         // Record the rest the user actually took before skipping
         if !exerciseName.isEmpty {
             recordRestDuration(exerciseId: currentExerciseId)
@@ -246,11 +271,12 @@ class RestTimerManager {
         }
         secondsRemaining = max(0, secondsRemaining + delta)
         totalSeconds = max(totalSeconds, secondsRemaining)
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
         if notificationScheduled {
             cancelPendingNotification()
             scheduleCompletionNotification(in: secondsRemaining, exerciseName: exerciseName)
         }
+        announceChange()
     }
 
     // MARK: - Smart Rest Recommendation
@@ -286,6 +312,27 @@ class RestTimerManager {
         restHistory[exerciseId] = history
     }
 
+    /// Who is resting — used to personalise rest length.
+    ///  • Age: recovery between sets slows with age, so +15 s from 50, +30 s from 60
+    ///    (heuristic; older lifters tolerate and often need longer rests).
+    ///  • Sex: women typically fatigue less and recover faster between sets
+    ///    (Hunter 2014, "Sex differences in human fatigability") → −10 %.
+    ///  • Relative load: a set heavier than ~1.5× bodyweight on a compound lift is
+    ///    high-intensity work that needs longer rest (Willardson 2006;
+    ///    Schoenfeld 2016) → +15 s.
+    struct Personalization {
+        var age: Int
+        var isFemale: Bool
+        var bodyWeightKg: Double
+    }
+
+    static func personalization(from profile: UserProfile?) -> Personalization? {
+        guard let profile else { return nil }
+        return Personalization(age: profile.age,
+                               isFemale: profile.sexRaw.lowercased().hasPrefix("f"),
+                               bodyWeightKg: profile.currentWeightKg)
+    }
+
     /// Smart rest for this exercise based on history, HR, and effort.
     static func smartRest(
         for exercise: ExerciseDefinition,
@@ -293,7 +340,8 @@ class RestTimerManager {
         currentHR: Int? = nil,
         peakHR: Int? = nil,
         lastSetRPE: Int = 0,
-        lastSetWeightKg: Double = 0
+        lastSetWeightKg: Double = 0,
+        personal: Personalization? = nil
     ) -> Int {
         // Base: exercise-type default
         var rest = defaultRest(for: exercise)
@@ -328,6 +376,13 @@ class RestTimerManager {
         // strength-biased work needing more recovery)
         if exercise.startWeightKg > 0 && lastSetWeightKg > exercise.startWeightKg * 1.3 {
             rest += 15
+        }
+
+        if let p = personal {
+            if p.age >= 60 { rest += 30 } else if p.age >= 50 { rest += 15 }
+            if p.isFemale { rest = Int(Double(rest) * 0.9) }
+            if exercise.type == .compound, p.bodyWeightKg > 0,
+               lastSetWeightKg >= p.bodyWeightKg * 1.5 { rest += 15 }
         }
 
         return min(300, max(30, rest)) // clamp 30s–5min

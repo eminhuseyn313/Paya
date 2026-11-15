@@ -141,9 +141,9 @@ enum SessionTrendsCalculator {
             
             let label: String
             switch weekOffset {
-            case 0:  label = "This week"
-            case 1:  label = "Last week"
-            default: label = "\(weekOffset)w ago"
+            case 0:  label = Tr.t("This week")
+            case 1:  label = Tr.t("Last week")
+            default: label = Tr.f("%lldw ago", weekOffset)
             }
             
             result.append(WeeklyLoad(

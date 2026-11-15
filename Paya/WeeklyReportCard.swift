@@ -189,27 +189,27 @@ struct WeeklyReportCard: View {
         var improvements: [String] = []
 
         if sessionCount >= targetSessions {
-            highlights.append("Hit your \(targetSessions)-session target this week")
+            highlights.append(Tr.f("Hit your %lld-session target this week", targetSessions))
         } else if sessionCount > 0 {
-            improvements.append("Trained \(sessionCount)/\(targetSessions) planned sessions")
+            improvements.append(Tr.f("Trained %lld/%lld planned sessions", sessionCount, targetSessions))
         }
 
         if proteinHitDays >= 5 {
-            highlights.append("Hit protein target \(proteinHitDays) out of \(loggedDays) days")
+            highlights.append(Tr.f("Hit protein target %lld out of %lld days", proteinHitDays, loggedDays))
         } else if proteinHitDays < 3 && loggedDays > 0 {
-            improvements.append("Protein target hit only \(proteinHitDays)/\(loggedDays) days — try meal prep")
+            improvements.append(Tr.f("Protein target hit only %lld/%lld days — try meal prep", proteinHitDays, loggedDays))
         }
 
         if avgSleep >= 7.5 && !weekHealth.isEmpty {
-            highlights.append(String(format: "Averaged %.1f hours sleep — solid recovery", avgSleep))
+            highlights.append(Tr.f("Averaged %.1f hours sleep — solid recovery", avgSleep))
         } else if avgSleep < 7 && avgSleep > 0 {
-            improvements.append(String(format: "Sleep averaged %.1f hrs — aim for 7.5+ for recovery", avgSleep))
+            improvements.append(Tr.f("Sleep averaged %.1f hrs — aim for 7.5+ for recovery", avgSleep))
         }
 
         if flareDays == 0 && !weekHealth.isEmpty {
             highlights.append("Zero flare days — great week")
         } else if flareDays >= 3 {
-            improvements.append("\(flareDays) flare days — consider lowering training volume")
+            improvements.append(Tr.f("%lld flare days — consider lowering training volume", flareDays))
         }
 
         let totalVolume = weekSessions.reduce(0.0) { total, session in
@@ -220,7 +220,7 @@ struct WeeklyReportCard: View {
         if totalVolume > 0 {
             let vol = appState.profile.prefersLbs ? totalVolume * 2.20462 : totalVolume
             let unit = appState.profile.prefersLbs ? "lbs" : "kg"
-            highlights.append(String(format: "Total volume: %.0f %@", vol, unit))
+            highlights.append(Tr.f("Total volume: %.0f %@", vol, Tr.t(unit)))
         }
 
         report = WeeklyReport(

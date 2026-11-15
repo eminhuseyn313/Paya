@@ -152,9 +152,9 @@ private enum MilestoneType {
 
     func subtitle(target: Int) -> String {
         switch self {
-        case .sessions: return "Complete \(target) training sessions"
-        case .weekStreak: return "Train consistently for \(target) weeks"
-        case .volume: return "Lift \(target >= 1000 ? "\(target/1000)t" : "\(target)kg") total volume"
+        case .sessions: return Tr.f("Complete %lld training sessions", target)
+        case .weekStreak: return Tr.f("Train consistently for %lld weeks", target)
+        case .volume: return Tr.f("Lift %@ total volume", target >= 1000 ? "\(target/1000)t" : "\(target)kg")
         }
     }
 }

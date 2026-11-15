@@ -76,8 +76,8 @@ struct TrainingInsightsEngine {
         return TrainingInsight(
             icon: "flame.fill",
             colorHex: "B45309",
-            title: "\(streak)-week training streak",
-            detail: "You've trained every week for \(streak) weeks straight. Keep it going!",
+            title: Tr.f("%lld-week training streak", streak),
+            detail: Tr.f("You've trained every week for %lld weeks straight. Keep it going!", streak),
             priority: 70
         )
     }
@@ -108,16 +108,16 @@ struct TrainingInsightsEngine {
             return TrainingInsight(
                 icon: "arrow.up.right",
                 colorHex: "059669",
-                title: "Volume up \(Int(change))%",
-                detail: String(format: "%.0f kg this week vs %.0f kg last week.", thisWeekVol, lastWeekVol),
+                title: Tr.f("Volume up %lld%%", Int(change)),
+                detail: Tr.f("%.0f kg this week vs %.0f kg last week.", thisWeekVol, lastWeekVol),
                 priority: 65
             )
         } else {
             return TrainingInsight(
                 icon: "arrow.down.right",
                 colorHex: "F59E0B",
-                title: "Volume down \(Int(abs(change)))%",
-                detail: String(format: "%.0f kg this week vs %.0f kg last week. Recovery week?", thisWeekVol, lastWeekVol),
+                title: Tr.f("Volume down %lld%%", Int(abs(change))),
+                detail: Tr.f("%.0f kg this week vs %.0f kg last week. Recovery week?", thisWeekVol, lastWeekVol),
                 priority: 40
             )
         }
@@ -146,8 +146,8 @@ struct TrainingInsightsEngine {
             return TrainingInsight(
                 icon: "exclamationmark.circle",
                 colorHex: "F59E0B",
-                title: "\(group) — \(days) days untrained",
-                detail: "Consider adding \(group.lowercased()) work to your next session to maintain balance.",
+                title: Tr.f("%@ — %lld days untrained", Tr.t(group), days),
+                detail: Tr.f("Consider adding %@ work to your next session to maintain balance.", Tr.t(group).lowercased()),
                 priority: 50 + min(days, 14)
             )
         }
@@ -169,8 +169,8 @@ struct TrainingInsightsEngine {
         return TrainingInsight(
             icon: "trophy.fill",
             colorHex: "B45309",
-            title: "\(recentPRs.count) PR\(recentPRs.count > 1 ? "s" : "") this week",
-            detail: "New personal bests on \(nameList). You're getting stronger.",
+            title: Tr.f(recentPRs.count > 1 ? "%lld PRs this week" : "%lld PR this week", recentPRs.count),
+            detail: Tr.f("New personal bests on %@. You're getting stronger.", nameList),
             priority: 80
         )
     }
@@ -194,7 +194,7 @@ struct TrainingInsightsEngine {
             return TrainingInsight(
                 icon: "chart.line.uptrend.xyaxis",
                 colorHex: "059669",
-                title: String(format: "%.1f→%.1f sessions/week", priorPerWeek, recentPerWeek),
+                title: Tr.f("%.1f→%.1f sessions/week", priorPerWeek, recentPerWeek),
                 detail: "Training frequency is up. Great consistency.",
                 priority: 55
             )
@@ -202,7 +202,7 @@ struct TrainingInsightsEngine {
             return TrainingInsight(
                 icon: "chart.line.downtrend.xyaxis",
                 colorHex: "F59E0B",
-                title: String(format: "%.1f→%.1f sessions/week", priorPerWeek, recentPerWeek),
+                title: Tr.f("%.1f→%.1f sessions/week", priorPerWeek, recentPerWeek),
                 detail: "Frequency dipped — life happens. One session beats zero.",
                 priority: 45
             )
@@ -248,8 +248,8 @@ struct TrainingInsightsEngine {
                 insights.append(TrainingInsight(
                     icon: "arrow.up.circle.fill",
                     colorHex: "059669",
-                    title: "\(liftName) e1RM +\(Int(change))%",
-                    detail: String(format: "Estimated 1RM went from %.0f→%.0f kg since you started.", old1RM, current1RM),
+                    title: Tr.f("%@ e1RM +%lld%%", liftName, Int(change)),
+                    detail: Tr.f("Estimated 1RM went from %.0f→%.0f kg since you started.", old1RM, current1RM),
                     priority: 75
                 ))
             }
@@ -269,7 +269,7 @@ struct TrainingInsightsEngine {
             icon: "moon.fill",
             colorHex: "8B5CF6",
             title: "Consider a rest day",
-            detail: "You've trained \(consecutiveDays) days in a row. Recovery is where gains happen.",
+            detail: Tr.f("You've trained %lld days in a row. Recovery is where gains happen.", consecutiveDays),
             priority: 60
         )
     }

@@ -145,19 +145,36 @@ class NotificationManager {
         profile: UserProfile,
         atHour hour: Int = 9
     ) async {
+        // One flare alert per day per severity. Previously every Home load
+        // cancelled and re-added the same identifier, so once delivered it fired
+        // again (60 s after each app open) — the "repeating flare risk" ping.
+        let sentKey = "paya_preflare_sent"
+        let tag = "\(Self.todayStamp())|\(riskLevel == .high ? "high" : "elevated")"
+        if riskLevel == .elevated || riskLevel == .high {
+            let prior = UserDefaults.standard.string(forKey: sentKey) ?? ""
+            if prior == tag || (riskLevel == .elevated && prior == "\(Self.todayStamp())|high") { return }
+        }
+
         cancelPreFlareAlertForToday()
 
         guard riskLevel == .elevated || riskLevel == .high else { return }
+        // Never interrupt a workout in progress with a flare warning; it stays
+        // visible in the Health tab.
+        guard !UserDefaults.standard.bool(forKey: "paya_session_active") else { return }
 
+        UserDefaults.standard.set(tag, forKey: sentKey)
         let id = "\(Self.preFlareAlertPrefix)\(Self.todayStamp())"
 
         let content = UNMutableNotificationContent()
         content.title = riskLevel == .high
-            ? "⚠️ Flare risk: High"
-            : "Flare risk: Elevated"
+            ? Tr.t("⚠️ Flare risk: High")
+            : Tr.t("Flare risk: Elevated")
         content.body = recommendation
         content.sound = .default
         content.threadIdentifier = "preflare"
+        // A flare warning is the one alert worth breaking through Focus and
+        // Notification Summary for (Apple HIG: Time Sensitive = act-now events).
+        content.interruptionLevel = .timeSensitive
         content.userInfo = ["destination": NotificationDestination.health.rawValue]
 
         recordInInbox(
@@ -309,13 +326,13 @@ class NotificationManager {
         profile: UserProfile
     ) {
         let dedupKey = "\(Self.recoveryPromptPrefix)\(Self.todayStamp())"
-        let title = "Recovery: \(bandLabel)"
+        let title = Tr.f("Recovery: %@", Tr.t(bandLabel))
 
         let body: String
         if let worst = drivers.min(by: { $0.score < $1.score }) {
-            body = "\(score)/100 — \(worst.label) is today's biggest factor (\(Int(worst.score)))."
+            body = Tr.f("%lld/100 — %@ is today's biggest factor (%lld).", score, Tr.t(worst.label), Int(worst.score))
         } else {
-            body = "Today's score is \(score)."
+            body = Tr.f("Today's score is %lld.", score)
         }
 
         recordInInbox(
@@ -351,8 +368,8 @@ class NotificationManager {
         let fireDate = Date().addingTimeInterval(90 * 60)
         guard !isQuietHours(hour: Calendar.current.component(.hour, from: fireDate), minute: Calendar.current.component(.minute, from: fireDate), profile: profile) else { return }
 
-        let title = "Refuel 🍽️"
-        let body = "Protein sometime in the next couple hours supports recovery from today's session — the meaningful window is hours wide, not a 30-minute sprint."
+        let title = Tr.t("Refuel 🍽️")
+        let body = Tr.t("Protein sometime in the next couple hours supports recovery from today's session — the meaningful window is hours wide, not a 30-minute sprint.")
         let id = "postworkout_nutrition_\(UUID().uuidString)"
 
         recordInInbox(

@@ -199,7 +199,7 @@ struct TrainingProfileView: View {
         profile.stressLevel = stressLevel
         profile.priorityMuscle = priorityMuscle
         try? modelContext.save()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         dismiss()
     }
 }

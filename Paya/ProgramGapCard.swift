@@ -102,7 +102,7 @@ struct ProgramGapCard: View {
                 Button {
                     ProgramGapEngine.addToProgram(gap, context: modelContext)
                     addedIds.insert(gap.id)
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    Haptics.success()
                     onAdded()
                 } label: {
                     Text("Add")

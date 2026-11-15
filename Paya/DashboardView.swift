@@ -46,8 +46,29 @@ struct DashboardView: View {
     @State private var showReadinessDetail = false
     @State private var todaysPicture: DayOverview? = nil
     @Query private var notificationRecords: [NotificationRecord]
+    @Query(filter: #Predicate<TrainingSession> { $0.sourceRaw == "appleFitness" })
+    private var externalWorkoutSessions: [TrainingSession]
     @Binding var selectedTab: Int
     @State private var lastLoadTime: Date = .distantPast
+
+    private var pendingExternalWorkout: TrainingSession? {
+        guard let profileId = appState.currentProfileId ?? ActiveProfile.id else { return nil }
+        let cutoff = Calendar.current.date(byAdding: .day, value: -14, to: .now) ?? .distantPast
+        return externalWorkoutSessions
+            .filter {
+                $0.profileId == profileId &&
+                $0.isCompleted &&
+                $0.externalWorkoutId != nil &&
+                $0.date >= cutoff &&
+                $0.date <= .now &&
+                !ExternalWorkoutImporter.hasReviewed(
+                    workoutId: $0.externalWorkoutId ?? "",
+                    profileId: profileId
+                )
+            }
+            .sorted { $0.date > $1.date }
+            .first
+    }
 
     var body: some View {
         NavigationStack {
@@ -83,6 +104,15 @@ struct DashboardView: View {
                         viewModel: viewModel,
                         selectedTab: $selectedTab
                     )
+
+                    if let externalWorkout = pendingExternalWorkout {
+                        ExternalWorkoutReviewCard(
+                            session: externalWorkout,
+                            matchingDay: configuredDay(for: externalWorkout.date),
+                            onMatch: { day in review(externalWorkout, as: day) },
+                            onKeepGeneric: { keepGeneric(externalWorkout) }
+                        )
+                    }
 
                     // Flare alert — only elevated/high, inline banner style
                     if appState.flareEngineEnabled,
@@ -251,8 +281,7 @@ struct DashboardView: View {
 
         viewModel.load(context: modelContext)
         Task {
-            todaysPicture = await PersonalHealthTimelineEngine.build(for: .now, context: modelContext)
-            await viewModel.loadAppleHealthData(context: modelContext, profile: appState.profile)
+            todaysPicture = await viewModel.loadDashboardSnapshot(context: modelContext, profile: appState.profile)
             if appState.flareEngineEnabled,
                appState.profile.preFlareAlertsEnabled,
                let assessment = viewModel.flareAssessment {
@@ -309,6 +338,34 @@ struct DashboardView: View {
                 nextExercises: exerciseNames
             )
         }
+    }
+
+    private func configuredDay(for date: Date) -> DaySnapshot? {
+        let weekday = Calendar.current.component(.weekday, from: date)
+        return TrainingDayStore.allSnapshots(context: modelContext).first { $0.weekday == weekday }
+    }
+
+    private func review(_ session: TrainingSession, as day: DaySnapshot) {
+        guard let workoutId = session.externalWorkoutId else { return }
+        session.sessionType = day.code
+        session.notes = "Logged via Apple Health and matched to \(day.name) by you. Exercise and set details were not provided by the source workout."
+        finishReview(session, workoutId: workoutId)
+    }
+
+    private func keepGeneric(_ session: TrainingSession) {
+        guard let workoutId = session.externalWorkoutId else { return }
+        finishReview(session, workoutId: workoutId)
+    }
+
+    private func finishReview(_ session: TrainingSession, workoutId: String) {
+        guard let profileId = appState.currentProfileId ?? ActiveProfile.id else { return }
+        do {
+            try modelContext.save()
+        } catch {
+            return
+        }
+        ExternalWorkoutImporter.markReviewed(workoutId: workoutId, profileId: profileId)
+        appState.dataRefreshTrigger = UUID()
     }
 }
 
@@ -846,7 +903,7 @@ struct VitalsStrip: View {
         action: @escaping () -> Void
     ) -> some View {
         Button {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.light()
             action()
         } label: {
             VStack(spacing: 4) {

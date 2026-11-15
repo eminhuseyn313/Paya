@@ -147,7 +147,7 @@ struct ProgramCheckupView: View {
                 Button {
                     ProgramGapEngine.addToProgram(gap, context: modelContext)
                     addedGapIds.insert(gap.id + gap.targetDayCode)
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    Haptics.success()
                 } label: {
                     Text("Add").font(.pulse(size: 12, weight: .bold)).foregroundColor(.white)
                         .padding(.horizontal, 14).padding(.vertical, 7)

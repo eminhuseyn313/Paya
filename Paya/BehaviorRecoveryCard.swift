@@ -54,7 +54,7 @@ struct BehaviorTagPicker: View {
                                     }
                                     BehaviorStore.toggleTag(tag.id, context: modelContext)
                                 }
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                Haptics.light()
                             } label: {
                                 HStack(spacing: 4) {
                                     Image(systemName: tag.icon)

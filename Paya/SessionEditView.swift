@@ -48,6 +48,9 @@ struct SessionEditView: View {
                                             totalVolume: totalVolume
                                         )
 
+                                        // Plain-language read of the session
+                                        SessionVerdictCard(session: session)
+
                                         // Effort map — which exercises actually drove HR up
                                         SessionIntensityCard(session: session)
                                         BodyHeatmapCard(session: session)
@@ -61,7 +64,7 @@ struct SessionEditView: View {
                                             onSave: {
                                                 session.notes = editedNotes
                                                 try? modelContext.save()
-                                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                                Haptics.light()
                                             }
                                         )
 
@@ -77,7 +80,7 @@ struct SessionEditView: View {
                     // Add exercise button
                     Button {
                         showAddExerciseSheet = true
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        Haptics.medium()
                     } label: {
                         HStack(spacing: 10) {
                             Image(systemName: "plus.circle.fill")
@@ -138,7 +141,7 @@ struct SessionEditView: View {
                 Button("Delete", role: .destructive) {
                     modelContext.delete(session)
                     try? modelContext.save()
-                    UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                    Haptics.warning()
                     dismiss()
                 }
             } message: {
@@ -363,7 +366,7 @@ struct EditableExerciseCard: View {
                             onDelete: {
                                 modelContext.delete(setLog)
                                 try? modelContext.save()
-                                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                Haptics.medium()
                             }
                         )
                     }
@@ -390,7 +393,7 @@ struct EditableExerciseCard: View {
             Button("Delete", role: .destructive) {
                 modelContext.delete(exerciseLog)
                 try? modelContext.save()
-                UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                Haptics.warning()
             }
         } message: {
             Text("All sets logged for \(exerciseLog.exerciseName) will be removed.")
@@ -409,7 +412,7 @@ struct EditableExerciseCard: View {
         modelContext.insert(newSet)
         newSet.exercise = exerciseLog
         try? modelContext.save()
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
     }
 }
 
@@ -469,7 +472,7 @@ struct EditableSetRow: View {
             Button {
                 setLog.isCompleted.toggle()
                 try? modelContext.save()
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                Haptics.light()
             } label: {
                 Image(systemName: setLog.isCompleted ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
@@ -660,7 +663,7 @@ struct AddExerciseToSessionSheet: View {
             set.exercise = log
         }
         try? modelContext.save()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
     }
 
     func addCustomExercise() {
@@ -684,7 +687,7 @@ struct AddExerciseToSessionSheet: View {
             set.exercise = log
         }
         try? modelContext.save()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
     }
     // MARK: - Session Reflection Card
 

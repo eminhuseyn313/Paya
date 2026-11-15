@@ -168,7 +168,7 @@ enum RecoveryAdjuster {
                     multiplier = 0.75
                     reasons.append(Reason(
                         icon: "flame.fill",
-                        text: "Flare day active"
+                        text: Tr.t("Flare day active")
                     ))
                 } else if context.isDeloadWeek {
                     // 35% cut — inspired by RP/Israetel deload guidance
@@ -179,7 +179,7 @@ enum RecoveryAdjuster {
                     multiplier = 0.65
                     reasons.append(Reason(
                         icon: "arrow.down.circle",
-                        text: "Deload week — intentionally light"
+                        text: Tr.t("Deload week — intentionally light")
                     ))
                 } else {
                     
@@ -194,13 +194,13 @@ enum RecoveryAdjuster {
                     multiplier *= 0.80
                     reasons.append(Reason(
                         icon: "exclamationmark.triangle.fill",
-                        text: "High flare risk detected"
+                        text: Tr.t("High flare risk detected")
                     ))
                 case .elevated:
                     multiplier *= 0.90
                     reasons.append(Reason(
                         icon: "exclamationmark.triangle",
-                        text: "Elevated flare risk"
+                        text: Tr.t("Elevated flare risk")
                     ))
                 default:
                     // Today's level itself isn't elevated, but if the trend
@@ -212,7 +212,7 @@ enum RecoveryAdjuster {
                         multiplier *= 0.95
                         reasons.append(Reason(
                             icon: "chart.line.uptrend.xyaxis",
-                            text: "Flare risk trending up"
+                            text: Tr.t("Flare risk trending up")
                         ))
                     }
                 }
@@ -232,7 +232,7 @@ enum RecoveryAdjuster {
                     multiplier *= 1.02
                     reasons.append(Reason(
                         icon: "bolt.fill",
-                        text: "Primed (\(score)/100) — small progression nudge"
+                        text: Tr.f("Primed (%lld/100) — small progression nudge", score)
                     ))
                 case 85..<90:
                     break // great recovery, no adjustment
@@ -242,19 +242,19 @@ enum RecoveryAdjuster {
                     multiplier *= 0.95
                     reasons.append(Reason(
                         icon: "heart.text.square",
-                        text: "Moderate recovery (\(score)/100)"
+                        text: Tr.f("Moderate recovery (%lld/100)", score)
                     ))
                 case 40..<55:
                     multiplier *= 0.90
                     reasons.append(Reason(
                         icon: "heart.text.square",
-                        text: "Low recovery (\(score)/100)"
+                        text: Tr.f("Low recovery (%lld/100)", score)
                     ))
                 default:
                     multiplier *= 0.85
                     reasons.append(Reason(
                         icon: "heart.text.square.fill",
-                        text: "Poor recovery (\(score)/100)"
+                        text: Tr.f("Poor recovery (%lld/100)", score)
                     ))
                 }
             }
@@ -269,13 +269,13 @@ enum RecoveryAdjuster {
                     multiplier *= 0.85
                     reasons.append(Reason(
                         icon: "moon.zzz.fill",
-                        text: String(format: "Only %.1fh sleep last night", sleep)
+                        text: Tr.f("Only %.1fh sleep last night", sleep)
                     ))
                 } else if sleep < 5.5 {
                     multiplier *= 0.93
                     reasons.append(Reason(
                         icon: "moon.zzz",
-                        text: String(format: "Short sleep: %.1fh", sleep)
+                        text: Tr.f("Short sleep: %.1fh", sleep)
                     ))
                 }
             }
@@ -295,13 +295,13 @@ enum RecoveryAdjuster {
                     multiplier *= 0.92
                     reasons.append(Reason(
                         icon: "flame",
-                        text: "Yesterday was ~\(Int(acwr * 100))% of your recent daily average — well above your norm"
+                        text: Tr.f("Yesterday was ~%lld%% of your recent daily average — well above your norm", Int(acwr * 100))
                     ))
                 } else if acwr > 1.5 {
                     multiplier *= 0.95
                     reasons.append(Reason(
                         icon: "flame",
-                        text: "Heavier than usual yesterday (TRIMP \(Int(trimp)))"
+                        text: Tr.f("Heavier than usual yesterday (TRIMP %lld)", Int(trimp))
                     ))
                 }
             }
@@ -315,7 +315,7 @@ enum RecoveryAdjuster {
             multiplier *= hrvMod.intensityMultiplier
             reasons.append(Reason(
                 icon: "waveform.path.ecg",
-                text: "HRV trend below baseline (\(hrvMod.zone.rawValue))"
+                text: Tr.f("HRV trend below baseline (%@)", Tr.t(hrvMod.zone.rawValue))
             ))
         }
 
@@ -332,13 +332,13 @@ enum RecoveryAdjuster {
                 multiplier *= 0.95
                 reasons.append(Reason(
                     icon: "moon.fill",
-                    text: "Luteal phase — higher RPE expected"
+                    text: Tr.t("Luteal phase — higher RPE expected")
                 ))
             case .menstrual:
                 multiplier *= 0.97
                 reasons.append(Reason(
                     icon: "drop.fill",
-                    text: "Menstrual phase — moderate loads preferred"
+                    text: Tr.t("Menstrual phase — moderate loads preferred")
                 ))
             default:
                 break

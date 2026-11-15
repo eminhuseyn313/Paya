@@ -74,6 +74,8 @@ struct NutritionStreakCard: View {
                                         .font(.pulse(size: 6))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(dot.accessibilitySummary)
                             }
                         }
 
@@ -175,7 +177,11 @@ struct NutritionStreakCard: View {
                 if calorieHit { cHits += 1 }
 
                 dots.append(DayDot(
+                    date: day,
                     dayLabel: label,
+                    isLogged: true,
+                    proteinHit: proteinHit,
+                    calorieHit: calorieHit,
                     proteinColor: proteinHit ? Pulse.positive : Pulse.critical.opacity(0.4),
                     calorieColor: calorieHit ? Pulse.positive : Pulse.critical.opacity(0.4)
                 ))
@@ -189,7 +195,11 @@ struct NutritionStreakCard: View {
                 }
             } else {
                 dots.append(DayDot(
+                    date: day,
                     dayLabel: label,
+                    isLogged: false,
+                    proteinHit: nil,
+                    calorieHit: nil,
                     proteinColor: Pulse.surfaceElevatedFallback,
                     calorieColor: Pulse.surfaceElevatedFallback
                 ))
@@ -209,7 +219,20 @@ struct NutritionStreakCard: View {
 
 private struct DayDot: Identifiable {
     let id = UUID()
+    let date: Date
     let dayLabel: String
+    let isLogged: Bool
+    let proteinHit: Bool?
+    let calorieHit: Bool?
     let proteinColor: Color
     let calorieColor: Color
+
+    var accessibilitySummary: String {
+        let dateLabel = date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
+        guard isLogged else { return "\(dateLabel): no nutrition logged" }
+
+        let proteinStatus = proteinHit == true ? "protein target met" : "protein target missed"
+        let calorieStatus = calorieHit == true ? "calorie target met" : "calorie target missed"
+        return "\(dateLabel): \(proteinStatus), \(calorieStatus)"
+    }
 }

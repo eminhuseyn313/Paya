@@ -34,19 +34,19 @@ enum MuscleRecoveryInsightEngine {
         let hasMagnesium = activeSupplementNames.contains { $0.localizedCaseInsensitiveContains("magnesium") }
         let hasCreatine = activeSupplementNames.contains { $0.localizedCaseInsensitiveContains("creatine") }
 
-        var levers: [String] = ["spreading protein across the day rather than one big post-workout dose"]
+        var levers: [String] = [Tr.t("spreading protein across the day rather than one big post-workout dose")]
         levers.append(
             hasMagnesium
-                ? "your magnesium — genuinely relevant this week given how much you loaded"
-                : "magnesium-rich foods (nuts, leafy greens, or a supplement) — commonly low in resistance-trained diets"
+                ? Tr.t("your magnesium — genuinely relevant this week given how much you loaded")
+                : Tr.t("magnesium-rich foods (nuts, leafy greens, or a supplement) — commonly low in resistance-trained diets")
         )
         if hasCreatine {
-            levers.append("your creatine, which does its most useful work in exactly this kind of high-volume stretch")
+            levers.append(Tr.t("your creatine, which does its most useful work in exactly this kind of high-volume stretch"))
         }
-        levers.append("prioritizing sleep the night after your heaviest sessions")
+        levers.append(Tr.t("prioritizing sleep the night after your heaviest sessions"))
 
-        let muscleNames = top.map(\.muscleGroup).joined(separator: " and ")
-        let text = "\(muscleNames) took the most load this week (\(leader.sets) hard sets on \(leader.muscleGroup)). Recovery levers that matter most right now: \(levers.joined(separator: "; "))."
+        let muscleNames = top.map { Tr.t($0.muscleGroup) }.joined(separator: " " + Tr.t("and") + " ")
+        let text = Tr.f("%@ took the most load this week (%lld hard sets on %@). Recovery levers that matter most right now: %@.", muscleNames, leader.sets, Tr.t(leader.muscleGroup), levers.joined(separator: "; "))
 
         return Insight(topMuscles: top.map(\.muscleGroup), text: text)
     }

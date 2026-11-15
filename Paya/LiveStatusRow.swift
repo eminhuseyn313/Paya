@@ -1,0 +1,64 @@
+import SwiftUI
+
+// MARK: - Pinned row under the live workout's navigation bar
+//
+// Heart rate and "where am I" live here instead of in the nav bar, where they
+// were squeezed until the digits wrapped one per line.
+
+struct LiveStatusRow: View {
+    var vm: TrainViewModel
+    var visible: [ExerciseDefinition]
+    var activeId: String?
+    var onList: () -> Void
+
+    private var hr: LiveHRManager { .shared }
+
+    var body: some View {
+        let index = (visible.firstIndex { $0.id == activeId } ?? 0) + 1
+        let next = visible.first { $0.id != activeId && vm.exerciseStates[$0.id]?.allSetsCompleted != true }
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Image(systemName: "heart.fill")
+                    .font(.pulse(size: 16))
+                    .foregroundColor(hr.currentBPM == nil ? Pulse.textTertiary : .red)
+                if let bpm = hr.currentBPM {
+                    Text(verbatim: "\(bpm)")
+                        .font(.pulse(size: 24, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundColor(hr.currentZone?.color ?? Pulse.textPrimary)
+                    Text(verbatim: Tr.t("bpm"))
+                        .font(.pulse(size: 11, weight: .semibold))
+                        .foregroundColor(Pulse.textTertiary)
+                } else {
+                    Text("No heart rate")
+                        .font(.pulse(size: 12))
+                        .foregroundColor(Pulse.textTertiary)
+                }
+                Spacer(minLength: 8)
+                Button(action: onList) {
+                    HStack(spacing: 6) {
+                        Text(verbatim: Tr.f("Exercise %d of %d", index, visible.count))
+                            .font(.pulse(size: 14, weight: .semibold))
+                            .monospacedDigit()
+                        Image(systemName: "list.bullet").font(.pulse(size: 12, weight: .semibold))
+                    }
+                    .foregroundColor(Pulse.textPrimary)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(Tr.t("Show all exercises"))
+            }
+            .lineLimit(1)
+            if let next {
+                Text(verbatim: Tr.f("Next: %@", next.name))
+                    .font(.pulse(size: 12))
+                    .foregroundColor(Pulse.textSecondary)
+                    .lineLimit(1)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 8)
+        .background(Pulse.canvasFallback)
+    }
+}

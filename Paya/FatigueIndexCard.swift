@@ -174,7 +174,7 @@ struct FatigueIndexCard: View {
         let volumeScore = min(30, totalVolume / 1000)
         score += volumeScore
         if totalVolume > 10000 {
-            factorList.append(FatigueFactor(icon: "scalemass.fill", text: String(format: "%.0f kg total volume", totalVolume), color: Pulse.nutrition))
+            factorList.append(FatigueFactor(icon: "scalemass.fill", text: Tr.f("%.0f kg total volume", totalVolume), color: Pulse.nutrition))
         }
 
         let rpes = thisWeek.compactMap(\.subjectiveRPE)
@@ -183,16 +183,16 @@ struct FatigueIndexCard: View {
             let rpeScore = max(0, (avgRPE - 6) * 10)
             score += rpeScore
             if avgRPE >= 8.5 {
-                factorList.append(FatigueFactor(icon: "flame.fill", text: String(format: "Avg RPE %.1f (high)", avgRPE), color: Pulse.critical))
+                factorList.append(FatigueFactor(icon: "flame.fill", text: Tr.f("Avg RPE %.1f (high)", avgRPE), color: Pulse.critical))
             } else if avgRPE >= 7 {
-                factorList.append(FatigueFactor(icon: "flame", text: String(format: "Avg RPE %.1f", avgRPE), color: Pulse.nutrition))
+                factorList.append(FatigueFactor(icon: "flame", text: Tr.f("Avg RPE %.1f", avgRPE), color: Pulse.nutrition))
             }
         }
 
         let consecutiveDays = countConsecutiveTrainingDays(sessions: thisWeek)
         if consecutiveDays >= 3 {
             score += Double(consecutiveDays) * 3
-            factorList.append(FatigueFactor(icon: "arrow.right.arrow.left", text: "\(consecutiveDays) consecutive training days", color: Pulse.critical))
+            factorList.append(FatigueFactor(icon: "arrow.right.arrow.left", text: Tr.f("%lld consecutive training days", consecutiveDays), color: Pulse.critical))
         }
 
         fatigueScore = min(100, Int(score))

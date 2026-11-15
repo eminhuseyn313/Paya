@@ -136,6 +136,7 @@ struct ContentView: View {
                 break
             }
         }
+        .celebrationPendingPresenter()
         .onChange(of: appState.dataRefreshTrigger) { _, _ in
             Task { await ExternalWorkoutImporter.importRecent(context: modelContext) }
         }
@@ -255,6 +256,19 @@ struct ContentView: View {
     private func mainTabs(state: AppState) -> some View {
         ZStack(alignment: .top) {
 
+            // The session bar sits ABOVE the tabs in a VStack, so tab content starts
+            // below it (an overlay slid over the first card on every tab).
+            VStack(spacing: 0) {
+                if appState.isSessionActive && selectedTab != 1 {
+                    FloatingSessionBar(
+                        appState: state,
+                        selectedTab: $selectedTab
+                    )
+                    .padding(.top, 4)
+                    .padding(.bottom, 6)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                }
+
             TabView(selection: $selectedTab) {
                 PulseDashboardView(selectedTab: $selectedTab)
                     .tabItem {
@@ -287,24 +301,17 @@ struct ContentView: View {
                     .tag(4)
             }
             .tint(Pulse.hydration)
+            // Owner decision: the tab bar stays visible (and full-size) during workouts.
+            .tabBarMinimizeBehavior(.never)
             .toolbarBackground(Pulse.surfaceElevatedFallback, for: .tabBar)
             .toolbarBackground(.visible, for: .tabBar)
             .onChange(of: selectedTab) { old, new in
                 guard old != new else { return }
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                appState.dataRefreshTrigger = UUID()
+                Haptics.light()
             }
-
-            // Floating session bar — appears on every tab except Train when session is active
-            if appState.isSessionActive && selectedTab != 1 {
-                FloatingSessionBar(
-                    appState: state,
-                    selectedTab: $selectedTab
-                )
-                .padding(.top, 4)
-                .zIndex(100)
-                .animation(.spring(response: 0.4), value: appState.isSessionActive)
             }
+            .background(Pulse.canvasFallback.ignoresSafeArea(edges: .top))
+            .animation(.spring(response: 0.4), value: appState.isSessionActive)
 
             MilestoneToastOverlay()
                 .zIndex(200)
@@ -336,10 +343,17 @@ struct ContentView: View {
 
     private func applyPendingIntentNavigation() {
         let key = PayaIntentNavigation.requestedTabKey
-        guard UserDefaults.standard.object(forKey: key) != nil else { return }
-        let tab = UserDefaults.standard.integer(forKey: key)
-        UserDefaults.standard.removeObject(forKey: key)
-        selectedTab = tab
+        if UserDefaults.standard.object(forKey: key) != nil {
+            let tab = UserDefaults.standard.integer(forKey: key)
+            UserDefaults.standard.removeObject(forKey: key)
+            selectedTab = tab
+        }
+        if let route = UserDefaults.standard.string(forKey: "paya_pending_notification_route") {
+            UserDefaults.standard.removeObject(forKey: "paya_pending_notification_route")
+            // Routes that open a sheet live on Home.
+            if route != "home" || selectedTab != 0 { selectedTab = 0 }
+            appState.pendingNotificationRoute = route
+        }
     }
 
     private func bootstrapProfiles() {

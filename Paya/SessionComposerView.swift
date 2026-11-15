@@ -161,7 +161,7 @@ struct SessionComposerView: View {
         exercise.orderIndex = other.orderIndex
         other.orderIndex = tmp
         touchLastEdited()
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
     }
 
     /// Toggles a superset link between an exercise and the next one in
@@ -184,7 +184,7 @@ struct SessionComposerView: View {
             next.supersetGroup = group
         }
         touchLastEdited()
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
     }
 
     private func remove(_ exercise: CustomSessionExercise) {
@@ -196,11 +196,12 @@ struct SessionComposerView: View {
             ex.orderIndex = idx
         }
         touchLastEdited()
-        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        Haptics.warning()
     }
 
     private func add(fromLibrary libraryExercise: Exercise) {
         guard let custom = custom else { return }
+        guard !CustomSessionStore.containsExercise(named: libraryExercise.name, in: custom) else { return }
         let nextIndex = (custom.exercises.map { $0.orderIndex }.max() ?? -1) + 1
         let primaryMuscle = libraryExercise.primaryMuscles.first ?? "General"
         let cse = CustomSessionExercise(
@@ -220,13 +221,13 @@ struct SessionComposerView: View {
         modelContext.insert(cse)
         cse.session = custom
         touchLastEdited()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
     }
 
     private func reset() {
         CustomSessionStore.resetToDefault(code: dayCode, context: modelContext)
         custom = nil
-        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        Haptics.warning()
         dismiss()
         onSave()
     }
@@ -570,6 +571,7 @@ struct LibraryPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     var db: ExerciseDatabase = .shared
 
+    var addedNames: Set<String> = []
     let onPick: (Exercise) -> Void
 
     @State private var filter: ExerciseDatabase.Filter = ExerciseDatabase.Filter()
@@ -612,7 +614,7 @@ struct LibraryPickerSheet: View {
                     ScrollView {
                         LazyVStack(spacing: 8) {
                             ForEach(Array(results.enumerated()), id: \.element.id) { index, exercise in
-                                ExerciseRow(exercise: exercise) {
+                                ExerciseRow(exercise: exercise, isAdded: addedNames.contains(exercise.name.lowercased())) {
                                     onPick(exercise)
                                     dismiss()
                                 }

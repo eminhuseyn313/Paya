@@ -88,6 +88,6 @@ struct TrainingBlockCard: View {
         isRebuilding = false
         reload()
         onRebuilt()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
     }
 }

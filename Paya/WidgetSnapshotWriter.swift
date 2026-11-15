@@ -71,6 +71,8 @@ enum WidgetSnapshotWriter {
         nextExercises: [String]? = nil
     ) {
         guard let defaults = UserDefaults(suiteName: appGroupId) else { return }
+        // Mirror the in-app language so the widget (separate process) can match it.
+        defaults.set(UserDefaults.standard.string(forKey: "paya_language") ?? "system", forKey: "paya_language")
         let snapshot = PayaWidgetSnapshot(
             recoveryScore: recoveryScore,
             recoveryBand: recoveryBand,

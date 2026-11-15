@@ -1,0 +1,547 @@
+import SwiftUI
+
+// MARK: - Live Dock
+//
+// ONE bottom dock for the whole Train tab. Before this, a safeAreaInset on the
+// NavigationStack stacked rest bar + smart-rest hint + a 3 pt progress line + discard
+// + Finish (70-200 pt, varying), while the scroll content ended in a fixed 100 pt
+// spacer, so the current set, "+ Set" and the add-exercise card slid under overlays
+// and text printed over text. Now exactly one view, with one opaque background, is
+// applied as a safeAreaInset on the ScrollView itself; its height is measured with a
+// PreferenceKey so scroll targets can be re-aimed whenever it changes size.
+//
+// States
+//   start    pre-session: one full-width "Start X" button
+//   ready    one full-width "Log set N" button (thumb zone)
+//   resting  one calm card: countdown + thin progress, -15 / +15 / Skip, next-set preview,
+//            smart-rest hint folded into one truncated line (info behind the (i))
+//   between  "Next: <exercise>" primary + add-exercise
+//   finish   every visible exercise is done: Finish becomes the primary
+// Discard and the quiet Finish live in the top bar / its menu, not here.
+
+struct LiveDockHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+enum LiveFormat {
+    static func number(_ w: Double) -> String {
+        if w.truncatingRemainder(dividingBy: 1) == 0 { return String(format: "%.0f", w) }
+        let one = (w * 10).rounded() / 10
+        return abs(w - one) < 0.01 ? String(format: "%.1f", w) : String(format: "%.2f", w)
+    }
+
+    /// "17.5 kg × 12" / "12 reps" / "30 s" depending on how the exercise is measured.
+    @MainActor
+    static func setValue(weightKg: Double, reps: Int, exercise: ExerciseDefinition, vm: TrainViewModel, useLbs: Bool) -> String {
+        if vm.showsWeightField(for: exercise) {
+            let w = useLbs ? weightKg * 2.20462 : weightKg
+            return "\(number(w)) \(useLbs ? "lbs" : "kg") × \(reps)"
+        }
+        return exercise.measurement == .timed ? "\(reps) s" : "\(reps) \(Tr.t("reps"))"
+    }
+}
+
+// MARK: - One logging path (dock button, number pad "complete")
+
+extension TrainViewModel {
+    /// Logs the set exactly like the old checkmark did: toggle, smart rest, watch push.
+    func logSetWithRest(exerciseId: String, setIndex: Int, exercise: ExerciseDefinition,
+                        color: Color, profile: UserProfile) {
+        guard let st = exerciseStates[exerciseId], st.sets.indices.contains(setIndex),
+              !st.sets[setIndex].isCompleted else { return }
+        // Logging the next set ends any "ready / overdue" tracking from the previous rest.
+        SmartRestCoach.shared.userStartedNextSet()
+        withAnimation(.spring(response: 0.25)) {
+            toggleSet(exerciseId: exerciseId, setIndex: setIndex)
+        }
+        Haptics.medium()
+        guard let updated = exerciseStates[exerciseId], updated.sets.indices.contains(setIndex) else { return }
+        let set = updated.sets[setIndex]
+        if !skipsRestTimer(afterExerciseId: exerciseId) {
+            let smartRest = RestTimerManager.smartRest(
+                for: exercise,
+                history: RestTimerManager.shared.restHistory[exercise.id],
+                currentHR: LiveHRManager.shared.currentBPM,
+                peakHR: RestTimerManager.shared.peakBPM,
+                lastSetRPE: set.rpe,
+                lastSetWeightKg: set.weightKg,
+                personal: RestTimerManager.personalization(from: appStateRef?.profile)
+            )
+            RestTimerManager.shared.start(
+                seconds: smartRest,
+                exerciseName: exercise.name,
+                sessionColor: color,
+                profile: profile,
+                exerciseId: exercise.id,
+                exerciseIsHeavy: RestReadinessEngine.isHeavy(exercise: exercise),
+                lastSetRPE: set.rpe
+            )
+        }
+        pushWatchSnapshot()
+    }
+}
+
+// MARK: - Dock
+
+struct LiveDock: View {
+    @Environment(AppState.self) private var appState
+    var vm: TrainViewModel
+    var visible: [ExerciseDefinition]
+    var activeId: String?
+    var allDone: Bool
+    var onStart: () -> Void
+    var onFinish: () -> Void
+    var onAddExercise: () -> Void
+
+    @State var showRestInfo = false
+
+    private enum Mode { case start, ready, resting, between, finish }
+
+    private var rest: RestTimerManager { RestTimerManager.shared }
+    private var useLbs: Bool { appState.profile.prefersLbs }
+    private var color: Color { vm.selectedDayColor }
+
+    private var activeExercise: ExerciseDefinition? {
+        guard let activeId else { return nil }
+        return visible.first { $0.id == activeId }
+    }
+
+    private var mode: Mode {
+        guard vm.isSessionActive else { return .start }
+        if rest.isActive { return .resting }
+        if allDone { return .finish }
+        if let ex = activeExercise, vm.exerciseStates[ex.id]?.allSetsCompleted == false { return .ready }
+        return .between
+    }
+
+    private var nextExerciseNeedingWork: ExerciseDefinition? {
+        visible.first { $0.id != activeId && vm.exerciseStates[$0.id]?.allSetsCompleted != true }
+    }
+
+    var body: some View {
+        VStack(spacing: 10) {
+            switch mode {
+            case .start: startButton
+            case .ready: readyContent
+            case .resting: restingCard
+            case .between: betweenContent
+            case .finish: finishContent
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 10)
+        .frame(maxWidth: .infinity)
+        // One opaque surface: nothing from the scroll content can show through the dock.
+        .background(Pulse.surfaceFallback)
+        .overlay(alignment: .top) {
+            Rectangle().fill(Color.white.opacity(0.08)).frame(height: 0.5)
+        }
+        .background(
+            GeometryReader { geo in
+                Color.clear.preference(key: LiveDockHeightKey.self, value: geo.size.height)
+            }
+        )
+        .animation(.easeOut(duration: 0.22), value: mode)
+    }
+
+    // MARK: Primary button
+
+    private func primaryButton(_ title: String, detail: String? = nil, icon: String? = nil,
+                               tint: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                if let icon { Image(systemName: icon).font(.pulse(size: 16, weight: .bold)) }
+                Text(verbatim: title)
+                    .font(.pulse(size: 18, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                if let detail {
+                    Text(verbatim: "·").opacity(0.6)
+                    Text(verbatim: detail)
+                        .font(.pulse(size: 15, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .opacity(0.9)
+                }
+            }
+            .foregroundColor(.white)
+            .frame(maxWidth: .infinity, minHeight: 60)
+            .background(tint)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PulsePress())
+    }
+
+    private var startButton: some View {
+        primaryButton(Tr.f("Start %@ workout", vm.selectedDay.code), icon: "play.fill", tint: color) {
+            onStart()
+        }
+    }
+
+    // MARK: Ready
+
+    @ViewBuilder
+    private var readyContent: some View {
+        CoachLineView(vm: vm)
+        if vm.undoTarget != nil {
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.circle.fill").foregroundColor(Pulse.positive)
+                Text("Logged")
+                    .font(.pulse(size: 13, weight: .semibold))
+                    .foregroundColor(Pulse.textSecondary)
+                Spacer(minLength: 4)
+                Button("Undo") { vm.undoLastLoggedSet() }
+                    .font(.pulse(size: 14, weight: .bold))
+                    .foregroundColor(color)
+                    .frame(minWidth: 52, minHeight: 44)
+            }
+        }
+        if SmartRestCoach.shared.isTracking {
+            SmartRestHintView(compact: true)
+        }
+        if let ex = activeExercise, let st = vm.exerciseStates[ex.id],
+           let idx = st.sets.firstIndex(where: { !$0.isCompleted }) {
+            let set = st.sets[idx]
+            primaryButton(
+                Tr.f("Log set %d", set.setNumber),
+                detail: LiveFormat.setValue(weightKg: set.weightKg, reps: set.reps, exercise: ex, vm: vm, useLbs: useLbs),
+                icon: "checkmark",
+                tint: color
+            ) {
+                vm.logSetWithRest(exerciseId: ex.id, setIndex: idx, exercise: ex, color: color, profile: appState.profile)
+            }
+            .contextMenu {
+                // The old "Same ✓": copy the set above (or last session) and log it.
+                if canRepeat(st, idx, ex) {
+                    Button {
+                        withAnimation(.spring(response: 0.25)) {
+                            vm.repeatAndComplete(exerciseId: ex.id, setIndex: idx, exercise: ex,
+                                                 sessionColor: color, profile: appState.profile)
+                        }
+                        Haptics.medium()
+                        vm.pushWatchSnapshot()
+                    } label: { Label("Log same as previous", systemImage: "arrow.uturn.down") }
+                }
+            }
+        }
+    }
+
+    private func canRepeat(_ st: TrainViewModel.ExerciseState, _ idx: Int, _ ex: ExerciseDefinition) -> Bool {
+        if idx > 0 { return st.sets[idx - 1].isCompleted }
+        return vm.previousData(for: ex) != nil
+    }
+
+    // MARK: Resting
+
+    private var nextPreview: String? {
+        guard let ex = activeExercise, let st = vm.exerciseStates[ex.id] else { return nil }
+        if let idx = st.sets.firstIndex(where: { !$0.isCompleted }) {
+            let s = st.sets[idx]
+            return Tr.f("Next: %@", LiveFormat.setValue(weightKg: s.weightKg, reps: s.reps, exercise: ex, vm: vm, useLbs: useLbs))
+        }
+        if let next = nextExerciseNeedingWork { return Tr.f("Next: %@", next.name) }
+        return nil
+    }
+
+    /// Timer + one status word, next set, one message line, then the buttons.
+    private var restingCard: some View {
+        let mins = rest.secondsRemaining / 60
+        let secs = rest.secondsRemaining % 60
+        let advice = SmartRestCoach.shared.isTracking ? SmartRestCoach.shared.advice : nil
+        let ready = advice?.state == .ready
+        let overdue = advice?.state == .overdue
+        let tint: Color = ready ? Pulse.positive : color
+        return VStack(spacing: 8) {
+            HStack(alignment: .center, spacing: 10) {
+                Text(String(format: "%d:%02d", mins, secs))
+                    .font(.pulse(size: 36, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(tint)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: ready ? Tr.t("Ready") : (overdue ? Tr.t("Overdue") : Tr.t("Resting")))
+                        .font(.pulse(size: 15, weight: .bold))
+                        .foregroundColor(ready ? Pulse.positive : (overdue ? Pulse.warning : Pulse.textPrimary))
+                    if let reason = advice?.reason {
+                        Text(verbatim: reason)
+                            .font(.pulse(size: 11))
+                            .foregroundColor(Pulse.textTertiary)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 0)
+                if advice != nil {
+                    Button { showRestInfo = true } label: {
+                        Image(systemName: "info.circle")
+                            .font(.pulse(size: 15))
+                            .foregroundColor(Pulse.textTertiary)
+                            .frame(width: 36, height: 44)
+                    }
+                    .accessibilityLabel("How is this measured?")
+                }
+            }
+            .sheet(isPresented: $showRestInfo) { SmartRestInfoSheet() }
+
+            if rest.totalSeconds > 0 {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.white.opacity(0.08))
+                        Capsule().fill(tint.opacity(0.85))
+                            .frame(width: geo.size.width * CGFloat(max(0, min(1, Double(rest.secondsRemaining) / Double(rest.totalSeconds)))))
+                            .animation(.linear(duration: 1), value: rest.secondsRemaining)
+                    }
+                }
+                .frame(height: 4)
+            }
+
+            HStack(spacing: 8) {
+                if let preview = nextPreview {
+                    Text(verbatim: preview)
+                        .font(.pulse(size: 15, weight: .semibold))
+                        .foregroundColor(Pulse.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                Spacer(minLength: 4)
+                if vm.undoTarget != nil {
+                    Button("Undo") { vm.undoLastLoggedSet() }
+                        .font(.pulse(size: 14, weight: .bold))
+                        .foregroundColor(Pulse.textSecondary)
+                        .frame(minWidth: 52, minHeight: 32)
+                }
+            }
+
+            CoachLineView(vm: vm, tip: restTip)
+
+            HStack(spacing: 8) {
+                restAdjustButton("−15", -15, "Subtract 15 seconds")
+                restAdjustButton("+15", 15, "Add 15 seconds")
+                Button {
+                    SmartRestCoach.shared.userStartedNextSet()
+                    rest.skip()
+                    Haptics.light()
+                } label: {
+                    Text(ready ? "Start set" : "Skip rest")
+                        .font(.pulse(size: 16, weight: .bold))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(tint)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+                .buttonStyle(PulsePress())
+            }
+        }
+    }
+
+    private func restAdjustButton(_ title: String, _ seconds: Int, _ a11y: LocalizedStringKey) -> some View {
+        Button { rest.add(seconds); Haptics.light() } label: {
+            Text(verbatim: title)
+                .font(.pulse(size: 15, weight: .bold))
+                .monospacedDigit()
+                .foregroundColor(Pulse.textPrimary)
+                .frame(width: 64, height: 48)
+                .background(Color.white.opacity(0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(a11y)
+    }
+
+    /// One breathing/tempo cue under the next-set preview once the set comment has faded.
+    private var restTip: String? {
+        guard let ex = activeExercise, let st = vm.exerciseStates[ex.id] else { return nil }
+        return vm.coachRestTip(for: ex, afterSet: st.completedSetsCount)
+    }
+
+    // MARK: Between exercises
+
+    @ViewBuilder
+    private var betweenContent: some View {
+        CoachLineView(vm: vm)
+        if vm.undoTarget != nil {
+            HStack {
+                Image(systemName: "checkmark.circle.fill").foregroundColor(Pulse.positive)
+                Text("Logged").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                Spacer()
+                Button("Undo") { vm.undoLastLoggedSet() }
+                    .font(.pulse(size: 14, weight: .bold)).foregroundColor(color)
+                    .frame(minWidth: 52, minHeight: 44)
+            }
+        }
+        HStack(spacing: 10) {
+            if let next = nextExerciseNeedingWork {
+                primaryButton(Tr.f("Next: %@", next.name), icon: "arrow.right", tint: color) {
+                    Haptics.light()
+                    vm.focusExercise(exerciseId: next.id)
+                }
+            } else {
+                Spacer(minLength: 0)
+            }
+            addExerciseButton
+        }
+    }
+
+    private var addExerciseButton: some View {
+        Button(action: onAddExercise) {
+            Image(systemName: "plus")
+                .font(.pulse(size: 20, weight: .bold))
+                .foregroundColor(Pulse.energy)
+                .frame(width: 60, height: 60)
+                .background(Pulse.energy.opacity(0.12))
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityLabel("Add exercise")
+    }
+
+    // MARK: Finish
+
+    @ViewBuilder
+    private var finishContent: some View {
+        CoachLineView(vm: vm)
+        HStack(spacing: 10) {
+            primaryButton(Tr.t("Finish workout"), icon: "checkmark.circle.fill", tint: Pulse.positive) {
+                onFinish()
+            }
+            addExerciseButton
+        }
+    }
+}
+
+// MARK: - Live top-bar pieces
+
+/// Elapsed session time. `tick` is the view's 1 Hz counter so the label refreshes.
+struct LiveElapsedLabel: View {
+    var vm: TrainViewModel
+    var tick: Int
+
+    var body: some View {
+        let _ = tick
+        HStack(spacing: 5) {
+            if !vm.isSessionPaused {
+                Circle().fill(Pulse.positive).frame(width: 7, height: 7).modifier(PulseModifier())
+            }
+            Text(vm.sessionDurationFormatted)
+                .font(.pulse(size: 16, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundColor(vm.isSessionPaused ? Pulse.textSecondary : Pulse.textPrimary)
+        }
+    }
+}
+
+/// "3/8" with a tiny set-progress ring; opens the exercises sheet.
+struct ExerciseCounterChip: View {
+    var vm: TrainViewModel
+    var visible: [ExerciseDefinition]
+    var activeId: String?
+    var action: () -> Void
+
+    private var progress: Double {
+        let total = visible.reduce(0) { $0 + (vm.exerciseStates[$1.id]?.sets.count ?? $1.sets) }
+        let done = visible.reduce(0) { $0 + (vm.exerciseStates[$1.id]?.completedSetsCount ?? 0) }
+        return total > 0 ? Double(done) / Double(total) : 0
+    }
+
+    var body: some View {
+        let index = (visible.firstIndex { $0.id == activeId } ?? 0) + 1
+        Button(action: action) {
+            HStack(spacing: 6) {
+                ZStack {
+                    Circle().stroke(Color.white.opacity(0.12), lineWidth: 2.5)
+                    Circle().trim(from: 0, to: progress)
+                        .stroke(vm.selectedDayColor, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                }
+                .frame(width: 16, height: 16)
+                Text(verbatim: "\(index)/\(visible.count)")
+                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(Pulse.textPrimary)
+                Image(systemName: "chevron.down")
+                    .font(.pulse(size: 9, weight: .bold))
+                    .foregroundColor(Pulse.textTertiary)
+            }
+            .padding(.horizontal, 10)
+            .frame(minHeight: 36)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Tr.f("Exercise %d of %d", index, visible.count))
+        .accessibilityHint(Tr.t("Show all exercises"))
+    }
+}
+
+/// Live heart rate with its unit ("♥ 128 bpm") from the watch / chest strap.
+/// Shows a dash when there is no signal, so "no data" is distinguishable from "not shown".
+struct LiveHeartRateLabel: View {
+    var hr: LiveHRManager = .shared
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "heart.fill")
+                .font(.pulse(size: 11))
+                .foregroundColor(hr.currentBPM == nil ? Pulse.textTertiary : .red)
+            if let bpm = hr.currentBPM {
+                Text(verbatim: "\(bpm)")
+                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(hr.currentZone?.color ?? Pulse.textPrimary)
+                Text(verbatim: Tr.t("bpm"))
+                    .font(.pulse(size: 10, weight: .semibold))
+                    .foregroundColor(Pulse.textTertiary)
+            } else {
+                Text(verbatim: "--")
+                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                    .foregroundColor(Pulse.textTertiary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(hr.currentBPM.map { Tr.f("Heart rate %d bpm", $0) } ?? Tr.t("Heart rate unavailable"))
+    }
+}
+
+// MARK: - Pre-session slim row (muscle names translated)
+
+struct PulseSlimExerciseRow: View {
+    let number: Int
+    let exercise: ExerciseDefinition
+    let color: Color
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 12) {
+                Text("\(number)")
+                    .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                    .foregroundColor(color)
+                    .frame(width: 30, height: 30)
+                    .background(color.opacity(0.15))
+                    .clipShape(Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: exercise.name)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                    Text(verbatim: "\(exercise.sets) × \(exercise.repRange.display) · \(MuscleNames.display(exercise.muscleGroup))")
+                        .font(.caption)
+                        .foregroundColor(Pulse.textSecondary)
+                        .lineLimit(1)
+                }
+                Spacer()
+                Image(systemName: "chevron.down")
+                    .font(.caption.weight(.bold))
+                    .foregroundColor(Pulse.textTertiary)
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 60)
+            .background(Pulse.surfaceFallback)
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityLabel(exercise.name)
+    }
+}

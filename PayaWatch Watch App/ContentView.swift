@@ -7,6 +7,7 @@ import WatchKit
 struct ContentView: View {
     @State private var workout = WorkoutManager.shared
     @State private var wc = WatchConnectivityManager.shared
+    @State private var selectedPage = 0
 
     var body: some View {
         Group {
@@ -15,15 +16,25 @@ struct ContentView: View {
             } else if let summary = workout.lastSummary {
                 SummaryView(summary: summary)
             } else {
-                TabView {
-                    TodayView()
+                TabView(selection: $selectedPage) {
+                    TodayView(onStartPlannedWorkout: { selectedPage = 1 })
+                        .tag(0)
                     StartWorkoutView()
+                        .tag(1)
                     ReadinessGlanceView()
-                    if !wc.meds.isEmpty { MedsView() }
+                        .tag(2)
+                    if !wc.meds.isEmpty {
+                        MedsView()
+                            .tag(3)
+                    }
                     WaterView()
+                        .tag(4)
                     QuickLogView()
+                        .tag(5)
                     BreathworkView()
+                        .tag(6)
                     QuickCheckInView()
+                        .tag(7)
                 }
                 // Digital Crown moves between screens (Apple's recommended
                 // watchOS navigation); the active-workout pager stays
@@ -91,6 +102,7 @@ private func flareColor(_ level: String) -> Color {
 struct TodayView: View {
     @State private var wc = WatchConnectivityManager.shared
     @State private var offline = OfflineSessionManager.shared
+    let onStartPlannedWorkout: () -> Void
 
     var body: some View {
         ScrollView {
@@ -106,13 +118,21 @@ struct TodayView: View {
                         .foregroundColor(WatchPulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text("Your daily briefing appears here once Paya has today's data.")
-                        .font(.pulse(size: 12))
-                        .foregroundColor(WatchPulse.textSecondary)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Image(systemName: "iphone.and.arrow.forward")
+                            .font(.pulse(size: 22, weight: .semibold))
+                            .foregroundColor(WatchPulse.recovery)
+                        Text("Your daily briefing appears here once Paya has today's data.")
+                            .font(.pulse(size: 12))
+                            .foregroundColor(WatchPulse.textSecondary)
+                        Text("Open Paya on your iPhone to sync.")
+                            .font(.pulse(size: 11, weight: .semibold))
+                            .foregroundColor(WatchPulse.textPrimary.opacity(0.8))
+                    }
                 }
 
                 if let score = wc.phoneReadinessScore {
-                    chip("bolt.heart.fill", "Readiness \(score)\(wc.phoneReadinessBand.map { " · \($0)" } ?? "")", WatchPulse.recovery)
+                    chip("bolt.heart.fill", "Readiness \(score)\(wc.phoneReadinessBand.map { " · \($0)" } ?? "")\(readinessAgeSuffix)", WatchPulse.recovery)
                     if let verdict = verdict(for: wc.phoneReadinessBand) {
                         Text(verdict)
                             .font(.pulse(size: 14, weight: .bold, design: .rounded))
@@ -133,6 +153,14 @@ struct TodayView: View {
                 }
                 if offline.hasPlan {
                     chip("list.bullet.clipboard", "\(offline.dayName) · \(offline.plan.count) exercises", WatchPulse.ai)
+
+                    Button(action: onStartPlannedWorkout) {
+                        Label("Start planned workout", systemImage: "play.fill")
+                            .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(WatchPulse.positive)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -141,6 +169,14 @@ struct TodayView: View {
     }
 
     /// A plain-language read of the readiness band — wording only, no new calculation.
+    /// " · 9h ago" once the score pushed from the iPhone is more than 6 hours old,
+    /// so an old number is never presented as today's.
+    private var readinessAgeSuffix: String {
+        guard let ts = wc.phoneReadinessTimestamp else { return "" }
+        let hours = Int(Date().timeIntervalSince(ts) / 3600)
+        return hours >= 6 ? " · \(hours)h ago" : ""
+    }
+
     private func verdict(for band: String?) -> String? {
         switch band?.lowercased() {
         case "primed": return "Good day to push"
@@ -291,7 +327,7 @@ struct QuickLogView: View {
                         weightSent = true
                         Task { try? await Task.sleep(for: .seconds(2)); weightSent = false }
                     } label: {
-                        Text(weightSent ? "✓ Saved" : "Save weight")
+                        Text(weightSent ? String(localized: "✓ Saved") : String(localized: "Save weight"))
                             .font(.pulse(size: 13, weight: .bold, design: .rounded))
                             .frame(maxWidth: .infinity, minHeight: 34)
                     }
@@ -412,7 +448,7 @@ struct StartWorkoutView: View {
                     .tracking(1)
 
                 StartRow(symbol: "list.bullet.clipboard.fill",
-                         title: "Today's session",
+                         title: String(localized: "Today's session"),
                          subtitle: sessionSubtitle,
                          tint: WatchPulse.recovery) {
                     pendingStart = .phone
@@ -420,21 +456,21 @@ struct StartWorkoutView: View {
 
                 if let rec = offline.recoverable, !workout.isActive {
                     StartRow(symbol: "arrow.triangle.2.circlepath",
-                             title: "Unfinished workout",
-                             subtitle: "\(rec.logged.count) sets · tap to save to iPhone",
+                             title: String(localized: "Unfinished workout"),
+                             subtitle: String(localized: "\(rec.logged.count) sets · tap to save to iPhone"),
                              tint: WatchPulse.warning) {
                         WKInterfaceDevice.current().play(.success)
                         offline.saveRecoverableToPhone()
                     }
-                    StartRow(symbol: "trash", title: "Discard it", subtitle: nil, tint: WatchPulse.critical) {
+                    StartRow(symbol: "trash", title: String(localized: "Discard it"), subtitle: nil, tint: WatchPulse.critical) {
                         offline.discardRecoverable()
                     }
                 }
 
                 if offline.hasPlan {
                     StartRow(symbol: "iphone.slash",
-                             title: "Plan · no phone",
-                             subtitle: "\(offline.dayName) · \(offline.plan.count) exercises",
+                             title: String(localized: "Plan · no phone"),
+                             subtitle: String(localized: "\(offline.dayName) · \(offline.plan.count) exercises"),
                              tint: WatchPulse.positive) {
                         pendingStart = .offline
                     }
@@ -544,7 +580,9 @@ private struct ControlsPage: View {
     @State private var confirmEnd = false
 
     @State private var detector = MotionSetDetector.shared
+    @State private var motionSamples = ConfirmedMotionSampleStore.shared
     @State private var showNote = false
+    @State private var showClearMotionSamples = false
     @State private var noteText = ""
 
     var body: some View {
@@ -555,7 +593,7 @@ private struct ControlsPage: View {
                     confirmEnd = true
                 }
                 control(symbol: workout.isPaused ? "play.fill" : "pause.fill",
-                        label: workout.isPaused ? "Resume" : "Pause",
+                        label: workout.isPaused ? String(localized: "Resume") : String(localized: "Pause"),
                         color: WatchPulse.warning) {
                     workout.isPaused ? workout.resume() : workout.pause()
                     WKInterfaceDevice.current().play(.click)
@@ -568,26 +606,26 @@ private struct ControlsPage: View {
             if workout.linkedToPhone || OfflineSessionManager.shared.isActive {
                 if wc.flareEnabled && !OfflineSessionManager.shared.isActive {
                     PillToggle(symbol: "exclamationmark.triangle.fill",
-                               title: "Light day",
+                               title: String(localized: "Light day"),
                                isOn: wc.isFlareDay,
                                tint: WatchPulse.warning) {
                         wc.setFlareDay(!wc.isFlareDay)
                     }
                 }
                 if wc.sessionActive && wc.showsWeightField && !OfflineSessionManager.shared.isActive {
-                    PillButton(symbol: "flame.fill", title: "Add warm-up sets", tint: WatchPulse.energy) {
+                    PillButton(symbol: "flame.fill", title: String(localized: "Add warm-up sets"), tint: WatchPulse.energy) {
                         WKInterfaceDevice.current().play(.click)
                         wc.requestWarmups()
                     }
                 }
                 if wc.sessionActive && !OfflineSessionManager.shared.isActive {
-                    PillButton(symbol: "mic.fill", title: "Add note", tint: WatchPulse.hydration) {
+                    PillButton(symbol: "mic.fill", title: String(localized: "Add note"), tint: WatchPulse.hydration) {
                         noteText = ""
                         showNote = true
                     }
                 }
                 PillButton(symbol: "metronome.fill",
-                           title: detector.tempoSeconds == 0 ? "Tempo taps · off" : "Tempo taps · \(detector.tempoSeconds) s",
+                           title: detector.tempoSeconds == 0 ? String(localized: "Tempo taps · off") : String(localized: "Tempo taps · \(detector.tempoSeconds) s"),
                            tint: WatchPulse.positive) {
                     let order = [0, 2, 3, 4]
                     let i = order.firstIndex(of: detector.tempoSeconds) ?? 0
@@ -595,11 +633,26 @@ private struct ControlsPage: View {
                     WKInterfaceDevice.current().play(.click)
                 }
                 PillToggle(symbol: "waveform.path",
-                           title: "Auto sets · beta",
+                           title: String(localized: "Auto sets · beta"),
                            isOn: detector.enabled,
                            tint: WatchPulse.ai) {
                     detector.enabled.toggle()
                     if detector.enabled { detector.start() }
+                }
+                PillToggle(symbol: "waveform.path.ecg",
+                           title: String(localized: "Local motion examples · \(motionSamples.sampleCount)"),
+                           isOn: motionSamples.isEnabled,
+                           tint: WatchPulse.recovery) {
+                    motionSamples.setEnabled(!motionSamples.isEnabled)
+                }
+                Text("Confirmed rhythmic sets save compact features labeled with the selected exercise, on this Watch only. Correct the exercise before logging if needed. No raw movement or heart rate is saved.")
+                    .font(.pulse(size: 9))
+                    .foregroundColor(WatchPulse.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if motionSamples.sampleCount > 0 {
+                    PillButton(symbol: "trash", title: String(localized: "Clear local examples"), tint: WatchPulse.critical) {
+                        showClearMotionSamples = true
+                    }
                 }
             }
         }
@@ -627,6 +680,14 @@ private struct ControlsPage: View {
                 if workout.linkedToPhone || OfflineSessionManager.shared.isActive { wc.endSession() } else { workout.end() }
             }
             Button("Keep Going", role: .cancel) {}
+        }
+        .alert("Clear saved motion examples?", isPresented: $showClearMotionSamples) {
+            Button("Clear Examples", role: .destructive) {
+                motionSamples.clearAll()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This permanently deletes the compact examples stored on this Watch.")
         }
     }
 
@@ -686,7 +747,7 @@ private struct PillToggle: View {
                 Image(systemName: symbol).font(.pulse(size: 12, weight: .semibold))
                 Text(title).font(.pulse(size: 12, weight: .semibold, design: .rounded)).lineLimit(1)
                 Spacer(minLength: 0)
-                Text(isOn ? "ON" : "OFF")
+                Text(isOn ? String(localized: "ON") : String(localized: "OFF"))
                     .font(.pulse(size: 10, weight: .black, design: .rounded))
             }
             .foregroundColor(isOn ? tint : WatchPulse.textSecondary)
@@ -710,7 +771,7 @@ private struct MetricsPage: View {
                 HStack(spacing: 4) {
                     Image(systemName: workout.kind.symbol)
                         .font(.pulse(size: 10, weight: .semibold))
-                    Text(workout.isPaused ? "PAUSED" : workout.kind.title.uppercased())
+                    Text(workout.isPaused ? String(localized: "PAUSED") : workout.kind.title.uppercased())
                         .font(.pulse(size: 10, weight: .black, design: .rounded))
                         .tracking(0.8)
                 }
@@ -767,16 +828,31 @@ private struct MetricsPage: View {
 
 private enum CrownTarget { case weight, reps }
 
+struct SetCoachSummary: Equatable {
+    let actualReps: Int
+    let targetReps: Int
+    let repTargetStatus: String
+    /// Weight actually lifted / planned, already formatted in the display unit (nil for bodyweight).
+    let actualLoad: String?
+    let targetLoad: String?
+    let unit: String
+    let peakHeartRate: Int?
+    var metTarget: Bool { actualReps >= targetReps }
+}
+
 private struct LogSetPage: View {
+    @State private var showExercisePicker = false
     @State private var wc = WatchConnectivityManager.shared
     @State private var workout = WorkoutManager.shared
     @State private var detector = MotionSetDetector.shared
+    @State private var motionSamples = ConfirmedMotionSampleStore.shared
     @State private var weight: Double = 20   // in the user's display unit (kg or lb)
     @State private var reps: Int = 10
     @State private var crownTarget: CrownTarget = .weight
     @State private var crownProxy: Double = 20
     @State private var now: Date = .now
     @State private var hrCued = false
+    @State private var setSummary: SetCoachSummary?
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private var color: Color { Color(hex: wc.colorHex) }
@@ -796,31 +872,26 @@ private struct LogSetPage: View {
     private var weightMax: Double { lbs ? 900 : 400 }
     private var weightButtonStep: Double { lbs ? 5 : 2.5 }
     private func toDisplay(_ kg: Double) -> Double {
-        let step = lbs ? 2.5 : 1.25
-        return (kg * factor / step).rounded() * step
+        // Keep what the phone has (39 kg stays 39) — only trim float noise.
+        return (kg * factor * 10).rounded() / 10
     }
     private func fmt(_ v: Double) -> String {
         v.truncatingRemainder(dividingBy: 1) == 0 ? String(format: "%.0f", v)
             : String(format: "%.2f", v).replacingOccurrences(of: "0$", with: "", options: .regularExpression)
     }
-    private var lastHint: String? {
-        guard let r = wc.previousReps else { return nil }
-        if wc.showsWeightField, let w = wc.previousWeightKg, w > 0 {
-            return "last \(fmt(toDisplay(w)))×\(r)"
-        }
-        return "last \(r)\(wc.isTimed ? "s" : " reps")"
-    }
     private var crownRange: ClosedRange<Double> {
         crownTarget == .weight ? 0...weightMax : (wc.isTimed ? 5...300 : 1...50)
     }
     private var crownStep: Double {
-        crownTarget == .weight ? (lbs ? 2.5 : 1.25) : (wc.isTimed ? 5 : 1)
+        crownTarget == .weight ? (lbs ? 1 : 0.5) : (wc.isTimed ? 5 : 1)
     }
 
     var body: some View {
         Group {
             if isResting {
-                RestingView(wc: wc, now: now, heartRate: workout.heartRate, restStartPeak: workout.restStartPeak, hrReady: hrCued)
+                RestingView(wc: wc, now: now, heartRate: workout.heartRate,
+                            restStartPeak: workout.restStartPeak, hrReady: hrCued,
+                            setSummary: setSummary)
             } else {
                 logContent
             }
@@ -849,11 +920,19 @@ private struct LogSetPage: View {
             weight = toDisplay(wc.suggestedWeightKg)
             reps = wc.suggestedReps
             crownProxy = crownTarget == .weight ? weight : Double(reps)
-            detector.suspended = isResting
+            detector.suspended = isResting || workout.isPaused
             detector.start()
         }
         .onChange(of: wc.setLabel) { _, _ in
             if isLastSet { WKInterfaceDevice.current().play(.directionUp) }   // heads-up: final set
+        }
+        .onChange(of: wc.exerciseId) { _, _ in
+            detector.resetForExerciseChange()
+            setSummary = nil
+            wc.prBanner = nil   // a record belongs to the exercise it was set on
+        }
+        .onChange(of: detector.isInSet) { _, active in
+            if active { setSummary = nil }
         }
         .onChange(of: wc.prBanner) { _, text in
             guard text != nil else { return }
@@ -863,27 +942,16 @@ private struct LogSetPage: View {
                 wc.prBanner = nil
             }
         }
-        .overlay(alignment: .top) {
-            if let pr = wc.prBanner {
-                Text("🏆 New PR · \(pr)")
-                    .font(.pulse(size: 11, weight: .black, design: .rounded))
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(Capsule().fill(WatchPulse.warning))
-                    .foregroundColor(.black)
-                    .transition(.scale.combined(with: .opacity))
-            }
-        }
         .animation(.spring(response: 0.35), value: wc.prBanner)
         .onChange(of: isResting) { _, resting in
-            detector.suspended = resting
+            detector.suspended = resting || workout.isPaused
             if !resting { detector.consume() }
         }
-        .onChange(of: detector.detectedReps) { _, detected in
-            guard let detected else { return }
-            reps = min(wc.isTimed ? 300 : 50, max(1, detected + wc.repOffset))
+        .onChange(of: workout.isPaused) { _, paused in
+            detector.suspended = paused || isResting
+        }
+        .onChange(of: wc.setLabel) { _, _ in
+            reps = wc.suggestedReps
             if crownTarget == .reps { crownProxy = Double(reps) }
         }
         .onChange(of: wc.suggestedWeightKg) { _, v in
@@ -896,40 +964,97 @@ private struct LogSetPage: View {
         }
     }
 
-    private var logContent: some View {
-        VStack(spacing: 5) {
+
+    /// The watch's count, offered only after the set has stopped and when it is trustworthy.
+    private var repSuggestion: Int? {
+        guard !wc.isTimed, !detector.isInSet, let d = detector.detectedReps,
+              (detector.completedResult?.confidence ?? 0) >= 0.7 else { return nil }
+        let n = min(50, max(1, d + wc.repOffset))
+        return n == reps ? nil : n
+    }
+
+    private var shortSetLabel: String {
+        wc.setLabel.replacingOccurrences(of: "Set ", with: "").replacingOccurrences(of: " of ", with: "/")
+    }
+
+    /// One line, one message: live cue, then the rep suggestion, then set + heart rate.
+    @ViewBuilder
+    private var logHeader: some View {
+        if let cue = detector.liveCue {
+            Text(LiveSetCoach.text(for: cue))
+                .font(.pulse(size: 12, weight: .bold, design: .rounded))
+                .foregroundColor(cue == .tooFast ? WatchPulse.warning : WatchPulse.positive)
+        } else if let n = repSuggestion {
+            Button {
+                reps = n
+                if crownTarget == .reps { crownProxy = Double(n) }
+                WKInterfaceDevice.current().play(.click)
+            } label: {
+                Text("Watch saw \(n) · tap to use")
+                    .font(.pulse(size: 12, weight: .bold, design: .rounded))
+                    .foregroundColor(WatchPulse.positive)
+            }
+            .buttonStyle(.plain)
+        } else {
             HStack(spacing: 4) {
-                Text(wc.setLabel.replacingOccurrences(of: " of ", with: "/")
-                     + (detector.detectedReps.map { " · ≈\(max(1, $0 + wc.repOffset)) detected" } ?? lastHint.map { " · \($0)" } ?? ""))
-                    .font(.pulse(size: 10, weight: .black, design: .rounded))
+                Text("Set \(shortSetLabel)")
+                    .font(.pulse(size: 12, weight: .black, design: .rounded))
                     .foregroundColor(color)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Spacer(minLength: 0)
                 Image(systemName: "heart.fill")
-                    .font(.pulse(size: 9))
+                    .font(.pulse(size: 10))
                     .foregroundColor(hrZone(workout.heartRate, maxHR: wc.maxHR)?.color ?? WatchPulse.vitals)
                 Text(workout.heartRate.map(String.init) ?? "--")
-                    .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 13, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundColor(hrZone(workout.heartRate, maxHR: wc.maxHR)?.color ?? WatchPulse.textPrimary)
             }
+        }
+    }
 
-            Text(wc.exerciseName)
-                .font(.pulse(size: 14, weight: .bold, design: .rounded))
-                .foregroundColor(WatchPulse.textPrimary)
+    private var logContent: some View {
+        VStack(spacing: 4) {
+            logHeader
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            if isLastSet {
-                Text("LAST SET")
-                    .font(.pulse(size: 10, weight: .black, design: .rounded))
-                    .foregroundColor(WatchPulse.warning)
+
+            Button { showExercisePicker = true } label: {
+                HStack(spacing: 4) {
+                    Text(wc.exerciseName)
+                        .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                        .foregroundColor(WatchPulse.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    if wc.exerciseList.count > 1 {
+                        Image(systemName: "chevron.down.circle.fill")
+                            .font(.system(size: 11))
+                            .foregroundColor(WatchPulse.textTertiary)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .disabled(wc.exerciseList.count < 2)
+            .sheet(isPresented: $showExercisePicker) {
+                List(wc.exerciseList) { item in
+                    Button {
+                        wc.selectExercise(item.id)
+                        showExercisePicker = false
+                    } label: {
+                        HStack {
+                            Text(item.name).lineLimit(2)
+                            Spacer()
+                            if item.id == wc.exerciseId { Image(systemName: "checkmark") }
+                            else { Text("\(item.done)/\(item.total)").font(.caption2).foregroundColor(.secondary) }
+                        }
+                    }
+                }
             }
 
-            if wc.adjustPct != 0 && wc.showsWeightField {
-                Text(wc.adjustPct < 0 ? "↓ \(abs(wc.adjustPct))% for recovery" : "↑ \(wc.adjustPct)% progression")
-                    .font(.pulse(size: 9, weight: .bold, design: .rounded))
-                    .foregroundColor(wc.adjustPct < 0 ? WatchPulse.warning : WatchPulse.positive)
+            if let note = wc.supersetNote {
+                Text(note)
+                    .font(.pulse(size: 10, weight: .semibold, design: .rounded))
+                    .foregroundColor(WatchPulse.textTertiary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
 
             if wc.showsWeightField {
@@ -946,7 +1071,7 @@ private struct LogSetPage: View {
 
             StepperRow(
                 value: "\(reps)",
-                unit: wc.isTimed ? "sec" : "reps",
+                unit: wc.isTimed ? String(localized: "sec") : String(localized: "reps"),
                 isActive: crownTarget == .reps,
                 tint: color,
                 onSelect: { select(.reps) },
@@ -957,24 +1082,48 @@ private struct LogSetPage: View {
             Button {
                 WKInterfaceDevice.current().play(.success)
                 let recovery = workout.currentRecovery
+                let actualWeightKg = (weight / factor * 100).rounded() / 100
+                let targetWeightKg = wc.suggestedWeightKg
+                let targetStatus = reps >= wc.suggestedReps
+                    ? "target met"
+                    : "\(wc.suggestedReps - reps) below target"
+                setSummary = SetCoachSummary(
+                    actualReps: reps,
+                    targetReps: wc.suggestedReps,
+                    repTargetStatus: targetStatus,
+                    actualLoad: wc.showsWeightField ? fmt(weight) : nil,
+                    targetLoad: wc.showsWeightField ? fmt(toDisplay(targetWeightKg)) : nil,
+                    unit: unitLabel,
+                    peakHeartRate: workout.setPeakHR ?? workout.heartRate
+                )
                 workout.markSetEnd()
-                wc.logSet(weightKg: (weight / factor * 100).rounded() / 100, reps: reps,
-                          detected: detector.detectedReps, hrRecovery: recovery)
+                var effort: [String: Any] = [:]
+                if let r = detector.completedResult {
+                    effort["repTimes"] = r.repTimes.map { ($0 * 100).rounded() / 100 }
+                    effort["repAmps"] = r.repAmplitudes.map { ($0 * 10000).rounded() / 10000 }
+                    effort["setSeconds"] = r.durationSeconds
+                    effort["tempoPaced"] = detector.tempoSeconds > 0
+                    effort["detConf"] = (r.confidence * 100).rounded() / 100
+                    if let d = motionSamples.distanceFromUsual(exerciseID: wc.exerciseId, features: r.features) {
+                        effort["motionDistance"] = (d * 100).rounded() / 100
+                    }
+                    if let hr = detector.completedStartHR { effort["hrStart"] = hr }
+                    if let hr = detector.completedPeakHR { effort["hrPeak"] = hr }
+                    if let hr = workout.heartRate { effort["hrEnd"] = hr }
+                }
+                if let features = detector.completedFeatures {
+                    motionSamples.record(exerciseID: wc.exerciseId, features: features)
+                }
+                wc.logSet(weightKg: actualWeightKg, reps: reps,
+                          detected: (detector.completedResult?.confidence ?? 0) >= 0.7 ? detector.detectedReps : nil, hrRecovery: recovery, effort: effort)
                 detector.consume()
             } label: {
-                Text(wc.justLoggedSet ? "✓ Logged" : "Log Set")
+                Text(wc.justLoggedSet ? (wc.lastLogFailed ? String(localized: "✓ Saved offline") : String(localized: "✓ Logged")) : String(localized: "Log Set"))
                     .font(.pulse(size: 15, weight: .bold, design: .rounded))
                     .frame(maxWidth: .infinity, minHeight: 32)
             }
             .buttonStyle(.borderedProminent)
             .tint(wc.justLoggedSet ? WatchPulse.positive : color)
-
-            if wc.lastLogFailed {
-                Text("Saved on watch — syncs when iPhone is near")
-                    .font(.pulse(size: 9, weight: .semibold))
-                    .foregroundColor(WatchPulse.warning)
-                    .multilineTextAlignment(.center)
-            }
         }
         .focusable()
         .digitalCrownRotation(
@@ -1023,7 +1172,7 @@ private struct StepperRow: View {
                         .font(.pulse(size: 10, weight: .medium))
                         .foregroundColor(WatchPulse.textTertiary)
                 }
-                .frame(maxWidth: .infinity, minHeight: 40)
+                .frame(maxWidth: .infinity, minHeight: 36)
                 .background(
                     RoundedRectangle(cornerRadius: 10)
                         .fill(isActive ? tint.opacity(0.14) : WatchPulse.surface)
@@ -1043,7 +1192,7 @@ private struct StepperRow: View {
             Image(systemName: symbol)
                 .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(WatchPulse.textPrimary)
-                .frame(width: 38, height: 40)
+                .frame(width: 38, height: 36)
                 .background(RoundedRectangle(cornerRadius: 10).fill(WatchPulse.surfaceElevated))
         }
         .buttonStyle(.plain)
@@ -1059,6 +1208,7 @@ struct RestingView: View {
     var heartRate: Int? = nil
     var restStartPeak: Int? = nil
     var hrReady: Bool = false
+    var setSummary: SetCoachSummary? = nil
 
     private var recovery: Int? {
         guard let peak = restStartPeak, let hr = heartRate, peak > hr else { return nil }
@@ -1074,62 +1224,76 @@ struct RestingView: View {
         return 1.0 - Double(remaining) / Double(wc.restTotalSeconds)
     }
 
+    private var nextLine: String {
+        var t = ""
+        if wc.showsWeightField {
+            let v = (wc.suggestedWeightKg * (wc.prefersLbs ? 2.20462262 : 1) * 10).rounded() / 10
+            let w = v == v.rounded() ? String(format: "%.0f", v) : String(format: "%.1f", v)
+            t += "\(w) \(wc.prefersLbs ? "lb" : "kg") × "
+        }
+        t += "\(wc.suggestedReps)\(wc.isTimed ? " s" : "")"
+        return String(localized: "Next: \(t)")
+    }
+
+    /// One line only. Heart rate is a hint, not proof of recovery, so the wording stays modest.
+    private var status: (text: String, color: Color) {
+        if let pr = wc.prBanner { return (String(localized: "🏆 New best · \(pr)"), WatchPulse.warning) }
+        if hrReady { return (String(localized: "HR settled · go when ready"), WatchPulse.positive) }
+        if let line = wc.coachLine { return (String(localized: String.LocalizationValue(line)), WatchPulse.textPrimary) }
+        return (String(localized: "Resting"), WatchPulse.textSecondary)
+    }
+
     var body: some View {
-        VStack(spacing: 6) {
-            HStack {
-                Text("REST")
-                    .font(.pulse(size: 10, weight: .black, design: .rounded))
-                    .foregroundColor(WatchPulse.textTertiary)
-                    .tracking(1)
-                Spacer()
+        VStack(spacing: 4) {
+            Text(remaining >= 60
+                 ? String(format: "%d:%02d", remaining / 60, remaining % 60)
+                 : "\(remaining)s")
+                .font(.pulse(size: 40, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundColor(hrReady ? WatchPulse.positive : WatchPulse.textPrimary)
+
+            ProgressView(value: min(1, max(0, progress)))
+                .tint(hrReady ? WatchPulse.positive : Color(hex: wc.colorHex))
+
+            HStack(spacing: 5) {
                 Image(systemName: "heart.fill")
-                    .font(.pulse(size: 9))
+                    .font(.pulse(size: 12))
                     .foregroundColor(WatchPulse.vitals)
                 Text(heartRate.map(String.init) ?? "--")
-                    .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 20, weight: .bold, design: .rounded))
                     .monospacedDigit()
-            }
-
-            ZStack {
-                Circle().stroke(Color(hex: wc.colorHex).opacity(0.15), lineWidth: 8)
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(Color(hex: wc.colorHex), style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(.linear(duration: 1), value: progress)
-                VStack(spacing: 0) {
-                Text(remaining >= 60
-                     ? String(format: "%d:%02d", remaining / 60, remaining % 60)
-                     : "\(remaining)s")
-                    .font(.pulse(size: 28, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundColor(WatchPulse.textPrimary)
                 if let drop = recovery {
-                    Text("↓\(drop) bpm")
-                        .font(.pulse(size: 10, weight: .bold, design: .rounded))
+                    Text("↓\(drop)")
+                        .font(.pulse(size: 14, weight: .bold, design: .rounded))
                         .foregroundColor(WatchPulse.positive)
                 }
-                }
             }
-            .frame(width: 92, height: 92)
+
+            Text(verbatim: status.text)
+                .font(.pulse(size: 13, weight: .semibold, design: .rounded))
+                .foregroundColor(status.color)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+
+            Text(nextLine)
+                .font(.pulse(size: 13, weight: .medium, design: .rounded))
+                .foregroundColor(WatchPulse.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
 
             Button {
                 WKInterfaceDevice.current().play(.click)
                 wc.skipRest()
             } label: {
-                Text("Skip Rest")
-                    .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                Text(hrReady ? String(localized: "Start Set") : String(localized: "Skip Rest"))
+                    .font(.pulse(size: 14, weight: .bold, design: .rounded))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.bordered)
-            .tint(WatchPulse.textSecondary)
-
-            if hrReady {
-                Text("HR recovered · ready")
-                    .font(.pulse(size: 10, weight: .bold, design: .rounded))
-                    .foregroundColor(WatchPulse.positive)
-            }
+            .tint(hrReady ? WatchPulse.positive : WatchPulse.textSecondary)
         }
+        .padding(.horizontal, 4)
     }
 }
 
@@ -1149,17 +1313,17 @@ private struct SummaryView: View {
                     Text("Workout complete")
                         .font(.pulse(size: 14, weight: .bold, design: .rounded))
                 }
-                row(clock(summary.duration), "TIME", WatchPulse.warning)
+                row(clock(summary.duration), String(localized: "TIME"), WatchPulse.warning)
                 if let sets = summary.sets {
-                    row("\(sets)", "SETS", WatchPulse.ai)
+                    row("\(sets)", String(localized: "SETS"), WatchPulse.ai)
                 }
                 if let kg = summary.volumeKg {
                     let lbs = WatchConnectivityManager.shared.prefersLbs
-                    row(String(format: "%.0f", kg * (lbs ? 2.20462262 : 1)), lbs ? "LB LIFTED" : "KG LIFTED", WatchPulse.ai)
+                    row(String(format: "%.0f", kg * (lbs ? 2.20462262 : 1)), lbs ? String(localized: "LB LIFTED") : String(localized: "KG LIFTED"), WatchPulse.ai)
                 }
-                row(summary.avgHeartRate.map(String.init) ?? "--", "AVG BPM", WatchPulse.vitals)
-                row("\(summary.activeKcal)", "ACTIVE CAL", WatchPulse.energy)
-                row("\(summary.totalKcal)", "TOTAL CAL", WatchPulse.energy)
+                row(summary.avgHeartRate.map(String.init) ?? "--", String(localized: "AVG BPM"), WatchPulse.vitals)
+                row("\(summary.activeKcal)", String(localized: "ACTIVE CAL"), WatchPulse.energy)
+                row("\(summary.totalKcal)", String(localized: "TOTAL CAL"), WatchPulse.energy)
                 Text("Saved to Apple Health")
                     .font(.pulse(size: 10))
                     .foregroundColor(WatchPulse.textTertiary)
@@ -1247,7 +1411,7 @@ struct WaterView: View {
                         .foregroundColor(WatchPulse.textSecondary)
                 }
             }
-            .frame(width: 88, height: 88)
+            .frame(width: 100, height: 100)
 
             HStack(spacing: 8) {
                 Button {
@@ -1258,7 +1422,7 @@ struct WaterView: View {
                         .font(.pulse(size: 13, weight: .bold, design: .rounded))
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedProminent)   // a glass (250 ml) is the common tap
                 .tint(WatchPulse.hydration)
 
                 Button {
@@ -1269,9 +1433,10 @@ struct WaterView: View {
                         .font(.pulse(size: 13, weight: .bold, design: .rounded))
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.bordered)
                 .tint(WatchPulse.hydration)
             }
+            .padding(.horizontal, 10)
         }
         .padding(.top, 4)
         .background(WatchPulse.canvas)

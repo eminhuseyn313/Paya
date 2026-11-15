@@ -181,7 +181,7 @@ struct OutdoorTimeCard: View {
                             todayMinutes += minutes
                             loadWeek()
                         }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                         streak = OutdoorTimeStore.currentStreak(context: modelContext)
                     } label: {
                         HStack(spacing: 4) {

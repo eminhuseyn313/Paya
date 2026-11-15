@@ -10,8 +10,12 @@ struct SessionStrainCard: View {
                     .foregroundColor(Color(hex: report.strainColorHex))
                 Text("Session Load")
                     .font(.subheadline.weight(.semibold))
+                CardInfoButton(
+                    title: SessionVerdictEngine.explanation(for: .trimp).title,
+                    explanation: SessionVerdictEngine.explanation(for: .trimp).body
+                )
                 Spacer()
-                Text(report.strainLabel)
+                Text(Tr.t(report.strainLabel))
                     .font(.caption.weight(.bold))
                     .foregroundColor(.white)
                     .padding(.horizontal, 10)
@@ -44,15 +48,22 @@ struct SessionStrainCard: View {
 
             if report.totalActiveSeconds > 0 {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Time in zones")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(Pulse.textTertiary)
+                    HStack(spacing: 4) {
+                        Text("Time in zones")
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(Pulse.textTertiary)
+                        CardInfoButton(
+                            title: SessionVerdictEngine.explanation(for: .zones).title,
+                            explanation: SessionVerdictEngine.explanation(for: .zones).body
+                        )
+                    }
                     ZoneBar(zoneSeconds: report.timeInZoneSeconds)
                     ZoneLegend(zoneSeconds: report.timeInZoneSeconds)
                 }
                 .padding(.top, 4)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .payaCard(padding: 14)
     }
 }
@@ -68,7 +79,9 @@ struct StatMini: View {
                 .font(.title3.bold())
                 .foregroundColor(color)
                 .monospacedDigit()
-            Text(label)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(Tr.t(label))
                 .font(.pulse(size: 9, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
         }
@@ -122,7 +135,8 @@ struct ZoneLegend: View {
     ]
 
     var body: some View {
-        HStack(spacing: 10) {
+        // Up to 5 entries ("Z1 12:30" ...) can exceed a 390pt card — wrap instead of clipping.
+        FlowLayout(spacing: 10) {
             ForEach(0..<5, id: \.self) { i in
                 if zoneSeconds[i] > 0 {
                     HStack(spacing: 3) {
@@ -138,7 +152,6 @@ struct ZoneLegend: View {
                     }
                 }
             }
-            Spacer()
         }
     }
 }//

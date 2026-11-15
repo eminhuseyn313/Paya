@@ -178,6 +178,34 @@ enum LifestyleReminderScheduler {
                 ),
                 condition: due, profile: profile, context: context
             )
+            // Follow-up 30 min later if it still hasn't been logged (Apple Health
+            // does the same). Cancelled the moment a dose is logged.
+            apply(
+                Reminder(
+                    category: .medication, idPrefix: "lifestyle_medfollow_\(medication.id.uuidString)", hour: 10, minute: 0,
+                    title: "Did you take \(medication.name)?",
+                    body: "Still not marked as taken — log it if you've had it.",
+                    destination: .health
+                ),
+                condition: due, profile: profile, context: context, quietInbox: true
+            )
+            // Daily medications: also queue the next two mornings so a reminder
+            // still fires on days the app isn't opened first. (Evaluation only
+            // ran when Home appeared, so a late or skipped open meant no reminder.)
+            if medication.frequency == .daily {
+                for offset in 1...2 {
+                    apply(
+                        Reminder(
+                            category: .medication, idPrefix: "lifestyle_med_\(medication.id.uuidString)", hour: 9, minute: 30,
+                            title: "\(medication.name) is due 💊",
+                            body: "\(medication.dose) · \(medication.frequency.displayName) — mark it taken once you've had it.",
+                            destination: .health
+                        ),
+                        condition: true, profile: profile, context: context,
+                        dayOffset: offset, quietInbox: true
+                    )
+                }
+            }
         }
     }
 
@@ -187,41 +215,47 @@ enum LifestyleReminderScheduler {
         _ reminder: Reminder,
         condition: Bool,
         profile: UserProfile,
-        context: ModelContext
+        context: ModelContext,
+        dayOffset: Int = 0,
+        quietInbox: Bool = false
     ) {
-        let id = "\(reminder.idPrefix)_\(todayStamp())"
+        let targetDay = Calendar.current.date(byAdding: .day, value: dayOffset, to: Date()) ?? Date()
+        let id = "\(reminder.idPrefix)_\(stamp(for: targetDay))"
         let dedupKey = id
 
         let enabled = profile.notificationCategoryEnabled[reminder.category.rawValue] ?? false
         guard enabled, condition else {
             // Condition resolved (or category off): cancel pending + remove stale inbox record.
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
-            deleteInboxRecord(dedupKey: dedupKey, context: context)
+            if !quietInbox { deleteInboxRecord(dedupKey: dedupKey, context: context) }
             return
         }
 
         // Only schedule while the slot is still ahead of us today.
         let calendar = Calendar.current
-        var comps = calendar.dateComponents([.year, .month, .day], from: Date())
+        var comps = calendar.dateComponents([.year, .month, .day], from: targetDay)
         comps.hour = reminder.hour
         comps.minute = reminder.minute
         guard let fireDate = calendar.date(from: comps), fireDate > Date() else { return }
         guard !NotificationManager.shared.isQuietHours(hour: reminder.hour, minute: reminder.minute, profile: profile) else { return }
 
-        NotificationManager.shared.recordInInbox(
-            category: reminder.category,
-            title: reminder.title,
-            body: reminder.body,
-            destination: reminder.destination,
-            deduplicationKey: dedupKey,
-            context: context
-        )
+        if !quietInbox {
+            NotificationManager.shared.recordInInbox(
+                category: reminder.category,
+                title: reminder.title,
+                body: reminder.body,
+                destination: reminder.destination,
+                deduplicationKey: dedupKey,
+                context: context
+            )
+        }
 
         let content = UNMutableNotificationContent()
         content.title = reminder.title
         content.body = reminder.body
         content.sound = .default
         content.threadIdentifier = "lifestyle"
+        if reminder.category == .medication { content.interruptionLevel = .timeSensitive }
         content.userInfo = ["destination": reminder.destination.rawValue]
         if reminder.category == .hydration {
             content.categoryIdentifier = PayaNotificationDelegate.hydrationCategoryId
@@ -260,6 +294,21 @@ enum LifestyleReminderScheduler {
             }
         }
         try? context.save()
+    }
+
+    private static func stamp(for date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyyMMdd"
+        return formatter.string(from: date)
+    }
+
+    /// Removes today's pending reminder + follow-up once a dose is logged.
+    static func cancelTodaysMedicationReminders(medicationId: UUID) {
+        let day = stamp(for: Date())
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [
+            "lifestyle_med_\(medicationId.uuidString)_\(day)",
+            "lifestyle_medfollow_\(medicationId.uuidString)_\(day)"
+        ])
     }
 
     private static func todayStamp() -> String {

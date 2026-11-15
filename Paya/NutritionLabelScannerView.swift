@@ -58,7 +58,7 @@ struct NutritionLabelScannerView: View {
 
                     Button {
                         flashOn.toggle()
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         Image(systemName: flashOn ? "bolt.fill" : "bolt.slash.fill")
                             .font(.title3.weight(.semibold))
@@ -136,7 +136,7 @@ struct NutritionLabelScannerView: View {
                     captureRequested = true
                     isCapturing = true
                     noResultFound = false
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    Haptics.medium()
                 } label: {
                     ZStack {
                         Circle()
@@ -166,7 +166,7 @@ struct NutritionLabelScannerView: View {
             await MainActor.run {
                 isAnalyzing = false
                 if let parsed {
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    Haptics.success()
                     onExtracted(parsed)
                     dismiss()
                 } else {

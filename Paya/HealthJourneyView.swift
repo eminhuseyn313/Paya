@@ -244,7 +244,7 @@ struct HealthJourneyView: View {
                         ForEach(bloodTypes, id: \.self) { bt in
                             Button {
                                 withAnimation(.spring(response: 0.2)) { bloodType = bt }
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                Haptics.light()
                             } label: {
                                 Text(bt.isEmpty ? "Skip" : bt)
                                     .font(.pulse(size: 14, weight: .bold))
@@ -1036,7 +1036,7 @@ struct HealthJourneyView: View {
         }
 
         try? modelContext.save()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         onComplete?()
         dismiss()
     }
@@ -1097,7 +1097,7 @@ struct HealthJourneyView: View {
                             selected.wrappedValue.insert(item.id)
                         }
                     }
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.light()
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: isSelected ? "checkmark.circle.fill" : item.icon)
@@ -1140,7 +1140,7 @@ struct HealthJourneyView: View {
                 let isSelected = selected.wrappedValue == option.id
                 Button {
                     withAnimation(.spring(response: 0.2)) { selected.wrappedValue = option.id }
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.light()
                 } label: {
                     HStack(spacing: 10) {
                         Image(systemName: option.icon)

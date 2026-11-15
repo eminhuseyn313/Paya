@@ -45,7 +45,7 @@ struct WeeklyVolumeTrendCard: View {
                 })
             }
 
-            let label = weeksAgo == 0 ? "This" : weeksAgo == 1 ? "Last" : "\(weeksAgo)w"
+            let label = weeksAgo == 0 ? Tr.t("This") : weeksAgo == 1 ? Tr.t("Last") : Tr.f("%lldw", weeksAgo)
             return WeekPoint(label: label, value: value, weeksAgo: weeksAgo)
         }
     }

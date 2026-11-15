@@ -5,26 +5,11 @@ import SwiftUI
 struct BodyHeatmapCard: View {
     let session: TrainingSession
 
-    private var activationByMuscle: [String: MuscleActivationEngine.MuscleActivation] {
-        MuscleActivationEngine.analyze(session: session, maxHR: LiveHRManager.shared.maxHR)
-    }
-
-    private var regionColors: [BodyRegion: Color] {
-        var result: [BodyRegion: Color] = [:]
-        for (muscle, activation) in activationByMuscle {
-            for region in MuscleActivationEngine.regions(for: muscle) {
-                result[region] = Color(hex: activation.zone.colorHex)
-            }
-        }
-        return result
-    }
-
-    private var hasAnyHRData: Bool {
-        activationByMuscle.values.contains { !$0.isVolumeBased }
-    }
-
     var body: some View {
-        if !activationByMuscle.isEmpty {
+        let sets = MuscleWork.sets(for: session)
+        let regionColors = MuscleWork.colors(sets)
+
+        if !sets.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 6) {
                     Image(systemName: "figure.arms.open")
@@ -33,61 +18,79 @@ struct BodyHeatmapCard: View {
                         .font(.subheadline.weight(.semibold))
                     CardInfoButton(
                         title: "Muscle Map",
-                        explanation: "Regions with a heart-rate reading are colored by that muscle group's average %HRmax that session (the Effort Map, painted onto the body). Regions without a strap connected fall back to relative training load for that session instead of staying blank. Gray regions weren't tracked at all."
+                        explanation: "Each finished set counts 1 for the main muscles of the movement and half for helper muscles. Colours compare muscles within this session. It is a guide based on typical movement patterns, not a measurement."
                     )
                     Spacer()
                 }
 
-                HStack(spacing: 24) {
-                    Spacer()
+                // Figures are sized to fit the card (2 x 160pt + gap overflowed 390pt
+                // phones once card + screen padding were subtracted).
+                HStack(spacing: 20) {
+                    Spacer(minLength: 0)
                     VStack(spacing: 4) {
-                        BodyFigureView(isFront: true, regionColors: regionColors)
-                        Text("Front").font(.caption2).foregroundColor(Pulse.textTertiary)
+                        BodyFigureView(isFront: true, regionColors: regionColors, fillOpacity: 0.6, height: 300)
+                        Text("Front view").font(.caption2).foregroundColor(Pulse.textTertiary)
                     }
                     VStack(spacing: 4) {
-                        BodyFigureView(isFront: false, regionColors: regionColors)
-                        Text("Back").font(.caption2).foregroundColor(Pulse.textTertiary)
+                        BodyFigureView(isFront: false, regionColors: regionColors, fillOpacity: 0.6, height: 300)
+                        Text("Back view").font(.caption2).foregroundColor(Pulse.textTertiary)
                     }
-                    Spacer()
+                    Spacer(minLength: 0)
                 }
+                .frame(maxWidth: .infinity)
 
-                HStack(spacing: 10) {
-                    legendDot(.light)
-                    legendDot(.moderate)
-                    legendDot(.vigorous)
-                    legendDot(.nearMax)
+                FlowLayout(spacing: 10) {
+                    ForEach(sets.sorted { $0.value > $1.value }, id: \.key) { region, value in
+                        HStack(spacing: 4) {
+                            Circle().fill(regionColors[region] ?? .gray).frame(width: 8, height: 8)
+                            Text(verbatim: "\(Tr.t(region == .back ? "Back muscles" : region.displayName)) \(value == value.rounded() ? String(Int(value)) : String(format: "%.1f", value))")
+                                .font(.caption2)
+                                .foregroundColor(Pulse.textSecondary)
+                        }
+                    }
                 }
-
-                if !hasAnyHRData {
-                    Text("No heart-rate monitor connected this session — colors reflect relative training load, not measured effort.")
-                        .font(.caption2)
-                        .foregroundColor(Pulse.textTertiary)
-                }
+                Text("Numbers are sets; helper muscles count half.")
+                    .font(.caption2)
+                    .foregroundColor(Pulse.textTertiary)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .payaCard(padding: 14)
-        }
-    }
-
-    private func legendDot(_ zone: SessionIntensityEngine.IntensityZone) -> some View {
-        HStack(spacing: 4) {
-            Circle()
-                .fill(Color(hex: zone.colorHex))
-                .frame(width: 6, height: 6)
-            Text(zone.rawValue)
-                .font(.pulse(size: 9))
-                .foregroundColor(Pulse.textTertiary)
         }
     }
 }
 
-// MARK: - Realistic Anatomical Body Figure
+/// Same anatomy figure with a slow "breathing" glow on the highlighted muscles,
+/// so the working muscles read at a glance. Falls back to a still highlight when
+/// Reduce Motion is on.
+struct AnimatedBodyFigure: View {
+    let isFront: Bool
+    let regionColors: [BodyRegion: Color]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if reduceMotion || regionColors.isEmpty {
+            BodyFigureView(isFront: isFront, regionColors: regionColors, fillOpacity: 0.55)
+        } else {
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+                let t = timeline.date.timeIntervalSinceReferenceDate
+                let glow = 0.48 + 0.22 * sin(t * 2.6)
+                BodyFigureView(isFront: isFront, regionColors: regionColors, fillOpacity: glow)
+            }
+        }
+    }
+}
 
 struct BodyFigureView: View {
     let isFront: Bool
     let regionColors: [BodyRegion: Color]
+    var fillOpacity: Double = 0.45
 
-    private let w: CGFloat = 160
-    private let h: CGFloat = 340
+    /// Optional explicit height — width follows the artwork's 160:340 ratio. Lets callers
+    /// that have less room (share card, small phones) shrink the figure instead of
+    /// clipping it. Defaults to the original 340pt.
+    var height: CGFloat = 340
+    private var h: CGFloat { height }
+    private var w: CGFloat { height * 160.0 / 340.0 }
 
     var body: some View {
         ZStack {
@@ -105,7 +108,7 @@ struct BodyFigureView: View {
 
                 func ov(_ path: Path, _ region: BodyRegion) {
                     guard let color = regionColors[region] else { return }
-                    ctx.fill(s(path), with: .color(color.opacity(0.45)))
+                    ctx.fill(s(path), with: .color(color.opacity(fillOpacity)))
                 }
 
                 if isFront {
@@ -116,12 +119,15 @@ struct BodyFigureView: View {
                     ov(fAbsU, .abs); ov(fAbsM, .abs); ov(fAbsLo, .abs)
                     ov(fOblL, .abs); ov(fOblR, .abs)
                     ov(fQuadL, .quads); ov(fQuadR, .quads)
+                    ov(forearmL, .forearms); ov(forearmR, .forearms)
                     ov(fVLL, .quads); ov(fVLR, .quads)
                 } else {
                     ov(bTrap, .back)
                     ov(bDeltL, .rearDelts); ov(bDeltR, .rearDelts)
                     ov(bLatL, .back); ov(bLatR, .back)
                     ov(bTriL, .triceps); ov(bTriR, .triceps)
+                    ov(forearmL, .forearms); ov(forearmR, .forearms)
+                    ov(bLowerBack, .lowerBack)
                     ov(bGluteL, .glutes); ov(bGluteR, .glutes)
                     ov(bHamL, .hamstrings); ov(bHamR, .hamstrings)
                     ov(bCalfL, .calves); ov(bCalfR, .calves)
@@ -129,6 +135,29 @@ struct BodyFigureView: View {
             }
         }
         .frame(width: w, height: h)
+    }
+
+    // Forearms sit in the same place on both views.
+    private func forearm(mirrored: Bool) -> Path {
+        let pts: [(CGFloat, CGFloat)] = [(103, 244), (118, 246), (116, 290), (111, 346), (95, 345), (92, 300), (95, 268)]
+        var p = Path()
+        for (i, pt) in pts.enumerated() {
+            let point = CGPoint(x: mirrored ? 400 - pt.0 : pt.0, y: pt.1)
+            if i == 0 { p.move(to: point) } else { p.addLine(to: point) }
+        }
+        p.closeSubpath()
+        return p
+    }
+    private var forearmL: Path { forearm(mirrored: false) }
+    private var forearmR: Path { forearm(mirrored: true) }
+    private var bLowerBack: Path {
+        var p = Path()
+        p.move(to: CGPoint(x: 186, y: 250))
+        p.addLine(to: CGPoint(x: 214, y: 250))
+        p.addLine(to: CGPoint(x: 222, y: 290))
+        p.addLine(to: CGPoint(x: 178, y: 290))
+        p.closeSubpath()
+        return p
     }
 
     // MARK: - Front overlay regions (400x850 coordinate space matching SVG)

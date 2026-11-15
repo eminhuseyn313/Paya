@@ -17,6 +17,8 @@ struct ConnectWearableView: View {
 
                     DetectedSourcesCard(sources: biometrics.sourcesDetected)
 
+                    LiveWorkoutCapabilityCard()
+
                     AmazfitWalkthroughCard()
 
                     OtherWearablesCard()
@@ -54,9 +56,9 @@ struct WearableHeaderCard: View {
                     .font(.pulse(size: 36))
                     .foregroundColor(Color(hex: "2563EB"))
             }
-            Text("Wearable-agnostic")
+            Text("Connect through Apple Health")
                 .font(.title3.bold())
-            Text("Paya reads biometric data from any wearable that syncs to Apple Health — no app-specific integrations needed.")
+            Text("Paya can read supported metrics after a device or companion app writes them to Apple Health. Available metrics and sync timing vary by device.")
                 .font(.subheadline)
                 .foregroundColor(Pulse.textTertiary)
                 .multilineTextAlignment(.center)
@@ -123,6 +125,25 @@ struct DetectedSourcesCard: View {
     }
 }
 
+// MARK: - Live workout capability
+
+struct LiveWorkoutCapabilityCard: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Live workout coaching", systemImage: "applewatch.watchface")
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(Color(hex: "2563EB"))
+
+            Text("Live session tracking and wrist-motion coaching are available while a Paya workout is running on Apple Watch. Data imported from other wearables through Apple Health does not provide live exercise tracking.")
+                .font(.caption)
+                .foregroundColor(Pulse.textTertiary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .payaCard(padding: 16)
+    }
+}
+
 // MARK: - Amazfit Walkthrough
 
 struct AmazfitWalkthroughCard: View {
@@ -156,8 +177,8 @@ struct AmazfitWalkthroughCard: View {
                 )
                 WalkthroughStep(
                     number: 3,
-                    title: "Enable all data types",
-                    detail: "Toggle every category ON — Paya works best with sleep, HR, HRV, and steps."
+                    title: "Choose what to share",
+                    detail: "Paya can use sleep, heart rate, HRV, and steps. Enable only what you’re comfortable sharing; change access anytime in Apple Health settings."
                 )
             }
 
@@ -221,7 +242,7 @@ struct WalkthroughStep: View {
 struct OtherWearablesCard: View {
 
     private let wearables: [(BiometricSource, String)] = [
-        (.fitbit, "Fitbit app → Settings → Apple Health"),
+        (.fitbit, "If your app does not write to Apple Health, a sync bridge may be needed"),
         (.whoop, "Set up automatically via WHOOP app"),
         (.oura, "Oura app → Settings → Integrations → Apple Health"),
         (.garmin, "Garmin Connect → Settings → Apple Health"),

@@ -36,7 +36,7 @@ struct HRRecoveryCard: View {
                 Spacer()
                 if let latest {
                     let interp = interpretation(latest)
-                    Text("\(latest) bpm · \(interp.label)")
+                    Text("\(latest) bpm · \(Tr.t(interp.label))")
                         .font(.caption.weight(.bold))
                         .foregroundColor(Color(hex: interp.colorHex))
                 }
@@ -179,9 +179,9 @@ struct WeeklyLoadCard: View {
     }
 
     var weeklyLoadAccessibilitySummary: String {
-        var text = "This week's load \(Int(currentTrimp))"
+        var text = Tr.f("This week's load %lld", Int(currentTrimp))
         if let trend = trendPercent {
-            text += ", \(trend >= 0 ? "up" : "down") \(abs(trend))% versus last week"
+            text += ", " + Tr.f("%@ %lld%% versus last week", Tr.t(trend >= 0 ? "up" : "down"), abs(trend))
         }
         return text
     }
@@ -287,7 +287,7 @@ struct SessionBaselinesCard: View {
     }
 
     private func focus(for code: String) -> String {
-        dayMap[code]?.focus ?? "Custom day"
+        dayMap[code]?.focus ?? Tr.t("Custom day")
     }
 
     private func reload() {
@@ -480,7 +480,7 @@ struct FeltVsMeasuredCard: View {
                                 .foregroundColor(Pulse.ai)
                             Text("·")
                                 .foregroundColor(Pulse.textTertiary)
-                            Text(String(format: "Measured %.1f", comparison.objectiveIntensity))
+                            Text(Tr.f("Measured %.1f", comparison.objectiveIntensity))
                                 .font(.caption2.weight(.semibold))
                                 .foregroundColor(Pulse.critical)
                         }

@@ -89,7 +89,7 @@ final class SyncManager {
     // MARK: - Table Sync Methods
 
     private func syncProfiles(context: ModelContext, userId: UUID) async throws {
-        let profiles = (try? context.fetch(FetchDescriptor<PersonProfile>())) ?? []
+        let profiles = try context.fetch(FetchDescriptor<PersonProfile>())
         let rows: [[String: Any]] = profiles.map { p in
             [
                 "id": p.id.uuidString,
@@ -120,7 +120,7 @@ final class SyncManager {
     }
 
     private func syncTrainingSessions(context: ModelContext, userId: UUID) async throws {
-        let sessions = (try? context.fetch(FetchDescriptor<TrainingSession>())) ?? []
+        let sessions = try context.fetch(FetchDescriptor<TrainingSession>())
         let rows: [[String: Any]] = sessions.map { s in
             [
                 "id": s.id.uuidString,
@@ -151,7 +151,7 @@ final class SyncManager {
     }
 
     private func syncExerciseLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<ExerciseLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<ExerciseLog>())
         let rows: [[String: Any]] = logs.compactMap { e in
             guard let sessionId = e.session?.id else { return nil }
             return [
@@ -170,7 +170,7 @@ final class SyncManager {
     }
 
     private func syncSetLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<SetLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<SetLog>())
         let rows: [[String: Any]] = logs.compactMap { s in
             guard let exerciseId = s.exercise?.id else { return nil }
             return [
@@ -191,7 +191,7 @@ final class SyncManager {
     }
 
     private func syncNutritionLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<NutritionLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<NutritionLog>())
         let rows: [[String: Any]] = logs.map { n in
             [
                 "id": n.id.uuidString,
@@ -209,7 +209,7 @@ final class SyncManager {
     }
 
     private func syncMealLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<MealLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<MealLog>())
         let rows: [[String: Any]] = logs.compactMap { m in
             guard let nutritionId = m.nutritionLog?.id else { return nil }
             return [
@@ -239,7 +239,7 @@ final class SyncManager {
     }
 
     private func syncHealthLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<HealthLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<HealthLog>())
         let rows: [[String: Any]] = logs.map { h in
             [
                 "id": h.id.uuidString,
@@ -259,7 +259,7 @@ final class SyncManager {
     }
 
     private func syncBodyWeightLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<BodyWeightLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<BodyWeightLog>())
         let rows: [[String: Any]] = logs.map { w in
             [
                 "id": w.id.uuidString,
@@ -273,7 +273,7 @@ final class SyncManager {
     }
 
     private func syncBodyMeasurementLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<BodyMeasurementLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<BodyMeasurementLog>())
         let rows: [[String: Any]] = logs.map { b in
             [
                 "id": b.id.uuidString,
@@ -293,7 +293,7 @@ final class SyncManager {
     }
 
     private func syncDailyCheckIns(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<DailyCheckIn>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<DailyCheckIn>())
         let rows: [[String: Any]] = logs.map { c in
             [
                 "id": c.id.uuidString,
@@ -309,7 +309,7 @@ final class SyncManager {
     }
 
     private func syncWaterEventLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<WaterEventLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<WaterEventLog>())
         let rows: [[String: Any]] = logs.map { w in
             [
                 "id": w.id.uuidString,
@@ -324,7 +324,7 @@ final class SyncManager {
     }
 
     private func syncBloodPressureLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<BloodPressureLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<BloodPressureLog>())
         let rows: [[String: Any]] = logs.map { b in
             [
                 "id": b.id.uuidString,
@@ -340,7 +340,7 @@ final class SyncManager {
     }
 
     private func syncOutdoorTimeLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<OutdoorTimeLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<OutdoorTimeLog>())
         let rows: [[String: Any]] = logs.map { o in
             [
                 "id": o.id.uuidString,
@@ -354,7 +354,7 @@ final class SyncManager {
     }
 
     private func syncSorenessRegionLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<SorenessRegionLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<SorenessRegionLog>())
         let rows: [[String: Any]] = logs.map { s in
             [
                 "id": s.id.uuidString,
@@ -368,7 +368,7 @@ final class SyncManager {
     }
 
     private func syncMobilityCheckIns(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<MobilityCheckIn>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<MobilityCheckIn>())
         let rows: [[String: Any]] = logs.map { m in
             [
                 "id": m.id.uuidString,
@@ -384,7 +384,7 @@ final class SyncManager {
     }
 
     private func syncSymptomLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<SymptomLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<SymptomLog>())
         let rows: [[String: Any]] = logs.map { s in
             [
                 "id": s.id.uuidString,
@@ -401,7 +401,7 @@ final class SyncManager {
     }
 
     private func syncUserSupplements(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<UserSupplement>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<UserSupplement>())
         let rows: [[String: Any]] = logs.map { s in
             [
                 "id": s.id.uuidString,
@@ -419,7 +419,7 @@ final class SyncManager {
     }
 
     private func syncMedications(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<Medication>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<Medication>())
         let rows: [[String: Any]] = logs.map { m in
             [
                 "id": m.id.uuidString,
@@ -437,7 +437,7 @@ final class SyncManager {
     }
 
     private func syncMedicationDoseLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<MedicationDoseLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<MedicationDoseLog>())
         let rows: [[String: Any]] = logs.map { d in
             [
                 "id": d.id.uuidString,
@@ -451,7 +451,7 @@ final class SyncManager {
     }
 
     private func syncCustomSessions(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<CustomSession>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<CustomSession>())
         let rows: [[String: Any]] = logs.map { c in
             [
                 "id": c.id.uuidString,
@@ -465,7 +465,7 @@ final class SyncManager {
     }
 
     private func syncCustomSessionExercises(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<CustomSessionExercise>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<CustomSessionExercise>())
         let rows: [[String: Any]] = logs.compactMap { e in
             guard let sessionId = e.session?.id else { return nil }
             return [
@@ -492,7 +492,7 @@ final class SyncManager {
     }
 
     private func syncTrainingDayConfigs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<TrainingDayConfig>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<TrainingDayConfig>())
         let rows: [[String: Any]] = logs.map { t in
             [
                 "id": t.id.uuidString,
@@ -510,7 +510,7 @@ final class SyncManager {
     }
 
     private func syncCustomMealTemplates(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<CustomMealTemplate>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<CustomMealTemplate>())
         let rows: [[String: Any]] = logs.map { t in
             [
                 "id": t.id.uuidString,
@@ -527,7 +527,7 @@ final class SyncManager {
     }
 
     private func syncExperiments(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<Experiment>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<Experiment>())
         let rows: [[String: Any]] = logs.map { e in
             [
                 "id": e.id.uuidString,
@@ -545,7 +545,7 @@ final class SyncManager {
     }
 
     private func syncNarrativeHistory(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<NarrativeHistoryEntry>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<NarrativeHistoryEntry>())
         let rows: [[String: Any]] = logs.map { n in
             [
                 "id": n.id.uuidString,
@@ -562,7 +562,7 @@ final class SyncManager {
     }
 
     private func syncAchievements(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<Achievement>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<Achievement>())
         let rows: [[String: Any]] = logs.map { a in
             [
                 "id": a.id.uuidString,
@@ -581,7 +581,7 @@ final class SyncManager {
     }
 
     private func syncEnvironmentalReadings(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<EnvironmentalReading>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<EnvironmentalReading>())
         let rows: [[String: Any]] = logs.map { e in
             [
                 "id": e.id.uuidString,
@@ -596,7 +596,7 @@ final class SyncManager {
     }
 
     private func syncWellnessInsightRecords(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<WellnessInsightRecord>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<WellnessInsightRecord>())
         let rows: [[String: Any]] = logs.map { w in
             [
                 "id": w.id.uuidString,
@@ -616,7 +616,7 @@ final class SyncManager {
         let descriptor = FetchDescriptor<BathroomLog>(
             predicate: #Predicate { $0.profileId == pid }
         )
-        let logs = (try? context.fetch(descriptor)) ?? []
+        let logs = try context.fetch(descriptor)
         // PostgREST requires every row in a batch to have the same set
         // of keys ("all object keys must match"). Always include optional
         // columns with NSNull when nil, and let upsertJSON's compactMapValues

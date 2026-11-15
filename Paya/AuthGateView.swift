@@ -51,13 +51,13 @@ struct AuthGateView: View {
 
     private var formView: some View {
         ScrollView {
-            VStack(spacing: 32) {
+            VStack(spacing: 22) {
                 Spacer()
-                    .frame(height: 60)
+                    .frame(height: 8)
 
                 // Logo + tagline
                 VStack(spacing: 12) {
-                    PayaMark(size: 96)
+                    PayaMark(size: 76)
 
                     Text("Paya")
                         .font(.pulse(size: 42, weight: .black, design: .rounded))
@@ -69,7 +69,7 @@ struct AuthGateView: View {
                 }
 
                 // MARK: Sign In with Apple (§ 4.8)
-                SignInWithAppleButton(.continue) { request in
+                AppleSignInButton { request in
                     let nonce = randomNonceString()
                     currentNonce = nonce
                     request.requestedScopes = [.email, .fullName]
@@ -77,9 +77,6 @@ struct AuthGateView: View {
                 } onCompletion: { result in
                     handleAppleSignIn(result)
                 }
-                .signInWithAppleButtonStyle(.white)
-                .frame(height: 52)
-                .clipShape(RoundedRectangle(cornerRadius: 14))
                 .padding(.horizontal, 32)
                 .disabled(isLoading)
 
@@ -208,6 +205,7 @@ struct AuthGateView: View {
                         )
                 }
                 .padding(.top, 4)
+                .padding(.horizontal, 32)
                 .accessibilityHint("Starts Paya with data kept on this device only")
 
                 Text("Your data stays on this device. You can create an account later.")

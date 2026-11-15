@@ -82,7 +82,7 @@ struct ProductDetailSheet: View {
 
                 Button {
                     onAdd(product.name, nutrition.protein, nutrition.calories)
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    Haptics.success()
                     dismiss()
                 } label: {
                     Text(String(format: "Add %.0fg protein · %.0f kcal", nutrition.protein, nutrition.calories))
@@ -117,7 +117,7 @@ struct GramPresetButton: View {
             withAnimation(.spring(response: 0.25)) {
                 current = grams
             }
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.light()
         } label: {
             Text(label)
                 .font(.caption.weight(.semibold))

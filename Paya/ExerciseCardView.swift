@@ -54,7 +54,7 @@ struct ExerciseInfoSheet: View {
                             .padding(.horizontal)
                         HStack(spacing: 8) {
                             TagBadge(text: exercise.type.rawValue, color: sessionColor)
-                            TagBadge(text: exercise.muscleGroup, color: Pulse.textTertiary)
+                            TagBadge(text: MuscleNames.display(exercise.muscleGroup), color: Pulse.textTertiary)
                             if exercise.isJointSensitive {
                                 TagBadge(text: "JOINT SENSITIVE", color: Pulse.warning)
                             }
@@ -95,11 +95,11 @@ struct ExerciseInfoSheet: View {
                         VStack(spacing: 10) {
                             HStack(spacing: 16) {
                                 VStack(spacing: 4) {
-                                    BodyFigureView(isFront: true, regionColors: regionColors)
+                                    AnimatedBodyFigure(isFront: true, regionColors: regionColors)
                                     Text("Front").font(.pulse(size: 9)).foregroundColor(Pulse.textTertiary)
                                 }
                                 VStack(spacing: 4) {
-                                    BodyFigureView(isFront: false, regionColors: regionColors)
+                                    AnimatedBodyFigure(isFront: false, regionColors: regionColors)
                                     Text("Back").font(.pulse(size: 9)).foregroundColor(Pulse.textTertiary)
                                 }
                             }
@@ -412,6 +412,7 @@ struct ExerciseCardView: View {
     var totalExercises: Int = 0
 
     @State private var showInfoSheet = false
+    @State private var showMoreSheet = false
 
     // Text-only rows with a repeated generic C/I badge were the single
     // biggest "boring/hard to tell exercises apart at a glance" complaint —
@@ -459,7 +460,7 @@ struct ExerciseCardView: View {
                     .foregroundColor(state.allSetsCompleted ? .secondary : .primary)
                     .strikethrough(state.allSetsCompleted)
                 HStack(spacing: 6) {
-                    Text(exercise.muscleGroup)
+                    Text(verbatim: MuscleNames.display(exercise.muscleGroup))
                         .font(.pulse(size: 10, weight: .semibold))
                         .foregroundColor(Pulse.ai)
                         .padding(.horizontal, 6)
@@ -483,7 +484,7 @@ struct ExerciseCardView: View {
                 withAnimation(.spring(response: 0.25)) {
                     vm.completeAllSets(exerciseId: exercise.id)
                 }
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                Haptics.medium()
             } label: {
                 ZStack {
                     RoundedRectangle(cornerRadius: 14)
@@ -517,191 +518,103 @@ struct ExerciseCardView: View {
         )
     }
 
+    // MARK: - Full (live) card
+    //
+    // Information hierarchy (top to bottom) — "what do I do right now?":
+    //   1. NOW header   : exercise name, "Set 2 of 3", muscle, overflow menu
+    //   2. TARGET       : ONE line for today, e.g. "27.5 kg × 10–12" + a small reason
+    //   3. SET TABLE    : aligned columns SET | PREV | KG | REPS | done; completed rows
+    //                     muted + checked, current row highlighted with a compact
+    //                     −/+ stepper aligned under its own columns, upcoming rows dim
+    //   4. FOOTER       : "+ Set" and ONE "More" chip summarising the hidden options
+    //                     (e.g. "Rope · High · Note") which opens ExerciseMoreSheet
+    // Everything secondary (cable setup, set types, note, how-to guide, swap,
+    // superset, reorder, drop/AMRAP, copy weight) lives in ExerciseMoreSheet.
+    //
+    // Progression wording is the app's existing double-progression rule (add load once
+    // every working set reaches the top of the rep range) — see Helms, Morgan & Valdez,
+    // "The Muscle & Strength Pyramid: Training" (2019) and ACSM Position Stand on
+    // Progression Models in Resistance Training (2009).
+
+    private var useLbs: Bool { appState.profile.prefersLbs }
+    private var unitLabel: String { useLbs ? "lbs" : "kg" }
+
+    private func displayW(_ kg: Double) -> Double { useLbs ? kg * 2.20462 : kg }
+
+    private var currentSetIndex: Int? { state.sets.firstIndex { !$0.isCompleted } }
+
+    /// The PREVIOUS column is hidden when every cell would be empty (no history at all).
+    private var showsPrevColumn: Bool { vm.previousData(for: exercise) != nil }
+
+    private var showsWeight: Bool { vm.showsWeightField(for: exercise) }
+
+    /// "Set 2 of 3" while training, "3 × 10–12" before the session starts.
+    private var statusText: String {
+        if vm.isSessionActive {
+            if state.allSetsCompleted { return Tr.t("All sets done") }
+            return Tr.f("Set %d of %d", (currentSetIndex ?? 0) + 1, state.sets.count)
+        }
+        return "\(state.sets.count) × \(exercise.repRange.display)"
+    }
+
+    private var statusColor: Color {
+        state.allSetsCompleted ? Pulse.positive : vm.selectedDayColor
+    }
+
+    /// Today's single target: the weight the engine pre-filled (progression +
+    /// recovery adjustment already applied) × the programmed rep range.
+    private var targetText: String {
+        let reps = exercise.measurement == .timed
+            ? "\(exercise.repRange.display) s"
+            : exercise.repRange.display
+        let w = vm.suggestedWeight(for: exercise)
+        if showsWeight, w > 0 {
+            let suffix = exercise.isDualWeighted ? " \(Tr.t("per hand"))" : ""
+            return "\(formatWeight(displayW(w))) \(unitLabel) × \(reps)\(suffix)"
+        }
+        return exercise.measurement == .timed ? reps : "\(reps) \(Tr.t("reps"))"
+    }
+
+    /// Why that number (secondary, small). Never a second competing number
+    /// except the single "last time" reference it explains.
+    private var targetReason: String? {
+        guard let prev = vm.previousData(for: exercise) else {
+            return showsWeight ? Tr.t("First time: start light and find your working weight") : nil
+        }
+        guard prev.rawWeightKg > 0 || prev.reps > 0 else { return nil }
+        let last = prev.rawWeightKg > 0
+            ? "\(formatWeight(displayW(prev.rawWeightKg))) \(unitLabel) × \(prev.reps)"
+            : "\(prev.reps)"
+        if prev.incrementKg > 0 {
+            return Tr.f("Up from %@: you hit the top of the range on every set", last)
+        }
+        if prev.allSetsHitTarget {
+            return Tr.f("Last time: %@", last)
+        }
+        return Tr.f("Last time: %@. Keep this weight until every set reaches the top of the range", last)
+    }
+
+    private var cableSummary: String? {
+        guard CableExerciseDetector.isCableExercise(name: exercise.name) else { return nil }
+        let parts = [state.cableAttachment?.displayName, state.cablePosition?.displayName].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
+    /// One-line summary of everything folded into the More sheet.
+    private var moreSummary: String {
+        var parts: [String] = []
+        if let c = cableSummary { parts.append(c) }
+        if !state.note.isEmpty { parts.append(Tr.t("Note")) }
+        if vm.isSupersetWithNext(exerciseId: exercise.id) || exercise.supersetGroup != nil { parts.append(Tr.t("Superset")) }
+        return parts.isEmpty ? Tr.t("Exercise tools") : parts.joined(separator: " · ")
+    }
+
     private var fullBody: some View {
         VStack(spacing: 0) {
+            nowHeader
 
-            // MARK: Header
-            HStack(alignment: .center, spacing: 10) {
-
-                // Thumbnail
-                ZStack(alignment: .topLeading) {
-                    CachedAsyncImage(
-                        url: thumbnailExercise?.thumbnailURL,
-                        contentMode: .fill,
-                        targetSize: CGSize(width: 44, height: 44),
-                        localAssetName: thumbnailExercise?.localIllustrationAssetName
-                    )
-                    .frame(width: 44, height: 44)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10)
-                            .stroke(
-                                state.allSetsCompleted
-                                    ? Pulse.positive.opacity(0.5)
-                                    : vm.selectedDayColor.opacity(0.15),
-                                lineWidth: 1.5
-                            )
-                    )
-
-                    if exerciseNumber > 0 {
-                        Text("\(exerciseNumber)")
-                            .font(.pulse(size: 9, weight: .black))
-                            .foregroundColor(.white)
-                            .frame(width: 16, height: 16)
-                            .background(state.allSetsCompleted ? Pulse.positive : vm.selectedDayColor)
-                            .clipShape(Circle())
-                            .offset(x: -4, y: -4)
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 5) {
-                        Text(exercise.name)
-                            .font(.subheadline.weight(.bold))
-                            .foregroundColor(state.allSetsCompleted ? .secondary : .primary)
-                            .lineLimit(2)
-                        if exercise.supersetGroup != nil {
-                            Text("SS")
-                                .font(.pulse(size: 8, weight: .black))
-                                .foregroundColor(Pulse.ai)
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 2)
-                                .background(Pulse.ai.opacity(0.12))
-                                .clipShape(Capsule())
-                        }
-                    }
-                    HStack(spacing: 6) {
-                        Text(exercise.muscleGroup)
-                            .font(.pulse(size: 10, weight: .semibold))
-                            .foregroundColor(vm.selectedDayColor)
-                        Text("·")
-                            .foregroundColor(.secondary.opacity(0.4))
-                        Text("\(exercise.sets)×\(exercise.repRange.display)")
-                            .font(.pulse(size: 10))
-                            .foregroundColor(Pulse.textTertiary)
-                        if !state.isExpanded && state.completedSetsCount > 0 {
-                            Text("·")
-                                .foregroundColor(.secondary.opacity(0.4))
-                            Text("\(state.completedSetsCount)/\(exercise.sets)")
-                                .font(.pulse(size: 10, weight: .bold))
-                                .foregroundColor(state.allSetsCompleted ? Pulse.positive : vm.selectedDayColor)
-                        }
-                    }
-
-                    // Progressive overload indicator (visible in collapsed state)
-                    if let prev = vm.previousData(for: exercise) {
-                        progressiveOverloadBadge(prev: prev)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                // Three-dot menu (competitor standard)
-                Menu {
-                    if !exercise.alternatives.isEmpty {
-                        Section("Swap exercise") {
-                            ForEach(exercise.alternatives, id: \.self) { alt in
-                                Button(alt) {
-                                    vm.swapExerciseForToday(exerciseId: exercise.id, to: alt)
-                                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                }
-                            }
-                        }
-                    }
-                    if vm.isSessionActive {
-                        Section {
-                            if exerciseNumber > 1 {
-                                Button {
-                                    withAnimation(.spring(response: 0.3)) {
-                                        vm.moveExercise(from: exerciseNumber - 1, by: -1)
-                                    }
-                                } label: {
-                                    Label("Move up", systemImage: "arrow.up")
-                                }
-                            }
-                            if exerciseNumber < totalExercises {
-                                Button {
-                                    withAnimation(.spring(response: 0.3)) {
-                                        vm.moveExercise(from: exerciseNumber - 1, by: 1)
-                                    }
-                                } label: {
-                                    Label("Move down", systemImage: "arrow.down")
-                                }
-                            }
-                        }
-                    }
-                    if exerciseNumber < totalExercises {
-                        Button {
-                            vm.toggleSupersetWithNext(exerciseId: exercise.id)
-                        } label: {
-                            Label(vm.isSupersetWithNext(exerciseId: exercise.id) ? "Unlink superset" : "Superset with next",
-                                  systemImage: vm.isSupersetWithNext(exerciseId: exercise.id) ? "link.badge.plus" : "link")
-                        }
-                    }
-                    Button {
-                        showInfoSheet = true
-                    } label: {
-                        Label("Exercise info", systemImage: "info.circle")
-                    }
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.pulse(size: 14, weight: .semibold))
-                        .foregroundColor(Pulse.textTertiary)
-                        .frame(width: 32, height: 32)
-                }
-
-                // Reorder arrows — visible during active session for quick
-                // exercise reordering without digging into the three-dot menu.
-                // This surfaces the feature users expect when they say
-                // "drag and drop to reorder."
-                if vm.isSessionActive {
-                    VStack(spacing: 2) {
-                        Button {
-                            withAnimation(.spring(response: 0.3)) {
-                                vm.moveExercise(from: exerciseNumber - 1, by: -1)
-                            }
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        } label: {
-                            Image(systemName: "chevron.up")
-                                .font(.pulse(size: 9, weight: .bold))
-                                .foregroundColor(exerciseNumber > 1 ? Pulse.textTertiary : .clear)
-                        }
-                        .disabled(exerciseNumber <= 1)
-
-                        Button {
-                            withAnimation(.spring(response: 0.3)) {
-                                vm.moveExercise(from: exerciseNumber - 1, by: 1)
-                            }
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        } label: {
-                            Image(systemName: "chevron.down")
-                                .font(.pulse(size: 9, weight: .bold))
-                                .foregroundColor(exerciseNumber < totalExercises ? Pulse.textTertiary : .clear)
-                        }
-                        .disabled(exerciseNumber >= totalExercises)
-                    }
-                    .frame(width: 22)
-                } else {
-                    Image(systemName: state.isExpanded ? "chevron.up" : "chevron.down")
-                        .font(.pulse(size: 11, weight: .semibold))
-                        .foregroundColor(Pulse.textTertiary)
-                        .frame(width: 20)
-                }
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                withAnimation(.spring(response: 0.3)) {
-                    vm.toggleExpanded(exerciseId: exercise.id)
-                }
-            }
-
-            // MARK: Expanded Content
             if state.isExpanded {
-                VStack(spacing: 0) {
-
-                    Divider().padding(.horizontal, 14)
-
+                VStack(spacing: 10) {
                     if exercise.isJointSensitive && appState.isFlareDay {
                         HStack(spacing: 8) {
                             Image(systemName: "exclamationmark.triangle.fill")
@@ -710,205 +623,24 @@ struct ExerciseCardView: View {
                             Text("Joint sensitive — load reduced for flare day")
                                 .font(.caption)
                                 .foregroundColor(Pulse.warning)
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.top, 8)
-                    }
-
-                    if let prev = vm.previousData(for: exercise) {
-                        // Previous cable variant
-                        if prev.cableAttachment != nil || prev.cablePosition != nil {
-                            HStack(spacing: 6) {
-                                Image(systemName: "cable.connector")
-                                    .font(.pulse(size: 9))
-                                let parts = [
-                                    prev.cableAttachment?.displayName,
-                                    prev.cablePosition.map { "\($0.displayName) cable" }
-                                ].compactMap { $0 }
-                                Text("Last: \(parts.joined(separator: " · "))")
-                                    .font(.pulse(size: 11))
-                            }
-                            .foregroundColor(vm.selectedDayColor.opacity(0.7))
-                            .padding(.horizontal, 14)
-                            .padding(.top, 6)
-                        }
-                        // Previous note
-                        if !prev.note.isEmpty {
-                            HStack(spacing: 6) {
-                                Image(systemName: "note.text")
-                                    .font(.pulse(size: 9))
-                                Text("Last: \(prev.note)")
-                                    .font(.pulse(size: 11))
-                                    .lineLimit(2)
-                            }
-                            .foregroundColor(Pulse.textTertiary)
-                            .padding(.horizontal, 14)
-                            .padding(.top, prev.cableAttachment != nil || prev.cablePosition != nil ? 2 : 6)
-                        }
-                    }
-
-                    // Cable variant picker (attachment + position)
-                    if CableExerciseDetector.isCableExercise(name: exercise.name) {
-                        CableVariantPicker(
-                            exerciseId: exercise.id,
-                            attachment: state.cableAttachment,
-                            position: state.cablePosition,
-                            accentColor: vm.selectedDayColor,
-                            onAttachmentChanged: { vm.updateCableAttachment(exerciseId: exercise.id, attachment: $0) },
-                            onPositionChanged: { vm.updateCablePosition(exerciseId: exercise.id, position: $0) }
-                        )
-                        .padding(.horizontal, 14)
-                        .padding(.top, 6)
-                    }
-
-                    // Column headers (Hevy/Strong style)
-                    HStack(spacing: 0) {
-                        Text("SET")
-                            .frame(width: 36, alignment: .center)
-                        if vm.showsWeightField(for: exercise) {
-                            Text("PREVIOUS")
-                                .frame(maxWidth: .infinity)
-                            Text(AssistedExerciseDetector.isAssisted(name: exercise.name)
-                                 ? "ASSIST"
-                                 : (appState.profile.prefersLbs ? "LBS" : "KG"))
-                                .frame(maxWidth: .infinity)
-                            Text("REPS")
-                                .frame(maxWidth: .infinity)
-                        } else {
-                            Text("PREVIOUS")
-                                .frame(maxWidth: .infinity)
-                            Text(exercise.measurement == .timed ? "SEC" : "REPS")
-                                .frame(maxWidth: .infinity)
-                        }
-                        Color.clear.frame(width: 44)
-                    }
-                    .font(.pulse(size: 10, weight: .bold))
-                    .foregroundColor(Pulse.textTertiary)
-                    .padding(.horizontal, 14)
-                    .padding(.top, 10)
-                    .padding(.bottom, 4)
-
-                    ForEach(state.sets.indices, id: \.self) { i in
-                        HStack(spacing: 0) {
-                            SetRowView(
-                                vm: vm,
-                                exercise: exercise,
-                                setIndex: i,
-                                setState: state.sets[i],
-                                sessionColor: vm.selectedDayColor,
-                                previousWeight: vm.previousData(for: exercise)?.weightKg,
-                                previousReps: vm.previousData(for: exercise)?.reps
-                            )
-                            if state.sets.count > 1 {
-                                Button {
-                                    withAnimation(.spring(response: 0.25)) {
-                                        vm.removeSet(from: exercise.id, setIndex: i)
-                                    }
-                                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                                } label: {
-                                    Image(systemName: "xmark")
-                                        .font(.pulse(size: 9, weight: .bold))
-                                        .foregroundColor(Pulse.textTertiary)
-                                        .frame(width: 20, height: 20)
-                                }
-                                .buttonStyle(PulsePress())
-                            }
+                            Spacer(minLength: 0)
                         }
                         .padding(.horizontal, 14)
                     }
-
-                    // Actions row
-                    HStack(spacing: 10) {
-                        Button {
-                            vm.addSet(to: exercise.id)
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: "plus")
-                                    .font(.pulse(size: 10, weight: .bold))
-                                Text("Set")
-                                    .font(.pulse(size: 12, weight: .semibold))
-                            }
-                            .foregroundColor(vm.selectedDayColor)
-                        }
-                        .buttonStyle(PulsePress())
-
-                        if vm.isSessionActive && vm.showsWeightField(for: exercise) {
-                            Button {
-                                vm.addDropSet(to: exercise.id)
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            } label: {
-                                HStack(spacing: 3) {
-                                    Image(systemName: "arrow.down.right")
-                                        .font(.pulse(size: 9, weight: .bold))
-                                    Text("Drop")
-                                        .font(.pulse(size: 11, weight: .semibold))
-                                }
-                                .foregroundColor(Pulse.critical)
-                            }
-                            .buttonStyle(PulsePress())
-
-                            Button {
-                                vm.addAMRAPSet(to: exercise.id)
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            } label: {
-                                HStack(spacing: 3) {
-                                    Image(systemName: "flame")
-                                        .font(.pulse(size: 9, weight: .bold))
-                                    Text("AMRAP")
-                                        .font(.pulse(size: 11, weight: .semibold))
-                                }
-                                .foregroundColor(Pulse.ai)
-                            }
-                            .buttonStyle(PulsePress())
-                        }
-
-                        if state.sets.count > 1 {
-                            Button {
-                                if let w = state.sets.first?.weightKg {
-                                    vm.applyWeightToAllSets(exerciseId: exercise.id, weight: w)
-                                }
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            } label: {
-                                HStack(spacing: 3) {
-                                    Image(systemName: "arrow.down.to.line")
-                                        .font(.pulse(size: 9))
-                                    Text("Copy")
-                                        .font(.pulse(size: 11, weight: .medium))
-                                }
-                                .foregroundColor(Pulse.textTertiary)
-                            }
-                            .buttonStyle(PulsePress())
-                        }
-
-                        Spacer()
-
-                        FormGuideButton(
-                            exerciseName: exercise.name,
-                            tint: vm.selectedDayColor
-                        )
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.top, 10)
-                    .padding(.bottom, 4)
 
                     if vm.isSessionActive {
-                        HStack(spacing: 6) {
-                            Image(systemName: "note.text")
-                                .font(.pulse(size: 10))
-                                .foregroundColor(Pulse.textTertiary)
-                            TextField("Add a note…", text: Binding(
-                                get: { state.note },
-                                set: { vm.updateNote(exerciseId: exercise.id, note: $0) }
-                            ))
-                            .font(.pulse(size: 12))
-                            .foregroundColor(Pulse.textPrimary)
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.bottom, 12)
+                        liveSets
+                            .padding(.horizontal, 10)
                     } else {
-                        Spacer().frame(height: 8)
+                        targetBlock
+                            .padding(.horizontal, 14)
+
+                        setTable
                     }
+
+                    footerRow
+                        .padding(.horizontal, 14)
+                        .padding(.bottom, 10)
                 }
             }
         }
@@ -919,8 +651,8 @@ struct ExerciseCardView: View {
                 .stroke(
                     state.allSetsCompleted
                         ? Pulse.positive.opacity(0.4)
-                        : Color.clear,
-                    lineWidth: 2
+                        : Color.white.opacity(0.06),
+                    lineWidth: state.allSetsCompleted ? 2 : 0.5
                 )
         )
         .sheet(isPresented: $showInfoSheet) {
@@ -928,6 +660,337 @@ struct ExerciseCardView: View {
                 exercise: exercise,
                 sessionColor: vm.selectedDay.color
             )
+        }
+        .sheet(isPresented: $showMoreSheet) {
+            ExerciseMoreSheet(
+                vm: vm,
+                exercise: exercise,
+                sessionColor: vm.selectedDayColor,
+                exerciseNumber: exerciseNumber,
+                totalExercises: totalExercises
+            )
+        }
+    }
+
+    // MARK: Now header
+
+    private var nowHeader: some View {
+        HStack(alignment: .center, spacing: 12) {
+            CachedAsyncImage(
+                url: thumbnailExercise?.thumbnailURL,
+                contentMode: .fill,
+                targetSize: CGSize(width: 44, height: 44),
+                localAssetName: thumbnailExercise?.localIllustrationAssetName
+            )
+            .frame(width: 44, height: 44)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(
+                        state.allSetsCompleted ? Pulse.positive.opacity(0.5) : vm.selectedDayColor.opacity(0.2),
+                        lineWidth: 1.5
+                    )
+            )
+            .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(verbatim: exercise.name)
+                        .font(.pulse(size: 17, weight: .bold, design: .rounded))
+                        .foregroundColor(state.allSetsCompleted ? Pulse.textSecondary : Pulse.textPrimary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if exercise.supersetGroup != nil {
+                        Text("SS")
+                            .font(.pulse(size: 11, weight: .black))
+                            .foregroundColor(Pulse.ai)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(Pulse.ai.opacity(0.12))
+                            .clipShape(Capsule())
+                            .accessibilityLabel(Tr.t("Superset"))
+                    }
+                }
+                HStack(spacing: 6) {
+                    Text(verbatim: statusText)
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(statusColor)
+                        .monospacedDigit()
+                    Text("·").foregroundColor(Pulse.textTertiary)
+                    Text(verbatim: MuscleNames.display(exercise.muscleGroup))
+                        .font(.pulse(size: 13, weight: .medium))
+                        .foregroundColor(Pulse.textSecondary)
+                        .lineLimit(1)
+                }
+                // One counter only: "Set 2 of 3" here; the exercise n/N lives in the top bar.
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            overflowMenu
+
+            if !vm.isSessionActive {
+                Image(systemName: state.isExpanded ? "chevron.up" : "chevron.down")
+                    .font(.pulse(size: 11, weight: .semibold))
+                    .foregroundColor(Pulse.textTertiary)
+                    .frame(width: 20)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            withAnimation(.spring(response: 0.3)) {
+                vm.toggleExpanded(exerciseId: exercise.id)
+            }
+        }
+    }
+
+    /// The ellipsis menu keeps every quick action it always had; the heavier
+    /// options are mirrored in the More sheet.
+    private var overflowMenu: some View {
+        Menu {
+            Button { showMoreSheet = true } label: {
+                Label("All options", systemImage: "slider.horizontal.3")
+            }
+            if !exercise.alternatives.isEmpty {
+                Section("Swap exercise") {
+                    ForEach(exercise.alternatives, id: \.self) { alt in
+                        Button(alt) {
+                            vm.swapExerciseForToday(exerciseId: exercise.id, to: alt)
+                            Haptics.light()
+                        }
+                    }
+                }
+            }
+            if vm.isSessionActive {
+                Section {
+                    if exerciseNumber > 1 {
+                        Button {
+                            withAnimation(.spring(response: 0.3)) {
+                                vm.moveExercise(from: exerciseNumber - 1, by: -1)
+                            }
+                        } label: {
+                            Label("Move up", systemImage: "arrow.up")
+                        }
+                    }
+                    if exerciseNumber < totalExercises {
+                        Button {
+                            withAnimation(.spring(response: 0.3)) {
+                                vm.moveExercise(from: exerciseNumber - 1, by: 1)
+                            }
+                        } label: {
+                            Label("Move down", systemImage: "arrow.down")
+                        }
+                    }
+                }
+            }
+            if exerciseNumber < totalExercises {
+                Button {
+                    vm.toggleSupersetWithNext(exerciseId: exercise.id)
+                } label: {
+                    Label(vm.isSupersetWithNext(exerciseId: exercise.id) ? "Unlink superset" : "Superset with next",
+                          systemImage: vm.isSupersetWithNext(exerciseId: exercise.id) ? "link.badge.plus" : "link")
+                }
+            }
+            Button {
+                showInfoSheet = true
+            } label: {
+                Label("Exercise info", systemImage: "info.circle")
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.pulse(size: 15, weight: .semibold))
+                .foregroundColor(Pulse.textSecondary)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("More actions: swap, reorder, superset, info")
+    }
+
+    // MARK: Target
+
+    @ViewBuilder
+    private var targetBlock: some View {
+        if vm.isSessionActive && state.allSetsCompleted {
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.circle.fill").foregroundColor(Pulse.positive)
+                Text("All sets done")
+                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                    .foregroundColor(Pulse.positive)
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+            .background(Pulse.positive.opacity(0.08))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(vm.isSessionActive ? LocalizedStringKey("TODAY'S TARGET") : LocalizedStringKey("TARGET"))
+                    .font(.pulse(size: 11, weight: .bold))
+                    .tracking(0.6)
+                    .foregroundColor(Pulse.textTertiary)
+                HStack(spacing: 6) {
+                    if (vm.previousData(for: exercise)?.incrementKg ?? 0) > 0 {
+                        Image(systemName: "arrow.up.right")
+                            .font(.pulse(size: 14, weight: .black))
+                            .foregroundColor(Pulse.positive)
+                            .accessibilityHidden(true)
+                    }
+                    Text(verbatim: targetText)
+                        .font(.pulse(size: 22, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundColor(Pulse.textPrimary)
+                        .minimumScaleFactor(0.7)
+                        .lineLimit(1)
+                }
+                if let reason = targetReason {
+                    Text(verbatim: reason)
+                        .font(.pulse(size: 12, weight: .medium))
+                        .foregroundColor(Pulse.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            .background(vm.selectedDayColor.opacity(0.08))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(Tr.f("Today's target: %@", targetText))
+        }
+    }
+
+    // MARK: Live sets (session running)
+
+    @ViewBuilder
+    private var liveSets: some View {
+        let lastCompleted = state.sets.lastIndex(where: { $0.isCompleted })
+        VStack(spacing: 6) {
+            ForEach(state.sets.indices, id: \.self) { i in
+                LiveSetView(
+                    vm: vm,
+                    exercise: exercise,
+                    setIndex: i,
+                    setState: state.sets[i],
+                    sessionColor: vm.selectedDayColor,
+                    isCurrent: i == currentSetIndex,
+                    isLastCompleted: i == lastCompleted,
+                    reason: targetReason
+                )
+                .id("set_\(exercise.id)_\(i)")
+            }
+        }
+    }
+
+    // MARK: Set table
+
+    private var setTable: some View {
+        VStack(spacing: 2) {
+            HStack(spacing: SetTableLayout.gap) {
+                Text(Tr.t("SET")).frame(width: SetTableLayout.setCol)
+                if showsPrevColumn {
+                    Text(Tr.t("PREVIOUS")).frame(width: SetTableLayout.prev)
+                }
+                if showsWeight {
+                    // Plain String ternaries bypass localisation: translate explicitly.
+                    Text(Tr.t(AssistedExerciseDetector.isAssisted(name: exercise.name)
+                         ? "ASSIST"
+                         : (useLbs ? "LBS" : "KG")))
+                        .frame(maxWidth: .infinity)
+                }
+                Text(Tr.t(exercise.measurement == .timed ? "SEC" : "REPS"))
+                    .frame(maxWidth: .infinity)
+                Color.clear.frame(width: SetTableLayout.check, height: 1)
+            }
+            .font(.pulse(size: 11, weight: .bold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .foregroundColor(Pulse.textTertiary)
+            .padding(.bottom, 2)
+            .accessibilityHidden(true)
+
+            ForEach(state.sets.indices, id: \.self) { i in
+                SetRowView(
+                    vm: vm,
+                    exercise: exercise,
+                    setIndex: i,
+                    setState: state.sets[i],
+                    sessionColor: vm.selectedDayColor,
+                    // The "previous" column is what you actually lifted last time
+                    // (raw), not the progressed target — otherwise it duplicated
+                    // the weight box.
+                    previousWeight: vm.previousData(for: exercise)?.rawWeightKg,
+                    previousReps: vm.previousData(for: exercise)?.reps,
+                    showsPrev: showsPrevColumn
+                )
+                .id("set_\(exercise.id)_\(i)")
+            }
+        }
+        .padding(.horizontal, SetTableLayout.sidePadding)
+    }
+
+    // MARK: Footer
+
+    private var footerRow: some View {
+        HStack(spacing: 10) {
+            Button {
+                vm.addSet(to: exercise.id)
+                Haptics.light()
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "plus").font(.pulse(size: 12, weight: .bold))
+                    Text("Set").font(.pulse(size: 13, weight: .semibold))
+                }
+                .foregroundColor(vm.selectedDayColor)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PulsePress())
+            .accessibilityLabel("Add set")
+
+            // Removes the last set that has not been done yet.
+            if let st = vm.exerciseStates[exercise.id], st.sets.count > 1, st.sets.last?.isCompleted == false {
+                Button {
+                    withAnimation(.spring(response: 0.25)) {
+                        vm.removeSet(from: exercise.id, setIndex: st.sets.count - 1)
+                    }
+                    Haptics.light()
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "minus").font(.pulse(size: 12, weight: .bold))
+                        Text("Set").font(.pulse(size: 13, weight: .semibold))
+                    }
+                    .foregroundColor(Pulse.textSecondary)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PulsePress())
+                .accessibilityLabel("Remove last set")
+            }
+
+            Spacer(minLength: 4)
+
+            Button {
+                Haptics.light()
+                showMoreSheet = true
+            } label: {
+                // Opens a sheet, not an inline expansion: no chevron, a tools icon instead.
+                HStack(spacing: 6) {
+                    Image(systemName: "wrench.and.screwdriver").font(.pulse(size: 12, weight: .semibold))
+                    Text(verbatim: moreSummary)
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .lineLimit(1)
+                }
+                .foregroundColor(Pulse.textSecondary)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
+                .background(Pulse.surfaceElevatedFallback)
+                .clipShape(Capsule())
+                .contentShape(Capsule())
+            }
+            .buttonStyle(PulsePress())
+            .accessibilityLabel(Tr.f("Exercise tools: %@", moreSummary))
         }
     }
 
@@ -982,7 +1045,25 @@ struct ExerciseCardView: View {
     }
 }
 
-// MARK: - Set Row (Hevy/Strong-style flat table)
+// MARK: - Set table layout
+//
+// One set of fixed column widths shared by the header and EVERY row, so set 1
+// is never wider than set 2/3 and the stepper strip can sit exactly under the
+// columns it edits. 44pt is the minimum reliable tap target (Parhi, Karlson &
+// Bederson, MobileHCI 2006), so the done checkmark and stepper buttons keep it.
+
+enum SetTableLayout {
+    static let setCol: CGFloat = 30
+    static let prev: CGFloat = 56
+    static let check: CGFloat = 44
+    static let gap: CGFloat = 6
+    static let sidePadding: CGFloat = 10
+    static let fieldHeight: CGFloat = 40
+    /// Width taken by the SET + PREV columns and the gap between them.
+    static var leadingSlot: CGFloat { setCol + gap + prev }
+}
+
+// MARK: - Set Row (Hevy/Strong-style aligned table)
 
 struct SetRowView: View {
 
@@ -992,8 +1073,11 @@ struct SetRowView: View {
     var setIndex: Int
     var setState: TrainViewModel.SetState
     var sessionColor: Color
+    /// Last session's raw top-set weight / reps (shown muted in the PREV column).
     var previousWeight: Double?
     var previousReps: Int?
+    /// False when the exercise has no history: the whole PREVIOUS column is dropped.
+    var showsPrev: Bool = true
 
     @State private var showPad = false
     @State private var padWeight: Double = 0
@@ -1012,23 +1096,34 @@ struct SetRowView: View {
         switch setState.setType {
         case .working: return "\(setState.setNumber)"
         case .warmup: return "W"
-        case .dropSet: return "DROP"
+        case .dropSet: return "D"
         case .amrap: return "MAX"
+        }
+    }
+
+    private var setTypeName: String {
+        switch setState.setType {
+        case .working: return Tr.t("Working set")
+        case .warmup: return Tr.t("Warm-up set")
+        case .dropSet: return Tr.t("Drop set")
+        case .amrap: return Tr.t("AMRAP set")
         }
     }
 
     private var setTypeColor: Color {
         switch setState.setType {
-        case .working: return setState.isCompleted ? sessionColor : .secondary
+        case .working: return setState.isCompleted ? sessionColor : (isNextSetToLog ? Pulse.textPrimary : Pulse.textSecondary)
         case .warmup: return Pulse.nutrition
         case .dropSet: return Pulse.critical
         case .amrap: return Pulse.ai
         }
     }
 
+    private var showsWeight: Bool { vm.showsWeightField(for: exercise) }
+
     private var previousText: String? {
         guard let pw = previousWeight, let pr = previousReps else { return nil }
-        if vm.showsWeightField(for: exercise) {
+        if showsWeight {
             return "\(formatWeight(displayWeight(pw))) × \(pr)"
         }
         return "\(pr)"
@@ -1046,7 +1141,7 @@ struct SetRowView: View {
 
     private var isPR: Bool {
         guard setState.isCompleted,
-              vm.showsWeightField(for: exercise),
+              showsWeight,
               setState.weightKg > 0,
               let pw = previousWeight else { return false }
         let currentE1RM = setState.weightKg * (1 + Double(setState.reps) / 30.0)
@@ -1054,95 +1149,194 @@ struct SetRowView: View {
         return currentE1RM > prevE1RM
     }
 
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
+    /// True for the first not-yet-completed set of this exercise.
+    private var isNextSetToLog: Bool {
+        guard let state = vm.exerciseStates[exercise.id] else { return false }
+        return state.sets.firstIndex(where: { !$0.isCompleted }) == setIndex
+    }
 
-                // Set number — tap to cycle type (working/warmup/drop/amrap)
-                Button {
-                    vm.cycleSetType(exerciseId: exercise.id, setIndex: setIndex)
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                } label: {
-                    VStack(spacing: 1) {
-                        Text(setTypeLabel)
-                            .font(.pulse(size: setState.setType == .working ? 14 : 10, weight: .bold))
-                            .monospacedDigit()
-                            .foregroundColor(setTypeColor)
-                    }
-                    .frame(width: 36, alignment: .center)
+    /// Current row = the one being logged during a live session.
+    private var isFocused: Bool { vm.isSessionActive && !setState.isCompleted && isNextSetToLog }
+    private var isUpcoming: Bool { vm.isSessionActive && !setState.isCompleted && !isNextSetToLog }
+
+    /// One tap = one plate pair: 2.5 kg / 5 lb (1 kg / 2 lb per hand for dumbbells).
+    private var stepKg: Double {
+        if exercise.isDualWeighted { return useLbs ? 0.9072 : 1.0 }
+        return useLbs ? 2.2680 : 2.5
+    }
+
+    private var stepLabel: String {
+        let v = exercise.isDualWeighted ? (useLbs ? 2.0 : 1.0) : (useLbs ? 5.0 : 2.5)
+        return v.truncatingRemainder(dividingBy: 1) == 0 ? "\(Int(v))" : String(format: "%.1f", v)
+    }
+
+    private func nudgeWeight(_ dir: Double) {
+        let new = max(0, ((setState.weightKg + dir * stepKg) * 1000).rounded() / 1000)
+        vm.updateWeight(exerciseId: exercise.id, setIndex: setIndex, weight: new)
+        Haptics.light()
+    }
+
+    private func nudgeReps(_ dir: Int) {
+        vm.updateReps(exerciseId: exercise.id, setIndex: setIndex, reps: max(0, setState.reps + dir))
+        Haptics.light()
+    }
+
+    // MARK: Pieces
+
+    private func fieldBackground() -> Color {
+        if setState.isCompleted { return sessionColor.opacity(0.06) }
+        return isFocused ? sessionColor.opacity(0.14) : Pulse.surfaceElevatedFallback
+    }
+
+    private func openPad() {
+        padWeight = setState.weightKg
+        padReps = setState.reps
+        showPad = true
+        Haptics.light()
+    }
+
+    private func valueField(_ text: String, badge: String? = nil, a11y: String) -> some View {
+        Button(action: openPad) {
+            HStack(spacing: 2) {
+                Text(verbatim: text)
+                    .font(.pulse(size: 17, weight: isFocused ? .bold : .semibold))
+                    .monospacedDigit()
+                    .foregroundColor(setState.isCompleted ? Pulse.textSecondary : Pulse.textPrimary)
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(1)
+                if let badge {
+                    Text(verbatim: badge)
+                        .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                        .foregroundColor(Pulse.textTertiary)
                 }
-                .buttonStyle(PulsePress())
+            }
+            .frame(maxWidth: .infinity, minHeight: SetTableLayout.fieldHeight)
+            .background(fieldBackground())
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(isFocused ? sessionColor.opacity(0.7) : Color.clear, lineWidth: 1.5)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityLabel(a11y)
+        .accessibilityHint(Tr.t("Opens the number pad"))
+    }
 
-                // Previous column — tap to auto-fill
+    private func toggleCheck() {
+        withAnimation(.spring(response: 0.25)) {
+            vm.toggleSet(exerciseId: exercise.id, setIndex: setIndex)
+        }
+        UIImpactFeedbackGenerator(
+            style: setState.isCompleted ? .light : .medium
+        ).impactOccurred()
+        if !setState.isCompleted, !vm.skipsRestTimer(afterExerciseId: exercise.id) {
+            let smartRest = RestTimerManager.smartRest(
+                for: exercise,
+                history: RestTimerManager.shared.restHistory[exercise.id],
+                currentHR: LiveHRManager.shared.currentBPM,
+                peakHR: RestTimerManager.shared.peakBPM,
+                lastSetRPE: setState.rpe,
+                lastSetWeightKg: setState.weightKg
+            )
+            RestTimerManager.shared.start(
+                seconds: smartRest,
+                exerciseName: exercise.name,
+                sessionColor: sessionColor,
+                profile: appState.profile,
+                exerciseId: exercise.id,
+                exerciseIsHeavy: RestReadinessEngine.isHeavy(exercise: exercise),
+                lastSetRPE: setState.rpe
+            )
+            vm.pushWatchSnapshot()
+        }
+    }
+
+    private var mainRow: some View {
+        HStack(spacing: SetTableLayout.gap) {
+
+            // Set number — tap to cycle type (working / warm-up / drop / AMRAP);
+            // the same choice is also offered, labelled, in the More sheet.
+            Button {
+                vm.cycleSetType(exerciseId: exercise.id, setIndex: setIndex)
+                Haptics.light()
+            } label: {
+                Text(setTypeLabel)
+                    .font(.pulse(size: setState.setType == .working ? 16 : 12, weight: .bold))
+                    .monospacedDigit()
+                    .foregroundColor(setTypeColor)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: SetTableLayout.setCol, height: SetTableLayout.fieldHeight)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PulsePress())
+            .accessibilityLabel(Tr.f("Set %d, %@", setState.setNumber, setTypeName))
+            .accessibilityHint(Tr.t("Double tap to change set type"))
+
+            // Previous column — small, muted; tap to copy last time's numbers in.
+            if showsPrev {
+            Group {
                 if let prevText = previousText {
                     Button {
                         if let pw = previousWeight { vm.updateWeight(exerciseId: exercise.id, setIndex: setIndex, weight: pw) }
                         if let pr = previousReps { vm.updateReps(exerciseId: exercise.id, setIndex: setIndex, reps: pr) }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
-                        Text(prevText)
-                            .font(.pulse(size: 13))
-                            .foregroundColor(.secondary.opacity(0.6))
-                            .frame(maxWidth: .infinity)
+                        Text(verbatim: prevText)
+                            .font(.pulse(size: 12))
+                            .monospacedDigit()
+                            .foregroundColor(Pulse.textTertiary)
+                            .minimumScaleFactor(0.7)
+                            .lineLimit(1)
+                            .frame(width: SetTableLayout.prev, height: SetTableLayout.fieldHeight)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(PulsePress())
+                    .accessibilityLabel(Tr.f("Last time %@. Double tap to use it", prevText))
                 } else {
                     Text("—")
-                        .font(.pulse(size: 13))
-                        .foregroundColor(.secondary.opacity(0.3))
-                        .frame(maxWidth: .infinity)
+                        .font(.pulse(size: 12))
+                        .foregroundColor(Pulse.textTertiary.opacity(0.5))
+                        .frame(width: SetTableLayout.prev, height: SetTableLayout.fieldHeight)
+                        .accessibilityHidden(true)
                 }
+            }
+            }
 
-                // Weight + Reps — tap to open number pad
-                Button {
-                    padWeight = setState.weightKg
-                    padReps = setState.reps
-                    showPad = true
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                } label: {
-                    HStack(spacing: 6) {
-                        if vm.showsWeightField(for: exercise) {
-                            HStack(spacing: 2) {
-                                Text(formatWeight(displayWeight(setState.weightKg)))
-                                    .font(.pulse(size: 15, weight: .semibold))
-                                    .monospacedDigit()
-                                    .foregroundColor(setState.isCompleted ? .secondary : .primary)
-                                // "×2" badge for bilateral dumbbell/kettlebell exercises
-                                // so users understand the volume calc accounts for both hands
-                                if exercise.isDualWeighted {
-                                    Text("×2")
-                                        .font(.pulse(size: 9, weight: .bold, design: .rounded))
-                                        .foregroundColor(Pulse.textTertiary)
-                                }
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
-                            .background(
-                                setState.isCompleted
-                                    ? sessionColor.opacity(0.06)
-                                    : Pulse.surfaceElevatedFallback
-                            )
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                        }
+            if showsWeight {
+                valueField(
+                    formatWeight(displayWeight(setState.weightKg)),
+                    badge: exercise.isDualWeighted ? "×2" : nil,
+                    a11y: Tr.f("Weight %@ %@", formatWeight(displayWeight(setState.weightKg)), useLbs ? "lbs" : "kg")
+                )
+            }
+            valueField(
+                "\(setState.reps)",
+                a11y: Tr.f(exercise.measurement == .timed ? "Duration %d seconds" : "Reps %d", setState.reps)
+            )
 
-                        Text("\(setState.reps)")
-                            .font(.pulse(size: 15, weight: .semibold))
-                            .monospacedDigit()
-                            .foregroundColor(setState.isCompleted ? .secondary : .primary)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
-                            .background(
-                                setState.isCompleted
-                                    ? sessionColor.opacity(0.06)
-                                    : Pulse.surfaceElevatedFallback
-                            )
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                    }
-                }
-                .buttonStyle(PulsePress())
+            // Done check — the ONLY trailing control, so every row has equal width.
+            Button(action: toggleCheck) {
+                Image(systemName: setState.isCompleted ? "checkmark.circle.fill" : "circle")
+                    .font(.pulse(size: 26, weight: .medium))
+                    .foregroundColor(setState.isCompleted ? sessionColor : (isFocused ? sessionColor.opacity(0.8) : Pulse.textTertiary.opacity(0.6)))
+                    .frame(width: SetTableLayout.check, height: SetTableLayout.check)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PulsePress())
+            .accessibilityLabel(setState.isCompleted ? Tr.f("Undo set %d", setState.setNumber) : Tr.f("Mark set %d done", setState.setNumber))
+        }
+        .opacity(isUpcoming ? 0.7 : 1)
+    }
 
-                // Quick repeat: one-tap "same as above & done"
-                if vm.isSessionActive && !setState.isCompleted && canRepeat {
+    /// Compact −/+ pairs sitting directly under the focused row's own columns
+    /// (same widths as the table), so they read as part of those fields and don't
+    /// change the row's width. Weight steps by a plate pair; reps by 1.
+    private var stepStrip: some View {
+        HStack(spacing: SetTableLayout.gap) {
+            Group {
+                if canRepeat {
                     Button {
                         withAnimation(.spring(response: 0.25)) {
                             vm.repeatAndComplete(
@@ -1153,105 +1347,135 @@ struct SetRowView: View {
                                 profile: appState.profile
                             )
                         }
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        Haptics.medium()
                         vm.pushWatchSnapshot()
                     } label: {
-                        Image(systemName: "arrow.counterclockwise.circle.fill")
-                            .font(.pulse(size: 20, weight: .medium))
-                            .foregroundColor(sessionColor.opacity(0.5))
-                            .frame(width: 28, height: 44)
+                        Text("Same ✓")
+                            .font(.pulse(size: 12, weight: .bold))
+                            .foregroundColor(sessionColor)
+                            .minimumScaleFactor(0.7)
+                            .lineLimit(1)
+                            .frame(width: showsPrev ? SetTableLayout.leadingSlot : SetTableLayout.setCol, height: 40)
+                            .background(sessionColor.opacity(0.10))
+                            .clipShape(Capsule())
+                            .contentShape(Capsule())
                     }
                     .buttonStyle(PulsePress())
                     .accessibilityLabel("Repeat and complete")
+                } else {
+                    Color.clear.frame(width: showsPrev ? SetTableLayout.leadingSlot : SetTableLayout.setCol, height: 1)
                 }
+            }
+            if showsWeight {
+                stepPair(minus: "−\(stepLabel)", plus: "+\(stepLabel)",
+                         minusLabel: Tr.f("Decrease weight by %@", stepLabel),
+                         plusLabel: Tr.f("Increase weight by %@", stepLabel),
+                         onMinus: { nudgeWeight(-1) }, onPlus: { nudgeWeight(1) })
+            }
+            stepPair(minus: "−1", plus: "+1",
+                     minusLabel: Tr.t("Decrease reps by 1"),
+                     plusLabel: Tr.t("Increase reps by 1"),
+                     onMinus: { nudgeReps(-1) }, onPlus: { nudgeReps(1) })
+            Color.clear.frame(width: SetTableLayout.check, height: 1)
+        }
+        .padding(.bottom, 4)
+    }
 
-                // Checkmark
-                Button {
-                    withAnimation(.spring(response: 0.25)) {
-                        vm.toggleSet(exerciseId: exercise.id, setIndex: setIndex)
-                    }
-                    UIImpactFeedbackGenerator(
-                        style: setState.isCompleted ? .light : .medium
-                    ).impactOccurred()
-                    if !setState.isCompleted, !vm.skipsRestTimer(afterExerciseId: exercise.id) {
-                        let smartRest = RestTimerManager.smartRest(
-                            for: exercise,
-                            history: RestTimerManager.shared.restHistory[exercise.id],
-                            currentHR: LiveHRManager.shared.currentBPM,
-                            peakHR: RestTimerManager.shared.peakBPM,
-                            lastSetRPE: setState.rpe,
-                            lastSetWeightKg: setState.weightKg
-                        )
-                        RestTimerManager.shared.start(
-                            seconds: smartRest,
-                            exerciseName: exercise.name,
-                            sessionColor: sessionColor,
-                            profile: appState.profile,
-                            exerciseId: exercise.id
-                        )
-                        vm.pushWatchSnapshot()
-                    }
-                } label: {
-                    Image(systemName: setState.isCompleted ? "checkmark.circle.fill" : "circle")
-                        .font(.pulse(size: 24, weight: .medium))
-                        .foregroundColor(setState.isCompleted ? sessionColor : .secondary.opacity(0.4))
-                        .frame(width: 44, height: 44)
-                }
-                .buttonStyle(PulsePress())
+    private func stepPair(minus: String, plus: String, minusLabel: String, plusLabel: String,
+                          onMinus: @escaping () -> Void, onPlus: @escaping () -> Void) -> some View {
+        HStack(spacing: 0) {
+            stepButton(minus, a11y: minusLabel, action: onMinus)
+            Rectangle().fill(Color.white.opacity(0.08)).frame(width: 1, height: 18)
+            stepButton(plus, a11y: plusLabel, action: onPlus)
+        }
+        .background(sessionColor.opacity(0.10))
+        .clipShape(Capsule())
+        .frame(maxWidth: .infinity)
+    }
+
+    private func stepButton(_ title: String, a11y: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(verbatim: title)
+                .font(.pulse(size: 13, weight: .semibold))
+                .monospacedDigit()
+                .foregroundColor(sessionColor)
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityLabel(a11y)
+    }
+
+    private var rowBackgroundFill: Color {
+        if setState.isCompleted { return sessionColor.opacity(0.05) }
+        if isFocused { return sessionColor.opacity(0.07) }
+        switch setState.setType {
+        case .warmup: return Pulse.nutrition.opacity(0.05)
+        case .dropSet: return Pulse.critical.opacity(0.05)
+        case .amrap: return Pulse.ai.opacity(0.05)
+        case .working: return Color.clear
+        }
+    }
+
+    var body: some View {
+        VStack(spacing: 2) {
+            mainRow
+
+            // Inline quick-adjust for the set you're about to log.
+            if isFocused {
+                stepStrip
             }
 
-            // HR + 1RM + PR + RPE shown inline below the row when completed
+            // PR + estimated 1RM + HR on one line, RPE on its own row below.
             if setState.isCompleted {
                 HStack(spacing: 8) {
                     if isPR {
                         Text("PR")
-                            .font(.pulse(size: 9, weight: .black))
+                            .font(.pulse(size: 11, weight: .black))
                             .foregroundColor(.white)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(Pulse.positive)
                             .clipShape(Capsule())
                     }
-                    if vm.showsWeightField(for: exercise),
-                       setState.weightKg > 0,
-                       setState.reps > 1 && setState.reps <= 12 {
-                        let oneRM = setState.weightKg * (1 + Double(setState.reps) / 30.0)
-                        let displayRM = displayWeight(oneRM)
-                        Text("e1RM \(String(format: "%.0f", displayRM)) \(useLbs ? "lbs" : "kg")")
-                            .font(.pulse(size: 9, weight: .semibold))
+                    if let est = SetStatText.estimatedOneRM(weightKg: setState.weightKg, reps: setState.reps, showsWeight: showsWeight, useLbs: useLbs) {
+                        Text(verbatim: est)
+                            .font(.pulse(size: 11, weight: .semibold))
                             .foregroundColor(Pulse.hydration)
                     }
-                    if setState.peakHR != nil || setState.avgHR != nil {
-                        HStack(spacing: 4) {
-                            Image(systemName: "heart.fill")
-                                .font(.pulse(size: 7))
-                                .foregroundColor(.red)
-                            if let peak = setState.peakHR {
-                                Text("\(peak)")
-                                    .font(.pulse(size: 9, weight: .bold))
-                                    .monospacedDigit()
-                            }
-                            if let avg = setState.avgHR {
-                                Text("avg \(avg)")
-                                    .font(.pulse(size: 8))
-                                    .foregroundColor(Pulse.textTertiary)
-                            }
-                        }
+                    if let hr = SetStatText.heartRateLine(peak: setState.peakHR, avg: setState.avgHR) {
+                        Text(verbatim: hr)
+                            .font(.pulse(size: 11, weight: .semibold))
+                            .foregroundColor(Pulse.textSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
+                    Spacer(minLength: 0)
+                }
+                .padding(.leading, SetTableLayout.setCol + SetTableLayout.gap)
+                .padding(.bottom, 2)
 
-                    // Inline RPE selector
+                if !vm.isSimpleMode {
                     RPEChipSelector(
                         rpe: Binding(
                             get: { setState.rpe },
                             set: { vm.updateRPE(exerciseId: exercise.id, setIndex: setIndex, rpe: $0) }
                         )
                     )
-
-                    Spacer()
+                    .padding(.leading, SetTableLayout.setCol + SetTableLayout.gap)
+                    .padding(.bottom, 2)
                 }
-                .padding(.leading, 36)
-                .padding(.top, 1)
-                .padding(.bottom, 2)
+
+                if let effort = vm.effortCheck(exerciseId: exercise.id, setIndex: setIndex) {
+                    HStack {
+                        SetEffortChip(result: effort, exerciseName: exercise.name)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.leading, SetTableLayout.setCol + SetTableLayout.gap)
+                    .padding(.bottom, 2)
+                }
             }
         }
         .padding(.vertical, 2)
@@ -1270,23 +1494,14 @@ struct SetRowView: View {
                     .padding(.leading, 12)
                 }
 
-                // Normal background
                 Rectangle()
-                    .fill(
-                        setState.setType == .warmup
-                            ? Pulse.nutrition.opacity(0.04)
-                            : setState.setType == .dropSet
-                                ? Pulse.critical.opacity(0.04)
-                                : setState.setType == .amrap
-                                    ? Pulse.ai.opacity(0.04)
-                                    : setState.isCompleted
-                                        ? sessionColor.opacity(0.04)
-                                        : Pulse.surfaceFallback
-                    )
+                    .fill(rowBackgroundFill)
                     .offset(x: swipeOffset)
             }
         )
+        .clipShape(RoundedRectangle(cornerRadius: 12))
         .offset(x: swipeOffset)
+        .animation(.spring(response: 0.3), value: isFocused)
         .gesture(
             vm.isSessionActive && !setState.isCompleted
             ? DragGesture(minimumDistance: 20)
@@ -1302,13 +1517,15 @@ struct SetRowView: View {
                             swipeOffset = 0
                             vm.toggleSet(exerciseId: exercise.id, setIndex: setIndex)
                         }
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        Haptics.medium()
                         if !vm.skipsRestTimer(afterExerciseId: exercise.id) {
                             RestTimerManager.shared.start(
                                 seconds: RestTimerManager.defaultRest(for: exercise),
                                 exerciseName: exercise.name,
                                 sessionColor: sessionColor,
-                                profile: appState.profile
+                                profile: appState.profile,
+                                exerciseId: exercise.id,
+                                exerciseIsHeavy: RestReadinessEngine.isHeavy(exercise: exercise)
                             )
                             vm.pushWatchSnapshot()
                         }
@@ -1320,7 +1537,19 @@ struct SetRowView: View {
                 }
             : nil
         )
-        .clipped()
+        // Long-press a row to remove it (the old per-row ✕ widened every row).
+        .contextMenu {
+            if (vm.exerciseStates[exercise.id]?.sets.count ?? 0) > 1 {
+                Button(role: .destructive) {
+                    withAnimation(.spring(response: 0.25)) {
+                        vm.removeSet(from: exercise.id, setIndex: setIndex)
+                    }
+                    Haptics.light()
+                } label: {
+                    Label("Remove set", systemImage: "trash")
+                }
+            }
+        }
         .sheet(isPresented: $showPad, onDismiss: {
             vm.updateWeight(exerciseId: exercise.id, setIndex: setIndex, weight: padWeight)
             vm.updateReps(exerciseId: exercise.id, setIndex: setIndex, reps: padReps)
@@ -1347,7 +1576,9 @@ struct SetRowView: View {
                                     seconds: RestTimerManager.defaultRest(for: exercise),
                                     exerciseName: exercise.name,
                                     sessionColor: sessionColor,
-                                    profile: appState.profile
+                                    profile: appState.profile,
+                                    exerciseId: exercise.id,
+                                    exerciseIsHeavy: RestReadinessEngine.isHeavy(exercise: exercise)
                                 )
                                 vm.pushWatchSnapshot()
                             }
@@ -1371,49 +1602,799 @@ struct SetRowView: View {
     }
 }
 
+// MARK: - Live set stats text (shared by the live rows and the table rows)
+
+enum SetStatText {
+    /// Epley estimate (Epley, 1985), shown only for 2-12 rep sets with a load.
+    static func estimatedOneRM(weightKg: Double, reps: Int, showsWeight: Bool, useLbs: Bool) -> String? {
+        guard showsWeight, weightKg > 0, reps > 1, reps <= 12 else { return nil }
+        let rm = weightKg * (1 + Double(reps) / 30.0)
+        let shown = useLbs ? rm * 2.20462 : rm
+        return Tr.f("Est. 1RM %@", "\(String(format: "%.0f", shown)) \(useLbs ? "lbs" : "kg")")
+    }
+
+    /// ONE labelled line: "♥ 144 peak · 112 avg bpm" (it used to wrap into "14 / 4", "avg / 112").
+    static func heartRateLine(peak: Int?, avg: Int?) -> String? {
+        switch (peak, avg) {
+        case let (p?, a?): return Tr.f("♥ %1$d peak · %2$d avg bpm", p, a)
+        case let (p?, nil): return Tr.f("♥ %d peak bpm", p)
+        case let (nil, a?): return Tr.f("♥ %d avg bpm", a)
+        default: return nil
+        }
+    }
+}
+
+// MARK: - Live set view (one set during a session)
+//
+//   completed -> one collapsed line ("15 kg × 12"), tap to edit, check to un-log
+//   current   -> the hero: two big steppers (weight, reps), number tappable to type
+//   upcoming  -> one dim line, tap to edit in advance
+// The Log button lives in the bottom dock; "Same ✓" and swipe-right stay on the hero.
+
+struct LiveSetView: View {
+    @Environment(AppState.self) private var appState
+    var vm: TrainViewModel
+    var exercise: ExerciseDefinition
+    var setIndex: Int
+    var setState: TrainViewModel.SetState
+    var sessionColor: Color
+    var isCurrent: Bool
+    var isLastCompleted: Bool
+    /// Why today's number is what it is (shown behind the (i)).
+    var reason: String?
+
+    @State private var showPad = false
+    @State private var padWeight: Double = 0
+    @State private var padReps: Int = 0
+    @State private var showWhy = false
+    @State private var rpeOpen = false
+    @State private var showHistory = false
+
+    private var useLbs: Bool { appState.profile.prefersLbs }
+    private var showsWeight: Bool { vm.showsWeightField(for: exercise) }
+    private var unit: String { useLbs ? "lbs" : "kg" }
+    private func displayWeight(_ kg: Double) -> Double { useLbs ? kg * 2.20462 : kg }
+    private var valueText: String {
+        LiveFormat.setValue(weightKg: setState.weightKg, reps: setState.reps, exercise: exercise, vm: vm, useLbs: useLbs)
+    }
+    private var previous: TrainViewModel.PreviousExerciseData? { vm.previousData(for: exercise) }
+
+    // One tap = one plate pair: 2.5 kg / 5 lb (1 kg / 2 lb per hand for dumbbells).
+    private var stepKg: Double {
+        if exercise.isDualWeighted { return useLbs ? 0.9072 : 1.0 }
+        return useLbs ? 2.2680 : 2.5
+    }
+    private var stepLabel: String {
+        let v = exercise.isDualWeighted ? (useLbs ? 2.0 : 1.0) : (useLbs ? 5.0 : 2.5)
+        return v.truncatingRemainder(dividingBy: 1) == 0 ? "\(Int(v))" : String(format: "%.1f", v)
+    }
+    private func nudgeWeight(_ dir: Double) {
+        let new = max(0, ((setState.weightKg + dir * stepKg) * 1000).rounded() / 1000)
+        vm.updateWeight(exerciseId: exercise.id, setIndex: setIndex, weight: new)
+        Haptics.light()
+    }
+    private func nudgeReps(_ dir: Int) {
+        vm.updateReps(exerciseId: exercise.id, setIndex: setIndex, reps: max(0, setState.reps + dir))
+        Haptics.light()
+    }
+
+    private var setTag: String? {
+        switch setState.setType {
+        case .working: return nil
+        case .warmup: return "W"
+        case .dropSet: return "D"
+        case .amrap: return "MAX"
+        }
+    }
+
+    private func openPad() {
+        padWeight = setState.weightKg
+        padReps = setState.reps
+        showPad = true
+        Haptics.light()
+    }
+
+    private var canRepeat: Bool {
+        if setIndex > 0 { return vm.exerciseStates[exercise.id]?.sets[setIndex - 1].isCompleted ?? false }
+        return previous != nil
+    }
+
+    private var rpeLabel: String? {
+        switch setState.rpe {
+        case 0: return nil
+        case ...7: return Tr.t("Easy")
+        case 8: return Tr.t("Solid")
+        case 9: return Tr.t("Hard")
+        default: return Tr.t("Max")
+        }
+    }
+
+    var body: some View {
+        Group {
+            if setState.isCompleted { doneRow }
+            else if isCurrent { hero }
+            else { upcomingRow }
+        }
+        .contextMenu {
+            if setState.isCompleted && !vm.isSimpleMode {
+                Button { rpeOpen.toggle() } label: { Label("Rate effort", systemImage: "gauge.with.needle") }
+            }
+            if (vm.exerciseStates[exercise.id]?.sets.count ?? 0) > 1 {
+                Button(role: .destructive) {
+                    withAnimation(.spring(response: 0.25)) { vm.removeSet(from: exercise.id, setIndex: setIndex) }
+                    Haptics.light()
+                } label: { Label("Remove set", systemImage: "trash") }
+            }
+        }
+        .sheet(isPresented: $showPad, onDismiss: {
+            vm.updateWeight(exerciseId: exercise.id, setIndex: setIndex, weight: padWeight)
+            vm.updateReps(exerciseId: exercise.id, setIndex: setIndex, reps: padReps)
+        }) {
+            NumberPadSheet(
+                isPresented: $showPad,
+                weight: $padWeight,
+                reps: $padReps,
+                setNumber: setState.setNumber,
+                totalSets: exercise.sets,
+                exerciseName: exercise.name,
+                sessionColor: sessionColor,
+                measurement: exercise.measurement,
+                previousWeight: previous?.rawWeightKg,
+                previousReps: previous?.reps,
+                onComplete: {
+                    vm.updateWeight(exerciseId: exercise.id, setIndex: setIndex, weight: padWeight)
+                    vm.updateReps(exerciseId: exercise.id, setIndex: setIndex, reps: padReps)
+                    if !setState.isCompleted {
+                        vm.logSetWithRest(exerciseId: exercise.id, setIndex: setIndex, exercise: exercise,
+                                          color: sessionColor, profile: appState.profile)
+                    }
+                }
+            )
+        }
+    }
+
+    // MARK: Completed: one collapsed line
+
+    private var isPR: Bool {
+        guard showsWeight, setState.weightKg > 0, let pw = previous?.rawWeightKg, pw > 0 else { return false }
+        let cur = setState.weightKg * (1 + Double(setState.reps) / 30.0)
+        let prev = pw * (1 + Double(previous?.reps ?? 1) / 30.0)
+        return cur > prev
+    }
+
+    private var doneRow: some View {
+        VStack(spacing: 2) {
+            HStack(spacing: 0) {
+                Button {
+                    withAnimation(.spring(response: 0.25)) { vm.toggleSet(exerciseId: exercise.id, setIndex: setIndex) }
+                    Haptics.light()
+                } label: {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.pulse(size: 22, weight: .medium))
+                        .foregroundColor(sessionColor)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PulsePress())
+                .accessibilityLabel(Tr.f("Undo set %d", setState.setNumber))
+
+                Button(action: openPad) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) {
+                            if let tag = setTag {
+                                Text(verbatim: tag)
+                                    .font(.pulse(size: 10, weight: .bold))
+                                    .foregroundColor(Pulse.textSecondary)
+                            }
+                            Text(verbatim: valueText)
+                                .font(.pulse(size: 16, weight: .semibold, design: .rounded))
+                                .monospacedDigit()
+                                .foregroundColor(Pulse.textPrimary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                            if isPR {
+                                Text("PR")
+                                    .font(.pulse(size: 10, weight: .black))
+                                    .foregroundColor(.white)
+                                    .padding(.horizontal, 6).padding(.vertical, 2)
+                                    .background(Pulse.positive)
+                                    .clipShape(Capsule())
+                            }
+                            if let label = rpeLabel {
+                                Text(verbatim: label)
+                                    .font(.pulse(size: 11, weight: .medium))
+                                    .foregroundColor(Pulse.textTertiary)
+                            }
+                            Spacer(minLength: 4)
+                            if let est = SetStatText.estimatedOneRM(weightKg: setState.weightKg, reps: setState.reps, showsWeight: showsWeight, useLbs: useLbs) {
+                                Text(verbatim: est)
+                                    .font(.pulse(size: 11, weight: .medium))
+                                    .foregroundColor(Pulse.hydration)
+                                    .lineLimit(1)
+                            }
+                        }
+                        if let hr = SetStatText.heartRateLine(peak: setState.peakHR, avg: setState.avgHR) {
+                            Text(verbatim: hr)
+                                .font(.pulse(size: 11, weight: .medium))
+                                .foregroundColor(Pulse.textSecondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(minHeight: 44)
+                    .padding(.trailing, 8)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(Tr.t("Opens the number pad"))
+            }
+            .background(sessionColor.opacity(0.06))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+
+            // Optional effort row, only after logging, only for the newest set (or on request).
+            if !vm.isSimpleMode, isLastCompleted || rpeOpen {
+                RPEChipSelector(
+                    rpe: Binding(
+                        get: { setState.rpe },
+                        set: { vm.updateRPE(exerciseId: exercise.id, setIndex: setIndex, rpe: $0) }
+                    )
+                )
+                .padding(.horizontal, 6)
+                .padding(.bottom, 4)
+            }
+
+            if let effort = vm.effortCheck(exerciseId: exercise.id, setIndex: setIndex) {
+                HStack {
+                    SetEffortChip(result: effort, exerciseName: exercise.name)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 6)
+            }
+        }
+    }
+
+    // MARK: Upcoming: one dim line
+
+    private var upcomingRow: some View {
+        Button(action: openPad) {
+            HStack(spacing: 10) {
+                Text(verbatim: setTag ?? "\(setState.setNumber)")
+                    .font(.pulse(size: 13, weight: .bold))
+                    .foregroundColor(Pulse.textTertiary)
+                    .frame(width: 28)
+                Text(verbatim: valueText)
+                    .font(.pulse(size: 14, weight: .medium, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(Pulse.textSecondary)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8)
+            .frame(minHeight: 40)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Tr.t("Opens the number pad"))
+    }
+
+    // MARK: Current: the hero
+
+    private var lastTimeLine: String? {
+        let fmtPrev: (Double, Int) -> String = { kg, reps in
+            LiveFormat.setValue(weightKg: kg, reps: reps, exercise: exercise, vm: vm, useLbs: useLbs)
+        }
+        // Set 2+: say so plainly when this set simply copies the one above.
+        if setIndex > 0, let above = vm.exerciseStates[exercise.id]?.sets[setIndex - 1], above.isCompleted,
+           abs(above.weightKg - setState.weightKg) < 0.001, above.reps == setState.reps {
+            return Tr.f("Same as set %d: %@", setIndex, fmtPrev(above.weightKg, above.reps))
+        }
+        if let prev = previous, prev.rawWeightKg > 0 || prev.reps > 0 {
+            return Tr.f("Last time: %@", fmtPrev(prev.rawWeightKg, prev.reps))
+        }
+        return showsWeight ? Tr.t("First time: start light and find your working weight") : nil
+    }
+
+    private func circleButton(_ icon: String, a11y: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.pulse(size: 22, weight: .bold))
+                .foregroundColor(sessionColor)
+                .frame(width: 56, height: 56)
+                .background(sessionColor.opacity(0.16))
+                .clipShape(Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityLabel(a11y)
+    }
+
+    private func bigStepper(value: String, caption: String, minusLabel: String, plusLabel: String,
+                            onMinus: @escaping () -> Void, onPlus: @escaping () -> Void) -> some View {
+        HStack(spacing: 10) {
+            circleButton("minus", a11y: minusLabel, action: onMinus)
+            Button(action: openPad) {
+                VStack(spacing: 0) {
+                    Text(verbatim: value)
+                        .font(.pulse(size: 40, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundColor(Pulse.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Text(verbatim: caption)
+                        .font(.pulse(size: 11, weight: .medium))
+                        .foregroundColor(Pulse.textTertiary)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PulsePress())
+            .accessibilityHint(Tr.t("Opens the number pad"))
+            circleButton("plus", a11y: plusLabel, action: onPlus)
+        }
+    }
+
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text(verbatim: Tr.f(exercise.measurement == .timed ? "Aim %@ s" : "Aim %@ reps", exercise.repRange.display))
+                    .font(.pulse(size: 12, weight: .semibold))
+                    .foregroundColor(Pulse.textTertiary)
+                Spacer(minLength: 4)
+                if canRepeat {
+                    Button {
+                        withAnimation(.spring(response: 0.25)) {
+                            vm.repeatAndComplete(exerciseId: exercise.id, setIndex: setIndex, exercise: exercise,
+                                                 sessionColor: sessionColor, profile: appState.profile)
+                        }
+                        Haptics.medium()
+                        vm.pushWatchSnapshot()
+                    } label: {
+                        Text("Same ✓")
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(sessionColor)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
+                            .background(sessionColor.opacity(0.10))
+                            .clipShape(Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(PulsePress())
+                    .accessibilityLabel("Repeat and complete")
+                }
+            }
+
+            if showsWeight {
+                bigStepper(
+                    value: LiveFormat.number(displayWeight(setState.weightKg)),
+                    caption: exercise.isDualWeighted ? "\(unit) · \(Tr.t("per hand")) · ±\(stepLabel)" : "\(unit) · ±\(stepLabel)",
+                    minusLabel: Tr.f("Decrease weight by %@", stepLabel),
+                    plusLabel: Tr.f("Increase weight by %@", stepLabel),
+                    onMinus: { nudgeWeight(-1) }, onPlus: { nudgeWeight(1) })
+            }
+            bigStepper(
+                value: "\(setState.reps)",
+                caption: exercise.measurement == .timed ? "\(Tr.t("SEC").lowercased()) · ±1" : "\(Tr.t("reps")) · ±1",
+                minusLabel: Tr.t("Decrease reps by 1"),
+                plusLabel: Tr.t("Increase reps by 1"),
+                onMinus: { nudgeReps(-1) }, onPlus: { nudgeReps(1) })
+
+            if let line = lastTimeLine {
+                HStack(spacing: 4) {
+                    if (previous?.incrementKg ?? 0) > 0 {
+                        Image(systemName: "arrow.up.right")
+                            .font(.pulse(size: 11, weight: .black))
+                            .foregroundColor(Pulse.positive)
+                            .accessibilityHidden(true)
+                    }
+                    Button { showHistory = true; Haptics.light() } label: {
+                        HStack(spacing: 4) {
+                            Text(verbatim: line)
+                                .multilineTextAlignment(.leading)
+                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Image(systemName: "chevron.right").font(.pulse(size: 10, weight: .bold))
+                        }
+                        .font(.pulse(size: 12, weight: .medium))
+                        .foregroundColor(Pulse.textSecondary)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Shows earlier sessions")
+                    if reason != nil {
+                        Button { showWhy = true; Haptics.light() } label: {
+                            Image(systemName: "info.circle")
+                                .font(.pulse(size: 14))
+                                .foregroundColor(Pulse.textTertiary)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .accessibilityLabel("Why this weight?")
+                        .popover(isPresented: $showWhy) {
+                            Text(verbatim: reason ?? "")
+                                .font(.pulse(size: 14))
+                                .padding(16)
+                                .frame(width: 280, alignment: .leading)
+                                .presentationCompactAdaptation(.popover)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .padding(14)
+        .background(sessionColor.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(sessionColor.opacity(0.35), lineWidth: 1)
+        )
+        .sheet(isPresented: $showHistory) {
+            ExerciseHistorySheet(exerciseName: exercise.name, useLbs: useLbs)
+        }
+        // Swipe right to log (kept from the old row); the dock's Log button is the main path.
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 30)
+                .onEnded { value in
+                    if value.translation.width > 100, abs(value.translation.height) < 30 {
+                        vm.logSetWithRest(exerciseId: exercise.id, setIndex: setIndex, exercise: exercise,
+                                          color: sessionColor, profile: appState.profile)
+                    }
+                }
+        )
+    }
+}
+
+// MARK: - More sheet (every secondary option for one exercise)
+//
+// Cable setup, set type, set tools, note, superset, reorder, swap, how-to guide.
+// Nothing here is new: each row calls the same view-model action the old inline
+// controls did. Opened from the footer "More" chip or the ellipsis menu.
+
+struct ExerciseMoreSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    var vm: TrainViewModel
+    var exercise: ExerciseDefinition
+    var sessionColor: Color
+    var exerciseNumber: Int
+    var totalExercises: Int
+
+    @State private var showGuide = false
+    @State private var showInfo = false
+
+    private var state: TrainViewModel.ExerciseState? { vm.exerciseStates[exercise.id] }
+    private var nextIndex: Int? { state?.sets.firstIndex { !$0.isCompleted } }
+
+    private func card<C: View>(_ title: LocalizedStringKey, @ViewBuilder _ content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(.pulse(size: 11, weight: .bold))
+                .tracking(0.6)
+                .foregroundColor(Pulse.textTertiary)
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Pulse.surfaceFallback)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+
+    private func actionRow(_ title: LocalizedStringKey, icon: String, tint: Color? = nil, action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+            Haptics.light()
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: icon)
+                    .font(.pulse(size: 14, weight: .semibold))
+                    .frame(width: 24)
+                Text(title)
+                    .font(.pulse(size: 15, weight: .medium))
+                Spacer(minLength: 0)
+            }
+            .foregroundColor(tint ?? Pulse.textPrimary)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PulsePress())
+    }
+
+    /// Cycles the set's type until it equals `target` (cycleSetType is the only
+    /// existing view-model API; this adds no new logic).
+    private func setNextSetType(_ target: TrainViewModel.SetType) {
+        guard let idx = nextIndex else { return }
+        for _ in 0..<4 {
+            if vm.exerciseStates[exercise.id]?.sets[idx].setType == target { break }
+            vm.cycleSetType(exerciseId: exercise.id, setIndex: idx)
+        }
+        Haptics.light()
+    }
+
+    private func typeChip(_ title: LocalizedStringKey, _ type: TrainViewModel.SetType, color: Color) -> some View {
+        let selected = nextIndex.flatMap { state?.sets[$0].setType } == type
+        return Button { setNextSetType(type) } label: {
+            Text(title)
+                .font(.pulse(size: 13, weight: selected ? .bold : .semibold))
+                .foregroundColor(selected ? .white : color)
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(selected ? color : color.opacity(0.12))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 12) {
+
+                    // Note
+                    card("NOTE") {
+                        if let prev = vm.previousData(for: exercise), !prev.note.isEmpty {
+                            Text(verbatim: Tr.f("Last time: %@", prev.note))
+                                .font(.pulse(size: 12))
+                                .foregroundColor(Pulse.textTertiary)
+                        }
+                        HStack(spacing: 8) {
+                            Image(systemName: "note.text").foregroundColor(Pulse.textTertiary)
+                            TextField("Add a note…", text: Binding(
+                                get: { state?.note ?? "" },
+                                set: { vm.updateNote(exerciseId: exercise.id, note: $0) }
+                            ))
+                            .font(.pulse(size: 15))
+                            .foregroundColor(Pulse.textPrimary)
+                            .frame(minHeight: 44)
+                        }
+                    }
+
+                    // Cable setup
+                    if CableExerciseDetector.isCableExercise(name: exercise.name), let state {
+                        card("CABLE SETUP") {
+                            if let prev = vm.previousData(for: exercise),
+                               prev.cableAttachment != nil || prev.cablePosition != nil {
+                                let parts = [
+                                    prev.cableAttachment?.displayName,
+                                    prev.cablePosition.map { "\($0.displayName) cable" }
+                                ].compactMap { $0 }
+                                Text(verbatim: Tr.f("Last time: %@", parts.joined(separator: " · ")))
+                                    .font(.pulse(size: 12))
+                                    .foregroundColor(Pulse.textTertiary)
+                            }
+                            CableVariantPicker(
+                                exerciseId: exercise.id,
+                                attachment: state.cableAttachment,
+                                position: state.cablePosition,
+                                accentColor: sessionColor,
+                                onAttachmentChanged: { vm.updateCableAttachment(exerciseId: exercise.id, attachment: $0) },
+                                onPositionChanged: { vm.updateCablePosition(exerciseId: exercise.id, position: $0) }
+                            )
+                        }
+                    }
+
+                    // Set type + set tools
+                    card("SETS") {
+                        if nextIndex != nil {
+                            Text("Type of your next set")
+                                .font(.pulse(size: 12))
+                                .foregroundColor(Pulse.textSecondary)
+                            HStack(spacing: 8) {
+                                typeChip("Working", .working, color: sessionColor)
+                                typeChip("Warm-up", .warmup, color: Pulse.nutrition)
+                                typeChip("Drop", .dropSet, color: Pulse.critical)
+                                typeChip("AMRAP", .amrap, color: Pulse.ai)
+                            }
+                        }
+                        actionRow("Add set", icon: "plus.circle") { vm.addSet(to: exercise.id) }
+                        if let st = state, st.sets.count > 1 {
+                            actionRow("Remove last set", icon: "minus.circle") {
+                                withAnimation(.spring(response: 0.25)) {
+                                    vm.removeSet(from: exercise.id, setIndex: st.sets.count - 1)
+                                }
+                            }
+                        }
+                        if vm.isSessionActive, let st = state, !st.allSetsCompleted {
+                            actionRow("Skip remaining sets", icon: "forward.end") {
+                                withAnimation { vm.skipRemainingSets(exerciseId: exercise.id) }
+                            }
+                        }
+                        if vm.isSessionActive {
+                            if vm.showsWeightField(for: exercise) {
+                                actionRow("Add drop set", icon: "arrow.down.right") { vm.addDropSet(to: exercise.id) }
+                                actionRow("Add AMRAP set", icon: "flame") { vm.addAMRAPSet(to: exercise.id) }
+                            }
+                            if let st = state, st.sets.count > 1, let w = st.sets.first?.weightKg {
+                                actionRow("Copy set 1 weight to all sets", icon: "arrow.down.to.line") {
+                                    vm.applyWeightToAllSets(exerciseId: exercise.id, weight: w)
+                                }
+                            }
+                        }
+                    }
+
+                    // Order + superset
+                    card("ORDER") {
+                        if exerciseNumber < totalExercises {
+                            actionRow(vm.isSupersetWithNext(exerciseId: exercise.id) ? "Unlink superset" : "Superset with next",
+                                      icon: vm.isSupersetWithNext(exerciseId: exercise.id) ? "link.badge.plus" : "link") {
+                                vm.toggleSupersetWithNext(exerciseId: exercise.id)
+                            }
+                        }
+                        if vm.isSessionActive {
+                            if exerciseNumber > 1 {
+                                actionRow("Move up", icon: "arrow.up") {
+                                    withAnimation(.spring(response: 0.3)) { vm.moveExercise(from: exerciseNumber - 1, by: -1) }
+                                }
+                            }
+                            if exerciseNumber < totalExercises {
+                                actionRow("Move down", icon: "arrow.down") {
+                                    withAnimation(.spring(response: 0.3)) { vm.moveExercise(from: exerciseNumber - 1, by: 1) }
+                                }
+                            }
+                        }
+                    }
+
+                    // Swap
+                    if !exercise.alternatives.isEmpty {
+                        card("SWAP EXERCISE") {
+                            ForEach(exercise.alternatives, id: \.self) { alt in
+                                Button {
+                                    vm.swapExerciseForToday(exerciseId: exercise.id, to: alt)
+                                    Haptics.light()
+                                    dismiss()
+                                } label: {
+                                    HStack(spacing: 10) {
+                                        Image(systemName: "arrow.triangle.2.circlepath")
+                                            .font(.pulse(size: 13))
+                                            .foregroundColor(sessionColor)
+                                            .frame(width: 24)
+                                        Text(verbatim: alt)
+                                            .font(.pulse(size: 15, weight: .medium))
+                                            .foregroundColor(Pulse.textPrimary)
+                                        Spacer(minLength: 0)
+                                    }
+                                    .frame(minHeight: 44)
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(PulsePress())
+                            }
+                        }
+                    }
+
+                    // How to do it
+                    card("HOW TO DO IT") {
+                        Button {
+                            Haptics.light()
+                            withAnimation(.easeInOut(duration: 0.25)) { showGuide.toggle() }
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: "figure.strengthtraining.traditional")
+                                Text(showGuide ? "Hide demo" : "Show demo")
+                                    .font(.pulse(size: 15, weight: .semibold))
+                                Spacer()
+                                Image(systemName: showGuide ? "chevron.up" : "chevron.down")
+                                    .font(.pulse(size: 12, weight: .bold))
+                            }
+                            .foregroundColor(Pulse.hydration)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+
+                        if showGuide {
+                            VStack(alignment: .leading, spacing: 10) {
+                                ExerciseDemoView(
+                                    exerciseName: exercise.name,
+                                    urlString: exercise.gifURL,
+                                    muscleGroup: exercise.muscleGroup,
+                                    sessionColor: sessionColor,
+                                    height: 190
+                                )
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                HStack(spacing: 6) {
+                                    TagBadge(text: exercise.muscleGroup, color: sessionColor)
+                                    TagBadge(text: exercise.type.rawValue, color: Pulse.textTertiary)
+                                }
+                                if !exercise.progressionNote.isEmpty {
+                                    Text(verbatim: exercise.progressionNote)
+                                        .font(.footnote)
+                                        .foregroundColor(Pulse.textSecondary)
+                                }
+                            }
+                            .transition(.opacity.combined(with: .move(edge: .top)))
+                        }
+                        HStack(spacing: 10) {
+                            FormGuideButton(exerciseName: exercise.name, tint: sessionColor)
+                            Button { showInfo = true } label: {
+                                Text("Full details & muscles")
+                                    .font(.pulse(size: 13, weight: .semibold))
+                                    .foregroundColor(Pulse.hydration)
+                                    .frame(minHeight: 44)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                    }
+                }
+                .padding(16)
+            }
+            .background(Pulse.canvasFallback.ignoresSafeArea())
+            .navigationTitle(Text(verbatim: exercise.name))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
+            .sheet(isPresented: $showInfo) {
+                ExerciseInfoSheet(exercise: exercise, sessionColor: sessionColor)
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+}
+
 // MARK: - RPE Chip Selector
 
 struct RPEChipSelector: View {
 
     @Binding var rpe: Int
+    @State private var showWhy = false
 
-    private let options = [6, 7, 8, 9, 10]
+    // Plain words over bare numbers. Mapping follows the reps-in-reserve reading of RPE
+    // (Zourdos et al., 2016): 10 = no reps left, 9 = about 1, 8 = about 2, 7 = about 3+.
+    private struct Option { let label: String; let value: Int; let color: Color }
+    private let options: [Option] = [
+        Option(label: "Easy", value: 7, color: Pulse.positive),
+        Option(label: "Solid", value: 8, color: Pulse.nutrition),
+        Option(label: "Hard", value: 9, color: Pulse.critical),
+        Option(label: "Max", value: 10, color: Pulse.critical)
+    ]
 
-    var body: some View {
-        HStack(spacing: 3) {
-            Text("RPE")
-                .font(.pulse(size: 8, weight: .bold))
-                .foregroundColor(Pulse.textTertiary)
-
-            ForEach(options, id: \.self) { value in
-                Button {
-                    rpe = rpe == value ? 0 : value
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                } label: {
-                    Text("\(value)")
-                        .font(.pulse(size: 9, weight: rpe == value ? .black : .medium))
-                        .foregroundColor(rpe == value ? .white : rpeColor(value))
-                        .frame(width: 18, height: 16)
-                        .background(
-                            rpe == value
-                                ? rpeColor(value)
-                                : rpeColor(value).opacity(0.1)
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: 4))
-                }
-                .buttonStyle(PulsePress())
-            }
-        }
+    private func isSelected(_ o: Option) -> Bool {
+        o.value == 7 ? (rpe == 6 || rpe == 7) : rpe == o.value
     }
 
-    private func rpeColor(_ value: Int) -> Color {
-        switch value {
-        case 6: return Pulse.positive
-        case 7: return Pulse.positive
-        case 8: return Pulse.nutrition
-        case 9: return Pulse.critical
-        case 10: return Pulse.critical
-        default: return .secondary
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 2) {
+                Text(verbatim: Tr.t("Effort (RPE)"))
+                    .font(.pulse(size: 11, weight: .semibold))
+                    .foregroundColor(Pulse.textTertiary)
+                Button { showWhy = true } label: {
+                    Image(systemName: "info.circle")
+                        .font(.pulse(size: 12))
+                        .foregroundColor(Pulse.textTertiary)
+                        .frame(width: 44, height: 28)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("What is effort?")
+                // A bottom sheet, so it never covers the sets you are comparing against.
+                .sheet(isPresented: $showWhy) {
+                    Text(verbatim: Tr.t("How hard was the set? Max means no reps left. Hard is about 1 rep left, Solid about 2, Easy 3 or more. Optional: it only tunes future suggestions."))
+                        .font(.pulse(size: 16))
+                        .padding(24)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .presentationDetents([.height(200)])
+                        .presentationDragIndicator(.visible)
+                }
+                Spacer(minLength: 0)
+            }
+            HStack(spacing: 6) {
+                ForEach(options, id: \.value) { o in
+                    Button {
+                        rpe = isSelected(o) ? 0 : o.value
+                        Haptics.light()
+                    } label: {
+                        Text(verbatim: Tr.t(o.label))
+                            .font(.pulse(size: 13, weight: isSelected(o) ? .bold : .semibold))
+                            .foregroundColor(isSelected(o) ? .white : o.color)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(isSelected(o) ? o.color : o.color.opacity(0.12))
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PulsePress())
+                }
+            }
         }
     }
 }
@@ -1453,7 +2434,7 @@ struct CableVariantPicker: View {
                                 color: accentColor
                             ) {
                                 onAttachmentChanged(attachment == att ? nil : att)
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                Haptics.light()
                             }
                         }
                     }
@@ -1479,7 +2460,7 @@ struct CableVariantPicker: View {
                             color: accentColor
                         ) {
                             onPositionChanged(position == pos ? nil : pos)
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.light()
                         }
                     }
                 }

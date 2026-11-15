@@ -131,7 +131,7 @@ struct ProfileSwitcherView: View {
     private func select(_ profile: PersonProfile) {
         ProfileStore.setCurrent(profile)
         appState.syncFromPersonProfile(profile)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         dismiss()
     }
 }
@@ -218,7 +218,7 @@ struct ProfileEditorView: View {
                                 profile.proteinTargetG = t.proteinG
                                 profile.trainingDayCalories = t.trainingDayCalories
                                 profile.restDayCalories = t.restDayCalories
-                                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                Haptics.medium()
                             } label: {
                                 HStack(spacing: 6) {
                                     Image(systemName: "arrow.triangle.2.circlepath")

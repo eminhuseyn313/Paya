@@ -220,7 +220,7 @@ struct WaterQuickSheet: View {
     private func add(_ ml: Int, drinkType: DrinkType) {
         waterMl = WaterStore.addWater(ml, drinkType: drinkType, context: modelContext)
         WatchSessionManager.shared.pushWaterTotal(waterMl)
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
 
         // Bounce animation on ring
         addedAnimation = true

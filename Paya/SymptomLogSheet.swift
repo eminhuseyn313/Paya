@@ -85,7 +85,7 @@ struct SymptomLogSheet: View {
                             let isOn = selectedTag == option.id
                             Button {
                                 selectedTag = isOn ? nil : option.id
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                Haptics.light()
                             } label: {
                                 HStack(spacing: 5) {
                                     Text(option.emoji).font(.pulse(size: 13))
@@ -131,7 +131,7 @@ struct SymptomLogSheet: View {
                                 ForEach(1...3, id: \.self) { level in
                                     Button {
                                         severity = level
-                                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                        Haptics.light()
                                     } label: {
                                         Text(severityLabels[level - 1])
                                             .font(.caption.weight(.semibold))
@@ -163,7 +163,7 @@ struct SymptomLogSheet: View {
                     Button {
                         save()
                         withAnimation(.spring(response: 0.3)) { didSave = true }
-                        UINotificationFeedbackGenerator().notificationOccurred(.success)
+                        Haptics.success()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                             onSaved()
                             dismiss()
@@ -205,7 +205,7 @@ struct SymptomLogSheet: View {
     private func onsetQuickButton(_ label: String, date: Date) -> some View {
         Button {
             onsetDate = date
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.light()
         } label: {
             Text(label)
                 .font(.pulse(size: 11, weight: .semibold))

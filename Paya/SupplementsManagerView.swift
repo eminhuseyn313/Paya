@@ -29,7 +29,7 @@ struct SupplementsManagerView: View {
                     Button {
                         _ = UserSupplementStore.add(context: modelContext)
                         reload()
-                        UINotificationFeedbackGenerator().notificationOccurred(.success)
+                        Haptics.success()
                     } label: {
                         HStack {
                             Image(systemName: "plus.circle.fill")

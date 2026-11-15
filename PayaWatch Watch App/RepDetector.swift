@@ -1,35 +1,48 @@
 import Foundation
 
-// MARK: - RepDetector (pure logic, no framework dependencies)
-//
-// Finds sets and counts reps from wrist motion. Input: gravity-free user
-// acceleration (g) at a fixed sample rate. Method (kept deliberately simple
-// and explainable):
-//   1. A set STARTS when smoothed motion energy rises above a threshold and
-//      ENDS after a few seconds of stillness.
-//   2. For a finished set, take the axis with the most variance and low-pass
-//      it (~1.2 Hz) so only the rep-rate component remains — one rep is an
-//      up/down cycle, which in raw acceleration has several peaks.
-//   3. Find the rep period by autocorrelation, then count peaks spaced by
-//      that period. Weak periodicity (walking, fidgeting) → no result.
-// Result is a suggestion the user confirms — never logged silently.
-
+// Finds strength sets and estimates repetition rhythm from wrist motion.
+// Results are suggestions for the user to confirm, never logged silently.
 struct RepDetector {
 
     struct Result: Equatable {
         let reps: Int
         let durationSeconds: Double
+        let features: MotionFeatureVector
+        /// Seconds from the start of the analysed window to each detected rep peak.
+        var repTimes: [Double] = []
+        /// Filtered movement amplitude at each peak (comparable within one set only).
+        var repAmplitudes: [Double] = []
+        /// 0...1 trust in this detection (HEURISTIC blend, see `detectionConfidence`).
+        var confidence: Double = 0
+    }
+
+    struct Progress: Equatable {
+        let estimatedReps: Int
+        let cadenceSeconds: Double
+        /// Normalized autocorrelation of the detected movement pattern.
+        let confidence: Double
+        let features: MotionFeatureVector
+    }
+
+    private struct SignalAnalysis {
+        let reps: Int
+        let period: Double
+        let periodicity: Double
+        let features: MotionFeatureVector
+        var repTimes: [Double] = []
+        var repAmplitudes: [Double] = []
+        var confidence: Double = 0
     }
 
     let sampleRate: Double
-    var startThreshold = 0.10      // g, smoothed magnitude
+    var startThreshold = 0.10
     var endThreshold = 0.05
     var stillSecondsToEnd = 3.5
     var minSetSeconds = 4.0
     var maxSetSeconds = 150.0
-    var minPeriod = 1.5            // s per rep
+    var minPeriod = 1.5
     var maxPeriod = 7.0
-    var minPeriodicity = 0.30      // normalised autocorrelation required
+    var minPeriodicity = 0.30
 
     private var energy = 0.0
     private var quiet = 0
@@ -43,14 +56,18 @@ struct RepDetector {
     var isInSet: Bool { inSet }
 
     mutating func reset() {
-        energy = 0; quiet = 0; setPeak = 0; inSet = false; pre = []; buf = []
+        energy = 0
+        quiet = 0
+        setPeak = 0
+        inSet = false
+        pre = []
+        buf = []
     }
 
-    /// Feed one sample. Returns a result when a set has just ended AND looked
-    /// like a real repetitive set.
+    /// Feed one sample. Returns a result when a set ends and looks repetitive.
     mutating func feed(_ ax: Double, _ ay: Double, _ az: Double) -> Result? {
-        let m = (ax * ax + ay * ay + az * az).squareRoot()
-        energy = 0.9 * energy + 0.1 * m
+        let magnitude = (ax * ax + ay * ay + az * az).squareRoot()
+        energy = 0.9 * energy + 0.1 * magnitude
         let sample = [ax, ay, az]
 
         if !inSet {
@@ -67,13 +84,13 @@ struct RepDetector {
 
         buf.append(sample)
         setPeak = max(setPeak, energy)
-        // "Still" = well below how hard this set was, and below an absolute floor.
         quiet = energy < max(endThreshold, 0.25 * setPeak) ? quiet + 1 : 0
 
-        if Double(buf.count) / sampleRate > maxSetSeconds {   // not a set (e.g. a long walk)
+        if Double(buf.count) / sampleRate > maxSetSeconds {
             reset()
             return nil
         }
+
         if Double(quiet) / sampleRate >= stillSecondsToEnd {
             let trimmed = Array(buf.dropLast(quiet))
             reset()
@@ -82,69 +99,152 @@ struct RepDetector {
         return nil
     }
 
-    // MARK: Analysis
+    /// Estimates total reps from the stable cadence found in the recent window.
+    /// A short rolling window keeps work bounded while motion arrives at 25 Hz.
+    func progress(elapsedSeconds: Double) -> Progress? {
+        let window = Array(buf.suffix(Int(sampleRate * 12)))
+        guard window.count > Int(sampleRate * minSetSeconds),
+              let signal = analyzeSignal(window) else { return nil }
+        let elapsedEstimate = Int((elapsedSeconds / signal.period).rounded())
+        return Progress(
+            estimatedReps: max(signal.reps, elapsedEstimate),
+            cadenceSeconds: signal.period,
+            confidence: signal.periodicity,
+            features: signal.features
+        )
+    }
+
+    /// Rep peaks found so far in the CURRENT set (whole buffer, times from buffer start).
+    /// Used by LiveSetCoach; nil until the signal looks repetitive.
+    func liveAnalysis() -> (repTimes: [Double], windowSeconds: Double, confidence: Double)? {
+        guard inSet, buf.count > Int(sampleRate * minSetSeconds),
+              let signal = analyzeSignal(buf) else { return nil }
+        return (signal.repTimes, Double(buf.count) / sampleRate, signal.confidence)
+    }
 
     func analyse(_ samples: [[Double]]) -> Result? {
+        let duration = Double(samples.count) / sampleRate
+        guard duration >= minSetSeconds,
+              let signal = analyzeSignal(samples) else { return nil }
+        return Result(reps: signal.reps, durationSeconds: duration, features: signal.features,
+                      repTimes: signal.repTimes, repAmplitudes: signal.repAmplitudes,
+                      confidence: signal.confidence)
+    }
+
+    private func analyzeSignal(_ samples: [[Double]]) -> SignalAnalysis? {
         let n = samples.count
-        let duration = Double(n) / sampleRate
-        guard duration >= minSetSeconds, n > 20 else { return nil }
+        guard n > 20 else { return nil }
 
-        // Axis with the most variance.
-        var best = 0
-        var bestVar = -1.0
+        var variances = [Double](repeating: 0, count: 3)
         for axis in 0..<3 {
-            let xs = samples.map { $0[axis] }
-            let mean = xs.reduce(0, +) / Double(n)
-            let v = xs.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(n)
-            if v > bestVar { bestVar = v; best = axis }
+            let values = samples.map { $0[axis] }
+            let mean = values.reduce(0, +) / Double(n)
+            variances[axis] = values.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(n)
         }
-        var x = samples.map { $0[best] }
-        let mean = x.reduce(0, +) / Double(n)
-        x = x.map { $0 - mean }
+        let totalVariance = variances.reduce(0, +)
+        guard totalVariance > 1e-8 else { return nil }
 
-        // Double one-pole low-pass at ~1.2 Hz.
+        let bestAxis = variances.enumerated().max(by: { $0.element < $1.element })?.offset ?? 0
+        var signal = samples.map { $0[bestAxis] }
+        let mean = signal.reduce(0, +) / Double(n)
+        signal = signal.map { $0 - mean }
+
         let alpha = 1 - exp(-2 * Double.pi * 1.2 / sampleRate)
         for _ in 0..<2 {
-            var y = x[0]
-            for i in 0..<n { y += alpha * (x[i] - y); x[i] = y }
+            var filtered = signal[0]
+            for index in 0..<n {
+                filtered += alpha * (signal[index] - filtered)
+                signal[index] = filtered
+            }
         }
 
-        let energy0 = x.reduce(0) { $0 + $1 * $1 }
-        guard energy0 > 1e-6 else { return nil }
+        let signalEnergy = signal.reduce(0) { $0 + $1 * $1 }
+        guard signalEnergy > 1e-6 else { return nil }
 
-        // Walking / jogging has a strong fast (step) component that a barbell
-        // rep does not: reject when the high-frequency energy dominates.
-        let raw = samples.map { $0[best] - mean }
-        let highEnergy = zip(raw, x).reduce(0) { $0 + ($1.0 - $1.1) * ($1.0 - $1.1) }
-        if highEnergy > 1.5 * energy0 { return nil }
+        let raw = samples.map { $0[bestAxis] - mean }
+        let rawEnergy = raw.reduce(0) { $0 + $1 * $1 }
+        let highEnergy = zip(raw, signal).reduce(0) {
+            $0 + ($1.0 - $1.1) * ($1.0 - $1.1)
+        }
+        guard highEnergy <= 1.5 * signalEnergy else { return nil }
 
-        // Autocorrelation → rep period.
         let minLag = Int(minPeriod * sampleRate)
         let maxLag = min(Int(maxPeriod * sampleRate), n / 2)
         guard maxLag > minLag else { return nil }
-        var bestLag = 0
-        var bestCorr = 0.0
-        for lag in minLag...maxLag {
-            var c = 0.0
-            for i in 0..<(n - lag) { c += x[i] * x[i + lag] }
-            let norm = c / energy0
-            if norm > bestCorr { bestCorr = norm; bestLag = lag }
-        }
-        guard bestLag > 0, bestCorr >= minPeriodicity else { return nil }
 
-        // Count peaks spaced by ~the period.
-        let peakAbs = x.map(abs).max() ?? 0
-        let thr = 0.3 * peakAbs
-        let minDist = Int(0.6 * Double(bestLag))
-        var peaks: [Int] = []
-        for i in 1..<(n - 1) where x[i] > thr && x[i] >= x[i - 1] && x[i] >= x[i + 1] {
-            if let last = peaks.last, i - last < minDist {
-                if x[i] > x[last] { peaks[peaks.count - 1] = i }
-            } else {
-                peaks.append(i)
+        var bestLag = 0
+        var bestCorrelation = 0.0
+        for lag in minLag...maxLag {
+            var correlation = 0.0
+            for index in 0..<(n - lag) {
+                correlation += signal[index] * signal[index + lag]
+            }
+            let normalized = correlation / signalEnergy
+            if normalized > bestCorrelation {
+                bestCorrelation = normalized
+                bestLag = lag
             }
         }
+        guard bestLag > 0, bestCorrelation >= minPeriodicity else { return nil }
+
+        let threshold = 0.3 * (signal.map(abs).max() ?? 0)
+        let minimumDistance = Int(0.6 * Double(bestLag))
+        var peaks: [Int] = []
+        for index in 1..<(n - 1)
+        where signal[index] > threshold
+            && signal[index] >= signal[index - 1]
+            && signal[index] >= signal[index + 1] {
+            if let last = peaks.last, index - last < minimumDistance {
+                if signal[index] > signal[last] {
+                    peaks[peaks.count - 1] = index
+                }
+            } else {
+                peaks.append(index)
+            }
+        }
+
         guard peaks.count >= 2 else { return nil }
-        return Result(reps: peaks.count, durationSeconds: duration)
+
+        let period = Double(bestLag) / sampleRate
+        let periodicity = min(1, max(0, bestCorrelation))
+        let axisShares = variances.map { $0 / totalVariance }
+        let features = MotionFeatureVector(
+            cadenceSeconds: period,
+            periodicity: periodicity,
+            axisEnergyShares: axisShares,
+            movementAmplitude: sqrt(totalVariance),
+            smoothness: rawEnergy > 0 ? min(1, signalEnergy / rawEnergy) : 0
+        )
+        guard features.isValid else { return nil }
+
+        return SignalAnalysis(
+            reps: peaks.count,
+            period: period,
+            periodicity: periodicity,
+            features: features,
+            repTimes: peaks.map { Double($0) / sampleRate },
+            repAmplitudes: peaks.map { signal[$0] },
+            confidence: Self.detectionConfidence(
+                periodicity: periodicity, peaks: peaks, period: period,
+                seconds: Double(n) / sampleRate, sampleRate: sampleRate)
+        )
+    }
+
+    /// HEURISTIC 0...1 confidence (this app's own blend, not a published metric):
+    ///  50 % how periodic the motion is (autocorrelation above the 0.30 floor),
+    ///  30 % how evenly spaced the peaks are, 20 % whether the peak count fits duration / period.
+    static func detectionConfidence(periodicity: Double, peaks: [Int], period: Double,
+                                    seconds: Double, sampleRate: Double) -> Double {
+        let periodic = min(1, max(0, (periodicity - 0.30) / 0.45))
+        var regular = 0.0
+        if peaks.count >= 3 {
+            let gaps = zip(peaks.dropFirst(), peaks).map { Double($0 - $1) / sampleRate }
+            let mean = gaps.reduce(0, +) / Double(gaps.count)
+            let variance = gaps.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(gaps.count)
+            if mean > 0 { regular = max(0, 1 - (variance.squareRoot() / mean) / 0.4) }
+        }
+        let expected = seconds / max(period, 0.1)
+        let fit = expected > 0 ? max(0, 1 - abs(Double(peaks.count) - expected) / (0.35 * expected)) : 0
+        return min(1, max(0, 0.5 * periodic + 0.3 * regular + 0.2 * fit))
     }
 }

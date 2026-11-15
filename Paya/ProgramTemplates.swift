@@ -1030,6 +1030,8 @@ enum ProgramInstaller {
             // appended after the template exercises.
             if let userExercises = userExercisesByDayCode[day.code] {
                 for userEx in userExercises {
+                    // The template may already contain this movement; never stack a second copy.
+                    if CustomSessionStore.containsExercise(named: userEx.exerciseName, in: custom) { continue }
                     let nextOrder = (custom.exercises.map(\.orderIndex).max() ?? -1) + 1
                     let restored = CustomSessionExercise(
                         exerciseId: "user_\(UUID().uuidString)",

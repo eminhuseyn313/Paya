@@ -105,7 +105,7 @@ struct PreSessionMoodCheck: View {
                     motivation: motivation,
                     soreness: soreness
                 ))
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                Haptics.success()
                 onComplete()
             } label: {
                 Text("Start session")
@@ -368,7 +368,7 @@ struct MoodPerformanceCard: View {
         // Generate insight
         if let biggest = results.max(by: { abs($0.percentDiff) < abs($1.percentDiff) }) {
             if abs(biggest.percentDiff) > 5 {
-                bestState = "\(biggest.dimension) has the biggest impact on your sessions (\(String(format: "%+.0f%%", biggest.percentDiff)) volume difference). Track this pattern to optimize your training days."
+                bestState = Tr.f("%@ has the biggest impact on your sessions (%@ volume difference). Track this pattern to optimize your training days.", Tr.t(biggest.dimension), String(format: "%+.0f%%", biggest.percentDiff))
             }
         }
     }

@@ -101,7 +101,7 @@ private struct MilestoneToastCard: View {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                 appeared = true
             }
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.medium()
         }
     }
 }

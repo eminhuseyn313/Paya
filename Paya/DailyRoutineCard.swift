@@ -303,7 +303,7 @@ struct DailyRoutineCard: View {
                             withAnimation(.spring(response: 0.25)) {
                                 store.markDone(routine.id)
                             }
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.light()
                         } label: {
                             Image(systemName: "checkmark.circle")
                                 .font(.pulse(size: 22))

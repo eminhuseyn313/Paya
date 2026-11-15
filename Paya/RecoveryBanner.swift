@@ -16,7 +16,7 @@ struct RecoveryBanner: View {
                 withAnimation(.spring(response: 0.3)) {
                     isExpanded.toggle()
                 }
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                Haptics.light()
             } label: {
                 HStack(spacing: 12) {
                     ZStack {

@@ -132,19 +132,19 @@ enum CorrelationAdvice {
     }
 
     private static func genericAdvice(insight: CorrelationEngine.Insight, positive: Bool, strong: Bool) -> Advice {
-        let aLabel = insight.metricA.label.lowercased()
-        let bLabel = insight.metricB.label.lowercased()
+        let aLabel = Tr.t(insight.metricA.label).lowercased()
+        let bLabel = Tr.t(insight.metricB.label).lowercased()
 
         let headline: String
         let tip: String
 
         if positive {
-            headline = "When your \(aLabel) is higher, \(bLabel) tends to be higher too"
+            headline = Tr.f("When your %@ is higher, %@ tends to be higher too", aLabel, bLabel)
             tip = strong
                 ? "This is a strong pattern in your data. Consider whether one drives the other, or if both respond to the same underlying factor."
                 : "A moderate link — worth watching over the next few weeks to see if it holds."
         } else {
-            headline = "Higher \(aLabel) tends to come with lower \(bLabel)"
+            headline = Tr.f("Higher %@ tends to come with lower %@", aLabel, bLabel)
             tip = strong
                 ? "Strong inverse pattern — when one goes up, the other reliably goes down. Think about which direction serves your goals."
                 : "A moderate inverse link. Track whether this trade-off is something you can optimize around."

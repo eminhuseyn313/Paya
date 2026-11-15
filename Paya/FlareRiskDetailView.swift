@@ -34,9 +34,9 @@ struct FlareRiskDetailView: View {
                                 .foregroundColor(assessment.level.color)
                         }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Flare Risk · \(assessment.level.displayName)")
+                            Text("Flare Risk · \(Tr.t(assessment.level.displayName))")
                                 .font(.headline)
-                            Text("Score \(assessment.score)/100 — \(assessment.confidence.displayName)")
+                            Text("Score \(assessment.score)/100 — \(Tr.t(assessment.confidence.displayName))")
                                 .font(.caption)
                                 .foregroundColor(Pulse.textTertiary)
                         }

@@ -12,6 +12,8 @@ struct DailyCheckInView: View {
     @State private var energy: Int? = nil
     @State private var sleep: Int? = nil
     @State private var stress: Int? = nil
+    /// Morning stiffness minutes (bucket midpoint), nil = not answered.
+    @State private var stiffnessMin: Int? = nil
     @State private var selectedTags: Set<String> = []
     @State private var selectedBehaviors: Set<String> = []
     @State private var didSave = false
@@ -105,6 +107,9 @@ struct DailyCheckInView: View {
                         ]
                     )
 
+                    // MARK: - Morning stiffness
+                    StiffnessRow(value: $stiffnessMin)
+
                     // MARK: - Behavior Tags
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 6) {
@@ -129,7 +134,7 @@ struct DailyCheckInView: View {
                                 Button {
                                     if isOn { selectedBehaviors.remove(tag.id) }
                                     else { selectedBehaviors.insert(tag.id) }
-                                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                    Haptics.light()
                                 } label: {
                                     HStack(spacing: 4) {
                                         Image(systemName: tag.icon)
@@ -164,7 +169,7 @@ struct DailyCheckInView: View {
                                 Button {
                                     if isOn { selectedTags.remove(flag.id) }
                                     else { selectedTags.insert(flag.id) }
-                                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                    Haptics.light()
                                 } label: {
                                     HStack(spacing: 5) {
                                         Text(flag.emoji)
@@ -193,7 +198,7 @@ struct DailyCheckInView: View {
                         Button {
                             save()
                             withAnimation(.spring(response: 0.3)) { didSave = true }
-                            UINotificationFeedbackGenerator().notificationOccurred(.success)
+                            Haptics.success()
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                                 onDone()
                                 dismiss()
@@ -256,7 +261,7 @@ struct DailyCheckInView: View {
     // MARK: - Data
 
     private var hasAnyData: Bool {
-        soreness != nil || energy != nil || sleep != nil || stress != nil || !selectedTags.isEmpty
+        soreness != nil || energy != nil || sleep != nil || stress != nil || stiffnessMin != nil || !selectedTags.isEmpty
     }
 
     private var greetingEmoji: String {
@@ -268,9 +273,9 @@ struct DailyCheckInView: View {
 
     private var greetingText: String {
         let hour = Calendar.current.component(.hour, from: .now)
-        if hour < 12 { return "Good morning" }
-        if hour < 17 { return "Good afternoon" }
-        return "Good evening"
+        if hour < 12 { return Tr.t("Good morning") }
+        if hour < 17 { return Tr.t("Good afternoon") }
+        return Tr.t("Good evening")
     }
 
     private func save() {
@@ -296,6 +301,7 @@ struct DailyCheckInView: View {
             symptomTags: allTags
         )
         checkIn.profileId = ActiveProfile.id
+        checkIn.morningStiffnessMin = stiffnessMin
         modelContext.insert(checkIn)
 
         // Save behavior tags for yesterday (behaviors are "what did you do yesterday")
@@ -358,7 +364,7 @@ struct MoodRow: View {
                         withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) {
                             value = opt.id
                         }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         VStack(spacing: 4) {
                             Text(opt.emoji)
@@ -390,6 +396,57 @@ struct MoodRow: View {
     }
 }
 
+// MARK: - Morning stiffness row
+//
+// One tap, minutes of morning stiffness - the standard symptom marker in
+// rheumatology (BASDAI question 6 / RA morning-stiffness duration). Each chip
+// stores the bucket midpoint, so values are approximate by design.
+
+struct StiffnessRow: View {
+    @Binding var value: Int?
+
+    private let options: [(minutes: Int, label: String)] = [
+        (0, "None"), (10, "Under 15 min"), (25, "15-30 min"),
+        (45, "30-60 min"), (90, "1-2 hours"), (150, "Over 2 hours")
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Morning stiffness")
+                    .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                    .foregroundColor(Pulse.textPrimary)
+                Text("How long were your joints stiff after waking?")
+                    .font(.pulse(size: 11, weight: .medium))
+                    .foregroundColor(Pulse.textTertiary)
+            }
+            FlowLayout(spacing: 6) {
+                ForEach(options, id: \.minutes) { opt in
+                    let isOn = value == opt.minutes
+                    Button {
+                        withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) {
+                            value = isOn ? nil : opt.minutes
+                        }
+                        Haptics.light()
+                    } label: {
+                        Text(LocalizedStringKey(opt.label))
+                            .font(.pulse(size: 12, weight: isOn ? .bold : .medium))
+                            .foregroundColor(isOn ? Pulse.textPrimary : Pulse.textSecondary)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 44)
+                            .background(isOn ? Pulse.vitals.opacity(0.18) : Pulse.surfaceElevatedFallback)
+                            .clipShape(Capsule())
+                            .overlay(Capsule().strokeBorder(isOn ? Pulse.vitals.opacity(0.5) : Color.white.opacity(0.06), lineWidth: isOn ? 1.5 : 0.5))
+                    }
+                    .buttonStyle(PulsePress())
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .payaCard(padding: 14)
+    }
+}
+
 // MARK: - Soreness Section (used by other views)
 
 struct SorenessSection: View {
@@ -414,7 +471,7 @@ struct SorenessSection: View {
                 ForEach(1...5, id: \.self) { value in
                     Button {
                         withAnimation(.spring(response: 0.2)) { soreness = value }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         Text("\(value)")
                             .font(.subheadline.weight(.bold))

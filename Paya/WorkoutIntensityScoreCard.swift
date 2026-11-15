@@ -50,8 +50,8 @@ struct WorkoutIntensityScoreCard: View {
     private func relativeDay(_ date: Date) -> String {
         let days = Calendar.current.dateComponents([.day], from: date, to: Date()).day ?? 0
         switch days {
-        case 0: return "Today"
-        case 1: return "Yest."
+        case 0: return Tr.t("Today")
+        case 1: return Tr.t("Yest.")
         default: return date.formatted(.dateTime.weekday(.abbreviated))
         }
     }

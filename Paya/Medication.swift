@@ -123,6 +123,7 @@ enum MedicationStore {
         log.profileId = ActiveProfile.id
         context.insert(log)
         try? context.save()
+        LifestyleReminderScheduler.cancelTodaysMedicationReminders(medicationId: medication.id)
     }
 
     static func lastTaken(_ medication: Medication, context: ModelContext) -> Date? {

@@ -456,12 +456,12 @@ struct ProgressWeightChart: View {
                         .font(.subheadline.weight(.semibold))
                     if !vm.weightLogs.isEmpty {
                         HStack(spacing: 8) {
-                            Text(String(format: "%.1f %@ now",
-                                        convert(vm.weightLogs.last?.weightKg ?? 0), unit))
+                            Text(Tr.f("%.1f %@ now",
+                                        convert(vm.weightLogs.last?.weightKg ?? 0), Tr.t(unit)))
                                 .font(.caption)
                                 .foregroundColor(Pulse.textTertiary)
-                            Text(String(format: "%+.1f %@ total",
-                                        convert(vm.totalWeightChange), unit))
+                            Text(Tr.f("%+.1f %@ total",
+                                        convert(vm.totalWeightChange), Tr.t(unit)))
                                 .font(.caption.weight(.semibold))
                                 .foregroundColor(vm.totalWeightChange <= 0
                                     ? Pulse.positive
@@ -538,8 +538,8 @@ struct ProgressWeightChart: View {
                             ? Pulse.positive
                             : Pulse.warning)
                         .font(.caption)
-                    Text(String(format: "%+.2f %@ this week",
-                                convert(vm.weeklyWeightChange), unit))
+                    Text(Tr.f("%+.2f %@ this week",
+                                convert(vm.weeklyWeightChange), Tr.t(unit)))
                         .font(.caption.weight(.semibold))
                         .foregroundColor(vm.weeklyWeightChange <= 0
                             ? Pulse.positive
@@ -622,8 +622,8 @@ struct WeeklyVolumeChart: View {
                         Image(systemName: "dumbbell.fill")
                             .font(.caption)
                             .foregroundColor(Pulse.hydration)
-                        Text(String(format: "%.0f %@ this week · %d sessions",
-                                    vol, unit,
+                        Text(Tr.f("%.0f %@ this week · %d sessions",
+                                    vol, Tr.t(unit),
                                     latest.sessionCount))
                             .font(.caption)
                             .foregroundColor(Pulse.textTertiary)

@@ -34,20 +34,20 @@ enum MilestoneEngine {
             if steps >= 15000 {
                 milestones.append(Milestone(
                     id: "steps_15k",
-                    title: "15,000 steps! 🏆",
-                    body: "Outstanding day of movement — that's elite territory."
+                    title: Tr.t("15,000 steps! 🏆"),
+                    body: Tr.t("Outstanding day of movement — that's elite territory.")
                 ))
             } else if steps >= 10000 {
                 milestones.append(Milestone(
                     id: "steps_10k",
-                    title: "10,000 steps! 🎉",
-                    body: "You crushed the classic daily target. Great work."
+                    title: Tr.t("10,000 steps! 🎉"),
+                    body: Tr.t("You crushed the classic daily target. Great work.")
                 ))
             } else if steps >= 5000 {
                 milestones.append(Milestone(
                     id: "steps_5k",
-                    title: "5,000 steps 👟",
-                    body: "Solid movement today — halfway to 10k."
+                    title: Tr.t("5,000 steps 👟"),
+                    body: Tr.t("Solid movement today — halfway to 10k.")
                 ))
             }
         }
@@ -56,8 +56,8 @@ enum MilestoneEngine {
         if let sleep = await HealthMetricsProvider.shared.fetchSleepRobust(), sleep >= 7.0 {
             milestones.append(Milestone(
                 id: "sleep_7h",
-                title: String(format: "%.1fh of sleep 😴", sleep),
-                body: "Recovery fuel secured — your muscles thank you."
+                title: Tr.f("%.1fh of sleep 😴", sleep),
+                body: Tr.t("Recovery fuel secured — your muscles thank you.")
             ))
         }
 
@@ -72,8 +72,8 @@ enum MilestoneEngine {
            todayLog.totalProtein >= todayLog.proteinTarget {
             milestones.append(Milestone(
                 id: "protein_target",
-                title: "Protein target hit 💪",
-                body: "\(Int(todayLog.totalProtein))g logged — growth conditions met."
+                title: Tr.t("Protein target hit 💪"),
+                body: Tr.f("%lldg logged — growth conditions met.", Int(todayLog.totalProtein))
             ))
         }
 
@@ -85,8 +85,8 @@ enum MilestoneEngine {
             if ratio >= 0.9 && ratio <= 1.1 {
                 milestones.append(Milestone(
                     id: "calorie_target",
-                    title: "Calories on target 🎯",
-                    body: "\(Int(todayLog.totalCalories)) kcal logged — right where the plan wants you."
+                    title: Tr.t("Calories on target 🎯"),
+                    body: Tr.f("%lld kcal logged — right where the plan wants you.", Int(todayLog.totalCalories))
                 ))
             }
         }
@@ -96,23 +96,23 @@ enum MilestoneEngine {
         for threshold in [7, 14, 30] where streak == threshold {
             milestones.append(Milestone(
                 id: "supp_streak_\(threshold)",
-                title: "\(threshold)-day supplement streak 🔥",
-                body: "Consistency compounds. Keep the chain going."
+                title: Tr.f("%lld-day supplement streak 🔥", threshold),
+                body: Tr.t("Consistency compounds. Keep the chain going.")
             ))
         }
 
         // 6. Weekly session count (fires when hitting planned count)
-        let weekAgo = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
+        let weekStart = GymWeek.start()
         let sessionDescriptor = FetchDescriptor<TrainingSession>(
-            predicate: #Predicate { $0.profileId == pid && $0.isCompleted == true && $0.date >= weekAgo }
+            predicate: #Predicate { $0.profileId == pid && $0.isCompleted == true && $0.date >= weekStart }
         )
-        let weekSessions = (try? context.fetch(sessionDescriptor))?.count ?? 0
+        let weekSessions = GymWeek.dayCount((try? context.fetch(sessionDescriptor)) ?? [])
         let planned = TrainingDayStore.all(context: context).filter { $0.weekday != 0 }.count
-        if planned > 0 && weekSessions == planned {
+        if planned > 0 && weekSessions >= planned {
             milestones.append(Milestone(
                 id: "week_complete",
-                title: "Training week complete ✅",
-                body: "\(weekSessions)/\(planned) sessions done. The plan is working because you are."
+                title: Tr.t("Training week complete ✅"),
+                body: Tr.f("%lld/%lld sessions done. The plan is working because you are.", weekSessions, planned)
             ))
         }
 
@@ -128,7 +128,8 @@ enum MilestoneEngine {
     private static func todayKey(_ id: String) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
-        let day = formatter.string(from: Date())
+        // The week-complete note fires once per Monday-based week, not once per day.
+        let day = formatter.string(from: id == "week_complete" ? GymWeek.start() : Date())
         let pid = ActiveProfile.id?.uuidString ?? "none"
         return "milestone_\(pid)_\(id)_\(day)"
     }

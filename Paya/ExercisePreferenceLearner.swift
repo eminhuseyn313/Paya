@@ -196,10 +196,10 @@ struct ExercisePreferenceCard: View {
 
             let dayName: String
             switch code {
-            case "A": dayName = "Day A"
-            case "B": dayName = "Day B"
-            case "C": dayName = "Day C"
-            default: dayName = "Day \(code)"
+            case "A": dayName = Tr.t("Day A")
+            case "B": dayName = Tr.t("Day B")
+            case "C": dayName = Tr.t("Day C")
+            default: dayName = Tr.f("Day %@", code)
             }
 
             result.append(DaySuggestion(

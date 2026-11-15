@@ -202,7 +202,7 @@ class FlareDetectionEngine {
                 score += sev * 15
                 factors.append(.init(
                     name: "Resting HR",
-                    observation: String(format: "%.1f std devs above normal", rhrZ),
+                    observation: Tr.f("%.1f std devs above normal", rhrZ),
                     severity: sev,
                     icon: "heart.fill"
                 ))
@@ -216,7 +216,7 @@ class FlareDetectionEngine {
                 score += sev * 15
                 factors.append(.init(
                     name: "HRV",
-                    observation: String(format: "%.1f std devs below normal", hrvZ),
+                    observation: Tr.f("%.1f std devs below normal", hrvZ),
                     severity: sev,
                     icon: "waveform.path.ecg"
                 ))
@@ -234,7 +234,7 @@ class FlareDetectionEngine {
                 score += sev * 10
                 factors.append(.init(
                     name: "Sleep",
-                    observation: String(format: "%.1fh (below your %.1fh threshold)", sleep, thresholds.minSleepHours),
+                    observation: Tr.f("%.1fh (below your %.1fh threshold)", sleep, thresholds.minSleepHours),
                     severity: sev,
                     icon: "moon.zzz.fill"
                 ))
@@ -254,7 +254,7 @@ class FlareDetectionEngine {
                 score += sev * 15
                 factors.append(.init(
                     name: "Joint Pain",
-                    observation: "\(todaysPain)/10 reported today",
+                    observation: Tr.f("%lld/10 reported today", todaysPain),
                     severity: sev,
                     icon: "figure.walk.motion"
                 ))
@@ -269,7 +269,7 @@ class FlareDetectionEngine {
             score += 10
             factors.append(.init(
                 name: "Trend",
-                observation: "Elevated RHR two days running",
+                observation: Tr.t("Elevated RHR two days running"),
                 severity: 2,
                 icon: "chart.line.uptrend.xyaxis"
             ))
@@ -282,7 +282,7 @@ class FlareDetectionEngine {
             score += sev * 10
             factors.append(.init(
                 name: "Respiratory Rate",
-                observation: String(format: "%.1f std devs above normal", respZ),
+                observation: Tr.f("%.1f std devs above normal", respZ),
                 severity: sev,
                 icon: "lungs.fill"
             ))
@@ -301,7 +301,7 @@ class FlareDetectionEngine {
             score += sev * 10
             factors.append(.init(
                 name: "Wrist Temperature",
-                observation: String(format: "%.1f std devs above your normal", tempZ),
+                observation: Tr.f("%.1f std devs above your normal", tempZ),
                 severity: sev,
                 icon: "thermometer.medium"
             ))
@@ -323,7 +323,7 @@ class FlareDetectionEngine {
             score += sev * 10
             factors.append(.init(
                 name: "Walking Steadiness",
-                observation: String(format: "%.1f std devs below your normal", steadinessZ),
+                observation: Tr.f("%.1f std devs below your normal", steadinessZ),
                 severity: sev,
                 icon: "figure.walk.motion"
             ))
@@ -339,7 +339,7 @@ class FlareDetectionEngine {
             score += sev * 10
             factors.append(.init(
                 name: "Barometric Pressure",
-                observation: String(format: "↓ %.1f kPa vs yesterday", drop),
+                observation: Tr.f("↓ %.1f kPa vs yesterday", drop),
                 severity: sev,
                 icon: "barometer"
             ))
@@ -356,7 +356,7 @@ class FlareDetectionEngine {
             score += sev * 8
             factors.append(.init(
                 name: "Ambient Noise",
-                observation: String(format: "%.0f dB avg today", noise),
+                observation: Tr.f("%.0f dB avg today", noise),
                 severity: sev,
                 icon: "waveform"
             ))
@@ -377,7 +377,7 @@ class FlareDetectionEngine {
             score += sev * 8
             factors.append(.init(
                 name: "Air Quality",
-                observation: String(format: "AQI %.0f today", aqi),
+                observation: Tr.f("AQI %.0f today", aqi),
                 severity: sev,
                 icon: "aqi.medium"
             ))
@@ -395,7 +395,7 @@ class FlareDetectionEngine {
             score += sev * 6
             factors.append(.init(
                 name: "Fine Particulates",
-                observation: String(format: "PM2.5 %.0f µg/m³ today", pm25),
+                observation: Tr.f("PM2.5 %.0f µg/m³ today", pm25),
                 severity: sev,
                 icon: "aqi.high"
             ))
@@ -412,7 +412,7 @@ class FlareDetectionEngine {
             score += sev * 5
             factors.append(.init(
                 name: "Pollen",
-                observation: String(format: "%.0f grains/m³ today", pollen),
+                observation: Tr.f("%.0f grains/m³ today", pollen),
                 severity: sev,
                 icon: "leaf.fill"
             ))
@@ -452,7 +452,7 @@ class FlareDetectionEngine {
                         score += 15
                         factors.append(.init(
                             name: "Training load",
-                            observation: String(format: "Load spike — ACWR %.2f vs. your usual", acwr),
+                            observation: Tr.f("Load spike — ACWR %.2f vs. your usual", acwr),
                             severity: 2,
                             icon: "figure.strengthtraining.traditional"
                         ))
@@ -482,7 +482,7 @@ class FlareDetectionEngine {
                 score += 12
                 factors.append(.init(
                     name: "Medication",
-                    observation: "\(med.name) — \(overdueByDays) day\(overdueByDays == 1 ? "" : "s") overdue",
+                    observation: Tr.f(overdueByDays == 1 ? "%@ — %lld day overdue" : "%@ — %lld days overdue", med.name, overdueByDays),
                     severity: overdueByDays >= 3 ? 3 : 2,
                     icon: "cross.vial.fill"
                 ))
@@ -500,7 +500,7 @@ class FlareDetectionEngine {
                 score += matchScore
                 factors.append(.init(
                     name: "Pattern match",
-                    observation: "Similar to your last flare precursor",
+                    observation: Tr.t("Similar to your last flare precursor"),
                     severity: matchScore > 15 ? 3 : 2,
                     icon: "brain.head.profile"
                 ))
@@ -521,10 +521,10 @@ class FlareDetectionEngine {
         // Recommendation
         let recommendation: String = {
             switch level {
-            case .low:      return "All systems normal. Train as planned."
-            case .moderate: return "Consider lighter loads today. Avoid pushing to failure."
-            case .elevated: return "Strong signal of stress. Reduce weight 25%, prioritize recovery."
-            case .high:     return "Skip heavy training. Focus on gentle mobility, sleep, and hydration."
+            case .low:      return Tr.t("All systems normal. Train as planned.")
+            case .moderate: return Tr.t("Consider lighter loads today. Avoid pushing to failure.")
+            case .elevated: return Tr.t("Strong signal of stress. Reduce weight 25%, prioritize recovery.")
+            case .high:     return Tr.t("Skip heavy training. Focus on gentle mobility, sleep, and hydration.")
             }
         }()
 

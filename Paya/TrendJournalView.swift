@@ -122,12 +122,12 @@ struct TrendJournalView: View {
     private func weekLabel(_ weekStart: Date) -> String {
         let calendar = Calendar.current
         if calendar.isDate(weekStart, equalTo: .now, toGranularity: .weekOfYear) {
-            return "This week"
+            return Tr.t("This week")
         }
         if let lastWeek = calendar.date(byAdding: .weekOfYear, value: -1, to: .now),
            calendar.isDate(weekStart, equalTo: lastWeek, toGranularity: .weekOfYear) {
-            return "Last week"
+            return Tr.t("Last week")
         }
-        return "Week of \(weekStart.formatted(.dateTime.month(.abbreviated).day()))"
+        return Tr.f("Week of %@", weekStart.formatted(.dateTime.month(.abbreviated).day()))
     }
 }

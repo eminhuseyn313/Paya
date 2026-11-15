@@ -106,6 +106,36 @@ class ExerciseDatabase {
         }
     }
 
+
+    // MARK: - Search helpers
+
+    private static func searchNormalize(_ s: String) -> String {
+        s.lowercased()
+            .replacingOccurrences(of: "-", with: " ")
+            .replacingOccurrences(of: "'", with: "")
+            .replacingOccurrences(of: "\u{2019}", with: "")
+    }
+
+    /// Common gym names -> wording used by the bundled dataset.
+    private static let searchSynonyms: [String: [String]] = [
+        "pull up": ["pullup"], "push up": ["pushup"], "chin up": ["chin"],
+        "trx": ["suspended"], "suspension": ["suspended"],
+        "hammer strength": ["leverage"], "plate loaded": ["leverage"],
+        "pec deck": ["butterfly", "pec deck"], "chest fly machine": ["butterfly"],
+        "hip abduction": ["thigh abductor"], "abductor machine": ["thigh abductor"],
+        "hip adduction": ["thigh adductor"], "adductor machine": ["thigh adductor"],
+        "neck curl": ["neck resistance"], "neck extension": ["neck resistance"],
+        "neck flexion": ["neck resistance"], "bicycle crunch": ["air bike"],
+        "woodchop": ["wood chop"], "prowler": ["sled push", "prowler"],
+        "sled pull": ["sled drag"], "stationary bike": ["bicycling stationary"],
+        "spin bike": ["bicycling stationary"], "rowing machine": ["rowing stationary"],
+        "stair climber": ["stairmaster"], "treadmill": ["treadmill"],
+        "waiter walk": ["overhead carry"], "farmers carry": ["farmers walk"],
+        "skull crusher": ["skullcrusher"], "pendlay": ["pendlay"],
+        "calf raise machine": ["calf press"], "t bar": ["t bar"],
+        "dead hang": ["hang"], "tib raise": ["tibialis"],
+    ]
+
     // MARK: - Filter
 
     struct Filter: Equatable {
@@ -163,10 +193,21 @@ class ExerciseDatabase {
 
         let q = filter.query.trimmingCharacters(in: .whitespaces).lowercased()
         if !q.isEmpty {
-            results = results.filter {
-                $0.name.lowercased().contains(q)
-                    || $0.primaryMuscles.contains(where: { $0.lowercased().contains(q) })
-                    || ($0.equipment?.lowercased().contains(q) ?? false)
+            // Hyphens/apostrophes are ignored so "pull up" finds "Pull-Up",
+            // and every typed word must match (any order), so
+            // "incline barbell bench" finds "Barbell Incline Bench Press".
+            // Gym slang (TRX, Hammer Strength, pec deck...) is expanded to
+            // the dataset's own wording via `searchSynonyms`.
+            let qn = Self.searchNormalize(q)
+            let tokens = qn.split(separator: " ").map(String.init)
+            let extra = Self.searchSynonyms.filter { qn.contains($0.key) }.flatMap { $0.value }
+            results = results.filter { ex in
+                let hay = Self.searchNormalize(
+                    ex.name + " " + ex.primaryMuscles.joined(separator: " ") + " " + (ex.equipment ?? "")
+                )
+                if tokens.allSatisfy({ hay.contains($0) }) { return true }
+                let nameN = Self.searchNormalize(ex.name)
+                return extra.contains { nameN.contains($0) }
             }
         }
 

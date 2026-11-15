@@ -31,6 +31,10 @@ class TrainViewModel {
     /// a card, entering weight/reps, or completing a set. The Live Activity
     /// and watch snapshot show THIS exercise, not the first-incomplete-in-list.
     var focusedExerciseId: String? = nil
+    /// True when the user (or watch) explicitly picked the focused exercise — superset alternation must not override that.
+    @ObservationIgnored private var focusIsExplicit = false
+    /// Used to measure rest between consecutive sets of one exercise (see toggleSet).
+    @ObservationIgnored private var lastCompletedSet: (exerciseId: String, at: Date)? = nil
     var showCompletionSheet: Bool = false
     var completedSession: TrainingSession? = nil
     var isFlareDay: Bool
@@ -126,6 +130,8 @@ class TrainViewModel {
         var peakHR: Int? = nil
         var avgHR: Int? = nil
         var endHR: Int? = nil
+        var restBeforeSeconds: Int? = nil
+        var completedAt: Date? = nil
     }
 
     struct PreviousExerciseData {
@@ -139,6 +145,8 @@ class TrainViewModel {
         var note: String = ""
         var cableAttachment: CableAttachment? = nil
         var cablePosition: CablePosition? = nil
+        /// Last session's completed sets in order (coaching comments compare set-by-set).
+        var sets: [CoachFeedbackEngine.SetPoint] = []
     }
 
     // MARK: - Computed
@@ -223,7 +231,25 @@ class TrainViewModel {
 
     init(appState: AppState) {
         self.isFlareDay = appState.isFlareDay
+        // Keep watch + Live Activity on the exact same rest deadline: re-push on
+        // every timer change (coalesced so start+stop pairs send once).
+        restObserver = NotificationCenter.default.addObserver(
+            forName: RestTimerManager.didChange, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.restPushTask?.cancel()
+                self.restPushTask = Task { @MainActor [weak self] in
+                    try? await Task.sleep(for: .milliseconds(120))
+                    guard !Task.isCancelled, let self, self.isSessionActive else { return }
+                    self.pushWatchSnapshot()
+                }
+            }
+        }
     }
+
+    @ObservationIgnored private var restObserver: Any?
+    @ObservationIgnored private var restPushTask: Task<Void, Never>?
 
     // MARK: - Configure
 
@@ -269,11 +295,15 @@ class TrainViewModel {
                 forCode: selectedDay.code,
                 context: ctx
             )
+            let removedToday = removedTodayIds
+            if !removedToday.isEmpty { effectiveExercises.removeAll { removedToday.contains($0.id) } }
             applySupersetPreferences()
             fullExerciseCountBeforeQuickMode = nil
         }
 
         exerciseStates = [:]
+        watchSetSignals = [:]
+        coachReset()
         for exercise in effectiveExercises {
             let suggested = suggestedWeight(for: exercise)
             // Use previous session reps when available — the user's actual
@@ -325,7 +355,7 @@ class TrainViewModel {
             state.sets = Array(state.sets.prefix(2))
             exerciseStates[exercise.id] = state
         }
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        Haptics.medium()
     }
 
     // MARK: - Add Exercise (today only)
@@ -338,6 +368,16 @@ class TrainViewModel {
     /// library is read-only, so "add one more exercise mid-workout" had no
     /// path at all.
     func addExerciseForToday(_ libraryExercise: Exercise, context: ModelContext? = nil) {
+        // Never add the same movement twice: if it is already in today's
+        // list, jump to it instead of appending a duplicate.
+        let wanted = CustomSessionStore.canonicalExerciseKey(libraryExercise.name)
+        if let existing = effectiveExercises.first(where: { CustomSessionStore.canonicalExerciseKey($0.name) == wanted }) {
+            focusedExerciseId = existing.id
+            focusIsExplicit = true
+            exerciseStates[existing.id]?.isExpanded = true
+            pushWatchSnapshot()
+            return
+        }
         let poolMatch = ExercisePool.all.first { $0.name == libraryExercise.name }
         let startWeight = poolMatch?.startWeightKg ?? 20
         let measurement = ExerciseMeasurement.infer(name: libraryExercise.name, startWeightKg: startWeight)
@@ -384,14 +424,22 @@ class TrainViewModel {
             cablePosition: CablePosition.infer(from: definition.name)
         )
 
+        // Jump straight to the new exercise so its sets are ready to log.
+        focusedExerciseId = newId
+        focusIsExplicit = true
+
         // Persist to the day's program so the exercise survives across
-        // sessions — the user explicitly chose to add it, so it belongs
-        // in the program, not just today's snapshot.
+        // sessions and app restarts — session restore rebuilds today's list from
+        // the program, so a today-only exercise would be lost (with its logged
+        // sets) if the app were killed mid-workout.
         if let context {
             let code = selectedDay.code
             let custom = CustomSessionStore.fetch(code: code, context: context)
                 ?? CustomSessionStore.createSeeded(code: code, context: context)
             let nextOrder = (custom.exercises.map(\.orderIndex).max() ?? -1) + 1
+            guard !CustomSessionStore.containsExercise(named: libraryExercise.name, in: custom) else {
+                Haptics.success(); persistSession(); pushWatchSnapshot(); return
+            }
             let cse = CustomSessionExercise(
                 exerciseId: newId,
                 exerciseName: libraryExercise.name,
@@ -411,8 +459,103 @@ class TrainViewModel {
             try? context.save()
         }
 
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         persistSession()
+        pushWatchSnapshot()   // the watch must see the new exercise immediately
+    }
+
+    // MARK: - Tidy: skipped-exercise suggestions & remove-from-today
+    //
+    // Live-screen API. `suggestedRemovals` is read-only; `removeFromToday` only removes an
+    // exercise with NO logged sets from today's list (never touches logged SetLogs or the saved
+    // program) and remembers it for the rest of today so a relaunch/restore doesn't bring it back.
+
+    struct SuggestedRemoval: Identifiable {
+        let exerciseId: String
+        let name: String
+        let skippedSessions: Int
+        let ofSessions: Int
+        let reason: String
+        var id: String { exerciseId }
+    }
+
+    private static func removedTodayKey(_ code: String) -> String {
+        let f = DateFormatter(); f.dateFormat = "yyyyMMdd"
+        return "removed_today_\(code)_\(f.string(from: Date()))"
+    }
+    private var removedTodayIds: Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: Self.removedTodayKey(selectedDay.code)) ?? [])
+    }
+
+    /// Pure: how many of the recent same-day sessions skipped the exercise.
+    /// `performedSets` is one set of normalized exercise keys per session, newest first.
+    nonisolated static func skipStreak(key: String, performedSets: [Set<String>], window: Int = 4) -> (skipped: Int, of: Int) {
+        let recent = performedSets.prefix(window)
+        return (recent.filter { !$0.contains(key) }.count, recent.count)
+    }
+
+    /// Exercises in today's list that have not been started and that the user skipped in at least
+    /// 3 of the last 4 completed sessions of this day (needs 3+ past sessions). Suggestion only.
+    func suggestedRemovals(context: ModelContext) -> [SuggestedRemoval] {
+        let code = selectedDay.code
+        let pid = ActiveProfile.id
+        var d = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate { $0.profileId == pid && $0.isCompleted == true && $0.sessionType == code },
+            sortBy: [SortDescriptor(\.date, order: .reverse)])
+        d.fetchLimit = 6
+        let past = ((try? context.fetch(d)) ?? []).filter { $0.sourceRaw == "app" }
+        let performed: [Set<String>] = past.map { s in
+            Set(s.exercises.filter { $0.sets.contains { $0.isCompleted } }
+                .map { CustomSessionStore.canonicalExerciseKey($0.exerciseName) })
+        }
+        guard performed.count >= 3 else { return [] }
+        var out: [SuggestedRemoval] = []
+        for ex in effectiveExercises {
+            guard let st = exerciseStates[ex.id], st.completedSetsCount == 0 else { continue }
+            let r = Self.skipStreak(key: CustomSessionStore.canonicalExerciseKey(ex.name), performedSets: performed)
+            guard r.of >= 3, r.skipped >= 3 else { continue }
+            out.append(SuggestedRemoval(
+                exerciseId: ex.id, name: ex.name, skippedSessions: r.skipped, ofSessions: r.of,
+                reason: Tr.f("You skipped this in %lld of your last %lld sessions of this day.", r.skipped, r.of)))
+        }
+        return out
+    }
+
+    /// Removes a not-yet-started exercise from today's session only. Returns false if it has logged sets.
+    @discardableResult
+    func removeFromToday(exerciseId: String, context: ModelContext? = nil) -> Bool {
+        guard let st = exerciseStates[exerciseId], st.completedSetsCount == 0 else { return false }
+        effectiveExercises.removeAll { $0.id == exerciseId }
+        exerciseStates[exerciseId] = nil
+        if focusedExerciseId == exerciseId { focusedExerciseId = nil; focusIsExplicit = false }
+        var ids = removedTodayIds
+        ids.insert(exerciseId)
+        UserDefaults.standard.set(Array(ids), forKey: Self.removedTodayKey(selectedDay.code))
+        if isSessionActive {
+            pushProgressToAppState()
+            persistSession()
+        }
+        Haptics.light()
+        return true
+    }
+
+    /// Removes a not-yet-started exercise from today's list AND from the day's saved program so a
+    /// restart / session restore doesn't bring it back. Refuses (false) if any set is completed;
+    /// logged ExerciseLog/SetLog history is never touched.
+    @discardableResult
+    func removeExerciseForToday(_ id: String, context: ModelContext?) -> Bool {
+        guard removeFromToday(exerciseId: id, context: context) else { return false }
+        if let context, let custom = CustomSessionStore.fetch(code: selectedDay.code, context: context) {
+            for row in custom.exercises where row.exerciseId == id { context.delete(row) }
+            for (i, r) in custom.sortedExercises.filter({ !$0.isDeleted }).enumerated() { r.orderIndex = i }
+            custom.lastEditedAt = .now
+            try? context.save()
+        }
+        if focusedExerciseId == nil || exerciseStates[focusedExerciseId ?? ""] == nil {
+            focusedExerciseId = activeExerciseForDisplay()?.exerciseId
+        }
+        pushWatchSnapshot()
+        return true
     }
 
     // MARK: - Swap Exercise (today only)
@@ -481,6 +624,17 @@ class TrainViewModel {
     /// program) silently showed no previous data at all — the user got new
     /// blank sets every time even though the ViewModel actually had the
     /// history, just under a different key.
+    /// "Previous" for progressive overload = what you did on your top working
+    /// weight, like Strong/Hevy show — NOT an average across every set. Warm-ups
+    /// (persisted without a flag) and drop sets used to drag the average weight
+    /// and reps down, so the suggestion started lower than last time.
+    static func topWorkingSet(of sets: [SetLog]) -> (weight: Double, reps: Int) {
+        let top = sets.map(\.weightKg).max() ?? 0
+        let atTop = sets.filter { $0.weightKg >= top - 0.001 }
+        let reps = atTop.isEmpty ? 0 : Int((Double(atTop.map(\.reps).reduce(0, +)) / Double(atTop.count)).rounded())
+        return (top, reps)
+    }
+
     func previousData(for exercise: ExerciseDefinition) -> PreviousExerciseData? {
         if let prev = previousSessionData[exercise.id] { return prev }
         if let prev = previousSessionDataByName[exercise.name.lowercased()] { return prev }
@@ -686,6 +840,7 @@ class TrainViewModel {
     // MARK: - Previous Session
 
     func loadPreviousSession(context: ModelContext) {
+        coachContext = context
         let code = selectedDay.code
         let pid = ActiveProfile.id
 
@@ -705,8 +860,7 @@ class TrainViewModel {
             let completedSets = exerciseLog.sets.filter { $0.isCompleted }
             guard !completedSets.isEmpty else { continue }
 
-            let avgWeight = completedSets.map { $0.weightKg }.reduce(0, +) / Double(completedSets.count)
-            let avgReps = completedSets.map { $0.reps }.reduce(0, +) / completedSets.count
+            let (avgWeight, avgReps) = Self.topWorkingSet(of: completedSets)
 
             // Try matching by ID first, then by exact name, then by
             // normalized name — covers cases where the program was rebuilt
@@ -723,18 +877,13 @@ class TrainViewModel {
             var nextWeight = avgWeight
             var allHit = false
             if let def = definition {
-                let allSetsCompleted = completedSets.count >= def.sets
-                let allHitTop = completedSets.allSatisfy { $0.reps >= def.repRange.max }
-                allHit = allSetsCompleted && allHitTop
-                if allHit {
-                    // Assisted exercises progress by REDUCING weight
-                    if AssistedExerciseDetector.isAssisted(name: exerciseLog.exerciseName) {
-                        let decrement = AssistedExerciseDetector.progressionIncrement(for: def.repRange)
-                        nextWeight = max(0, avgWeight + decrement)
-                    } else {
-                        nextWeight = avgWeight + def.repRange.increment
-                    }
-                }
+                // Shared with the coaching "Next time" line (CoachFeedbackBridge.swift).
+                let r = Self.nextTimeProgression(
+                    sets: completedSets.map { ($0.weightKg, $0.reps) }, plannedSets: def.sets,
+                    repMax: def.repRange.max, increment: def.repRange.increment,
+                    isAssisted: AssistedExerciseDetector.isAssisted(name: exerciseLog.exerciseName))
+                nextWeight = r.nextWeight
+                allHit = r.allHit
             }
 
             let data = PreviousExerciseData(
@@ -747,7 +896,9 @@ class TrainViewModel {
                 sessionDate: lastSession.date,
                 note: exerciseLog.note,
                 cableAttachment: exerciseLog.cableAttachment.flatMap { CableAttachment(rawValue: $0) },
-                cablePosition: exerciseLog.cablePosition.flatMap { CablePosition(rawValue: $0) }
+                cablePosition: exerciseLog.cablePosition.flatMap { CablePosition(rawValue: $0) },
+                sets: completedSets.sorted { $0.setNumber < $1.setNumber }
+                    .map { .init(weightKg: $0.weightKg, reps: $0.reps) }
             )
             previousSessionData[exerciseLog.exerciseId] = data
             // Also index by name (lowercased) for cross-ID-format lookups
@@ -798,9 +949,17 @@ class TrainViewModel {
         )
         guard let sessions = try? context.fetch(descriptor) else { return }
 
-        // Take up to 5 most recent sessions
-        let recent = Array(sessions.prefix(5))
+        // Use ONLY the most recent session: averaging several sessions with different orders
+        // produced a shuffled list that matched none of them. "Same order as last time" is
+        // predictable and is what the user actually did.
+        let recent = Array(sessions.prefix(1))
         guard !recent.isEmpty else { return }
+        // "Tidy my days" re-ordered this day's program after the last session: honour that order
+        // until the next completed session (which then mirrors it) takes over again.
+        if let stamp = TidyDaysStore.appliedStamp(code: code), let last = recent.first?.date, stamp > last {
+            recentCompletionOrder = [:]
+            return
+        }
 
         // Accumulate position data: name → [positions across sessions]
         var positionAccum: [String: [Double]] = [:]
@@ -860,8 +1019,7 @@ class TrainViewModel {
                 let completedSets = exerciseLog.sets.filter { $0.isCompleted }
                 guard !completedSets.isEmpty else { continue }
 
-                let avgWeight = completedSets.map { $0.weightKg }.reduce(0, +) / Double(completedSets.count)
-                let avgReps = completedSets.map { $0.reps }.reduce(0, +) / completedSets.count
+                let (avgWeight, avgReps) = Self.topWorkingSet(of: completedSets)
                 // Apply dual-weight multiplier for bilateral dumbbell/kettlebell
                 let matchedDef = effectiveExercises.first { $0.name.lowercased() == key }
                     ?? effectiveExercises.first { Self.normalizeExerciseName($0.name) == Self.normalizeExerciseName(exerciseLog.exerciseName) }
@@ -880,7 +1038,9 @@ class TrainViewModel {
                     sessionDate: session.date,
                     note: exerciseLog.note,
                     cableAttachment: exerciseLog.cableAttachment.flatMap { CableAttachment(rawValue: $0) },
-                    cablePosition: exerciseLog.cablePosition.flatMap { CablePosition(rawValue: $0) }
+                    cablePosition: exerciseLog.cablePosition.flatMap { CablePosition(rawValue: $0) },
+                    sets: completedSets.sorted { $0.setNumber < $1.setNumber }
+                        .map { .init(weightKg: $0.weightKg, reps: $0.reps) }
                 )
                 previousSessionData[exerciseLog.exerciseId] = data
                 previousSessionDataByName[key] = data
@@ -951,14 +1111,132 @@ class TrainViewModel {
 
     // MARK: - Set Interactions
 
+    /// Most recently logged set — drives the "Undo" bar for a few seconds.
+    var undoTarget: (exerciseId: String, setIndex: Int, label: String)?
+
+    // MARK: Set Effort Check (watch-logged sets only; in-memory, suggestion-only)
+    /// Wrist signals per logged set, keyed by SetState.id. Never written to the saved session.
+    var watchSetSignals: [UUID: SetEffortCheck.Signals] = [:]
+
+    /// Effort read for one completed set, or nil if the feature is off / the set had no watch data.
+    func effortCheck(exerciseId: String, setIndex: Int) -> SetEffortCheck.Result? {
+        guard SetEffortSettings.isEnabled,
+              let state = exerciseStates[exerciseId], state.sets.indices.contains(setIndex),
+              case let set = state.sets[setIndex],
+              set.isCompleted, let signals = watchSetSignals[set.id] else { return nil }
+        return SetEffortCheck.evaluate(.init(
+            signals: signals, loggedReps: set.reps, rpe: set.rpe,
+            maxHR: LiveHRManager.shared.maxHR, isWarmup: set.isWarmup))
+    }
+
+    /// Saves this session's medium/high-confidence reads for the per-exercise trend (idempotent per set).
+    func recordEffortHistory(sessionId: UUID? = nil) {
+        guard SetEffortSettings.isEnabled else { return }
+        var out: [SetEffortRecord] = []
+        for (id, state) in exerciseStates {
+            for index in state.sets.indices {
+                let set = state.sets[index]
+                guard let r = effortCheck(exerciseId: id, setIndex: index), r.confidence != .low else { continue }
+                out.append(SetEffortRecord(
+                    id: set.id.uuidString, date: set.completedAt ?? Date(), exercise: state.definition.name,
+                    medianRepSeconds: r.medianRepSeconds, velocityLossPercent: r.velocityLossPercent,
+                    kind: "\(r.kind)", confidence: r.confidenceScore,
+                    sessionId: sessionId?.uuidString, setNumber: set.setNumber))
+            }
+        }
+        SetEffortHistory.upsert(out)
+    }
+
+    /// Every set in this session that has an effort read (for the post-session line).
+    func sessionEffortResults() -> [SetEffortCheck.Result] {
+        guard SetEffortSettings.isEnabled else { return [] }
+        var out: [SetEffortCheck.Result] = []
+        for (id, state) in exerciseStates {
+            for index in state.sets.indices {
+                if let r = effortCheck(exerciseId: id, setIndex: index) { out.append(r) }
+            }
+        }
+        return out
+    }
+    private var undoClearTask: Task<Void, Never>?
+
+    // MARK: Coaching feedback state (logic in CoachFeedbackBridge.swift / CoachFeedbackEngine.swift)
+    var coachBanner: CoachBanner?
+    var coachSummaries: [String: CoachFeedbackEngine.Summary] = [:]
+    var coachSummaryDismissed: Set<String> = []
+    var coachLatestSummaryId: String?
+    @ObservationIgnored var coachLog: [CoachLogEntry] = []
+    @ObservationIgnored var coachHistoryCache: [String: CoachHistory] = [:]
+    @ObservationIgnored var coachContext: ModelContext?
+    @ObservationIgnored var coachBannerTask: Task<Void, Never>?
+
+    /// Lock Screen / Dynamic Island "Log set" button: completes the next unfinished set of
+    /// the focused exercise and starts the same rest timer a checkmark tap would.
+    func logNextSetFromActivity(profile: UserProfile) {
+        guard isSessionActive else { return }
+        // Same resolver the lock screen / watch DISPLAY uses, so the button logs what it shows.
+        guard let target = activeExerciseForDisplay(),
+              let st = exerciseStates[target.exerciseId] else { return }
+        let id = target.exerciseId
+        let idx = target.setIndex
+        toggleSet(exerciseId: id, setIndex: idx)
+        Haptics.success()
+        if !skipsRestTimer(afterExerciseId: id) {
+            RestTimerManager.shared.start(
+                seconds: RestTimerManager.defaultRest(for: st.definition),
+                exerciseName: st.definition.name,
+                sessionColor: selectedDayColor,
+                profile: profile,
+                exerciseId: id,
+                exerciseIsHeavy: RestReadinessEngine.isHeavy(exercise: st.definition)
+            )
+        }
+        pushWatchSnapshot()
+    }
+
+    func undoLastLoggedSet() {
+        guard let t = undoTarget else { return }
+        undoTarget = nil
+        undoClearTask?.cancel()
+        guard let st = exerciseStates[t.exerciseId], t.setIndex < st.sets.count,
+              st.sets[t.setIndex].isCompleted else { return }
+        toggleSet(exerciseId: t.exerciseId, setIndex: t.setIndex)
+        RestTimerManager.shared.stop()
+        pushWatchSnapshot()
+    }
+
     func toggleSet(exerciseId: String, setIndex: Int) {
         guard var state = exerciseStates[exerciseId] else { return }
         let wasCompleted = state.sets[setIndex].isCompleted
         state.sets[setIndex].isCompleted.toggle()
+        if !wasCompleted {
+            // Rest actually taken before this set: time since the previous completed set of the
+            // SAME exercise (10 s - 10 min; anything else is a break, not a rest interval).
+            let now = Date()
+            if lastCompletedSet?.exerciseId == exerciseId, let prev = lastCompletedSet?.at {
+                let gap = Int(now.timeIntervalSince(prev))
+                state.sets[setIndex].restBeforeSeconds = (10...600).contains(gap) ? gap : nil
+            } else {
+                state.sets[setIndex].restBeforeSeconds = nil
+            }
+            lastCompletedSet = (exerciseId, now)
+            let name = state.definition.name
+            undoTarget = (exerciseId, setIndex, "\(name) · set \(state.sets[setIndex].setNumber)")
+            undoClearTask?.cancel()
+            undoClearTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 6_000_000_000)
+                guard !Task.isCancelled else { return }
+                self?.undoTarget = nil
+            }
+        } else if undoTarget?.exerciseId == exerciseId && undoTarget?.setIndex == setIndex {
+            undoTarget = nil
+        }
         focusedExerciseId = exerciseId
+        focusIsExplicit = false   // after logging, superset alternation may pick the partner
 
         if !wasCompleted && state.sets[setIndex].isCompleted {
             let hr = HRSampleBuffer.shared.snapshotAndReset()
+            state.sets[setIndex].completedAt = Date()
             state.sets[setIndex].peakHR = hr.peak
             state.sets[setIndex].avgHR = hr.avg
             state.sets[setIndex].endHR = hr.current
@@ -979,6 +1257,14 @@ class TrainViewModel {
 
         pushProgressToAppState()
         persistSession()
+
+        if let after = exerciseStates[exerciseId], after.sets.indices.contains(setIndex) {
+            if !wasCompleted && after.sets[setIndex].isCompleted {
+                coachSetLogged(exerciseId: exerciseId, setIndex: setIndex)
+            } else if wasCompleted && !after.sets[setIndex].isCompleted {
+                coachSetUndone(exerciseId: exerciseId, setIndex: setIndex)
+            }
+        }
     }
 
     var allExercisesComplete: Bool {
@@ -986,7 +1272,11 @@ class TrainViewModel {
     }
 
     private func autoAdvance(fromExerciseId: String) {
-        guard let currentIndex = effectiveExercises.firstIndex(where: { $0.id == fromExerciseId }) else { return }
+        // Use the order the user SEES (orderedExercises) — the grid/strip is
+        // sorted by their real completion habits, so advancing through the raw
+        // program order jumped to an exercise that wasn't "next" on screen.
+        let order = orderedExercises
+        guard let currentIndex = order.firstIndex(where: { $0.id == fromExerciseId }) else { return }
 
         if var current = exerciseStates[fromExerciseId] {
             current.isExpanded = false
@@ -994,16 +1284,19 @@ class TrainViewModel {
         }
 
         if allExercisesComplete {
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            Haptics.success()
             return
         }
 
-        for i in (currentIndex + 1)..<effectiveExercises.count {
-            let nextId = effectiveExercises[i].id
-            if var nextState = exerciseStates[nextId], !nextState.allSetsCompleted {
+        // Next unfinished exercise after this one; if everything after is done,
+        // wrap around to the first unfinished one before it.
+        let after = order[(currentIndex + 1)...]
+        let before = order[..<currentIndex]
+        for ex in Array(after) + Array(before) {
+            if var nextState = exerciseStates[ex.id], !nextState.allSetsCompleted {
                 nextState.isExpanded = true
-                exerciseStates[nextId] = nextState
-                focusedExerciseId = nextId
+                exerciseStates[ex.id] = nextState
+                focusedExerciseId = ex.id
                 break
             }
         }
@@ -1045,7 +1338,18 @@ class TrainViewModel {
 
     func updateWeight(exerciseId: String, setIndex: Int, weight: Double) {
         guard var state = exerciseStates[exerciseId] else { return }
+        let old = state.sets[setIndex].weightKg
         state.sets[setIndex].weightKg = weight
+        // Changing a set carries forward to later, not-yet-logged sets that
+        // still hold the old value, so the user enters a new weight once.
+        if setIndex + 1 < state.sets.count {
+            for i in (setIndex + 1)..<state.sets.count
+            where !state.sets[i].isCompleted
+                && state.sets[i].setType == .working
+                && abs(state.sets[i].weightKg - old) < 0.001 {
+                state.sets[i].weightKg = weight
+            }
+        }
         exerciseStates[exerciseId] = state
         // The user is actively entering values for this exercise —
         // update Live Activity / watch so they see it on the lock screen.
@@ -1068,6 +1372,7 @@ class TrainViewModel {
         state.sets[setIndex].rpe = rpe
         exerciseStates[exerciseId] = state
         schedulePersist()
+        coachRefresh(exerciseId: exerciseId, setIndex: setIndex)
     }
 
     /// Debounced persist — waits 1s after the last edit to avoid writing
@@ -1121,12 +1426,36 @@ class TrainViewModel {
 
     func removeSet(from exerciseId: String, setIndex: Int) {
         guard var state = exerciseStates[exerciseId] else { return }
-        guard state.sets.count > 1 else { return }
+        guard state.sets.count > 1, state.sets.indices.contains(setIndex) else { return }
         state.sets.remove(at: setIndex)
         for i in setIndex..<state.sets.count {
             state.sets[i].setNumber = i + 1
         }
         exerciseStates[exerciseId] = state
+        syncAfterSetRemoval()
+    }
+
+    /// Drops the sets not done yet, so nobody has to log 0 × 0 to move on.
+    /// An exercise with nothing logged is removed from today instead.
+    func skipRemainingSets(exerciseId: String) {
+        guard var state = exerciseStates[exerciseId] else { return }
+        guard state.completedSetsCount > 0 else {
+            removeFromToday(exerciseId: exerciseId)
+            pushWatchSnapshot()
+            return
+        }
+        state.sets.removeAll { !$0.isCompleted }
+        for i in state.sets.indices { state.sets[i].setNumber = i + 1 }
+        exerciseStates[exerciseId] = state
+        if focusedExerciseId == exerciseId { focusedExerciseId = nil; focusIsExplicit = false }
+        syncAfterSetRemoval()
+    }
+
+    private func syncAfterSetRemoval() {
+        guard isSessionActive else { return }
+        pushProgressToAppState()
+        persistSession()
+        pushWatchSnapshot()
     }
 
     func addDropSet(to exerciseId: String) {
@@ -1204,14 +1533,17 @@ class TrainViewModel {
                 currentHR: LiveHRManager.shared.currentBPM,
                 peakHR: RestTimerManager.shared.peakBPM,
                 lastSetRPE: lastSet.rpe,
-                lastSetWeightKg: lastSet.weightKg
+                lastSetWeightKg: lastSet.weightKg,
+                personal: RestTimerManager.personalization(from: appStateRef?.profile)
             )
             RestTimerManager.shared.start(
                 seconds: smartRest,
                 exerciseName: exercise.name,
                 sessionColor: sessionColor,
                 profile: profile,
-                exerciseId: exercise.id
+                exerciseId: exercise.id,
+                exerciseIsHeavy: RestReadinessEngine.isHeavy(exercise: exercise),
+                lastSetRPE: state.sets.indices.contains(setIndex) ? state.sets[setIndex].rpe : lastSet.rpe
             )
         }
 
@@ -1267,6 +1599,7 @@ class TrainViewModel {
                 exerciseStates[otherId]?.isExpanded = false
             }
             focusedExerciseId = exerciseId
+            focusIsExplicit = true
             pushProgressToAppState()
         }
     }
@@ -1279,6 +1612,7 @@ class TrainViewModel {
             exerciseStates[id]?.isExpanded = (id == exerciseId)
         }
         focusedExerciseId = exerciseId
+        focusIsExplicit = true
         pushProgressToAppState()
     }
 
@@ -1289,7 +1623,7 @@ class TrainViewModel {
         guard effectiveExercises.indices.contains(sourceIndex),
               effectiveExercises.indices.contains(destIndex) else { return }
         effectiveExercises.swapAt(sourceIndex, destIndex)
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
     }
 
     // MARK: - Session Start / End
@@ -1315,9 +1649,11 @@ class TrainViewModel {
         // biggest logging-speed improvement users ask for.
         prefillAllFromPrevious()
 
-        pushProgressToAppState()
+        pushProgressToAppState()          // first snapshot goes out immediately (queued if watch unreachable)
+        WatchSessionManager.shared.launchWatchWorkout()   // open Paya on the watch + start its workout now
         BLEHeartRateManager.shared.attemptAutoReconnect()
         HRSampleBuffer.shared.startSampling()
+        LiveHRManager.shared.startHealthKitFallback()
         FocusModeManager.shared.enableShieldForSession()
 
         if let firstId = effectiveExercises.first?.id {
@@ -1333,7 +1669,7 @@ class TrainViewModel {
         pauseStartTime = Date()
         appStateRef?.isSessionPaused = true
         HRSampleBuffer.shared.stopSampling()
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        Haptics.medium()
         persistSession()
     }
 
@@ -1343,8 +1679,8 @@ class TrainViewModel {
         pauseStartTime = nil
         isSessionPaused = false
         appStateRef?.isSessionPaused = false
-        HRSampleBuffer.shared.startSampling()
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        HRSampleBuffer.shared.startSampling(reset: false)
+        Haptics.medium()
         persistSession()
     }
 
@@ -1353,6 +1689,7 @@ class TrainViewModel {
         isSessionActive = false
         isSessionPaused = false
         isSimpleMode = false
+        coachReset()
         sessionStartTime = nil
         pausedElapsed = 0
         pauseStartTime = nil
@@ -1360,6 +1697,8 @@ class TrainViewModel {
         appStateRef = nil
         HRSampleBuffer.shared.stopSampling()
         HRSampleBuffer.shared.clearSessionSamples()
+        LiveHRManager.shared.stopHealthKitFallback()
+        resolvedHR = nil
         RestTimerManager.shared.stop()
         buildExerciseStates()
         WatchSessionManager.shared.pushSessionSnapshot(nil)
@@ -1398,16 +1737,10 @@ class TrainViewModel {
     /// First exercise (in order) with an incomplete set — used by the watch
     /// when logging a set (the watch doesn't know which card is expanded).
     private func currentIncompleteSet() -> (exerciseId: String, setIndex: Int)? {
-        for exercise in effectiveExercises {
-            guard let state = exerciseStates[exercise.id] else { continue }
-            if state.sets.contains(where: { !$0.isCompleted }) {
-                let pickId = supersetAlternate(from: exercise.id)
-                if let s = exerciseStates[pickId], let idx = s.sets.firstIndex(where: { !$0.isCompleted }) {
-                    return (pickId, idx)
-                }
-            }
-        }
-        return nil
+        // Must match what the watch is SHOWING (the focused exercise), otherwise
+        // a set logged on the watch lands on a different exercise than the one
+        // the user picked on the phone (e.g. picks Fly, watch logs RDL).
+        activeExerciseForDisplay()
     }
 
     /// Superset groups alternate A1, B1, A2, B2… instead of finishing every
@@ -1434,13 +1767,13 @@ class TrainViewModel {
         if let focusedId = focusedExerciseId,
            let focused = exerciseStates[focusedId],
            focused.sets.contains(where: { !$0.isCompleted }) {
-            let pickId = supersetAlternate(from: focusedId)
+            let pickId = focusIsExplicit ? focusedId : supersetAlternate(from: focusedId)
             if let state = exerciseStates[pickId], let idx = state.sets.firstIndex(where: { !$0.isCompleted }) {
                 return (pickId, idx)
             }
         }
-        // Fallback: first exercise in order with an incomplete set
-        for exercise in effectiveExercises {
+        // Fallback: first exercise in the displayed order with an incomplete set
+        for exercise in orderedExercises {
             guard let state = exerciseStates[exercise.id] else { continue }
             if let idx = state.sets.firstIndex(where: { !$0.isCompleted }) {
                 return (exercise.id, idx)
@@ -1474,7 +1807,7 @@ class TrainViewModel {
         let restTimer = RestTimerManager.shared
         let setLabel = "Set \(current.setIndex + 1) of \(state.sets.count)"
         let exerciseProgress = "\(completedExercises) of \(effectiveExercises.count) exercises"
-        let restEndDate = restTimer.isActive ? Date().addingTimeInterval(TimeInterval(restTimer.secondsRemaining)) : nil
+        let restEndDate = restTimer.isActive ? restTimer.deadline : nil
         let restTotalSeconds = restTimer.isActive ? restTimer.totalSeconds : nil
 
         WatchSessionManager.shared.pushSessionSnapshot(WatchSessionSnapshot(
@@ -1494,7 +1827,14 @@ class TrainViewModel {
             volumeKg: workingSets.reduce(0) { $0 + $1.weightKg * Double($1.reps) },
             adjustPct: adjustPct,
             isFlareDay: isFlareDay,
-            flareEnabled: appStateRef?.flareEngineEnabled ?? false
+            flareEnabled: appStateRef?.flareEngineEnabled ?? false,
+            exerciseId: exercise.id,
+            exerciseList: orderedExercises.map { ex in
+                let st = exerciseStates[ex.id]
+                return ["id": ex.id, "name": ex.name,
+                        "done": st?.completedSetsCount ?? 0, "total": st?.sets.count ?? 0]
+            },
+            supersetNote: supersetNote(for: exercise)
         ))
 
         let activityState = PayaSessionActivityAttributes.ContentState(
@@ -1514,11 +1854,28 @@ class TrainViewModel {
         }
     }
 
+    /// "Superset · alternates with RDL" so a watch that jumps to the partner lift explains itself.
+    private func supersetNote(for exercise: ExerciseDefinition) -> String? {
+        guard let group = exercise.supersetGroup else { return nil }
+        let partners = effectiveExercises.filter { $0.supersetGroup == group && $0.id != exercise.id }.map(\.name)
+        guard !partners.isEmpty else { return nil }
+        return Tr.f("Superset · alternates with %@", partners.joined(separator: ", "))
+    }
+
     /// Logs a completed set from a message sent by the watch app, against
     /// whichever exercise/set is currently next up.
     func logSetFromWatch(weightKg: Double, reps: Int, context: ModelContext? = nil) {
+        // Log to the exact exercise the watch was showing (it sends its id); fall back to the
+        // phone's own pick only for older watch builds.
+        let watchExerciseId = WatchSessionManager.shared.lastSetExerciseId
+        WatchSessionManager.shared.lastSetExerciseId = nil
+        let target: (exerciseId: String, setIndex: Int)? = {
+            if let id = watchExerciseId, let st = exerciseStates[id],
+               let idx = st.sets.firstIndex(where: { !$0.isCompleted }) { return (id, idx) }
+            return currentIncompleteSet()
+        }()
         guard isSessionActive,
-              let current = currentIncompleteSet(),
+              let current = target,
               let exercise = effectiveExercises.first(where: { $0.id == current.exerciseId }),
               let before = exerciseStates[current.exerciseId],
               before.sets.indices.contains(current.setIndex) else { return }
@@ -1535,6 +1892,13 @@ class TrainViewModel {
 
         let meta = WatchSessionManager.shared.lastSetMeta
         WatchSessionManager.shared.lastSetMeta = (nil, nil)
+        if let signals = WatchSessionManager.shared.lastSetSignals,
+           let loggedState = exerciseStates[current.exerciseId],
+           loggedState.sets.indices.contains(current.setIndex) {
+            watchSetSignals[loggedState.sets[current.setIndex].id] = signals
+            coachRefresh(exerciseId: current.exerciseId, setIndex: current.setIndex)   // merge the wrist read into the one coach line
+        }
+        WatchSessionManager.shared.lastSetSignals = nil
         WatchTelemetryStore.append(WatchSetEvent(
             date: .now, exerciseName: exercise.name, loggedReps: reps,
             detectedReps: meta.detected, hrRecovery: meta.recovery
@@ -1552,14 +1916,17 @@ class TrainViewModel {
                 currentHR: LiveHRManager.shared.currentBPM,
                 peakHR: RestTimerManager.shared.peakBPM,
                 lastSetRPE: logged.rpe,
-                lastSetWeightKg: logged.weightKg
+                lastSetWeightKg: logged.weightKg,
+                personal: RestTimerManager.personalization(from: appStateRef?.profile)
             )
             RestTimerManager.shared.start(
                 seconds: smartRest,
                 exerciseName: exercise.name,
                 sessionColor: Color(hex: selectedDay.colorHex),
                 profile: appStateRef?.profile,
-                exerciseId: exercise.id
+                exerciseId: exercise.id,
+                exerciseIsHeavy: RestReadinessEngine.isHeavy(exercise: exercise),
+                lastSetRPE: logged.rpe
             )
         }
 
@@ -1726,7 +2093,7 @@ class TrainViewModel {
             saved[effectiveExercises[i + 1].id] = g
         }
         UserDefaults.standard.set(saved, forKey: supersetKey())
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
         if isSessionActive { pushWatchSnapshot() }
     }
 
@@ -1739,6 +2106,32 @@ class TrainViewModel {
 
     // MARK: - Complete Session
 
+    // MARK: - Heart-rate series (HealthKit-backed)
+
+    /// Session HR rebuilt from HealthKit (watch records continuously) merged with the in-app
+    /// buffer. Set by `refreshResolvedHR()`; nil until the first resolve finishes.
+    var resolvedHR: HRSeriesBuilder.Series?
+
+    /// The best series available right now: the HealthKit-backed one, else the in-app buffer only.
+    var currentHRSeries: HRSeriesBuilder.Series {
+        if let r = resolvedHR { return r }
+        let start = sessionStartTime ?? Date()
+        return HRSeriesBuilder.build(start: start, end: Date(),
+                                     intervalSeconds: HRSampleBuffer.shared.sessionSamplingIntervalSeconds,
+                                     healthKit: [], buffer: HRSampleBuffer.shared.timedSessionSamples)
+    }
+
+    /// (Re)builds `resolvedHR` for [sessionStart, now]. Safe to call repeatedly.
+    func refreshResolvedHR() async {
+        guard let start = sessionStartTime else { return }
+        let end = Date()
+        let series = await HRSeriesService.resolve(
+            start: start, end: end,
+            intervalSeconds: HRSampleBuffer.shared.sessionSamplingIntervalSeconds,
+            buffer: HRSampleBuffer.shared.timedSessionSamples)
+        resolvedHR = series
+    }
+
     func completeSession(context: ModelContext) {
         // Was missing entirely — only discardSession() stopped the rest
         // timer, so finishing a session while a rest countdown was still
@@ -1747,8 +2140,13 @@ class TrainViewModel {
         // whatever came next, including a brand-new session.
         RestTimerManager.shared.stop()
 
-        let samples = HRSampleBuffer.shared.sessionSamples
-        let interval = HRSampleBuffer.shared.sessionSamplingIntervalSeconds
+        // Prefer the HealthKit-backed series (the phone timer stops when locked); fall back
+        // to the in-app buffer. A background refine below upgrades it if HealthKit lagged.
+        let sessionStart = sessionStartTime
+        let series = currentHRSeries
+        let samples = series.samples
+        let interval = series.intervalSeconds
+        let restingForHR = recoveryContext.restingHR ?? 60
         let report = SessionStrainCalculator.computeStrain(
                     hrSamples: samples,
                     intervalSeconds: interval,
@@ -1772,6 +2170,8 @@ class TrainViewModel {
         )
         if session.profileId == nil { session.profileId = ActiveProfile.id }
         context.insert(session)
+        recordEffortHistory(sessionId: session.id)   // so the saved session can show its Effort quality line later
+        coachFinishSession(sessionId: session.id)    // top coach notes per exercise for the session summary
 
         // Sort exercises by actual completion time so the saved order
         // reflects HOW the user did the session, not the static program
@@ -1814,6 +2214,8 @@ class TrainViewModel {
                     avgHR: setState.avgHR,
                     endHR: setState.endHR
                 )
+                setLog.restBeforeSeconds = setState.restBeforeSeconds
+                setLog.completedAt = setState.completedAt
                 context.insert(setLog)
                 setLog.exercise = exerciseLog
             }
@@ -1832,11 +2234,30 @@ class TrainViewModel {
         }
         appStateRef?.endSession()
         appStateRef = nil
+        let bufferTail = HRSampleBuffer.shared.timedSessionSamples
         HRSampleBuffer.shared.stopSampling()
         HRSampleBuffer.shared.clearSessionSamples()
+        resolvedHR = nil
+        LiveHRManager.shared.stopHealthKitFallback()
         WatchSessionManager.shared.pushSessionSnapshot(nil)
         LiveActivityManager.shared.end()
         FocusModeManager.shared.disableShield()
+
+        // HealthKit can lag a few seconds behind the end of a watch workout: re-pull the
+        // full window and upgrade the saved numbers if coverage improved.
+        if let start = sessionStart {
+            let saved = session
+            let end = Date()
+            Task { @MainActor in
+                let better = await HRSeriesService.resolve(
+                    start: start, end: end, intervalSeconds: interval, buffer: bufferTail, retries: 3)
+                if better.coveredBuckets > saved.hrSamples?.filter({ $0 > 0 }).count ?? 0 {
+                    HRSeriesService.apply(better, to: saved,
+                                          maxHR: LiveHRManager.shared.maxHR, restingHR: restingForHR)
+                    try? context.save()
+                }
+            }
+        }
     }
 
     // MARK: - Session Persistence
@@ -1894,9 +2315,14 @@ class TrainViewModel {
 
     /// Restores an active session from a persisted snapshot.
     /// Returns true if a session was restored.
+    private func snapshotHasLoggedSets(_ id: String, _ snap: ActiveSessionSnapshot) -> Bool {
+        snap.exercises.first { $0.id == id }?.sets.contains { $0.isCompleted } ?? false
+    }
+
     @discardableResult
     func restoreSession(appState: AppState, context: ModelContext) -> Bool {
         guard let snapshot = ActiveSessionStore.load() else { return false }
+        coachContext = context
 
         // Verify the snapshot isn't stale (> 6 hours old)
         guard Date().timeIntervalSince(snapshot.startTime) < 6 * 3600 else {
@@ -1914,6 +2340,10 @@ class TrainViewModel {
             forCode: snapshot.sessionTypeCode,
             context: context
         )
+        let removedToday = removedTodayIds
+        if !removedToday.isEmpty {
+            effectiveExercises.removeAll { removedToday.contains($0.id) && !(snapshotHasLoggedSets($0.id, snapshot)) }
+        }
         applySupersetPreferences()
 
         // Restore session state
@@ -2029,6 +2459,7 @@ class TrainViewModel {
         if !snapshot.isPaused {
             HRSampleBuffer.shared.startSampling()
         }
+        LiveHRManager.shared.startHealthKitFallback()
 
         return true
     }

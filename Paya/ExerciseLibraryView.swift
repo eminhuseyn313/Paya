@@ -10,6 +10,7 @@ struct ExerciseLibraryView: View {
     @State private var selectedExercise: Exercise? = nil
     @State private var results: [Exercise] = []
     @State private var recomputeTask: Task<Void, Never>? = nil
+    @State private var prefetchedThumbnailURLs: Set<URL> = []
 
     func recomputeResults() {
         recomputeTask?.cancel()
@@ -60,7 +61,7 @@ struct ExerciseLibraryView: View {
                     if !filter.isEmpty {
                         Button {
                             filter = ExerciseDatabase.Filter()
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.light()
                         } label: {
                             Text("Clear all")
                                 .font(.caption.weight(.semibold))
@@ -93,11 +94,13 @@ struct ExerciseLibraryView: View {
                                                                   let url = results[prefetchIndex].thumbnailURL else {
                                                                 continue
                                                             }
-                                                            Task.detached(priority: .background) {
+                                                            guard prefetchedThumbnailURLs.insert(url).inserted else { continue }
+                                                            Task {
                                                                 _ = await ImageCache.shared.load(
                                                                     from: url,
                                                                     targetSize: CGSize(width: 60, height: 60)
                                                                 )
+                                                                prefetchedThumbnailURLs.remove(url)
                                                             }
                                                         }
                                                     }
@@ -151,7 +154,7 @@ struct RecommendedToggleRow: View {
         HStack(spacing: 10) {
             Button {
                 db.showOnlyRecommended.toggle()
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                Haptics.light()
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: db.showOnlyRecommended
@@ -299,6 +302,7 @@ struct ChipLabel: View {
 
 struct ExerciseRow: View {
     let exercise: Exercise
+    var isAdded: Bool = false
     var onTap: () -> Void
 
     var body: some View {
@@ -348,9 +352,15 @@ struct ExerciseRow: View {
 
                 Spacer()
 
-                Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundColor(Pulse.textTertiary)
+                if isAdded {
+                    Label(Tr.t("In today's workout"), systemImage: "checkmark.circle.fill")
+                        .font(.pulse(size: 10, weight: .semibold))
+                        .foregroundColor(Pulse.positive)
+                } else {
+                    Image(systemName: "chevron.right")
+                        .font(.caption)
+                        .foregroundColor(Pulse.textTertiary)
+                }
             }
             .payaCard(padding: 10)
         }

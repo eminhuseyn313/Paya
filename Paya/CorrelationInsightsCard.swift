@@ -247,7 +247,7 @@ struct CorrelationDetailView: View {
                                         .padding(.leading, 6)
                                 }
 
-                            Text("\(insight.metricA.label) × \(insight.metricB.label)")
+                            Text("\(Tr.t(insight.metricA.label)) × \(Tr.t(insight.metricB.label))")
                                 .font(.pulse(size: 10, weight: .medium))
                                 .foregroundColor(Pulse.textPrimary)
                                 .lineLimit(1)
@@ -325,7 +325,7 @@ struct CorrelationDetailView: View {
             HStack(spacing: 16) {
                 Label("\(insight.sampleSize) days", systemImage: "calendar")
                 Label(strengthLabel(insight.r), systemImage: "gauge.with.dots.needle.33percent")
-                Label(insight.r > 0 ? "Positive" : "Inverse", systemImage: insight.r > 0 ? "arrow.up.right" : "arrow.down.right")
+                Label(Tr.t(insight.r > 0 ? "Positive" : "Inverse"), systemImage: insight.r > 0 ? "arrow.up.right" : "arrow.down.right")
             }
             .font(.pulse(size: 9, weight: .medium))
             .foregroundColor(Pulse.textTertiary)
@@ -430,7 +430,7 @@ struct CorrelationDetailView: View {
                 icon: icon,
                 color: color,
                 title: advice.headline,
-                body: advice.actionTip + " (\(insight.sampleSize) days, r=\(String(format: "%.2f", insight.r)))"
+                body: advice.actionTip + " " + Tr.f("(%lld days, r=%@)", insight.sampleSize, String(format: "%.2f", insight.r))
             )
         }
     }
@@ -607,9 +607,9 @@ struct CorrelationDetailView: View {
 
     private func strengthLabel(_ r: Double) -> String {
         switch abs(r) {
-        case 0.5...: return "Strong"
-        case 0.35..<0.5: return "Moderate"
-        default: return "Weak"
+        case 0.5...: return Tr.t("Strong")
+        case 0.35..<0.5: return Tr.t("Moderate")
+        default: return Tr.t("Weak")
         }
     }
 }
