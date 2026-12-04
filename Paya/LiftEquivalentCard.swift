@@ -222,6 +222,13 @@ struct LiftEquivalentCard: View {
                                 .foregroundColor(Pulse.ai)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
+                        // Progress toward the next object (this session's volume vs its weight).
+                        ProgressView(value: min(1, max(0, volumeKg / next.weightKg)))
+                            .tint(Pulse.ai)
+                            .frame(maxWidth: 200)
+                        Text(verbatim: "\(Int((min(1, volumeKg / next.weightKg) * 100).rounded()))%")
+                            .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                            .foregroundColor(Pulse.ai)
                     } else {
                         Text(Tr.t("Top of the scale — nothing heavier left to compare to 🏆"))
                             .font(.pulse(size: 11))
