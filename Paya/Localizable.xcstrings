@@ -60341,6 +60341,106 @@
           }
         }
       }
+    },
+    "Cut one %@ exercise" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir %@ hərəkətini azalt"
+          }
+        }
+      }
+    },
+    "%lld sets this week, above the ~%lld most people recover from." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu həftə %lld set, çoxlarının bərpa edə bildiyi ~%lld həddindən çoxdur."
+          }
+        }
+      }
+    },
+    "Add a %@ exercise" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir %@ hərəkəti əlavə et"
+          }
+        }
+      }
+    },
+    "%lld sets this week. About %lld is the minimum that builds muscle." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu həftə %lld set. Əzələ qurmaq üçün minimum təxminən %lld-dir."
+          }
+        }
+      }
+    },
+    "Swap %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ hərəkətini dəyiş"
+          }
+        }
+      }
+    },
+    "No weight increase in %lld sessions. A similar movement may restart progress." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld məşqdə çəki artmayıb. Oxşar hərəkət irəliləyişi yenidən başlada bilər."
+          }
+        }
+      }
+    },
+    "Add a cardio day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kardio günü əlavə et"
+          }
+        }
+      }
+    },
+    "%lld of %lld weekly cardio minutes." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həftəlik kardio: %lld / %lld dəqiqə."
+          }
+        }
+      }
+    },
+    "Add 2 short walks or cardio sessions" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2 qısa gəzinti və ya kardio əlavə et"
+          }
+        }
+      }
+    },
+    "No cardio this week. It helps recovery and heart health." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu həftə kardio yoxdur. Bərpaya və ürək sağlamlığına kömək edir."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

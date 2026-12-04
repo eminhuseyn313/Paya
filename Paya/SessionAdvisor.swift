@@ -51,8 +51,8 @@ enum SessionAdvisor {
         for (muscle, sets) in input.weeklySets.sorted(by: { $0.key < $1.key }) {
             guard let l = lm[muscle], sets > l.mrv else { continue }
             out.append(Suggestion(kind: .remove,
-                title: "Cut one \(muscle) exercise",
-                reason: "\(sets) sets this week, above the ~\(l.mrv) most people recover from.",
+                title: Tr.f("Cut one %@ exercise", Tr.t(muscle)),
+                reason: Tr.f("%lld sets this week, above the ~%lld most people recover from.", sets, l.mrv),
                 muscle: muscle))
         }
 
@@ -62,8 +62,8 @@ enum SessionAdvisor {
                 let sets = input.weeklySets[muscle, default: 0]
                 if sets < l.mev {
                     out.append(Suggestion(kind: .add,
-                        title: "Add a \(muscle) exercise",
-                        reason: "\(sets) sets this week. About \(l.mev) is the minimum that builds muscle.",
+                        title: Tr.f("Add a %@ exercise", Tr.t(muscle)),
+                        reason: Tr.f("%lld sets this week. About %lld is the minimum that builds muscle.", sets, l.mev),
                         muscle: muscle))
                 }
             }
@@ -74,8 +74,8 @@ enum SessionAdvisor {
             let recent = Array(t.topWeights.suffix(stalledSessions))
             if let first = recent.first, let best = recent.max(), best <= first {
                 out.append(Suggestion(kind: .replace,
-                    title: "Swap \(t.name)",
-                    reason: "No weight increase in \(stalledSessions) sessions. A similar movement may restart progress.",
+                    title: Tr.f("Swap %@", t.name),
+                    reason: Tr.f("No weight increase in %lld sessions. A similar movement may restart progress.", stalledSessions),
                     muscle: t.muscle))
             }
         }
@@ -85,15 +85,15 @@ enum SessionAdvisor {
         case .fatLoss, .endurance, .stayFit:
             if cardio < cardioFloorMinutes {
                 out.append(Suggestion(kind: .cardio,
-                    title: "Add a cardio day",
-                    reason: "\(cardio) of \(cardioFloorMinutes) weekly cardio minutes.",
+                    title: Tr.t("Add a cardio day"),
+                    reason: Tr.f("%lld of %lld weekly cardio minutes.", cardio, cardioFloorMinutes),
                     muscle: nil))
             }
         case .hypertrophy, .strength:
             if cardio == 0 {
                 out.append(Suggestion(kind: .cardio,
-                    title: "Add 2 short walks or cardio sessions",
-                    reason: "No cardio this week. It helps recovery and heart health.",
+                    title: Tr.t("Add 2 short walks or cardio sessions"),
+                    reason: Tr.t("No cardio this week. It helps recovery and heart health."),
                     muscle: nil))
             }
         } }
@@ -108,7 +108,7 @@ enum SessionAdvisor {
             "stalledLifts": input.trends
                 .filter { $0.topWeights.count >= stalledSessions && ($0.topWeights.suffix(stalledSessions).max() ?? 0) <= ($0.topWeights.suffix(stalledSessions).first ?? 0) }
                 .map { $0.name },
-            "ruleSuggestions": suggestions(for: input).map { "\($0.kind.rawValue): \($0.title)" }
+            "ruleSuggestions": suggestions(for: input).map { "\($0.kind.rawValue): \($0.muscle ?? "general")" }
         ]
         if let cardio = input.weeklyCardioMinutes { out["weeklyCardioMinutes"] = cardio }
         return out
