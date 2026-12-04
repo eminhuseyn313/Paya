@@ -89,6 +89,7 @@ struct SettingsView: View {
     @State private var showPaywall = false
     @State private var showPrivacyPolicy = false
     @State private var showTermsOfService = false
+    @State private var showWhatsNewPreview = false
     @State private var showPhotoCredits = false
     @State private var showDeleteAccountConfirm = false
     @State private var showSignOutConfirm = false
@@ -677,6 +678,19 @@ struct SettingsView: View {
                     }
 
                     Button {
+                        showWhatsNewPreview = true
+                    } label: {
+                        HStack {
+                            Text("What's new")
+                                .foregroundColor(.primary)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+
+                    Button {
                         showPrivacyPolicy = true
                     } label: {
                         HStack {
@@ -795,6 +809,7 @@ struct SettingsView: View {
                         .sheet(isPresented: $showPrivacyPolicy) {
                             PrivacyPolicyView()
                         }
+                        .sheet(isPresented: $showWhatsNewPreview) { WhatsNewView() }
                         .sheet(isPresented: $showTermsOfService) {
                             TermsOfServiceView()
                         }
