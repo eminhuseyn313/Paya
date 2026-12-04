@@ -45,6 +45,8 @@ struct InsightsHubView: View {
                     SmartProgramCard()
                     OptimalTrainingWindowCard()
                     if !viewModel.allCompletedSessions.isEmpty {
+                        SessionAdvisorCard(sessions: viewModel.allCompletedSessions)
+                        MonthlyProgressCard(sessions: viewModel.allCompletedSessions)
                         MuscleRecoveryStatusCard(sessions: viewModel.allCompletedSessions)
                         TrainingInsightsCard(sessions: viewModel.allCompletedSessions)
                     }

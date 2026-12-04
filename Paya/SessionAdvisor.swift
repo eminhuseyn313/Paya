@@ -36,7 +36,8 @@ enum SessionAdvisor {
         /// Weighted hard sets per muscle in the last 7 days (canonical names).
         var weeklySets: [String: Int]
         var trends: [ExerciseTrend]
-        var weeklyCardioMinutes: Int
+        /// nil = unknown, cardio rules are skipped.
+        var weeklyCardioMinutes: Int?
     }
 
     static let stalledSessions = 4
@@ -80,22 +81,22 @@ enum SessionAdvisor {
         }
 
         // Cardio.
-        switch input.goal {
+        if let cardio = input.weeklyCardioMinutes { switch input.goal {
         case .fatLoss, .endurance, .stayFit:
-            if input.weeklyCardioMinutes < cardioFloorMinutes {
+            if cardio < cardioFloorMinutes {
                 out.append(Suggestion(kind: .cardio,
                     title: "Add a cardio day",
-                    reason: "\(input.weeklyCardioMinutes) of \(cardioFloorMinutes) weekly cardio minutes.",
+                    reason: "\(cardio) of \(cardioFloorMinutes) weekly cardio minutes.",
                     muscle: nil))
             }
         case .hypertrophy, .strength:
-            if input.weeklyCardioMinutes == 0 {
+            if cardio == 0 {
                 out.append(Suggestion(kind: .cardio,
                     title: "Add 2 short walks or cardio sessions",
                     reason: "No cardio this week. It helps recovery and heart health.",
                     muscle: nil))
             }
-        }
+        } }
         return Array(out.prefix(5))   // never overwhelm: five at most
     }
 
@@ -104,7 +105,7 @@ enum SessionAdvisor {
         [
             "goal": input.goal.rawValue,
             "weeklySetsByMuscle": input.weeklySets,
-            "weeklyCardioMinutes": input.weeklyCardioMinutes,
+            "weeklyCardioMinutes": input.weeklyCardioMinutes as Any,
             "stalledLifts": input.trends
                 .filter { $0.topWeights.count >= stalledSessions && ($0.topWeights.suffix(stalledSessions).max() ?? 0) <= ($0.topWeights.suffix(stalledSessions).first ?? 0) }
                 .map { $0.name },
@@ -115,7 +116,7 @@ enum SessionAdvisor {
     // MARK: Input builder
 
     static func buildInput(sessions: [TrainingSession], goal: TrainingGoal,
-                           weeklyCardioMinutes: Int, now: Date = .now) -> Input {
+                           weeklyCardioMinutes: Int?, now: Date = .now) -> Input {
         let completed = sessions.filter { $0.isCompleted }.sorted { $0.date < $1.date }
         let weekly = Dictionary(uniqueKeysWithValues:
             VolumeLandmarkEngine.weeklyVolume(sessions: completed, now: now).map { ($0.muscleGroup, $0.sets) })
