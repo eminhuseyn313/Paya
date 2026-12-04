@@ -242,7 +242,7 @@ struct LiveDock: View {
             let s = st.sets[idx]
             return Tr.f("Next: %@", LiveFormat.setValue(weightKg: s.weightKg, reps: s.reps, exercise: ex, vm: vm, useLbs: useLbs))
         }
-        if let next = nextExerciseNeedingWork { return Tr.f("Next: %@", next.name) }
+        if let next = nextExerciseNeedingWork { return Tr.f("Then: %@", next.name) }
         return nil
     }
 

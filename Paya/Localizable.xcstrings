@@ -60441,6 +60441,16 @@
           }
         }
       }
+    },
+    "Then: %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sonra: %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
