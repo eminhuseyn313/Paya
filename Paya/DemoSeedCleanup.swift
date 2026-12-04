@@ -24,6 +24,20 @@ enum DemoSeedCleanup {
             if isAug10 || isAug19 { context.delete(s) }
         }
         try? context.save()
+
+        // The seeders logged Goblet Squat twice, which made the lost-exercise repair
+        // treat it as a habit and restore it into the day templates. Remove those
+        // restored rows, but only if no real completed set of it exists any more.
+        let realGoblet = (try? context.fetch(FetchDescriptor<ExerciseLog>()))?.contains {
+            $0.exerciseName.lowercased() == "goblet squat" && $0.sets.contains { $0.isCompleted }
+        } ?? true
+        if !realGoblet, let rows = try? context.fetch(FetchDescriptor<CustomSessionExercise>()) {
+            for r in rows where r.exerciseName.lowercased() == "goblet squat"
+                && r.sourceRaw == CustomSessionExercise.Source.library.rawValue {
+                context.delete(r)
+            }
+            try? context.save()
+        }
         UserDefaults.standard.set(true, forKey: flag)
     }
 }
