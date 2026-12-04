@@ -5,6 +5,10 @@ import SwiftUI
 struct SessionAdvisorCard: View {
     @Environment(AppState.self) private var appState
     let sessions: [TrainingSession]
+    @State private var confirming = false
+    @State private var loading = false
+    @State private var aiText: String?
+    @State private var aiFailed = false
 
     private var suggestions: [SessionAdvisor.Suggestion] {
         let input = SessionAdvisor.buildInput(sessions: sessions, goal: appState.profile.goal, weeklyCardioMinutes: nil)
@@ -40,8 +44,43 @@ struct SessionAdvisorCard: View {
                         }
                     }
                 }
+
+                if let aiText, !aiText.isEmpty {
+                    Text(verbatim: aiText)
+                        .font(.pulse(size: 12))
+                        .foregroundColor(Pulse.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if aiFailed {
+                    Text("AI coach is not available right now.")
+                        .font(.pulse(size: 11))
+                        .foregroundColor(Pulse.textTertiary)
+                }
+                Button { confirming = true } label: {
+                    Label(loading ? "Thinking…" : "Ask AI coach", systemImage: "sparkles")
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.ai)
+                        .frame(minHeight: 36)
+                }
+                .disabled(loading)
             }
             .payaCard(padding: 14)
+            .confirmationDialog("Send a summary to the AI coach?", isPresented: $confirming, titleVisibility: .visible) {
+                Button("Send summary") { Task { await askAI() } }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Only totals are sent: your goal, sets per muscle and stalled lifts. No names, dates or raw logs.")
+            }
+        }
+    }
+
+    private func askAI() async {
+        loading = true; aiFailed = false
+        defer { loading = false }
+        let input = SessionAdvisor.buildInput(sessions: sessions, goal: appState.profile.goal, weeklyCardioMinutes: nil)
+        do {
+            aiText = try await SupabaseClient.shared.askCoach(summary: SessionAdvisor.aiSummary(for: input))
+        } catch {
+            aiFailed = true
         }
     }
 }

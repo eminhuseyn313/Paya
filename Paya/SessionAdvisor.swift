@@ -102,15 +102,16 @@ enum SessionAdvisor {
 
     /// Small aggregate payload for an AI coach. No raw logs, names or dates.
     static func aiSummary(for input: Input) -> [String: Any] {
-        [
+        var out: [String: Any] = [
             "goal": input.goal.rawValue,
             "weeklySetsByMuscle": input.weeklySets,
-            "weeklyCardioMinutes": input.weeklyCardioMinutes as Any,
             "stalledLifts": input.trends
                 .filter { $0.topWeights.count >= stalledSessions && ($0.topWeights.suffix(stalledSessions).max() ?? 0) <= ($0.topWeights.suffix(stalledSessions).first ?? 0) }
                 .map { $0.name },
             "ruleSuggestions": suggestions(for: input).map { "\($0.kind.rawValue): \($0.title)" }
         ]
+        if let cardio = input.weeklyCardioMinutes { out["weeklyCardioMinutes"] = cardio }
+        return out
     }
 
     // MARK: Input builder

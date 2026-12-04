@@ -285,6 +285,24 @@ final class SupabaseClient {
         signOut()
     }
 
+    /// Asks the `coach` Edge Function (AI session coach) for short suggestions.
+    /// Sends ONLY the aggregate summary from SessionAdvisor.aiSummary. Throws if the
+    /// function is not deployed or the user is not signed in.
+    func askCoach(summary: [String: Any]) async throws -> String {
+        guard let token = accessToken else { throw SyncError.auth("Not signed in") }
+        let url = URL(string: "\(baseURL)/functions/v1/coach")!
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.httpBody = try JSONSerialization.data(withJSONObject: summary)
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse, http.statusCode < 400 else { throw SyncError.networkError }
+        let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        return (obj?["text"] as? String) ?? ""
+    }
+
     // MARK: - Sign In with Apple (via Supabase OAuth)
 
     /// Exchanges the Apple ID credential (identity token) for a Supabase session.
