@@ -304,6 +304,7 @@ struct ExerciseRow: View {
     let exercise: Exercise
     var isAdded: Bool = false
     var onTap: () -> Void
+    @State private var showMuscles = false
 
     var body: some View {
         Button(action: onTap) {
@@ -365,6 +366,19 @@ struct ExerciseRow: View {
             .payaCard(padding: 10)
         }
         .buttonStyle(PulsePress())
+        .overlay(alignment: .topTrailing) {
+            Button { showMuscles = true } label: {
+                Image(systemName: "figure.arms.open")
+                    .font(.pulse(size: 14))
+                    .foregroundColor(Pulse.ai)
+                    .frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Show muscles worked")
+        }
+        .sheet(isPresented: $showMuscles) {
+            ExerciseMuscleSheet(name: exercise.name, muscleGroup: exercise.primaryMuscles.first ?? "")
+        }
     }
 }
 
