@@ -10,6 +10,7 @@ struct ContentView: View {
     @State private var needsOnboarding = false
     @State private var isRestoringFromCloud = false
     @State private var restoreIsSlow = false
+    @State private var showWhatsNew = false
 
     private var client = SupabaseClient.shared
 
@@ -39,10 +40,15 @@ struct ContentView: View {
                     restoringView
                 } else if needsOnboarding {
                     OnboardingView(onComplete: {
+                        WhatsNew.markSeen()   // fresh install: nothing is "new"
                         needsOnboarding = false
                     })
                 } else {
                     mainTabs(state: state)
+                        .onAppear {
+                            if WhatsNew.shouldPresent() { showWhatsNew = true }
+                        }
+                        .sheet(isPresented: $showWhatsNew) { WhatsNewView() }
                 }
             }
         }
