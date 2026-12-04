@@ -23,9 +23,12 @@ struct FoodQuickPickerSheet: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 10) {
-                ForEach(options, id: \.1) { action, icon, title, subtitle in
+                // Describe / Photo rely on an external AI service, which this version
+                // does not ship (FeatureFlags.externalAI) — hide them instead of
+                // sending users to a dead "add an API key" screen.
+                ForEach(options.filter { FeatureFlags.externalAI || ($0.0 != .describe && $0.0 != .photo) }, id: \.1) { action, icon, title, subtitle in
                     Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                         onPick(action)
                     } label: {
                         HStack(spacing: 14) {

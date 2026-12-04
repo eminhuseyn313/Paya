@@ -46,7 +46,7 @@ struct SessionReflectionCard: View {
                     if !session.reflectionTags.isEmpty {
                         FlowLayout(spacing: 4) {
                             ForEach(Array(Set(session.reflectionTags)).sorted(), id: \.self) { tagId in
-                                Text(displayLabel(for: tagId))
+                                Text(Tr.t(displayLabel(for: tagId)))
                                     .font(.caption2.weight(.semibold))
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
@@ -141,7 +141,7 @@ struct RPEBadge: View {
         HStack(spacing: 5) {
             Text("RPE \(rpe)")
                 .font(.caption.weight(.bold))
-            Text(label)
+            Text(Tr.t(label))
                 .font(.caption)
         }
         .foregroundColor(.white)
@@ -185,7 +185,7 @@ struct EnergyBadge: View {
         HStack(spacing: 4) {
             Image(systemName: icon)
                 .font(.caption)
-            Text(label)
+            Text(Tr.t(label))
                 .font(.caption.weight(.semibold))
         }
         .foregroundColor(color)

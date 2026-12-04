@@ -47,6 +47,11 @@ enum CorrelationEngine {
         var supplementAdherence: Double?   // 0-100, % of that day's active stack actually taken
         var timeOutdoorMin: Double?
 
+        // Sleep continuity (HealthKit awake segments) - local, not in `metrics`.
+        var sleepAwakenings: Double?
+        var wasoMin: Double?
+        var sleepEfficiency: Double?
+
         // CGM glucose (from GlucoseEngine via HealthKit)
         var glucoseMean: Double?           // mg/dL, daily mean glucose
         var glucoseCV: Double?             // %, coefficient of variation (Danne 2017: <36% stable)
@@ -216,6 +221,9 @@ enum CorrelationEngine {
             m.walkingSteadiness = summary.walkingSteadiness
             m.sleepDeepHours = summary.sleepDeep
             m.sleepREMHours = summary.sleepREM
+            m.sleepAwakenings = summary.sleepAwakenings.map(Double.init)
+            m.wasoMin = summary.wasoMin
+            m.sleepEfficiency = summary.sleepEfficiency
             byDay[day] = m
         }
         for (day, db) in noise {
@@ -354,8 +362,8 @@ enum CorrelationEngine {
                 }
                 guard pairs.count >= minSampleSize, let r = pearsonR(pairs), abs(r) >= minAbsR else { continue }
 
-                let direction = r > 0 ? "more" : "less"
-                let text = "\(a.label) and \(b.label) tend to move together: on days with more \(a.label.lowercased()), you tend to have \(direction) \(b.label.lowercased()) (r=\(String(format: "%.2f", r)), \(pairs.count) days). Correlation, not proof of cause."
+                let direction = Tr.t(r > 0 ? "more" : "less")
+                let text = Tr.f("%1$@ and %2$@ tend to move together: on days with more %3$@, you tend to have %4$@ %5$@ (r=%6$@, %7$lld days). Correlation, not proof of cause.", Tr.t(a.label), Tr.t(b.label), Tr.t(a.label).lowercased(), direction, Tr.t(b.label).lowercased(), String(format: "%.2f", r), pairs.count)
                 results.append(Insight(metricA: a, metricB: b, r: r, sampleSize: pairs.count, text: text))
             }
         }
@@ -378,12 +386,12 @@ enum CorrelationEngine {
         // the user picked this pair on purpose and a weak/negligible result
         // is itself a useful answer to "is there a link here or not."
         var strengthLabel: String {
-            guard let r else { return "Not enough data yet" }
+            guard let r else { return Tr.t("Not enough data yet") }
             switch abs(r) {
-            case 0.5...: return "Strong"
-            case 0.3..<0.5: return "Moderate"
-            case 0.1..<0.3: return "Weak"
-            default: return "Negligible"
+            case 0.5...: return Tr.t("Strong")
+            case 0.3..<0.5: return Tr.t("Moderate")
+            case 0.1..<0.3: return Tr.t("Weak")
+            default: return Tr.t("Negligible")
             }
         }
     }
@@ -469,9 +477,9 @@ enum CorrelationEngine {
                       let r = pearsonR(pairs),
                       abs(r) >= minAbsR else { continue }
 
-                let direction = r > 0 ? "higher" : "lower"
-                let lagLabel = lag == 1 ? "the next day" : "\(lag) days later"
-                let text = "When your \(cause.label.lowercased()) is higher, your \(effect.label.lowercased()) tends to be \(direction) \(lagLabel) (r=\(String(format: "%.2f", r)), \(pairs.count) days). This suggests a delayed effect worth watching."
+                let direction = Tr.t(r > 0 ? "higher" : "lower")
+                let lagLabel = lag == 1 ? Tr.t("the next day") : Tr.f("%lld days later", lag)
+                let text = Tr.f("When your %1$@ is higher, your %2$@ tends to be %3$@ %4$@ (r=%5$@, %6$lld days). This suggests a delayed effect worth watching.", Tr.t(cause.label).lowercased(), Tr.t(effect.label).lowercased(), direction, lagLabel, String(format: "%.2f", r), pairs.count)
                 results.append(LaggedInsight(
                     cause: cause, effect: effect, lagDays: lag,
                     r: r, sampleSize: pairs.count, text: text

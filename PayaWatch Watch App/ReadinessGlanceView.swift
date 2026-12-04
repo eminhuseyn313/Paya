@@ -93,7 +93,7 @@ struct ReadinessGlanceView: View {
                     metricRow(icon: "heart.fill", label: "RHR", value: String(format: "%.0fbpm", rhr), color: WatchPulse.vitals)
                 }
                 if let sleep = sleepHours {
-                    metricRow(icon: "moon.fill", label: "Sleep", value: String(format: "%.1fh", sleep), color: WatchPulse.ai)
+                    metricRow(icon: "moon.fill", label: String(localized: "Sleep"), value: String(format: "%.1fh", sleep), color: WatchPulse.ai)
                 }
             }
             .padding(.top, 2)
@@ -160,7 +160,7 @@ struct ReadinessGlanceView: View {
         if let phoneScore = wc.phoneReadinessScore,
            let phoneBand = wc.phoneReadinessBand,
            let ts = wc.phoneReadinessTimestamp,
-           Date().timeIntervalSince(ts) < 6 * 3600 {
+           Date().timeIntervalSince(ts) < 24 * 3600 {   // keep the phone's number for a day — a second, locally-computed score would disagree with the app
             score = phoneScore
             band = phoneBand
             isPhoneScore = true

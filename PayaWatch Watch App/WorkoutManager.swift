@@ -23,12 +23,12 @@ final class WorkoutManager: NSObject {
 
         var title: String {
             switch self {
-            case .strength: return "Strength"
-            case .run: return "Run"
-            case .walk: return "Walk"
-            case .cycle: return "Cycle"
-            case .hiit: return "HIIT"
-            case .other: return "Other"
+            case .strength: return String(localized: "Strength")
+            case .run: return String(localized: "Run")
+            case .walk: return String(localized: "Walk")
+            case .cycle: return String(localized: "Cycle")
+            case .hiit: return String(localized: "HIIT")
+            case .other: return String(localized: "Other")
             }
         }
         var symbol: String {
@@ -174,8 +174,8 @@ final class WorkoutManager: NSObject {
     func recoverIfNeeded() {
         guard !isActive, HKHealthStore.isHealthDataAvailable() else { return }
         healthStore.recoverActiveWorkoutSession { [weak self] session, _ in
-            guard let session else { return }
-            Task { @MainActor in self?.attach(session) }
+            guard let self, let session else { return }
+            Task { @MainActor [self, session] in self.attach(session) }
         }
     }
 
@@ -302,8 +302,12 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
         if let latest, latest > 30, latest < 250 {
             WatchConnectivityManager.relayHeartRate(Int(latest.rounded()))
         }
-        Task { @MainActor in
-            self.apply(heartRate: latest, average: average, active: active, basal: basal)
+        let heartRate = latest
+        let averageHeartRate = average
+        let activeCalories = active
+        let basalCalories = basal
+        Task { @MainActor [weak self] in
+            self?.apply(heartRate: heartRate, average: averageHeartRate, active: activeCalories, basal: basalCalories)
         }
     }
 }

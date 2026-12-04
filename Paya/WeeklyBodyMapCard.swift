@@ -61,7 +61,7 @@ struct WeeklyBodyMapCard: View {
                         .foregroundColor(Pulse.textPrimary)
                     CardInfoButton(
                         title: "Weekly Body Map",
-                        explanation: "Each region colored by hard sets this week against published volume landmarks (MEV/MAV/MRV — Israetel/RP framework): gray = under minimum, green = growing zone, orange = high, red = excessive. Small warning dots mark regions flagged by your latest mobility check-in or today's joint pain log — a reason to look closer, not a diagnosis."
+                        explanation: "Sets from the last 7 days: 1 for a movement's main muscles, half for helpers. Colours compare them with rule-of-thumb weekly ranges (Renaissance Periodization): gray = under, green = growing, orange = high, red = excessive. Warning dots mark areas flagged by your mobility check-in or joint pain log, not a diagnosis."
                     )
                     Spacer()
                 }
@@ -136,7 +136,7 @@ struct WeeklyBodyMapCard: View {
     private func legendDot(_ hex: String, _ label: String) -> some View {
         HStack(spacing: 4) {
             Circle().fill(Color(hex: hex)).frame(width: 6, height: 6)
-            Text(label).font(.pulse(size: 9)).foregroundColor(Pulse.textTertiary)
+            Text(Tr.t(label)).font(.pulse(size: 9)).foregroundColor(Pulse.textTertiary)
         }
     }
 

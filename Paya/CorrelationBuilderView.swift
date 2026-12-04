@@ -138,7 +138,7 @@ struct CorrelationBuilderView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(metricA.label) vs \(metricB.label)")
                         .font(.subheadline.weight(.semibold))
-                    Text(result.strengthLabel + (r != nil ? " correlation" : ""))
+                    Text(result.strengthLabel + (r != nil ? " " + Tr.t("correlation") : ""))
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }

@@ -35,7 +35,7 @@ struct RestDayCard: View {
             list.append(RecoveryActivity(
                 icon: "drop.fill",
                 title: "Hydration focus",
-                detail: "\(days) days since your last session — stay ahead on water for tomorrow",
+                detail: Tr.f("%lld days since your last session — stay ahead on water for tomorrow", days),
                 colorHex: "0891B2"
             ))
         }

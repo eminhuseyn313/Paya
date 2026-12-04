@@ -122,6 +122,14 @@ enum AdaptiveCalorieEngine {
         return (headline, detail)
     }
 
+    /// Lowest daily target the app will ever set automatically: 1,500 kcal for men,
+    /// 1,200 kcal for women — the conventional lower bounds below which intake should
+    /// only be reduced under medical supervision (NIH / Harvard Health guidance on
+    /// very-low-calorie diets). Guards against runaway automatic cuts.
+    static func safeCalorieFloor(sexRaw: String) -> Double {
+        sexRaw.lowercased() == "female" ? 1200 : 1500
+    }
+
     /// Applies the adjustment to both the persisted profile and the live
     /// AppState mirror, and stamps the adjustment date so it only runs weekly.
     @MainActor
@@ -141,8 +149,9 @@ enum AdaptiveCalorieEngine {
 
         guard let adjustment = computeAdjustment(goal: profile.goal, logs: logs, bodyWeightKg: profile.currentWeightKg) else { return }
 
-        profile.trainingDayCalories = max(1200, profile.trainingDayCalories + adjustment.deltaKcal)
-        profile.restDayCalories = max(1200, profile.restDayCalories + adjustment.deltaKcal)
+        let floor = safeCalorieFloor(sexRaw: profile.sexRaw)
+        profile.trainingDayCalories = max(floor, profile.trainingDayCalories + adjustment.deltaKcal)
+        profile.restDayCalories = max(floor, profile.restDayCalories + adjustment.deltaKcal)
         profile.lastCalorieAdjustmentDate = now
         profile.lastCalorieAdjustmentKcal = adjustment.deltaKcal
         profile.lastCalorieAdjustmentReason = adjustment.reasonDetail

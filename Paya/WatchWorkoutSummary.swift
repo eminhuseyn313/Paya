@@ -62,53 +62,37 @@ enum WatchWorkoutSummaryStore {
 }
 
 struct WatchRecordedCard: View {
-    let sessionStart: Date
-    let durationMinutes: Int
-    @State private var summary: WatchWorkoutSummary?
+    let summary: WatchWorkoutSummary
 
     var body: some View {
-        Group {
-            if let s = summary {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "applewatch").foregroundColor(Pulse.recovery)
-                        Text("Recorded by your Apple Watch")
-                            .font(.pulse(size: 13, weight: .bold))
-                            .foregroundColor(Pulse.textPrimary)
-                        Spacer()
-                    }
-                    HStack(spacing: 0) {
-                        stat(clock(s.durationSec), "Time", Pulse.warning)
-                        stat(s.avgHR.map(String.init) ?? "—", "Avg BPM", Pulse.vitals)
-                        stat("\(s.activeKcal)", "Active cal", Pulse.energy)
-                        stat("\(s.totalKcal)", "Total cal", Pulse.energy)
-                    }
-                    Text("Calories and heart rate are Apple Watch estimates and are saved to Apple Health.")
-                        .font(.pulse(size: 11))
-                        .foregroundColor(Pulse.textTertiary)
-                }
-                .padding(16)
-                .background(RoundedRectangle(cornerRadius: Pulse.Radius.md).fill(Pulse.surfaceFallback))
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Image(systemName: "applewatch").foregroundColor(Pulse.recovery)
+                Text("Recorded by your Apple Watch")
+                    .font(.pulse(size: 13, weight: .bold))
+                    .foregroundColor(Pulse.textPrimary)
+                Spacer()
             }
+            HStack(spacing: 0) {
+                stat(SessionSummaryData.clock(Int(summary.durationSec)), "Time", Pulse.warning)
+                stat(summary.avgHR.map(String.init) ?? "—", "Avg BPM", Pulse.vitals)
+                stat("\(summary.activeKcal)", "Active cal", Pulse.energy)
+                stat("\(summary.totalKcal)", "Total cal", Pulse.energy)
+            }
+            Text("Calories and heart rate are Apple Watch estimates and are saved to Apple Health.")
+                .font(.pulse(size: 11))
+                .foregroundColor(Pulse.textTertiary)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .onAppear(perform: refresh)
-        .onReceive(NotificationCenter.default.publisher(for: .watchWorkoutSummaryStored)) { _ in refresh() }
-    }
-
-    private func refresh() {
-        summary = WatchWorkoutSummaryStore.match(sessionStart: sessionStart, durationMinutes: durationMinutes)
-    }
-
-    private func clock(_ t: Double) -> String {
-        let s = max(0, Int(t))
-        return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60)
-                         : String(format: "%d:%02d", s / 60, s % 60)
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: Pulse.Radius.md).fill(Pulse.surfaceFallback))
     }
 
     private func stat(_ value: String, _ label: String, _ color: Color) -> some View {
         VStack(spacing: 3) {
             Text(value).font(.pulse(size: 20, weight: .bold, design: .rounded)).foregroundColor(color).monospacedDigit()
-            Text(label).font(.pulse(size: 11)).foregroundColor(Pulse.textSecondary)
+            Text(Tr.t(label)).font(.pulse(size: 11)).foregroundColor(Pulse.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)

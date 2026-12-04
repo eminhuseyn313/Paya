@@ -1,0 +1,67 @@
+import SwiftUI
+import AuthenticationServices
+
+/// A plain SwiftUI button that starts Sign In with Apple.
+/// Apple's own `SignInWithAppleButton` is a UIKit control; inside a ScrollView the
+/// scroll view delays touches and a normal tap is swallowed (only a long press worked).
+/// A SwiftUI Button taps instantly and follows Apple's button guidelines
+/// (white style, Apple logo, "Continue with Apple").
+struct AppleSignInButton: View {
+    let onRequest: (ASAuthorizationAppleIDRequest) -> Void
+    let onCompletion: (Result<ASAuthorization, Error>) -> Void
+
+    @State private var coordinator: AppleSignInCoordinator?
+
+    var body: some View {
+        Button {
+            let provider = ASAuthorizationAppleIDProvider()
+            let request = provider.createRequest()
+            onRequest(request)
+            let c = AppleSignInCoordinator { result in
+                onCompletion(result)
+                coordinator = nil
+            }
+            coordinator = c
+            let controller = ASAuthorizationController(authorizationRequests: [request])
+            controller.delegate = c
+            controller.presentationContextProvider = c
+            controller.performRequests()
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "applelogo")
+                    .font(.system(size: 19, weight: .medium))
+                Text(verbatim: "Continue with Apple")
+                    .font(.system(size: 19, weight: .semibold))
+            }
+            .foregroundColor(.black)
+            .frame(maxWidth: .infinity)
+            .frame(height: 52)
+            .background(Color.white)
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Continue with Apple")
+    }
+}
+
+final class AppleSignInCoordinator: NSObject, ASAuthorizationControllerDelegate,
+                                    ASAuthorizationControllerPresentationContextProviding {
+    private let completion: (Result<ASAuthorization, Error>) -> Void
+    init(completion: @escaping (Result<ASAuthorization, Error>) -> Void) { self.completion = completion }
+
+    func authorizationController(controller: ASAuthorizationController,
+                                 didCompleteWithAuthorization authorization: ASAuthorization) {
+        completion(.success(authorization))
+    }
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        completion(.failure(error))
+    }
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        guard let windowScene = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene })
+            .first else {
+            fatalError("Sign in presentation requires an active window scene.")
+        }
+        return windowScene.windows.first { $0.isKeyWindow } ?? ASPresentationAnchor(windowScene: windowScene)
+    }
+}

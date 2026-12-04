@@ -13,7 +13,7 @@ struct FloatingSessionBar: View {
             withAnimation(.spring(response: 0.3)) {
                 selectedTab = 1   // Train tab
             }
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.medium()
         } label: {
             VStack(spacing: 0) {
 

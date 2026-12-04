@@ -6,11 +6,16 @@ import UserNotifications
 struct PayaApp: App {
 
     @State private var appState = AppState()
+    /// In-app language choice ("system" follows the phone). Applied live through the
+    /// SwiftUI locale; also written to AppleLanguages so system-rendered text follows
+    /// after the next launch.
+    @AppStorage("paya_language") private var language = "system"
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environment(appState)
+                .environment(\.locale, language == "system" ? Locale.autoupdatingCurrent : Locale(identifier: language))
                 // simultaneousGesture (not onTapGesture): a window-level tap
                 // recognizer competed with UIKit-backed controls such as the
                 // Sign in with Apple button and intermittently swallowed taps.
@@ -49,11 +54,6 @@ struct PayaApp: App {
                         await NotificationManager.shared.scheduleWeeklyReview(profile: appState.profile)
                     }
                     StepMilestoneObserver.start()
-
-                    // DEV ONLY — remove or gate behind #if DEBUG before App Store submission
-                    #if DEBUG
-                    SessionSeeder.seedAugust10Monday(context: ModelContext(SharedModelContainer.shared))
-                    #endif
 
                     // Check momentum streak badges
                     MomentumEngine.grantBadges(context: ModelContext(SharedModelContainer.shared))

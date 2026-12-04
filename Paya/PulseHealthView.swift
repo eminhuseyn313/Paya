@@ -5,25 +5,17 @@ import SwiftData
 //
 // Design personality: CALM · INTELLIGENT · ANALYTICAL
 //
-// This is the body intelligence center. Information should feel like
-// a trusted advisor explaining your physiology, not a medical chart.
+// Information hierarchy (one scroll, no tabs):
+//   1. Hero        readiness ring + one-line "what to do" + a single data-source chip
+//   2. Insight     the daily narrative (synthesis of every engine)
+//   3. Sections    Vitals · Sleep · Activity · Body · Nutrition & plan · Conditions
+//                  Each section leads with live-state tiles / the one input people
+//                  touch daily; everything else sits one tap deeper in a labelled
+//                  "details" group, so no capability is removed.
 //
-// Benchmark: Oura (health radials, progressive disclosure), Apple Health
-// (clean data presentation), WHOOP (recovery insights)
-//
-// Key transformation:
-// 1. Hero: Wellness state visualization — radial or organic shape showing
-//    overall body state (sleep + pain + recovery merged)
-// 2. Health inputs become interactive sliders with visual feedback
-// 3. Segmented sections replaced with flowing organic sections
-// 4. Apple Health data gets radial orb presentation (like Home vitals)
-// 5. Dark canvas with calm recovery/vitals teal-rose palette
-
-private enum PulseHealthSection: String, CaseIterable, Identifiable {
-    case today = "Today"
-    case insights = "Insights"
-    var id: String { rawValue }
-}
+// Benchmarks: Oura (Today -> Vitals drill-down, score first), Apple Health Summary
+// (labelled sections with "Show all"), Athlytic/Whoop (value + delta vs personal
+// baseline), Cal AI (single clear primary per screen).
 
 struct PulseHealthView: View {
 
@@ -31,10 +23,11 @@ struct PulseHealthView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var vm = HealthViewModel()
     @State private var notesText: String = ""
-    @State private var section: PulseHealthSection = .today
     @State private var showHealthActivities = false
     @State private var showSymptomDiet = false
     @State private var showReadinessDetail = false
+    @State private var showAppleHealth = false
+    @State private var whyItem: WhyItem? = nil
     @State private var hasAppeared = false
     @State private var readinessReport: ReadinessEngine.Report? = nil
     @State private var narrative: DailyNarrativeEngine.Narrative? = nil
@@ -133,29 +126,22 @@ struct PulseHealthView: View {
                 healthBackground
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 20) {
+                    VStack(spacing: 28) {
 
-                        // ━━━ Hero: Wellness State ━━━
+                        // ━━━ 1. Hero: readiness + what to do + source chip ━━━
                         wellnessHero
 
-                        // ━━━ Flare Day Toggle ━━━
-                        if appState.flareEngineEnabled {
-                            pulseFlareToggle
+                        // ━━━ 2. The one insight worth reading (synthesis layer) ━━━
+                        // Proactive care-team prompt only appears when data warrants it.
+                        VStack(spacing: 12) {
+                            CareTeamPromptCard()
+                            NarrativeCard(narrative: narrative, isLoading: narrativeLoading)
                         }
 
-                        // ━━━ Biometrics Strip ━━━
-                        biometricsStrip
-
-                        // ━━━ Section Picker ━━━
-                        pulseSectionPicker
-
-                        // ━━━ Content ━━━
-                        switch section {
-                        case .today:
-                            todaySection
-                        case .insights:
-                            insightsSection
-                        }
+                        // ━━━ 3. Glance (vitals) → log today → everything else folded ━━━
+                        vitalsSection
+                        logTodaySection
+                        moreSections
 
                         Spacer().frame(height: 40)
                     }
@@ -199,6 +185,10 @@ struct PulseHealthView: View {
         }
         .sheet(isPresented: $showTrendJournal) { TrendJournalView() }
         .sheet(isPresented: $showHealthActivities) { HealthActivitiesView() }
+        .sheet(isPresented: $showAppleHealth) { appleHealthSheet }
+        .sheet(item: $whyItem) { item in
+            WhySheet(item: item).presentationDetents([.medium, .large])
+        }
         .sheet(isPresented: $showSymptomDiet) {
             if let profile = ProfileStore.current(context: modelContext) {
                 SymptomDietPlanView(profile: profile)
@@ -228,441 +218,578 @@ struct PulseHealthView: View {
         }
     }
 
-    // MARK: - Wellness Hero
+    private var appleHealthSheet: some View {
+        NavigationStack {
+            ZStack {
+                Pulse.canvasFallback.ignoresSafeArea()
+                ScrollView(showsIndicators: false) {
+                    AppleHealthCard(vm: vm)
+                        .padding(16)
+                }
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Apple Health")
+                        .font(.pulse(size: 17, weight: .bold, design: .rounded))
+                        .foregroundColor(Pulse.textPrimary)
+                }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Done") { showAppleHealth = false }
+                        .foregroundColor(Pulse.textSecondary)
+                }
+            }
+        }
+    }
+
+    // MARK: - Hero
 
     private var wellnessHero: some View {
-        VStack(spacing: 14) {
+        HStack(alignment: .center, spacing: 18) {
             Button {
-                if readinessReport != nil {
-                    showReadinessDetail = true
-                }
+                if readinessReport != nil { showReadinessDetail = true }
             } label: {
                 ZStack {
                     PulseRing(
                         progress: hasAnyWellnessInput ? wellnessScore / 100 : 0,
-                        size: hasAnyWellnessInput ? 140 : 104,
-                        lineWidth: hasAnyWellnessInput ? 12 : 10,
+                        size: 112,
+                        lineWidth: 11,
                         color: wellnessColor,
                         showGlow: hasAnyWellnessInput
                     )
-
-                    VStack(spacing: 2) {
-                        Text(hasAnyWellnessInput ? "\(Int(wellnessScore))" : "—")
-                            .font(.pulse(size: 36, weight: .black, design: .rounded))
-                            .foregroundColor(wellnessColor)
-                            .monospacedDigit()
-                            .contentTransition(.numericText())
-                        Text(wellnessLabel)
-                            .font(.pulse(size: 12, weight: .bold, design: .rounded))
-                            .foregroundColor(wellnessColor.opacity(0.8))
-                    }
-                }
-            }
-            .buttonStyle(.plain)
-
-            // Quick context stats
-            HStack(spacing: 16) {
-                if let sleep = vm.applHealthSleepHours {
-                    healthQuickStat(icon: "moon.fill", value: String(format: "%.1fh", sleep), label: "Sleep", color: Pulse.ai)
-                }
-                if let hrv = vm.applHealthHRV {
-                    healthQuickStat(
-                        icon: "waveform.path.ecg",
-                        value: String(format: "%.0fms", hrv),
-                        label: "HRV",
-                        color: Pulse.recovery
-                    )
-                }
-                if let hr = vm.applHealthRestingHR {
-                    healthQuickStat(icon: "heart.fill", value: "\(hr)bpm", label: "Rest HR", color: Pulse.vitals)
-                }
-                if let pain = vm.todaysLog?.jointPainLevel, pain > 0 {
-                    healthQuickStat(icon: "bandage.fill", value: "\(pain)/10", label: "Pain", color: Pulse.warning)
-                }
-                if let energy = vm.todaysLog?.energyLevel, energy != 2 {
-                    // energyLevel is 1–3 and defaults to 2 ("ok") — hide the untouched default
-                    healthQuickStat(icon: "bolt.fill", value: ["Low", "OK", "High"][max(0, min(2, energy - 1))], label: "Energy", color: Pulse.energy)
-                }
-            }
-
-            if hasAnyWellnessInput && wellnessInputCount < 2 {
-                Text("Early estimate · based on \(wellnessInputCount) input")
-                    .font(.pulse(size: 10, weight: .medium))
-                    .foregroundColor(Pulse.textTertiary)
-            } else if !hasAnyWellnessInput {
-                Text("Appears after about 7 days of Apple Watch data, or once you log pain or energy today.")
-                    .font(.pulse(size: 13, weight: .medium))
-                    .foregroundColor(Pulse.textSecondary)
-                    .multilineTextAlignment(.center)
-            }
-
-            // Score source context
-            if let report = readinessReport {
-                VStack(spacing: 4) {
-                    Text(report.band.rawValue)
-                        .font(.pulse(size: 11, weight: .bold))
+                    Text(hasAnyWellnessInput ? "\(Int(wellnessScore))" : "—")
+                        .font(.pulse(size: 36, weight: .black, design: .rounded))
                         .foregroundColor(wellnessColor)
-                    if let note = report.earlyEstimateNote {
-                        Text(note)
-                            .font(.pulse(size: 10, weight: .medium))
-                            .foregroundColor(Pulse.textTertiary)
-                    }
-                    Text(report.recommendation)
-                        .font(.pulse(size: 10, weight: .medium))
-                        .foregroundColor(Pulse.textTertiary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 16)
-                        .lineLimit(2)
+                        .monospacedDigit()
+                        .contentTransition(.numericText())
                 }
-            } else if hasBiometricScore {
-                if let recoveryVal = vm.recoveryScore {
-                    Text("Recovery \(recoveryVal)/100 · HRV + heart rate + sleep")
-                        .font(.pulse(size: 10, weight: .medium))
-                        .foregroundColor(Pulse.textTertiary)
-                }
-            } else if !vm.hasWearableData && vm.healthKitAuthorized {
-                Text("Based on manual logs only — connect a wearable for biometric-driven scoring")
-                    .font(.pulse(size: 10, weight: .medium))
-                    .foregroundColor(Pulse.textTertiary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 16)
             }
+            .buttonStyle(PulsePress())
+            .accessibilityLabel(hasAnyWellnessInput
+                ? Tr.f("Readiness %lld, %@", Int(wellnessScore), Tr.t(wellnessLabel))
+                : Tr.t("No data yet"))
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: Tr.t(wellnessLabel))
+                    .font(.pulse(size: 20, weight: .bold, design: .rounded))
+                    .foregroundColor(wellnessColor)
+                if let report = readinessReport {
+                    Button { showReadinessDetail = true } label: {
+                        Text(verbatim: Tr.t(report.recommendation))
+                            .font(.pulse(size: 13, weight: .medium))
+                            .foregroundColor(Pulse.textPrimary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                    }
+                    .buttonStyle(.plain)
+                } else if !hasAnyWellnessInput {
+                    Text("Wear your watch or log a check-in to get a score.")
+                        .font(.pulse(size: 13, weight: .medium))
+                        .foregroundColor(Pulse.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Button {
+                    whyItem = scoreWhy()
+                    Haptics.light()
+                } label: {
+                    Text("How this score is made")
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.hydration)
+                        .frame(minHeight: 36)
+                }
+                dataSourceChip
+            }
+            Spacer(minLength: 0)
         }
         .padding(.vertical, 8)
         .opacity(hasAppeared ? 1 : 0)
-        .scaleEffect(hasAppeared ? 1 : 0.92)
+        .scaleEffect(hasAppeared ? 1 : 0.95)
     }
 
-    private func healthQuickStat(icon: String, value: String, label: String, color: Color) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(.pulse(size: 11))
-                .foregroundColor(color)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(value)
-                    .font(.pulse(size: 14, weight: .bold, design: .rounded))
-                    .foregroundColor(Pulse.textPrimary)
-                    .monospacedDigit()
-                Text(label)
-                    .font(.pulse(size: 9, weight: .medium))
-                    .foregroundColor(Pulse.textTertiary)
-            }
+    /// What goes into the score, moved out of the hero (was three tiny
+    /// grey sentences) into one tap-to-read sheet.
+    private func scoreWhy() -> WhyItem {
+        var rows: [(label: String, text: String)] = []
+        if let recovery = readinessReport?.score ?? vm.recoveryScore {
+            rows.append((Tr.t("Recovery"), Tr.f("%lld / 100 from HRV, resting heart rate and sleep", recovery)))
         }
-    }
-
-    // MARK: - Flare Day Toggle
-
-    private var pulseFlareToggle: some View {
-        FlareDayToggle(vm: vm, appState: appState, modelContext: modelContext)
-    }
-
-    // MARK: - Biometrics Strip
-
-    private var biometricsStrip: some View {
-        VStack(spacing: 12) {
-            // Connection status — always visible so the user knows their
-            // watch/BLE state at a glance (not just when data is missing)
-            watchConnectionBar
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 14) {
-                    // Live HR first — highest visual priority when streaming.
-                    // Read directly from source @Observable singletons.
-                    if let liveBPM = BLEHeartRateManager.shared.currentBPM {
-                        MetricOrb(
-                            value: "\(liveBPM)",
-                            unit: "bpm",
-                            label: "♥ Live",
-                            color: LiveHRManager.shared.zone(for: liveBPM)?.color ?? Pulse.vitals,
-                            // Live HR as fraction of estimated max (220 − age,
-                            // Tanaka et al. 2001); capped at 200 bpm fallback
-                            progress: min(Double(liveBPM) / 200.0, 1.0),
-                            isFresh: true
-                        )
-                    } else if let watchBPM = WatchSessionManager.shared.watchHeartRate,
-                              let ts = WatchSessionManager.shared.watchHeartRateTimestamp,
-                              Date().timeIntervalSince(ts) < 30 {
-                        MetricOrb(
-                            value: "\(watchBPM)",
-                            unit: "bpm",
-                            label: "♥ Watch",
-                            color: LiveHRManager.shared.zone(for: watchBPM)?.color ?? Pulse.vitals,
-                            progress: min(Double(watchBPM) / 200.0, 1.0),
-                            isFresh: true
-                        )
-                    }
-
-                    if let sleep = vm.applHealthSleepHours {
-                        MetricOrb(
-                            value: String(format: "%.1f", sleep),
-                            unit: "hrs",
-                            label: "Sleep",
-                            color: Pulse.ai,
-                            progress: min(sleep / 8.0, 1.0)
-                        )
-                    }
-                    if let hr = vm.applHealthRestingHR {
-                        MetricOrb(
-                            value: "\(hr)",
-                            unit: "bpm",
-                            label: "Rest HR",
-                            color: Pulse.vitals,
-                            // Lower resting HR = better cardiovascular fitness.
-                            // Inverted scale: 45 bpm → 1.0, 100 bpm → 0.0
-                            // (Reimers et al. 2013, population norms)
-                            progress: 1.0 - max(0, min((Double(hr) - 45) / 55, 1.0)),
-                            freshness: vm.freshnessLabel(for: vm.restingHRTimestamp),
-                            isFresh: vm.isFresh(vm.restingHRTimestamp)
-                        )
-                    }
-                    if let hrv = vm.applHealthHRV {
-                        MetricOrb(
-                            value: String(format: "%.0f", hrv),
-                            unit: "ms",
-                            label: "HRV",
-                            color: Pulse.recovery,
-                            // Higher HRV = better autonomic recovery.
-                            // Scaled against 80 ms (Shaffer & Ginsberg 2017,
-                            // healthy adult rMSSD median)
-                            progress: min(hrv / 80.0, 1.0),
-                            freshness: vm.freshnessLabel(for: vm.hrvTimestamp),
-                            isFresh: vm.isFresh(vm.hrvTimestamp)
-                        )
-                    }
-                    if let spo2 = vm.applHealthBloodOxygen {
-                        MetricOrb(
-                            value: String(format: "%.0f", spo2),
-                            unit: "%",
-                            label: "SpO₂",
-                            color: Pulse.hydration,
-                            progress: min(spo2 / 100.0, 1.0),
-                            freshness: vm.freshnessLabel(for: vm.bloodOxygenTimestamp),
-                            isFresh: vm.isFresh(vm.bloodOxygenTimestamp)
-                        )
-                    }
-                    if let steps = vm.applHealthSteps {
-                        MetricOrb(
-                            value: steps >= 1000 ? String(format: "%.1fk", Double(steps) / 1000) : "\(steps)",
-                            unit: "",
-                            label: "Steps",
-                            color: Pulse.energy,
-                            progress: min(Double(steps) / 10000, 1.0)
-                        )
-                    }
-                    if let resp = vm.applHealthRespiratoryRate {
-                        MetricOrb(
-                            value: String(format: "%.0f", resp),
-                            unit: "/min",
-                            label: "Resp",
-                            color: Pulse.positive,
-                            // Normal respiratory rate 12–20 brpm (Barrett et al. 2012)
-                            progress: min(resp / 20.0, 1.0),
-                            freshness: vm.freshnessLabel(for: vm.respiratoryRateTimestamp),
-                            isFresh: vm.isFresh(vm.respiratoryRateTimestamp)
-                        )
-                    }
-                    if let burned = vm.applHealthEnergyBurned {
-                        MetricOrb(
-                            value: "\(Int(burned))",
-                            unit: "kcal",
-                            label: "Burned",
-                            color: Pulse.energy,
-                            // Daily active energy target 500 kcal (ACSM guideline)
-                            progress: min(burned / 500.0, 1.0)
-                        )
-                    }
-
-                    // Placeholder orbs when no wearable data
-                    if !vm.hasWearableData {
-                        noDataOrb(label: "Rest HR", unit: "bpm", color: Pulse.vitals)
-                        noDataOrb(label: "HRV", unit: "ms", color: Pulse.recovery)
-                        noDataOrb(label: "SpO₂", unit: "%", color: Pulse.hydration)
-                    }
-                }
-                .padding(.horizontal, 4)
-            }
+        if let sleep = vm.applHealthSleepHours {
+            rows.append((Tr.t("Sleep"), Tr.f("%@ h last night", String(format: "%.1f", sleep))))
         }
+        if hasManualWellnessInput, let log = vm.todaysLog {
+            let energy = ["Low", "OK", "High"][max(0, min(2, log.energyLevel - 1))]
+            rows.append((Tr.t("Logged today"), Tr.f("Pain %lld/10 · Energy %@", log.jointPainLevel, Tr.t(energy))))
+        }
+        rows.append((Tr.t("Weighting"),
+                     Tr.t("Recovery counts most (60%), sleep and what you log 20% each. Missing inputs are left out and the rest re-weighted.")))
+
+        var note: String? = nil
+        if !hasAnyWellnessInput {
+            note = Tr.t("Appears after about 7 days of Apple Watch data, or once you log pain or energy today.")
+        } else if let n = readinessReport?.earlyEstimateNote {
+            note = Tr.t(n)
+        } else if wellnessInputCount < 2 {
+            note = Tr.f("Early estimate · based on %lld of 3 inputs", wellnessInputCount)
+        } else if !hasBiometricScore && !vm.hasWearableData && vm.healthKitAuthorized {
+            note = Tr.t("Based on manual logs only — connect a wearable for biometric-driven scoring")
+        }
+        return WhyItem(
+            title: Tr.t("How this score is made"),
+            value: hasAnyWellnessInput ? "\(Int(wellnessScore)) · \(Tr.t(wellnessLabel))" : "—",
+            rows: rows,
+            note: note
+        )
     }
 
-    // MARK: - Watch Connection Bar
+    // MARK: - Data source chip
 
-    /// Always-visible connection indicator — shows watch pairing state,
-    /// live HR source, and BLE monitor status so the user always knows
-    /// whether real-time data is flowing. Whoop-style: connection state
-    /// is never hidden behind "no data" conditionals.
-    @ViewBuilder
-    private var watchConnectionBar: some View {
-        // Read directly from each @Observable singleton — computed properties
-        // on LiveHRManager that delegate to BLEHeartRateManager won't trigger
-        // SwiftUI updates because @Observable only tracks stored properties.
+    private struct SourceState {
+        let label: String
+        let icon: String
+        let color: Color
+        let live: Bool
+    }
+
+    /// Single compact status. Wording separates "paired/connected" from
+    /// "actually worn" (a watch that is paired but off the wrist produces no
+    /// readings) — see WatchSessionManager.wearState.
+    private var sourceState: SourceState {
+        // Read each @Observable singleton directly (computed passthroughs
+        // on LiveHRManager would not trigger SwiftUI updates).
         let watch = WatchSessionManager.shared
         let ble = BLEHeartRateManager.shared
         let hasBLE = ble.currentBPM != nil
-        let watchHR = watch.watchHeartRate
-        let watchHRTs = watch.watchHeartRateTimestamp
-        let hasWatchHR = watchHR != nil && watchHRTs != nil && Date().timeIntervalSince(watchHRTs!) < 30
-        let isLive = hasBLE || hasWatchHR
-        let sourceLabel = hasBLE ? "BLE" : (hasWatchHR ? "Watch" : "—")
-
-        let worn = watch.wearState == .worn
-        let statusColor = isLive ? Pulse.positive : (worn ? Pulse.hydration : (watch.isConnected ? Pulse.warning : Pulse.textTertiary))
-
-        HStack(spacing: 10) {
-            // Status dot — green=streaming, teal=connected, amber=paired, grey=none
-            Circle()
-                .fill(statusColor)
-                .frame(width: 8, height: 8)
-
-            Image(systemName: isLive ? "waveform.path.ecg" : (worn ? "applewatch" : "applewatch.slash"))
-                .font(.pulse(size: 13))
-                .foregroundColor(isLive ? Pulse.positive : (worn ? Pulse.hydration : Pulse.warning))
-
-            VStack(alignment: .leading, spacing: 1) {
-                if isLive {
-                    Text("Live HR · \(sourceLabel)")
-                        .font(.pulse(size: 12, weight: .bold))
-                        .foregroundColor(Pulse.positive)
-                } else {
-                    Text(watch.hasActivated ? watch.connectionLabel : "Checking…")
-                        .font(.pulse(size: 12, weight: .semibold))
-                        .foregroundColor(Pulse.textPrimary)
-                }
-
-                if !watch.isConnected && !isLive {
-                    Text("Connect Apple Watch or BLE HR monitor for real-time data")
-                        .font(.pulse(size: 9, weight: .medium))
-                        .foregroundColor(Pulse.textTertiary)
-                } else if watch.isConnected && !worn && !isLive {
-                    Text("No watch readings in the last 20 min — wear it to see live data")
-                        .font(.pulse(size: 9, weight: .medium))
-                        .foregroundColor(Pulse.textTertiary)
-                }
-            }
-
-            Spacer(minLength: 0)
-
-            // Live HR pill when streaming
-            if isLive {
-                LiveHRPill()
-            }
+        let hasWatchHR: Bool = {
+            guard watch.watchHeartRate != nil, let ts = watch.watchHeartRateTimestamp else { return false }
+            return Date().timeIntervalSince(ts) < 30
+        }()
+        if hasBLE || hasWatchHR {
+            return SourceState(label: Tr.f("Live · %@", hasBLE ? "BLE" : "Watch"),
+                               icon: "waveform.path.ecg", color: Pulse.positive, live: true)
         }
-        .padding(10)
-        .background(
-            RoundedRectangle(cornerRadius: Pulse.Radius.sm)
-                .fill(statusColor.opacity(0.06))
-                .overlay(
-                    RoundedRectangle(cornerRadius: Pulse.Radius.sm)
-                        .stroke(statusColor.opacity(0.12), lineWidth: 0.5)
-                )
-        )
+        guard watch.hasActivated else {
+            return SourceState(label: Tr.t("Checking…"), icon: "applewatch", color: Pulse.textSecondary, live: false)
+        }
+        switch watch.wearState {
+        case .worn:
+            return SourceState(label: Tr.t("Watch on wrist"), icon: "applewatch", color: Pulse.recovery, live: false)
+        case .noWatch:
+            return SourceState(label: Tr.t("No watch"), icon: "applewatch.slash", color: Pulse.textSecondary, live: false)
+        case .notWorn, .unknown:
+            return SourceState(label: watch.isWatchAppInstalled ? Tr.t("Watch not worn") : Tr.t("Watch paired"),
+                               icon: "applewatch.slash", color: Pulse.textSecondary, live: false)
+        }
     }
 
-    /// Placeholder orb showing "—" for metrics that require a wearable
-    private func noDataOrb(label: String, unit: String, color: Color) -> some View {
-        MetricOrb(
-            value: "—",
-            unit: unit,
-            label: label,
-            color: color.opacity(0.4),
-            freshness: "no data",
-            isFresh: false
-        )
+    private var dataSourceChip: some View {
+        let s = sourceState
+        return Button {
+            whyItem = sourceWhy(s)
+            Haptics.light()
+        } label: {
+            HStack(spacing: 6) {
+                if s.live {
+                    Circle().fill(s.color).frame(width: 7, height: 7)
+                }
+                Image(systemName: s.icon)
+                    .font(.pulse(size: 12, weight: .semibold))
+                Text(s.label)
+                    .font(.pulse(size: 12, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .foregroundColor(s.color)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(Capsule().fill(s.color.opacity(0.12)))
+            .frame(minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(s.label)
+        .accessibilityHint(Tr.t("Shows data source details"))
     }
 
-    // MARK: - Section Picker
+    /// The long explanations that used to sit in the banner now live here.
+    private func sourceWhy(_ s: SourceState) -> WhyItem {
+        let watch = WatchSessionManager.shared
+        var rows: [(label: String, text: String)] = []
+        rows.append((Tr.t("Status"), s.live
+            ? Tr.t("Live heart rate is streaming right now.")
+            : (watch.hasActivated ? watch.connectionLabel : Tr.t("Checking…"))))
+        let freshest = [watch.lastWatchSampleDate, watch.watchHeartRateTimestamp].compactMap { $0 }.max()
+        if let freshest, let day = HealthFreshness.label(for: freshest) {
+            rows.append((Tr.t("Last watch reading"), "\(day) · \(freshest.formatted(date: .omitted, time: .shortened))"))
+        }
+        let note: String? = (!watch.isConnected && !s.live)
+            ? Tr.t("Connect Apple Watch or BLE HR monitor for real-time data")
+            : nil
+        return WhyItem(title: Tr.t("Data source"), value: s.label, rows: rows, note: note)
+    }
 
-    private var pulseSectionPicker: some View {
-        HStack(spacing: 0) {
-            ForEach(PulseHealthSection.allCases) { s in
+    // MARK: - Section scaffolding
+
+    private func sectionHeader(_ title: String, icon: String, color: Color,
+                               actionLabel: String? = nil, action: (() -> Void)? = nil) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: icon)
+                .font(.pulse(size: 12, weight: .bold))
+                .foregroundColor(color)
+                .frame(width: 24, height: 24)
+                .background(color.opacity(0.14))
+                .clipShape(Circle())
+            Text(title)
+                .font(.pulse(size: 18, weight: .bold, design: .rounded))
+                .foregroundColor(Pulse.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            if let action, let actionLabel {
                 Button {
-                    withAnimation(Pulse.Motion.standard) { section = s }
-                    UISelectionFeedbackGenerator().selectionChanged()
+                    Haptics.light()
+                    action()
                 } label: {
-                    Text(s.rawValue)
-                        .font(.pulse(size: 13, weight: section == s ? .bold : .medium))
-                        .foregroundColor(section == s ? Pulse.recovery : Pulse.textTertiary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(section == s ? Pulse.recovery.opacity(0.1) : Color.clear)
-                        .clipShape(Capsule())
+                    HStack(spacing: 3) {
+                        Text(actionLabel)
+                            .font(.pulse(size: 13, weight: .medium))
+                        Image(systemName: "chevron.right")
+                            .font(.pulse(size: 10, weight: .bold))
+                    }
+                    .foregroundColor(Pulse.textSecondary)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
         }
-        .padding(3)
-        .background(Pulse.surfaceFallback)
-        .clipShape(Capsule())
     }
 
-    // MARK: - Today Section
+    private let tileColumns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
-    @ViewBuilder
-    private var todaySection: some View {
-        // Quick-access: AI diet plan — surfaced here so it's not buried in Insights
-        if let profile = ProfileStore.current(context: modelContext),
-           profile.healthJourneyCompleted {
-            Button { showSymptomDiet = true } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: "leaf.fill")
-                        .font(.pulse(size: 14))
-                        .foregroundColor(Pulse.nutrition)
-                    VStack(alignment: .leading, spacing: 2) {
+    // MARK: - Metric tile helpers
+
+    private var history: [DailySummary] { BiometricStore.shared.history }
+
+    private func compact(_ n: Double) -> String {
+        n >= 1000 ? String(format: "%.1fk", n / 1000) : String(format: "%.0f", n)
+    }
+
+    private func tileWhy(title: String, valueText: String, freshness: String?, series: VitalSeries?,
+                         format: (Double) -> String, meaning: String) -> WhyItem {
+        var rows: [(label: String, text: String)] = []
+        if let f = freshness { rows.append((Tr.t("Updated"), f)) }
+        if let b = series?.baseline, let band = series?.band {
+            rows.append((Tr.t("Your usual"),
+                         Tr.f("%@ · average of your previous %lld days, usual range ±%@",
+                              format(b), series?.baselineDays ?? 0, format(band))))
+        } else {
+            rows.append((Tr.t("Your usual"),
+                         Tr.f("Building your baseline — %lld of 7 days", series?.baselineDays ?? 0)))
+        }
+        rows.append((Tr.t("What it means"), Tr.t(meaning)))
+        return WhyItem(title: title, value: valueText, rows: rows,
+                       note: Tr.t("Compared with your own history, not a population average."))
+    }
+
+    // MARK: - Vitals
+
+    private var vitalsSection: some View {
+        let hrSeries = VitalSeries.make(history: history, sampleDate: vm.restingHRTimestamp, floor: 1) { $0.restingHR }
+        let hrvSeries = VitalSeries.make(history: history, sampleDate: vm.hrvTimestamp, floor: 2) { $0.hrv }
+        let spo2Series = VitalSeries.make(history: history, sampleDate: vm.bloodOxygenTimestamp, floor: 0.5) { $0.bloodOxygen }
+        let respSeries = VitalSeries.make(history: history, sampleDate: vm.respiratoryRateTimestamp, floor: 0.5) { $0.respiratoryRate }
+
+        let ble = BLEHeartRateManager.shared
+        let watch = WatchSessionManager.shared
+        let liveBPM: Int? = ble.currentBPM ?? {
+            if let bpm = watch.watchHeartRate, let ts = watch.watchHeartRateTimestamp,
+               Date().timeIntervalSince(ts) < 30 { return bpm }
+            return nil
+        }()
+
+        return VStack(alignment: .leading, spacing: 12) {
+            sectionHeader("Vitals", icon: "waveform.path.ecg", color: Pulse.vitals,
+                          actionLabel: "See all", action: { showAppleHealth = true })
+
+            LazyVGrid(columns: tileColumns, spacing: 12) {
+                if let bpm = liveBPM {
+                    HealthVitalTile(
+                        icon: "heart.fill", label: "Live", value: "\(bpm)", unit: "bpm",
+                        color: LiveHRManager.shared.zone(for: bpm)?.color ?? Pulse.vitals,
+                        freshness: Tr.t("Live"), freshnessIsLive: true,
+                        caption: ble.currentBPM != nil ? "BLE" : "Watch",
+                        action: {
+                            whyItem = WhyItem(
+                                title: Tr.t("Live"), value: "\(bpm) bpm",
+                                rows: [(Tr.t("Source"), ble.currentBPM != nil ? "BLE" : "Watch")],
+                                note: Tr.t("Live heart rate is streaming right now."))
+                        })
+                }
+
+                HealthVitalTile(
+                    icon: "heart.fill", label: "Rest HR",
+                    value: vm.applHealthRestingHR.map { "\($0)" }, unit: "bpm", color: Pulse.vitals,
+                    current: vm.applHealthRestingHR.map(Double.init), series: hrSeries,
+                    // Lower than your own baseline = better recovered; a sustained rise
+                    // can flag strain or illness (Buchheit 2014, Front Physiol 5:73).
+                    polarity: .lowerBetter, deltaFormat: "%+.0f bpm",
+                    freshness: HealthFreshness.label(for: vm.restingHRTimestamp),
+                    showsClock: !HealthFreshness.isToday(vm.restingHRTimestamp),
+                    action: {
+                        whyItem = tileWhy(
+                            title: Tr.t("Rest HR"), valueText: vm.applHealthRestingHR.map { "\($0) bpm" } ?? "—",
+                            freshness: HealthFreshness.label(for: vm.restingHRTimestamp), series: hrSeries,
+                            format: { String(format: "%.0f bpm", $0) },
+                            meaning: "Lower than your usual generally means better recovery; a rise of several beats can signal strain or illness.")
+                    })
+
+                HealthVitalTile(
+                    icon: "waveform.path.ecg", label: "HRV",
+                    value: vm.applHealthHRV.map { String(format: "%.0f", $0) }, unit: "ms", color: Pulse.recovery,
+                    current: vm.applHealthHRV, series: hrvSeries,
+                    // Higher than own baseline = better autonomic recovery
+                    // (Plews et al. 2013; Shaffer & Ginsberg 2017).
+                    polarity: .higherBetter, deltaFormat: "%+.0f ms",
+                    freshness: HealthFreshness.label(for: vm.hrvTimestamp),
+                    showsClock: !HealthFreshness.isToday(vm.hrvTimestamp),
+                    action: {
+                        whyItem = tileWhy(
+                            title: Tr.t("HRV"), valueText: vm.applHealthHRV.map { String(format: "%.0f ms", $0) } ?? "—",
+                            freshness: HealthFreshness.label(for: vm.hrvTimestamp), series: hrvSeries,
+                            format: { String(format: "%.0f ms", $0) },
+                            meaning: "Higher than your usual generally means your body is recovering well. It varies a lot day to day, so watch the trend.")
+                    })
+
+                HealthVitalTile(
+                    icon: "lungs.fill", label: "SpO₂",
+                    value: vm.applHealthBloodOxygen.map { String(format: "%.0f", $0) }, unit: "%", color: Pulse.hydration,
+                    current: vm.applHealthBloodOxygen, series: spo2Series,
+                    polarity: .higherBetter, deltaFormat: "%+.1f%%",
+                    freshness: HealthFreshness.label(for: vm.bloodOxygenTimestamp),
+                    showsClock: !HealthFreshness.isToday(vm.bloodOxygenTimestamp),
+                    action: {
+                        whyItem = tileWhy(
+                            title: Tr.t("SpO₂"), valueText: vm.applHealthBloodOxygen.map { String(format: "%.0f%%", $0) } ?? "—",
+                            freshness: HealthFreshness.label(for: vm.bloodOxygenTimestamp), series: spo2Series,
+                            format: { String(format: "%.1f%%", $0) },
+                            // Normal resting saturation 94–98%+ (O'Driscoll et al. 2017, BTS guideline).
+                            meaning: "Blood oxygen at rest is usually 95–100%. Wrist readings are estimates, not a medical measurement.")
+                    })
+
+                HealthVitalTile(
+                    icon: "wind", label: "Resp",
+                    value: vm.applHealthRespiratoryRate.map { String(format: "%.0f", $0) }, unit: "/min", color: Pulse.positive,
+                    current: vm.applHealthRespiratoryRate, series: respSeries,
+                    polarity: .neutral, deltaFormat: "%+.1f /min",
+                    freshness: HealthFreshness.label(for: vm.respiratoryRateTimestamp),
+                    showsClock: !HealthFreshness.isToday(vm.respiratoryRateTimestamp),
+                    action: {
+                        whyItem = tileWhy(
+                            title: Tr.t("Resp"), valueText: vm.applHealthRespiratoryRate.map { String(format: "%.0f /min", $0) } ?? "—",
+                            freshness: HealthFreshness.label(for: vm.respiratoryRateTimestamp), series: respSeries,
+                            format: { String(format: "%.1f /min", $0) },
+                            // Normal adult respiratory rate 12–20 breaths/min (Barrett et al. 2012).
+                            meaning: "Adults usually breathe 12–20 times a minute at rest. A clear rise above your usual can be an early sign of illness.")
+                    })
+            }
+
+            if !vm.healthKitAuthorized {
+                Button { showAppleHealth = true } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "heart.text.square")
+                            .font(.pulse(size: 13, weight: .semibold))
+                        Text("Connect Apple Health to fill these in")
+                            .font(.pulse(size: 13, weight: .medium))
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                    }
+                    .foregroundColor(Pulse.textSecondary)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+
+            PulseCollapsible(title: "Stress & load", icon: "gauge.with.dots.needle.67percent", color: Pulse.vitals) {
+                // Allostatic load — composite stress accumulation from wearable signals
+                // (McEwen & Stellar 1993, Johns Hopkins 2025, Davy et al. 2024)
+                AllostasisCard()
+            }
+        }
+    }
+
+    // MARK: - Log today (the inputs touched daily)
+
+    private var logTodaySection: some View {
+        let sleepSeries = VitalSeries.make(history: history, sampleDate: .now, floor: 0.25) { $0.sleepHours }
+        return VStack(alignment: .leading, spacing: 12) {
+            sectionHeader("Log today", icon: "square.and.pencil", color: Pulse.ai)
+
+            HealthVitalTile(
+                icon: "moon.fill", label: "Sleep",
+                value: vm.applHealthSleepHours.map { String(format: "%.1f", $0) }, unit: "hrs", color: Pulse.ai,
+                current: vm.applHealthSleepHours, series: sleepSeries,
+                polarity: .higherBetter, deltaFormat: "%+.1f h",
+                freshness: vm.applHealthSleepHours == nil ? nil : Tr.t("Last night"),
+                wide: true,
+                action: {
+                    whyItem = tileWhy(
+                        title: Tr.t("Sleep"), valueText: vm.applHealthSleepHours.map { String(format: "%.1f h", $0) } ?? "—",
+                        freshness: vm.applHealthSleepHours == nil ? nil : Tr.t("Last night"), series: sleepSeries,
+                        format: { String(format: "%.1f h", $0) },
+                        // 7–9 h for adults 18–64 (Hirshkowitz et al. 2015, National Sleep Foundation).
+                        meaning: "Most adults do best with 7–9 hours. Consistency matters as much as the total.")
+                })
+
+            SleepTrackerCard(vm: vm, appState: appState, modelContext: modelContext)
+            JointPainCard(vm: vm, appState: appState, modelContext: modelContext)
+            if appState.flareEngineEnabled {
+                FlareDayToggle(vm: vm, appState: appState, modelContext: modelContext)
+            }
+        }
+    }
+
+    // MARK: - Everything else, one row per area
+
+    private var moreSections: some View {
+        // Cumulative metrics: today's running total is not compared with full
+        // days, so the caption shows the user's typical full-day average instead.
+        let stepsSeries = VitalSeries.make(history: history, sampleDate: nil, partialToday: true, floor: 500) { $0.steps.map(Double.init) }
+        let energySeries = VitalSeries.make(history: history, sampleDate: nil, partialToday: true, floor: 25) { $0.activeEnergy }
+        let profile = ProfileStore.current(context: modelContext)
+        return VStack(alignment: .leading, spacing: 10) {
+            PulseCollapsible(title: "Sleep details", icon: "bed.double.fill", color: Pulse.ai) {
+                SleepStagesCard()
+                // Sleep debt — accumulated deficit with decay model
+                // (Van Dongen 2003), grounded in NSF 7-9h recommendation
+                SleepDebtCard()
+            }
+
+            PulseCollapsible(title: "Activity", icon: "figure.walk", color: Pulse.energy) {
+                moreLink("See all", icon: "list.bullet") { showHealthActivities = true }
+            LazyVGrid(columns: tileColumns, spacing: 12) {
+                HealthVitalTile(
+                    icon: "figure.walk", label: "Steps",
+                    value: vm.applHealthSteps.map { $0 >= 10_000 ? compact(Double($0)) : "\($0)" }, unit: "", color: Pulse.energy,
+                    series: stepsSeries,
+                    freshness: vm.applHealthSteps == nil ? nil : Tr.t("Today"),
+                    caption: stepsSeries?.baseline.map { Tr.f("Avg %@ / day", compact($0)) },
+                    action: {
+                        whyItem = tileWhy(
+                            title: Tr.t("Steps"), valueText: vm.applHealthSteps.map { "\($0)" } ?? "—",
+                            freshness: vm.applHealthSteps == nil ? nil : Tr.t("Today"), series: stepsSeries,
+                            format: { compact($0) },
+                            meaning: "Steps so far today. Your usual is a full-day average, so it is normal to be below it until evening.")
+                    })
+
+                HealthVitalTile(
+                    icon: "flame.fill", label: "Burned",
+                    value: vm.applHealthEnergyBurned.map { "\(Int($0))" }, unit: "kcal", color: Pulse.energy,
+                    series: energySeries,
+                    freshness: vm.applHealthEnergyBurned == nil ? nil : Tr.t("Today"),
+                    caption: energySeries?.baseline.map { Tr.f("Avg %@ / day", compact($0)) },
+                    action: {
+                        whyItem = tileWhy(
+                            title: Tr.t("Burned"), valueText: vm.applHealthEnergyBurned.map { "\(Int($0)) kcal" } ?? "—",
+                            freshness: vm.applHealthEnergyBurned == nil ? nil : Tr.t("Today"), series: energySeries,
+                            format: { compact($0) + " kcal" },
+                            meaning: "Active calories burned so far today, not including resting metabolism.")
+                    })
+            }
+
+                WeeklyHealthGoalsCard(modelContext: modelContext)
+                MindfulMinutesCard()
+                OutdoorTimeCard()
+                HealthActivitiesCard(onOpen: { showHealthActivities = true })
+            }
+
+            PulseCollapsible(title: "Body", icon: "figure.arms.open", color: Pulse.warning) {
+                BloodPressureCard()
+                // Cycle-aware adaptation — menstrual phase × training/nutrition
+                // (McNulty 2020, Oosthuyse 2010, Hewett 2007, Barr 1995)
+                CycleAwareCard(sexRaw: appState.profile.sexRaw)
+                BathroomTrackingCard()
+                NotesCard(vm: vm, notesText: $notesText, modelContext: modelContext)
+            }
+
+            PulseCollapsible(title: "Nutrition & plan", icon: "leaf.fill", color: Pulse.nutrition) {
+            // Quick-access: AI diet plan — surfaced here so it's not buried
+            if profile?.healthJourneyCompleted == true {
+                Button { showSymptomDiet = true } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "leaf.fill")
+                            .font(.pulse(size: 14))
+                            .foregroundColor(Pulse.nutrition)
                         Text("Your diet plan")
-                            .font(.pulse(size: 13, weight: .bold))
+                            .font(.pulse(size: 14, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
-                        Text("Personalized nutrition based on your health profile")
-                            .font(.pulse(size: 10, weight: .medium))
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
                             .foregroundColor(Pulse.textTertiary)
                     }
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(Pulse.textTertiary)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 48)
+                    .background(Pulse.nutrition.opacity(0.08))
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14)
+                            .stroke(Pulse.nutrition.opacity(0.14), lineWidth: 0.5)
+                    )
+                    .contentShape(Rectangle())
                 }
-                .padding(12)
-                .background(Pulse.nutrition.opacity(0.06))
-                .clipShape(RoundedRectangle(cornerRadius: 14))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14)
-                        .stroke(Pulse.nutrition.opacity(0.12), lineWidth: 0.5)
-                )
+                .buttonStyle(PulsePress())
             }
-            .buttonStyle(PulsePress())
+
+                // AI diet plan — symptom-driven anti-inflammatory guidance
+                if let profile {
+                    SymptomDietCard(profile: profile, onOpen: { showSymptomDiet = true })
+                }
+                // CGM glucose response — post-meal curves, food rankings,
+                // pre-workout glucose × performance (Zeevi 2015, Battelino 2019,
+                // Cockcroft 2020, Monnier 2003, Danne 2017)
+                GlucoseInsightsCard()
+                // Chrononutrition — meal timing × sleep/HRV correlations
+                // (Crispim 2011, St-Onge 2016, Iao 2021, Wirth 2020)
+                ChronoNutritionCard()
+                // Digestive patterns — food → gut outcome lag mapping
+                // (Koloski 2019, Böhn 2013, Lewis & Heaton 1997)
+                DigestivePatternCard()
+                if FeatureFlags.externalAI {
+                    SupplementAdviceCard(vm: vm, apiKey: appState.anthropicAPIKey, condition: profile?.chronicCondition ?? .rheumatoidArthritis)
+                        .requiresPro()
+                }
+            }
+
+            PulseCollapsible(title: "Conditions & risk", icon: "cross.case.fill", color: Pulse.critical) {
+                moreLink("Trend journal", icon: "book.fill") { showTrendJournal = true }
+                FlareRiskFactorsCard()
+                MedicalDisclaimerFooter(kind: .flare)
+                ConditionInsightsCard()
+                SymptomLogCard()
+                MedicationsCard()
+                SorenessCorrelationCard()
+                    .requiresPro()
+                // Closed-loop tracking — did what you tried actually work.
+                ExperimentsCard()
+            }
         }
+    }
 
-        // Primary inputs
-        JointPainCard(vm: vm, appState: appState, modelContext: modelContext)
-        SleepTrackerCard(vm: vm, appState: appState, modelContext: modelContext)
-
-        // Cycle-aware adaptation — menstrual phase × training/nutrition
-        // (McNulty 2020, Oosthuyse 2010, Hewett 2007, Barr 1995)
-        CycleAwareCard(sexRaw: appState.profile.sexRaw)
-
-        // Sleep debt — accumulated deficit with decay model
-        // (Van Dongen 2003), grounded in NSF 7-9h recommendation
-        SleepDebtCard()
-
-        // Allostatic load — composite stress accumulation from wearable signals
-        // (McEwen & Stellar 1993, Johns Hopkins 2025, Davy et al. 2024)
-        AllostasisCard()
-
-        // Health tracking — grouped
-        PulseCollapsible(title: "Health tracking", icon: "list.clipboard.fill", color: Pulse.hydration) {
-            BathroomTrackingCard()
-            SymptomLogCard()
-            MedicationsCard()
-            BloodPressureCard()
-            OutdoorTimeCard()
-            HealthActivitiesCard(onOpen: { showHealthActivities = true })
+    private func moreLink(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: icon).font(.pulse(size: 13, weight: .semibold))
+                Text(verbatim: Tr.t(title)).font(.pulse(size: 13, weight: .semibold))
+                Spacer()
+                Image(systemName: "chevron.right").font(.pulse(size: 11, weight: .bold))
+            }
+            .foregroundColor(Pulse.hydration)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
-
-        // Risk & observations
-        PulseCollapsible(title: "Risk & observations", icon: "exclamationmark.shield.fill", color: Pulse.warning) {
-            FlareRiskFactorsCard()
-            MedicalDisclaimerFooter(kind: .flare)
-            SorenessCorrelationCard()
-                .requiresPro()
-            NotesCard(vm: vm, notesText: $notesText, modelContext: modelContext)
-        }
+        .buttonStyle(PulsePress())
     }
 
     // MARK: - Narrative Loading
@@ -706,64 +833,6 @@ struct PulseHealthView: View {
         narrativeLoading = false
     }
 
-    // MARK: - Insights Section
-
-    @ViewBuilder
-    private var insightsSection: some View {
-        // Synthesis layer — the one thing worth reading first, drawn from
-        // every signal engine below instead of scrolling through each
-        // separately. See DailyNarrativeEngine.
-        // Proactive, not buried in Settings — surfaces only when the data
-        // itself suggests it's worth having ready for an appointment.
-        CareTeamPromptCard()
-
-        NarrativeCard(narrative: narrative, isLoading: narrativeLoading)
-
-        Button { showTrendJournal = true } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "book.pages")
-                    .font(.caption)
-                Text("View trend journal")
-                    .font(.pulse(size: 12, weight: .semibold))
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.pulse(size: 10, weight: .bold))
-            }
-            .foregroundColor(Pulse.ai)
-            .padding(.horizontal, 2)
-        }
-        .buttonStyle(.plain)
-
-        // Closed-loop tracking — did what you tried actually work.
-        ExperimentsCard()
-
-        // AI diet plan — symptom-driven anti-inflammatory guidance
-        if let profile = ProfileStore.current(context: modelContext) {
-            SymptomDietCard(profile: profile, onOpen: { showSymptomDiet = true })
-        }
-
-        // CGM glucose response — post-meal curves, food rankings,
-        // pre-workout glucose × performance (Zeevi 2015, Battelino 2019,
-        // Cockcroft 2020, Monnier 2003, Danne 2017)
-        GlucoseInsightsCard()
-
-        // Chrononutrition — meal timing × sleep/HRV correlations
-        // (Crispim 2011, St-Onge 2016, Iao 2021, Wirth 2020)
-        ChronoNutritionCard()
-
-        // Digestive patterns — food → gut outcome lag mapping
-        // (Koloski 2019, Böhn 2013, Lewis & Heaton 1997)
-        DigestivePatternCard()
-
-        AppleHealthCard(vm: vm)
-        SleepStagesCard()
-        MindfulMinutesCard()
-        WeeklyHealthGoalsCard(modelContext: modelContext)
-        if FeatureFlags.externalAI {
-            SupplementAdviceCard(vm: vm, apiKey: appState.anthropicAPIKey, condition: ProfileStore.current(context: modelContext)?.chronicCondition ?? .rheumatoidArthritis)
-                .requiresPro()
-        }
-    }
 }
 
 // MARK: - Pulse Collapsible (dark-themed)
@@ -779,7 +848,7 @@ struct PulseCollapsible<Content: View>: View {
         VStack(spacing: 0) {
             Button {
                 withAnimation(Pulse.Motion.standard) { isExpanded.toggle() }
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                Haptics.light()
             } label: {
                 HStack(spacing: 10) {
                     Image(systemName: icon)
@@ -789,7 +858,7 @@ struct PulseCollapsible<Content: View>: View {
                         .background(color.opacity(0.12))
                         .clipShape(Circle())
 
-                    Text(title)
+                    Text(verbatim: Tr.t(title))
                         .font(.pulse(size: 14, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
 

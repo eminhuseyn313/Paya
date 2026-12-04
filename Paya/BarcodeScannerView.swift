@@ -59,7 +59,7 @@ struct BarcodeScannerView: View {
 
                     Button {
                         flashOn.toggle()
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         Image(systemName: flashOn ? "bolt.fill" : "bolt.slash.fill")
                             .font(.title3.weight(.semibold))
@@ -134,7 +134,7 @@ struct BarcodeScannerView: View {
         .onChange(of: scannedCode) { _, code in
             guard let code = code, !isProcessing else { return }
             isProcessing = true
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            Haptics.success()
             onCodeScanned(code)
         }
     }

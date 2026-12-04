@@ -64,7 +64,7 @@ struct RPETrendCard: View {
                     HStack(spacing: 16) {
                         HStack(spacing: 4) {
                             Circle().fill(Pulse.critical).frame(width: 5, height: 5)
-                            Text(String(format: "Avg: %.1f RPE", avgRPE))
+                            Text(Tr.f("Avg: %.1f RPE", avgRPE))
                                 .font(.pulse(size: 9))
                                 .foregroundColor(Pulse.textTertiary)
                         }

@@ -113,7 +113,7 @@ struct WeeklySummaryShareCard: View {
             }
         )
         let sessions = (try? modelContext.fetch(sessionDesc)) ?? []
-        sessionsThisWeek = sessions.count
+        sessionsThisWeek = Set(sessions.filter { GymWeek.isGym($0) }.map { calendar.startOfDay(for: $0.date) }).count
 
         guard sessionsThisWeek > 0 else { return }
         hasData = true
@@ -252,7 +252,7 @@ struct WeeklySummaryShareCard: View {
                         color: Pulse.recovery
                     )
                     shareStatBox(
-                        value: currentStreak > 0 ? "\(currentStreak) weeks" : "—",
+                        value: currentStreak > 0 ? Tr.f("%lld weeks", currentStreak) : "—",
                         label: "Training streak",
                         icon: "flame.fill",
                         color: Pulse.critical

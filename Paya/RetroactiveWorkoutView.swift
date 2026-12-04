@@ -304,7 +304,7 @@ struct RetroactiveWorkoutView: View {
         try? modelContext.save()
         appState.dataRefreshTrigger = UUID()
 
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
 
         withAnimation(.spring(response: 0.5)) {
             showSavedConfirmation = true

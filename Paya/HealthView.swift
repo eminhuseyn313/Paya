@@ -205,7 +205,7 @@ struct FlareDayToggle: View {
         Button {
             let newVal = !(vm.todaysLog?.isFlareDay ?? false)
             vm.updateFlareDay(newVal, context: modelContext, appState: appState)
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.medium()
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: appState.isFlareDay
@@ -445,7 +445,7 @@ struct WaterIntakeCard: View {
         waterMl = WaterStore.addWater(ml, drinkType: selectedDrink, context: modelContext)
         caffeineMg = WaterStore.todayCaffeineMg(context: modelContext)
         WatchSessionManager.shared.pushWaterTotal(waterMl)
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
     }
 }
 
@@ -464,7 +464,7 @@ struct EnergyLevelCard: View {
                 ForEach(1...3, id: \.self) { level in
                     Button {
                         vm.updateEnergyLevel(level, context: modelContext, appState: appState)
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         Text(appState.energyLabel(level))
                             .font(.subheadline.weight(.semibold))

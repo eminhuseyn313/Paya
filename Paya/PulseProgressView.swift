@@ -21,29 +21,84 @@ import Charts
 // 6. Each section leads with its most impressive metric
 
 private enum PulseProgressSection: String, CaseIterable, Identifiable {
+    case overview = "Overview"
     case strength = "Strength"
     case body = "Body"
     case load = "Load"
-    case consistency = "Consistency"
+    case history = "History"
+    case insights = "Insights"
     var id: String { rawValue }
+
+    var title: String { Tr.t(rawValue) }
 
     var icon: String {
         switch self {
+        case .overview: return "square.grid.2x2.fill"
         case .strength: return "trophy.fill"
         case .body: return "figure.stand"
         case .load: return "chart.bar.fill"
-        case .consistency: return "flame.fill"
+        case .history: return "calendar"
+        case .insights: return "lightbulb.fill"
         }
     }
 
     var color: Color {
         switch self {
+        case .overview: return Pulse.positive
         case .strength: return Pulse.nutrition
         case .body: return Pulse.ai
         case .load: return Pulse.energy
-        case .consistency: return Pulse.positive
+        case .history: return Pulse.hydration
+        case .insights: return Pulse.recovery
         }
     }
+
+    /// One-line "what is inside", used by the Overview's explore list.
+    var blurb: String {
+        switch self {
+        case .overview: return ""
+        case .strength: return Tr.t("Standards, lift trends, personal records")
+        case .body: return Tr.t("Weight, composition, measurements, photos")
+        case .load: return Tr.t("Volume, fatigue, heart rate, session trends")
+        case .history: return Tr.t("Calendar, session log, milestones, patterns")
+        case .insights: return Tr.t("Gym brain and what your data connects")
+        }
+    }
+}
+
+/// Shared time window for the hero comparison and the Load pane.
+private enum ProgressRange: String, CaseIterable, Identifiable {
+    case w4 = "4W", w12 = "12W", m6 = "6M", all = "All"
+    var id: String { rawValue }
+    var label: String { self == .all ? Tr.t("All") : rawValue }
+    /// nil = whole history (hero then compares the recent half with the earlier half).
+    var days: Int? {
+        switch self {
+        case .w4: return 28
+        case .w12: return 84
+        case .m6: return 182
+        case .all: return nil
+        }
+    }
+    var phrase: String {
+        switch self {
+        case .w4: return Tr.t("the last 4 weeks")
+        case .w12: return Tr.t("the last 12 weeks")
+        case .m6: return Tr.t("the last 6 months")
+        case .all: return Tr.t("your recent history")
+        }
+    }
+}
+
+private struct ProgressHeadline {
+    var text: String
+    var tone: Color
+    var icon: String
+    var sessionsNow = 0
+    var sessionsBefore = 0
+    var volumeNow = 0.0
+    var volumeBefore = 0.0
+    var hasTrend = false
 }
 
 struct PulseProgressView: View {
@@ -54,7 +109,9 @@ struct PulseProgressView: View {
     @State private var viewModel = ProgressViewModel()
     @State private var bodySignals: [WellnessCorrelationEngine.Insight] = []
     @State private var showBodyTracking = false
-    @State private var section: PulseProgressSection = .strength
+    @State private var section: PulseProgressSection = .overview
+    @State private var range: ProgressRange = .w12
+    @State private var headline: ProgressHeadline?
     @State private var hasAppeared = false
 
     var body: some View {
@@ -63,7 +120,7 @@ struct PulseProgressView: View {
                 progressBackground
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 20) {
+                    VStack(spacing: 16) {
 
                         if viewModel.totalSessionCount == 0 {
                             // Empty state for brand-new users
@@ -74,25 +131,24 @@ struct PulseProgressView: View {
                                 accentColor: Pulse.positive
                             )
                         } else {
-                            // ━━━ Hero: Journey Stats ━━━
-                            journeyHero
-
-                            // ━━━ Section Picker ━━━
+                            // Keep section navigation available from every Progress pane,
+                            // especially Overview where the explore links sit much lower.
                             progressSectionPicker
 
-                            // ━━━ Content ━━━
-                            switch section {
-                            case .strength:
-                                strengthSection
-                            case .body:
-                                bodySection
-                            case .load:
-                                loadSection
-                            case .consistency:
-                                consistencySection
+                            Group {
+                                switch section {
+                                case .overview: overviewPane
+                                case .strength: strengthPane
+                                case .body: bodyPane
+                                case .load: loadPane
+                                case .history: historyPane
+                                case .insights: insightsPane
+                                }
                             }
+                            .transition(.opacity)
                         }
 
+                        // Tab-bar-safe bottom space.
                         Spacer().frame(height: 40)
                     }
                     .padding(.horizontal, 16)
@@ -110,15 +166,18 @@ struct PulseProgressView: View {
             }
         }
         .onAppear {
-            viewModel.loadAll(context: modelContext)
-            Task { bodySignals = await WellnessCorrelationEngine.analyzeToday(context: modelContext) }
+            reload()
             withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true }
         }
-        .onChange(of: appState.dataRefreshTrigger) { _, _ in
-            viewModel.loadAll(context: modelContext)
-            Task { bodySignals = await WellnessCorrelationEngine.analyzeToday(context: modelContext) }
-        }
+        .onChange(of: appState.dataRefreshTrigger) { _, _ in reload() }
+        .onChange(of: range) { _, _ in headline = computeHeadline() }
         .sheet(isPresented: $showBodyTracking) { BodyTrackingView() }
+    }
+
+    private func reload() {
+        viewModel.loadAll(context: modelContext)
+        headline = computeHeadline()
+        Task { bodySignals = await WellnessCorrelationEngine.analyzeToday(context: modelContext) }
     }
 
     // MARK: - Background
@@ -139,42 +198,170 @@ struct PulseProgressView: View {
         }
     }
 
-    // MARK: - Journey Hero
+    // MARK: - Pane picker (segmented chips, 44pt targets)
+
+    private var progressSectionPicker: some View {
+        // All six panes visible at once (no sideways scrolling to find one).
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+            ForEach(PulseProgressSection.allCases) { s in
+                Button {
+                    withAnimation(Pulse.Motion.standard) { section = s }
+                    Haptics.select()
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: s.icon)
+                            .font(.pulse(size: 11, weight: .bold))
+                        Text(s.title)
+                            .font(.pulse(size: 13, weight: section == s ? .bold : .medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
+                    .foregroundColor(section == s ? s.color : Pulse.textTertiary)
+                    .padding(.horizontal, 6)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(section == s ? s.color.opacity(0.12) : Pulse.surfaceFallback)
+                    .clipShape(Capsule())
+                    .overlay(
+                        Capsule()
+                            .stroke(section == s ? s.color.opacity(0.25) : Color.white.opacity(0.06), lineWidth: 0.5)
+                    )
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(PulsePress())
+                .accessibilityAddTraits(section == s ? .isSelected : [])
+            }
+        }
+    }
+
+    // MARK: - Shared pieces
+
+    /// Pane title + one-line takeaway (consistent card anatomy).
+    private func paneHeader(_ title: String, _ takeaway: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(Tr.t(title))
+                .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                .foregroundColor(Pulse.textPrimary)
+            Text(Tr.t(takeaway))
+                .font(.pulse(size: 12))
+                .foregroundColor(Pulse.textTertiary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 4)
+        .padding(.top, 4)
+    }
+
+    private var rangePicker: some View {
+        HStack(spacing: 6) {
+            ForEach(ProgressRange.allCases) { r in
+                Button {
+                    withAnimation(Pulse.Motion.standard) { range = r }
+                    Haptics.select()
+                } label: {
+                    Text(r.label)
+                        .font(.pulse(size: 12, weight: range == r ? .bold : .medium))
+                        .foregroundColor(range == r ? Pulse.textPrimary : Pulse.textTertiary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(range == r ? Color.white.opacity(0.10) : Color.clear)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PulsePress())
+                .accessibilityAddTraits(range == r ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .background(Pulse.surfaceFallback)
+        .clipShape(RoundedRectangle(cornerRadius: 13))
+        .overlay(RoundedRectangle(cornerRadius: 13).stroke(Color.white.opacity(0.06), lineWidth: 0.5))
+    }
+
+    /// Sessions inside the shared time range (whole history for "All").
+    private var rangeSessions: [TrainingSession] {
+        guard let d = range.days,
+              let from = Calendar.current.date(byAdding: .day, value: -d, to: Date()) else {
+            return viewModel.allSessions
+        }
+        return viewModel.allSessions.filter { $0.date >= from }
+    }
+
+    // MARK: - Overview
+
+    @ViewBuilder
+    private var overviewPane: some View {
+        journeyHero
+        rangePicker
+
+        if viewModel.totalSessionCount < 6 { unlockCard }
+
+        paneHeader("This week", "What changed lately")
+        WeeklySummaryShareCard()
+        RecentPRsCard(sessions: viewModel.allSessions)
+        if !PlateauEngine.detect(sessions: viewModel.allSessions).isEmpty {
+            PlateauCard(sessions: viewModel.allSessions)
+        }
+
+        PulseCollapsible(title: "Consistency & trophies", icon: "flame.fill", color: Pulse.energy) {
+            ConsistencyScoreCard(sessions: viewModel.allSessions, plannedPerWeek: TrainingDayStore.all(context: modelContext).count)
+            TrophyCaseCard()
+        }
+
+        exploreList
+    }
+
+    // MARK: Hero
 
     private var journeyHero: some View {
-        VStack(spacing: 16) {
-            // Main stats
+        let h = headline
+        return VStack(alignment: .leading, spacing: 16) {
+            // Plain-language interpretation first, numbers second.
+            if let h {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: h.icon)
+                        .font(.pulse(size: 14, weight: .bold))
+                        .foregroundColor(h.tone)
+                        .frame(width: 30, height: 30)
+                        .background(h.tone.opacity(0.14))
+                        .clipShape(Circle())
+                    Text(h.text)
+                        .font(.pulse(size: 17, weight: .bold, design: .rounded))
+                        .foregroundColor(Pulse.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
             HStack(spacing: 0) {
                 journeyStat(
-                    value: "\(viewModel.totalSessionCount)",
-                    label: "Sessions",
+                    value: "\(h?.sessionsNow ?? 0)",
+                    label: Tr.t("Sessions"),
+                    delta: h.map { deltaCount($0.sessionsNow, $0.sessionsBefore) },
                     color: Pulse.energy
                 )
                 journeyStat(
                     value: "\(viewModel.currentStreak)w",
-                    label: "Streak",
+                    label: Tr.t("Streak"),
+                    delta: nil,
                     color: viewModel.currentStreak > 0 ? Pulse.positive : Pulse.textTertiary
                 )
                 journeyStat(
-                    value: totalVolumeFormatted,
-                    label: "Total Volume",
+                    value: compactVolume(h?.volumeNow ?? 0),
+                    label: Tr.t("Volume (kg)"),
+                    delta: h.map { deltaPercent($0.volumeNow, $0.volumeBefore) },
                     color: Pulse.nutrition
                 )
             }
 
-            // Weight journey (if data exists)
             if viewModel.totalWeightChange != 0 {
                 HStack(spacing: 8) {
                     Image(systemName: viewModel.totalWeightChange > 0 ? "arrow.up.right" : "arrow.down.right")
                         .font(.pulse(size: 11, weight: .bold))
                         .foregroundColor(Pulse.recovery)
-                    Text(String(format: "%+.1f kg total", viewModel.totalWeightChange))
+                    Text(Tr.f("%+.1f kg total", viewModel.totalWeightChange))
                         .font(.pulse(size: 13, weight: .semibold))
                         .foregroundColor(Pulse.textSecondary)
                     if viewModel.weeklyWeightChange != 0 {
-                        Text("·")
-                            .foregroundColor(Pulse.textTertiary)
-                        Text(String(format: "%+.1f kg/week", viewModel.weeklyWeightChange))
+                        Text("·").foregroundColor(Pulse.textTertiary)
+                        Text(Tr.f("%+.1f kg/week", viewModel.weeklyWeightChange))
                             .font(.pulse(size: 12, weight: .medium))
                             .foregroundColor(Pulse.textTertiary)
                     }
@@ -183,15 +370,22 @@ struct PulseProgressView: View {
                 .padding(.vertical, 8)
                 .background(Pulse.recovery.opacity(0.08))
                 .clipShape(Capsule())
+                .frame(maxWidth: .infinity)
             }
+
+            // Lifetime totals kept (previously the hero numbers).
+            Text(Tr.f("Lifetime: %d sessions · %@ kg", viewModel.totalSessionCount, compactVolume(lifetimeVolume)))
+                .font(.pulse(size: 11, weight: .medium))
+                .foregroundColor(Pulse.textTertiary)
+                .frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity)
-        .pulseSurface(padding: 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pulseSurface(padding: 18)
         .opacity(hasAppeared ? 1 : 0)
         .offset(y: hasAppeared ? 0 : 15)
     }
 
-    private func journeyStat(value: String, label: String, color: Color) -> some View {
+    private func journeyStat(value: String, label: String, delta: String?, color: Color) -> some View {
         VStack(spacing: 4) {
             Text(value)
                 .font(.pulse(size: 26, weight: .bold, design: .rounded))
@@ -203,67 +397,203 @@ struct PulseProgressView: View {
             Text(label)
                 .font(.pulse(size: 10, weight: .medium))
                 .foregroundColor(Pulse.textTertiary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            if let delta {
+                Text(delta)
+                    .font(.pulse(size: 10, weight: .semibold))
+                    .foregroundColor(Pulse.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
         }
         .frame(maxWidth: .infinity)
     }
 
-    private var totalVolumeFormatted: String {
-        let total = viewModel.allSessions.reduce(0.0) { sessionTotal, session in
-            sessionTotal + session.exercises.reduce(0.0) { exTotal, ex in
-                exTotal + ex.sets.reduce(0.0) { setTotal, set in
-                    setTotal + set.weightKg * Double(set.reps)
-                }
-            }
-        }
+    private func deltaCount(_ now: Int, _ before: Int) -> String {
+        before == 0 && now == 0 ? "" : Tr.f("%+d vs before", now - before)
+    }
+
+    private func deltaPercent(_ now: Double, _ before: Double) -> String {
+        guard before > 0 else { return now > 0 ? Tr.t("new") : "" }
+        return Tr.f("%+d%% vs before", Int(((now - before) / before * 100).rounded()))
+    }
+
+    private func compactVolume(_ total: Double) -> String {
         if total >= 1_000_000 { return String(format: "%.1fM", total / 1_000_000) }
         if total >= 1000 { return String(format: "%.0fk", total / 1000) }
         return String(format: "%.0f", total)
     }
 
-    // MARK: - Section Picker
-
-    private var progressSectionPicker: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(PulseProgressSection.allCases) { s in
-                    Button {
-                        withAnimation(Pulse.Motion.standard) { section = s }
-                        UISelectionFeedbackGenerator().selectionChanged()
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: s.icon)
-                                .font(.pulse(size: 11, weight: .bold))
-                            Text(s.rawValue)
-                                .font(.pulse(size: 13, weight: section == s ? .bold : .medium))
-                        }
-                        .foregroundColor(section == s ? s.color : Pulse.textTertiary)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .background(section == s ? s.color.opacity(0.12) : Pulse.surfaceFallback)
-                        .clipShape(Capsule())
-                        .overlay(
-                            Capsule()
-                                .stroke(section == s ? s.color.opacity(0.25) : Color.white.opacity(0.06), lineWidth: 0.5)
-                        )
-                    }
-                }
+    private func volume(of sessions: [TrainingSession]) -> Double {
+        sessions.reduce(0.0) { t, s in
+            t + s.exercises.reduce(0.0) { et, ex in
+                et + ex.sets.filter { $0.isCompleted }.reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
             }
         }
     }
 
-    // MARK: - Strength Section
+    private var lifetimeVolume: Double { volume(of: viewModel.allSessions) }
+
+    // MARK: Headline engine
+    //
+    // Strength change = mean % change of each lift's best estimated 1RM
+    // (Epley: w x (1 + reps/30), Epley 1985; only sets of 1-12 reps, where
+    // rep-based estimates are least noisy - Mayhew et al. 1992, unverified)
+    // between the current window and the equal-length window before it. For
+    // "All" the recent half of history is compared with the earlier half.
+    // It is an association with logged numbers, not proof of adaptation:
+    // load, rep ranges and rest all change what you log.
+
+    private func computeHeadline() -> ProgressHeadline? {
+        let all = viewModel.allSessions
+        guard let first = all.first else { return nil }
+        let cal = Calendar.current
+        let now = Date()
+        let days: Int
+        if let d = range.days { days = d } else {
+            let span = cal.dateComponents([.day], from: first.date, to: now).day ?? 56
+            days = max(28, span / 2)
+        }
+        guard let curStart = cal.date(byAdding: .day, value: -days, to: now),
+              let prevStart = cal.date(byAdding: .day, value: -2 * days, to: now) else { return nil }
+        let cur = all.filter { $0.date >= curStart }
+        let prev = all.filter { $0.date >= prevStart && $0.date < curStart }
+
+        func bestE1RM(_ sessions: [TrainingSession]) -> [String: Double] {
+            var best: [String: Double] = [:]
+            for s in sessions {
+                for ex in s.exercises {
+                    for set in ex.sets where set.isCompleted && set.weightKg > 0 && (1...12).contains(set.reps) {
+                        let e = set.weightKg * (1 + Double(set.reps) / 30)
+                        if e > (best[ex.exerciseName] ?? 0) { best[ex.exerciseName] = e }
+                    }
+                }
+            }
+            return best
+        }
+        let a = bestE1RM(cur), b = bestE1RM(prev)
+        var changes: [(String, Double)] = []
+        for (name, now1) in a { if let was = b[name], was > 0 { changes.append((name, (now1 - was) / was * 100)) } }
+
+        var h = ProgressHeadline(text: "", tone: Pulse.textSecondary, icon: "chart.line.uptrend.xyaxis")
+        h.sessionsNow = cur.count; h.sessionsBefore = prev.count
+        h.volumeNow = volume(of: cur); h.volumeBefore = volume(of: prev)
+        let phrase = range.phrase
+
+        if changes.isEmpty {
+            h.text = cur.isEmpty
+                ? Tr.f("No sessions in %@ - one workout restarts your trend", phrase)
+                : Tr.f("%d sessions in %@. Repeat the same lifts to see your strength trend", cur.count, phrase)
+            h.icon = "figure.strengthtraining.traditional"
+            return h
+        }
+        h.hasTrend = true
+        let mean = changes.map(\.1).reduce(0, +) / Double(changes.count)
+        let top = changes.max { $0.1 < $1.1 }!
+        let pct = Int(mean.rounded())
+        if mean >= 1 {
+            h.text = Tr.f("Strength is up %d%% over %@. %@ is your biggest gain", pct, phrase, top.0)
+            h.tone = Pulse.positive; h.icon = "arrow.up.right"
+        } else if mean <= -1 {
+            h.text = Tr.f("Strength is down %d%% over %@, which often follows fatigue or a lighter block", abs(pct), phrase)
+            h.tone = Pulse.warning; h.icon = "arrow.down.right"
+        } else {
+            h.text = Tr.f("Strength is holding steady over %@. Best lift: %@", phrase, top.0)
+            h.tone = Pulse.nutrition; h.icon = "equal"
+        }
+        return h
+    }
+
+    // MARK: Unlock hints (thin-data state)
+
+    private var unlockCard: some View {
+        let hasRepeat = headline?.hasTrend ?? false
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Unlock more insights")
+                .font(.pulse(size: 14, weight: .bold))
+                .foregroundColor(Pulse.textPrimary)
+            unlockRow(done: hasRepeat, text: Tr.t("Log the same lift in two periods to see your strength trend"))
+            unlockRow(done: viewModel.weightLogs.count >= 2, text: Tr.t("Log your body weight twice to see your body trend"))
+            unlockRow(done: viewModel.totalSessionCount >= 6, text: Tr.t("Finish 6 sessions to unlock training load analysis"))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pulseSurface(padding: 16)
+    }
+
+    private func unlockRow(done: Bool, text: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: done ? "checkmark.circle.fill" : "circle")
+                .font(.pulse(size: 14))
+                .foregroundColor(done ? Pulse.positive : Pulse.textTertiary)
+            Text(text)
+                .font(.pulse(size: 12))
+                .foregroundColor(done ? Pulse.textTertiary : Pulse.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    // MARK: Explore list (tap-through to each pane)
+
+    private var exploreList: some View {
+        VStack(spacing: 0) {
+            let panes = PulseProgressSection.allCases.filter { $0 != .overview }
+            ForEach(Array(panes.enumerated()), id: \.element.id) { idx, s in
+                Button {
+                    withAnimation(Pulse.Motion.standard) { section = s }
+                    Haptics.select()
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: s.icon)
+                            .font(.pulse(size: 13))
+                            .foregroundColor(s.color)
+                            .frame(width: 30, height: 30)
+                            .background(s.color.opacity(0.12))
+                            .clipShape(Circle())
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(s.title)
+                                .font(.pulse(size: 14, weight: .semibold))
+                                .foregroundColor(Pulse.textPrimary)
+                            Text(s.blurb)
+                                .font(.pulse(size: 11))
+                                .foregroundColor(Pulse.textTertiary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.pulse(size: 11, weight: .bold))
+                            .foregroundColor(Pulse.textTertiary)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .frame(minHeight: 56)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PulsePress(scale: 0.99))
+                if idx < panes.count - 1 {
+                    Divider().background(Color.white.opacity(0.06)).padding(.leading, 58)
+                }
+            }
+        }
+        .background(
+            RoundedRectangle(cornerRadius: Pulse.Radius.lg)
+                .fill(Pulse.surfaceFallback)
+                .overlay(RoundedRectangle(cornerRadius: Pulse.Radius.lg).stroke(Color.white.opacity(0.06), lineWidth: 0.5))
+        )
+    }
+
+    // MARK: - Strength
 
     @ViewBuilder
-    private var strengthSection: some View {
-        // Substance first (where your strength stands), badges after.
+    private var strengthPane: some View {
+        paneHeader("Am I getting stronger?", "Your lifts against standards and over time")
         StrengthStandardsCard(sessions: viewModel.allSessions)
-        TrophyCaseCard()
+        ExerciseProgressionCard(sessions: viewModel.allSessions)
 
         PulseCollapsible(title: "Personal records", icon: "trophy.fill", color: Pulse.nutrition) {
             PersonalBestTimelineCard()
             PRWallCard(sessions: viewModel.allSessions)
             PRTimelineCard(sessions: viewModel.allSessions)
-            RecentPRsCard(sessions: viewModel.allSessions)
             VolumePRCard(sessions: viewModel.allSessions)
             VolumeLandmarkCard(sessions: viewModel.allSessions)
         }
@@ -275,7 +605,6 @@ struct PulseProgressView: View {
             ExerciseSparklineCard(sessions: viewModel.allSessions)
             ProgressiveOverloadCard(sessions: viewModel.allSessions)
             ExerciseAlternativesCard(sessions: viewModel.allSessions)
-            ExerciseProgressionCard(sessions: viewModel.allSessions)
         }
 
         PulseCollapsible(title: "Muscle & recovery", icon: "figure.strengthtraining.traditional", color: Pulse.positive) {
@@ -287,17 +616,11 @@ struct PulseProgressView: View {
         }
     }
 
-    // MARK: - Body Section
-    //
-    // Was the one section in this view with no progressive disclosure at
-    // all — 5-6 full-width cards stacked back to back while the other 3
-    // sections at least lead with 2 cards + collapsed groups. Weight is the
-    // one number people check daily, so it's the hero; everything else
-    // (composition, recomp signal, VO2 max, body signals, tracking entry)
-    // moves into a horizontal carousel instead of the vertical stack.
+    // MARK: - Body
 
     @ViewBuilder
-    private var bodySection: some View {
+    private var bodyPane: some View {
+        paneHeader("Body", "Weight is the headline; the rest explains it")
         ProgressWeightChart(vm: viewModel)
 
         CardCarousel {
@@ -343,34 +666,37 @@ struct PulseProgressView: View {
         }
     }
 
-    // MARK: - Load Section
+    // MARK: - Load (shares the time range)
 
     @ViewBuilder
-    private var loadSection: some View {
-        WorkoutIntensityScoreCard(sessions: viewModel.allSessions)
+    private var loadPane: some View {
+        paneHeader("Training load", "How hard you train and how well you recover")
+        rangePicker
+        let ss = rangeSessions
+        WorkoutIntensityScoreCard(sessions: ss)
         ACWRCard()
 
         PulseCollapsible(title: "Volume & periodization", icon: "chart.bar.fill", color: Pulse.ai) {
-            PeriodizationCard(sessions: viewModel.allSessions)
-            WeeklyVolumeTrendCard(sessions: viewModel.allSessions)
-            RepRangeAnalysisCard(sessions: viewModel.allSessions)
-            WorkoutDensityCard(sessions: viewModel.allSessions)
-            MuscleVolumeChart(sessions: viewModel.allSessions)
-            WeeklyLoadCard(sessions: viewModel.allSessions)
+            PeriodizationCard(sessions: ss)
+            WeeklyVolumeTrendCard(sessions: ss)
+            RepRangeAnalysisCard(sessions: ss)
+            WorkoutDensityCard(sessions: ss)
+            MuscleVolumeChart(sessions: ss)
+            WeeklyLoadCard(sessions: ss)
         }
 
         PulseCollapsible(title: "Fatigue & recovery", icon: "battery.75percent", color: Pulse.warning) {
-            FatigueIndexCard(sessions: viewModel.allSessions)
-            MuscleFreshnessMap(sessions: viewModel.allSessions)
-            MuscleBalanceCard(sessions: viewModel.allSessions)
-            RestTimeAnalyticsCard(sessions: viewModel.allSessions)
+            FatigueIndexCard(sessions: ss)
+            MuscleFreshnessMap(sessions: ss)
+            MuscleBalanceCard(sessions: ss)
+            RestTimeAnalyticsCard(sessions: ss)
         }
 
         PulseCollapsible(title: "Heart rate & biometrics", icon: "heart.fill", color: Pulse.vitals) {
-            HRZoneDistributionCard(sessions: viewModel.allSessions)
+            HRZoneDistributionCard(sessions: ss)
             PersonalHRZoneCard()
-            TrimpTimelineCard(sessions: viewModel.allSessions)
-            HRRecoveryCard(sessions: viewModel.allSessions)
+            TrimpTimelineCard(sessions: ss)
+            HRRecoveryCard(sessions: ss)
         }
 
         PulseCollapsible(title: "Apple Watch", icon: "applewatch", color: Pulse.recovery) {
@@ -378,20 +704,27 @@ struct PulseProgressView: View {
         }
 
         PulseCollapsible(title: "Session trends", icon: "clock.fill", color: Pulse.recovery) {
-            RPETrendCard(sessions: viewModel.allSessions)
+            RPETrendCard(sessions: ss)
             MoodPerformanceCard()
-            SessionDurationTrendCard(sessions: viewModel.allSessions)
-            SessionBaselinesCard(sessions: viewModel.allSessions)
-            FeltVsMeasuredCard(sessions: viewModel.allSessions)
+            SessionDurationTrendCard(sessions: ss)
+            SessionBaselinesCard(sessions: ss)
+            FeltVsMeasuredCard(sessions: ss)
         }
     }
 
-    // MARK: - Consistency Section
+    // MARK: - History
 
     @ViewBuilder
-    private var consistencySection: some View {
-        WeeklySummaryShareCard()
-        ConsistencyScoreCard(sessions: viewModel.allSessions, plannedPerWeek: TrainingDayStore.all(context: modelContext).count)
+    private var historyPane: some View {
+        paneHeader("History", "Every session, day by day")
+        TrainingCalendarV2()
+        SessionHistoryCardV2()
+
+        PulseCollapsible(title: "History & milestones", icon: "star.fill", color: Pulse.nutrition) {
+            WorkoutMilestonesCard(sessions: viewModel.allSessions)
+            TrainingHeatmapCard()
+            WeeklyVolumeChart(vm: viewModel)
+        }
 
         PulseCollapsible(title: "Training patterns", icon: "calendar", color: Pulse.hydration) {
             TrainingTimeAnalysisCard()
@@ -401,17 +734,15 @@ struct PulseProgressView: View {
             TrainingSplitCard(sessions: viewModel.allSessions)
             TrainingFrequencyCard()
         }
+    }
 
-        PulseCollapsible(title: "History & milestones", icon: "star.fill", color: Pulse.nutrition) {
-            WorkoutMilestonesCard(sessions: viewModel.allSessions)
-            TrainingHeatmapCard()
-            WeeklyVolumeChart(vm: viewModel)
-            TrainingCalendarV2()
-        }
+    // MARK: - Insights
 
-        PulseCollapsible(title: "Insights", icon: "lightbulb.fill", color: Pulse.positive) {
-            SessionHistoryCardV2()
-            CorrelationInsightsCard()
-        }
+    @ViewBuilder
+    private var insightsPane: some View {
+        paneHeader("Insights", "Patterns Paya found in your data (associations, not proof)")
+        GymBrainSummaryCard(sessionCount: viewModel.allSessions.count)
+        GymExtrasCard(sessionCount: viewModel.allSessions.count)
+        CorrelationInsightsCard()
     }
 }

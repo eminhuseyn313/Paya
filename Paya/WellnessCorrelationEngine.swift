@@ -72,7 +72,7 @@ enum WellnessCorrelationEngine {
            let humidity = await WeatherService.shared.currentHumidity(), humidity >= 70 {
             humidityInsight = Insight(
                 icon: "humidity.fill", colorHex: "0891B2",
-                text: "Humidity is \(Int(humidity))% today and you logged \(todaysPain)/10 joint pain — some people notice joints feel worse in high humidity, though the evidence for this is mixed. Worth tracking whether it's a real pattern for you specifically."
+                text: Tr.f("Humidity is %lld%% today and you logged %lld/10 joint pain — some people notice joints feel worse in high humidity, though the evidence for this is mixed. Worth tracking whether it's a real pattern for you specifically.", Int(humidity), todaysPain)
             )
         }
 
@@ -97,11 +97,11 @@ enum WellnessCorrelationEngine {
             let time = meal.loggedAt.formatted(date: .omitted, time: .shortened)
             let occurrences = recordAndCountRecurrence(kind: "mealHR", pid: pid, today: startOfDay, context: context)
             let recurrenceNote = occurrences >= 2
-                ? " This is the \(ordinal(occurrences)) time in the last month — starting to look like a real pattern, not noise."
-                : " Worth watching if it repeats."
+                ? " " + Tr.f("This is the %1$@ time in the last month — starting to look like a real pattern, not noise.", ordinal(occurrences), occurrences)
+                : " " + Tr.t("Worth watching if it repeats.")
             insights.append(Insight(
                 icon: "fork.knife.circle.fill", colorHex: "F97316",
-                text: "Heart rate ran ~\(Int(delta))bpm above today's average in the 90 minutes after \(meal.name.lowercased()) (\(time))." + recurrenceNote
+                text: Tr.f("Heart rate ran ~%lldbpm above today's average in the 90 minutes after %@ (%@).", Int(delta), meal.name.lowercased(), time) + recurrenceNote
             ))
         }
 
@@ -120,11 +120,11 @@ enum WellnessCorrelationEngine {
                 if gapAvg - baselineHR >= 5 {
                     let occurrences = recordAndCountRecurrence(kind: "hydrationHR", pid: pid, today: startOfDay, context: context)
                     let recurrenceNote = occurrences >= 2
-                        ? " This is the \(ordinal(occurrences)) time this month a long water gap has lined up with elevated heart rate."
+                        ? " " + Tr.f("This is the %1$@ time this month a long water gap has lined up with elevated heart rate.", ordinal(occurrences), occurrences)
                         : ""
                     insights.append(Insight(
                         icon: "drop.circle.fill", colorHex: "0891B2",
-                        text: "You went \(String(format: "%.1f", gap.hours))h without logging water this \(partOfDay(gap.start)), and heart rate ran higher than your average over that stretch." + recurrenceNote
+                        text: Tr.f("You went %@h without logging water this %@, and heart rate ran higher than your average over that stretch.", String(format: "%.1f", gap.hours), Tr.t(partOfDay(gap.start))) + recurrenceNote
                     ))
                 }
             }

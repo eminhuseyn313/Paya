@@ -110,12 +110,13 @@ enum MuscleActivationEngine {
 /// One drawable region on the front or back body silhouette.
 enum BodyRegion: String, CaseIterable {
     case chest, frontDelts, biceps, abs, quads      // front
+    case forearms, lowerBack
     case rearDelts, back, triceps, glutes, hamstrings, calves   // back
 
     var isFront: Bool {
         switch self {
-        case .chest, .frontDelts, .biceps, .abs, .quads: return true
-        case .rearDelts, .back, .triceps, .glutes, .hamstrings, .calves: return false
+        case .chest, .frontDelts, .biceps, .abs, .quads, .forearms: return true
+        case .rearDelts, .back, .triceps, .glutes, .hamstrings, .calves, .lowerBack: return false
         }
     }
 
@@ -132,6 +133,8 @@ enum BodyRegion: String, CaseIterable {
         case .glutes: return "Glutes"
         case .hamstrings: return "Hamstrings"
         case .calves: return "Calves"
+        case .forearms: return "Forearms"
+        case .lowerBack: return "Lower back"
         }
     }
 }

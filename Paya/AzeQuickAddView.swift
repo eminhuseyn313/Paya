@@ -26,7 +26,7 @@ struct AzeQuickAddView: View {
                                 withAnimation(.spring(response: 0.25)) {
                                     selectedCategory = cat
                                 }
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                Haptics.light()
                             } label: {
                                 HStack(spacing: 5) {
                                     Image(systemName: cat.icon)
@@ -80,7 +80,7 @@ struct AzeQuickAddView: View {
                 PortionSheet(food: food) { grams in
                     let n = food.nutrition(grams: grams)
                     onAdd(food.name, n.protein, n.calories)
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    Haptics.success()
                     dismiss()
                 }
             }
@@ -93,7 +93,7 @@ struct AzeQuickAddView: View {
         } else {
             appState.profile.favoriteAzeFoodIds.append(food.id)
         }
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
     }
 }
 
@@ -268,7 +268,7 @@ struct PortionPresetButton: View {
             withAnimation(.spring(response: 0.25)) {
                 current = grams
             }
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.light()
         } label: {
             Text(label)
                 .font(.caption.weight(.semibold))

@@ -4,6 +4,7 @@ import SwiftUI
 /// there is no wearable/baseline data yet. Explains how to get a real score.
 struct ReadinessEmptySheet: View {
     @Environment(\.dismiss) private var dismiss
+    @State private var showWearableSetup = false
 
     var body: some View {
         NavigationStack {
@@ -23,9 +24,24 @@ struct ReadinessEmptySheet: View {
                 }
                 .font(.subheadline)
                 .foregroundColor(Pulse.textPrimary)
+
+                Button {
+                    showWearableSetup = true
+                } label: {
+                    Label("Set up Apple Health", systemImage: "heart.text.square")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Pulse.recovery)
+
                 Spacer()
             }
             .padding(24)
+            .sheet(isPresented: $showWearableSetup) {
+                ConnectWearableView(biometrics: BiometricStore.shared)
+                    .presentationDetents([.large])
+            }
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Pulse.canvasFallback.ignoresSafeArea())
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }

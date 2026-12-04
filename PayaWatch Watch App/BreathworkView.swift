@@ -105,7 +105,7 @@ struct BreathworkView: View {
             ProgressView()
                 .tint(breathColor)
 
-            Text(phase == .measuring ? "Measuring baseline HRV…" : "Measuring post HRV…")
+            Text(phase == .measuring ? String(localized: "Measuring baseline HRV…") : "Measuring post HRV…")
                 .font(.pulse(size: 12, weight: .bold, design: .rounded))
                 .foregroundColor(WatchPulse.textPrimary)
 
@@ -120,7 +120,7 @@ struct BreathworkView: View {
 
     private var breathingView: some View {
         VStack(spacing: 6) {
-            Text(isInhaling ? "BREATHE IN" : "BREATHE OUT")
+            Text(isInhaling ? String(localized: "BREATHE IN") : String(localized: "BREATHE OUT"))
                 .font(.pulse(size: 10, weight: .black, design: .rounded))
                 .foregroundColor(breathColor)
                 .tracking(0.5)

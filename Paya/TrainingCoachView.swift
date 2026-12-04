@@ -243,6 +243,6 @@ struct TrainingCoachView: View {
         isRebuilding = false
         rebuiltMessage = "Program rebuilt with \(target.displayName) focus."
         didRebuild = true
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
     }
 }

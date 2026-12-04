@@ -29,9 +29,25 @@ final class PurchaseManager {
 
     // MARK: State
 
-    var isPro: Bool = false {
-        didSet { UserDefaults.standard.set(isPro, forKey: "paya_is_pro") }
+    /// Pro via this device's purchase / promo / debug developer bypass.
+    var storePro: Bool = false {
+        didSet { UserDefaults.standard.set(storePro, forKey: "paya_is_pro") }
     }
+    /// Effective Pro = store entitlement OR a server role (pro/admin). Derived on purpose: the role
+    /// can never be overwritten by a late StoreKit check finishing after the role arrives.
+    var isPro: Bool { storePro || role.grantsPro }
+    // MARK: Role (server-side, set only in Supabase `user_roles`; the app can read but never write it)
+    //   free  → default, no row needed
+    //   pro   → paying customer granted outside StoreKit (web purchase, comp, support)
+    //   admin → owner/staff: full Pro access
+    enum UserRole: String {
+        case free, pro, admin
+        var grantsPro: Bool { self != .free }
+        var displayName: String {
+            switch self { case .free: return "Free"; case .pro: return "Pro"; case .admin: return "Admin" }
+        }
+    }
+    var role: UserRole = UserRole(rawValue: UserDefaults.standard.string(forKey: "paya_role") ?? "") ?? .free
     var product: Product? = nil
     var purchaseState: PurchaseState = .idle
 
@@ -50,7 +66,7 @@ final class PurchaseManager {
 
     init() {
         // Check saved state immediately for instant UI
-        isPro = UserDefaults.standard.bool(forKey: "paya_is_pro")
+        storePro = UserDefaults.standard.bool(forKey: "paya_is_pro")
     }
 
     // Developer emails that always get Pro access.
@@ -98,7 +114,7 @@ final class PurchaseManager {
     /// isDeveloper is false — this method catches the post-auth case.
     func checkDeveloperAccess() {
         if isDeveloper {
-            isPro = true  // didSet writes to UserDefaults
+            storePro = true  // didSet writes to UserDefaults
         }
     }
 
@@ -106,7 +122,31 @@ final class PurchaseManager {
     /// access to SupabaseClient.shared during its own initialization.
     func checkDeveloperAccess(email: String?) {
         guard let email, Self.developerEmails.contains(email.lowercased()) else { return }
-        isPro = true  // didSet writes to UserDefaults
+        storePro = true  // didSet writes to UserDefaults
+    }
+
+    // MARK: - Role (Supabase)
+
+    /// Reads this account's role from Supabase. Pro access = StoreKit purchase OR a pro/admin role.
+    /// Network failure keeps the last known role (so an admin isn't locked out offline).
+    func refreshRole() async {
+        guard let uid = SupabaseClient.shared.userId else { return }
+        do {
+            let rows = try await SupabaseClient.shared.fetchRaw(table: "user_roles", query: "user_id=eq.\(uid.uuidString)")
+            let newRole = UserRole(rawValue: (rows.first?["role"] as? String) ?? "free") ?? .free
+            role = newRole
+            UserDefaults.standard.set(newRole.rawValue, forKey: "paya_role")
+            if !newRole.grantsPro { await refreshEntitlements() }
+        } catch {
+            // keep cached role
+        }
+    }
+
+    /// Sign-out: roles belong to the account. Drop it and fall back to the device's StoreKit entitlement.
+    func clearRole() {
+        role = .free
+        UserDefaults.standard.removeObject(forKey: "paya_role")
+        Task { await refreshEntitlements() }
     }
 
     // MARK: - Load Product
@@ -165,22 +205,23 @@ final class PurchaseManager {
         purchaseState = .loading
         try? await AppStore.sync()
         await refreshEntitlements()
-        purchaseState = isPro ? .restored : .idle
+        purchaseState = storePro ? .restored : .idle
     }
 
     // MARK: - Entitlements
 
     private func refreshEntitlements() async {
+        // Server-granted roles (pro/admin) keep Pro regardless of StoreKit state
         // Developer accounts always keep Pro regardless of StoreKit state
         if isDeveloper {
-            isPro = true
+            storePro = true
             UserDefaults.standard.set(true, forKey: "paya_is_pro")
             return
         }
 
         // Promo codes are also immune to StoreKit entitlement checks
         if wasPromoRedeemed {
-            isPro = true
+            storePro = true
             return
         }
 
@@ -195,19 +236,19 @@ final class PurchaseManager {
             }
         }
 
-        isPro = foundPro
+        storePro = foundPro
         UserDefaults.standard.set(foundPro, forKey: "paya_is_pro")
     }
 
     private func handleVerified(_ transaction: StoreKit.Transaction) async {
         if transaction.productID == Self.proProductID
             && transaction.revocationDate == nil {
-            isPro = true
+            storePro = true
             UserDefaults.standard.set(true, forKey: "paya_is_pro")
         } else if transaction.productID == Self.proProductID
             && transaction.revocationDate != nil {
             // Refunded
-            isPro = false
+            storePro = false
             UserDefaults.standard.set(false, forKey: "paya_is_pro")
         }
 
@@ -249,7 +290,7 @@ final class PurchaseManager {
         let normalized = code.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         let hash = Self.sha256(normalized)
         if Self.validPromoHashes.contains(hash) {
-            isPro = true
+            storePro = true
             UserDefaults.standard.set(true, forKey: "paya_is_pro")
             UserDefaults.standard.set(hash, forKey: "paya_promo_code_used")
             purchaseState = .purchased

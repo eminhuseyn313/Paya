@@ -1,5 +1,6 @@
 import Foundation
 import WatchConnectivity
+import WatchKit
 
 // MARK: - Watch Connectivity Manager (watchOS side)
 // Mirrors the iPhone's active session + water total, and sends set-logged /
@@ -78,8 +79,15 @@ final class WatchConnectivityManager: NSObject {
     // locally by SessionView (against its own ticking `now`) so there's no
     // ongoing WCSession traffic just to keep a clock running.
     var restEndDate: Date? = nil
+    private var lastRestNudgeHandled: Date = .distantPast
     var restTotalSeconds: Int = 0
     var exerciseProgress: String = ""
+    var exerciseId: String = ""
+    var supersetNote: String? = nil
+    /// One-line coaching comment from the phone, shown on the rest screen.
+    var coachLine: String? = nil
+    struct ExerciseItem: Identifiable { let id: String; let name: String; let done: Int; let total: Int }
+    var exerciseList: [ExerciseItem] = []
 
     /// Brief "Logged!" confirmation while we wait for the phone's next-set
     /// snapshot to arrive — previously the UI dropped straight to "No active
@@ -112,7 +120,7 @@ final class WatchConnectivityManager: NSObject {
     /// queues and delivers in order whenever the phone is next available —
     /// even hours later. Each set carries a unique id so a set that arrives
     /// both ways is only applied once on the phone.
-    func logSet(weightKg: Double, reps: Int, detected: Int? = nil, hrRecovery: Int? = nil) {
+    func logSet(weightKg: Double, reps: Int, detected: Int? = nil, hrRecovery: Int? = nil, effort: [String: Any] = [:]) {
         if OfflineSessionManager.shared.isActive {
             OfflineSessionManager.shared.logSet(weightKg: weightKg, reps: reps)
             justLoggedSet = true
@@ -123,9 +131,12 @@ final class WatchConnectivityManager: NSObject {
         var payload: [String: Any] = [
             "action": "logSet", "weightKg": weightKg, "reps": reps,
             "setId": UUID().uuidString,
+            "exerciseId": exerciseId,
         ]
         if let detected { payload["detectedReps"] = detected }
         if let hrRecovery { payload["hrRecovery"] = hrRecovery }
+        // Per-rep timing + HR for the phone's Set Effort Check (suggestion-only; no raw samples).
+        payload.merge(effort) { current, _ in current }
         if WCSession.default.isReachable {
             WCSession.default.sendMessage(payload, replyHandler: nil, errorHandler: { [weak self] _ in
                 WCSession.default.transferUserInfo(payload)
@@ -200,6 +211,13 @@ final class WatchConnectivityManager: NSObject {
         WCSession.default.transferUserInfo(payload)   // delivered whenever the phone is next available
     }
 
+    /// Ask the phone to switch the current exercise (watch has no other way to change it).
+    func selectExercise(_ id: String) {
+        guard WCSession.default.activationState == .activated, WCSession.default.isReachable else { return }
+        exerciseId = id
+        WCSession.default.sendMessage(["action": "selectExercise", "exerciseId": id], replyHandler: nil, errorHandler: nil)
+    }
+
     func skipRest() {
         if OfflineSessionManager.shared.isActive { OfflineSessionManager.shared.skipRest(); return }
         guard WCSession.default.activationState == .activated else { return }
@@ -266,6 +284,12 @@ final class WatchConnectivityManager: NSObject {
         }
     }
 
+    /// Called when the phone launched this app via startWatchApp(with:) at session start.
+    func startPhoneLaunchedWorkout() {
+        suppressAutoStart = false
+        startWorkoutForHR()
+    }
+
     private func stopWorkoutForHR() {
         WorkoutManager.shared.end()
     }
@@ -317,7 +341,9 @@ final class WatchConnectivityManager: NSObject {
                 return WatchMed(id: id, name: name, dose: r["dose"] as? String ?? "", taken: r["taken"] as? Bool ?? false)
             }
         }
-        if let id = c["flareAlertId"] as? String, !id.isEmpty, id != lastSeenFlareAlert {
+        // Never pop a full-screen flare alert mid-workout; it stays unseen and
+        // shows once the session ends.
+        if !sessionActive, let id = c["flareAlertId"] as? String, !id.isEmpty, id != lastSeenFlareAlert {
             lastSeenFlareAlert = id
             UserDefaults.standard.set(id, forKey: "paya_watch_last_flare_alert")
             flareAlertBanner = flareSummary.isEmpty ? "Flare risk is rising over the next 24–48 h." : flareSummary
@@ -358,6 +384,7 @@ final class WatchConnectivityManager: NSObject {
     }
 
     private func apply(_ context: [String: Any]) {
+        if let live = context["liveSetCues"] as? Bool { MotionSetDetector.shared.liveCuesEnabled = live }
         applyHealth(context)
         OfflineSessionManager.shared.loadPlan(from: context)
         if OfflineSessionManager.shared.isActive {
@@ -392,6 +419,17 @@ final class WatchConnectivityManager: NSObject {
         waterMl = context["waterMl"] as? Int ?? waterMl
         waterTargetMl = context["waterTargetMl"] as? Int ?? waterTargetMl
         exerciseProgress = context["exerciseProgress"] as? String ?? exerciseProgress
+        exerciseId = context["exerciseId"] as? String ?? exerciseId
+        supersetNote = context["supersetNote"] as? String
+        coachLine = context["coachLine"] as? String
+        if let list = context["exerciseList"] as? [[String: Any]] {
+            exerciseList = list.compactMap {
+                guard let id = $0["id"] as? String, let name = $0["name"] as? String else { return nil }
+                return ExerciseItem(id: id, name: name, done: $0["done"] as? Int ?? 0, total: $0["total"] as? Int ?? 0)
+            }
+        }
+        // Follow the iPhone app's language (applies the next time the watch app opens).
+        if let lang = context["lang"] as? String { UserDefaults.standard.set([lang], forKey: "AppleLanguages") }
         prefersLbs = context["prefersLbs"] as? Bool ?? prefersLbs
         maxHR = context["maxHR"] as? Int ?? maxHR
         previousWeightKg = context["previousWeightKg"] as? Double
@@ -414,6 +452,15 @@ final class WatchConnectivityManager: NSObject {
             restTotalSeconds = restTotal
         } else {
             restEndDate = nil
+        }
+
+        // Smart-rest nudge from the phone: one soft tap when HR has recovered.
+        // Only honour a fresh, not-yet-seen timestamp (the context key persists).
+        if let nudge = context["restNudgeAt"] as? Date,
+           nudge > lastRestNudgeHandled,
+           Date().timeIntervalSince(nudge) < 30 {
+            lastRestNudgeHandled = nudge
+            WKInterfaceDevice.current().play(.directionUp)
         }
 
         // Readiness from the phone's ReadinessEngine (baseline-relative)

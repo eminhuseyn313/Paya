@@ -33,9 +33,9 @@ struct QuickCheckInView: View {
                         .tracking(0.5)
 
                     HStack(spacing: 8) {
-                        energyButton(level: 1, label: "Low", icon: "battery.25percent")
+                        energyButton(level: 1, label: String(localized: "Low"), icon: "battery.25percent")
                         energyButton(level: 2, label: "OK", icon: "battery.50percent")
-                        energyButton(level: 3, label: "High", icon: "battery.100percent")
+                        energyButton(level: 3, label: String(localized: "High"), icon: "battery.100percent")
                     }
                 }
 
@@ -158,19 +158,19 @@ struct QuickCheckInView: View {
 
     private var energyLabel: String {
         switch energy {
-        case 1: return "low"
-        case 3: return "high"
+        case 1: return String(localized: "low")
+        case 3: return String(localized: "high")
         default: return "ok"
         }
     }
 
     private var sorenessLabel: String {
         switch soreness {
-        case 1: return "No soreness"
-        case 2: return "A little tight"
-        case 3: return "Moderate"
-        case 4: return "Very sore"
-        default: return "Extremely sore"
+        case 1: return String(localized: "No soreness")
+        case 2: return String(localized: "A little tight")
+        case 3: return String(localized: "Moderate")
+        case 4: return String(localized: "Very sore")
+        default: return String(localized: "Extremely sore")
         }
     }
 

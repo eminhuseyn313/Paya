@@ -40,14 +40,16 @@ struct BathroomTrackingCard: View {
     private var todaysLogs: [BathroomLog] {
         let cal = Calendar.current
         let pid = ActiveProfile.id
+        // The query already sorts newest first, so filtering preserves the
+        // display order without another sort on every view update.
         return allLogs.filter { $0.profileId == pid && cal.isDateInToday($0.date) }
-            .sorted { $0.date > $1.date }
     }
 
-    private var poopCount: Int { todaysLogs.filter { $0.type == "poop" }.count }
-    private var peeCount: Int { todaysLogs.filter { $0.type == "pee" }.count }
-
     var body: some View {
+        let todayLogs = todaysLogs
+        let poopCount = todayLogs.filter { $0.type == "poop" }.count
+        let peeCount = todayLogs.filter { $0.type == "pee" }.count
+
         VStack(spacing: 12) {
             // Header
             HStack {
@@ -214,7 +216,7 @@ struct BathroomLogSheet: View {
                                 ForEach(1...7, id: \.self) { scale in
                                     Button {
                                         bristolScale = scale
-                                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                        Haptics.light()
                                     } label: {
                                         Text("\(scale)")
                                             .font(.pulse(size: 14, weight: .bold, design: .rounded))
@@ -278,7 +280,7 @@ struct BathroomLogSheet: View {
         )
         modelContext.insert(log)
         try? modelContext.save()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         dismiss()
     }
 

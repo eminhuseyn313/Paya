@@ -17,7 +17,9 @@ enum LocalDataWiper {
     @MainActor
     static func wipeAll(context: ModelContext) {
         WatchTelemetryStore.clear()
+        SetEffortHistory.clear()
         WatchWorkoutSummaryStore.clear()
+        ActivitySummaryStore.clear()
         UserDefaults.standard.removeObject(forKey: "paya_imported_offline_sessions")
         let types: [any PersistentModel.Type] = [
             TrainingSession.self,

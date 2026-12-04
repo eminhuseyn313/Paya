@@ -74,7 +74,8 @@ struct DoctorReportView: View {
             daysBack: daysBack,
             profileName: appState.profile.name,
             context: modelContext,
-            progress: genProgress
+            progress: genProgress,
+            sexRaw: appState.profile.sexRaw
         )
         let data = DoctorReportPDF.render(report)
         pdfData = data

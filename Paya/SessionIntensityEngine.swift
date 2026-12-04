@@ -30,6 +30,9 @@ enum SessionIntensityEngine {
         case vigorous = "Vigorous"
         case nearMax = "Near-max"
 
+        /// Localized display name (rawValue stays the English key).
+        var label: String { Tr.t(rawValue) }
+
         var colorHex: String {
             switch self {
             case .noData: return "9CA3AF"

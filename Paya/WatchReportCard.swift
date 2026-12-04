@@ -49,14 +49,14 @@ struct WatchReportCard: View {
                 row("Sets logged from watch", "\(events.count)")
 
                 if detected.isEmpty {
-                    row("Auto-detect suggestions", "none yet")
+                    row("Auto-detect suggestions", Tr.t("none yet"))
                 } else {
                     row("Auto-detect suggestions", "\(detected.count)")
                     row("Rep count exactly right", "\(Int((Double(exact) / Double(detected.count) * 100).rounded()))%")
                     row("Within ±1 rep", "\(Int((Double(within1) / Double(detected.count) * 100).rounded()))%")
                     if WatchTelemetryStore.repOffset != 0 {
                         let o = WatchTelemetryStore.repOffset
-                        row("Personal calibration", "\(o > 0 ? "+" : "")\(o) rep")
+                        row("Personal calibration", Tr.f("%@%lld rep", o > 0 ? "+" : "", o))
                         Text("Auto-detect was consistently off in one direction for you, so its suggestions are shifted. Based on your last logged sets.")
                             .font(.pulse(size: 11)).foregroundColor(Pulse.textTertiary)
                     } else if WatchTelemetryStore.calibrationSamples() < WatchTelemetryStore.minSamples {
@@ -70,7 +70,7 @@ struct WatchReportCard: View {
                 }
 
                 if let avg = avgRecovery {
-                    row("Avg heart-rate drop in rest", "−\(avg) bpm")
+                    row("Avg heart-rate drop in rest", Tr.f("−%lld bpm", avg))
                     ForEach(recoveryByExercise, id: \.name) { item in
                         HStack {
                             Text(item.name).font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary).lineLimit(1)

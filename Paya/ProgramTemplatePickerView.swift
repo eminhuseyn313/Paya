@@ -50,7 +50,7 @@ struct ProgramTemplatePickerView: View {
             )?.volumeAdjustment
         } ?? nil
         ProgramInstaller.install(template, context: modelContext, volumeAdjustment: adjustment ?? nil)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         onInstalled()
         dismiss()
     }
@@ -80,7 +80,7 @@ struct ProgramTemplatePickerView: View {
                                     withAnimation(.spring(response: 0.25)) {
                                         selectedTier = tier
                                     }
-                                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                    Haptics.light()
                                 } label: {
                                     VStack(spacing: 3) {
                                         Image(systemName: tier.icon)

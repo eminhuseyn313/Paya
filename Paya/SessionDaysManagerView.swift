@@ -31,7 +31,7 @@ struct SessionDaysManagerView: View {
                     Button {
                         _ = TrainingDayStore.addDay(context: modelContext)
                         reload()
-                        UINotificationFeedbackGenerator().notificationOccurred(.success)
+                        Haptics.success()
                     } label: {
                         HStack {
                             Image(systemName: "plus.circle.fill")
@@ -76,7 +76,7 @@ struct SessionDaysManagerView: View {
                     if let day = dayToDelete {
                         TrainingDayStore.delete(day, context: modelContext)
                         reload()
-                        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                        Haptics.warning()
                     }
                     dayToDelete = nil
                 }

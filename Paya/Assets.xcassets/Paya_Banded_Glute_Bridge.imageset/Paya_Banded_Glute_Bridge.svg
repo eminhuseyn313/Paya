@@ -1,0 +1,5 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+  <g fill="none" stroke="#9CA3AF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="25,205 215,205"/><circle cx="40" cy="188" r="14"/><polyline points="56,193 130,150"/><polyline points="130,150 175,160 168,203"/><polyline points="60,194 100,201"/><ellipse cx="152" cy="150" rx="6" ry="16" stroke-width="4" transform="rotate(20 152 150)"/>
+  </g>
+</svg>

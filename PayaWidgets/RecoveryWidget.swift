@@ -1,6 +1,54 @@
 import WidgetKit
 import SwiftUI
 
+// Widgets run in their own process without the app's string catalog, so the few strings
+// they show are translated here, driven by the in-app language the app mirrors into the
+// shared App Group ("paya_language"). Exercise names are never translated.
+enum WL {
+    static let az: [String: String] = [
+        "RECOVERY": "BƏRPA",
+        "Rest day": "İstirahət günü",
+        "NUTRITION": "QİDALANMA",
+        "protein": "zülal",
+        "Open Paya to sync": "Sinxronizasiya üçün Paya-nı açın",
+        "HYDRATION": "SU",
+        "ml": "ml",
+        "Target reached": "Hədəfə çatdınız",
+        "TODAY": "BU GÜN",
+        "Rest Day": "İstirahət günü",
+        "Open Paya to start": "Başlamaq üçün Paya-nı açın",
+        "No data": "Məlumat yoxdur",
+        "Training day": "Məşq günü",
+        "Primed": "Hazır",
+        "Steady": "Sabit",
+        "Go easier": "Yüngül gedin",
+        "Recovery day": "Bərpa günü",
+        "Recovery & Today": "Bərpa və bu gün",
+        "Recovery score, training day, protein, calories, and water at a glance.": "Bərpa balı, məşq günü, zülal, kalori və su bir baxışda.",
+        "Nutrition": "Qidalanma",
+        "Protein, calorie, and water intake progress for today.": "Bu günün zülal, kalori və su irəliləyişi.",
+        "Hydration": "Su",
+        "Water intake progress with glasses remaining.": "Su qəbulu və qalan stəkanlar.",
+        "Today's Training": "Bu günün məşqi",
+        "Today's workout plan with exercise preview.": "Bu günün məşq planı və hərəkətlərin önizləməsi.",
+        "glasses to go": "stəkan qalıb",
+        "more": "daha çox",
+        "day streak": "gün ardıcıllıq",
+        "Protein": "Zülal",
+        "Calories": "Kalori",
+        "Cal": "Kal",
+        "Water": "Su"
+    ]
+    static var isAz: Bool {
+        let d = UserDefaults(suiteName: "group.Paya.Paya.shared")
+        let l = d?.string(forKey: "paya_language") ?? "system"
+        if l == "az" { return true }
+        if l == "system" { return (Locale.preferredLanguages.first ?? "").hasPrefix("az") }
+        return false
+    }
+    static func t(_ s: String) -> String { isAz ? (az[s] ?? s) : s }
+}
+
 struct PayaWidgetSnapshot: Codable {
     var recoveryScore: Int?
     var recoveryBand: String?
@@ -118,7 +166,7 @@ private struct SmallRecoveryView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
                 Circle().fill(bandColor).frame(width: 8, height: 8)
-                Text("RECOVERY")
+                Text(WL.t("RECOVERY"))
                     .font(.system(size: 9, weight: .bold))
                     .foregroundColor(.secondary)
             }
@@ -126,7 +174,7 @@ private struct SmallRecoveryView: View {
             Text(snapshot.recoveryScore.map { "\($0)" } ?? "—")
                 .font(.system(size: 36, weight: .bold, design: .rounded))
 
-            Text(snapshot.recoveryBand ?? "No data")
+            Text(WL.t(snapshot.recoveryBand ?? "No data"))
                 .font(.system(size: 11, weight: .medium))
                 .foregroundColor(bandColor)
 
@@ -136,12 +184,12 @@ private struct SmallRecoveryView: View {
                 HStack(spacing: 3) {
                     Image(systemName: "dumbbell.fill")
                         .font(.system(size: 8))
-                    Text(label)
+                    Text(WL.t(label))
                         .font(.system(size: 10, weight: .semibold))
                 }
                 .lineLimit(1)
             } else {
-                Text("Rest day")
+                Text(WL.t("Rest day"))
                     .font(.system(size: 10, weight: .medium))
                     .foregroundColor(.secondary)
             }
@@ -167,13 +215,13 @@ private struct MediumRecoveryView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Circle().fill(bandColor).frame(width: 7, height: 7)
-                    Text("RECOVERY")
+                    Text(WL.t("RECOVERY"))
                         .font(.system(size: 9, weight: .bold))
                         .foregroundColor(.secondary)
                 }
                 Text(snapshot.recoveryScore.map { "\($0)" } ?? "—")
                     .font(.system(size: 32, weight: .bold, design: .rounded))
-                Text(snapshot.recoveryBand ?? "No data")
+                Text(WL.t(snapshot.recoveryBand ?? "No data"))
                     .font(.system(size: 11, weight: .medium))
                     .foregroundColor(bandColor)
 
@@ -182,12 +230,12 @@ private struct MediumRecoveryView: View {
                 if snapshot.isTrainingDay {
                     HStack(spacing: 3) {
                         Image(systemName: "dumbbell.fill").font(.system(size: 8))
-                        Text(snapshot.trainingDayLabel ?? "Training day")
+                        Text(snapshot.trainingDayLabel ?? WL.t("Training day"))
                             .font(.system(size: 10, weight: .semibold))
                     }
                     .lineLimit(1)
                 } else {
-                    Text("Rest day")
+                    Text(WL.t("Rest day"))
                         .font(.system(size: 10)).foregroundColor(.secondary)
                 }
             }
@@ -229,7 +277,7 @@ private struct SmallNutritionView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("NUTRITION")
+            Text(WL.t("NUTRITION"))
                 .font(.system(size: 9, weight: .bold))
                 .foregroundColor(.secondary)
 
@@ -237,7 +285,7 @@ private struct SmallNutritionView: View {
                 Text("\(Int(snapshot.proteinG))g")
                     .font(.system(size: 28, weight: .bold, design: .rounded))
                     .foregroundColor(Color(red: 0.15, green: 0.39, blue: 0.92))
-                Text("protein")
+                Text(WL.t("protein"))
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
             }
@@ -257,7 +305,7 @@ private struct MediumNutritionView: View {
     var body: some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("NUTRITION")
+                Text(WL.t("NUTRITION"))
                     .font(.system(size: 9, weight: .bold))
                     .foregroundColor(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -270,7 +318,7 @@ private struct MediumNutritionView: View {
                             .foregroundColor(.secondary)
                     }
                 }
-                Text("protein")
+                Text(WL.t("protein"))
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
                 Spacer(minLength: 2)
@@ -307,7 +355,7 @@ private struct MiniProgress: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
-                Text(label).font(.system(size: 9, weight: .medium)).foregroundColor(.secondary)
+                Text(WL.t(label)).font(.system(size: 9, weight: .medium)).foregroundColor(.secondary)
                 Spacer()
                 Text(unit.isEmpty ? "\(Int(value))/\(Int(target))" : "\(Int(value))\(unit)")
                     .font(.system(size: 9, weight: .semibold))
@@ -330,7 +378,7 @@ private struct PlaceholderView: View {
             Image(systemName: "heart.text.square")
                 .font(.title3)
                 .foregroundColor(.secondary)
-            Text("Open Paya to sync")
+            Text(WL.t("Open Paya to sync"))
                 .font(.caption2)
                 .foregroundColor(.secondary)
         }
@@ -348,8 +396,8 @@ struct RecoveryWidget: Widget {
             RecoveryWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
-        .configurationDisplayName("Recovery & Today")
-        .description("Recovery score, training day, protein, calories, and water at a glance.")
+        .configurationDisplayName(WL.t("Recovery & Today"))
+        .description(WL.t("Recovery score, training day, protein, calories, and water at a glance."))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -362,8 +410,8 @@ struct NutritionWidget: Widget {
             NutritionWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
-        .configurationDisplayName("Nutrition")
-        .description("Protein, calorie, and water intake progress for today.")
+        .configurationDisplayName(WL.t("Nutrition"))
+        .description(WL.t("Protein, calorie, and water intake progress for today."))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -401,7 +449,7 @@ private struct SmallHydrationView: View {
                 Image(systemName: "drop.fill")
                     .font(.system(size: 10))
                     .foregroundColor(.cyan)
-                Text("HYDRATION")
+                Text(WL.t("HYDRATION"))
                     .font(.system(size: 9, weight: .bold))
                     .foregroundColor(.secondary)
             }
@@ -410,7 +458,7 @@ private struct SmallHydrationView: View {
                 Text("\(snapshot.waterMl)")
                     .font(.system(size: 28, weight: .bold, design: .rounded))
                     .foregroundColor(.cyan)
-                Text("ml")
+                Text(WL.t("ml"))
                     .font(.system(size: 12, weight: .medium))
                     .foregroundColor(.secondary)
             }
@@ -426,7 +474,7 @@ private struct SmallHydrationView: View {
             Spacer(minLength: 2)
 
             if glassesLeft > 0 {
-                Text("\(glassesLeft) glasses to go")
+                Text("\(glassesLeft) \(WL.t("glasses to go"))")
                     .font(.system(size: 10, weight: .medium))
                     .foregroundColor(.secondary)
             } else {
@@ -434,7 +482,7 @@ private struct SmallHydrationView: View {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 10))
                         .foregroundColor(.cyan)
-                    Text("Target reached")
+                    Text(WL.t("Target reached"))
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundColor(.cyan)
                 }
@@ -452,8 +500,8 @@ struct HydrationWidget: Widget {
             HydrationWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
-        .configurationDisplayName("Hydration")
-        .description("Water intake progress with glasses remaining.")
+        .configurationDisplayName(WL.t("Hydration"))
+        .description(WL.t("Water intake progress with glasses remaining."))
         .supportedFamilies([.systemSmall])
     }
 }
@@ -481,17 +529,17 @@ private struct SmallTrainingView: View {
                 Image(systemName: "dumbbell.fill")
                     .font(.system(size: 10))
                     .foregroundColor(snapshot.isTrainingDay ? Color(red: 0.02, green: 0.59, blue: 0.41) : .secondary)
-                Text("TODAY")
+                Text(WL.t("TODAY"))
                     .font(.system(size: 9, weight: .bold))
                     .foregroundColor(.secondary)
             }
 
             if snapshot.isTrainingDay, let label = snapshot.trainingDayLabel {
-                Text(label)
+                Text(WL.t(label))
                     .font(.system(size: 16, weight: .bold))
                     .lineLimit(2)
             } else {
-                Text("Rest Day")
+                Text(WL.t("Rest Day"))
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(.secondary)
             }
@@ -512,13 +560,13 @@ private struct SmallTrainingView: View {
                         }
                     }
                     if exercises.count > 3 {
-                        Text("+\(exercises.count - 3) more")
+                        Text("+\(exercises.count - 3) \(WL.t("more"))")
                             .font(.system(size: 8, weight: .medium))
                             .foregroundColor(.secondary)
                     }
                 }
             } else if snapshot.isTrainingDay {
-                Text("Open Paya to start")
+                Text(WL.t("Open Paya to start"))
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
             } else {
@@ -527,7 +575,7 @@ private struct SmallTrainingView: View {
                         Image(systemName: "flame.fill")
                             .font(.system(size: 10))
                             .foregroundColor(.orange)
-                        Text("\(snapshot.streak) day streak")
+                        Text("\(snapshot.streak) \(WL.t("day streak"))")
                             .font(.system(size: 10, weight: .semibold))
                     }
                 }
@@ -545,8 +593,8 @@ struct TrainingWidget: Widget {
             TrainingWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
         }
-        .configurationDisplayName("Today's Training")
-        .description("Today's workout plan with exercise preview.")
+        .configurationDisplayName(WL.t("Today's Training"))
+        .description(WL.t("Today's workout plan with exercise preview."))
         .supportedFamilies([.systemSmall])
     }
 }

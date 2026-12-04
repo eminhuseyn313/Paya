@@ -18,14 +18,16 @@ class ImageCache {
     // Dedupe concurrent requests for the same URL+size
     private var inflightTasks: [String: Task<UIImage?, Never>] = [:]
 
-    private var cacheDirectory: URL {
-        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
-        let dir = base.appendingPathComponent("ExerciseImages")
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir
-    }
+    private let cacheDirectory: URL
+    private var lastDiskCacheMaintenance = Date.distantPast
 
     init() {
+        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        let directory = base.appendingPathComponent("ExerciseImages", isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        cacheDirectory = directory
+
         memoryCache.countLimit = 300
         memoryCache.totalCostLimit = 50 * 1024 * 1024   // 50 MB decoded images
     }
@@ -68,8 +70,9 @@ class ImageCache {
                 return nil
             }
 
-            // Persist original bytes to disk cache
-            try? data.write(to: diskPath)
+            // Disk writes and pruning run off the main actor so image loads
+            // don't hitch scrolling.
+            self.persistDownloadedData(data, to: diskPath)
 
             // Decode + downsample off-thread
             guard let image = await Self.decodeImage(
@@ -87,6 +90,61 @@ class ImageCache {
         let result = await task.value
         inflightTasks[cacheKey] = nil
         return result
+    }
+
+    private func persistDownloadedData(_ data: Data, to url: URL) {
+        let now = Date()
+        let shouldPrune = now.timeIntervalSince(lastDiskCacheMaintenance) >= 24 * 60 * 60
+        if shouldPrune {
+            lastDiskCacheMaintenance = now
+        }
+
+        Task.detached(priority: .utility) {
+            try? data.write(to: url, options: .atomic)
+            if shouldPrune {
+                Self.pruneDiskCache(at: url.deletingLastPathComponent())
+            }
+        }
+    }
+
+    nonisolated private static func pruneDiskCache(at directory: URL) {
+        let fileManager = FileManager.default
+        let resourceKeys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey]
+        guard let urls = try? fileManager.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: Array(resourceKeys),
+            options: [.skipsHiddenFiles]
+        ) else { return }
+
+        let entries = urls.compactMap { url -> (url: URL, size: Int, modifiedAt: Date)? in
+            guard let values = try? url.resourceValues(forKeys: resourceKeys),
+                  let modifiedAt = values.contentModificationDate else { return nil }
+            return (url, values.fileSize ?? 0, modifiedAt)
+        }
+        let expirationDate = Date().addingTimeInterval(-30 * 24 * 60 * 60)
+        var totalBytes = entries.reduce(0) { $0 + $1.size }
+
+        for entry in entries where entry.modifiedAt < expirationDate {
+            do {
+                try fileManager.removeItem(at: entry.url)
+                totalBytes -= entry.size
+            } catch {
+                continue
+            }
+        }
+
+        let maximumBytes = 128 * 1024 * 1024
+        guard totalBytes > maximumBytes else { return }
+
+        for entry in entries.sorted(by: { $0.modifiedAt < $1.modifiedAt }) {
+            guard totalBytes > maximumBytes else { break }
+            do {
+                try fileManager.removeItem(at: entry.url)
+                totalBytes -= entry.size
+            } catch {
+                continue
+            }
+        }
     }
 
     private func storeInMemory(_ image: UIImage, forKey key: NSString) {
@@ -176,6 +234,10 @@ class ImageCache {
     func clearAll() {
         memoryCache.removeAllObjects()
         try? FileManager.default.removeItem(at: cacheDirectory)
+        try? FileManager.default.createDirectory(
+            at: cacheDirectory,
+            withIntermediateDirectories: true
+        )
     }
 }
 

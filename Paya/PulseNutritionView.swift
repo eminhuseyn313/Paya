@@ -63,11 +63,11 @@ struct PulseNutritionView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 20) {
 
+                        // ━━━ Primary food logging action ━━━
+                        magicInputBar
+
                         // ━━━ Hero: Macro Rings ━━━
                         heroMacros
-
-                        // ━━━ Magic Input Bar ━━━
-                        magicInputBar
 
                         // ━━━ Section Picker ━━━
                         pulseSectionPicker
@@ -185,7 +185,14 @@ struct PulseNutritionView: View {
         let calorieTarget = vm.todaysLog?.calorieTarget
             ?? (appState.isTrainingDay ? appState.profile.trainingDayCalories : appState.profile.restDayCalories)
 
-        return HStack(spacing: 24) {
+        let proteinLeft = max(0, Int(proteinTarget - protein))
+        let caloriesLeft = Int(calorieTarget - calories)
+        let leftLine = caloriesLeft >= 0
+            ? Tr.f("Left today: %lld g protein · %lld kcal", proteinLeft, caloriesLeft)
+            : Tr.f("Protein left: %lld g · %lld kcal over target", proteinLeft, -caloriesLeft)
+
+        return VStack(spacing: 10) {
+        HStack(spacing: 24) {
             // Protein ring
             VStack(spacing: 8) {
                 ZStack {
@@ -241,6 +248,11 @@ struct PulseNutritionView: View {
             }
         }
         .frame(maxWidth: .infinity)
+        Text(verbatim: leftLine)
+            .font(.pulse(size: 15, weight: .semibold, design: .rounded))
+            .foregroundColor(Pulse.textPrimary)
+            .multilineTextAlignment(.center)
+        }
         .padding(.vertical, 8)
         .opacity(hasAppeared ? 1 : 0)
         .scaleEffect(hasAppeared ? 1 : 0.92)
@@ -250,50 +262,84 @@ struct PulseNutritionView: View {
     // MARK: - Magic Input Bar
 
     private var magicInputBar: some View {
-        VStack(spacing: 12) {
-            if FeatureFlags.externalAI {
-            // Primary: Voice log
-            Button { showDescribeFood = true } label: {
+        HStack(spacing: 10) {
+            Button {
+                if FeatureFlags.externalAI {
+                    showDescribeFood = true
+                } else {
+                    vm.showSearchSheet = true
+                }
+            } label: {
                 HStack(spacing: 12) {
-                    ZStack {
-                        Circle()
-                            .fill(Pulse.ai.opacity(0.15))
-                            .frame(width: 44, height: 44)
-                        Image(systemName: "mic.fill")
-                            .font(.pulse(size: 18))
-                            .foregroundColor(Pulse.ai)
-                    }
+                    Image(systemName: FeatureFlags.externalAI ? "mic.fill" : "magnifyingglass")
+                        .font(.pulse(size: 17, weight: .semibold))
+                        .foregroundColor(Pulse.ai)
+                        .frame(width: 40, height: 40)
+                        .background(Pulse.ai.opacity(0.15), in: Circle())
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Voice log")
+                        Text(FeatureFlags.externalAI ? "Describe your meal" : "Log food")
                             .font(.pulse(size: 15, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
-                        Text("\"I had two eggs and toast\" — we estimate the rest")
+                        Text(FeatureFlags.externalAI ? "Speak or type what you ate" : "Search the food library")
                             .font(.pulse(size: 11, weight: .medium))
                             .foregroundColor(Pulse.textTertiary)
-                            .lineLimit(1)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer()
+                    Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
                         .font(.pulse(size: 11, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
                 }
-                .pulseSurfaceGlow(color: Pulse.ai, padding: 14)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .pulseSurfaceGlow(color: Pulse.ai, padding: 12)
             }
             .buttonStyle(PulsePress())
-            }
 
-            // Secondary: Quick action chips
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    if FeatureFlags.externalAI {
-                        PulseChip(icon: "camera.fill", label: "Photo", color: Pulse.nutrition) { showPhotoEstimate = true }
+            Menu {
+                if FeatureFlags.externalAI {
+                    Button {
+                        showPhotoEstimate = true
+                    } label: {
+                        Label("Estimate from photo", systemImage: "camera")
                     }
-                    PulseChip(icon: "barcode.viewfinder", label: "Scan", color: Pulse.energy) { vm.showBarcodeScanner = true }
-                    PulseChip(icon: "doc.text.viewfinder", label: "Label", color: Pulse.recovery) { showLabelScanner = true }
-                    PulseChip(icon: "magnifyingglass", label: "Search", color: Pulse.hydration) { vm.showSearchSheet = true }
-                    PulseChip(icon: "plus", label: "Manual", color: Pulse.textSecondary) { showManualLogSheet = true }
                 }
+                Button {
+                    vm.showBarcodeScanner = true
+                } label: {
+                    Label("Scan barcode", systemImage: "barcode.viewfinder")
+                }
+                Button {
+                    showLabelScanner = true
+                } label: {
+                    Label("Scan nutrition label", systemImage: "doc.text.viewfinder")
+                }
+                Button {
+                    vm.showSearchSheet = true
+                } label: {
+                    Label("Search foods", systemImage: "magnifyingglass")
+                }
+                Button {
+                    showAzeQuickAdd = true
+                } label: {
+                    Label("Quick add local food", systemImage: "plus.circle")
+                }
+                Button {
+                    showManualLogSheet = true
+                } label: {
+                    Label("Enter manually", systemImage: "square.and.pencil")
+                }
+            } label: {
+                VStack(spacing: 4) {
+                    Image(systemName: "plus")
+                        .font(.pulse(size: 17, weight: .bold))
+                    Text("More")
+                        .font(.pulse(size: 10, weight: .semibold))
+                }
+                .foregroundColor(Pulse.nutrition)
+                .frame(width: 56, height: 56)
+                .background(Pulse.nutrition.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
             }
+            .accessibilityLabel("More ways to log food")
         }
     }
 
@@ -304,16 +350,18 @@ struct PulseNutritionView: View {
             ForEach(PulseNutritionSection.allCases) { s in
                 Button {
                     withAnimation(Pulse.Motion.standard) { section = s }
-                    UISelectionFeedbackGenerator().selectionChanged()
+                    Haptics.select()
                 } label: {
                     Text(s.rawValue)
                         .font(.pulse(size: 13, weight: section == s ? .bold : .medium))
                         .foregroundColor(section == s ? Pulse.nutrition : Pulse.textTertiary)
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .padding(.vertical, 10)
                         .background(section == s ? Pulse.nutrition.opacity(0.1) : Color.clear)
                         .clipShape(Capsule())
                 }
+                .buttonStyle(PulsePress())
+                .accessibilityAddTraits(section == s ? .isSelected : [])
             }
         }
         .padding(3)
@@ -361,26 +409,27 @@ struct PulseNutritionView: View {
         // Quick saved meals
         QuickSavedMealTemplatesCard(onMealLogged: { vm.load(context: modelContext) })
 
-        // Calorie deficit
-        CalorieDeficitCard()
-
-        // Drinks
-        DrinkQuickCard(modelContext: modelContext, onOpenFull: { showDrinkManagement = true })
-
-        // Supplements — surfaced here so users don't need to navigate to Templates
-        NutritionSupplementsCard()
-
         // Logged meals
         if !vm.meals.isEmpty {
             LoggedMealsCard(vm: vm, modelContext: modelContext)
         }
 
-        // Nutrient dashboard
-        NutrientDashboardCard()
+        // Drinks
+        DrinkQuickCard(modelContext: modelContext, onOpenFull: { showDrinkManagement = true })
 
-        // Recent meals
+        PulseCollapsible(title: "Calories & nutrients", icon: "chart.pie.fill", color: Pulse.energy) {
+            CalorieDeficitCard()
+            NutrientDashboardCard()
+        }
+
+        PulseCollapsible(title: "Supplements", icon: "pills.fill", color: Pulse.ai) {
+            NutritionSupplementsCard()
+        }
+
         if !vm.recentMeals.isEmpty {
-            RecentMealsCard(vm: vm, modelContext: modelContext)
+            PulseCollapsible(title: "Recent meals", icon: "clock.fill", color: Pulse.hydration) {
+                RecentMealsCard(vm: vm, modelContext: modelContext)
+            }
         }
     }
 

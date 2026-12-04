@@ -8,7 +8,7 @@ import Foundation
 // file-system-synchronized target groups make cross-target file sharing
 // more fragile than a small, deliberately-duplicated contract.
 
-struct PayaSessionActivityAttributes: ActivityAttributes {
+nonisolated struct PayaSessionActivityAttributes: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         var exerciseName: String
         var setLabel: String

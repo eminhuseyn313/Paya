@@ -262,7 +262,7 @@ struct MeasurementEntrySheet: View {
         guard log.hasAnyValue else { dismiss(); return }
         modelContext.insert(log)
         try? modelContext.save()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         onSaved()
         dismiss()
     }
@@ -287,7 +287,7 @@ struct ProgressPhotoCapture: View {
             .pickerStyle(.segmented)
 
             PhotosPicker(selection: $selectedItem, matching: .images) {
-                Label("Add \(pendingAngle.displayName.lowercased()) photo", systemImage: "camera.fill")
+                Label("Add \(Tr.t(pendingAngle.displayName).lowercased()) photo", systemImage: "camera.fill")
                     .font(.caption.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
@@ -304,7 +304,7 @@ struct ProgressPhotoCapture: View {
                 modelContext.insert(photo)
                 try? modelContext.save()
                 selectedItem = nil
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                Haptics.success()
                 onSaved()
             }
         }
@@ -412,7 +412,7 @@ struct PhotoCompareView: View {
                 .padding(.vertical, 8)
 
                 if let bw = beforeWeightKg, let aw = afterWeightKg {
-                    Text(String(format: "%+.1f kg over this stretch", aw - bw))
+                    Text(Tr.f("%+.1f kg over this stretch", aw - bw))
                         .font(.caption.weight(.semibold))
                         .foregroundColor(aw <= bw ? Pulse.positive : Pulse.warning)
                         .padding(.bottom, 12)

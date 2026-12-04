@@ -74,6 +74,35 @@ class LiveHRManager {
     /// falls back to Apple Watch HR forwarded via WatchConnectivity.
     /// Watch HR is considered stale after 30s (Apple Watch passive sampling
     /// cadence is ~10min; during workouts it's ~5s — Hernando et al. 2018).
+    // MARK: HealthKit fallback (session-scoped)
+    // The watch records HR to HealthKit all workout long and HealthKit syncs it to the phone
+    // within seconds. While a session is active, poll it so the live pill still shows a reading
+    // when the WatchConnectivity relay is stale (phone locked / watch not reachable).
+    private(set) var hkFallbackBPM: Int?
+    private(set) var hkFallbackDate: Date?
+    private var hkPollTask: Task<Void, Never>?
+
+    func startHealthKitFallback() {
+        hkPollTask?.cancel()
+        hkPollTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                if let s = await HealthKitManager.shared.fetchLatestHRSample(),
+                   Date().timeIntervalSince(s.date) < 120 {
+                    self?.hkFallbackBPM = s.bpm
+                    self?.hkFallbackDate = s.date
+                }
+                try? await Task.sleep(for: .seconds(8))
+            }
+        }
+    }
+
+    func stopHealthKitFallback() {
+        hkPollTask?.cancel()
+        hkPollTask = nil
+        hkFallbackBPM = nil
+        hkFallbackDate = nil
+    }
+
     var currentBPM: Int? {
         if let ble = BLEHeartRateManager.shared.currentBPM,
            case .connected = BLEHeartRateManager.shared.connectionState {
@@ -85,6 +114,10 @@ class LiveHRManager {
            let ts = watch.watchHeartRateTimestamp,
            Date().timeIntervalSince(ts) < 30 {
             return watchBPM
+        }
+        if hkPollTask != nil, let bpm = hkFallbackBPM, let ts = hkFallbackDate,
+           Date().timeIntervalSince(ts) < 60 {
+            return bpm
         }
         return nil
     }
@@ -98,6 +131,10 @@ class LiveHRManager {
         if let _ = watch.watchHeartRate,
            let ts = watch.watchHeartRateTimestamp,
            Date().timeIntervalSince(ts) < 30 {
+            return .watch
+        }
+        if hkPollTask != nil, hkFallbackBPM != nil, let ts = hkFallbackDate,
+           Date().timeIntervalSince(ts) < 60 {
             return .watch
         }
         return .none

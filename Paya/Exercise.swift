@@ -32,9 +32,17 @@ struct Exercise: Identifiable, Codable, Hashable {
     static let imageBaseURL = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/"
 
     var imageURLs: [URL] {
-        (images ?? []).compactMap {
+        let own = (images ?? []).compactMap {
             URL(string: Exercise.imageBaseURL + $0)
         }
+        if !own.isEmpty { return own }
+        // Verified third-party photos (see ExerciseImageSources).
+        return ExerciseImageSources.source(for: name)?.imageURLs ?? []
+    }
+
+    /// Credit info when this exercise's photo comes from a third-party source.
+    var photoCredit: ExerciseImageSource? {
+        (images ?? []).isEmpty ? ExerciseImageSources.source(for: name) : nil
     }
 
     var thumbnailURL: URL? {

@@ -160,6 +160,6 @@ struct QuickHydrationCard: View {
     private func add(_ ml: Int) {
         waterMl = WaterStore.addWater(ml, drinkType: selectedDrink, context: modelContext)
         WatchSessionManager.shared.pushWaterTotal(waterMl)
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
     }
 }

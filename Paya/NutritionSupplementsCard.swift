@@ -166,7 +166,7 @@ struct NutritionSupplementsCard: View {
         } else {
             takenToday.insert(name)
             addSupplementMeal(name: name)
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.light()
         }
         log.supplementsTaken = Array(takenToday)
         try? modelContext.save()

@@ -97,29 +97,36 @@ class DashboardViewModel {
 
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? today
         let weightPid = ActiveProfile.id
 
-        // Nutrition
+        // The dashboard only displays today's logs. Keep history out of these fetches.
         let nDescriptor = FetchDescriptor<NutritionLog>(
-            predicate: #Predicate<NutritionLog> { $0.profileId == weightPid },
+            predicate: #Predicate<NutritionLog> {
+                $0.profileId == weightPid && $0.date >= today && $0.date < tomorrow
+            },
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
-        let nLogs = (try? context.fetch(nDescriptor)) ?? []
-        todaysNutrition = nLogs.first { calendar.isDate($0.date, inSameDayAs: today) }
+        var limitedNutritionDescriptor = nDescriptor
+        limitedNutritionDescriptor.fetchLimit = 1
+        todaysNutrition = (try? context.fetch(limitedNutritionDescriptor))?.first
 
-        // Health
         let hDescriptor = FetchDescriptor<HealthLog>(
-            predicate: #Predicate<HealthLog> { $0.profileId == weightPid },
+            predicate: #Predicate<HealthLog> {
+                $0.profileId == weightPid && $0.date >= today && $0.date < tomorrow
+            },
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
-        let hLogs = (try? context.fetch(hDescriptor)) ?? []
-        todaysHealth = hLogs.first { calendar.isDate($0.date, inSameDayAs: today) }
+        var limitedHealthDescriptor = hDescriptor
+        limitedHealthDescriptor.fetchLimit = 1
+        todaysHealth = (try? context.fetch(limitedHealthDescriptor))?.first
 
         // Manual weight
-        let wDescriptor = FetchDescriptor<BodyWeightLog>(
+        var wDescriptor = FetchDescriptor<BodyWeightLog>(
             predicate: #Predicate<BodyWeightLog> { $0.profileId == weightPid },
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
+        wDescriptor.fetchLimit = 1
         let wLogs = (try? context.fetch(wDescriptor)) ?? []
         if let latest = wLogs.first {
             latestWeight = latest.weightKg
@@ -129,15 +136,14 @@ class DashboardViewModel {
 
         // Sessions this week
         let sDescriptor = FetchDescriptor<TrainingSession>(
-            predicate: #Predicate<TrainingSession> { $0.profileId == weightPid },
+            predicate: #Predicate<TrainingSession> { $0.profileId == weightPid && $0.isCompleted },
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
-        let sessions = (try? context.fetch(sDescriptor)) ?? []
-        let completedSessions = sessions.filter { $0.isCompleted }
+        let completedSessions = (try? context.fetch(sDescriptor)) ?? []
         allCompletedSessions = completedSessions
-        let weekStart = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date())) ?? Date()
+        let weekStart = GymWeek.start()
         let weekSessions = completedSessions.filter { $0.date >= weekStart }
-        thisWeekSessions = weekSessions.count
+        thisWeekSessions = GymWeek.dayCount(completedSessions)
         thisWeekPossibleSessions = max(1, TrainingDayStore.all(context: context).count)
         lastSession = completedSessions.first
 
@@ -173,12 +179,26 @@ class DashboardViewModel {
         weekStreak = streak
     }
 
+    /// Loads the dashboard timeline and wearable metrics together so independent
+    /// HealthKit and weather requests do not add their wait times serially.
+    func loadDashboardSnapshot(context: ModelContext, profile: UserProfile) async -> DayOverview {
+        async let timeline = PersonalHealthTimelineEngine.build(for: .now, context: context)
+        async let wearableMetrics: Void = loadAppleHealthData(context: context, profile: profile)
+
+        let overview = await timeline
+        await wearableMetrics
+        return overview
+    }
+
     // MARK: - Apple Health load
 
     func loadAppleHealthData(context: ModelContext, profile: UserProfile) async {
         let manager = HealthKitManager.shared
 
         if !manager.isAuthorized {
+            // The system Health sheet only appears after the in-app primer was
+            // accepted (see PulseDashboard) — never as a cold prompt.
+            guard UserDefaults.standard.bool(forKey: "healthPrimerAccepted") else { return }
             await manager.requestAuthorization()
         }
 
@@ -248,7 +268,9 @@ class DashboardViewModel {
 
         let pid = ActiveProfile.id
         let hDescriptor = FetchDescriptor<HealthLog>(
-            predicate: #Predicate<HealthLog> { $0.profileId == pid },
+            predicate: #Predicate<HealthLog> {
+                $0.profileId == pid && $0.isFlareDay
+            },
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
         let healthLogs = (try? context.fetch(hDescriptor)) ?? []
@@ -367,18 +389,20 @@ class DashboardViewModel {
 
         // Get last week's data
         let sDescriptor = FetchDescriptor<TrainingSession>(
-            predicate: #Predicate<TrainingSession> { $0.profileId == pid },
+            predicate: #Predicate<TrainingSession> {
+                $0.profileId == pid && $0.date >= weekAgo
+            },
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
-        let sessions = (try? context.fetch(sDescriptor)) ?? []
-        let weekSessions = sessions.filter { $0.date >= weekAgo }
+        let weekSessions = (try? context.fetch(sDescriptor)) ?? []
 
         let hDescriptor = FetchDescriptor<HealthLog>(
-            predicate: #Predicate<HealthLog> { $0.profileId == pid },
+            predicate: #Predicate<HealthLog> {
+                $0.profileId == pid && $0.date >= weekAgo
+            },
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
-        let healthLogs = (try? context.fetch(hDescriptor)) ?? []
-        let weekHealth = healthLogs.filter { $0.date >= weekAgo }
+        let weekHealth = (try? context.fetch(hDescriptor)) ?? []
 
         let flareDays = weekHealth.filter { $0.isFlareDay }.count
         let avgSleep = weekHealth.map { $0.sleepHours }.reduce(0, +) / Double(max(1, weekHealth.count))
@@ -401,7 +425,7 @@ class DashboardViewModel {
 
         let userMessage = """
         This week:
-        - \(weekSessions.count) sessions completed of 3 planned
+        - \(GymWeek.dayCount(weekSessions)) gym days completed this week of 3 planned
         - \(flareDays) flare days
         - Avg sleep: \(String(format: "%.1f", avgSleep))h
         - Avg joint pain: \(avgPain)/10

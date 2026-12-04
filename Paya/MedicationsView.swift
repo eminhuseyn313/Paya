@@ -207,7 +207,7 @@ private struct MedicationRow: View {
             Button {
                 MedicationStore.logDose(medication, context: modelContext)
                 refreshTrigger += 1
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                Haptics.success()
             } label: {
                 Image(systemName: takenToday ? "checkmark.circle.fill" : "circle")
                     .font(.title2)

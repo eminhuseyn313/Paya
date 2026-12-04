@@ -97,7 +97,7 @@ enum VolumeLandmarkEngine {
         "Core": Landmark(mev: 0, mavLow: 8, mavHigh: 16, mrv: 20)
     ]
 
-    /// Sets logged in the trailing 7 days, grouped by muscle. "Shoulders"
+    /// Weighted sets in the trailing 7 days, grouped by muscle. "Shoulders"
     /// (vertical-press compounds) and "Side Delts" (direct isolation) are
     /// merged into one Shoulders line — the app doesn't distinguish front-
     /// delt volume separately, and RP's own tables treat delts as one
@@ -106,22 +106,40 @@ enum VolumeLandmarkEngine {
         let weekAgo = Calendar.current.date(byAdding: .day, value: -7, to: now) ?? now
         let recentSessions = sessions.filter { $0.isCompleted && $0.date >= weekAgo }
 
-        var counts: [String: Int] = [:]
+        // Same counting as the session muscle map: 1 for a movement's main
+        // muscles, 0.5 for helpers (see MuscleWork).
+        var weighted: [String: Double] = [:]
         for session in recentSessions {
-            for log in session.exercises {
-                let hardSets = log.sets.filter { $0.isCompleted }.count
-                guard hardSets > 0, !log.muscleGroup.isEmpty else { continue }
-                let canonical = canonicalMuscleGroup(log.muscleGroup)
-                let bucket = canonical == "Side Delts" ? "Shoulders" : canonical
-                counts[bucket, default: 0] += hardSets
+            for (region, value) in MuscleWork.sets(for: session) {
+                guard let bucket = bucket(for: region) else { continue }
+                // Front and rear regions of one exercise never double a bucket.
+                weighted[bucket, default: 0] += value
             }
         }
+        let counts = weighted.mapValues { Int($0.rounded()) }
 
         return counts.compactMap { muscle, sets -> MuscleVolume? in
             guard let landmark = landmarks[muscle] else { return nil }
             return MuscleVolume(muscleGroup: muscle, sets: sets, landmark: landmark)
         }
         .sorted { $0.sets > $1.sets }
+    }
+
+    private static func bucket(for region: BodyRegion) -> String? {
+        switch region {
+        case .chest: return "Chest"
+        case .back: return "Back"
+        case .quads: return "Quads"
+        case .hamstrings: return "Hamstrings"
+        case .glutes: return "Glutes"
+        case .calves: return "Calves"
+        case .biceps: return "Biceps"
+        case .triceps: return "Triceps"
+        case .abs: return "Core"
+        case .frontDelts: return "Shoulders"
+        case .rearDelts: return "Rear Delts"
+        case .forearms, .lowerBack: return nil   // no published landmark
+        }
     }
 
     /// Exercise logs carry free-text-ish muscle-group labels from several

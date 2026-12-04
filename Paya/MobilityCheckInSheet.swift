@@ -154,7 +154,7 @@ struct MobilityCheckInSheet: View {
                 ForEach(1...3, id: \.self) { score in
                     Button {
                         selection.wrappedValue = score
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         Text(labels[score - 1])
                             .font(.caption.weight(.semibold))

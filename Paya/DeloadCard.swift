@@ -43,7 +43,7 @@ struct DeloadCard: View {
                 DeloadEngine.endDeloadEarly()
                 refreshTick += 1
                 onChanged()
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                Haptics.medium()
             } label: {
                 Text("End")
                     .font(.caption.weight(.bold))
@@ -81,7 +81,7 @@ struct DeloadCard: View {
                 DeloadEngine.startDeload()
                 refreshTick += 1
                 onChanged()
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                Haptics.success()
             } label: {
                 Text("Start deload week")
                     .font(.subheadline.weight(.bold))

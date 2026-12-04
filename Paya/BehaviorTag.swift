@@ -97,6 +97,9 @@ class BehaviorLog {
     var date: Date
     var tagIds: [String]    // which behaviors were active this day
     var profileId: UUID?
+    /// Optional drink count for the "alcohol" tag (0 = not recorded). Used only by the
+    /// Sleep & Lifestyle insights for a dose check; defaulted so existing rows migrate.
+    var alcoholDrinks: Int = 0
 
     init(date: Date = .now, tagIds: [String] = []) {
         self.id = UUID()

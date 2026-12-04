@@ -95,7 +95,7 @@ struct GLP1CompanionCard: View {
                 Button {
                     lastInjectionDate = .now
                     UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: "glp1_last_injection")
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    Haptics.success()
                 } label: {
                     VStack(spacing: 2) {
                         Image(systemName: "syringe.fill")
@@ -150,7 +150,7 @@ struct GLP1CompanionCard: View {
                                 sideEffects.insert(effect.rawValue)
                             }
                             UserDefaults.standard.set(Array(sideEffects), forKey: "glp1_side_effects_today")
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.light()
                         } label: {
                             HStack(spacing: 3) {
                                 Text(effect.emoji)
@@ -222,7 +222,7 @@ struct GLP1CompanionCard: View {
                         isEnabled = true
                         UserDefaults.standard.set(true, forKey: "glp1_enabled")
                         UserDefaults.standard.set(med.rawValue, forKey: "glp1_medication")
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        Haptics.medium()
                     } label: {
                         Text(med.displayName)
                             .font(.pulse(size: 10, weight: .semibold))

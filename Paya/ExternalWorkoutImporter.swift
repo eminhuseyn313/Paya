@@ -18,6 +18,20 @@ import SwiftData
 // this doesn't create duplicates.
 enum ExternalWorkoutImporter {
 
+    private static let reviewedWorkoutPrefix = "paya_reviewed_external_workout"
+
+    static func hasReviewed(workoutId: String, profileId: UUID) -> Bool {
+        UserDefaults.standard.bool(forKey: reviewKey(workoutId: workoutId, profileId: profileId))
+    }
+
+    static func markReviewed(workoutId: String, profileId: UUID) {
+        UserDefaults.standard.set(true, forKey: reviewKey(workoutId: workoutId, profileId: profileId))
+    }
+
+    private static func reviewKey(workoutId: String, profileId: UUID) -> String {
+        "\(reviewedWorkoutPrefix)_\(profileId.uuidString)_\(workoutId)"
+    }
+
     @MainActor
     static func importRecent(daysBack: Int = 14, context: ModelContext) async {
         let workouts = await HealthKitManager.shared.fetchRecentExternalWorkouts(daysBack: daysBack)
@@ -37,10 +51,13 @@ enum ExternalWorkoutImporter {
             guard !existingIds.contains(workoutId) else { continue }
 
             let hr = await averageHeartRateAsync(for: workout)
+            let durationMinutes = workout.duration > 0
+                ? max(1, Int((workout.duration / 60).rounded()))
+                : 0
             let session = TrainingSession(
                 sessionType: label(for: workout.workoutActivityType),
                 date: workout.startDate,
-                durationMinutes: Int(workout.duration / 60),
+                durationMinutes: durationMinutes,
                 isCompleted: true,
                 notes: "Logged via Apple Fitness — no exercise detail available for external workouts.",
                 sessionAvgHR: hr

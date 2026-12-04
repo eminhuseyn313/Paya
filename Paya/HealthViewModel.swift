@@ -90,6 +90,8 @@ class HealthViewModel {
         let manager = HealthKitManager.shared
 
         if !manager.isAuthorized {
+            // No cold system prompt: wait for the in-app primer on Home.
+            guard UserDefaults.standard.bool(forKey: "healthPrimerAccepted") else { return }
             await manager.requestAuthorization()
         }
         healthKitAuthorized = manager.isAuthorized

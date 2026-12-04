@@ -1,140 +1,184 @@
 import SwiftUI
 
+// Personal Records: the 3 strongest lifts get a clear, large treatment on the
+// Progress tab; everything else lives behind "See all" in a searchable list.
+// "e1RM" is spelled out as an estimated one-rep max (Epley), explained once.
 struct PRWallCard: View {
 
     let sessions: [TrainingSession]
-    @State private var expanded = false
+    @State private var showAll = false
 
-    private var prs: [ExercisePR] {
-        var bestE1RM: [String: (weight: Double, reps: Int, e1rm: Double, date: Date)] = [:]
-
-        for session in sessions {
-            for log in session.exercises {
-                for set in log.sets where set.isCompleted && set.weightKg > 0 && set.reps > 0 {
-                    let e1rm = set.weightKg * (1 + Double(set.reps) / 30.0)
-                    let key = log.exerciseName
-                    if let existing = bestE1RM[key] {
-                        if e1rm > existing.e1rm {
-                            bestE1RM[key] = (set.weightKg, set.reps, e1rm, session.date)
-                        }
-                    } else {
-                        bestE1RM[key] = (set.weightKg, set.reps, e1rm, session.date)
-                    }
-                }
-            }
-        }
-
-        return bestE1RM.map { name, data in
-            ExercisePR(
-                name: name,
-                weight: data.weight,
-                reps: data.reps,
-                e1rm: data.e1rm,
-                date: data.date
-            )
-        }
-        .sorted { $0.e1rm > $1.e1rm }
-    }
-
-    private var displayPRs: [ExercisePR] {
-        expanded ? prs : Array(prs.prefix(5))
-    }
-
-    private func isRecent(_ date: Date) -> Bool {
-        Calendar.current.dateComponents([.day], from: date, to: Date()).day ?? 999 <= 7
-    }
+    private var prs: [ExercisePR] { PRCalculator.records(from: sessions) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Image(systemName: "trophy.fill")
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Image(systemName: "medal.fill")
                     .foregroundColor(Pulse.nutrition)
                 Text("Personal Records")
                     .font(.subheadline.weight(.semibold))
+                    .foregroundColor(Pulse.textPrimary)
                 Spacer()
-                Text("\(prs.count) lifts")
-                    .font(.pulse(size: 10, weight: .semibold))
-                    .foregroundColor(Pulse.textTertiary)
+                if prs.count > 3 {
+                    Button {
+                        Haptics.light()
+                        showAll = true
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text("See all \(prs.count)")
+                                .font(.caption.weight(.semibold))
+                            Image(systemName: "chevron.right")
+                                .font(.caption2.weight(.bold))
+                        }
+                        .foregroundColor(Pulse.hydration)
+                        .frame(minHeight: 44)
+                    }
+                }
             }
 
             if prs.isEmpty {
                 Text("Log weighted sets to build your PR wall")
-                    .font(.caption)
-                    .foregroundColor(Pulse.textTertiary)
+                    .font(.footnote)
+                    .foregroundColor(Pulse.textSecondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
             } else {
-                ForEach(displayPRs) { pr in
-                    PRRow(pr: pr, isRecent: isRecent(pr.date))
+                ForEach(Array(prs.prefix(3).enumerated()), id: \.element.id) { idx, pr in
+                    PRRow(pr: pr, rank: idx + 1, prominent: idx == 0)
                 }
-
-                if prs.count > 5 {
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
-                    } label: {
-                        Text(expanded ? "Show less" : "Show all \(prs.count) PRs")
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(Pulse.nutrition)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
-                    }
-                }
+                Text("Ranked by estimated one-rep max — the heaviest single you could likely lift, calculated from your best set.")
+                    .font(.caption2)
+                    .foregroundColor(Pulse.textTertiary)
             }
         }
         .payaCard(padding: 14)
+        .sheet(isPresented: $showAll) {
+            PRListSheet(prs: prs)
+        }
+    }
+}
+
+private struct PRListSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let prs: [ExercisePR]
+    @State private var query = ""
+
+    private var filtered: [ExercisePR] {
+        query.isEmpty ? prs : prs.filter { $0.name.localizedCaseInsensitiveContains(query) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                LazyVStack(spacing: 8) {
+                    ForEach(Array(filtered.enumerated()), id: \.element.id) { idx, pr in
+                        PRRow(pr: pr, rank: query.isEmpty ? idx + 1 : nil, prominent: false)
+                            .padding(12)
+                            .background(Pulse.surfaceElevatedFallback)
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                    }
+                }
+                .padding(16)
+            }
+            .background(Pulse.canvasFallback.ignoresSafeArea())
+            .searchable(text: $query, prompt: "Search exercises")
+            .navigationTitle("Personal Records")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
     }
 }
 
 private struct PRRow: View {
     @Environment(AppState.self) private var appState
     let pr: ExercisePR
-    let isRecent: Bool
+    let rank: Int?
+    let prominent: Bool
+
+    private var isRecent: Bool {
+        (Calendar.current.dateComponents([.day], from: pr.date, to: Date()).day ?? 999) <= 7
+    }
 
     var body: some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 5) {
+        let lbs = appState.profile.prefersLbs
+        let w = lbs ? pr.weight * 2.20462 : pr.weight
+        let e = lbs ? pr.e1rm * 2.20462 : pr.e1rm
+        let unit = lbs ? "lbs" : "kg"
+
+        HStack(spacing: 12) {
+            if let rank {
+                Text("\(rank)")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundColor(prominent ? .white : Pulse.textSecondary)
+                    .frame(width: 30, height: 30)
+                    .background(prominent ? Pulse.nutrition : Pulse.surfaceElevatedFallback)
+                    .clipShape(Circle())
+            }
+
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
                     Text(pr.name)
-                        .font(.pulse(size: 13, weight: .semibold))
-                        .lineLimit(1)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(Pulse.textPrimary)
+                        .lineLimit(2)
                     if isRecent {
                         Text("NEW")
-                            .font(.pulse(size: 7, weight: .black))
+                            .font(.caption2.weight(.black))
                             .foregroundColor(.white)
-                            .padding(.horizontal, 4)
-                            .padding(.vertical, 1)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
                             .background(Pulse.positive)
                             .clipShape(Capsule())
                     }
                 }
-                Text(pr.date.formatted(.dateTime.day().month(.abbreviated)))
-                    .font(.pulse(size: 9))
-                    .foregroundColor(Pulse.textTertiary)
+                Text(pr.date.formatted(.dateTime.day().month(.abbreviated).year()))
+                    .font(.caption)
+                    .foregroundColor(Pulse.textSecondary)
             }
 
-            Spacer()
+            Spacer(minLength: 8)
 
-            VStack(alignment: .trailing, spacing: 1) {
-                let displayWeight = appState.profile.prefersLbs ? pr.weight * 2.20462 : pr.weight
-                let unit = appState.profile.prefersLbs ? "lbs" : "kg"
-                Text("\(String(format: "%.0f", displayWeight)) \(unit) × \(pr.reps)")
-                    .font(.pulse(size: 12, weight: .bold))
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("\(String(format: "%.0f", w)) \(unit) × \(pr.reps)")
+                    .font(.system(size: prominent ? 20 : 16, weight: .bold, design: .rounded))
                     .monospacedDigit()
-                let displayE1RM = appState.profile.prefersLbs ? pr.e1rm * 2.20462 : pr.e1rm
-                Text("e1RM \(String(format: "%.0f", displayE1RM))")
-                    .font(.pulse(size: 9, weight: .semibold))
+                    .foregroundColor(Pulse.textPrimary)
+                Text("≈ \(String(format: "%.0f", e)) \(unit) 1RM")
+                    .font(.caption.weight(.medium))
                     .foregroundColor(Pulse.hydration)
             }
         }
-        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
     }
 }
 
-private struct ExercisePR: Identifiable {
+struct ExercisePR: Identifiable {
     let name: String
     let weight: Double
     let reps: Int
     let e1rm: Double
     let date: Date
     var id: String { name }
+}
+
+enum PRCalculator {
+    /// Best set per exercise by Epley estimated 1RM, strongest first.
+    static func records(from sessions: [TrainingSession]) -> [ExercisePR] {
+        var best: [String: ExercisePR] = [:]
+        for session in sessions {
+            for log in session.exercises {
+                for set in log.sets where set.isCompleted && set.weightKg > 0 && set.reps > 0 {
+                    let e1rm = set.weightKg * (1 + Double(set.reps) / 30.0)
+                    if let existing = best[log.exerciseName], existing.e1rm >= e1rm { continue }
+                    best[log.exerciseName] = ExercisePR(name: log.exerciseName, weight: set.weightKg,
+                                                        reps: set.reps, e1rm: e1rm, date: session.date)
+                }
+            }
+        }
+        return best.values.sorted { $0.e1rm > $1.e1rm }
+    }
 }

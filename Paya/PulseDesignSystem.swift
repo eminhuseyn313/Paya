@@ -696,7 +696,7 @@ struct PulseChip: View {
 
     var body: some View {
         Button {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.light()
             action()
         } label: {
             HStack(spacing: 6) {
@@ -1072,7 +1072,7 @@ struct PulseVolumeDelta: View {
         HStack(spacing: 4) {
             Image(systemName: delta >= 0 ? "arrow.up.right" : "arrow.down.right")
                 .font(.pulse(size: 10, weight: .bold))
-            Text(String(format: "%+.0f%% vs last", delta))
+            Text(Tr.f("%+.0f%% vs last", delta))
                 .font(.pulse(size: 13, weight: .bold, design: .rounded))
         }
         .foregroundColor(delta >= 0 ? Pulse.positive : Pulse.critical)

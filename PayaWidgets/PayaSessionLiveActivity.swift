@@ -82,6 +82,7 @@ private struct LockScreenSessionView: View {
     let state: PayaSessionActivityAttributes.ContentState
 
     var body: some View {
+        VStack(spacing: 10) {
         HStack(spacing: 14) {
             ZStack {
                 Circle()
@@ -133,6 +134,17 @@ private struct LockScreenSessionView: View {
                     }
                 }
             }
+        }
+        // One-tap logging from the Lock Screen — only when not resting.
+        if state.restEndDate == nil {
+            Button(intent: LogNextSetIntent()) {
+                Label("Log set", systemImage: "checkmark.circle.fill")
+                    .font(.subheadline.weight(.bold))
+                    .frame(maxWidth: .infinity, minHeight: 36)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Color(hex: attributes.colorHex))
+        }
         }
         .padding(16)
     }

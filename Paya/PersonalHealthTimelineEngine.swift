@@ -93,13 +93,14 @@ enum PersonalHealthTimelineEngine {
 
         let events = CalendarService.shared.events(on: today)
 
-        let nDescriptor = FetchDescriptor<NutritionLog>(
-            predicate: #Predicate<NutritionLog> { $0.profileId == pid }
-        )
-        let todaysMeals = ((try? context.fetch(nDescriptor)) ?? [])
-            .first { calendar.isDate($0.date, inSameDayAs: today) }?.meals ?? []
-
         let startOfDay = calendar.startOfDay(for: today)
+        let startOfNextDay = calendar.date(byAdding: .day, value: 1, to: startOfDay) ?? startOfDay
+        let nDescriptor = FetchDescriptor<NutritionLog>(
+            predicate: #Predicate<NutritionLog> {
+                $0.profileId == pid && $0.date >= startOfDay && $0.date < startOfNextDay
+            }
+        )
+        let todaysMeals = ((try? context.fetch(nDescriptor)) ?? []).first?.meals ?? []
         let waterDescriptor = FetchDescriptor<WaterEventLog>(
             predicate: #Predicate<WaterEventLog> { $0.date >= startOfDay && $0.profileId == pid }
         )

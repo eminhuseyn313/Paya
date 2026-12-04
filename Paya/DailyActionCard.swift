@@ -145,7 +145,7 @@ struct DailyActionCard: View {
                 result.append(DailyAction(
                     icon: "moon.fill",
                     title: "Low sleep — adjust intensity",
-                    detail: String(format: "You logged %.1fh sleep. Drop training volume ~20%% or switch to light cardio. Knowles et al. (2018): <6h sleep reduces strength output 10-15%%.", sleep),
+                    detail: Tr.f("You logged %.1fh sleep. Drop training volume ~20%% or switch to light cardio. Knowles et al. (2018): <6h sleep reduces strength output 10-15%%.", sleep),
                     color: Pulse.critical,
                     priority: 1,
                     domain: "recovery"
@@ -154,7 +154,7 @@ struct DailyActionCard: View {
                 result.append(DailyAction(
                     icon: "moon.stars.fill",
                     title: "Great sleep — push harder today",
-                    detail: String(format: "%.1fh of sleep is above optimal. Your recovery is primed for a high-intensity session.", sleep),
+                    detail: Tr.f("%.1fh of sleep is above optimal. Your recovery is primed for a high-intensity session.", sleep),
                     color: Pulse.positive,
                     priority: 5,
                     domain: "recovery"
@@ -174,7 +174,7 @@ struct DailyActionCard: View {
                 result.append(DailyAction(
                     icon: "fork.knife",
                     title: "Front-load protein today",
-                    detail: String(format: "You missed %.0fg protein yesterday. Start with a high-protein breakfast (eggs + Greek yogurt = ~40g) to stay on track today.", deficit),
+                    detail: Tr.f("You missed %.0fg protein yesterday. Start with a high-protein breakfast (eggs + Greek yogurt = ~40g) to stay on track today.", deficit),
                     color: Pulse.hydration,
                     priority: 2,
                     domain: "nutrition"
@@ -230,7 +230,7 @@ struct DailyActionCard: View {
             result.append(DailyAction(
                 icon: "exclamationmark.triangle.fill",
                 title: "Watch for overreaching",
-                detail: "\(consecutiveDays) consecutive training days. If RPE feels >8 today, cut 1-2 sets per exercise to avoid overtraining. Consider a rest day tomorrow.",
+                detail: Tr.f("%lld consecutive training days. If RPE feels >8 today, cut 1-2 sets per exercise to avoid overtraining. Consider a rest day tomorrow.", consecutiveDays),
                 color: Pulse.nutrition,
                 priority: 2,
                 domain: "training"
@@ -250,7 +250,7 @@ struct DailyActionCard: View {
             result.append(DailyAction(
                 icon: "battery.25percent",
                 title: "Consider a deload",
-                detail: "Your fatigue index is \(fatigueEstimate)/100. A deload week (50-60% of normal volume) would help recovery without losing progress.",
+                detail: Tr.f("Your fatigue index is %lld/100. A deload week (50-60%% of normal volume) would help recovery without losing progress.", fatigueEstimate),
                 color: Pulse.critical,
                 priority: 1,
                 domain: "training"
@@ -274,7 +274,7 @@ struct DailyActionCard: View {
                     result.append(DailyAction(
                         icon: "scalemass.fill",
                         title: "Weight dropping fast",
-                        detail: String(format: "%.1f kg lost this week — aim for 0.5-1%% bodyweight/week to preserve muscle. Consider adding 200 cal today.", weeklyLoss),
+                        detail: Tr.f("%.1f kg lost this week — aim for 0.5-1%% bodyweight/week to preserve muscle. Consider adding 200 cal today.", weeklyLoss),
                         color: Pulse.nutrition,
                         priority: 3,
                         domain: "nutrition"

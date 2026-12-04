@@ -176,9 +176,9 @@ enum HRVAutoPeriodizerEngine {
                 swapExplosiveForTempo: true,
                 intensityPushAvailable: false,
                 explanation: isDeep
-                    ? "Your autonomic recovery has been significantly below baseline for a week — today's session is auto-adjusted for recovery."
-                    : "Your HRV trend is below your baseline — today's session is lighter to support recovery.",
-                reasoning: String(format: """
+                    ? Tr.t("Your autonomic recovery has been significantly below baseline for a week — today's session is auto-adjusted for recovery.")
+                    : Tr.t("Your HRV trend is below your baseline — today's session is lighter to support recovery."),
+                reasoning: Tr.f("""
                     7-day lnRMSSD: %.2f (your baseline: %.2f ± %.2f). \
                     This is %.1f SD below your norm, indicating accumulated \
                     fatigue that a single rest day won't resolve. \
@@ -202,8 +202,8 @@ enum HRVAutoPeriodizerEngine {
                 setCountDelta: isStrong ? 1 : 0,
                 swapExplosiveForTempo: false,
                 intensityPushAvailable: true,
-                explanation: "Your autonomic recovery is above baseline — intensity push available if you want it.",
-                reasoning: String(format: """
+                explanation: Tr.t("Your autonomic recovery is above baseline — intensity push available if you want it."),
+                reasoning: Tr.f("""
                     7-day lnRMSSD: %.2f (baseline: %.2f ± %.2f). \
                     %.1f SD above your norm — your nervous system is well-recovered. \
                     An optional intensity push is unlocked \
@@ -223,8 +223,8 @@ enum HRVAutoPeriodizerEngine {
                 setCountDelta: 0,
                 swapExplosiveForTempo: false,
                 intensityPushAvailable: false,
-                explanation: "Your HRV trend is within your normal range — standard programming today.",
-                reasoning: String(format: """
+                explanation: Tr.t("Your HRV trend is within your normal range — standard programming today."),
+                reasoning: Tr.f("""
                     7-day lnRMSSD: %.2f (baseline: %.2f ± %.2f). \
                     Within your personal band — no auto-adjustment needed.
                     """, rollingMean, baselineMean, baselineSD),
@@ -246,8 +246,8 @@ enum HRVAutoPeriodizerEngine {
                 setCountDelta: 0,           // Don't remove sets
                 swapExplosiveForTempo: false,
                 intensityPushAvailable: false,
-                explanation: "Your HRV trend is low but variable — modest reduction applied. Wear your watch more consistently for better guidance.",
-                reasoning: mod.reasoning + " CV=\(String(format: "%.1f", cv))% exceeds 10% — high noise, capping adjustment.",
+                explanation: Tr.t("Your HRV trend is low but variable — modest reduction applied. Wear your watch more consistently for better guidance."),
+                reasoning: mod.reasoning + " " + Tr.f("CV=%@%% exceeds 10%% — high noise, capping adjustment.", String(format: "%.1f", cv)),
                 dataPoints: mod.dataPoints
             )
         }

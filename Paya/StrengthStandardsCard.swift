@@ -22,7 +22,8 @@ struct StrengthStandardsCard: View {
                 e1rm: bestE1RM,
                 bwRatio: ratio,
                 level: level,
-                nextThreshold: nextTarget(e1rm: bestE1RM, thresholds: thresholds)
+                nextThreshold: nextTarget(e1rm: bestE1RM, thresholds: thresholds),
+                currentFloor: currentFloor(level: level, thresholds: thresholds, bodyweight: bodyweight)
             )
         }
         .sorted { $0.level.order > $1.level.order }
@@ -114,6 +115,16 @@ struct StrengthStandardsCard: View {
         return .beginner
     }
 
+    private func currentFloor(level: StrengthLevel, thresholds: Thresholds, bodyweight: Double) -> Double {
+        switch level {
+        case .beginner: return 0
+        case .novice: return thresholds.novice * bodyweight
+        case .intermediate: return thresholds.intermediate * bodyweight
+        case .advanced: return thresholds.advanced * bodyweight
+        case .elite: return thresholds.elite * bodyweight
+        }
+    }
+
     private func nextTarget(e1rm: Double, thresholds: Thresholds) -> Double? {
         let bw = appState.profile.currentWeightKg
         let ratio = e1rm / bw
@@ -146,20 +157,9 @@ struct StrengthStandardsCard: View {
                     StandardRow(standard: standard, useLbs: appState.profile.prefersLbs)
                 }
 
-                HStack(spacing: 4) {
-                    Text("Based on bodyweight ratios")
-                        .font(.pulse(size: 9))
-                        .foregroundColor(Pulse.textTertiary)
-                    Spacer()
-                    ForEach(StrengthLevel.allCases, id: \.self) { level in
-                        HStack(spacing: 2) {
-                            Circle().fill(level.color).frame(width: 4, height: 4)
-                            Text(level.short)
-                                .font(.pulse(size: 7, weight: .medium))
-                                .foregroundColor(Pulse.textTertiary)
-                        }
-                    }
-                }
+                Text("Based on your best estimated 1-rep max vs bodyweight (popular strength-standards ratios).")
+                    .font(.pulse(size: 11))
+                    .foregroundColor(Pulse.textTertiary)
             }
         }
         .payaCard(padding: 14)
@@ -170,46 +170,71 @@ private struct StandardRow: View {
     let standard: LiftStandard
     let useLbs: Bool
 
+    private var unit: String { useLbs ? "lbs" : "kg" }
+    private func disp(_ kg: Double) -> Double { useLbs ? kg * 2.20462 : kg }
+
+    /// 0…1 progress toward the next level (1 when already Elite).
+    private var progressToNext: Double {
+        guard let next = standard.nextThreshold, standard.currentFloor < next else { return 1 }
+        return min(1, max(0, (standard.e1rm - standard.currentFloor) / (next - standard.currentFloor)))
+    }
+
+    private var nextLevelName: String? {
+        StrengthLevel.allCases.first { $0.order == standard.level.order + 1 }?.rawValue
+    }
+
     var body: some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
                 Text(standard.name)
-                    .font(.pulse(size: 13, weight: .semibold))
+                    .font(.pulse(size: 16, weight: .semibold))
                     .foregroundColor(Pulse.textPrimary)
-                HStack(spacing: 4) {
-                    Text(standard.level.rawValue)
-                        .font(.pulse(size: 9, weight: .bold))
-                        .foregroundColor(standard.level.color)
-                    Text("·")
-                        .foregroundColor(Pulse.textTertiary)
-                    Text(String(format: "%.1f× BW", standard.bwRatio))
-                        .font(.pulse(size: 9, weight: .medium))
-                        .foregroundColor(Pulse.textTertiary)
-                }
-            }
-
-            Spacer()
-
-            VStack(alignment: .trailing, spacing: 2) {
-                let display = useLbs ? standard.e1rm * 2.20462 : standard.e1rm
-                Text(String(format: "%.0f %@", display, useLbs ? "lbs" : "kg"))
-                    .font(.pulse(size: 13, weight: .bold))
+                Spacer()
+                Text(String(format: "%.0f %@", disp(standard.e1rm), unit))
+                    .font(.pulse(size: 16, weight: .bold, design: .rounded))
                     .foregroundColor(Pulse.textPrimary)
                     .monospacedDigit()
-                if let next = standard.nextThreshold {
-                    let nextDisplay = useLbs ? next * 2.20462 : next
-                    let gap = nextDisplay - display
-                    Text(String(format: "+%.0f to next", gap))
-                        .font(.pulse(size: 8, weight: .medium))
-                        .foregroundColor(Pulse.nutrition)
+            }
+
+            // Five-step level meter: reached levels filled, current one fills toward the next.
+            HStack(spacing: 4) {
+                ForEach(StrengthLevel.allCases, id: \.self) { level in
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.white.opacity(0.08))
+                            if level.order < standard.level.order {
+                                Capsule().fill(level.color)
+                            } else if level.order == standard.level.order {
+                                Capsule().fill(level.color)
+                                    .frame(width: max(8, geo.size.width * progressToNext))
+                            }
+                        }
+                    }
+                    .frame(height: 8)
                 }
             }
 
-            RoundedRectangle(cornerRadius: 4)
-                .fill(standard.level.color)
-                .frame(width: 4, height: 28)
+            HStack {
+                Text(standard.level.rawValue)
+                    .font(.pulse(size: 13, weight: .bold))
+                    .foregroundColor(standard.level.color)
+                Text("· " + Tr.f("%.1f× bodyweight", standard.bwRatio))
+                    .font(.pulse(size: 13))
+                    .foregroundColor(Pulse.textTertiary)
+                Spacer()
+                if let next = standard.nextThreshold, let name = nextLevelName {
+                    Text("+\(Int((disp(next) - disp(standard.e1rm)).rounded())) \(unit) to \(name)")
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.nutrition)
+                } else {
+                    Text("Top level reached")
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.positive)
+                }
+            }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -257,5 +282,7 @@ private struct LiftStandard: Identifiable {
     let bwRatio: Double
     let level: StrengthLevel
     let nextThreshold: Double?
+    /// e1RM (kg) where the current level starts — needed to draw progress to the next one.
+    var currentFloor: Double = 0
     var id: String { name }
 }

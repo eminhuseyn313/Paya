@@ -23,6 +23,7 @@ struct OnboardingView: View {
     @State private var sexRaw: String = "male"
     @State private var heightCm: Double = 175
     @State private var weightKg: Double = 75
+    @State private var showOptionalProfileDetails: Bool = false
     @State private var hasRA: Bool = false
     @State private var chronicCondition: ChronicCondition = .rheumatoidArthritis
 
@@ -54,18 +55,21 @@ struct OnboardingView: View {
         VStack(spacing: 0) {
 
             HStack(spacing: 12) {
-                if step > 0 {
-                    Button {
-                        withAnimation { step -= 1 }
-                    } label: {
-                        Image(systemName: "chevron.left")
-                            .font(.body.weight(.semibold))
-                            .foregroundColor(Color(hex: "2563EB"))
-                            .frame(width: 36, height: 36)
-                            .background(Color(hex: "2563EB").opacity(0.1))
-                            .clipShape(Circle())
-                    }
+                // Always laid out (hidden on step 1) so the progress bar doesn't jump
+                // down 33pt when the back button appears on step 2.
+                Button {
+                    withAnimation { step -= 1 }
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.body.weight(.semibold))
+                        .foregroundColor(Color(hex: "2563EB"))
+                        .frame(width: 36, height: 36)
+                        .background(Color(hex: "2563EB").opacity(0.1))
+                        .clipShape(Circle())
                 }
+                .opacity(step > 0 ? 1 : 0)
+                .disabled(step == 0)
+                .accessibilityHidden(step == 0)
 
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
@@ -109,7 +113,7 @@ struct OnboardingView: View {
                     Text("Welcome to Paya")
                         .font(.title.bold())
                         .foregroundColor(Pulse.textPrimary)
-                    Text("A few quick questions so your first plan fits you.")
+                    Text("Choose a goal and training setup to get your first plan. Personal health details are optional.")
                         .font(.subheadline)
                         .foregroundColor(Pulse.textSecondary)
                     Button {
@@ -134,6 +138,8 @@ struct OnboardingView: View {
                         .font(.headline)
                         .payaCard(padding: 14)
 
+                    DisclosureGroup(isExpanded: $showOptionalProfileDetails) {
+                        VStack(spacing: 12) {
                     HStack {
                         Text("Age")
                             .font(.subheadline.weight(.semibold))
@@ -212,9 +218,20 @@ struct OnboardingView: View {
                             }
                         }
                         .payaCard(padding: 14)
+                        }
+                        }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Optional health details")
+                                .font(.subheadline.weight(.semibold))
+                            Text("You can skip these now. Starter estimates are used until you update your profile.")
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
+                    .padding(.horizontal, 20)
                 }
-                .padding(.horizontal, 20)
 
                 Button {
                     withAnimation { step = 1 }
@@ -256,7 +273,7 @@ struct OnboardingView: View {
                 ForEach(TrainingGoal.allCases, id: \.self) { g in
                     Button {
                         withAnimation(.spring(response: 0.25)) { goal = g }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         HStack(spacing: 14) {
                             ZStack {
@@ -307,21 +324,27 @@ struct OnboardingView: View {
                     .padding(.horizontal, 20)
                 }
 
-                Button {
-                    withAnimation { step = 2 }
-                } label: {
-                    Text("Continue")
-                        .font(.headline.weight(.bold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
-                        .background(goal.color)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                }
-                .padding(.horizontal, 20)
 
                 Spacer().frame(height: 30)
             }
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 0) {
+                    Button {
+                        withAnimation { step = 2 }
+                    } label: {
+                        Text("Continue")
+                            .font(.headline.weight(.bold))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(goal.color)
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                    }
+                    .padding(.horizontal, 20)
+            }
+            .padding(.bottom, 8)
+            .background(Pulse.canvasFallback)
         }
     }
 
@@ -346,14 +369,14 @@ struct OnboardingView: View {
                 ForEach(ExperienceLevel.allCases) { level in
                     Button {
                         withAnimation(.spring(response: 0.25)) { experience = level }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(level.displayName.capitalized)
                                     .font(.subheadline.weight(.bold))
                                     .foregroundColor(.primary)
-                                Text(level == .beginner ? "0–1 year" : level == .intermediate ? "1–3 years" : "3+ years")
+                                Text(level == .beginner ? "0–1 year · learning the main lifts" : level == .intermediate ? "1–3 years · comfortable with the main lifts" : "3+ years · training with a plan and progression")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }
@@ -387,7 +410,7 @@ struct OnboardingView: View {
                 ForEach(EquipmentAccess.allCases) { access in
                     Button {
                         withAnimation(.spring(response: 0.25)) { equipment = access }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         HStack(spacing: 12) {
                             SettingsIcon(icon: access.icon, color: Color(hex: "059669"))
@@ -413,21 +436,27 @@ struct OnboardingView: View {
                     .padding(.horizontal, 20)
                 }
 
-                Button {
-                    withAnimation { step = 3 }
-                } label: {
-                    Text("Continue")
-                        .font(.headline.weight(.bold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
-                        .background(Color(hex: "2563EB"))
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                }
-                .padding(.horizontal, 20)
-
                 Spacer().frame(height: 30)
             }
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 0) {
+                    Button {
+                        withAnimation { step = 3 }
+                    } label: {
+                        Text("Continue")
+                            .font(.headline.weight(.bold))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(Color(hex: "2563EB"))
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                    }
+                    .padding(.horizontal, 20)
+
+            }
+            .padding(.bottom, 8)
+            .background(Pulse.canvasFallback)
         }
     }
 
@@ -450,7 +479,7 @@ struct OnboardingView: View {
                 ForEach(ExperienceLevel.allCases) { level in
                     Button {
                         withAnimation(.spring(response: 0.25)) { experience = level }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
@@ -512,7 +541,7 @@ struct OnboardingView: View {
                 ForEach(EquipmentAccess.allCases) { access in
                     Button {
                         withAnimation(.spring(response: 0.25)) { equipment = access }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         HStack(spacing: 12) {
                             SettingsIcon(icon: access.icon, color: Color(hex: "059669"))
@@ -578,7 +607,7 @@ struct OnboardingView: View {
                             withAnimation(.spring(response: 0.2)) {
                                 if injuries.contains(area) { injuries.remove(area) } else { injuries.insert(area) }
                             }
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.light()
                         } label: {
                             HStack {
                                 Text(area.displayName)
@@ -595,21 +624,27 @@ struct OnboardingView: View {
                 }
                 .padding(.horizontal, 20)
 
-                Button {
-                    withAnimation { step = 4 }
-                } label: {
-                    Text("Continue")
-                        .font(.headline.weight(.bold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
-                        .background(Color(hex: "2563EB"))
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                }
-                .padding(.horizontal, 20)
 
                 Spacer().frame(height: 30)
             }
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 0) {
+                    Button {
+                        withAnimation { step = 4 }
+                    } label: {
+                        Text("Continue")
+                            .font(.headline.weight(.bold))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(Color(hex: "2563EB"))
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                    }
+                    .padding(.horizontal, 20)
+            }
+            .padding(.bottom, 8)
+            .background(Pulse.canvasFallback)
         }
     }
 
@@ -636,7 +671,7 @@ struct OnboardingView: View {
                     ForEach(DietPreference.allCases) { pref in
                         Button {
                             withAnimation(.spring(response: 0.2)) { dietPreference = pref }
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.light()
                         } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
@@ -841,7 +876,7 @@ struct OnboardingView: View {
                 VStack(spacing: 4) {
                     Text("Your program")
                         .font(.title2.bold())
-                    Text("Generated for \(goal.displayName.lowercased()) from everything you just answered — not a fixed template.")
+                    Text("Built around your goal (\(goal.displayName)) from everything you just answered — not a fixed template.")
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
@@ -905,9 +940,12 @@ struct OnboardingView: View {
     // MARK: - Apple Health Pre-fill
 
     private func prefillFromHealthKit() {
+        showOptionalProfileDetails = true
         Task {
             let manager = HealthKitManager.shared
             if !manager.isAuthorized {
+                // User tapped "Fill in from Apple Health" — that is the explicit consent.
+                UserDefaults.standard.set(true, forKey: "healthPrimerAccepted")
                 await manager.requestAuthorization()
             }
             if let weightData = await manager.fetchLatestBodyWeight() {
@@ -973,7 +1011,7 @@ struct OnboardingView: View {
             ProgramInstaller.install(template, context: modelContext)
         }
 
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         onComplete()
 
         // 5. Kick off the AI lifestyle plan in the background — end-to-end

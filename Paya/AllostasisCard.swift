@@ -30,7 +30,7 @@ struct AllostasisCard: View {
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(Pulse.textPrimary)
                         if let report {
-                            Text("\(report.band.rawValue) · \(report.trajectory.rawValue)")
+                            Text("\(Tr.t(report.band.rawValue)) · \(Tr.t(report.trajectory.rawValue))")
                                 .font(.caption2)
                                 .foregroundColor(Pulse.textTertiary)
                         } else if isLoading {

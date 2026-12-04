@@ -18,7 +18,7 @@ struct ReflectionSheet: View {
     @State private var selectedTags: Set<String> = []
     @State private var notes: String = ""
     @State private var showNotes: Bool = false
-    @State private var shareImage: UIImage? = nil
+    @State private var showShare = false
     @State private var activeCondition: ChronicCondition? = nil
 
     // Predefined tag options — meaningful for strength training + RA context
@@ -89,93 +89,110 @@ struct ReflectionSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
+            ZStack {
+                // Solid, opaque canvas: this screen is presented over the Train tab, so
+                // nothing may be transparent or the Train header/cards show through.
+                Pulse.canvasFallback.ignoresSafeArea()
 
-                    // Compact session header
-                    SessionHeaderStrip(session: session)
+                ScrollView {
+                    VStack(spacing: 20) {
 
-                    // Which exercises actually drove HR up this session
-                    SessionIntensityCard(session: session)
-                    BodyHeatmapCard(session: session)
+                        // Compact session header
+                        SessionHeaderStrip(session: session)
 
-                    // RPE
-                    RPESection(rpe: $rpe)
+                        // Which exercises actually drove HR up this session
+                        SessionIntensityCard(session: session)
+                        BodyHeatmapCard(session: session)
 
-                    // Energy after
-                    EnergyAfterSection(energy: $energyAfter)
+                        // RPE
+                        RPESection(rpe: $rpe)
 
-                    // Tags — general
-                    TagSection(
-                        title: "How it felt",
-                        tags: generalTags,
-                        selected: $selectedTags
-                    )
+                        // Energy after
+                        EnergyAfterSection(energy: $energyAfter)
 
-                    // Tags — tailored to the user's actual condition, only
-                    // shown when they have one set (irrelevant noise otherwise)
-                    if let activeCondition {
+                        // Tags — general
                         TagSection(
-                            title: "Joint & body",
-                            tags: jointTags(for: activeCondition),
+                            title: "How it felt",
+                            tags: generalTags,
                             selected: $selectedTags
                         )
-                    }
 
-                    // Notes (progressive disclosure)
-                    NotesSection(notes: $notes, showNotes: $showNotes)
-
-                    // Actions
-                    VStack(spacing: 8) {
-                        Button {
-                            saveReflection()
-                            UINotificationFeedbackGenerator().notificationOccurred(.success)
-                            onDone()
-                            dismiss()
-                        } label: {
-                            Text("Save reflection")
-                                .font(.headline.weight(.bold))
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 15)
-                                .background(hasAnyData ? Pulse.positive : Color.secondary.opacity(0.4))
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                        // Tags — tailored to the user's actual condition, only
+                        // shown when they have one set (irrelevant noise otherwise)
+                        if let activeCondition {
+                            TagSection(
+                                title: "Joint & body",
+                                tags: jointTags(for: activeCondition),
+                                selected: $selectedTags
+                            )
                         }
-                        .disabled(!hasAnyData)
 
-                        Button {
-                            onDone()
-                            dismiss()
-                        } label: {
-                            Text("Skip")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundColor(Pulse.textTertiary)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
-                        }
+                        // Notes (progressive disclosure)
+                        NotesSection(notes: $notes, showNotes: $showNotes)
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 14)
+                    .padding(.bottom, 24)
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            // Actions live in a bottom bar so "Save" is always reachable (it used to sit
+            // at the end of the scroll view, hidden behind the floating tab bar).
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 4) {
+                    Button {
+                        saveReflection()
+                        Haptics.success()
+                        onDone()
+                        dismiss()
+                    } label: {
+                        Text("Save reflection")
+                            .font(.headline.weight(.bold))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(hasAnyData ? Pulse.positive : Color.secondary.opacity(0.4))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    .disabled(!hasAnyData)
 
-                    Spacer().frame(height: 20)
+                    Button {
+                        onDone()
+                        dismiss()
+                    } label: {
+                        Text("Skip")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(Pulse.textTertiary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                    }
                 }
                 .padding(.horizontal, 16)
-                .padding(.top, 14)
+                .padding(.top, 10)
+                .padding(.bottom, 6)
+                .background(
+                    Pulse.canvasFallback
+                        .shadow(color: .black.opacity(0.35), radius: 8, y: -2)
+                        .ignoresSafeArea(edges: .bottom)
+                )
             }
             .navigationTitle("How did that go?")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Pulse.canvasFallback, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    if let shareImage {
-                        ShareLink(
-                            item: Image(uiImage: shareImage),
-                            preview: SharePreview("My Paya session", image: Image(uiImage: shareImage))
-                        ) {
-                            Image(systemName: "square.and.arrow.up")
-                        }
+                    Button { showShare = true } label: {
+                        Image(systemName: "square.and.arrow.up")
                     }
+                    .accessibilityLabel("Share workout")
                 }
             }
         }
-        .presentationDetents([.large, .medium])
+        .sheet(isPresented: $showShare) { SessionShareSheet(session: session) }
+        .presentationDetents([.large])
+        .presentationBackground(Pulse.canvasFallback)
+        .preferredColorScheme(.dark)
         .onAppear {
             // If reflecting on an existing session, prefill
             rpe = session.subjectiveRPE
@@ -183,11 +200,6 @@ struct ReflectionSheet: View {
             selectedTags = Set(session.reflectionTags)
             notes = session.reflectionNotes ?? ""
             if !notes.isEmpty { showNotes = true }
-            shareImage = SessionShareRenderer.render(
-                session: session,
-                profileName: appState.profile.name,
-                profileColor: SessionType(rawValue: session.sessionType)?.color ?? Pulse.hydration
-            )
             if let profile = ProfileStore.current(context: modelContext), profile.hasInflammatoryCondition {
                 activeCondition = profile.chronicCondition
             }
@@ -257,17 +269,21 @@ struct SessionHeaderStrip: View {
                 }
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(sessionType?.displayName ?? "Session")
+                Text(SessionTitle.name(for: session))
                     .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
                 Text(
                     "\(session.durationMinutes)m · \(totalSets) sets · \(Int(vol))\(unit)"
                     + (session.hrRecovery60.map { " · HRR \($0)↓" } ?? "")
                 )
                     .font(.caption)
                     .foregroundColor(Pulse.textTertiary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
-            Spacer()
+            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .payaCard(padding: 12)
     }
 }
@@ -305,7 +321,7 @@ struct RPESection: View {
                     .font(.subheadline.weight(.semibold))
                 Spacer()
                 if let r = rpe {
-                    Text("\(r) · \(labelForRPE(r))")
+                    Text(verbatim: "\(r) · \(Tr.t(labelForRPE(r)))")
                         .font(.caption.weight(.bold))
                         .foregroundColor(colorForRPE(r))
                 }
@@ -324,7 +340,7 @@ struct RPESection: View {
                                 withAnimation(.spring(response: 0.2)) {
                                     rpe = value
                                 }
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                Haptics.light()
                             } label: {
                                 Text("\(value)")
                                     .font(.subheadline.weight(.bold))
@@ -382,7 +398,7 @@ struct EnergyAfterSection: View {
                         withAnimation(.spring(response: 0.2)) {
                             energy = option.id
                         }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         VStack(spacing: 4) {
                             Image(systemName: option.icon)
@@ -390,8 +406,10 @@ struct EnergyAfterSection: View {
                                 .foregroundColor(energy == option.id
                                     ? .white
                                     : Color(hex: option.color))
-                            Text(option.label)
+                            Text(Tr.t(option.label))
                                 .font(.caption.weight(.bold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
                                 .foregroundColor(energy == option.id ? .white : .primary)
                         }
                         .frame(maxWidth: .infinity)
@@ -417,7 +435,7 @@ struct TagSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title)
+            Text(Tr.t(title))
                 .font(.subheadline.weight(.semibold))
 
             FlowLayout(spacing: 6) {
@@ -429,14 +447,14 @@ struct TagSection: View {
                         } else {
                             selected.insert(tag.id)
                         }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         HStack(spacing: 4) {
                             if isSelected {
                                 Image(systemName: "checkmark")
                                     .font(.pulse(size: 9, weight: .bold))
                             }
-                            Text(tag.label)
+                            Text(Tr.t(tag.label))
                                 .font(.caption.weight(.semibold))
                         }
                         .padding(.horizontal, 10)

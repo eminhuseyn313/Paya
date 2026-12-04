@@ -113,10 +113,12 @@ enum SessionStrainCalculator {
         let eligibleEnd = samples.count - samplesPerMinute
         guard windowStart < eligibleEnd else { return nil }
 
+        // 0 = gap in the series (watch/phone had no reading): never treat as a real bpm.
         var peakIdx = windowStart
         for i in windowStart..<eligibleEnd where samples[i] > samples[peakIdx] {
             peakIdx = i
         }
+        guard samples[peakIdx] > 0, samples[peakIdx + samplesPerMinute] > 0 else { return nil }
 
         let drop = samples[peakIdx] - samples[peakIdx + samplesPerMinute]
         return drop > 0 ? drop : nil

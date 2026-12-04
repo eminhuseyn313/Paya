@@ -120,8 +120,7 @@ struct InsightsHubView: View {
         .onAppear {
             viewModel.load(context: modelContext)
             Task {
-                todaysPicture = await PersonalHealthTimelineEngine.build(for: .now, context: modelContext)
-                await viewModel.loadAppleHealthData(context: modelContext, profile: appState.profile)
+                todaysPicture = await viewModel.loadDashboardSnapshot(context: modelContext, profile: appState.profile)
             }
         }
     }

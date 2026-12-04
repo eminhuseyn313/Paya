@@ -224,8 +224,8 @@ enum SmartProgramEngine {
                     type: .volumeAdjust,
                     exerciseId: nil,
                     exerciseName: nil,
-                    title: "Add volume: \(muscle)",
-                    detail: "Averaging \(String(format: "%.0f", avgSets)) sets/week — below the 10-set minimum for hypertrophy (Schoenfeld & Grgic 2018). Add 2-3 sets next week.",
+                    title: Tr.f("Add volume: %@", Tr.t(muscle)),
+                    detail: Tr.f("Averaging %@ sets/week — below the 10-set minimum for hypertrophy (Schoenfeld & Grgic 2018). Add 2-3 sets next week.", String(format: "%.0f", avgSets)),
                     icon: "chart.bar.fill",
                     color: Pulse.nutrition,
                     priority: 3
@@ -235,8 +235,8 @@ enum SmartProgramEngine {
                     type: .volumeAdjust,
                     exerciseId: nil,
                     exerciseName: nil,
-                    title: "Reduce volume: \(muscle)",
-                    detail: "Averaging \(String(format: "%.0f", avgSets)) sets/week — beyond MRV for most lifters. Cut 3-4 sets to improve recovery.",
+                    title: Tr.f("Reduce volume: %@", Tr.t(muscle)),
+                    detail: Tr.f("Averaging %@ sets/week — beyond MRV for most lifters. Cut 3-4 sets to improve recovery.", String(format: "%.0f", avgSets)),
                     icon: "chart.bar.fill",
                     color: Pulse.critical,
                     priority: 2
@@ -253,7 +253,7 @@ enum SmartProgramEngine {
                     exerciseId: nil,
                     exerciseName: nil,
                     title: "Volume spike detected",
-                    detail: String(format: "%.0f%% more volume than last week. Acute:chronic ratio is elevated — keep RPE moderate to manage fatigue.", change),
+                    detail: Tr.f("%.0f%% more volume than last week. Acute:chronic ratio is elevated — keep RPE moderate to manage fatigue.", change),
                     icon: "exclamationmark.triangle.fill",
                     color: Pulse.nutrition,
                     priority: 2
@@ -303,13 +303,13 @@ enum SmartProgramEngine {
             if maxDev < 0.03 {
                 // Check if there are alternatives available
                 if !exercise.alternatives.isEmpty {
-                    let suggestion = exercise.alternatives.first ?? "a similar movement"
+                    let suggestion = exercise.alternatives.first ?? Tr.t("a similar movement")
                     recs.append(SmartRecommendation(
                         type: .exerciseSwap,
                         exerciseId: exercise.id,
                         exerciseName: exercise.name,
-                        title: "Plateau: \(exercise.name)",
-                        detail: "Weight hasn't moved in 4 sessions (\(String(format: "%.0f", convert(avgWeight))) \(unit)). Try swapping to \(suggestion) for 3-4 weeks, or add a technique intensifier (pause reps, tempo sets).",
+                        title: Tr.f("Plateau: %@", exercise.name),
+                        detail: Tr.f("Weight hasn't moved in 4 sessions (%@ %@). Try swapping to %@ for 3-4 weeks, or add a technique intensifier (pause reps, tempo sets).", String(format: "%.0f", convert(avgWeight)), Tr.t(unit), suggestion),
                         icon: "arrow.triangle.2.circlepath",
                         color: Pulse.critical,
                         priority: 1
@@ -319,8 +319,8 @@ enum SmartProgramEngine {
                         type: .repRangeShift,
                         exerciseId: exercise.id,
                         exerciseName: exercise.name,
-                        title: "Plateau: \(exercise.name)",
-                        detail: "Weight stuck at \(String(format: "%.0f", convert(avgWeight))) \(unit) for 4 sessions. Try a different rep range (drop to 4-6 for a strength block, or increase to 12-15 for metabolite stress).",
+                        title: Tr.f("Plateau: %@", exercise.name),
+                        detail: Tr.f("Weight stuck at %@ %@ for 4 sessions. Try a different rep range (drop to 4-6 for a strength block, or increase to 12-15 for metabolite stress).", String(format: "%.0f", convert(avgWeight)), Tr.t(unit)),
                         icon: "arrow.triangle.2.circlepath",
                         color: Pulse.nutrition,
                         priority: 2
@@ -371,10 +371,10 @@ enum SmartProgramEngine {
                     type: .weightIncrease,
                     exerciseId: exercise.id,
                     exerciseName: exercise.name,
-                    title: isAssisted ? "Reduce assistance: \(exercise.name)" : "Increase: \(exercise.name)",
+                    title: isAssisted ? Tr.f("Reduce assistance: %@", exercise.name) : Tr.f("Increase: %@", exercise.name),
                     detail: isAssisted
-                        ? "Hit top of rep range on all sets. Drop assistance to \(String(format: "%.1f", convert(newWeight))) \(unit) (\(String(format: "%.1f", convert(delta)))) next session."
-                        : "Hit top of rep range on all sets. Move to \(String(format: "%.1f", convert(newWeight))) \(unit) (+\(String(format: "%.1f", convert(delta)))) next session.",
+                        ? Tr.f("Hit top of rep range on all sets. Drop assistance to %@ %@ (%@) next session.", String(format: "%.1f", convert(newWeight)), Tr.t(unit), String(format: "%.1f", convert(delta)))
+                        : Tr.f("Hit top of rep range on all sets. Move to %@ %@ (+%@) next session.", String(format: "%.1f", convert(newWeight)), Tr.t(unit), String(format: "%.1f", convert(delta))),
                     icon: isAssisted ? "arrow.down.circle.fill" : "arrow.up.circle.fill",
                     color: Pulse.positive,
                     priority: 2
@@ -401,7 +401,7 @@ enum SmartProgramEngine {
                 exerciseId: nil,
                 exerciseName: nil,
                 title: "Average RPE is high",
-                detail: String(format: "Running at RPE %.1f average across 4 weeks. Consider a deload week (reduce volume 40-50%%, keep intensity) to dissipate fatigue before pushing again.", all.avgRPE),
+                detail: Tr.f("Running at RPE %.1f average across 4 weeks. Consider a deload week (reduce volume 40-50%%, keep intensity) to dissipate fatigue before pushing again.", all.avgRPE),
                 icon: "battery.25percent",
                 color: Pulse.critical,
                 priority: 1
@@ -424,7 +424,7 @@ enum SmartProgramEngine {
                 exerciseId: nil,
                 exerciseName: nil,
                 title: "Take a rest day",
-                detail: "\(consecutiveDays) consecutive training days. Recovery quality drops after 4-5 straight days (Kreher & Schwartz 2012). Schedule a rest day tomorrow.",
+                detail: Tr.f("%lld consecutive training days. Recovery quality drops after 4-5 straight days (Kreher & Schwartz 2012). Schedule a rest day tomorrow.", consecutiveDays),
                 icon: "bed.double.fill",
                 color: Pulse.critical,
                 priority: 1
@@ -467,7 +467,7 @@ enum SmartProgramEngine {
                 exerciseId: nil,
                 exerciseName: nil,
                 title: "Add heavy work",
-                detail: String(format: "Only %.0f%% of sets in the 1-5 rep range. Including 2-3 heavy compound sets per session builds strength that supports hypertrophy long-term.", strPct),
+                detail: Tr.f("Only %.0f%% of sets in the 1-5 rep range. Including 2-3 heavy compound sets per session builds strength that supports hypertrophy long-term.", strPct),
                 icon: "scalemass.fill",
                 color: Pulse.hydration,
                 priority: 4
@@ -480,7 +480,7 @@ enum SmartProgramEngine {
                 exerciseId: nil,
                 exerciseName: nil,
                 title: "Shift to moderate reps",
-                detail: String(format: "%.0f%% of sets are 13+ reps. For muscle growth, Schoenfeld (2021) shows 6-12 reps are most efficient. Reserve high-rep work for finishers.", endPct),
+                detail: Tr.f("%.0f%% of sets are 13+ reps. For muscle growth, Schoenfeld (2021) shows 6-12 reps are most efficient. Reserve high-rep work for finishers.", endPct),
                 icon: "chart.pie.fill",
                 color: Pulse.ai,
                 priority: 4
@@ -516,8 +516,8 @@ enum SmartProgramEngine {
                         type: .frequencyChange,
                         exerciseId: nil,
                         exerciseName: nil,
-                        title: "Split \(muscle) across 2 days",
-                        detail: "Doing \(String(format: "%.0f", setsPerWeek)) sets/week in ~1 session. Splitting across 2 sessions improves recovery and per-set quality (Schoenfeld 2016 meta-analysis).",
+                        title: Tr.f("Split %@ across 2 days", Tr.t(muscle)),
+                        detail: Tr.f("Doing %@ sets/week in ~1 session. Splitting across 2 sessions improves recovery and per-set quality (Schoenfeld 2016 meta-analysis).", String(format: "%.0f", setsPerWeek)),
                         icon: "calendar.badge.plus",
                         color: Pulse.hydration,
                         priority: 5

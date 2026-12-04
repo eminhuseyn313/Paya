@@ -74,7 +74,7 @@ struct ExerciseProgressionCard: View {
                                 withAnimation(.easeInOut(duration: 0.25)) {
                                     selectedExerciseId = ex.exerciseId
                                 }
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                Haptics.light()
                             } label: {
                                 Text(ex.name)
                                     .font(.caption.weight(.semibold))
@@ -196,7 +196,7 @@ struct ExerciseProgressionCard: View {
                         PRStat(
                             icon: "scalemass.fill",
                             label: "Best Set",
-                            value: String(format: "%.1fkg × %d", pr.bestWeight, pr.bestWeightReps),
+                            value: Tr.f("%.1fkg × %d", pr.bestWeight, pr.bestWeightReps),
                             color: Pulse.hydration
                         )
                         PRStat(
@@ -315,7 +315,7 @@ struct RecentPRsCard: View {
                             Spacer()
                             VStack(alignment: .trailing, spacing: 1) {
                                 if let reps = event.reps {
-                                    Text(String(format: "%.1fkg × %d", event.value, reps))
+                                    Text(Tr.f("%.1fkg × %d", event.value, reps))
                                         .font(.caption.weight(.bold))
                                         .monospacedDigit()
                                 } else {
@@ -403,7 +403,7 @@ private struct VolumeLandmarkRow: View {
                 Text(mv.muscleGroup)
                     .font(.caption.weight(.semibold))
                 Spacer()
-                Text("\(mv.sets) sets · \(mv.zone.rawValue)")
+                Text("\(mv.sets) sets · \(Tr.t(mv.zone.rawValue))")
                     .font(.pulse(size: 10, weight: .semibold))
                     .foregroundColor(Color(hex: mv.zone.colorHex))
             }

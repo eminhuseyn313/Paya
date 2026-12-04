@@ -135,6 +135,10 @@ class SetLog {
     var peakHR: Int?              // Peak BPM during the set
     var avgHR: Int?               // Average BPM during the set
     var endHR: Int?               // BPM at the moment you tapped done
+    /// Seconds rested before this set (since the previous completed set of the same exercise). Nil when unknown.
+    var restBeforeSeconds: Int? = nil
+    /// When the set was marked done (lets the heart-rate timeline show where each set happened). Nil for older data.
+    var completedAt: Date? = nil
 
     @Relationship(inverse: \ExerciseLog.sets)
     var exercise: ExerciseLog?
@@ -284,6 +288,9 @@ class HealthLog {
     var supplementsTaken: [String]
     var waterMl: Int = 0
     var profileId: UUID? = nil
+    /// User-marked illness/infection day (ConditionInsights). Such days are
+    /// excluded from the flare-pattern analyses. Defaulted: lightweight migration.
+    var isIllnessDay: Bool = false
 
     init(
         date: Date = .now,
@@ -642,6 +649,10 @@ class EnvironmentalReading {
     // existed decode fine.
     var latitude: Double? = nil
     var longitude: Double? = nil
+    /// Daily mean relative humidity (%) and temperature (deg C), filled in by
+    /// ConditionWeatherBackfill for the weather-sensitivity test. Optional.
+    var humidityPct: Double? = nil
+    var temperatureC: Double? = nil
 
     init(date: Date = .now, barometricPressureKPa: Double? = nil, airQualityIndex: Double? = nil, latitude: Double? = nil, longitude: Double? = nil) {
         self.id = UUID()
@@ -689,6 +700,9 @@ class DailyCheckIn {
     var energy: Int            // 1 (drained) – 3 (great) — same scale as post-session energyAfter
     var symptomTags: [String]  // reuses ReflectionSheet's tag vocabulary (e.g. "shoulder_pain", "feeling_unwell")
     var profileId: UUID? = nil
+    /// Morning stiffness duration in minutes (bucket midpoint from a one-tap
+    /// chip row). nil = not answered. Defaulted: lightweight migration.
+    var morningStiffnessMin: Int? = nil
 
     init(date: Date = .now, soreness: Int, energy: Int, symptomTags: [String] = []) {
         self.id = UUID()

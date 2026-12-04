@@ -68,16 +68,18 @@ struct QuickSavedMealTemplatesCard: View {
                 Text("Quick meals")
                     .font(.subheadline.weight(.semibold))
                 Spacer()
-                Button {
-                    showCreateSheet = true
-                } label: {
-                    HStack(spacing: 3) {
-                        Image(systemName: "plus")
-                            .font(.pulse(size: 10, weight: .bold))
-                        Text("Save meal")
-                            .font(.pulse(size: 10, weight: .semibold))
+                if !templates.isEmpty {
+                    Button {
+                        showCreateSheet = true
+                    } label: {
+                        HStack(spacing: 3) {
+                            Image(systemName: "plus")
+                                .font(.pulse(size: 10, weight: .bold))
+                            Text("Save meal")
+                                .font(.pulse(size: 10, weight: .semibold))
+                        }
+                        .foregroundColor(Pulse.nutrition)
                     }
-                    .foregroundColor(Pulse.nutrition)
                 }
             }
 
@@ -86,13 +88,22 @@ struct QuickSavedMealTemplatesCard: View {
                     Text("No saved meals yet")
                         .font(.pulse(size: 13, weight: .medium))
                         .foregroundColor(Pulse.textSecondary)
-                    Text("Save your common meals to log them with one tap. Most people eat the same 10–15 meals — templates eliminate repeat typing.")
+                    Text("Save a meal you eat often to log it again with one tap.")
                         .font(.pulse(size: 11, weight: .medium))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
+                    Button {
+                        showCreateSheet = true
+                    } label: {
+                        Label("Save your first meal", systemImage: "plus")
+                            .font(.pulse(size: 12, weight: .semibold))
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(Pulse.nutrition)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
+                .padding(.vertical, 8)
             } else {
                 // Show top 4 most-used templates as quick-tap chips
                 let sorted = templates.sorted { ($0.useCount, $0.lastUsed ?? .distantPast) > ($1.useCount, $1.lastUsed ?? .distantPast) }
@@ -202,7 +213,7 @@ struct QuickSavedMealTemplatesCard: View {
         template.lastUsed = Date()
 
         try? modelContext.save()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         onMealLogged()
     }
 }
