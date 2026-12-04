@@ -95,7 +95,7 @@ struct WhatsNewView: View {
                     Haptics.light()
                 }
             } label: {
-                Text(isLast ? "Got it" : "Next")
+                Text(LocalizedStringKey(isLast ? "Got it" : "Next"))
                     .font(.pulse(size: 17, weight: .bold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity, minHeight: 54)

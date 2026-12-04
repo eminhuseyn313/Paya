@@ -1238,6 +1238,7 @@ struct RestingView: View {
     /// One line only. Heart rate is a hint, not proof of recovery, so the wording stays modest.
     private var status: (text: String, color: Color) {
         if let pr = wc.prBanner { return (String(localized: "🏆 New best · \(pr)"), WatchPulse.warning) }
+        if remaining == 0, wc.restEndDate != nil { return (String(localized: "Rest done · go when ready"), WatchPulse.positive) }
         if hrReady { return (String(localized: "HR settled · go when ready"), WatchPulse.positive) }
         if let line = wc.coachLine { return (String(localized: String.LocalizationValue(line)), WatchPulse.textPrimary) }
         return (String(localized: "Resting"), WatchPulse.textSecondary)

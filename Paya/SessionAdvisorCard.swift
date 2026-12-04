@@ -56,7 +56,7 @@ struct SessionAdvisorCard: View {
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Button { confirming = true } label: {
-                    Label(loading ? "Thinking…" : "Ask AI coach", systemImage: "sparkles")
+                    Label(Tr.t(loading ? "Thinking…" : "Ask AI coach"), systemImage: "sparkles")
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.ai)
                         .frame(minHeight: 36)

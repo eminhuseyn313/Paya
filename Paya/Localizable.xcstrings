@@ -51205,7 +51205,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Düşünür…"
           }
         }
@@ -60128,6 +60128,216 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qalan zülal: %lld q · hədəfdən %lld kkal artıq"
+          }
+        }
+      }
+    },
+    "What's new" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yenilər"
+          }
+        }
+      }
+    },
+    "Got it" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aydındır"
+          }
+        }
+      }
+    },
+    "A calmer workout screen" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha sakit məşq ekranı"
+          }
+        }
+      }
+    },
+    "Less text while you rest. Skip stays locked until you're ready." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İstirahətdə daha az mətn. Hazır olana qədər keçid bağlı qalır."
+          }
+        }
+      }
+    },
+    "Suggestions for your goal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məqsədinə uyğun təkliflər"
+          }
+        }
+      }
+    },
+    "See what to add, cut or swap, based on your goal and your last week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məqsədinə və son həftənə görə nəyi əlavə etmək, çıxarmaq və ya dəyişmək lazım olduğunu gör."
+          }
+        }
+      }
+    },
+    "See the muscles" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əzələləri gör"
+          }
+        }
+      }
+    },
+    "Tap the body icon on any exercise to see main and helper muscles." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əsas və köməkçi əzələləri görmək üçün hər hərəkətdəki bədən işarəsinə toxun."
+          }
+        }
+      }
+    },
+    "Your last 4 weeks" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son 4 həftən"
+          }
+        }
+      }
+    },
+    "Estimated strength change per muscle. A hint of growth, not a size measurement." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər əzələ üzrə təxmini güc dəyişikliyi. Böyümə üçün işarədir, ölçü deyil."
+          }
+        }
+      }
+    },
+    "Last 4 weeks" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son 4 həftə"
+          }
+        }
+      }
+    },
+    "For your goal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məqsədin üçün"
+          }
+        }
+      }
+    },
+    "Ask AI coach" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI məşqçidən soruş"
+          }
+        }
+      }
+    },
+    "AI coach is not available right now." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI məşqçi hazırda əlçatan deyil."
+          }
+        }
+      }
+    },
+    "Send a summary to the AI coach?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI məşqçiyə xülasə göndərilsin?"
+          }
+        }
+      }
+    },
+    "Send summary" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xülasəni göndər"
+          }
+        }
+      }
+    },
+    "Only totals are sent: your goal, sets per muscle and stalled lifts. No names, dates or raw logs." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yalnız ümumi rəqəmlər göndərilir: məqsədin, əzələ üzrə setlər və dayanmış hərəkətlər. Ad, tarix və ya xam qeydlər göndərilmir."
+          }
+        }
+      }
+    },
+    "Estimated strength change on your lifts. A hint of growth, not a measurement of muscle size." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hərəkətlərində təxmini güc dəyişikliyi. Böyümə üçün işarədir, əzələ ölçüsünün ölçülməsi deyil."
+          }
+        }
+      }
+    },
+    "Show muscles worked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İşləyən əzələləri göstər"
+          }
+        }
+      }
+    },
+    "Main" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əsas"
+          }
+        }
+      }
+    },
+    "Helper" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Köməkçi"
           }
         }
       }
