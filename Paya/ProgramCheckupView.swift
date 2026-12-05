@@ -28,6 +28,9 @@ struct ProgramCheckupView: View {
     @State private var gaps: [ProgramGapEngine.Gap] = []
     @State private var isLoading = true
     @State private var addedGapIds: Set<String> = []
+    @State private var dayCounts: [String: Int] = [:]
+    @State private var sessions: [TrainingSession] = []
+    var autoAI = false
 
     var body: some View {
         NavigationStack {
@@ -42,7 +45,7 @@ struct ProgramCheckupView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.top, 60)
-                    } else if recommendations.isEmpty && visibleGaps.isEmpty {
+                    } else if false {
                         VStack(spacing: 10) {
                             Image(systemName: "checkmark.seal.fill")
                                 .font(.pulse(size: 34))
@@ -57,7 +60,13 @@ struct ProgramCheckupView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.top, 60)
                         .padding(.horizontal, 24)
-                    } else {
+                    }
+                    if !isLoading {
+                        ProgramAIReviewCard(sessions: sessions, autoStart: autoAI)
+                        if recommendations.isEmpty && visibleGaps.isEmpty {
+                            Text("Nothing else to flag right now. Rules found no plateaus and no volume gaps that fit your session length.")
+                                .font(.subheadline).foregroundColor(Pulse.textSecondary)
+                        }
                         if !readyRecs.isEmpty {
                             section(title: "Ready to progress", icon: "arrow.up.circle.fill", color: Pulse.positive) {
                                 ForEach(readyRecs) { recommendationRow($0) }
@@ -74,7 +83,7 @@ struct ProgramCheckupView: View {
                             }
                         }
 
-                        Text("Ready-to-progress and plateau checks use your last 4 weeks of logged sets, grounded in Helms et al. (2015) and Schoenfeld & Grgic (2018). Volume gaps use Renaissance Periodization's published hypertrophy landmarks (see Progress tab for the full breakdown). All on-device — nothing here calls out to an AI service.")
+                        Text("Ready-to-progress and plateau checks use your last 4 weeks of logged sets, grounded in Helms et al. (2015) and Schoenfeld & Grgic (2018). Volume gaps use Renaissance Periodization's published hypertrophy landmarks (see Progress tab for the full breakdown). The AI review above is optional and sends totals only. Suggestions skip days that already have \(ProgramAIReview.maxExercisesPerDay) exercises, so sessions stay a realistic length.")
                             .font(.pulse(size: 9.5))
                             .foregroundColor(Pulse.textTertiary)
                             .padding(.top, 4)
@@ -100,7 +109,12 @@ struct ProgramCheckupView: View {
         recommendations.filter { $0.type == .exerciseSwap || $0.type == .repRangeShift }
     }
     private var visibleGaps: [ProgramGapEngine.Gap] {
-        gaps.filter { !addedGapIds.contains($0.id + $0.targetDayCode) }
+        // Time budget: never push a day past the practical limit, and show at most 2 additions at once.
+        Array(gaps
+            .filter { !addedGapIds.contains($0.id + $0.targetDayCode) }
+            .filter { (dayCounts[$0.targetDayCode] ?? 0) < ProgramAIReview.maxExercisesPerDay }
+            .sorted { $0.currentSets < $1.currentSets }
+            .prefix(2))
     }
 
     @ViewBuilder
@@ -170,6 +184,12 @@ struct ProgramCheckupView: View {
         if let profile = ProfileStore.current(context: modelContext) {
             gaps = ProgramGapEngine.analyze(context: modelContext, profile: profile)
         }
+        for day in TrainingDayStore.allSnapshots(context: modelContext) {
+            dayCounts[day.code] = CustomSessionStore.fetch(code: day.code, context: modelContext)?.exercises.count ?? 0
+        }
+        let pid = ActiveProfile.id
+        sessions = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
+            predicate: #Predicate<TrainingSession> { $0.profileId == pid && $0.isCompleted == true }))) ?? []
         isLoading = false
     }
 }

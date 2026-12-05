@@ -10,8 +10,14 @@ Deno.serve(async (req) => {
   if (!key) return new Response("not configured", { status: 500 });
 
   const summary = await req.json();
-  const prompt =
-    "You are a careful strength coach. Using ONLY this aggregate data, give at most 3 short " +
+  const isProgram = summary?.task === "program";
+  const prompt = isProgram
+    ? "You are a careful strength coach reviewing a lifter's last 4 weeks. Use ONLY this aggregate data. " +
+      "HARD LIMIT: sessions must stay realistic (about 60-75 minutes): never let any day exceed maxExercisesPerDay exercises, " +
+      "and avoid adding exercises to days that already have 6 or more. Prefer swapping, merging or removing before adding. " +
+      "Give at most 4 short bullet lines, each starting with one of: SWAP, REMOVE, ADD, KEEP, CARDIO. " +
+      "Name the muscle or stalled lift, give a one-line reason, no medical claims. Data: " + JSON.stringify(summary).slice(0, 4000)
+    : "You are a careful strength coach. Using ONLY this aggregate data, give at most 3 short " +
     "suggestions (add / remove / replace an exercise, or cardio). One sentence each, plain words, " +
     "no medical claims, no diagnosis. Data: " + JSON.stringify(summary).slice(0, 4000);
 

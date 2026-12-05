@@ -11,6 +11,8 @@ struct ContentView: View {
     @State private var isRestoringFromCloud = false
     @State private var restoreIsSlow = false
     @State private var showWhatsNew = false
+    @State private var showFourWeekPrompt = false
+    @State private var showProgramReview = false
 
     private var client = SupabaseClient.shared
 
@@ -47,8 +49,20 @@ struct ContentView: View {
                     mainTabs(state: state)
                         .onAppear {
                             if WhatsNew.shouldPresent() { showWhatsNew = true }
+                            else {
+                                let pid = ActiveProfile.id
+                                let done = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
+                                    predicate: #Predicate<TrainingSession> { $0.profileId == pid && $0.isCompleted == true }))) ?? []
+                                if ProgramAIReview.shouldPrompt(sessions: done) { showFourWeekPrompt = true }
+                            }
                         }
                         .sheet(isPresented: $showWhatsNew) { WhatsNewView() }
+                        .sheet(isPresented: $showFourWeekPrompt) {
+                            FourWeekReviewPrompt(
+                                onAnalyze: { showFourWeekPrompt = false; showProgramReview = true },
+                                onLater: { ProgramAIReview.snooze(); showFourWeekPrompt = false })
+                        }
+                        .sheet(isPresented: $showProgramReview) { ProgramCheckupView(autoAI: true) }
                 }
             }
         }

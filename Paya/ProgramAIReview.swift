@@ -1,0 +1,140 @@
+import SwiftUI
+import SwiftData
+
+// MARK: - AI program review (4-week check)
+//
+// Sends ONLY aggregates (goal, days/week, exercises per day, average session length,
+// weekly sets per muscle, stalled lifts) to the coach edge function. No names, dates or raw logs.
+// The prompt makes time a hard limit: the answer must fit a normal session, so it prefers
+// swap / trim over adding exercises.
+enum ProgramAIReview {
+
+    /// Practical ceiling for one session (about 60-75 min incl. warm-ups and rests).
+    static let maxExercisesPerDay = 7
+
+    private static let lastKey = "paya_last_program_review"
+    private static let snoozeKey = "paya_program_review_snooze"
+
+    @MainActor
+    static func summary(context: ModelContext, goal: TrainingGoal, sessions: [TrainingSession]) -> [String: Any] {
+        let input = SessionAdvisor.buildInput(sessions: sessions, goal: goal, weeklyCardioMinutes: nil)
+        var out = SessionAdvisor.aiSummary(for: input)
+
+        let days = TrainingDayStore.allSnapshots(context: context)
+        out["task"] = "program"
+        out["daysPerWeek"] = days.count
+        out["exercisesPerDay"] = days.map { CustomSessionStore.fetch(code: $0.code, context: context)?.exercises.count ?? 0 }
+        out["maxExercisesPerDay"] = maxExercisesPerDay
+
+        let cutoff = Calendar.current.date(byAdding: .day, value: -28, to: .now) ?? .now
+        let recent = sessions.filter { $0.isCompleted && $0.date >= cutoff }
+        out["sessionsLast4Weeks"] = recent.count
+        let mins = recent.map(\.durationMinutes).filter { $0 > 0 }
+        if !mins.isEmpty { out["avgSessionMinutes"] = mins.reduce(0, +) / mins.count }
+        return out
+    }
+
+    /// True when the user has trained enough in the last 4 weeks and the last review is 4+ weeks old.
+    static func shouldPrompt(sessions: [TrainingSession]) -> Bool {
+        let d = UserDefaults.standard
+        if let snooze = d.object(forKey: snoozeKey) as? Date, snooze > .now { return false }
+        if let last = d.object(forKey: lastKey) as? Date,
+           Calendar.current.dateComponents([.day], from: last, to: .now).day ?? 0 < 28 { return false }
+        let cutoff = Calendar.current.date(byAdding: .day, value: -28, to: .now) ?? .now
+        return sessions.filter { $0.isCompleted && $0.date >= cutoff }.count >= 6
+    }
+
+    static func markDone() { UserDefaults.standard.set(Date(), forKey: lastKey) }
+    static func snooze(days: Int = 3) {
+        UserDefaults.standard.set(Calendar.current.date(byAdding: .day, value: days, to: .now), forKey: snoozeKey)
+    }
+}
+
+/// AI result card shown at the top of the Program Check-Up.
+struct ProgramAIReviewCard: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(AppState.self) private var appState
+    let sessions: [TrainingSession]
+    var autoStart = false
+
+    @State private var confirming = false
+    @State private var loading = false
+    @State private var text: String?
+    @State private var failed = false
+    @State private var started = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Image(systemName: "sparkles").foregroundColor(Pulse.ai)
+                Text("AI 4-week review").font(.subheadline.weight(.bold))
+            }
+            if let text, !text.isEmpty {
+                Text(verbatim: text)
+                    .font(.pulse(size: 13))
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if loading {
+                HStack(spacing: 8) { ProgressView().scaleEffect(0.8); Text("Analyzing your last 4 weeks…").font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary) }
+            } else {
+                Text("Fits suggestions to your real session length. Prefers swapping or trimming over adding.")
+                    .font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
+                if failed {
+                    Text("AI coach is not available right now.").font(.pulse(size: 11)).foregroundColor(Pulse.textTertiary)
+                }
+                Button { confirming = true } label: {
+                    Label("Analyze with AI", systemImage: "sparkles")
+                        .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.ai).frame(minHeight: 36)
+                }
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Pulse.ai.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .confirmationDialog("Send a summary to the AI coach?", isPresented: $confirming, titleVisibility: .visible) {
+            Button("Send summary") { Task { await run() } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Only totals are sent: goal, exercises per day, sets per muscle, stalled lifts. No names, dates or raw logs.")
+        }
+        .task {
+            if autoStart, !started { started = true; await run() }
+        }
+    }
+
+    private func run() async {
+        loading = true; failed = false
+        defer { loading = false }
+        let s = ProgramAIReview.summary(context: modelContext, goal: appState.profile.goal, sessions: sessions)
+        do {
+            text = try await SupabaseClient.shared.askCoach(summary: s)
+            ProgramAIReview.markDone()
+        } catch {
+            failed = true
+        }
+    }
+}
+
+/// The popup offered every 4 weeks.
+struct FourWeekReviewPrompt: View {
+    var onAnalyze: () -> Void
+    var onLater: () -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "sparkles").font(.pulse(size: 38)).foregroundColor(Pulse.ai)
+            Text("Your 4-week check is ready").font(.title3.weight(.bold)).multilineTextAlignment(.center)
+            Text("AI will look at your last 4 weeks and tell you what to change, without making your sessions longer.")
+                .font(.subheadline).foregroundColor(Pulse.textSecondary).multilineTextAlignment(.center)
+            Text("Only totals are sent: goal, exercises per day, sets per muscle, stalled lifts. No names, dates or raw logs.")
+                .font(.footnote).foregroundColor(Pulse.textTertiary).multilineTextAlignment(.center)
+            Button(action: onAnalyze) {
+                Text("Analyze with AI").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 14)
+                    .background(Pulse.ai).foregroundColor(.white).clipShape(Capsule())
+            }
+            Button("Later", action: onLater).foregroundColor(Pulse.textSecondary)
+        }
+        .padding(24)
+        .presentationDetents([.medium])
+    }
+}
