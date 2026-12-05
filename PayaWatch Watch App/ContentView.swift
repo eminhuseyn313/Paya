@@ -891,9 +891,9 @@ private struct LogSetPage: View {
         Group {
             if isResting {
                 RestingView(wc: wc, now: now, heartRate: workout.heartRate,
+                            restStartPeak: workout.restStartPeak, hrReady: hrCued,
                             setSeconds: workout.lastSetSeconds, usualSetSeconds: workout.usualSetSeconds,
                             preSetHR: workout.lastPreSetHR,
-                            restStartPeak: workout.restStartPeak, hrReady: hrCued,
                             setSummary: setSummary)
             } else {
                 logContent
