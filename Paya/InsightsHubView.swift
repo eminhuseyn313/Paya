@@ -32,6 +32,8 @@ struct InsightsHubView: View {
         ScrollView {
             VStack(spacing: 20) {
 
+                AIHealthBriefCard()
+
                 // MARK: - Training Analytics
                 insightSection(
                     title: "Training",

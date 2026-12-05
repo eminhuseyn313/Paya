@@ -10,8 +10,15 @@ Deno.serve(async (req) => {
   if (!key) return new Response("not configured", { status: 500 });
 
   const summary = await req.json();
+  const isHealth = summary?.task === "health";
   const isProgram = summary?.task === "program";
-  const prompt = isProgram
+  const prompt = isHealth
+    ? "You are a careful health and strength coach. Using ONLY these aggregate averages (last 14 days vs the 14 before, where given), " +
+      "write exactly 3 insights. Each must CONNECT at least two data points (for example sleep and training, protein and weight change, " +
+      "blood pressure and training load) and end with one concrete action for this week. Max 2 short sentences each, plain words, " +
+      "number them 1-3. Describe patterns, never causes. No diagnosis, no medical claims; for blood pressure only say to discuss " +
+      "persistent high readings with a doctor. If data is missing, say what to log to unlock a better insight. Data: " + JSON.stringify(summary).slice(0, 4000)
+    : isProgram
     ? "You are a careful strength coach reviewing a lifter's last 4 weeks. Use ONLY this aggregate data. " +
       "HARD LIMIT: sessions must stay realistic (about 60-75 minutes): never let any day exceed maxExercisesPerDay exercises, " +
       "and avoid adding exercises to days that already have 6 or more. Prefer swapping, merging or removing before adding. " +
