@@ -15,3 +15,10 @@ Your key stays on the server. It never goes in the app or in chat.
 
 If it fails: Supabase dashboard → Edge Functions → coach → Logs.
 Delete the key any time: `supabase secrets unset GEMINI_API_KEY`.
+
+## If `brew install` fails (Command Line Tools error)
+Skip the terminal. Use the dashboard:
+1. supabase.com → your project → **Edge Functions** → **Deploy a new function** → name it `coach`.
+2. Paste the contents of `supabase/functions/coach/index.ts` → Deploy.
+3. **Edge Functions → Secrets** → add `GEMINI_API_KEY` = your key.
+(Or fix the tool: System Settings → Software Update → install Command Line Tools, or `sudo rm -rf /Library/Developer/CommandLineTools && sudo xcode-select --install`, then rerun brew.)

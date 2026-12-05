@@ -929,7 +929,8 @@ private struct LogSetPage: View {
         .onChange(of: wc.setLabel) { _, _ in
             if isLastSet { WKInterfaceDevice.current().play(.directionUp) }   // heads-up: final set
         }
-        .onChange(of: wc.exerciseId) { _, _ in
+        .onChange(of: wc.exerciseId) { _, id in
+            detector.trustThreshold = DetectionTrust.threshold(for: id)
             detector.resetForExerciseChange()
             setSummary = nil
             wc.prBanner = nil   // a record belongs to the exercise it was set on
@@ -993,7 +994,7 @@ private struct LogSetPage: View {
     /// The watch's count, offered only after the set has stopped and when it is trustworthy.
     private var repSuggestion: Int? {
         guard !wc.isTimed, !detector.isInSet, let d = detector.detectedReps,
-              (detector.completedResult?.confidence ?? 0) >= 0.7 else { return nil }
+              (detector.completedResult?.confidence ?? 0) >= detector.trustThreshold else { return nil }
         let n = min(50, max(1, d + wc.repOffset))
         return n == reps ? nil : n
     }
@@ -1148,11 +1149,23 @@ private struct LogSetPage: View {
                     if let hr = detector.completedPeakHR { effort["hrPeak"] = hr }
                     if let hr = workout.heartRate { effort["hrEnd"] = hr }
                 }
+                if let r = detector.completedResult {
+                    if let loss = DetectionTrust.amplitudeLoss(r.repAmplitudes) {
+                        effort["ampLoss"] = (loss * 100).rounded() / 100
+                    }
+                    DebugLog.log("motion", "ex=\(wc.exerciseId) detected=\(detector.detectedReps ?? -1) logged=\(reps) conf=\(String(format: "%.2f", r.confidence)) thr=\(String(format: "%.2f", detector.trustThreshold)) dur=\(String(format: "%.1f", r.durationSeconds)) cad=\(String(format: "%.2f", r.features.cadenceSeconds)) per=\(String(format: "%.2f", r.features.periodicity)) smooth=\(String(format: "%.2f", r.features.smoothness)) axes=\(r.features.axisEnergyShares.map { String(format: "%.2f", $0) }) ampLoss=\(DetectionTrust.amplitudeLoss(r.repAmplitudes).map { String(format: "%.2f", $0) } ?? "-")")
+                    if !wc.isTimed, let d = detector.detectedReps {
+                        DetectionTrust.record(exerciseId: wc.exerciseId, detected: d, logged: reps)
+                        detector.trustThreshold = DetectionTrust.threshold(for: wc.exerciseId)
+                    }
+                } else {
+                    DebugLog.log("motion", "ex=\(wc.exerciseId) no detection logged=\(reps)")
+                }
                 if let features = detector.completedFeatures {
                     motionSamples.record(exerciseID: wc.exerciseId, features: features)
                 }
                 wc.logSet(weightKg: actualWeightKg, reps: reps,
-                          detected: (detector.completedResult?.confidence ?? 0) >= 0.7 ? detector.detectedReps : nil, hrRecovery: recovery, effort: effort)
+                          detected: (detector.completedResult?.confidence ?? 0) >= detector.trustThreshold ? detector.detectedReps : nil, hrRecovery: recovery, effort: effort)
                 detector.consume()
             } label: {
                 Text(logButtonText)

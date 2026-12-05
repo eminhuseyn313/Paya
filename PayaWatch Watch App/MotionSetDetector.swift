@@ -40,6 +40,10 @@ final class MotionSetDetector {
     /// Transient one-line cue for the log page; cleared after a few seconds or when the set ends.
     private(set) var liveCue: LiveSetCoach.Cue?
     private var coach = LiveSetCoach()
+    /// Trust threshold for the current exercise (DetectionTrust); also gates the rep suggestion.
+    var trustThreshold: Double = 0.7 {
+        didSet { coach.minConfidence = trustThreshold }
+    }
     private var cueClearTask: Task<Void, Never>?
 
     var enabled: Bool {

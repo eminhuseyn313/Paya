@@ -55,6 +55,8 @@ struct LiveSetCoach {
 
     /// Reps the plan asks for; nil/0 disables target and push cues (timed holds, no plan).
     var plannedReps: Int?
+    /// Per-exercise trust threshold (see DetectionTrust); defaults to the global value.
+    var minConfidence = LiveSetCoach.minConfidence
     /// True when the watch tempo tap is on: rep speed is externally paced, velocity cues are skipped.
     var pacedByTempo = false
 
@@ -78,7 +80,7 @@ struct LiveSetCoach {
     ///   - repOffset: user's rep-count correction (same offset the watch shows), added to the plan comparison.
     /// - Returns: the cues newly fired by this update (usually empty).
     mutating func update(repTimes: [Double], windowSeconds: Double, confidence: Double, repOffset: Int = 0) -> [Cue] {
-        guard confidence >= Self.minConfidence else { return [] }
+        guard confidence >= minConfidence else { return [] }
 
         // Only settled peaks count.
         let peaks = repTimes.filter { windowSeconds - $0 >= Self.peakSettleSeconds }
