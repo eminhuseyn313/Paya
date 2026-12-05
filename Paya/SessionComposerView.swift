@@ -32,6 +32,23 @@ struct SessionComposerView: View {
 
                     ComposerHeaderCard(dayCode: dayCode, dayName: dayName, dayColor: dayColor, isCustomized: custom != nil)
 
+                    if custom != nil {
+                        Button {
+                            showLibraryPicker = true
+                        } label: {
+                            HStack {
+                                Image(systemName: "plus.circle.fill")
+                                Text("Add exercise from library")
+                                    .font(.subheadline.weight(.semibold))
+                            }
+                            .foregroundColor(dayColor)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(dayColor.opacity(0.1))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
+                    }
+
                     if let custom = custom {
                         let sorted = custom.sortedExercises
                         ForEach(Array(sorted.enumerated()), id: \.element.id) { index, exercise in
@@ -50,21 +67,6 @@ struct SessionComposerView: View {
                                 hasNext: index + 1 < sorted.count,
                                 onToggleSuperset: { toggleSuperset(exercise, next: index + 1 < sorted.count ? sorted[index + 1] : nil) }
                             )
-                        }
-
-                        Button {
-                            showLibraryPicker = true
-                        } label: {
-                            HStack {
-                                Image(systemName: "plus.circle.fill")
-                                Text("Add exercise from library")
-                                    .font(.subheadline.weight(.semibold))
-                            }
-                            .foregroundColor(dayColor)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                            .background(dayColor.opacity(0.1))
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
                         }
                     }
 

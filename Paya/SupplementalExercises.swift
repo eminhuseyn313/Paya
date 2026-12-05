@@ -760,6 +760,24 @@ enum SupplementalExercises {
             images: nil
         ),
         Exercise(
+            id: "Paya_One_Arm_Rope_Pushdown",
+            name: "One-Arm Rope Triceps Pushdown",
+            force: "push",
+            level: "beginner",
+            mechanic: "isolation",
+            equipment: "cable",
+            primaryMuscles: ["triceps"],
+            secondaryMuscles: [],
+            instructions: [
+                "Attach a rope to a high cable pulley and hold one end with a neutral grip, elbow tucked at your side.",
+                "Press the rope straight down until your arm is fully straight.",
+                "Squeeze the triceps and turn the wrist slightly outward at the bottom.",
+                "Return slowly until your forearm is just past parallel, then repeat and switch arms."
+            ],
+            category: "strength",
+            images: nil
+        ),
+        Exercise(
             id: "Paya_Resistance_Band_Chest_Press",
             name: "Resistance Band Chest Press",
             force: "push",

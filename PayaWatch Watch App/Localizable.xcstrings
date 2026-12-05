@@ -2358,6 +2358,92 @@
           }
         }
       }
+    },
+    "HR settled. Go when ready." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nəbz sakitləşdi, başla"
+          }
+        }
+      }
+    },
+    "HR high. Add 20 s." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nəbz yüksək, 20 s əlavə"
+          }
+        }
+      }
+    },
+    "Slower recovery today." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa bu gün yavaşdır"
+          }
+        }
+      }
+    },
+    "Longer set than usual." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adi setdən uzun"
+          }
+        }
+      }
+    },
+    "Shorter set. Slow down." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Set qısa, yavaşla"
+          }
+        }
+      }
+    },
+    "Slow the lowering." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enişi yavaşlat"
+          }
+        }
+      }
+    },
+    "Sending…" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Göndərilir…"
+          }
+        }
+      }
+    },
+    "Queued · will sync" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Növbədə · sinxron olacaq"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

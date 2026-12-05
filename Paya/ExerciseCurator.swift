@@ -131,6 +131,8 @@ enum ExerciseCurator {
         // ── TRICEPS ────────────────────────────────────
         "tricep pushdown",
         "rope pushdown",
+        "one arm rope pushdown",
+        "single arm pushdown",
         "overhead tricep extension",
         "skull crusher",
         "close-grip bench",

@@ -20,6 +20,7 @@ enum ExerciseImageOverrides {
         "leaning cable lateral raise": "Standing_Low-Pulley_Deltoid_Raise",
         "pec deck": "Butterfly",
         "reverse-grip ez bar curl": "Reverse_Barbell_Curl",
+        "one-arm rope triceps pushdown": "Cable_One_Arm_Tricep_Extension",
     ]
 
     @MainActor

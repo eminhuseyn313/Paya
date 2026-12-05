@@ -44,7 +44,7 @@ struct TidyDay {
 }
 
 struct TidyRemoval: Identifiable, Equatable {
-    enum Kind: Equatable { case duplicate, skipped }
+    enum Kind: Equatable { case duplicate, skipped, manual }
     var row: TidyRow
     var kind: Kind
     var usage: Int
@@ -63,6 +63,8 @@ struct TidyDayPlan {
     var clearedGroupRowIds: [String]      // survivors whose superset partner was removed
     var usage: [String: Int]              // rowId -> usage (all rows of the day)
     var orderChanged: Bool
+    /// Every non-keeper copy in a duplicate group (removed or not), so the UI can toggle each.
+    var candidates: [TidyRemoval] = []
     var hasChanges: Bool { !removals.isEmpty || orderChanged }
 }
 
@@ -76,6 +78,8 @@ struct TidyPlan {
     var days: [TidyDayPlan]
     var flags: [TidyFlag]
     var hasChanges: Bool { days.contains { $0.hasChanges } }
+    /// Days that have something to show: a change or a duplicate the user may toggle.
+    var visibleDays: [TidyDayPlan] { days.filter { $0.hasChanges || !$0.candidates.isEmpty } }
     var changedDays: [TidyDayPlan] { days.filter { $0.hasChanges } }
     /// Stable signature of what the plan would do (for "dismissed" memory).
     var signature: String {
@@ -129,9 +133,17 @@ enum TidyDaysEngine {
     // MARK: Plan
 
     /// `skipRemovals`: rowIds the user opted to also remove (keeps skipping them); value = (skipped, of).
+    /// Key used for per-row user choices (a built-in row id can repeat across days).
+    static func choiceKey(day: String, rowId: String) -> String { day + "|" + rowId }
+
+    /// `dupOverrides`: choiceKey -> user's on/off for removing a duplicate copy (default: on only
+    /// when the copy was used at most once). `manualRemovals`: choiceKeys the user ticked in the
+    /// review list.
     static func plan(days: [TidyDay],
                      sessions: [Set<String>],
-                     skipRemovals: [String: (skipped: Int, of: Int)] = [:]) -> TidyPlan {
+                     skipRemovals: [String: (skipped: Int, of: Int)] = [:],
+                     dupOverrides: [String: Bool] = [:],
+                     manualRemovals: Set<String> = []) -> TidyPlan {
         var dayPlans: [TidyDayPlan] = []
         for day in days {
             let before = day.rows.sorted { $0.orderIndex < $1.orderIndex }
@@ -151,6 +163,7 @@ enum TidyDaysEngine {
             for i in before.indices { groups[find(i), default: []].append(i) }
 
             var removals: [TidyRemoval] = []
+            var candidates: [TidyRemoval] = []
             var removedIds = Set<String>()
             var kept: [String] = []
             for (_, idxs) in groups.sorted(by: { $0.key < $1.key }) where idxs.count > 1 {
@@ -167,10 +180,13 @@ enum TidyDaysEngine {
                 for i in ranked.dropFirst() {
                     let r = before[i]
                     let u = usageMap[r.rowId] ?? 0
-                    if u <= 1 {
-                        removals.append(TidyRemoval(row: r, kind: .duplicate, usage: u, detail: keeper.name))
+                    let cand = TidyRemoval(row: r, kind: .duplicate, usage: u, detail: keeper.name)
+                    candidates.append(cand)
+                    let on = dupOverrides[choiceKey(day: day.code, rowId: r.rowId)] ?? (u <= 1)
+                    if on {
+                        removals.append(cand)
                         removedIds.insert(r.rowId)
-                    } else { keptAny = true }
+                    } else if u > 1 { keptAny = true }
                 }
                 if keptAny { kept.append(keeper.name) }
             }
@@ -178,6 +194,9 @@ enum TidyDaysEngine {
                 if let s = skipRemovals[r.rowId] {
                     removals.append(TidyRemoval(row: r, kind: .skipped, usage: usageMap[r.rowId] ?? 0,
                                                 detail: "\(s.skipped)/\(s.of)"))
+                    removedIds.insert(r.rowId)
+                } else if manualRemovals.contains(choiceKey(day: day.code, rowId: r.rowId)) {
+                    removals.append(TidyRemoval(row: r, kind: .manual, usage: usageMap[r.rowId] ?? 0, detail: ""))
                     removedIds.insert(r.rowId)
                 }
             }
@@ -226,7 +245,8 @@ enum TidyDaysEngine {
             dayPlans.append(TidyDayPlan(code: day.code, name: day.name, isBuiltIn: day.isBuiltIn,
                                         before: before, after: after, removals: removals,
                                         keptDuplicates: kept, clearedGroupRowIds: cleared,
-                                        usage: usageMap, orderChanged: orderChanged))
+                                        usage: usageMap, orderChanged: orderChanged,
+                                        candidates: candidates))
         }
 
         // --- same exercise in several days with identical settings (flag only)

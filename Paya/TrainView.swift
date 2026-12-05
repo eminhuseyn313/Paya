@@ -113,6 +113,24 @@ struct TrainView: View {
                             )
                         }
 
+                        if vm.isSessionActive {
+                            Button {
+                                showAddExerciseForToday = true
+                            } label: {
+                                Label("Add exercise for today", systemImage: "plus.circle.fill")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundColor(vm.selectedDay.color)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 14)
+                                    .background(vm.selectedDay.color.opacity(0.08))
+                                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 14)
+                                            .stroke(vm.selectedDay.color.opacity(0.25), lineWidth: 1)
+                                    )
+                            }
+                        }
+
                         ForEach(Array(vm.orderedExercises.enumerated()), id: \.element.id) { index, exercise in
                             if let state = vm.exerciseStates[exercise.id] {
                                 if vm.isSessionActive || expandedExerciseIds.contains(exercise.id) {
@@ -146,24 +164,6 @@ struct TrainView: View {
                                         withAnimation(.easeInOut(duration: 0.2)) { _ = expandedExerciseIds.insert(exercise.id) }
                                     }
                                 }
-                            }
-                        }
-
-                        if vm.isSessionActive {
-                            Button {
-                                showAddExerciseForToday = true
-                            } label: {
-                                Label("Add exercise for today", systemImage: "plus.circle.fill")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundColor(vm.selectedDay.color)
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 14)
-                                    .background(vm.selectedDay.color.opacity(0.08))
-                                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 14)
-                                            .stroke(vm.selectedDay.color.opacity(0.25), lineWidth: 1)
-                                    )
                             }
                         }
 

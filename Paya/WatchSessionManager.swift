@@ -88,7 +88,23 @@ final class WatchSessionManager: NSObject {
     /// Live in-set cue forwarded from the watch ("target", "limit", "fast", "push"); auto-clears.
     private(set) var liveCueKey: String?
     @ObservationIgnored private var liveCueTask: Task<Void, Never>?
-    private var processedSetIds: [String] = []
+    private var processedSetIds: [String] = UserDefaults.standard.stringArray(forKey: "paya_processed_set_ids") ?? []
+    /// Monotonic snapshot number (seeded from the clock so it survives relaunches); the watch drops older ones.
+    private var snapshotSeq = Int(Date().timeIntervalSince1970)
+    private func persistProcessedIds() {
+        UserDefaults.standard.set(Array(processedSetIds.suffix(200)), forKey: "paya_processed_set_ids")
+    }
+    /// Safe wrapper: logs failures instead of swallowing them. Returns true on success.
+    @discardableResult
+    private func sendContext(_ context: [String: Any], tag: String) -> Bool {
+        do {
+            try WCSession.default.updateApplicationContext(context)
+            return true
+        } catch {
+            DebugLog.log("push", "\(tag) FAILED: \(error.localizedDescription)")
+            return false
+        }
+    }
     /// Returns true if a session was actually started (Train screen loaded + idle).
     var onStartSessionRequested: (() -> Bool)?
     /// Set by ContentView; invoked when the watch sends a quick check-in.
@@ -239,11 +255,17 @@ final class WatchSessionManager: NSObject {
         guard isFullyConnected, WCSession.default.activationState == .activated else {
             // Queue for retry when connectivity returns — only the latest
             // snapshot matters (older ones are stale by definition).
-            if let snapshot { pendingSnapshot = snapshot }
+            if let snapshot {
+                pendingSnapshot = snapshot
+                DebugLog.log("push", "queued (not connected) ex=\(snapshot.exerciseId) w=\(snapshot.suggestedWeightKg)")
+            }
             return
         }
-        pendingSnapshot = nil
         var context: [String: Any] = currentApplicationContext()
+        snapshotSeq += 1
+        context["seq"] = snapshotSeq
+        context["sentAt"] = Date()
+        context["ackedSetIds"] = Array(processedSetIds.suffix(20))
         if let snapshot {
             context["sessionActive"] = true
             context["exerciseName"] = snapshot.exerciseName
@@ -266,8 +288,10 @@ final class WatchSessionManager: NSObject {
                pr.exerciseId == snapshot.exerciseId,
                Date().timeIntervalSince(pr.at) < 15 {
                 context["prId"] = pr.id; context["prText"] = pr.text
+                context["prExerciseId"] = pr.exerciseId; context["prAt"] = pr.at
             } else {
                 context.removeValue(forKey: "prId"); context.removeValue(forKey: "prText")
+                context.removeValue(forKey: "prExerciseId"); context.removeValue(forKey: "prAt")
             }
             if let line = coachLine { context["coachLine"] = line } else { context.removeValue(forKey: "coachLine") }
             context["adjustPct"] = snapshot.adjustPct
@@ -296,7 +320,12 @@ final class WatchSessionManager: NSObject {
         } else {
             context["sessionActive"] = false
         }
-        try? WCSession.default.updateApplicationContext(context)
+        if sendContext(context, tag: "snapshot seq=\(snapshotSeq)") {
+            pendingSnapshot = nil
+            DebugLog.log("push", "snapshot seq=\(snapshotSeq) ex=\(snapshot?.exerciseId ?? "-") set=\(snapshot?.setLabel ?? "-") w=\(snapshot?.suggestedWeightKg ?? 0) reps=\(snapshot?.suggestedReps ?? 0) rest=\(snapshot?.restEndDate != nil)")
+        } else if let snapshot {
+            pendingSnapshot = snapshot   // retry on the next reachability change
+        }
     }
 
     /// Unit + max-HR preferences the watch needs even before a session starts
@@ -311,7 +340,7 @@ final class WatchSessionManager: NSObject {
             context["lang"] = Tr.bundle.preferredLocalizations.first ?? "en"
         context["maxHR"] = LiveHRManager.shared.maxHR
         context["repOffset"] = WatchTelemetryStore.repOffset
-        try? WCSession.default.updateApplicationContext(context)
+        sendContext(context, tag: "context")
     }
 
     /// Today's exercises, so the watch can run the session without the phone.
@@ -321,7 +350,7 @@ final class WatchSessionManager: NSObject {
         context["planDayName"] = dayName
         context["planColorHex"] = colorHex
         context["planExercises"] = exercises
-        try? WCSession.default.updateApplicationContext(context)
+        sendContext(context, tag: "context")
     }
 
     /// Generic merge of health keys into the application context.
@@ -335,7 +364,7 @@ final class WatchSessionManager: NSObject {
         pendingHealth.merge(values) { _, new in new }
         pendingHealth.forEach { context[$0.key] = $0.value }
         pendingHealth = [:]
-        try? WCSession.default.updateApplicationContext(context)
+        sendContext(context, tag: "context")
     }
 
     func pushWaterTotal(_ ml: Int) {
@@ -347,7 +376,7 @@ final class WatchSessionManager: NSObject {
         var context: [String: Any] = currentApplicationContext()
         context["waterMl"] = ml
         context["waterTargetMl"] = WaterStore.dailyTargetMl
-        try? WCSession.default.updateApplicationContext(context)
+        sendContext(context, tag: "context")
     }
 
     /// Push the phone's baseline-relative readiness score to the watch so it
@@ -364,7 +393,29 @@ final class WatchSessionManager: NSObject {
         context["readinessBand"] = band
         context["readinessRecommendation"] = recommendation ?? ""
         context["readinessTimestamp"] = Date()
-        try? WCSession.default.updateApplicationContext(context)
+        sendContext(context, tag: "context")
+    }
+
+    /// Tells the watch which sets the phone has applied (covers sets that arrived via transferUserInfo).
+    fileprivate func pushAck() {
+        guard isFullyConnected, WCSession.default.activationState == .activated else { return }
+        var context = currentApplicationContext()
+        context["ackedSetIds"] = Array(processedSetIds.suffix(20))
+        sendContext(context, tag: "ack")
+    }
+
+    /// Asks the watch to send its debug log (arrives via didReceive file).
+    func requestWatchLogs() {
+        guard WCSession.default.activationState == .activated else { return }
+        let msg: [String: Any] = ["action": "sendLogs"]
+        if WCSession.default.isReachable {
+            WCSession.default.sendMessage(msg, replyHandler: nil, errorHandler: { _ in
+                WCSession.default.transferUserInfo(msg)
+            })
+        } else {
+            WCSession.default.transferUserInfo(msg)
+        }
+        DebugLog.log("diag", "requested watch log")
     }
 
     // MARK: - Pending push queue
@@ -410,6 +461,7 @@ extension WatchSessionManager: WCSessionDelegate {
         activationDidCompleteWith activationState: WCSessionActivationState,
         error: Error?
     ) {
+        DebugLog.log("conn", "activated state=\(activationState.rawValue) reachable=\(session.isReachable)")
         Task { @MainActor in
             WatchSessionManager.shared.hasActivated = true
             WatchSessionManager.shared.refreshStatus()
@@ -434,6 +486,7 @@ extension WatchSessionManager: WCSessionDelegate {
     }
 
     nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
+        DebugLog.log("conn", "reachable=\(session.isReachable)")
         Task { @MainActor in
             WatchSessionManager.shared.refreshStatus()
             // When the watch comes back in range, flush any queued pushes
@@ -474,6 +527,10 @@ extension WatchSessionManager: WCSessionDelegate {
             if (message["action"] as? String) == "startSession" {
                 let started = WatchSessionManager.shared.onStartSessionRequested?() ?? false
                 reply(["status": started ? "started" : "unavailable"])
+            } else if (message["action"] as? String) == "logSet" {
+                WatchSessionManager.shared.handleIncomingMessage(message)
+                // Reply even for duplicates so the watch can show "Logged".
+                reply(["status": "applied", "setId": (message["setId"] as? String) ?? ""])
             } else {
                 WatchSessionManager.shared.handleIncomingMessage(message)
                 reply(["status": "ok"])
@@ -487,6 +544,17 @@ extension WatchSessionManager: WCSessionDelegate {
         Task { @MainActor in
             WatchSessionManager.shared.handleIncomingMessage(userInfo)
         }
+    }
+
+    // MARK: - Files (the watch's debug log)
+
+    nonisolated func session(_ session: WCSession, didReceive file: WCSessionFile) {
+        guard (file.metadata?["kind"] as? String) == "debuglog" else { return }
+        // The file is deleted when this method returns, so copy it now.
+        let dest = DebugLog.receivedWatchLogURL
+        try? FileManager.default.removeItem(at: dest)
+        try? FileManager.default.copyItem(at: file.fileURL, to: dest)
+        DebugLog.log("diag", "received watch log")
     }
 
     // MARK: - Incoming application context
@@ -525,17 +593,29 @@ extension WatchSessionManager {
         case "logSet":
             // Sets can arrive twice (live message + guaranteed-delivery retry);
             // the watch tags each with a unique id so only one is applied.
+            let setId = (message["setId"] as? String) ?? "-"
+            let sentWeight = message["weightKg"] as? Double ?? 0
+            let sentRepsRaw = message["reps"] as? Int ?? 0
+            let appState = UIApplication.shared.applicationState
             if let id = message["setId"] as? String {
-                guard !processedSetIds.contains(id) else { return }
+                guard !processedSetIds.contains(id) else {
+                    DebugLog.log("logSet", "DUPLICATE ignored id=\(setId.prefix(8)) appState=\(appState.rawValue)")
+                    return
+                }
                 processedSetIds.append(id)
-                if processedSetIds.count > 60 { processedSetIds.removeFirst(30) }
+                if processedSetIds.count > 200 { processedSetIds.removeFirst(100) }
+                persistProcessedIds()
             }
+            DebugLog.log("logSet", "received id=\(setId.prefix(8)) w=\(sentWeight) reps=\(sentRepsRaw) ex=\(message["exerciseId"] as? String ?? "-") appState=\(appState.rawValue)")
             let weight = message["weightKg"] as? Double ?? 0
             let reps = message["reps"] as? Int ?? 0
             lastSetMeta = (message["detectedReps"] as? Int, message["hrRecovery"] as? Int)
             lastSetSignals = SetEffortCheck.Signals(message: message)
             lastSetExerciseId = message["exerciseId"] as? String
             onSetLogged?(weight, reps)
+            pushAck()
+        case "debugLogRequest":
+            break
         case "selectExercise":
             if let id = message["exerciseId"] as? String { onSelectExerciseRequested?(id) }
         case "offlineSession":

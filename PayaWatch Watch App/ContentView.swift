@@ -852,6 +852,7 @@ private struct LogSetPage: View {
     @State private var crownProxy: Double = 20
     @State private var now: Date = .now
     @State private var hrCued = false
+    @State private var prClearTask: Task<Void, Never>? = nil
     @State private var setSummary: SetCoachSummary?
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -930,6 +931,13 @@ private struct LogSetPage: View {
             detector.resetForExerciseChange()
             setSummary = nil
             wc.prBanner = nil   // a record belongs to the exercise it was set on
+            prClearTask?.cancel()
+        }
+        .onChange(of: wc.snapshotRevision) { _, _ in
+            // Phone moved to another exercise/set: show its weight and reps, not our old edit.
+            weight = toDisplay(wc.suggestedWeightKg)
+            reps = wc.suggestedReps
+            crownProxy = crownTarget == .weight ? weight : Double(reps)
         }
         .onChange(of: detector.isInSet) { _, active in
             if active { setSummary = nil }
@@ -937,8 +945,10 @@ private struct LogSetPage: View {
         .onChange(of: wc.prBanner) { _, text in
             guard text != nil else { return }
             WKInterfaceDevice.current().play(.success)
-            Task {
+            prClearTask?.cancel()
+            prClearTask = Task {
                 try? await Task.sleep(for: .seconds(4))
+                guard !Task.isCancelled else { return }
                 wc.prBanner = nil
             }
         }
@@ -964,6 +974,19 @@ private struct LogSetPage: View {
         }
     }
 
+
+    /// Honest status of the set just logged: sending, queued (phone has not applied it yet) or confirmed.
+    private var logButtonText: String {
+        switch wc.logState {
+        case .sending: return String(localized: "Sending…")
+        case .queued: return String(localized: "Queued · will sync")
+        case .confirmed: return String(localized: "✓ Logged")
+        case .idle:
+            return wc.justLoggedSet
+                ? (wc.lastLogFailed ? String(localized: "✓ Saved offline") : String(localized: "✓ Logged"))
+                : String(localized: "Log Set")
+        }
+    }
 
     /// The watch's count, offered only after the set has stopped and when it is trustworthy.
     private var repSuggestion: Int? {
@@ -1118,12 +1141,12 @@ private struct LogSetPage: View {
                           detected: (detector.completedResult?.confidence ?? 0) >= 0.7 ? detector.detectedReps : nil, hrRecovery: recovery, effort: effort)
                 detector.consume()
             } label: {
-                Text(wc.justLoggedSet ? (wc.lastLogFailed ? String(localized: "✓ Saved offline") : String(localized: "✓ Logged")) : String(localized: "Log Set"))
+                Text(logButtonText)
                     .font(.pulse(size: 15, weight: .bold, design: .rounded))
                     .frame(maxWidth: .infinity, minHeight: 32)
             }
             .buttonStyle(.borderedProminent)
-            .tint(wc.justLoggedSet ? WatchPulse.positive : color)
+            .tint((wc.justLoggedSet || wc.logState == .confirmed) ? WatchPulse.positive : color)
         }
         .focusable()
         .digitalCrownRotation(
@@ -1240,6 +1263,19 @@ struct RestingView: View {
         if let pr = wc.prBanner { return (String(localized: "🏆 New best · \(pr)"), WatchPulse.warning) }
         if remaining == 0, wc.restEndDate != nil { return (String(localized: "Rest done · go when ready"), WatchPulse.positive) }
         if hrReady { return (String(localized: "HR settled · go when ready"), WatchPulse.positive) }
+        // Sensor tips from heart rate and timers only (see RestAdvisor for the honest limits).
+        let planned = wc.restTotalSeconds
+        if planned > 0, let tip = RestAdvisor.advise(RestAdvisor.Input(
+            elapsedRest: max(0, planned - remaining),
+            plannedRest: planned,
+            minRest: min(30, planned),
+            hr: heartRate,
+            peakHR: restStartPeak,
+            dropSinceRestStart: recovery,
+            maxHR: wc.maxHR,
+            isHRRecovered: hrReady)) {
+            return (tip.text, tip.id == "hrHigh" ? WatchPulse.warning : WatchPulse.textPrimary)
+        }
         if let line = wc.coachLine { return (String(localized: String.LocalizationValue(line)), WatchPulse.textPrimary) }
         return (String(localized: "Resting"), WatchPulse.textSecondary)
     }

@@ -184,13 +184,6 @@ struct PulseTrainView: View {
                                     FlareNotice(text: appState.flareWarningText)
                                 }
 
-                                // ━━━ Exercise Overview ━━━
-                                if vm.orderedExercises.isEmpty {
-                                    pulseEmptyDay(vm: vm)
-                                } else {
-                                    exerciseOverview(vm: vm, visible: visible, activeId: activeId, scrollProxy: scrollProxy)
-                                }
-
                                 // ━━━ Add Exercise (during session) ━━━
                                 if vm.isSessionActive {
                                     Button { showAddExerciseForToday = true } label: {
@@ -209,6 +202,13 @@ struct PulseTrainView: View {
                                                 .stroke(Pulse.energy.opacity(0.2), lineWidth: 0.5)
                                         )
                                     }
+                                }
+
+                                // ━━━ Exercise Overview ━━━
+                                if vm.orderedExercises.isEmpty {
+                                    pulseEmptyDay(vm: vm)
+                                } else {
+                                    exerciseOverview(vm: vm, visible: visible, activeId: activeId, scrollProxy: scrollProxy)
                                 }
 
                                 }   // end workout section

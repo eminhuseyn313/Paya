@@ -60451,6 +60451,148 @@
           }
         }
       }
+    },
+    "Picked by you · %@" : {
+      "extractionState" : "manual",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sizin seçiminiz · %@"
+          }
+        }
+      }
+    },
+    "Review all %lld exercises" : {
+      "extractionState" : "manual",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bütün %lld hərəkətə bax"
+          }
+        }
+      }
+    },
+    "Tick the exercises you want to remove from this day. Your logged workouts are never touched." : {
+      "extractionState" : "manual",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gündən silmək istədiyiniz hərəkətləri seçin. Qeyd etdiyiniz məşqlərə toxunulmur."
+          }
+        }
+      }
+    },
+    "added automatically" : {
+      "extractionState" : "manual",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "avtomatik əlavə edilib"
+          }
+        }
+      }
+    },
+    "Remove %lld, keep %lld" : {
+      "extractionState" : "manual",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld silinəcək, %lld qalacaq"
+          }
+        }
+      }
+    },
+    "%lld days with more than 12 exercises" : {
+      "extractionState" : "manual",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "12-dən çox hərəkəti olan %lld gün"
+          }
+        }
+      }
+    },
+    "Diagnostics" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diaqnostika"
+          }
+        }
+      }
+    },
+    "Request watch log" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saat jurnalını istə"
+          }
+        }
+      }
+    },
+    "Share log" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jurnalı paylaş"
+          }
+        }
+      }
+    },
+    "Clear logs" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jurnalları təmizlə"
+          }
+        }
+      }
+    },
+    "Refresh" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yenilə"
+          }
+        }
+      }
+    },
+    "Records sync events between the phone and the watch (weights, sets, timings). No health or personal data. Share the file when something looks wrong." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Telefon və saat arasında sinxron hadisələrini qeyd edir (çəkilər, setlər, vaxtlar). Sağlamlıq və ya şəxsi məlumat yoxdur. Nəsə səhv görünəndə faylı paylaş."
+          }
+        }
+      }
+    },
+    "Asked the watch. Open the watch app and wait a few seconds, then share." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saata sorğu göndərildi. Saatda tətbiqi aç, bir neçə saniyə gözlə, sonra paylaş."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

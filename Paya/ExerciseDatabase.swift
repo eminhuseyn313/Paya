@@ -134,6 +134,8 @@ class ExerciseDatabase {
         "skull crusher": ["skullcrusher"], "pendlay": ["pendlay"],
         "calf raise machine": ["calf press"], "t bar": ["t bar"],
         "dead hang": ["hang"], "tib raise": ["tibialis"],
+        "single arm": ["one arm"], "one hand": ["one arm"],
+        "push down": ["pushdown"],
     ]
 
     // MARK: - Filter
