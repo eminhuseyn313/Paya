@@ -2353,7 +2353,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "İstirahət bitdi · hazır olanda başla"
           }
         }
@@ -2364,7 +2364,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Nəbz sakitləşdi, başla"
           }
         }
@@ -2375,7 +2375,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Nəbz yüksək, 20 s əlavə"
           }
         }
@@ -2386,7 +2386,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Bərpa bu gün yavaşdır"
           }
         }
@@ -2397,7 +2397,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Adi setdən uzun"
           }
         }
@@ -2408,7 +2408,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Set qısa, yavaşla"
           }
         }
@@ -2419,7 +2419,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Enişi yavaşlat"
           }
         }
@@ -2429,7 +2429,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Göndərilir…"
           }
         }
@@ -2439,7 +2439,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Növbədə · sinxron olacaq"
           }
         }

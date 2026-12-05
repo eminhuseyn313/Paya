@@ -79,7 +79,7 @@ struct RestAdvisor {
         "Slow the lowering."
     ]
 
-    /// Draft Azerbaijani translations (need native review).
+    /// Azerbaijani translations (reviewed).
     static let azDrafts: [String: String] = [
         "HR settled. Go when ready.": "Nəbz sakitləşdi, başla",
         "HR high. Add 20 s.": "Nəbz yüksək, 20 s əlavə",

@@ -51205,8 +51205,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Düşünür…"
+            "state" : "translated",
+            "value" : "Düşünürəm…"
           }
         }
       }
@@ -60136,8 +60136,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Yenilər"
+            "state" : "translated",
+            "value" : "Yeniliklər"
           }
         }
       }
@@ -60146,8 +60146,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aydındır"
+            "state" : "translated",
+            "value" : "Anladım"
           }
         }
       }
@@ -60156,7 +60156,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Daha sakit məşq ekranı"
           }
         }
@@ -60166,8 +60166,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "İstirahətdə daha az mətn. Hazır olana qədər keçid bağlı qalır."
+            "state" : "translated",
+            "value" : "İstirahət zamanı daha az mətn. Keç düyməsi hazır olana qədər bağlı qalır."
           }
         }
       }
@@ -60176,7 +60176,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Məqsədinə uyğun təkliflər"
           }
         }
@@ -60186,7 +60186,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Məqsədinə və son həftənə görə nəyi əlavə etmək, çıxarmaq və ya dəyişmək lazım olduğunu gör."
           }
         }
@@ -60196,7 +60196,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Əzələləri gör"
           }
         }
@@ -60206,8 +60206,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Əsas və köməkçi əzələləri görmək üçün hər hərəkətdəki bədən işarəsinə toxun."
+            "state" : "translated",
+            "value" : "Əsas və köməkçi əzələləri görmək üçün hər hərəkətdəki bədən ikonuna toxun."
           }
         }
       }
@@ -60216,7 +60216,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Son 4 həftən"
           }
         }
@@ -60226,8 +60226,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hər əzələ üzrə təxmini güc dəyişikliyi. Böyümə üçün işarədir, ölçü deyil."
+            "state" : "translated",
+            "value" : "Hər əzələ üzrə təxmini güc dəyişikliyi. Böyümənin göstəricisidir, ölçü deyil."
           }
         }
       }
@@ -60236,7 +60236,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Son 4 həftə"
           }
         }
@@ -60246,7 +60246,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Məqsədin üçün"
           }
         }
@@ -60256,7 +60256,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "AI məşqçidən soruş"
           }
         }
@@ -60266,7 +60266,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "AI məşqçi hazırda əlçatan deyil."
           }
         }
@@ -60276,7 +60276,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "AI məşqçiyə xülasə göndərilsin?"
           }
         }
@@ -60286,7 +60286,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Xülasəni göndər"
           }
         }
@@ -60296,8 +60296,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Yalnız ümumi rəqəmlər göndərilir: məqsədin, əzələ üzrə setlər və dayanmış hərəkətlər. Ad, tarix və ya xam qeydlər göndərilmir."
+            "state" : "translated",
+            "value" : "Yalnız ümumi rəqəmlər göndərilir: məqsədin, əzələ üzrə setlər və irəliləməyən hərəkətlər. Ad, tarix və xam qeydlər göndərilmir."
           }
         }
       }
@@ -60306,8 +60306,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hərəkətlərində təxmini güc dəyişikliyi. Böyümə üçün işarədir, əzələ ölçüsünün ölçülməsi deyil."
+            "state" : "translated",
+            "value" : "Hərəkətlərində təxmini güc dəyişikliyi. Böyümənin göstəricisidir, əzələ ölçüsünün ölçüsü deyil."
           }
         }
       }
@@ -60316,7 +60316,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "İşləyən əzələləri göstər"
           }
         }
@@ -60326,7 +60326,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Əsas"
           }
         }
@@ -60336,7 +60336,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Köməkçi"
           }
         }
@@ -60346,8 +60346,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Bir %@ hərəkətini azalt"
+            "state" : "translated",
+            "value" : "Bir %@ hərəkətini çıxar"
           }
         }
       }
@@ -60356,8 +60356,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Bu həftə %lld set, çoxlarının bərpa edə bildiyi ~%lld həddindən çoxdur."
+            "state" : "translated",
+            "value" : "Bu həftə %lld set, əksər insanın bərpa edə bildiyi ~%lld həddindən çoxdur."
           }
         }
       }
@@ -60366,7 +60366,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Bir %@ hərəkəti əlavə et"
           }
         }
@@ -60376,7 +60376,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Bu həftə %lld set. Əzələ qurmaq üçün minimum təxminən %lld-dir."
           }
         }
@@ -60386,8 +60386,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ hərəkətini dəyiş"
+            "state" : "translated",
+            "value" : "%@ hərəkətini dəyişdir"
           }
         }
       }
@@ -60396,7 +60396,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%lld məşqdə çəki artmayıb. Oxşar hərəkət irəliləyişi yenidən başlada bilər."
           }
         }
@@ -60406,7 +60406,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Kardio günü əlavə et"
           }
         }
@@ -60416,7 +60416,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Həftəlik kardio: %lld / %lld dəqiqə."
           }
         }
@@ -60426,8 +60426,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "2 qısa gəzinti və ya kardio əlavə et"
+            "state" : "translated",
+            "value" : "2 qısa gəzinti və ya kardio seansı əlavə et"
           }
         }
       }
@@ -60436,7 +60436,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Bu həftə kardio yoxdur. Bərpaya və ürək sağlamlığına kömək edir."
           }
         }
@@ -60446,7 +60446,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Sonra: %@"
           }
         }
@@ -60458,8 +60458,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Sizin seçiminiz · %@"
+            "state" : "translated",
+            "value" : "Sənin seçimin · %@"
           }
         }
       }
@@ -60470,7 +60470,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Bütün %lld hərəkətə bax"
           }
         }
@@ -60482,8 +60482,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Bu gündən silmək istədiyiniz hərəkətləri seçin. Qeyd etdiyiniz məşqlərə toxunulmur."
+            "state" : "translated",
+            "value" : "Bu gündən silmək istədiyin hərəkətləri seç. Qeyd etdiyin məşqlərə toxunulmur."
           }
         }
       }
@@ -60494,7 +60494,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "avtomatik əlavə edilib"
           }
         }
@@ -60506,7 +60506,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%lld silinəcək, %lld qalacaq"
           }
         }
@@ -60518,7 +60518,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "12-dən çox hərəkəti olan %lld gün"
           }
         }
@@ -60528,7 +60528,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Diaqnostika"
           }
         }
@@ -60538,7 +60538,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Saat jurnalını istə"
           }
         }
@@ -60548,7 +60548,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Jurnalı paylaş"
           }
         }
@@ -60558,7 +60558,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Jurnalları təmizlə"
           }
         }
@@ -60568,7 +60568,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Yenilə"
           }
         }
@@ -60578,8 +60578,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Telefon və saat arasında sinxron hadisələrini qeyd edir (çəkilər, setlər, vaxtlar). Sağlamlıq və ya şəxsi məlumat yoxdur. Nəsə səhv görünəndə faylı paylaş."
+            "state" : "translated",
+            "value" : "Telefon ilə saat arasındakı sinxronizasiya hadisələrini qeydə alır (çəkilər, setlər, vaxtlar). Sağlamlıq və ya şəxsi məlumat daxil deyil. Nəsə səhv görünsə, faylı paylaş."
           }
         }
       }
@@ -60588,7 +60588,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Saata sorğu göndərildi. Saatda tətbiqi aç, bir neçə saniyə gözlə, sonra paylaş."
           }
         }
@@ -60598,8 +60598,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Keçən dəfə ilə eyni: %@"
+            "state" : "translated",
+            "value" : "Keçən məşqdəki kimi: %@"
           }
         }
       }
@@ -60608,8 +60608,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Bütün setlər yuxarı həddə çatdı: +%@"
+            "state" : "translated",
+            "value" : "Bütün setlər aralığın yuxarı həddinə çatdı: +%@"
           }
         }
       }
@@ -60618,7 +60618,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Keçən dəfə asan idi: +%@"
           }
         }
@@ -60628,7 +60628,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%lld gün fasilə: təxminən 10%% yüngül"
           }
         }
@@ -60638,8 +60638,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Keçən çəkini istifadə et"
+            "state" : "translated",
+            "value" : "Keçən çəkidən istifadə et"
           }
         }
       }
@@ -60648,8 +60648,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "İlk dəfə: yüngül başlayın, 1-ci setdən sonra dəqiqləşdirin"
+            "state" : "translated",
+            "value" : "İlk dəfə: yüngül başla, 1-ci setdən sonra tənzimlə"
           }
         }
       }
