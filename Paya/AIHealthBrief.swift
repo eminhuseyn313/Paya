@@ -29,6 +29,13 @@ enum AIHealthBrief {
         out["gymDaysLast14"] = Set(sessions.filter { GymWeek.isGym($0) && $0.date >= d14 }.map { cal.startOfDay(for: $0.date) }).count
         out["gymDaysPrev14"] = Set(sessions.filter { GymWeek.isGym($0) && $0.date >= d28 && $0.date < d14 }.map { cal.startOfDay(for: $0.date) }).count
 
+        // Heart-rate recovery: bpm drop in the first minute after a session (higher = better), plus session average HR
+        let hrr = sessions.filter { $0.date >= d14 }.compactMap { $0.hrRecovery60 }.map(Double.init)
+        let hrrPrev = sessions.filter { $0.date >= d28 && $0.date < d14 }.compactMap { $0.hrRecovery60 }.map(Double.init)
+        if let v = avg(hrr) { out["avgHeartRateRecovery1minBpmLast14"] = v }
+        if let v = avg(hrrPrev) { out["avgHeartRateRecovery1minBpmPrev14"] = v }
+        if let v = avg(sessions.filter { $0.date >= d14 }.compactMap { $0.sessionAvgHR }.map(Double.init)) { out["avgSessionHeartRateLast14"] = v }
+
         // Sleep, energy (HealthLog)
         let health = (try? context.fetch(FetchDescriptor<HealthLog>(
             predicate: #Predicate<HealthLog> { $0.profileId == pid && $0.date >= d28 }))) ?? []
@@ -120,7 +127,7 @@ struct AIHealthBriefCard: View {
             Button("Send summary") { Task { await run() } }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Only averages are sent: gym days, sleep, protein, weight change, energy, blood pressure. No names, dates or raw logs.")
+            Text("Only averages are sent: gym days, heart-rate recovery, sleep, protein, weight change, energy, blood pressure. No names, dates or raw logs.")
         }
     }
 
