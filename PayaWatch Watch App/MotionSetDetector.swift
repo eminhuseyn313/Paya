@@ -68,6 +68,31 @@ final class MotionSetDetector {
 
     private let motion = CMMotionManager()
     private var detector = RepDetector(sampleRate: 25)
+
+    /// Passive wrist-orientation summary for the last completed set (gyro share per axis, mean gravity).
+    /// Logged for tuning only; it never changes rep counting or cues.
+    struct OrientationSummary {
+        let rotationShares: [Double]
+        let meanGravity: [Double]
+    }
+    private(set) var completedOrientation: OrientationSummary?
+    private var rotEnergy = [0.0, 0.0, 0.0]
+    private var gravSum = [0.0, 0.0, 0.0]
+    private var orientSamples = 0
+
+    private func accumulateOrientation(rot: [Double], grav: [Double]) {
+        for i in 0..<3 { rotEnergy[i] += rot[i] * rot[i]; gravSum[i] += grav[i] }
+        orientSamples += 1
+    }
+    private func summarizeOrientation() -> OrientationSummary? {
+        let total = rotEnergy.reduce(0, +)
+        guard orientSamples > 10, total > 0 else { return nil }
+        return OrientationSummary(rotationShares: rotEnergy.map { $0 / total },
+                                  meanGravity: gravSum.map { $0 / Double(orientSamples) })
+    }
+    private func resetOrientation() {
+        rotEnergy = [0, 0, 0]; gravSum = [0, 0, 0]; orientSamples = 0
+    }
     private var setStartedAt: Date?
     private var lastProgressUpdate = Date.distantPast
 
@@ -136,8 +161,10 @@ final class MotionSetDetector {
         motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in
             guard let data else { return }
             let acceleration = data.userAcceleration
+            let rot = [data.rotationRate.x, data.rotationRate.y, data.rotationRate.z]
+            let grav = [data.gravity.x, data.gravity.y, data.gravity.z]
             MainActor.assumeIsolated {
-                self?.handle(acceleration.x, acceleration.y, acceleration.z)
+                self?.handle(acceleration.x, acceleration.y, acceleration.z, rot: rot, grav: grav)
             }
         }
     }
@@ -156,6 +183,8 @@ final class MotionSetDetector {
     }
 
     func consume() {
+        completedOrientation = nil
+        resetOrientation()
         detector.reset()
         detectedReps = nil
         liveProgress = nil
@@ -175,7 +204,7 @@ final class MotionSetDetector {
         clearLiveCue()
     }
 
-    private func handle(_ x: Double, _ y: Double, _ z: Double) {
+    private func handle(_ x: Double, _ y: Double, _ z: Double, rot: [Double] = [0, 0, 0], grav: [Double] = [0, 0, 0]) {
         guard !suspended else { return }
         let now = Date()
         let wasInSet = detector.isInSet
@@ -185,12 +214,17 @@ final class MotionSetDetector {
         if !wasInSet && isInSet {
             completedFeatures = nil; completedResult = nil; completedPeakHR = nil; completedAt = nil
             completedStartHR = WorkoutManager.shared.heartRate
+            completedOrientation = nil
+            resetOrientation()
             clearLiveCue()
             setStartedAt = now
             lastProgressUpdate = .distantPast
         }
 
+        if isInSet || wasInSet { accumulateOrientation(rot: rot, grav: grav) }
         if let result {
+            completedOrientation = summarizeOrientation()
+            resetOrientation()
             detectedReps = result.reps
             completedFeatures = result.features
             completedResult = result
