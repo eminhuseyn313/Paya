@@ -36,6 +36,8 @@ struct WatchSessionSnapshot {
     var exerciseList: [[String: Any]] = []
     /// Non-nil when the current exercise is in a superset, e.g. "Superset · alternates with RDL".
     var supersetNote: String? = nil
+    /// Why this weight/reps was suggested (short), shown under the steppers on the watch.
+    var suggestionReason: String? = nil
 }
 
 @MainActor
@@ -304,6 +306,7 @@ final class WatchSessionManager: NSObject {
             context["flareEnabled"] = snapshot.flareEnabled
             context["exerciseId"] = snapshot.exerciseId
             context["exerciseList"] = snapshot.exerciseList
+            if let r = snapshot.suggestionReason, !r.isEmpty { context["suggestionReason"] = r } else { context.removeValue(forKey: "suggestionReason") }
             if let note = snapshot.supersetNote { context["supersetNote"] = note } else { context.removeValue(forKey: "supersetNote") }
             context["volumeKg"] = snapshot.volumeKg
             context["prefersLbs"] = prefersLbs

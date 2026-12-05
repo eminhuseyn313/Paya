@@ -891,6 +891,8 @@ private struct LogSetPage: View {
         Group {
             if isResting {
                 RestingView(wc: wc, now: now, heartRate: workout.heartRate,
+                            setSeconds: workout.lastSetSeconds, usualSetSeconds: workout.usualSetSeconds,
+                            preSetHR: workout.lastPreSetHR,
                             restStartPeak: workout.restStartPeak, hrReady: hrCued,
                             setSummary: setSummary)
             } else {
@@ -1072,6 +1074,13 @@ private struct LogSetPage: View {
                 }
             }
 
+            if let why = wc.suggestionReason, !why.isEmpty {
+                Text(why)
+                    .font(.pulse(size: 10, weight: .medium, design: .rounded))
+                    .foregroundColor(WatchPulse.textTertiary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+            }
             if let note = wc.supersetNote {
                 Text(note)
                     .font(.pulse(size: 10, weight: .semibold, design: .rounded))
@@ -1119,6 +1128,11 @@ private struct LogSetPage: View {
                     unit: unitLabel,
                     peakHeartRate: workout.setPeakHR ?? workout.heartRate
                 )
+                workout.recordSetMeasurement(
+                    exerciseId: wc.exerciseId,
+                    seconds: detector.completedResult?.durationSeconds,
+                    confidence: detector.completedResult?.confidence ?? 0,
+                    preSetHR: detector.completedStartHR)
                 workout.markSetEnd()
                 var effort: [String: Any] = [:]
                 if let r = detector.completedResult {
@@ -1231,6 +1245,9 @@ struct RestingView: View {
     var heartRate: Int? = nil
     var restStartPeak: Int? = nil
     var hrReady: Bool = false
+    var setSeconds: Double? = nil
+    var usualSetSeconds: Double? = nil
+    var preSetHR: Int? = nil
     var setSummary: SetCoachSummary? = nil
 
     private var recovery: Int? {
@@ -1270,10 +1287,13 @@ struct RestingView: View {
             plannedRest: planned,
             minRest: min(30, planned),
             hr: heartRate,
+            preSetHR: preSetHR,
             peakHR: restStartPeak,
             dropSinceRestStart: recovery,
             maxHR: wc.maxHR,
-            isHRRecovered: hrReady)) {
+            isHRRecovered: hrReady,
+            setSeconds: setSeconds,
+            usualSetSeconds: usualSetSeconds)) {
             return (tip.text, tip.id == "hrHigh" ? WatchPulse.warning : WatchPulse.textPrimary)
         }
         if let line = wc.coachLine { return (String(localized: String.LocalizationValue(line)), WatchPulse.textPrimary) }

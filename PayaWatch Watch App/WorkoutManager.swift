@@ -100,6 +100,23 @@ final class WorkoutManager: NSObject {
         return hr <= level + Int(0.35 * Double(peak - level))
     }
 
+    /// Measured by the motion detector for the set just logged (nil when not detected confidently).
+    var lastSetSeconds: Double?
+    var lastPreSetHR: Int?
+    /// Median of the last 3 confidently measured set durations for this exercise (before today's set).
+    var usualSetSeconds: Double?
+
+    func recordSetMeasurement(exerciseId: String, seconds: Double?, confidence: Double, preSetHR: Int?) {
+        lastPreSetHR = preSetHR
+        let key = "paya_set_secs_\(exerciseId)"
+        var arr = (UserDefaults.standard.array(forKey: key) as? [Double]) ?? []
+        usualSetSeconds = arr.count >= 3 ? arr.sorted()[arr.count / 2] : nil
+        guard let seconds, confidence >= 0.7, seconds > 3 else { lastSetSeconds = nil; return }
+        lastSetSeconds = seconds
+        arr.append(seconds)
+        UserDefaults.standard.set(Array(arr.suffix(3)), forKey: key)
+    }
+
     func markSetEnd() {
         recoveredLevel = restFloor ?? recoveredLevel
         restFloor = nil

@@ -96,6 +96,7 @@ final class WatchConnectivityManager: NSObject {
     var supersetNote: String? = nil
     /// One-line coaching comment from the phone, shown on the rest screen.
     var coachLine: String? = nil
+    var suggestionReason: String? = nil
     struct ExerciseItem: Identifiable { let id: String; let name: String; let done: Int; let total: Int }
     var exerciseList: [ExerciseItem] = []
 
@@ -498,6 +499,7 @@ final class WatchConnectivityManager: NSObject {
             snapshotRevision += 1   // new exercise/set: drop local weight and rep edits
         }
         supersetNote = context["supersetNote"] as? String
+        suggestionReason = context["suggestionReason"] as? String
         coachLine = context["coachLine"] as? String
         if let list = context["exerciseList"] as? [[String: Any]] {
             exerciseList = list.compactMap {

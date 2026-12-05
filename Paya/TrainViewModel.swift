@@ -1996,7 +1996,8 @@ class TrainViewModel {
                 return ["id": ex.id, "name": ex.name,
                         "done": st?.completedSetsCount ?? 0, "total": st?.sets.count ?? 0]
             },
-            supersetNote: supersetNote(for: exercise)
+            supersetNote: supersetNote(for: exercise),
+            suggestionReason: exerciseStates[exercise.id]?.suggestionReason
         ))
 
         let activityState = PayaSessionActivityAttributes.ContentState(
