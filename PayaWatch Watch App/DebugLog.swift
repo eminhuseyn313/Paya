@@ -9,7 +9,7 @@ import os
 //
 // Phone: Settings > Diagnostics shares the phone log and the last watch log.
 // Watch: sends its log to the phone with transferFile on request.
-enum DebugLog {
+nonisolated enum DebugLog {
 
     #if os(watchOS)
     static let device = "W"

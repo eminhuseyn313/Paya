@@ -90,7 +90,11 @@ final class WatchSessionManager: NSObject {
     @ObservationIgnored private var liveCueTask: Task<Void, Never>?
     private var processedSetIds: [String] = UserDefaults.standard.stringArray(forKey: "paya_processed_set_ids") ?? []
     /// Monotonic snapshot number (seeded from the clock so it survives relaunches); the watch drops older ones.
-    private var snapshotSeq = Int(Date().timeIntervalSince1970)
+    private var snapshotSeq: Int = {
+        let clock = Int(Date().timeIntervalSince1970)
+        let last = UserDefaults.standard.integer(forKey: "paya_last_snapshot_seq")
+        return max(clock, last + 1)
+    }()
     private func persistProcessedIds() {
         UserDefaults.standard.set(Array(processedSetIds.suffix(200)), forKey: "paya_processed_set_ids")
     }
@@ -263,6 +267,7 @@ final class WatchSessionManager: NSObject {
         }
         var context: [String: Any] = currentApplicationContext()
         snapshotSeq += 1
+        UserDefaults.standard.set(snapshotSeq, forKey: "paya_last_snapshot_seq")
         context["seq"] = snapshotSeq
         context["sentAt"] = Date()
         context["ackedSetIds"] = Array(processedSetIds.suffix(20))
@@ -401,6 +406,8 @@ final class WatchSessionManager: NSObject {
         guard isFullyConnected, WCSession.default.activationState == .activated else { return }
         var context = currentApplicationContext()
         context["ackedSetIds"] = Array(processedSetIds.suffix(20))
+        // Not a new snapshot: drop seq so the watch doesn't re-apply the old one.
+        context.removeValue(forKey: "seq")
         sendContext(context, tag: "ack")
     }
 
@@ -529,8 +536,9 @@ extension WatchSessionManager: WCSessionDelegate {
                 reply(["status": started ? "started" : "unavailable"])
             } else if (message["action"] as? String) == "logSet" {
                 WatchSessionManager.shared.handleIncomingMessage(message)
-                // Reply even for duplicates so the watch can show "Logged".
-                reply(["status": "applied", "setId": (message["setId"] as? String) ?? ""])
+                // Reply even for duplicates so the watch can show "Logged"; but only if the phone can record it.
+                let ok = WatchSessionManager.shared.onSetLogged != nil
+                reply(["status": ok ? "applied" : "unavailable", "setId": (message["setId"] as? String) ?? ""])
             } else {
                 WatchSessionManager.shared.handleIncomingMessage(message)
                 reply(["status": "ok"])
