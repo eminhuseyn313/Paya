@@ -102,6 +102,13 @@ class TrainViewModel {
         /// natural exercise sequence.
         var firstCompletedAt: Date? = nil
 
+        /// One-line "why this weight" from the suggestion engine (empty when
+        /// the state was created outside `buildExerciseStates`).
+        var suggestionReason: String = ""
+        /// Last session's weight for this exercise when today's suggestion
+        /// differs from it (drives the "Use last weight" button).
+        var suggestionLastWeight: Double? = nil
+
         var completedSetsCount: Int {
             sets.filter { $0.isCompleted }.count
         }
@@ -147,6 +154,20 @@ class TrainViewModel {
         var cablePosition: CablePosition? = nil
         /// Last session's completed sets in order (coaching comments compare set-by-set).
         var sets: [CoachFeedbackEngine.SetPoint] = []
+        /// Last session's working sets (sorted, leading warm-up removed) —
+        /// the per-set basis for today's suggestion (pyramids keep their shape).
+        var workingSets: [CoachFeedbackEngine.SetPoint] = []
+        /// Whole days since that session.
+        var daysSince: Int = 0
+        /// True when any working set was logged with an RPE of 1–7 ("easy").
+        var easyFlag: Bool = false
+    }
+
+    struct ExerciseSuggestion {
+        var weight: Double
+        var reps: Int
+        var reason: String
+        var lastWeight: Double?
     }
 
     // MARK: - Computed
@@ -296,27 +317,28 @@ class TrainViewModel {
         watchSetSignals = [:]
         coachReset()
         for exercise in effectiveExercises {
-            let suggested = suggestedWeight(for: exercise)
-            // Use previous session reps when available — the user's actual
-            // rep count from last time is more relevant than the template's
-            // repRange.max. Without this, a user who consistently does 12
-            // reps on a 8-10 range exercise sees their reps reset to 10
-            // every session.
-            let prevReps = suggestedReps(for: exercise)
-            let sets = (1...exercise.sets).map { i in
-                SetState(
+            // Per-set suggestions (last session's per-set weights/reps,
+            // progression, readiness) — set i gets suggestion i so ascending
+            // pyramids stay ascending instead of every set using the top weight.
+            let suggestionList = suggestions(for: exercise)
+            let sets = (1...exercise.sets).map { (i: Int) -> SetState in
+                let s = suggestionList[min(i - 1, suggestionList.count - 1)]
+                return SetState(
                     setNumber: i,
-                    weightKg: suggested,
-                    reps: prevReps
+                    weightKg: s.weight,
+                    reps: s.reps
                 )
             }
-            exerciseStates[exercise.id] = ExerciseState(
+            var newState = ExerciseState(
                 id: exercise.id,
                 definition: exercise,
                 sets: sets,
                 cableAttachment: CableAttachment.infer(from: exercise.name),
                 cablePosition: CablePosition.infer(from: exercise.name)
             )
+            newState.suggestionReason = suggestionList[0].reason
+            newState.suggestionLastWeight = suggestionList[0].lastWeight
+            exerciseStates[exercise.id] = newState
         }
     }
 
@@ -626,6 +648,68 @@ class TrainViewModel {
         return (top, reps)
     }
 
+    /// Last session's working sets in set order. Drop sets are not persisted
+    /// with a flag, so only the leading warm-up is removed: a first set under
+    /// 60% of the heaviest set's weight, and only when there are >= 3 sets.
+    static func workingSetLogs(from completedSets: [SetLog]) -> [SetLog] {
+        var ordered = completedSets.sorted { $0.setNumber < $1.setNumber }
+        let heaviest = ordered.map(\.weightKg).max() ?? 0
+        while ordered.count >= 3, let first = ordered.first, first.weightKg < heaviest * 0.6 {
+            ordered.removeFirst()
+        }
+        return ordered
+    }
+
+    /// Single builder for PreviousExerciseData, shared by loadPreviousSession and
+    /// fillFromRecentSessions (they used to duplicate this).
+    static func makePreviousData(
+        exerciseLog: ExerciseLog,
+        completedSets: [SetLog],
+        sessionDate: Date,
+        definition: ExerciseDefinition?,
+        withProgression: Bool
+    ) -> PreviousExerciseData {
+        let (topWeight, topReps) = Self.topWorkingSet(of: completedSets)
+        // Apply dual-weight multiplier for bilateral dumbbell/kettlebell exercises
+        let mult = definition?.volumeWeightMultiplier ?? 1.0
+        let totalVolume = completedSets.reduce(0.0) { $0 + ($1.weightKg * mult * Double($1.reps)) }
+        var nextWeight = topWeight
+        var allHit = false
+        if withProgression, let def = definition {
+            // Shared with the coaching "Next time" line (CoachFeedbackBridge.swift).
+            let r = Self.nextTimeProgression(
+                sets: completedSets.map { ($0.weightKg, $0.reps) }, plannedSets: def.sets,
+                repMax: def.repRange.max, increment: def.repRange.increment,
+                isAssisted: AssistedExerciseDetector.isAssisted(name: exerciseLog.exerciseName))
+            nextWeight = r.nextWeight
+            allHit = r.allHit
+        }
+
+        let workingLogs = Self.workingSetLogs(from: completedSets)
+        let startOfSession = Calendar.current.startOfDay(for: sessionDate)
+        let startOfToday = Calendar.current.startOfDay(for: Date())
+        let days = Calendar.current.dateComponents([.day], from: startOfSession, to: startOfToday).day ?? 0
+
+        var data = PreviousExerciseData(
+            weightKg: nextWeight,
+            rawWeightKg: topWeight,
+            reps: topReps,
+            volume: totalVolume,
+            allSetsHitTarget: allHit,
+            incrementKg: allHit ? (nextWeight - topWeight) : 0,
+            sessionDate: sessionDate,
+            note: exerciseLog.note,
+            cableAttachment: exerciseLog.cableAttachment.flatMap { CableAttachment(rawValue: $0) },
+            cablePosition: exerciseLog.cablePosition.flatMap { CablePosition(rawValue: $0) },
+            sets: completedSets.sorted { $0.setNumber < $1.setNumber }
+                .map { .init(weightKg: $0.weightKg, reps: $0.reps) }
+        )
+        data.workingSets = workingLogs.map { CoachFeedbackEngine.SetPoint(weightKg: $0.weightKg, reps: $0.reps) }
+        data.daysSince = max(0, days)
+        data.easyFlag = workingLogs.contains { $0.rpe >= 1 && $0.rpe <= 7 }
+        return data
+    }
+
     func previousData(for exercise: ExerciseDefinition) -> PreviousExerciseData? {
         if let prev = previousSessionData[exercise.id] { return prev }
         if let prev = previousSessionDataByName[exercise.name.lowercased()] { return prev }
@@ -633,14 +717,136 @@ class TrainViewModel {
         return nil
     }
 
+    /// First set's suggested weight (thin wrapper over `suggestions(for:)`).
     func suggestedWeight(for exercise: ExerciseDefinition) -> Double {
-        let baseWeight = previousData(for: exercise)?.weightKg ?? exercise.startWeightKg
-        let adjustment = RecoveryAdjuster.compute(
-            baseWeight: baseWeight,
-            context: recoveryContext,
-            isAssisted: AssistedExerciseDetector.isAssisted(name: exercise.name)
-        )
-        return adjustment.adjustedWeight
+        suggestions(for: exercise).first?.weight ?? exercise.startWeightKg
+    }
+
+    // MARK: Per-set suggestion
+
+    /// Formats a kg value in the user's unit for reason strings ("22.5 kg" / "50 lbs").
+    private func suggestionWeightText(_ kg: Double) -> String {
+        let useLbs = appStateRef?.profile.prefersLbs ?? false
+        let v = useLbs ? kg * 2.20462 : kg
+        let number = abs(v - v.rounded()) < 0.05
+            ? String(format: "%.0f", v)
+            : String(format: "%.1f", v)
+        return "\(number) \(useLbs ? "lbs" : "kg")"
+    }
+
+    /// Readiness factor for today's weights. Flare / deload cuts are kept as
+    /// RecoveryAdjuster computes them; ordinary readiness changes (low
+    /// recovery, short sleep, cycle phase, ...) can only lower the weight, by
+    /// at most 5%. The "primed" +2% nudge is intentionally dropped.
+    private func readinessMultiplier() -> Double {
+        let ctx = recoveryContext
+        let raw = RecoveryAdjuster.compute(baseWeight: 100, context: ctx, isAssisted: false).multiplier
+        var isFlareOrDeload = ctx.isFlareDay || ctx.isDeloadWeek
+        if let level = ctx.flareLevel, level == .high || level == .elevated {
+            isFlareOrDeload = true
+        }
+        let lowered = min(raw, 1.0)
+        return isFlareOrDeload ? lowered : max(0.95, lowered)
+    }
+
+    /// Applies the readiness factor (assisted exercises go the other way: more
+    /// assistance) and snaps to the exercise's step. Never moves a weight in
+    /// the "wrong" direction through rounding.
+    private func applyReadiness(_ w: Double, multiplier m: Double, assisted: Bool, step: Double) -> Double {
+        guard w > 0, m < 0.999 else { return w }
+        if assisted {
+            return max(w, (w * (2 - m)).rounded(toNearest: step))
+        }
+        return min(w, (w * m).rounded(toNearest: step))
+    }
+
+    /// One suggestion per planned set. Deterministic for a given history +
+    /// recovery context (buildExerciseStates re-runs from loadRecoveryContext).
+    func suggestions(for exercise: ExerciseDefinition) -> [ExerciseSuggestion] {
+        let count = max(1, exercise.sets)
+        let step = exercise.stepKg
+        let repMin = exercise.repRange.min
+        let repMax = exercise.repRange.max
+        let isTimed = exercise.measurement == .timed
+        let assisted = AssistedExerciseDetector.isAssisted(name: exercise.name)
+        let readiness = readinessMultiplier()
+
+        guard let prev = previousData(for: exercise) else {
+            let w = applyReadiness(exercise.startWeightKg, multiplier: readiness, assisted: assisted, step: step)
+            let reason = exercise.startWeightKg > 0
+                ? Tr.t("First time: start light, then adjust after set 1")
+                : ""
+            let first = ExerciseSuggestion(weight: w, reps: Self.defaultReps, reason: reason, lastWeight: nil)
+            return Array(repeating: first, count: count)
+        }
+
+        var points = prev.workingSets
+        let usedFallbackPoint = points.isEmpty
+        if usedFallbackPoint {
+            let w = prev.rawWeightKg > 0 ? prev.rawWeightKg : prev.weightKg
+            points = [CoachFeedbackEngine.SetPoint(weightKg: w, reps: prev.reps)]
+        }
+
+        var atTopOfRange = points.count >= exercise.sets && points.allSatisfy { $0.reps >= repMax }
+        if usedFallbackPoint && prev.allSetsHitTarget { atTopOfRange = true }
+        let allTop = atTopOfRange || prev.easyFlag
+
+        var result: [ExerciseSuggestion] = []
+        for i in 0..<count {
+            let base = points[min(i, points.count - 1)]
+            let hasLoad = base.weightKg > 0
+            var weight = base.weightKg
+            var reps = base.reps
+            let reason: String
+
+            let sameText = hasLoad
+                ? suggestionWeightText(base.weightKg)
+                : (isTimed ? "\(base.reps) s" : "\(base.reps) \(Tr.t("reps"))")
+
+            if prev.daysSince > 21 {
+                if hasLoad {
+                    let factor = assisted ? 1.1 : 0.9
+                    weight = (base.weightKg * factor).rounded(toNearest: step)
+                    reason = Tr.f("%lld days off: about 10%% lighter", prev.daysSince)
+                } else {
+                    reason = Tr.f("Same as last session: %@", sameText)
+                }
+            } else if allTop {
+                let useEasyReason = prev.easyFlag && !atTopOfRange
+                if hasLoad {
+                    weight = assisted ? max(0, base.weightKg - step) : base.weightKg + step
+                    reps = repMin
+                    let stepText = suggestionWeightText(step)
+                    reason = useEasyReason
+                        ? Tr.f("Marked easy last time: +%@", stepText)
+                        : Tr.f("All sets hit the top of the range: +%@", stepText)
+                } else {
+                    reps = isTimed ? base.reps + 5 : base.reps + 1
+                    let incText = isTimed ? "5 s" : "1"
+                    reason = useEasyReason
+                        ? Tr.f("Marked easy last time: +%@", incText)
+                        : Tr.f("All sets hit the top of the range: +%@", incText)
+                }
+            } else {
+                if isTimed {
+                    reps = base.reps
+                } else if base.reps <= 0 {
+                    reps = repMin
+                } else if base.reps < repMax {
+                    reps = min(base.reps + 1, repMax)
+                }
+                reason = Tr.f("Same as last session: %@", sameText)
+            }
+
+            weight = applyReadiness(weight, multiplier: readiness, assisted: assisted, step: step)
+
+            var lastWeight: Double? = nil
+            if hasLoad && abs(weight - base.weightKg) > 0.001 {
+                lastWeight = base.weightKg
+            }
+            result.append(ExerciseSuggestion(weight: weight, reps: reps, reason: reason, lastWeight: lastWeight))
+        }
+        return result
     }
 
     /// Previous session reps for this exercise — mirrors `suggestedWeight`
@@ -656,7 +862,7 @@ class TrainViewModel {
     static let defaultReps = 12
 
     func suggestedReps(for exercise: ExerciseDefinition) -> Int {
-        previousData(for: exercise)?.reps ?? Self.defaultReps
+        suggestions(for: exercise).first?.reps ?? Self.defaultReps
     }
 
     /// Whether to show the weight input for this exercise. Normally just
@@ -851,8 +1057,6 @@ class TrainViewModel {
             let completedSets = exerciseLog.sets.filter { $0.isCompleted }
             guard !completedSets.isEmpty else { continue }
 
-            let (avgWeight, avgReps) = Self.topWorkingSet(of: completedSets)
-
             // Try matching by ID first, then by exact name, then by
             // normalized name — covers cases where the program was rebuilt
             // and IDs changed, or the exercise name has minor variations
@@ -862,39 +1066,17 @@ class TrainViewModel {
                 ?? effectiveExercises.first { $0.name.lowercased() == exerciseLog.exerciseName.lowercased() }
                 ?? effectiveExercises.first { Self.normalizeExerciseName($0.name) == Self.normalizeExerciseName(exerciseLog.exerciseName) }
 
-            // Apply dual-weight multiplier for bilateral dumbbell/kettlebell exercises
-            let mult = definition?.volumeWeightMultiplier ?? 1.0
-            let totalVolume = completedSets.reduce(0.0) { $0 + ($1.weightKg * mult * Double($1.reps)) }
-            var nextWeight = avgWeight
-            var allHit = false
-            if let def = definition {
-                // Shared with the coaching "Next time" line (CoachFeedbackBridge.swift).
-                let r = Self.nextTimeProgression(
-                    sets: completedSets.map { ($0.weightKg, $0.reps) }, plannedSets: def.sets,
-                    repMax: def.repRange.max, increment: def.repRange.increment,
-                    isAssisted: AssistedExerciseDetector.isAssisted(name: exerciseLog.exerciseName))
-                nextWeight = r.nextWeight
-                allHit = r.allHit
-            }
-
-            let data = PreviousExerciseData(
-                weightKg: nextWeight,
-                rawWeightKg: avgWeight,
-                reps: avgReps,
-                volume: totalVolume,
-                allSetsHitTarget: allHit,
-                incrementKg: allHit ? (nextWeight - avgWeight) : 0,
+            let data = Self.makePreviousData(
+                exerciseLog: exerciseLog,
+                completedSets: completedSets,
                 sessionDate: lastSession.date,
-                note: exerciseLog.note,
-                cableAttachment: exerciseLog.cableAttachment.flatMap { CableAttachment(rawValue: $0) },
-                cablePosition: exerciseLog.cablePosition.flatMap { CablePosition(rawValue: $0) },
-                sets: completedSets.sorted { $0.setNumber < $1.setNumber }
-                    .map { .init(weightKg: $0.weightKg, reps: $0.reps) }
+                definition: definition,
+                withProgression: true
             )
             previousSessionData[exerciseLog.exerciseId] = data
             // Also index by name (lowercased) for cross-ID-format lookups
             previousSessionDataByName[exerciseLog.exerciseName.lowercased()] = data
-            previousSessionVolume += totalVolume
+            previousSessionVolume += data.volume
         }
 
         // For any current exercises that have no match by ID or name from the
@@ -1010,28 +1192,17 @@ class TrainViewModel {
                 let completedSets = exerciseLog.sets.filter { $0.isCompleted }
                 guard !completedSets.isEmpty else { continue }
 
-                let (avgWeight, avgReps) = Self.topWorkingSet(of: completedSets)
-                // Apply dual-weight multiplier for bilateral dumbbell/kettlebell
                 let matchedDef = effectiveExercises.first { $0.name.lowercased() == key }
                     ?? effectiveExercises.first { Self.normalizeExerciseName($0.name) == Self.normalizeExerciseName(exerciseLog.exerciseName) }
-                let mult = matchedDef?.volumeWeightMultiplier ?? 1.0
-                let totalVolume = completedSets.reduce(0.0) { $0 + ($1.weightKg * mult * Double($1.reps)) }
 
                 // Don't try to compute progression here — just use the last-used weight.
                 // Better to suggest 25kg (actual last weight) than 6.25kg (template fallback).
-                let data = PreviousExerciseData(
-                    weightKg: avgWeight,
-                    rawWeightKg: avgWeight,
-                    reps: avgReps,
-                    volume: totalVolume,
-                    allSetsHitTarget: false,
-                    incrementKg: 0,
+                let data = Self.makePreviousData(
+                    exerciseLog: exerciseLog,
+                    completedSets: completedSets,
                     sessionDate: session.date,
-                    note: exerciseLog.note,
-                    cableAttachment: exerciseLog.cableAttachment.flatMap { CableAttachment(rawValue: $0) },
-                    cablePosition: exerciseLog.cablePosition.flatMap { CablePosition(rawValue: $0) },
-                    sets: completedSets.sorted { $0.setNumber < $1.setNumber }
-                        .map { .init(weightKg: $0.weightKg, reps: $0.reps) }
+                    definition: matchedDef,
+                    withProgression: false
                 )
                 previousSessionData[exerciseLog.exerciseId] = data
                 previousSessionDataByName[key] = data

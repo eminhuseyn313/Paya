@@ -60593,6 +60593,66 @@
           }
         }
       }
+    },
+    "Same as last session: %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keçən dəfə ilə eyni: %@"
+          }
+        }
+      }
+    },
+    "All sets hit the top of the range: +%@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bütün setlər yuxarı həddə çatdı: +%@"
+          }
+        }
+      }
+    },
+    "Marked easy last time: +%@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keçən dəfə asan idi: +%@"
+          }
+        }
+      }
+    },
+    "%lld days off: about 10%% lighter" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld gün fasilə: təxminən 10%% yüngül"
+          }
+        }
+      }
+    },
+    "Use last weight" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keçən çəkini istifadə et"
+          }
+        }
+      }
+    },
+    "First time: start light, then adjust after set 1" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İlk dəfə: yüngül başlayın, 1-ci setdən sonra dəqiqləşdirin"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

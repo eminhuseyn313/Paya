@@ -578,6 +578,8 @@ struct ExerciseCardView: View {
     /// Why that number (secondary, small). Never a second competing number
     /// except the single "last time" reference it explains.
     private var targetReason: String? {
+        // The suggestion engine's own one-line reason wins when it produced one.
+        if !state.suggestionReason.isEmpty { return state.suggestionReason }
         guard let prev = vm.previousData(for: exercise) else {
             return showsWeight ? Tr.t("First time: start light and find your working weight") : nil
         }
@@ -592,6 +594,24 @@ struct ExerciseCardView: View {
             return Tr.f("Last time: %@", last)
         }
         return Tr.f("Last time: %@. Keep this weight until every set reaches the top of the range", last)
+    }
+
+    /// True when today's suggestion differs from last session's weight and
+    /// at least one unlogged working set could still be switched back to it.
+    private var showsUseLastWeight: Bool {
+        guard showsWeight, let last = state.suggestionLastWeight else { return false }
+        return state.sets.contains {
+            !$0.isCompleted && $0.setType == .working && abs($0.weightKg - last) > 0.001
+        }
+    }
+
+    /// Sets every unlogged working set back to last session's weight.
+    private func useLastWeight() {
+        guard let last = state.suggestionLastWeight else { return }
+        for i in state.sets.indices where !state.sets[i].isCompleted && state.sets[i].setType == .working {
+            vm.updateWeight(exerciseId: exercise.id, setIndex: i, weight: last)
+        }
+        Haptics.light()
     }
 
     private var cableSummary: String? {
@@ -844,10 +864,23 @@ struct ExerciseCardView: View {
                         .lineLimit(1)
                 }
                 if let reason = targetReason {
-                    Text(verbatim: reason)
-                        .font(.pulse(size: 12, weight: .medium))
-                        .foregroundColor(Pulse.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(verbatim: reason)
+                            .font(.caption)
+                            .foregroundColor(Pulse.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if showsUseLastWeight {
+                            Button {
+                                useLastWeight()
+                            } label: {
+                                Text(Tr.t("Use last weight"))
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundColor(vm.selectedDayColor)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        Spacer(minLength: 0)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

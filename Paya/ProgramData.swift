@@ -139,6 +139,26 @@ struct ExerciseDefinition: Identifiable {
     /// 2 for bilateral dumbbell/kettlebell exercises (user enters per-hand),
     /// 1 for everything else.
     var volumeWeightMultiplier: Double { isDualWeighted ? 2.0 : 1.0 }
+
+    /// Smallest sensible load jump for this exercise, in kg, used by the
+    /// weight suggestion: 1 kg per hand for bilateral dumbbells, 5 kg for
+    /// lower-body barbell lifts and heavy lower-body machines, 2.5 kg for
+    /// everything else (upper-body barbell, cable, other machines).
+    var stepKg: Double {
+        if isDualWeighted { return 1.0 }
+        let g = muscleGroup.lowercased()
+        let lowerKeywords = ["quad", "hamstring", "glute", "calf", "calves", "leg", "adductor", "abductor"]
+        let isLower = lowerKeywords.contains(where: { g.contains($0) })
+        guard isLower else { return 2.5 }
+        switch equipmentTag {
+        case .barbell:
+            return 5.0
+        case .machine, .cable:
+            return startWeightKg >= 40 ? 5.0 : 2.5
+        default:
+            return 2.5
+        }
+    }
 }
 
 // MARK: - Meal Template
