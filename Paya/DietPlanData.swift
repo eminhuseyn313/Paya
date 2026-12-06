@@ -404,7 +404,7 @@ enum MealPlanGenerator {
             ? [(FoodDatabase.oats, 1), (FoodDatabase.banana, 1), (FoodDatabase.almonds, 1)]
             : [(FoodDatabase.oats, 1), (FoodDatabase.eggs, 1), (FoodDatabase.banana, 0.5)]
         meals.append(DietMeal(
-            name: diet == .vegan ? "Power Oats Bowl" : "Protein Oatmeal",
+            name: Tr.t(diet == .vegan ? "Power Oats Bowl" : "Protein Oatmeal"),
             mealType: .breakfast,
             foods: breakfastFoods.map { (food: $0.0, servings: $0.1) },
             dietPreferences: dietSet
@@ -418,7 +418,7 @@ enum MealPlanGenerator {
             (FoodDatabase.oliveOil, 0.5)
         ]
         meals.append(DietMeal(
-            name: "\(mainProtein.name) & Rice Bowl",
+            name: Tr.f("%@ & Rice Bowl", Tr.t(mainProtein.name)),
             mealType: .lunch,
             foods: lunchFoods.map { (food: $0.0, servings: $0.1) },
             dietPreferences: dietSet
@@ -432,7 +432,7 @@ enum MealPlanGenerator {
             (FoodDatabase.avocado, 0.5)
         ]
         meals.append(DietMeal(
-            name: "\(altProtein.name) with Sweet Potato",
+            name: Tr.f("%@ with Sweet Potato", Tr.t(altProtein.name)),
             mealType: .dinner,
             foods: dinnerFoods.map { (food: $0.0, servings: $0.1) },
             dietPreferences: dietSet
@@ -444,7 +444,7 @@ enum MealPlanGenerator {
                 ? [(FoodDatabase.banana, 1), (FoodDatabase.almonds, 1)]
                 : [(FoodDatabase.wheyProtein, 1), (FoodDatabase.banana, 1)]
             meals.append(DietMeal(
-                name: isTraining ? "Post-Workout Fuel" : "Afternoon Snack",
+                name: Tr.t(isTraining ? "Post-Workout Fuel" : "Afternoon Snack"),
                 mealType: .postworkout,
                 foods: pwFoods.map { (food: $0.0, servings: $0.1) },
                 dietPreferences: dietSet
@@ -455,7 +455,7 @@ enum MealPlanGenerator {
                 ? [(FoodDatabase.almonds, 1)]
                 : [(FoodDatabase.greekYogurt, 1), (FoodDatabase.almonds, 0.5)]
             meals.append(DietMeal(
-                name: "Afternoon Snack",
+                name: Tr.t("Afternoon Snack"),
                 mealType: .snack,
                 foods: snackFoods.map { (food: $0.0, servings: $0.1) },
                 dietPreferences: dietSet

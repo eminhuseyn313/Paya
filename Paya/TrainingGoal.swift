@@ -15,11 +15,11 @@ enum TrainingGoal: String, CaseIterable, Codable {
 
     var displayName: String {
         switch self {
-        case .hypertrophy: return "Build Muscle"
-        case .strength:    return "Get Stronger"
-        case .fatLoss:     return "Lose Fat"
-        case .stayFit:     return "Stay Fit"
-        case .endurance:   return "Endurance"
+        case .hypertrophy: return Tr.t("Build Muscle")
+        case .strength:    return Tr.t("Get Stronger")
+        case .fatLoss:     return Tr.t("Lose Fat")
+        case .stayFit:     return Tr.t("Stay Fit")
+        case .endurance:   return Tr.t("Endurance")
         }
     }
 

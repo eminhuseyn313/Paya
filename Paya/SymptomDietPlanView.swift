@@ -256,7 +256,7 @@ struct SymptomDietPlanView: View {
                     VStack(spacing: 3) {
                         Image(systemName: type == .training ? "dumbbell.fill" : "bed.double.fill")
                             .font(.pulse(size: 12))
-                        Text(type.rawValue)
+                        Text(Tr.t(type.rawValue))
                             .font(.pulse(size: 11, weight: .semibold))
                     }
                     .foregroundColor(selectedDayType == type ? .white : Pulse.textTertiary)
@@ -298,7 +298,7 @@ struct SymptomDietPlanView: View {
                         Text(meal.name)
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(Pulse.textPrimary)
-                        Text("\(meal.mealType.timeHint) · \(meal.totalCalories) kcal")
+                        Text("\(Tr.t(meal.mealType.timeHint)) · \(meal.totalCalories) kcal")
                             .font(.pulse(size: 11))
                             .foregroundColor(Pulse.textTertiary)
                     }
@@ -355,11 +355,11 @@ struct SymptomDietPlanView: View {
                 .frame(width: 30)
 
             VStack(alignment: .leading, spacing: 1) {
-                Text(food.name)
+                Text(Tr.t(food.name))
                     .font(.pulse(size: 13, weight: .medium))
                     .foregroundColor(Pulse.textPrimary)
                 HStack(spacing: 4) {
-                    Text(servings == 1 ? food.servingSize : "\(String(format: "%.0f", servings))× \(food.servingSize)")
+                    Text(servings == 1 ? Tr.t(food.servingSize) : "\(String(format: "%.0f", servings))× \(Tr.t(food.servingSize))")
                         .font(.pulse(size: 10))
                         .foregroundColor(Pulse.textTertiary)
                     if food.tags.contains(.antiInflammatory) {
@@ -410,7 +410,7 @@ struct SymptomDietPlanView: View {
                     HStack(spacing: 6) {
                         Text(food.emoji)
                             .font(.pulse(size: 16))
-                        Text(food.name)
+                        Text(Tr.t(food.name))
                             .font(.pulse(size: 11, weight: .medium))
                             .foregroundColor(Pulse.textPrimary)
                             .lineLimit(1)
@@ -446,7 +446,7 @@ struct SymptomDietPlanView: View {
                     HStack(spacing: 10) {
                         Text(food.emoji)
                             .font(.pulse(size: 18))
-                        Text(food.name)
+                        Text(Tr.t(food.name))
                             .font(.pulse(size: 13, weight: .medium))
                             .foregroundColor(Pulse.textPrimary)
                         Spacer()

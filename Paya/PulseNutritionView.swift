@@ -380,7 +380,7 @@ struct PulseNutritionView: View {
                     withAnimation(Pulse.Motion.standard) { section = s }
                     Haptics.select()
                 } label: {
-                    Text(s.rawValue)
+                    Text(Tr.t(s.rawValue))
                         .font(.pulse(size: 13, weight: section == s ? .bold : .medium))
                         .foregroundColor(section == s ? Pulse.nutrition : Pulse.textTertiary)
                         .frame(maxWidth: .infinity, minHeight: 44)

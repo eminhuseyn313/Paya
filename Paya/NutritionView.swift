@@ -76,7 +76,7 @@ struct NutritionView: View {
 
                     Picker("Section", selection: $section) {
                         ForEach(NutritionSection.allCases) { s in
-                            Text(s.rawValue).tag(s)
+                            Text(Tr.t(s.rawValue)).tag(s)
                         }
                     }
                     .pickerStyle(.segmented)

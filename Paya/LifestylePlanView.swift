@@ -288,10 +288,10 @@ struct LifestylePlanView: View {
                         .font(.pulse(size: 18))
                         .frame(width: 28)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(food.name)
+                        Text(Tr.t(food.name))
                             .font(.pulse(size: 13, weight: .medium))
                             .foregroundColor(Pulse.textPrimary)
-                        Text(food.servingSize)
+                        Text(Tr.t(food.servingSize))
                             .font(.pulse(size: 10))
                             .foregroundColor(Pulse.textTertiary)
                     }

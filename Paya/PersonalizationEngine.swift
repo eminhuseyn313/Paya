@@ -71,10 +71,10 @@ enum DietPreference: String, CaseIterable, Codable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .omnivore: return "No restrictions"
-        case .vegetarian: return "Vegetarian"
-        case .vegan: return "Vegan"
-        case .pescatarian: return "Pescatarian"
+        case .omnivore: return Tr.t("No restrictions")
+        case .vegetarian: return Tr.t("Vegetarian")
+        case .vegan: return Tr.t("Vegan")
+        case .pescatarian: return Tr.t("Pescatarian")
         }
     }
 
