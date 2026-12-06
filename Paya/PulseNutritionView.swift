@@ -107,6 +107,10 @@ struct PulseNutritionView: View {
             Task { await vm.checkRecoveryNudge() }
             lifestyleProfile = ProfileStore.current(context: modelContext)
             withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true }
+            applyPendingNutritionAction()
+        }
+        .onChange(of: appState.pendingNutritionAction) { _, action in
+            if action != nil { applyPendingNutritionAction() }
         }
         .sheet(isPresented: $showLifestylePlan) {
             if let profile = lifestyleProfile { LifestylePlanView(profile: profile) }
@@ -172,6 +176,23 @@ struct PulseNutritionView: View {
                 .frame(width: 300, height: 300)
                 .blur(radius: 70)
                 .offset(x: -120, y: 250)
+        }
+    }
+
+    // MARK: - Deep-link action (shortcuts, widgets, Siri)
+
+    private func applyPendingNutritionAction() {
+        guard let action = appState.pendingNutritionAction else { return }
+        appState.pendingNutritionAction = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            switch action {
+            case .search:   vm.showSearchSheet = true
+            case .scan:     vm.showBarcodeScanner = true
+            case .manual:   showManualLogSheet = true
+            case .describe: if FeatureFlags.externalAI { showDescribeFood = true } else { vm.showSearchSheet = true }
+            case .label:    showLabelScanner = true
+            case .photo:    if FeatureFlags.externalAI { showPhotoEstimate = true } else { vm.showSearchSheet = true }
+            }
         }
     }
 
