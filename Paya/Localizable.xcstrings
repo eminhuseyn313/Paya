@@ -63245,6 +63245,16 @@
           }
         }
       }
+    },
+    "Last done %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son dəfə: %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

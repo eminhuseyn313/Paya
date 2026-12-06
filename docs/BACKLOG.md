@@ -49,5 +49,5 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - 6 tabs -> 3 + More menu — DONE
 
 ## Still to do
-- Train tab layout redesign (day cards "last done", single Start button, "..." menu)
+- Train: muscle chips removed, "Last done" line added — DONE (build 34). Still open: single Start button + "..." menu
 - Progress: PR hero cards, week review share, PR notifications

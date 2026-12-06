@@ -681,6 +681,14 @@ struct PulseTrainView: View {
         })
     }
 
+    private func lastDone(code: String) -> Date? {
+        var d = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate { $0.sessionType == code },
+            sortBy: [SortDescriptor(\.date, order: .reverse)])
+        d.fetchLimit = 1
+        return (try? modelContext.fetch(d))?.first?.date
+    }
+
     // MARK: - Day Hero Card
 
     private func pulseDayHero(vm: TrainViewModel) -> some View {
@@ -713,6 +721,11 @@ struct PulseTrainView: View {
                     Text(verbatim: DayText.focus(vm.selectedDay.focus))
                         .font(.pulse(size: 13, weight: .medium))
                         .foregroundColor(vm.selectedDay.color)
+                    if let last = lastDone(code: vm.selectedDay.code) {
+                        Text(Tr.f("Last done %@", last.formatted(.relative(presentation: .named))))
+                            .font(.pulse(size: 13))
+                            .foregroundColor(Pulse.textSecondary)
+                    }
                 }
 
                 Spacer()
@@ -727,43 +740,16 @@ struct PulseTrainView: View {
                 }
             }
 
-            // Muscle chips
-            if !muscleGroups.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        ForEach(Array(muscleGroups.prefix(3)), id: \.self) { group in
-                            Text(verbatim: MuscleNames.display(group))
-                                .font(.pulse(size: 10, weight: .semibold))
-                                .foregroundColor(vm.selectedDay.color)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(vm.selectedDay.color.opacity(0.1))
-                                .clipShape(Capsule())
-                        }
-
-                        if muscleGroups.count > 3 {
-                            Text("+\(muscleGroups.count - 3)")
-                                .font(.pulse(size: 10, weight: .semibold))
-                                .foregroundColor(Pulse.textTertiary)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 5)
-                                .background(Pulse.surfaceElevatedFallback)
-                                .clipShape(Capsule())
-                        }
-
-                        if FocusModeManager.shared.isEnabled {
-                            HStack(spacing: 4) {
-                                Image(systemName: "moon.fill").font(.pulse(size: 8))
-                                Text("Focus").font(.pulse(size: 10, weight: .semibold))
-                            }
-                            .foregroundColor(Pulse.ai)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(Pulse.ai.opacity(0.1))
-                            .clipShape(Capsule())
-                        }
-                    }
+            if FocusModeManager.shared.isEnabled {
+                HStack(spacing: 4) {
+                    Image(systemName: "moon.fill").font(.pulse(size: 10))
+                    Text("Focus").font(.pulse(size: 12, weight: .semibold))
                 }
+                .foregroundColor(Pulse.ai)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Pulse.ai.opacity(0.1))
+                .clipShape(Capsule())
             }
 
         }
