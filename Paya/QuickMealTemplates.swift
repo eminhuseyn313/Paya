@@ -27,6 +27,8 @@ class SavedMealTemplate {
     var useCount: Int = 0
     var lastUsed: Date?
     var profileId: UUID? = nil
+    /// Optional price per serving (your currency); powers "protein per price".
+    var price: Double = 0
 
     init(
         name: String,
@@ -231,6 +233,7 @@ struct CreateSavedMealTemplateSheet: View {
     @State private var fat = ""
     @State private var carbs = ""
     @State private var selectedSlot = "Snack"
+    @State private var price = ""
 
     var onSaved: () -> Void
 
@@ -282,6 +285,19 @@ struct CreateSavedMealTemplateSheet: View {
                     }
                 }
 
+                Section("Price (optional)") {
+                    HStack {
+                        Text("Price per serving")
+                        Spacer()
+                        TextField("0", text: $price)
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 80)
+                    }
+                    Text("Used to show protein per price, so you can find your cheapest ways to hit protein.")
+                        .font(.caption).foregroundColor(Pulse.textTertiary)
+                }
+
                 Section {
                     Text("Save meals you eat often. Log them with one tap — no retyping. Most people eat the same 10-15 meals regularly.")
                         .font(.caption)
@@ -317,6 +333,7 @@ struct CreateSavedMealTemplateSheet: View {
             carbsG: Double(carbs) ?? 0,
             mealSlot: selectedSlot
         )
+        template.price = Double(price.replacingOccurrences(of: ",", with: ".")) ?? 0
         modelContext.insert(template)
         try? modelContext.save()
         onSaved()

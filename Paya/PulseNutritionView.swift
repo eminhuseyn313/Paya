@@ -476,6 +476,7 @@ struct PulseNutritionView: View {
     private var insightsSection: some View {
         NutritionStreakCard()
         NutritionTrendCard()
+        BestValueProteinCard(modelContext: modelContext)
         WeightTrendCard(modelContext: modelContext)
         MicronutrientWeekCard(modelContext: modelContext)
         if let profile = lifestyleProfile {
