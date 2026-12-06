@@ -802,6 +802,14 @@ struct FoodSearchSheet: View {
                                 await db.search(query: vm.searchQuery, usdaAPIKey: appState.usdaAPIKey)
                             }
                         }
+                        // Search as you type: wait for a short pause so we don't fire a request per letter.
+                        .task(id: vm.searchQuery) {
+                            let q = vm.searchQuery.trimmingCharacters(in: .whitespaces)
+                            guard q.count >= 3 else { return }
+                            try? await Task.sleep(for: .milliseconds(450))
+                            guard !Task.isCancelled else { return }
+                            await db.search(query: q, usdaAPIKey: appState.usdaAPIKey)
+                        }
                     if !vm.searchQuery.isEmpty {
                         Button {
                             vm.searchQuery = ""
