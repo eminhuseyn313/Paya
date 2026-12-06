@@ -111,6 +111,7 @@ enum MuscleActivationEngine {
         if lower.contains("lower back") || lower.contains("erector") || lower.contains("spine") { result.insert(.lowerBack) }
         if lower.contains("trap") || lower.contains("rhomboid") { result.insert(.back) }
         if lower.contains("delt") && !lower.contains("rear") { result.insert(.frontDelts) }
+        if lower.contains("neck") { result.insert(.neck) }
         if lower.contains("oblique") || lower.contains("waist") { result.insert(.abs) }
         if lower.contains("leg") && result.isEmpty { result.formUnion([.quads, .hamstrings, .glutes]) }
         if lower.contains("full body") || lower.contains("total body") {
@@ -123,12 +124,12 @@ enum MuscleActivationEngine {
 /// One drawable region on the front or back body silhouette.
 enum BodyRegion: String, CaseIterable {
     case chest, frontDelts, biceps, abs, quads      // front
-    case forearms, lowerBack
+    case forearms, lowerBack, neck
     case rearDelts, back, triceps, glutes, hamstrings, calves   // back
 
     var isFront: Bool {
         switch self {
-        case .chest, .frontDelts, .biceps, .abs, .quads, .forearms: return true
+        case .chest, .frontDelts, .biceps, .abs, .quads, .forearms, .neck: return true
         case .rearDelts, .back, .triceps, .glutes, .hamstrings, .calves, .lowerBack: return false
         }
     }
@@ -148,6 +149,7 @@ enum BodyRegion: String, CaseIterable {
         case .calves: return "Calves"
         case .forearms: return "Forearms"
         case .lowerBack: return "Lower back"
+        case .neck: return "Neck"
         }
     }
 }

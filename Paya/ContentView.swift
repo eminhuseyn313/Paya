@@ -56,7 +56,7 @@ struct ContentView: View {
                                 if ProgramAIReview.shouldPrompt(sessions: done) { showFourWeekPrompt = true }
                             }
                         }
-                        .sheet(isPresented: $showWhatsNew) { WhatsNewView() }
+                        .sheet(isPresented: $showWhatsNew) { WhatsNewView(onShow: { selectedTab = $0 }) }
                         .sheet(isPresented: $showFourWeekPrompt) {
                             FourWeekReviewPrompt(
                                 onAnalyze: { showFourWeekPrompt = false; showProgramReview = true },

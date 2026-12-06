@@ -62878,6 +62878,182 @@
         }
       },
       "extractionState" : "manual"
+    },
+    "Show me" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Göstər"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "AI check-up for your program" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Proqramın üçün AI yoxlaması"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Finds lifts ready for more weight and muscles that need more work." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha çox çəkiyə hazır hərəkətləri və daha çox işə ehtiyacı olan əzələləri tapır."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Train tab, top menu, Program check-up" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşq bölməsi, yuxarı menyu, Proqram yoxlaması"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "A smarter Food tab" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha ağıllı Qidalanma bölməsi"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Close-the-gap ideas, favorites, and AI estimates for recipes and restaurant dishes." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çatışmayanı doldurma ideyaları, sevimlilər, resept və restoran yeməkləri üçün AI qiymətləndirməsi."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Food tab, the + More button" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qidalanma bölməsi, + düyməsi"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "20 share designs" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "20 paylaşım dizaynı"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Tap Surprise me to get a fresh design every time you share a workout." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşqi hər paylaşanda yeni dizayn üçün Məni təəccübləndir düyməsinə toxun."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Finish a workout, then Share" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşqi bitir, sonra Paylaş"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Pick exercises by muscle" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hərəkətləri əzələyə görə seç"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Tap a muscle on the body to see exercises for it, then add one." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bədəndə əzələyə toxun, ona uyğun hərəkətləri gör və birini əlavə et."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Train tab, edit a day, Add exercise, Body" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşq bölməsi, günü redaktə et, Hərəkət əlavə et, Bədən"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Your watch learns your exercises" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saatın hərəkətlərini öyrənir"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "After a few sets it can tell which exercise you are doing and offer to switch." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir neçə setdən sonra hansı hərəkəti etdiyini tanıyıb dəyişməyi təklif edə bilər."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Start a workout on Apple Watch" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Watch-da məşqə başla"
+          }
+        }
+      },
+      "extractionState" : "manual"
     }
   },
   "version" : "1.1"

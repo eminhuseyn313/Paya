@@ -138,7 +138,7 @@ enum VolumeLandmarkEngine {
         case .abs: return "Core"
         case .frontDelts: return "Shoulders"
         case .rearDelts: return "Rear Delts"
-        case .forearms, .lowerBack: return nil   // no published landmark
+        case .forearms, .lowerBack, .neck: return nil   // no published landmark
         }
     }
 

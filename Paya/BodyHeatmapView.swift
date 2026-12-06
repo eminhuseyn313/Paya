@@ -120,10 +120,12 @@ struct BodyFigureView: View {
                     ov(fBicL, .biceps); ov(fBicR, .biceps)
                     ov(fAbsU, .abs); ov(fAbsM, .abs); ov(fAbsLo, .abs)
                     ov(fOblL, .abs); ov(fOblR, .abs)
+                    ov(neckFront, .neck)
                     ov(fQuadL, .quads); ov(fQuadR, .quads)
                     ov(forearmL, .forearms); ov(forearmR, .forearms)
                     ov(fVLL, .quads); ov(fVLR, .quads)
                 } else {
+                    ov(neckBack, .neck)
                     ov(bTrap, .back)
                     ov(bDeltL, .rearDelts); ov(bDeltR, .rearDelts)
                     ov(bLatL, .back); ov(bLatR, .back)
@@ -148,9 +150,9 @@ struct BodyFigureView: View {
     /// Which muscle region contains this point (400x850 artwork space). Small regions are checked first.
     private func hitRegion(at pt: CGPoint) -> BodyRegion? {
         let list: [(BodyRegion, [Path])] = isFront
-            ? [(.forearms, [forearmL, forearmR]), (.biceps, [fBicL, fBicR]), (.frontDelts, [fDeltL, fDeltR, fTrapL, fTrapR]),
+            ? [(.neck, [neckFront]), (.forearms, [forearmL, forearmR]), (.biceps, [fBicL, fBicR]), (.frontDelts, [fDeltL, fDeltR, fTrapL, fTrapR]),
                (.chest, [fPecL, fPecR]), (.abs, [fAbsU, fAbsM, fAbsLo, fOblL, fOblR]), (.quads, [fQuadL, fQuadR, fVLL, fVLR])]
-            : [(.forearms, [forearmL, forearmR]), (.rearDelts, [bDeltL, bDeltR]), (.triceps, [bTriL, bTriR]),
+            : [(.neck, [neckBack]), (.forearms, [forearmL, forearmR]), (.rearDelts, [bDeltL, bDeltR]), (.triceps, [bTriL, bTriR]),
                (.lowerBack, [bLowerBack]), (.glutes, [bGluteL, bGluteR]), (.hamstrings, [bHamL, bHamR]),
                (.calves, [bCalfL, bCalfR]), (.back, [bTrap, bLatL, bLatR])]
         for (region, paths) in list where paths.contains(where: { $0.contains(pt) }) { return region }
@@ -170,6 +172,19 @@ struct BodyFigureView: View {
     }
     private var forearmL: Path { forearm(mirrored: false) }
     private var forearmR: Path { forearm(mirrored: true) }
+    private var neckFront: Path {
+        var p = Path()
+        p.move(to: CGPoint(x: 185, y: 76)); p.addLine(to: CGPoint(x: 215, y: 76))
+        p.addLine(to: CGPoint(x: 216, y: 104)); p.addLine(to: CGPoint(x: 184, y: 104))
+        p.closeSubpath(); return p
+    }
+    private var neckBack: Path {
+        var p = Path()
+        p.move(to: CGPoint(x: 186, y: 76)); p.addLine(to: CGPoint(x: 214, y: 76))
+        p.addLine(to: CGPoint(x: 215, y: 90)); p.addLine(to: CGPoint(x: 200, y: 84))
+        p.addLine(to: CGPoint(x: 185, y: 90))
+        p.closeSubpath(); return p
+    }
     private var bLowerBack: Path {
         var p = Path()
         p.move(to: CGPoint(x: 186, y: 250))

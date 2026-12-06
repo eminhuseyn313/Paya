@@ -12,7 +12,7 @@ struct BodyExerciseBrowser: View {
 
     private var colors: [BodyRegion: Color] {
         var map: [BodyRegion: Color] = [:]
-        for r in BodyRegion.allCases where r.isFront == showFront || r == .forearms {
+        for r in BodyRegion.allCases where r.isFront == showFront || r == .forearms || r == .neck {
             map[r] = (r == region) ? Pulse.hydration : Color.white.opacity(0.35)
         }
         return map

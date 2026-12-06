@@ -8,7 +8,7 @@ import SwiftUI
 // for every release that has something worth saying.
 enum WhatsNew {
 
-    static let releaseId = "2026-12-a"
+    static let releaseId = "2026-12-b"
     private static let key = "paya_whatsnew_seen_release"
 
     struct Page: Identifiable {
@@ -16,21 +16,31 @@ enum WhatsNew {
         let icon: String
         let title: String
         let text: String
+        let whereText: String      // exactly where to find it
+        var tab: Int? = nil        // tab to open when "Show me" is tapped
     }
 
     static let pages: [Page] = [
-        Page(icon: "rectangle.compress.vertical",
-             title: "A calmer workout screen",
-             text: "Less text while you rest. Skip stays locked until you're ready."),
-        Page(icon: "lightbulb.fill",
-             title: "Suggestions for your goal",
-             text: "See what to add, cut or swap, based on your goal and your last week."),
+        Page(icon: "sparkles",
+             title: "AI check-up for your program",
+             text: "Finds lifts ready for more weight and muscles that need more work.",
+             whereText: "Train tab, top menu, Program check-up", tab: 1),
+        Page(icon: "fork.knife",
+             title: "A smarter Food tab",
+             text: "Close-the-gap ideas, favorites, and AI estimates for recipes and restaurant dishes.",
+             whereText: "Food tab, the + More button", tab: 2),
+        Page(icon: "square.and.arrow.up",
+             title: "20 share designs",
+             text: "Tap Surprise me to get a fresh design every time you share a workout.",
+             whereText: "Finish a workout, then Share", tab: 1),
         Page(icon: "figure.arms.open",
-             title: "See the muscles",
-             text: "Tap the body icon on any exercise to see main and helper muscles."),
-        Page(icon: "chart.line.uptrend.xyaxis",
-             title: "Your last 4 weeks",
-             text: "Estimated strength change per muscle. A hint of growth, not a size measurement."),
+             title: "Pick exercises by muscle",
+             text: "Tap a muscle on the body to see exercises for it, then add one.",
+             whereText: "Train tab, edit a day, Add exercise, Body", tab: 1),
+        Page(icon: "applewatch",
+             title: "Your watch learns your exercises",
+             text: "After a few sets it can tell which exercise you are doing and offer to switch.",
+             whereText: "Start a workout on Apple Watch"),
     ]
 
     static func shouldPresent() -> Bool {
@@ -44,6 +54,7 @@ enum WhatsNew {
 
 struct WhatsNewView: View {
     @Environment(\.dismiss) private var dismiss
+    var onShow: (Int) -> Void = { _ in }
     @State private var index = 0
 
     private var isLast: Bool { index == WhatsNew.pages.count - 1 }
@@ -81,6 +92,23 @@ struct WhatsNewView: View {
                             .foregroundColor(Pulse.textSecondary)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
+                        Label(Tr.t(page.whereText), systemImage: "mappin.and.ellipse")
+                            .font(.pulse(size: 13, weight: .semibold))
+                            .foregroundColor(Pulse.ai)
+                            .multilineTextAlignment(.center)
+                        if let tab = page.tab {
+                            Button {
+                                WhatsNew.markSeen()
+                                dismiss()
+                                onShow(tab)
+                            } label: {
+                                Text(Tr.t("Show me"))
+                                    .font(.pulse(size: 15, weight: .semibold))
+                                    .padding(.horizontal, 18).frame(minHeight: 44)
+                                    .overlay(Capsule().stroke(Pulse.ai, lineWidth: 1.5))
+                            }
+                            .foregroundColor(Pulse.ai)
+                        }
                         Spacer()
                     }
                     .padding(.horizontal, 32)
