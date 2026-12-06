@@ -21,6 +21,9 @@ struct SessionShareSheet: View {
     @State private var images: [Style: UIImage] = [:]
     @State private var theme: ShareTheme? = nil
     @State private var themed: [ShareTheme: UIImage] = [:]
+    @State private var themeContent: ShareContent? = nil
+    @AppStorage("paya_share_tone") private var toneRaw: String = ShareTone.deadpan.rawValue
+    @State private var tone: ShareTone = .deadpan
 
     var body: some View {
         NavigationStack {
@@ -31,6 +34,23 @@ struct SessionShareSheet: View {
                     }
                     .pickerStyle(.segmented)
 
+                    HStack(spacing: 8) {
+                        Button { shuffle() } label: {
+                            Label("Surprise me", systemImage: "shuffle")
+                                .font(.footnote.weight(.bold))
+                                .padding(.horizontal, 14).padding(.vertical, 8)
+                                .background(Pulse.ai).foregroundColor(.white).clipShape(Capsule())
+                        }
+                        Spacer()
+                        ForEach(ShareTone.allCases) { t in
+                            Button { changeTone(t) } label: {
+                                Text(t.title).font(.caption.weight(.semibold))
+                                    .padding(.horizontal, 10).padding(.vertical, 6)
+                                    .background(tone == t ? Pulse.hydration : Pulse.surfaceFallback)
+                                    .foregroundColor(tone == t ? .white : Pulse.textSecondary).clipShape(Capsule())
+                            }
+                        }
+                    }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(ShareTheme.allCases) { t in
@@ -82,17 +102,46 @@ struct SessionShareSheet: View {
             }
         }
         .preferredColorScheme(.dark)
-        .task { render() }
+        .task {
+            tone = ShareTone(rawValue: toneRaw) ?? .deadpan
+            render()
+            shuffle()
+        }
+    }
+
+    @MainActor
+    private func buildContent() -> ShareContent {
+        let d = data ?? SessionSummaryData.build(session: session, context: modelContext,
+                                                 profile: appState.profile, includeNext: false)
+        return ThemedShareRenderer.content(session: session, data: d, prefersLbs: appState.profile.prefersLbs,
+                                           sexRaw: appState.profile.sexRaw, name: appState.profile.name,
+                                           tone: tone, context: modelContext)
     }
 
     @MainActor
     private func renderTheme() {
-        guard let t = theme, themed[t] == nil else { return }
-        let d = data ?? SessionSummaryData.build(session: session, context: modelContext,
-                                                 profile: appState.profile, includeNext: false)
-        themed[t] = ThemedShareRenderer.image(theme: t, session: session, data: d,
-                                              prefersLbs: appState.profile.prefersLbs,
-                                              sexRaw: appState.profile.sexRaw)
+        guard let t = theme else { return }
+        if themed[t] == nil {
+            if themeContent == nil { themeContent = buildContent() }
+            if let c = themeContent { themed[t] = ThemedShareRenderer.image(theme: t, content: c) }
+        }
+    }
+
+    @MainActor
+    private func shuffle() {
+        themeContent = buildContent()
+        themed = [:]
+        theme = ThemedShareRenderer.pick(for: themeContent!)
+        renderTheme()
+    }
+
+    @MainActor
+    private func changeTone(_ t: ShareTone) {
+        tone = t
+        toneRaw = t.rawValue
+        themeContent = nil
+        themed = [:]
+        renderTheme()
     }
 
     @MainActor
