@@ -6,14 +6,16 @@
 - Xcode shows the branch name at the bottom/top. If it does not end with `-falxux`, it is the wrong one.
 
 ## Every time I want the newest build
-1. Quit Xcode (Cmd+Q).
+1. Quit Xcode (Cmd+Q). Xcode rewrites Localizable.xcstrings and that BLOCKS git pull.
 2. Terminal:
    cd /Users/eminhuseynzade/Desktop/Paya/.claude/worktrees/hungry-poitras-02cba9
-   git status
+   git stash
    git pull
+   git log -1 --oneline   (must match the commit Claude gave me)
    open -a Xcode Paya.xcodeproj
 3. Check the branch name ends with `-falxux`.
-4. Build: pick the Paya scheme, Cmd+B. Then pick the Watch scheme, Cmd+B.
+4. Shift+Cmd+K (clean), delete the app from the phone, then Cmd+R. Check Settings > App version.
+5. Build: pick the Paya scheme, Cmd+B. Then pick the Watch scheme, Cmd+B.
 
 ## If something looks wrong
 - "Switch to main?" popup -> **Cancel**. Never switch.
