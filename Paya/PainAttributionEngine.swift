@@ -148,6 +148,7 @@ enum PainAttributionEngine {
         case .calves: return .calves
         case .forearms: return .wrist
         case .lowerBack: return .lowerBack
+        case .neck: return .shoulder
         }
     }
 
