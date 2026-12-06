@@ -704,6 +704,13 @@ struct SettingsView: View {
                         }
                     }
 
+                    HStack {
+                        Text("App version")
+                        Spacer()
+                        Text(verbatim: "\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"))")
+                            .foregroundColor(.secondary)
+                    }
+
                     Button {
                         showPrivacyPolicy = true
                     } label: {

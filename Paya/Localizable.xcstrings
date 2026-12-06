@@ -63054,6 +63054,17 @@
         }
       },
       "extractionState" : "manual"
+    },
+    "App version" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tətbiq versiyası"
+          }
+        }
+      },
+      "extractionState" : "manual"
     }
   },
   "version" : "1.1"
