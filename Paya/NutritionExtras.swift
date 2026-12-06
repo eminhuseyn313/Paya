@@ -1,0 +1,219 @@
+import SwiftUI
+import SwiftData
+
+// MARK: - Weekly strip + copy yesterday + per-meal protein hint
+
+struct NutritionWeekCard: View {
+    var vm: NutritionViewModel
+    var modelContext: ModelContext
+    @Environment(AppState.self) private var appState
+
+    @State private var days: [(label: String, protein: Double, target: Double)] = []
+    @State private var yesterdayMeals: [MealLog] = []
+
+    private var avg: Int {
+        let logged = days.filter { $0.protein > 0 }
+        guard !logged.isEmpty else { return 0 }
+        return Int(logged.map(\.protein).reduce(0, +) / Double(logged.count))
+    }
+    private var hit: Int { days.filter { $0.target > 0 && $0.protein >= $0.target * 0.9 }.count }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("This week").font(.subheadline.weight(.bold))
+                Spacer()
+                Text("avg \(avg) g · \(hit)/7 days near target").font(.caption.weight(.semibold)).foregroundColor(Pulse.textSecondary)
+            }
+            HStack(alignment: .bottom, spacing: 8) {
+                ForEach(Array(days.enumerated()), id: \.offset) { _, d in
+                    VStack(spacing: 4) {
+                        ZStack(alignment: .bottom) {
+                            RoundedRectangle(cornerRadius: 4).fill(Pulse.nutrition.opacity(0.12)).frame(height: 56)
+                            RoundedRectangle(cornerRadius: 4).fill(Pulse.nutrition)
+                                .frame(height: d.target > 0 ? CGFloat(min(1, d.protein / d.target)) * 56 : 0)
+                        }
+                        Text(d.label).font(.pulse(size: 10, weight: .medium)).foregroundColor(Pulse.textTertiary)
+                    }.frame(maxWidth: .infinity)
+                }
+            }
+            if vm.meals.isEmpty, !yesterdayMeals.isEmpty {
+                Button {
+                    for m in yesterdayMeals {
+                        vm.addMeal(name: m.name, food: m.food, protein: m.protein, calories: m.calories,
+                                   context: modelContext, copyingMacrosFrom: m)
+                    }
+                    yesterdayMeals = []
+                    Haptics.success()
+                } label: {
+                    Label("Copy yesterday's \(yesterdayMeals.count) meals", systemImage: "doc.on.doc")
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.nutrition).frame(minHeight: 36)
+                }
+            }
+            if let hint = mealHint { Text(hint).font(.pulse(size: 11)).foregroundColor(Pulse.textSecondary) }
+        }
+        .payaCard(padding: 14)
+        .task { load() }
+    }
+
+    /// Soft per-meal hint: ranges, never pass/fail (ISSN 0.25 g/kg, Schoenfeld & Aragon ~0.4 g/kg per meal).
+    private var mealHint: String? {
+        let bw = appState.profile.currentWeightKg
+        guard bw > 0, let log = vm.todaysLog, log.totalProtein < log.proteinTarget else { return nil }
+        let lo = Int((0.25 * bw).rounded()), hi = Int((0.4 * bw).rounded())
+        let left = Int(log.proteinTarget - log.totalProtein)
+        if let big = vm.meals.map(\.protein).max(), big > Double(hi) * 1.6 {
+            return "Tip: spreading protein over 3-5 meals (about \(lo)-\(hi) g each) works well. Your daily total matters most."
+        }
+        return "Next meal: about \(lo)-\(hi) g protein fits well. \(left) g left today."
+    }
+
+    private func load() {
+        let cal = Calendar.current
+        let pid = ActiveProfile.id
+        let start = cal.date(byAdding: .day, value: -6, to: cal.startOfDay(for: .now)) ?? .now
+        let logs = (try? modelContext.fetch(FetchDescriptor<NutritionLog>(
+            predicate: #Predicate<NutritionLog> { $0.profileId == pid && $0.date >= start }))) ?? []
+        var out: [(String, Double, Double)] = []
+        for i in 0..<7 {
+            let day = cal.date(byAdding: .day, value: i, to: start) ?? start
+            let l = logs.first { cal.isDate($0.date, inSameDayAs: day) }
+            out.append((day.formatted(.dateTime.weekday(.narrow)), l?.totalProtein ?? 0, l?.proteinTarget ?? appState.profile.proteinTargetG))
+        }
+        days = out
+        if let y = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: .now)),
+           let yl = logs.first(where: { cal.isDate($0.date, inSameDayAs: y) }) {
+            yesterdayMeals = yl.meals.sorted { $0.loggedAt < $1.loggedAt }
+        }
+    }
+}
+
+// MARK: - Micronutrient coverage (honest about missing data)
+
+struct MicronutrientWeekCard: View {
+    var modelContext: ModelContext
+
+    // FDA Daily Values (adults) used as a simple reference, not a personal recommendation.
+    private struct Item { let name: String; let unit: String; let dv: Double; let value: (MealLog) -> Double }
+    private let items: [Item] = [
+        Item(name: "Fiber", unit: "g", dv: 28, value: { $0.fiberG }),
+        Item(name: "Iron", unit: "mg", dv: 18, value: { $0.ironMg }),
+        Item(name: "Calcium", unit: "mg", dv: 1300, value: { $0.calciumMg }),
+        Item(name: "Magnesium", unit: "mg", dv: 420, value: { $0.magnesiumMg }),
+        Item(name: "Zinc", unit: "mg", dv: 11, value: { $0.zincMg }),
+        Item(name: "Vitamin D", unit: "mcg", dv: 20, value: { $0.vitaminDMcg }),
+        Item(name: "Potassium", unit: "mg", dv: 4700, value: { $0.potassiumMg }),
+    ]
+
+    @State private var rows: [(String, Double)] = []
+    @State private var coverageDays = 0
+
+    var body: some View {
+        if coverageDays > 0 {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Micronutrients this week").font(.subheadline.weight(.bold))
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
+                    HStack {
+                        Text(r.0).font(.pulse(size: 12, weight: .medium)).frame(width: 84, alignment: .leading)
+                        GeometryReader { g in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Pulse.nutrition.opacity(0.12))
+                                Capsule().fill(r.1 >= 0.9 ? Pulse.positive : Pulse.nutrition).frame(width: g.size.width * CGFloat(min(1, r.1)))
+                            }
+                        }.frame(height: 8)
+                        Text("\(Int(r.1 * 100))%").font(.pulse(size: 11)).foregroundColor(Pulse.textTertiary).frame(width: 40, alignment: .trailing)
+                    }
+                }
+                Text("Average of the \(coverageDays) day\(coverageDays == 1 ? "" : "s") with micronutrient data, vs FDA Daily Values. Food databases often miss micronutrients, so low bars may just mean missing data. Not medical advice.")
+                    .font(.pulse(size: 10)).foregroundColor(Pulse.textTertiary)
+            }
+            .payaCard(padding: 14)
+        } else {
+            Color.clear.frame(height: 0).task { load() }
+        }
+    }
+    // Loads on first appear in both branches.
+    init(modelContext: ModelContext) { self.modelContext = modelContext }
+
+    private func load() {
+        let pid = ActiveProfile.id
+        let start = Calendar.current.date(byAdding: .day, value: -6, to: Calendar.current.startOfDay(for: .now)) ?? .now
+        let logs = (try? modelContext.fetch(FetchDescriptor<NutritionLog>(
+            predicate: #Predicate<NutritionLog> { $0.profileId == pid && $0.date >= start }))) ?? []
+        // A day has micronutrient data if any meal stored at least one micronutrient.
+        let dayLogs = logs.filter { l in l.meals.contains { m in items.contains { $0.value(m) > 0 } } }
+        coverageDays = dayLogs.count
+        guard coverageDays > 0 else { return }
+        rows = items.map { it in
+            let perDay = dayLogs.map { l in l.meals.reduce(0.0) { $0 + it.value($1) } }
+            let avg = perDay.reduce(0, +) / Double(perDay.count)
+            return (it.name, avg / it.dv)
+        }
+    }
+}
+
+// MARK: - Weight trend and rate coach
+
+struct WeightTrendCard: View {
+    var modelContext: ModelContext
+    @Environment(AppState.self) private var appState
+
+    @State private var trendKg: Double?
+    @State private var ratePctPerWeek: Double?
+    @State private var count = 0
+
+    var body: some View {
+        Group {
+            if let trendKg, let rate = ratePctPerWeek, count >= 4 {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text("Weight trend").font(.subheadline.weight(.bold))
+                        Spacer()
+                        Text(String(format: "%.1f kg", trendKg)).font(.subheadline.weight(.semibold))
+                    }
+                    Text(String(format: "%+.2f%% per week (smoothed over %d weigh-ins)", rate, count)).font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
+                    Text(advice(rate)).font(.pulse(size: 12)).fixedSize(horizontal: false, vertical: true)
+                    Text("Daily weight is noisy; the smoothed trend is what counts. Ranges are common coaching conventions, not rules.")
+                        .font(.pulse(size: 10)).foregroundColor(Pulse.textTertiary)
+                }
+                .payaCard(padding: 14)
+            } else {
+                Color.clear.frame(height: 0)
+            }
+        }
+        .task { load() }
+    }
+
+    private func advice(_ rate: Double) -> String {
+        let goal = appState.profile.goal
+        let wantsGain = goal == .hypertrophy || goal == .strength
+        if abs(rate) < 0.1 { return wantsGain ? "Weight is steady. If you want to gain muscle, a small calorie bump may help." : "Weight is steady, which suits maintenance." }
+        if wantsGain {
+            if rate > 0.5 { return "Gaining a bit fast (over ~0.5%/week). A slightly smaller surplus keeps more of it as muscle." }
+            if rate > 0 { return "A gentle gain (about 0.25-0.5%/week) is a common lean-bulk pace. You're on it." }
+            return "Weight is dropping while you aim to build. Consider eating a little more."
+        }
+        if rate < -1.0 { return "Losing faster than ~1%/week. Eat a little more to protect muscle and energy." }
+        if rate < 0 { return "A steady loss (about 0.5-1%/week) is a common pace that keeps muscle. You're on it." }
+        return "Weight is rising. If fat loss is the goal, a small calorie reduction could help."
+    }
+
+    private func load() {
+        let pid = ActiveProfile.id
+        let start = Calendar.current.date(byAdding: .day, value: -28, to: .now) ?? .now
+        let w = (try? modelContext.fetch(FetchDescriptor<BodyWeightLog>(
+            predicate: #Predicate<BodyWeightLog> { $0.profileId == pid && $0.date >= start },
+            sortBy: [SortDescriptor(\.date)]))) ?? []
+        count = w.count
+        guard w.count >= 4, let first = w.first, let last = w.last else { return }
+        // Safety: skip coaching when BMI is very low.
+        let h = appState.profile.heightCm / 100
+        if h > 0, last.weightKg / (h * h) < 18.5 { count = 0; return }
+        var s = first.weightKg
+        for x in w.dropFirst() { s = 0.3 * x.weightKg + 0.7 * s }
+        trendKg = s
+        let days = max(1, Calendar.current.dateComponents([.day], from: first.date, to: last.date).day ?? 1)
+        let firstSmoothed = first.weightKg
+        ratePctPerWeek = ((s - firstSmoothed) / firstSmoothed) * 100 / (Double(days) / 7)
+    }
+}

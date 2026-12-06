@@ -417,6 +417,8 @@ struct PulseNutritionView: View {
 
         CloseTheGapCard(vm: vm, modelContext: modelContext)
 
+        NutritionWeekCard(vm: vm, modelContext: modelContext)
+
         // Training and food together: fuel suggestion after today's session.
         TodayPostWorkoutFuel()
 
@@ -453,6 +455,8 @@ struct PulseNutritionView: View {
     private var insightsSection: some View {
         NutritionStreakCard()
         NutritionTrendCard()
+        WeightTrendCard(modelContext: modelContext)
+        MicronutrientWeekCard(modelContext: modelContext)
         if let profile = lifestyleProfile {
             LifestylePlanCard(profile: profile, onOpen: { showLifestylePlan = true })
                 .requiresPro()

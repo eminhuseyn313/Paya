@@ -31,6 +31,30 @@ struct LogWaterIntent: AppIntent {
     }
 }
 
+struct LogProteinIntent: AppIntent {
+    static var title: LocalizedStringResource = "Log Protein"
+    static var description = IntentDescription("Quick-add grams of protein to today's food log in Paya.")
+
+    @Parameter(title: "Protein (g)", default: 25)
+    var grams: Int
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Log \(\.$grams) g of protein")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let context = ModelContext(SharedModelContainer.shared)
+        let vm = NutritionViewModel()
+        vm.load(context: context)
+        let g = Double(max(1, min(grams, 300)))
+        vm.addMeal(name: "Protein", food: "\(Int(g)) g protein", protein: g, calories: g * 4, context: context)
+        let total = Int(vm.todaysLog?.totalProtein ?? g)
+        let target = Int(vm.todaysLog?.proteinTarget ?? 0)
+        return .result(dialog: "Logged \(Int(g)) g protein. You're at \(total) of \(target) g today.")
+    }
+}
+
 struct LogBodyWeightIntent: AppIntent {
     static var title: LocalizedStringResource = "Log Body Weight"
     static var description = IntentDescription("Log your current body weight in Paya.")
@@ -136,6 +160,15 @@ struct PayaAppShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Log Water",
             systemImageName: "drop.fill"
+        )
+        AppShortcut(
+            intent: LogProteinIntent(),
+            phrases: [
+                "Log protein in \(.applicationName)",
+                "Add protein in \(.applicationName)"
+            ],
+            shortTitle: "Log Protein",
+            systemImageName: "fork.knife"
         )
         AppShortcut(
             intent: LogBodyWeightIntent(),
