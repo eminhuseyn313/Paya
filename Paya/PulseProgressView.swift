@@ -310,7 +310,10 @@ struct PulseProgressView: View {
 
     @ViewBuilder
     private var overviewPane: some View {
-        weekGoalCard
+        Group {
+            weekGoalCard
+            latestRecordHero
+        }
         journeyHero
         rangePicker
 
@@ -329,6 +332,37 @@ struct PulseProgressView: View {
         }
 
         exploreList
+    }
+
+    // MARK: Latest record (the win)
+
+    @ViewBuilder
+    private var latestRecordHero: some View {
+        if let pr = ProgressAnalytics.recentPRs(sessions: viewModel.allSessions, daysBack: 14).first {
+            HStack(spacing: 14) {
+                Image(systemName: "trophy.fill")
+                    .font(.pulse(size: 26, weight: .bold))
+                    .foregroundColor(Pulse.warning)
+                    .frame(width: 52, height: 52)
+                    .background(Pulse.warning.opacity(0.14))
+                    .clipShape(Circle())
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(Tr.t("New personal record"))
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.warning)
+                    Text(pr.exerciseName)
+                        .font(.pulse(size: 18, weight: .bold, design: .rounded))
+                        .foregroundColor(Pulse.textPrimary)
+                        .lineLimit(2)
+                    Text(String(format: "%.1f kg", pr.value) + (pr.reps.map { " × \($0)" } ?? ""))
+                        .font(.pulse(size: 14, weight: .medium))
+                        .foregroundColor(Pulse.textSecondary)
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .pulseSurface(padding: 16)
+        }
     }
 
     // MARK: This week (one clear goal + next step)

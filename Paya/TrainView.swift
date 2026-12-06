@@ -456,9 +456,9 @@ struct DayPickerBar: View {
                         Haptics.light()
                     } label: {
                         VStack(spacing: 3) {
-                            Text(day.code)
+                            Image(systemName: "figure.strengthtraining.traditional")
                                 .font(.headline.bold())
-                            Text(day.name.split(separator: " ").first.map(String.init) ?? day.name)
+                            Text(verbatim: DayText.name(day.name))
                                 .font(.pulse(size: 9, weight: .semibold))
                                 .lineLimit(1)
                         }

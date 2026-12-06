@@ -48,6 +48,12 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - "This week" ring + next-up day at top — DONE
 - 6 tabs -> 3 + More menu — DONE
 
-## Still to do
-- Train: muscle chips removed, "Last done" line added — DONE (build 34). Still open: single Start button + "..." menu
-- Progress: PR hero cards, week review share, PR notifications
+## Train + Progress finish (build 35)
+- Start button reads "Start <day name>"; "..." menu already holds plan, days, library, past workout — DONE
+- Day letters (A/B/C) replaced by names/icons on Dashboard, Today card, Train picker, templates, Tidy — DONE
+- Progress: latest personal record hero card — DONE
+- Progress: week review share (existing "This week" share card, on Overview) — DONE
+- New-record notification (once per record) — DONE
+
+## Open ideas
+- None queued. Add new asks here.

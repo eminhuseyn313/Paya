@@ -326,7 +326,7 @@ struct TemplateCardV2: View {
             // Day chips
             HStack(spacing: 6) {
                 ForEach(template.days, id: \.code) { day in
-                    Text(day.code)
+                    Image(systemName: "figure.strengthtraining.traditional")
                         .font(.caption2.weight(.bold))
                         .foregroundColor(Color(hex: day.colorHex))
                         .frame(width: 26, height: 26)

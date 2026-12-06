@@ -48179,7 +48179,7 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Başla: %@"
           }
         }
@@ -63252,6 +63252,46 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Son dəfə: %@"
+          }
+        }
+      }
+    },
+    "Suggestions for %@ only. Off by default." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yalnız %@ üçün təkliflər. Defolt olaraq söndürülüb."
+          }
+        }
+      }
+    },
+    "New personal record" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yeni şəxsi rekord"
+          }
+        }
+      }
+    },
+    "New record: %@ 🏆" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yeni rekord: %@ 🏆"
+          }
+        }
+      }
+    },
+    "You just beat your previous best (%.1f kg)." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əvvəlki ən yaxşı nəticəni (%.1f kg) keçdin."
           }
         }
       }

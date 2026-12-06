@@ -616,7 +616,7 @@ struct TodayFocusCard: View {
                             RoundedRectangle(cornerRadius: 12)
                                 .fill(day.color.opacity(0.15))
                                 .frame(width: 48, height: 48)
-                            Text(day.code)
+                            Image(systemName: "figure.strengthtraining.traditional")
                                 .font(.pulse(size: 20, weight: .bold))
                                 .foregroundColor(day.color)
                         }

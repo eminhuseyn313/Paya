@@ -29,6 +29,17 @@ enum MilestoneEngine {
 
         var milestones: [Milestone] = []
 
+        // 0. New personal record in the last 2 days (celebrated once per record)
+        let recent = (try? context.fetch(FetchDescriptor<TrainingSession>(
+            sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
+        if let pr = ProgressAnalytics.recentPRs(sessions: recent, daysBack: 2).first {
+            milestones.append(Milestone(
+                id: "pr_\(pr.exerciseName)_\(Int(pr.date.timeIntervalSince1970 / 86400))",
+                title: Tr.f("New record: %@ 🏆", pr.exerciseName),
+                body: Tr.f("You just beat your previous best (%.1f kg).", pr.value)
+            ))
+        }
+
         // 1. Steps
         if let steps = await HealthMetricsProvider.shared.fetchStepsRobust() {
             if steps >= 15000 {

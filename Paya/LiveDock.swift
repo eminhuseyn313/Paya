@@ -176,7 +176,7 @@ struct LiveDock: View {
     }
 
     private var startButton: some View {
-        primaryButton(Tr.f("Start %@ workout", vm.selectedDay.code), icon: "play.fill", tint: color) {
+        primaryButton(Tr.f("Start %@", DayText.name(vm.selectedDay.name)), icon: "play.fill", tint: color) {
             onStart()
         }
     }

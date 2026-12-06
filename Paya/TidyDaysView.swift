@@ -417,7 +417,7 @@ struct TidyDaysView: View {
     private var skippedCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Also remove exercises you keep skipping").font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-            Text(Tr.f("Suggestions for Day %@ only. Off by default.", vm.selectedDay.code))
+            Text(Tr.f("Suggestions for %@ only. Off by default.", DayText.name(vm.selectedDay.name)))
                 .font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
             ForEach(suggestions) { s in
                 Toggle(isOn: Binding(get: { chosenSkips.contains(s.exerciseId) },

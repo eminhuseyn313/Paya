@@ -20,7 +20,7 @@ struct TodayTrainingDayCard: View {
                             RoundedRectangle(cornerRadius: 14)
                                 .fill(day.color.opacity(0.15))
                                 .frame(width: 60, height: 60)
-                            Text(day.code)
+                            Image(systemName: "figure.strengthtraining.traditional")
                                 .font(.title.bold())
                                 .foregroundColor(day.color)
                         }
