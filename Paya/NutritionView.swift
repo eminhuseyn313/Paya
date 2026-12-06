@@ -804,6 +804,7 @@ struct FoodSearchSheet: View {
     @Bindable var vm: NutritionViewModel
     @State private var db = FoodDatabaseService.shared
     @State private var showAzeQuickAdd = false
+    @State private var favorites: [FavFood] = FoodFavorites.all()
     @Environment(AppState.self) private var appState
 
     private var azeShortcuts: [AzeFood] {
@@ -858,6 +859,30 @@ struct FoodSearchSheet: View {
                 if vm.searchQuery.isEmpty {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 16) {
+                            if !favorites.isEmpty {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text("Favorites ★")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundColor(Pulse.textTertiary)
+                                    ForEach(favorites) { fav in
+                                        Button {
+                                            vm.selectedProduct = fav.product
+                                            vm.servingSizeGrams = fav.servingSize ?? 100
+                                            vm.showServingSizeSheet = true
+                                            dismiss()
+                                        } label: {
+                                            VStack(alignment: .leading, spacing: 4) {
+                                                Text(fav.brand.isEmpty ? fav.name : "\(fav.brand) — \(fav.name)")
+                                                    .font(.subheadline.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                                                Text("\(Int(fav.proteinPer100g))g P · \(Int(fav.caloriesPer100g)) kcal per 100g")
+                                                    .font(.caption).foregroundColor(Pulse.textTertiary)
+                                            }
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .payaCard(padding: 10)
+                                        }
+                                    }
+                                }
+                            }
                             if !vm.recentMeals.isEmpty {
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text("Recent")
@@ -985,6 +1010,17 @@ struct FoodSearchSheet: View {
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .payaCard(padding: 10)
+                            }
+                            .overlay(alignment: .topTrailing) {
+                                Button {
+                                    FoodFavorites.toggle(product)
+                                    favorites = FoodFavorites.all()
+                                    Haptics.select()
+                                } label: {
+                                    Image(systemName: favorites.contains { $0.id == product.id } ? "star.fill" : "star")
+                                        .foregroundColor(Pulse.warning)
+                                        .frame(width: 44, height: 44)
+                                }
                             }
                         }
                     }
