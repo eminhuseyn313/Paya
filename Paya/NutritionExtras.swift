@@ -14,7 +14,7 @@ struct NutritionWeekCard: View {
     private var avg: Int {
         let logged = days.filter { $0.protein > 0 }
         guard !logged.isEmpty else { return 0 }
-        return Int(logged.map(\.protein).reduce(0, +) / Double(logged.count))
+        return Int(logged.map { $0.protein }.reduce(0, +) / Double(logged.count))
     }
     private var hit: Int { days.filter { $0.target > 0 && $0.protein >= $0.target * 0.9 }.count }
 
@@ -74,7 +74,7 @@ struct NutritionWeekCard: View {
         let start = cal.date(byAdding: .day, value: -6, to: cal.startOfDay(for: .now)) ?? .now
         let logs = (try? modelContext.fetch(FetchDescriptor<NutritionLog>(
             predicate: #Predicate<NutritionLog> { $0.profileId == pid && $0.date >= start }))) ?? []
-        var out: [(String, Double, Double)] = []
+        var out: [(label: String, protein: Double, target: Double)] = []
         for i in 0..<7 {
             let day = cal.date(byAdding: .day, value: i, to: start) ?? start
             let l = logs.first { cal.isDate($0.date, inSameDayAs: day) }
@@ -269,14 +269,14 @@ struct EnergyFoodCard: View {
             return String(format: Tr.t(a > b ? "Energy tends to be higher %@ (%.1f vs %.1f of 3)" : "Energy tends to be lower %@ (%.1f vs %.1f of 3)"), label, a, b)
         }
         var out: [String] = []
-        if let l = compare(Tr.t("on days you hit your protein target")) { d in
+        if let l = compare(Tr.t("on days you hit your protein target"), { d in
             guard let n = protein[d], n.proteinTarget > 0, n.totalProtein > 0 else { return nil }
             return n.totalProtein >= n.proteinTarget * 0.95
-        } { out.append(l) }
-        if let l = compare(Tr.t("after 7h+ of sleep")) { d in
+        }) { out.append(l) }
+        if let l = compare(Tr.t("after 7h+ of sleep"), { d in
             guard let h = sleep[d], h > 0 else { return nil }
             return h >= 7
-        } { out.append(l) }
+        }) { out.append(l) }
         lines = out
     }
 }

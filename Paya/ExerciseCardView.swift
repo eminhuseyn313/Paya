@@ -91,7 +91,18 @@ struct ExerciseInfoSheet: View {
                     // (MuscleActivationEngine.regions) light up.
                     InfoSection(title: "Muscles Worked") {
                         let regions = MuscleActivationEngine.regions(for: exercise.muscleGroup)
-                        let regionColors = Dictionary(uniqueKeysWithValues: regions.map { ($0, sessionColor) })
+                        // Main muscles in full color, helper muscles (from the exercise library) in a lighter tint.
+                        let helperRegions: [BodyRegion] = {
+                            let n = exercise.name.lowercased()
+                            guard let lib = ExerciseDatabase.shared.exercises.first(where: { $0.name.lowercased() == n }) else { return [] }
+                            return lib.secondaryMuscles.flatMap { MuscleActivationEngine.regions(for: $0) }.filter { !regions.contains($0) }
+                        }()
+                        let regionColors: [BodyRegion: Color] = {
+                            var m: [BodyRegion: Color] = [:]
+                            for r in helperRegions { m[r] = sessionColor.opacity(0.4) }
+                            for r in regions { m[r] = sessionColor }
+                            return m
+                        }()
                         VStack(spacing: 10) {
                             HStack(spacing: 16) {
                                 VStack(spacing: 4) {

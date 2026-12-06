@@ -11,6 +11,7 @@ struct ExerciseLibraryView: View {
     @State private var results: [Exercise] = []
     @State private var recomputeTask: Task<Void, Never>? = nil
     @State private var prefetchedThumbnailURLs: Set<URL> = []
+    @State private var byBody = false
 
     func recomputeResults() {
         recomputeTask?.cancel()
@@ -31,6 +32,16 @@ struct ExerciseLibraryView: View {
 
             VStack(spacing: 0) {
 
+                Picker("", selection: $byBody) {
+                    Text(Tr.t("List")).tag(false)
+                    Text(Tr.t("Body")).tag(true)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 16).padding(.top, 8)
+
+                if byBody {
+                    BodyExerciseBrowser(db: db) { ex in selectedExercise = ex }
+                } else {
                 // Search
                 LibrarySearchBar(text: $filter.query)
                     .padding(.horizontal, 16)
@@ -109,6 +120,7 @@ struct ExerciseLibraryView: View {
                                             .padding(.horizontal, 16)
                                             .padding(.bottom, 20)
                                         }
+                }
                 }
             }
             }

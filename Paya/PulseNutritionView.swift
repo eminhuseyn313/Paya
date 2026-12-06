@@ -441,14 +441,17 @@ struct PulseNutritionView: View {
         if !vm.recentMeals.isEmpty {
             RecentMealsCard(vm: vm, modelContext: modelContext)
         }
-        DrinkQuickCard(modelContext: modelContext, onOpenFull: { showDrinkManagement = true })
+        // Grouped so this builder stays within ViewBuilder's 10-child limit.
+        Group {
+            DrinkQuickCard(modelContext: modelContext, onOpenFull: { showDrinkManagement = true })
 
-        CloseTheGapCard(vm: vm, modelContext: modelContext)
+            CloseTheGapCard(vm: vm, modelContext: modelContext)
 
-        NutritionWeekCard(vm: vm, modelContext: modelContext)
+            NutritionWeekCard(vm: vm, modelContext: modelContext)
 
-        // Training and food together: fuel suggestion after today's session.
-        TodayPostWorkoutFuel()
+            // Training and food together: fuel suggestion after today's session.
+            TodayPostWorkoutFuel()
+        }
 
         // Logged meals
         if !vm.meals.isEmpty {
