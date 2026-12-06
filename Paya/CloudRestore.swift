@@ -134,8 +134,17 @@ enum CloudRestore {
         }
 
         // Templates & config
+        // Skip rows whose day already exists locally (prevents duplicate days).
+        var haveSessionKeys = Set((try? context.fetch(FetchDescriptor<CustomSession>()))?
+            .map { "\($0.profileId?.uuidString ?? "")|\($0.sessionTypeRaw)" } ?? [])
+        var haveDayKeys = Set((try? context.fetch(FetchDescriptor<TrainingDayConfig>()))?
+            .map { "\($0.profileId?.uuidString ?? "")|\($0.code)" } ?? [])
+
         let customSessions = await run("custom_sessions", CustomSession.self, \.id) { r in
             guard let code = r.str("session_type_raw") else { return nil }
+            let key = "\(r.uuid("profile_id")?.uuidString ?? "")|\(code)"
+            if haveSessionKeys.contains(key) { return nil }
+            haveSessionKeys.insert(key)
             let c = CustomSession(sessionTypeRaw: code)
             if let v = r.uuid("id") { c.id = v }
             c.profileId = r.uuid("profile_id")
@@ -165,6 +174,9 @@ enum CloudRestore {
         }
 
         _ = await run("training_day_configs", TrainingDayConfig.self, \.id) { r in
+            let key = "\(r.uuid("profile_id")?.uuidString ?? "")|\(r.str("code") ?? "")"
+            if haveDayKeys.contains(key) { return nil }
+            haveDayKeys.insert(key)
             let t = TrainingDayConfig(code: r.str("code") ?? "", name: r.str("name") ?? "",
                                       focus: r.str("focus") ?? "", colorHex: r.str("color_hex") ?? "2563EB",
                                       weekday: r.int("weekday") ?? 0, orderIndex: r.int("order_index") ?? 0,

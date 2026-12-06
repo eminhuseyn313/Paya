@@ -201,36 +201,57 @@ struct PulseProgressView: View {
     // MARK: - Pane picker (segmented chips, 44pt targets)
 
     private var progressSectionPicker: some View {
-        // All six panes visible at once (no sideways scrolling to find one).
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-            ForEach(PulseProgressSection.allCases) { s in
+        let core: [PulseProgressSection] = [.overview, .strength, .body]
+        let more: [PulseProgressSection] = [.load, .history, .insights]
+        let moreSelected = more.contains(section)
+        return HStack(spacing: 8) {
+            ForEach(core) { s in
                 Button {
                     withAnimation(Pulse.Motion.standard) { section = s }
                     Haptics.select()
                 } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: s.icon)
-                            .font(.pulse(size: 11, weight: .bold))
-                        Text(s.title)
-                            .font(.pulse(size: 13, weight: section == s ? .bold : .medium))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
-                    }
-                    .foregroundColor(section == s ? s.color : Pulse.textTertiary)
-                    .padding(.horizontal, 6)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(section == s ? s.color.opacity(0.12) : Pulse.surfaceFallback)
-                    .clipShape(Capsule())
-                    .overlay(
-                        Capsule()
-                            .stroke(section == s ? s.color.opacity(0.25) : Color.white.opacity(0.06), lineWidth: 0.5)
-                    )
-                    .contentShape(Capsule())
+                    chipLabel(s.icon, s.title, selected: section == s, color: s.color)
                 }
                 .buttonStyle(PulsePress())
                 .accessibilityAddTraits(section == s ? .isSelected : [])
             }
+            Menu {
+                ForEach(more) { s in
+                    Button {
+                        withAnimation(Pulse.Motion.standard) { section = s }
+                        Haptics.select()
+                    } label: {
+                        Label(s.title, systemImage: s.icon)
+                    }
+                }
+            } label: {
+                chipLabel(moreSelected ? section.icon : "ellipsis",
+                          moreSelected ? section.title : Tr.t("More"),
+                          selected: moreSelected,
+                          color: moreSelected ? section.color : Pulse.textSecondary)
+            }
         }
+    }
+
+    private func chipLabel(_ icon: String, _ title: String, selected: Bool, color: Color) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: icon)
+                .font(.pulse(size: 11, weight: .bold))
+            Text(title)
+                .font(.pulse(size: 13, weight: selected ? .bold : .medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+        .foregroundColor(selected ? color : Pulse.textTertiary)
+        .padding(.horizontal, 6)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .background(selected ? color.opacity(0.12) : Pulse.surfaceFallback)
+        .clipShape(Capsule())
+        .overlay(
+            Capsule()
+                .stroke(selected ? color.opacity(0.25) : Color.white.opacity(0.06), lineWidth: 0.5)
+        )
+        .contentShape(Capsule())
     }
 
     // MARK: - Shared pieces
@@ -289,6 +310,7 @@ struct PulseProgressView: View {
 
     @ViewBuilder
     private var overviewPane: some View {
+        weekGoalCard
         journeyHero
         rangePicker
 
@@ -307,6 +329,50 @@ struct PulseProgressView: View {
         }
 
         exploreList
+    }
+
+    // MARK: This week (one clear goal + next step)
+
+    private var weekGoalCard: some View {
+        let cal = Calendar.current
+        let days = TrainingDayStore.allSnapshots(context: modelContext)
+        let goal = max(days.count, 1)
+        let weekStart = cal.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
+        let thisWeek = viewModel.allSessions.filter { $0.date >= weekStart }
+        let done = min(thisWeek.count, goal)
+        let doneCodes = Set(thisWeek.map { $0.sessionType })
+        let next = days.first { !doneCodes.contains($0.code) }
+        let progress = Double(done) / Double(goal)
+        return HStack(spacing: 16) {
+            ZStack {
+                Circle().stroke(Pulse.positive.opacity(0.15), lineWidth: 8)
+                Circle()
+                    .trim(from: 0, to: progress)
+                    .stroke(Pulse.positive, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Text("\(done)/\(goal)")
+                    .font(.pulse(size: 18, weight: .bold, design: .rounded))
+                    .foregroundColor(Pulse.textPrimary)
+            }
+            .frame(width: 72, height: 72)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(done >= goal ? Tr.t("Week complete. Great work!") : Tr.t("This week"))
+                    .font(.pulse(size: 17, weight: .bold, design: .rounded))
+                    .foregroundColor(Pulse.textPrimary)
+                if let next, done < goal {
+                    Text(Tr.f("Next up: %@", DayText.name(next.name)))
+                        .font(.pulse(size: 14))
+                        .foregroundColor(Pulse.textSecondary)
+                } else {
+                    Text(Tr.f("%lld sessions done", done))
+                        .font(.pulse(size: 14))
+                        .foregroundColor(Pulse.textSecondary)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pulseSurface(padding: 16)
     }
 
     // MARK: Hero
@@ -411,11 +477,12 @@ struct PulseProgressView: View {
     }
 
     private func deltaCount(_ now: Int, _ before: Int) -> String {
-        before == 0 && now == 0 ? "" : Tr.f("%+d vs before", now - before)
+        (before == 0 && now == 0) || now < before ? "" : Tr.f("%+d vs before", now - before)
     }
 
     private func deltaPercent(_ now: Double, _ before: Double) -> String {
         guard before > 0 else { return now > 0 ? Tr.t("new") : "" }
+        guard now >= before else { return "" }
         return Tr.f("%+d%% vs before", Int(((now - before) / before * 100).rounded()))
     }
 
@@ -496,8 +563,9 @@ struct PulseProgressView: View {
             h.text = Tr.f("Strength is up %d%% over %@. %@ is your biggest gain", pct, phrase, top.0)
             h.tone = Pulse.positive; h.icon = "arrow.up.right"
         } else if mean <= -1 {
-            h.text = Tr.f("Strength is down %d%% over %@, which often follows fatigue or a lighter block", abs(pct), phrase)
-            h.tone = Pulse.warning; h.icon = "arrow.down.right"
+            // Never lead with a drop: show consistency instead (a dip is usually fatigue or a lighter block).
+            h.text = Tr.f("%d sessions in %@. Showing up is what builds strength", cur.count, phrase)
+            h.tone = Pulse.positive; h.icon = "flame.fill"
         } else {
             h.text = Tr.f("Strength is holding steady over %@. Best lift: %@", phrase, top.0)
             h.tone = Pulse.nutrition; h.icon = "equal"

@@ -135,7 +135,7 @@ enum TrainingDayStore {
         let nextOrder = (existing.map { $0.orderIndex }.max() ?? -1) + 1
         let color = presetColors[existing.count % presetColors.count]
         let config = TrainingDayConfig(
-            code: code, name: "Session \(code)", focus: "Custom day",
+            code: code, name: "New day", focus: "Custom day",
             colorHex: color, weekday: 0,
             orderIndex: nextOrder, profileId: ActiveProfile.id
         )
@@ -147,11 +147,15 @@ enum TrainingDayStore {
     static func delete(_ config: TrainingDayConfig, context: ModelContext) {
         let code = config.code
         let pid = ActiveProfile.id
-        let customDescriptor = FetchDescriptor<CustomSession>(
-            predicate: #Predicate { $0.sessionTypeRaw == code && $0.profileId == pid }
-        )
-        if let customs = try? context.fetch(customDescriptor) {
-            for c in customs { context.delete(c) }
+        // Only remove the exercise list if no other day card still uses this code.
+        let sameCode = all(context: context).filter { $0.code == code && $0.id != config.id }
+        if sameCode.isEmpty {
+            let customDescriptor = FetchDescriptor<CustomSession>(
+                predicate: #Predicate { $0.sessionTypeRaw == code && $0.profileId == pid }
+            )
+            if let customs = try? context.fetch(customDescriptor) {
+                for c in customs { context.delete(c) }
+            }
         }
         context.delete(config)
         for (idx, day) in all(context: context).enumerated() {

@@ -178,7 +178,7 @@ struct SessionEditHeader: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(sessionType?.displayName ?? "Session \(session.sessionType)")
+                    Text(verbatim: DayText.name(TrainingDayStore.allSnapshots(context: modelContext).first { $0.code == session.sessionType }?.name ?? "Session \(session.sessionType)"))
                         .font(.headline)
                     Text(session.date.formatted(.dateTime.weekday(.wide).day().month().year()))
                         .font(.caption)

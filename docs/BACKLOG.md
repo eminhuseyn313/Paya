@@ -36,3 +36,18 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - AI estimate ranges + quick-fix chips — DONE (this round)
 - Recipe importer + restaurant dish estimate (AI) — DONE (this round)
 - Meal timeline by time of day + one saved-meal system — DONE (this round)
+
+## Session days + naming (build 33)
+- Duplicate days: dedupe on open, restore no longer duplicates, delete keeps shared exercise list — DONE
+- "Fix my days" button (removes doubles, restores exercises from your cloud backup) — DONE
+- Friendly day names instead of Session A/B/C (auto from muscles; you can rename) — DONE
+- Day picker shows name + weekday; manager card icon instead of letter — DONE
+
+## Progress tab (build 33)
+- Never leads with a drop; shows consistency instead — DONE
+- "This week" ring + next-up day at top — DONE
+- 6 tabs -> 3 + More menu — DONE
+
+## Still to do
+- Train tab layout redesign (day cards "last done", single Start button, "..." menu)
+- Progress: PR hero cards, week review share, PR notifications

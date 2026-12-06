@@ -267,6 +267,8 @@ class TrainViewModel {
 
     func configure(context: ModelContext) {
         TrainingDayStore.seedIfNeeded(context: context)
+        _ = SessionDaysRepair.repairLocal(context: context)
+        DayNaming.applyFriendlyNames(context: context)
         availableDays = TrainingDayStore.allSnapshots(context: context)
         if let today = TrainingDayStore.today(context: context) {
             selectedDay = today

@@ -656,11 +656,14 @@ struct PulseTrainView: View {
                         Haptics.light()
                     } label: {
                         VStack(spacing: 3) {
-                            Text(day.code)
-                                .font(.pulse(size: 16, weight: .bold, design: .rounded))
-                            Text(verbatim: DayText.pillWord(day.name))
-                                .font(.pulse(size: 12, weight: .semibold))
+                            Text(verbatim: DayText.name(day.name))
+                                .font(.pulse(size: 14, weight: .bold, design: .rounded))
                                 .lineLimit(1)
+                            if day.weekday > 0 {
+                                Text(verbatim: Tr.t(Calendar.current.weekdaySymbols[day.weekday - 1]))
+                                    .font(.pulse(size: 12, weight: .medium))
+                                    .lineLimit(1)
+                            }
                         }
                         .padding(.horizontal, 14)
                         .frame(minWidth: 64, minHeight: 54)

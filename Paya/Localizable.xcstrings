@@ -63065,6 +63065,186 @@
         }
       },
       "extractionState" : "manual"
+    },
+    "Fix my days" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Günlərimi düzəlt"
+          }
+        }
+      }
+    },
+    "Removes doubles and brings back your exercises from your cloud backup." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Təkrarları silir və hərəkətlərini bulud ehtiyat nüsxəsindən geri qaytarır."
+          }
+        }
+      }
+    },
+    "Days fixed" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Günlər düzəldildi"
+          }
+        }
+      }
+    },
+    "Removed %lld doubles." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld təkrar silindi."
+          }
+        }
+      }
+    },
+    "Restored %lld days from your backup." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld gün ehtiyat nüsxədən bərpa olundu."
+          }
+        }
+      }
+    },
+    "Everything looks right." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər şey qaydasındadır."
+          }
+        }
+      }
+    },
+    "Cleaned up. Sign in to also check your cloud backup." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Təmizləndi. Buludu yoxlamaq üçün daxil ol."
+          }
+        }
+      }
+    },
+    "New day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yeni gün"
+          }
+        }
+      }
+    },
+    "Leg Day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ayaq günü"
+          }
+        }
+      }
+    },
+    "Upper Body" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxarı bədən"
+          }
+        }
+      }
+    },
+    "Push Day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İtələmə günü"
+          }
+        }
+      }
+    },
+    "Pull Day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çəkmə günü"
+          }
+        }
+      }
+    },
+    "Push + Legs" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İtələmə + ayaq"
+          }
+        }
+      }
+    },
+    "Pull + Legs" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çəkmə + ayaq"
+          }
+        }
+      }
+    },
+    "Next up: %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Növbəti: %@"
+          }
+        }
+      }
+    },
+    "%lld sessions done" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld məşq tamamlandı"
+          }
+        }
+      }
+    },
+    "Week complete. Great work!" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həftə tamamlandı. Əla iş!"
+          }
+        }
+      }
+    },
+    "%d sessions in %@. Showing up is what builds strength" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ərzində %d məşq. Güc davamlılıqdan gəlir"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

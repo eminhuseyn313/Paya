@@ -45,6 +45,11 @@ enum DayText {
         if raw.hasPrefix("Session "), raw.count > 8 {
             return Tr.f("Session %@", String(raw.dropFirst(8)))
         }
+        // "Upper Body 2" -> translate the base, keep the number.
+        if let last = raw.split(separator: " ").last, Int(last) != nil, raw.count > last.count + 1 {
+            let base = String(raw.dropLast(last.count + 1))
+            return Tr.t(base) + " " + last
+        }
         return Tr.t(raw)
     }
 

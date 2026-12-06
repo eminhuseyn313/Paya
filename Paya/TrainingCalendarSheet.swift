@@ -164,7 +164,7 @@ struct TrainingCalendarSheet: View {
                         .font(.pulse(size: 12))
                         .foregroundColor(Pulse.positive)
                 } else if let planned {
-                    Text(planned.code)
+                    Text(String(DayText.name(planned.name).prefix(1)))
                         .font(.pulse(size: 10, weight: .bold))
                         .foregroundColor(planned.color.opacity(isFuture ? 0.9 : 0.4))
                 } else {
@@ -213,7 +213,7 @@ struct TrainingCalendarSheet: View {
                             HStack {
                                 Image(systemName: "checkmark.circle.fill").foregroundColor(Pulse.positive)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("Session \(s.sessionType)")
+                                    Text(verbatim: DayText.name(plan.first { $0.code == s.sessionType }?.name ?? "Session \(s.sessionType)"))
                                         .font(.pulse(size: 14, weight: .semibold))
                                         .foregroundColor(Pulse.textPrimary)
                                     Text("\(s.durationMinutes) min · \(s.exercises.count) exercises")
