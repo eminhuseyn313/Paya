@@ -28,6 +28,7 @@ struct SmartRecommendation: Identifiable {
     let icon: String
     let color: Color
     let priority: Int // 1 = highest
+    var newValueText: String? = nil   // e.g. "77.5 kg" for weight changes, shown as a chip
 }
 
 enum RecommendationType {
@@ -377,7 +378,8 @@ enum SmartProgramEngine {
                         : Tr.f("Hit top of rep range on all sets. Move to %@ %@ (+%@) next session.", String(format: "%.1f", convert(newWeight)), Tr.t(unit), String(format: "%.1f", convert(delta))),
                     icon: isAssisted ? "arrow.down.circle.fill" : "arrow.up.circle.fill",
                     color: Pulse.positive,
-                    priority: 2
+                    priority: 2,
+                    newValueText: "\(String(format: "%.1f", convert(newWeight))) \(Tr.t(unit))"
                 ))
             }
         }

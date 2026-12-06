@@ -62570,6 +62570,314 @@
         }
       },
       "extractionState" : "manual"
+    },
+    "%d lifts ready for more weight" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%d hərəkət daha çox çəkiyə hazırdır"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "You're on track" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Düz yoldasan"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "A few things to look at" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baxmağa dəyər bir neçə məqam"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Paya will suggest the new weights next session." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya yeni çəkiləri növbəti məşqdə təklif edəcək."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Based on your last 4 weeks." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son 4 həftənə əsasən."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Stuck" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ilişib"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Gaps" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Boşluq"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Ready for more weight" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha çox çəkiyə hazır"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "You hit your top reps on every set." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər sette yuxarı təkrar sayına çatdın."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Stuck lifts" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ilişən hərəkətlər"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Missing muscle work" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çatışmayan əzələ işi"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "All good. Check back after a few more sessions." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər şey yaxşıdır. Bir neçə məşqdən sonra yenidən bax."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "How this works" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu necə işləyir"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Paya looks at your last 4 weeks of logged sets." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya son 4 həftədə qeyd etdiyin setlərə baxır."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "A lift is ready when you hit your top reps on every set." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər sette yuxarı təkrar sayına çatanda hərəkət hazır sayılır."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "A lift is stuck when it has not moved up for several weeks." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir neçə həftə irəliləməyən hərəkət ilişmiş sayılır."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Suggestions skip days that already have 7 exercises." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Artıq 7 hərəkəti olan günlərə təklif verilmir."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "The optional AI review sends totals only. No names, dates or raw logs." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İxtiyari AI baxışı yalnız cəmləri göndərir. Ad, tarix və xam qeyd yoxdur."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Sources" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mənbələr"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "AI review" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI baxışı"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "AI review unavailable right now" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI baxışı hazırda əlçatan deyil"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Retry" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yenidən cəhd et"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Optional. Adds ideas for your last 4 weeks." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İxtiyari. Son 4 həftən üçün əlavə ideyalar verir."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Check-up" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yoxlama"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "List" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Siyahı"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Tap a muscle" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əzələyə toxun"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "%@ exercises" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ hərəkətləri"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "No exercises found for this muscle." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu əzələ üçün hərəkət tapılmadı."
+          }
+        }
+      },
+      "extractionState" : "manual"
     }
   },
   "version" : "1.1"

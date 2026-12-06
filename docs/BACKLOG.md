@@ -13,6 +13,11 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Monthly muscle progress, anatomy picker, What's New — DONE
 - Exercise library +190 exercises, ~440 search aliases — DONE
 
+## Training UX (UX + UI expert reviewed)
+- Program Check-up redesign: one headline, 3 summary tiles, grouped cards, quiet AI row, info sheet for sources — DONE
+- Anatomy figure lights up hip abductors, forearms, lower back, traps, adductors — DONE
+- Tap-a-muscle exercise picker (List/Body toggle when adding exercises to a program day) — DONE
+
 ## Insights
 - AI health brief (training, sleep, protein, weight, HR recovery, BP) — DONE
 - Mood/energy vs food and sleep correlations — DONE (this round)

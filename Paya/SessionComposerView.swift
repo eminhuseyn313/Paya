@@ -579,6 +579,7 @@ struct LibraryPickerSheet: View {
     @State private var filter: ExerciseDatabase.Filter = ExerciseDatabase.Filter()
     @State private var results: [Exercise] = []
     @State private var recomputeTask: Task<Void, Never>? = nil
+    @State private var byBody = false
 
     func recomputeResults() {
         recomputeTask?.cancel()
@@ -594,6 +595,19 @@ struct LibraryPickerSheet: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                Picker("", selection: $byBody) {
+                    Text(Tr.t("List")).tag(false)
+                    Text(Tr.t("Body")).tag(true)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 16).padding(.top, 8)
+
+                if byBody {
+                    BodyExerciseBrowser(db: db, addedNames: addedNames) { ex in
+                        onPick(ex)
+                        dismiss()
+                    }
+                } else {
                 LibrarySearchBar(text: $filter.query)
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
@@ -640,6 +654,7 @@ struct LibraryPickerSheet: View {
                         .padding(.horizontal, 16)
                         .padding(.bottom, 20)
                     }
+                }
                 }
             }
             .navigationTitle("Pick an exercise")

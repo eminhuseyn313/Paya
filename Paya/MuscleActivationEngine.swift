@@ -103,6 +103,19 @@ enum MuscleActivationEngine {
         if lower.contains("hamstring") { result.insert(.hamstrings) }
         if lower.contains("glute") { result.insert(.glutes) }
         if lower.contains("calf") || lower.contains("calve") { result.insert(.calves) }
+        // Muscle names the exercise library uses that have no region of their own. Without these,
+        // e.g. "Abductors" (hip abduction machine) lit up nothing at all.
+        if lower.contains("abductor") || lower.contains("hip") || lower.contains("outer thigh") { result.insert(.glutes) }
+        if lower.contains("adductor") || lower.contains("inner thigh") || lower.contains("groin") { result.insert(.quads) }
+        if lower.contains("forearm") || lower.contains("grip") { result.insert(.forearms) }
+        if lower.contains("lower back") || lower.contains("erector") || lower.contains("spine") { result.insert(.lowerBack) }
+        if lower.contains("trap") || lower.contains("rhomboid") { result.insert(.back) }
+        if lower.contains("delt") && !lower.contains("rear") { result.insert(.frontDelts) }
+        if lower.contains("oblique") || lower.contains("waist") { result.insert(.abs) }
+        if lower.contains("leg") && result.isEmpty { result.formUnion([.quads, .hamstrings, .glutes]) }
+        if lower.contains("full body") || lower.contains("total body") {
+            result.formUnion([.chest, .back, .quads, .hamstrings, .glutes, .frontDelts, .abs])
+        }
         return Array(result)
     }
 }

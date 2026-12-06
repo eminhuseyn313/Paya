@@ -64,33 +64,11 @@ struct ProgramAIReviewCard: View {
     @State private var started = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
-                Image(systemName: "sparkles").foregroundColor(Pulse.ai)
-                Text("AI 4-week review").font(.subheadline.weight(.bold))
-            }
-            if let text, !text.isEmpty {
-                Text(verbatim: text)
-                    .font(.pulse(size: 13))
-                    .fixedSize(horizontal: false, vertical: true)
-            } else if loading {
-                HStack(spacing: 8) { ProgressView().scaleEffect(0.8); Text("Analyzing your last 4 weeks…").font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary) }
-            } else {
-                Text("Fits suggestions to your real session length. Prefers swapping or trimming over adding.")
-                    .font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
-                if failed {
-                    Text("AI coach is not available right now.").font(.pulse(size: 11)).foregroundColor(Pulse.textTertiary)
-                }
-                Button { confirming = true } label: {
-                    Label("Analyze with AI", systemImage: "sparkles")
-                        .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.ai).frame(minHeight: 36)
-                }
-            }
-        }
-        .padding(12)
+        content
+        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Pulse.ai.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .background(failed ? Color.clear : Pulse.ai.opacity(0.10), in: RoundedRectangle(cornerRadius: 16))
+        .overlay(alignment: .top) { if failed { Divider().opacity(0.5) } }
         .confirmationDialog("Send a summary to the AI coach?", isPresented: $confirming, titleVisibility: .visible) {
             Button("Send summary") { Task { await run() } }
             Button("Cancel", role: .cancel) {}
@@ -99,6 +77,33 @@ struct ProgramAIReviewCard: View {
         }
         .task {
             if autoStart, !started { started = true; await run() }
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        if let text, !text.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Label(Tr.t("AI review"), systemImage: "sparkles").font(.system(size: 17, weight: .semibold)).foregroundColor(Pulse.ai)
+                Text(verbatim: text).font(.system(size: 15)).fixedSize(horizontal: false, vertical: true)
+            }
+        } else if loading {
+            HStack(spacing: 10) { ProgressView(); Text("Analyzing your last 4 weeks…").font(.system(size: 15)).foregroundColor(Pulse.textSecondary) }
+        } else if failed {
+            HStack(spacing: 10) {
+                Image(systemName: "sparkles").foregroundColor(Pulse.textTertiary)
+                Text(Tr.t("AI review unavailable right now")).font(.system(size: 15)).foregroundColor(Pulse.textSecondary)
+                Spacer()
+                Button(Tr.t("Retry")) { confirming = true }.font(.system(size: 15, weight: .semibold)).foregroundColor(Pulse.ai).frame(minHeight: 44)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                Button { confirming = true } label: {
+                    Label(Tr.t("Analyze with AI"), systemImage: "sparkles")
+                        .font(.system(size: 17, weight: .semibold)).foregroundColor(.white)
+                        .frame(maxWidth: .infinity, minHeight: 48).background(Pulse.ai, in: Capsule())
+                }
+                Text(Tr.t("Optional. Adds ideas for your last 4 weeks.")).font(.system(size: 13)).foregroundColor(Pulse.textSecondary)
+            }
         }
     }
 

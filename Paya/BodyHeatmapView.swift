@@ -89,6 +89,8 @@ struct BodyFigureView: View {
     /// that have less room (share card, small phones) shrink the figure instead of
     /// clipping it. Defaults to the original 340pt.
     var height: CGFloat = 340
+    /// When set, tapping a muscle on the figure reports which region was tapped.
+    var onTapRegion: ((BodyRegion) -> Void)? = nil
     private var h: CGFloat { height }
     private var w: CGFloat { height * 160.0 / 340.0 }
 
@@ -135,6 +137,24 @@ struct BodyFigureView: View {
             }
         }
         .frame(width: w, height: h)
+        .contentShape(Rectangle())
+        .gesture(SpatialTapGesture().onEnded { value in
+            guard let onTapRegion else { return }
+            let pt = CGPoint(x: value.location.x / (w / 400.0), y: value.location.y / (h / 850.0))
+            if let region = hitRegion(at: pt) { onTapRegion(region) }
+        })
+    }
+
+    /// Which muscle region contains this point (400x850 artwork space). Small regions are checked first.
+    private func hitRegion(at pt: CGPoint) -> BodyRegion? {
+        let list: [(BodyRegion, [Path])] = isFront
+            ? [(.forearms, [forearmL, forearmR]), (.biceps, [fBicL, fBicR]), (.frontDelts, [fDeltL, fDeltR, fTrapL, fTrapR]),
+               (.chest, [fPecL, fPecR]), (.abs, [fAbsU, fAbsM, fAbsLo, fOblL, fOblR]), (.quads, [fQuadL, fQuadR, fVLL, fVLR])]
+            : [(.forearms, [forearmL, forearmR]), (.rearDelts, [bDeltL, bDeltR]), (.triceps, [bTriL, bTriR]),
+               (.lowerBack, [bLowerBack]), (.glutes, [bGluteL, bGluteR]), (.hamstrings, [bHamL, bHamR]),
+               (.calves, [bCalfL, bCalfR]), (.back, [bTrap, bLatL, bLatR])]
+        for (region, paths) in list where paths.contains(where: { $0.contains(pt) }) { return region }
+        return nil
     }
 
     // Forearms sit in the same place on both views.
