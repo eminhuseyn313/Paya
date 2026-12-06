@@ -32,6 +32,7 @@ struct PulseNutritionView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var vm = NutritionViewModel()
     @State private var showManualLogSheet = false
+    @State private var showAIImport = false
     @State private var showAzeQuickAdd = false
     @State private var showLabelScanner = false
     @State private var scannedLabel: ParsedNutritionLabel? = nil
@@ -144,6 +145,7 @@ struct PulseNutritionView: View {
             if let product = vm.selectedProduct { ServingSizeSheet(vm: vm, product: product) }
         }
         .sheet(isPresented: $showManualLogSheet) { ManualLogSheet(vm: vm) }
+        .sheet(isPresented: $showAIImport) { AIFoodImportView(vm: vm) }
         .sheet(isPresented: $showAzeQuickAdd) {
             AzeQuickAddView { name, protein, calories in
                 vm.addMeal(name: name, food: name, protein: protein, calories: calories, context: modelContext)
@@ -349,6 +351,11 @@ struct PulseNutritionView: View {
                 } label: {
                     Label("Enter manually", systemImage: "square.and.pencil")
                 }
+                Button {
+                    showAIImport = true
+                } label: {
+                    Label("Recipe or restaurant dish (AI)", systemImage: "sparkles")
+                }
             } label: {
                 VStack(spacing: 4) {
                     Image(systemName: "plus")
@@ -476,6 +483,7 @@ struct PulseNutritionView: View {
     private var insightsSection: some View {
         NutritionStreakCard()
         NutritionTrendCard()
+        EnergyFoodCard(modelContext: modelContext)
         BestValueProteinCard(modelContext: modelContext)
         WeightTrendCard(modelContext: modelContext)
         MicronutrientWeekCard(modelContext: modelContext)

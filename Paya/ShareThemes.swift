@@ -89,6 +89,8 @@ struct ShareContent {
     var prevVolumeText: String?
     var history: [Double]         // last sessions' volume, oldest first
     var initials: String
+    var prCount: Int = 0           // exercises where this session beat every earlier best weight
+    var streakWeeks: Int = 0       // consecutive weeks with at least one gym session
 
     var timeText: String { String(format: "%02d:%02d", hour, 0) }
     var tagline: String {
@@ -106,7 +108,7 @@ struct ShareContent {
     func hook(_ theme: ShareTheme) -> String {
         let v = "\(volumeText) \(volumeUnit)"
         func pick(_ d: String, _ h: String, _ g: String) -> String {
-            switch tone { case .deadpan: return d; case .hype: return h; case .gentle: return g }
+            switch tone { case .deadpan: return Tr.t(d); case .hype: return Tr.t(h); case .gentle: return Tr.t(g) }
         }
         switch theme {
         case .receipt: return pick("No refunds on leg day.", "PAID IN FULL. IN SWEAT.", "Thank you for showing up.")
@@ -125,10 +127,10 @@ struct ShareContent {
         case .license: return pick("Restrictions: must stretch.", "LICENSED TO LIFT.", "Certified consistent.")
         case .comic: return pick("The bar apologises.", "POW! KAPOW!", "And they kept going.")
         case .polaroid: return pick("Even your couch is concerned.", "Beat this?", "Look at that streak of showing up.")
-        case .titan: return headline ?? tagline
-        case .neon: return tagline
+        case .titan: return headline ?? Tr.t(tagline)
+        case .neon: return Tr.t(tagline)
         case .wrapped: return pick("Moved things. Put them down.", "You moved mountains.", "Every rep counted.")
-        case .bold: return tagline
+        case .bold: return Tr.t(tagline)
         }
     }
 }
@@ -676,6 +678,7 @@ enum ThemedShareRenderer {
         var sessionCount = 1, lifetime = data.volumeKg, weekDays = Array(repeating: false, count: 7)
         var prev: String? = nil
         var history: [Double] = [data.volumeKg]
+        var prCount = 0, streakWeeks = 0
         if let ctx = context {
             let pid = ActiveProfile.id
             let all = (try? ctx.fetch(FetchDescriptor<TrainingSession>(
@@ -695,6 +698,26 @@ enum ThemedShareRenderer {
                 prev = Int((vol(p) * factor).rounded()).formatted()
             }
             history = Array((before.suffix(7)).map(vol)) + [data.volumeKg]
+            // PRs: heaviest completed weight this session beats everything before it (needs history)
+            var bestBefore: [String: Double] = [:]
+            for s in before { for ex in s.exercises {
+                let w = ex.sets.filter { $0.isCompleted }.map(\.weightKg).max() ?? 0
+                bestBefore[ex.exerciseName] = max(bestBefore[ex.exerciseName] ?? 0, w)
+            } }
+            if !before.isEmpty {
+                for ex in session.exercises {
+                    let w = ex.sets.filter { $0.isCompleted }.map(\.weightKg).max() ?? 0
+                    if w > 0, let b = bestBefore[ex.exerciseName], w > b { prCount += 1 }
+                }
+            }
+            // Streak: consecutive calendar weeks (back from this session) with a gym session
+            let weeks = Set(gym.map { cal.dateInterval(of: .weekOfYear, for: $0.date)?.start ?? $0.date })
+            var cursor = cal.dateInterval(of: .weekOfYear, for: session.date)?.start ?? session.date
+            while weeks.contains(cursor) {
+                streakWeeks += 1
+                guard let prevWeek = cal.date(byAdding: .weekOfYear, value: -1, to: cursor) else { break }
+                cursor = prevWeek
+            }
         }
         let v = data.volumeKg * factor
         let title = SessionTitle.name(for: session)
@@ -714,7 +737,7 @@ enum ThemedShareRenderer {
             palette: SharePalette.forSex(sexRaw), tone: tone, sessionCount: sessionCount,
             lifetimeText: Int((lifetime * factor).rounded()).formatted(),
             weekDays: weekDays, prevVolumeText: prev, history: history,
-            initials: initials.isEmpty ? "P" : initials)
+            initials: initials.isEmpty ? "P" : initials, prCount: prCount, streakWeeks: streakWeeks)
     }
 
     @MainActor
@@ -732,6 +755,8 @@ enum ThemedShareRenderer {
     static func pick(for c: ShareContent) -> ShareTheme {
         let recent = UserDefaults.standard.stringArray(forKey: recentKey) ?? []
         var preferred: [ShareTheme] = []
+        if c.prCount > 0 { preferred.append(.levelUp); preferred.append(.tradingCard); preferred.append(.comic) }
+        if c.streakWeeks >= 4 { preferred.append(.passport); preferred.append(.license) }
         if c.hour < 7 { preferred.append(.boarding) }
         if c.hour >= 21 { preferred.append(.tarot) }
         if c.isLegs { preferred.append(.weather) }

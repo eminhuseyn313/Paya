@@ -60653,6 +60653,974 @@
           }
         }
       }
+    },
+    "No refunds on leg day." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ayaq günündə geri qaytarma yoxdur."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "PAID IN FULL. IN SWEAT." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "TAM ÖDƏNDİ. TOXLA."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Thank you for showing up." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gəldiyin üçün təşəkkürlər."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Delayed only by the first rep." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yalnız ilk təkrarla gecikdi."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Cleared for takeoff. Zero turbulence." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uçuşa icazə verildi. Sıfır turbulentlik."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "A good trip. Rest well." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yaxşı səfər idi. Yaxşı dincəl."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Pack odds: not great. Pulled it anyway." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Şans az idi. Yenə də çıxartdın."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "PULLED A HOLO. LET'S GO." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "HOLO KART ÇIXDI. DAVAM!"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "A new one for your collection." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kolleksiyana yeni biri."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "It was heavy." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ağır idi."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Absolute unit." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əsl nəhəng."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Quietly impressive." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səssiz-səmirsiz təsirli."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "New ability: climbing stairs without sighing." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yeni bacarıq: pilləkəni ah çəkmədən qalxmaq."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "LEVEL UP! +10 to everything." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "SƏVİYYƏ ARTDI! Hər şeyə +10."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Progress saved." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gedişat yadda saxlanıldı."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "The home crowd stays seated." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tribuna sakitcə oturur."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "THE CROWD GOES WILD!" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "TRİBUNA ALQIŞLAYIR!"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Past you would be proud." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keçmiş sən fəxr edərdi."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Side A: effort. Side B: regret." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A tərəf: səy. B tərəf: peşmançılıq."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Number one on the iron charts." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dəmir reytinqlərində birinci."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "A steady rhythm today." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün sabit ritm."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Soreness front arriving by Thursday." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ağrı cəbhəsi cümə axşamı gəlir."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Storm of gains incoming." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nəticə fırtınası gəlir."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Mild soreness, clear skies ahead." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüngül ağrı, qarşıda aydın səma."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Strength is up. Not financial advice." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Güc artır. Maliyyə məsləhəti deyil."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "TO THE MOON." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AYA DOĞRU."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Slow and steady growth." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yavaş və sabit artım."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Contains 100% of today's excuses removed." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu günün bəhanələri 100% çıxarılıb."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "100% DAILY AMBITION." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "100% GÜNLÜK HIRS."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Made with care, no added pressure." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qayğı ilə, əlavə təzyiqsiz."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Visa for cardio pending." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kardio vizası gözlənilir."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Another stamp. Another country conquered." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha bir möhür. Daha bir ölkə fəth edildi."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "One more day on the journey." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yolda daha bir gün."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Nobody else was lifting." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Başqa heç kim qaldırmırdı."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Destiny favors the strong." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tale güclülərin tərəfindədir."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "The cards say: rest is part of it." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kartlar deyir: istirahət də prosesin hissəsidir."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Restrictions: must stretch." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məhdudiyyət: uzanma məcburidir."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "LICENSED TO LIFT." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "QALDIRMAQ ÜÇÜN LİSENZİYALI."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Certified consistent." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sabitlik təsdiqlənib."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "The bar apologises." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ştanq üzr istəyir."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "POW! KAPOW!" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PAF! BAM!"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "And they kept going." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Və davam etdilər."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Even your couch is concerned." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Divanın da narahatdır."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Beat this?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bunu keçə bilərsən?"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Look at that streak of showing up." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gəlməyin bu ardıcıllığına bax."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Moved things. Put them down." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qaldırdı. Yerə qoydu."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "You moved mountains." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dağları yerindən oynatdın."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Every rep counted." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər təkrar sayıldı."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Leg day. Done." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ayaq günü. Tamam."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Push day. Done." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İtələmə günü. Tamam."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Pull day. Done." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çəkmə günü. Tamam."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Arms day. Done." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qol günü. Tamam."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Whole body. Whole effort." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bütün bədən. Bütün səy."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Showed up. Did the work." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gəldi. İşi gördü."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Best-value protein" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ən sərfəli zülal"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "From the prices you entered on saved meals. Prices vary by place and time." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saxlanmış yeməklərdə daxil etdiyin qiymətlərə görə. Qiymətlər yerə və vaxta görə dəyişir."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Price (optional)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qiymət (ixtiyari)"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Price per serving" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Porsiya qiyməti"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Used to show protein per price, so you can find your cheapest ways to hit protein." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qiymətə görə zülalı göstərmək üçün istifadə olunur ki, ən ucuz zülal mənbələrini tapasan."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Recipe or restaurant dish (AI)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Resept və ya restoran yeməyi (AI)"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Recipe" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Resept"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Restaurant dish" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Restoran yeməyi"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Paste a recipe or an https link. You get per-serving numbers as a range." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Resept və ya https linki yapışdır. Porsiya üzrə rəqəmlər aralıq kimi verilir."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Type the dish, e.g. “chicken caesar wrap with fries”." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yeməyi yaz, məs. “fri ilə toyuqlu sezar vrap”."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Recipe text or link" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Resept mətni və ya link"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Dish name" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yeməyin adı"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "AI meal estimate" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI yemək qiymətləndirməsi"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Send this text to the AI coach?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu mətn AI məşqçiyə göndərilsin?"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Send and estimate" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Göndər və qiymətləndir"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Only the text or link you typed is sent. No name, account or health data." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yalnız yazdığın mətn və ya link göndərilir. Ad, hesab və ya sağlamlıq məlumatı yox."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Likely %d kcal (range %d–%d)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ehtimal %d kkal (aralıq %d–%d)"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Protein about %d g (range %d–%d)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zülal təxminən %d q (aralıq %d–%d)"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Fat %d g · Carbs %d g" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yağ %d q · Karbohidrat %d q"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Quick fixes" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sürətli düzəlişlər"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "+ cooking oil" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+ bişirmə yağı"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "+ sauce" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+ sous"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Bigger" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha böyük"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Smaller" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha kiçik"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Log this meal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu yeməyi əlavə et"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "AI estimates are approximate. Adjust to match what you ate." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI qiymətləndirmələri təxminidir. Yediyinə uyğun düzəlt."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Could not read an estimate. Try pasting the ingredients." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qiymətləndirmə oxunmadı. Tərkibləri yapışdırmağa çalış."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "AI is unavailable right now. Sign in and try again." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI hazırda əlçatmazdır. Daxil ol və yenidən cəhd et."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Energy and your habits" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enerji və vərdişlərin"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Patterns in your own check-ins. Not a cause, just something to watch." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öz yoxlamalarındakı tendensiyalar. Səbəb deyil, sadəcə izləməyə dəyər."
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "on days you hit your protein target" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "zülal hədəfinə çatdığın günlərdə"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "after 7h+ of sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7+ saat yuxudan sonra"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Energy tends to be higher %@ (%.1f vs %.1f of 3)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enerji adətən daha yüksək olur: %@ (%.1f / %.1f, 3-dən)"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Energy tends to be lower %@ (%.1f vs %.1f of 3)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enerji adətən daha aşağı olur: %@ (%.1f / %.1f, 3-dən)"
+          }
+        }
+      },
+      "extractionState" : "manual"
     }
   },
   "version" : "1.1"

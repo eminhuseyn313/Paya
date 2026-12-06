@@ -217,3 +217,66 @@ struct WeightTrendCard: View {
         ratePctPerWeek = ((s - firstSmoothed) / firstSmoothed) * 100 / (Double(days) / 7)
     }
 }
+
+// MARK: - Energy vs protein & sleep (associations only)
+
+/// Compares your self-rated energy on days you hit your protein target (and slept 7h+) with other days.
+/// Shows nothing until there is enough data. This is an association in YOUR data, not a cause.
+struct EnergyFoodCard: View {
+    var modelContext: ModelContext
+    @State private var lines: [String] = []
+
+    var body: some View {
+        Group {
+            if !lines.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "bolt.heart.fill").foregroundColor(Pulse.nutrition)
+                        Text(Tr.t("Energy and your habits")).font(.subheadline.weight(.bold))
+                    }
+                    ForEach(lines, id: \.self) { Text($0).font(.pulse(size: 13)) }
+                    Text(Tr.t("Patterns in your own check-ins. Not a cause, just something to watch."))
+                        .font(.pulse(size: 10)).foregroundColor(Pulse.textTertiary)
+                }
+                .payaCard(padding: 14)
+            } else { Color.clear.frame(height: 0) }
+        }
+        .task { load() }
+    }
+
+    private func load() {
+        let pid = ActiveProfile.id
+        let cal = Calendar.current
+        let since = cal.date(byAdding: .day, value: -60, to: Date()) ?? Date()
+        let checks = (try? modelContext.fetch(FetchDescriptor<DailyCheckIn>(
+            predicate: #Predicate<DailyCheckIn> { $0.profileId == pid && $0.date >= since }))) ?? []
+        let nut = (try? modelContext.fetch(FetchDescriptor<NutritionLog>(
+            predicate: #Predicate<NutritionLog> { $0.profileId == pid && $0.date >= since }))) ?? []
+        let health = (try? modelContext.fetch(FetchDescriptor<HealthLog>(
+            predicate: #Predicate<HealthLog> { $0.profileId == pid && $0.date >= since }))) ?? []
+        let protein = Dictionary(nut.map { (cal.startOfDay(for: $0.date), $0) }, uniquingKeysWith: { a, _ in a })
+        let sleep = Dictionary(health.map { (cal.startOfDay(for: $0.date), $0.sleepHours) }, uniquingKeysWith: { a, _ in a })
+
+        func compare(_ label: String, _ test: (Date) -> Bool?) -> String? {
+            var yes: [Double] = [], no: [Double] = []
+            for c in checks {
+                guard let r = test(cal.startOfDay(for: c.date)) else { continue }
+                if r { yes.append(Double(c.energy)) } else { no.append(Double(c.energy)) }
+            }
+            guard yes.count >= 3, no.count >= 3, yes.count + no.count >= 10 else { return nil }
+            let a = yes.reduce(0, +) / Double(yes.count), b = no.reduce(0, +) / Double(no.count)
+            guard abs(a - b) >= 0.25 else { return nil }
+            return String(format: Tr.t(a > b ? "Energy tends to be higher %@ (%.1f vs %.1f of 3)" : "Energy tends to be lower %@ (%.1f vs %.1f of 3)"), label, a, b)
+        }
+        var out: [String] = []
+        if let l = compare(Tr.t("on days you hit your protein target")) { d in
+            guard let n = protein[d], n.proteinTarget > 0, n.totalProtein > 0 else { return nil }
+            return n.totalProtein >= n.proteinTarget * 0.95
+        } { out.append(l) }
+        if let l = compare(Tr.t("after 7h+ of sleep")) { d in
+            guard let h = sleep[d], h > 0 else { return nil }
+            return h >= 7
+        } { out.append(l) }
+        lines = out
+    }
+}
