@@ -157,6 +157,7 @@ struct SessionEditView: View {
 // MARK: - Session Edit Header
 
 struct SessionEditHeader: View {
+    @Environment(\.modelContext) private var modelContext
     var session: TrainingSession
     var sessionColor: Color
     var totalVolume: Double
