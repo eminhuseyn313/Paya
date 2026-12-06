@@ -210,7 +210,7 @@ class ExerciseDatabase {
             // the dataset's own wording via `searchSynonyms`.
             let qn = Self.searchNormalize(q)
             let tokens = qn.split(separator: " ").map(String.init)
-            let extra = Self.searchSynonyms.filter { qn.contains($0.key) }.flatMap { $0.value }
+            let extra = Self.searchSynonyms.merging(ExerciseAliases.extra) { mine, _ in mine }.filter { qn.contains($0.key) }.flatMap { $0.value }
             results = results.filter { ex in
                 let hay = Self.searchNormalize(
                     ex.name + " " + ex.primaryMuscles.joined(separator: " ") + " " + (ex.equipment ?? "")
