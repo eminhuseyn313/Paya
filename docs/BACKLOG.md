@@ -5,7 +5,7 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 ## Watch
 - Sensor cues, rep suggestions, rest tips, set timing, per-exercise trust cutoff — DONE
 - Gyro/gravity orientation logging — DONE (logging only; exercise recognition needs your real logs)
-- Exercise recognition (lat pulldown vs lunge vs curl) — IN PROGRESS (needs Diagnostics logs from your sets)
+- Exercise recognition — DONE: learns each exercise's motion fingerprint from your own confirmed sets (needs 3 per exercise), then asks "Looked like X. Switch?" when a set looks clearly like another exercise. Never switches by itself. Gets better the more you train; Diagnostics logs help me tune it.
 
 ## Training
 - Per-set weight suggestions + reason — DONE

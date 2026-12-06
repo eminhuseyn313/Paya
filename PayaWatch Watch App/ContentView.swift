@@ -854,6 +854,8 @@ private struct LogSetPage: View {
     @State private var hrCued = false
     @State private var prClearTask: Task<Void, Never>? = nil
     @State private var setSummary: SetCoachSummary?
+    @State private var recognitionHint: ExerciseRecognizer.Hint?
+    @State private var pendingFingerprint: [Double]?
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private var color: Color { Color(hex: wc.colorHex) }
@@ -890,11 +892,27 @@ private struct LogSetPage: View {
     var body: some View {
         Group {
             if isResting {
-                RestingView(wc: wc, now: now, heartRate: workout.heartRate,
+                VStack(spacing: 4) {
+                    if let hint = recognitionHint {
+                        HStack(spacing: 6) {
+                            Text(String(format: String(localized: "Looked like %@"), hint.name.isEmpty ? String(localized: "another exercise") : hint.name))
+                                .font(.caption2).lineLimit(2)
+                            Button(String(localized: "Switch")) {
+                                if let fp = pendingFingerprint {
+                                    ExerciseRecognizer.learn(exerciseId: hint.exerciseId, name: hint.name, vector: fp)
+                                }
+                                wc.selectExercise(hint.exerciseId)
+                                recognitionHint = nil; pendingFingerprint = nil
+                            }
+                            .font(.caption2).buttonStyle(.bordered).tint(.orange)
+                        }
+                    }
+                    RestingView(wc: wc, now: now, heartRate: workout.heartRate,
                             restStartPeak: workout.restStartPeak, hrReady: hrCued,
                             setSeconds: workout.lastSetSeconds, usualSetSeconds: workout.usualSetSeconds,
                             preSetHR: workout.lastPreSetHR,
                             setSummary: setSummary)
+                }
             } else {
                 logContent
             }
@@ -1154,6 +1172,20 @@ private struct LogSetPage: View {
                         effort["ampLoss"] = (loss * 100).rounded() / 100
                     }
                     DebugLog.log("motion", "ex=\(wc.exerciseId) detected=\(detector.detectedReps ?? -1) logged=\(reps) conf=\(String(format: "%.2f", r.confidence)) thr=\(String(format: "%.2f", detector.trustThreshold)) dur=\(String(format: "%.1f", r.durationSeconds)) cad=\(String(format: "%.2f", r.features.cadenceSeconds)) per=\(String(format: "%.2f", r.features.periodicity)) smooth=\(String(format: "%.2f", r.features.smoothness)) axes=\(r.features.axisEnergyShares.map { String(format: "%.2f", $0) }) ampLoss=\(DetectionTrust.amplitudeLoss(r.repAmplitudes).map { String(format: "%.2f", $0) } ?? "-") gyro=\(detector.completedOrientation?.rotationShares.map { String(format: "%.2f", $0) } ?? []) grav=\(detector.completedOrientation?.meanGravity.map { String(format: "%.2f", $0) } ?? [])")
+                    // Exercise recognition: learn from trusted sets; if this set looks like another exercise, offer a switch.
+                    recognitionHint = nil
+                    pendingFingerprint = nil
+                    if !wc.isTimed, let d = detector.detectedReps, r.confidence >= 0.7, abs(d - reps) <= 1,
+                       let fp = ExerciseRecognizer.fingerprint(features: r.features,
+                                                               gyro: detector.completedOrientation?.rotationShares,
+                                                               gravity: detector.completedOrientation?.meanGravity) {
+                        if let hint = ExerciseRecognizer.suggest(vector: fp, current: wc.exerciseId) {
+                            recognitionHint = hint
+                            pendingFingerprint = fp
+                        } else {
+                            ExerciseRecognizer.learn(exerciseId: wc.exerciseId, name: wc.exerciseName, vector: fp)
+                        }
+                    }
                     if !wc.isTimed, let d = detector.detectedReps {
                         DetectionTrust.record(exerciseId: wc.exerciseId, detected: d, logged: reps)
                         detector.trustThreshold = DetectionTrust.threshold(for: wc.exerciseId)
