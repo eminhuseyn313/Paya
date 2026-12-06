@@ -37,3 +37,8 @@ Needed after every change to that file.
 
 ## Compile error?
 Click the red error in Xcode, copy the message and the file name. Paste both to Claude.
+
+## EASY WAY (use this)
+- Get new code: double-click **"1 Update Paya.command"** in the Paya folder (closes Xcode, updates, reopens).
+- Send to TestFlight: double-click **"2 Send to TestFlight.command"** (only when you tell me to go).
+First time only, if macOS blocks it: right-click → Open.
