@@ -108,7 +108,11 @@ struct ShareContent {
     func hook(_ theme: ShareTheme) -> String {
         let v = "\(volumeText) \(volumeUnit)"
         func pick(_ d: String, _ h: String, _ g: String) -> String {
-            switch tone { case .deadpan: return Tr.t(d); case .hype: return Tr.t(h); case .gentle: return Tr.t(g) }
+            switch tone {
+            case .deadpan: return Tr.t(d)
+            case .hype: return Tr.t(h)
+            case .gentle: return Tr.t(g)
+            }
         }
         switch theme {
         case .receipt: return pick("No refunds on leg day.", "PAID IN FULL. IN SWEAT.", "Thank you for showing up.")
