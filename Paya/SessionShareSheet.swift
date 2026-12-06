@@ -19,6 +19,8 @@ struct SessionShareSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var style: Style = .story
     @State private var images: [Style: UIImage] = [:]
+    @State private var theme: ShareTheme? = nil
+    @State private var themed: [ShareTheme: UIImage] = [:]
 
     var body: some View {
         NavigationStack {
@@ -29,7 +31,25 @@ struct SessionShareSheet: View {
                     }
                     .pickerStyle(.segmented)
 
-                    if let img = images[style] {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(ShareTheme.allCases) { t in
+                                Button {
+                                    theme = (theme == t) ? nil : t
+                                    renderTheme()
+                                } label: {
+                                    Text(t.title)
+                                        .font(.footnote.weight(.semibold))
+                                        .padding(.horizontal, 14).padding(.vertical, 8)
+                                        .background(theme == t ? Pulse.hydration : Pulse.surfaceFallback)
+                                        .foregroundColor(theme == t ? .white : Pulse.textSecondary)
+                                        .clipShape(Capsule())
+                                }
+                            }
+                        }
+                    }
+
+                    if let img = (theme.flatMap { themed[$0] }) ?? images[style] {
                         Image(uiImage: img)
                             .resizable().scaledToFit()
                             .frame(maxHeight: 460)
@@ -63,6 +83,16 @@ struct SessionShareSheet: View {
         }
         .preferredColorScheme(.dark)
         .task { render() }
+    }
+
+    @MainActor
+    private func renderTheme() {
+        guard let t = theme, themed[t] == nil else { return }
+        let d = data ?? SessionSummaryData.build(session: session, context: modelContext,
+                                                 profile: appState.profile, includeNext: false)
+        themed[t] = ThemedShareRenderer.image(theme: t, session: session, data: d,
+                                              prefersLbs: appState.profile.prefersLbs,
+                                              sexRaw: appState.profile.sexRaw)
     }
 
     @MainActor
