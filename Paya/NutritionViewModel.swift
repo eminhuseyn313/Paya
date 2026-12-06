@@ -236,7 +236,8 @@ class NutritionViewModel {
             food: meal.food,
             protein: meal.protein,
             calories: meal.calories,
-            context: context
+            context: context,
+            copyingMacrosFrom: meal
         )
     }
 
@@ -248,7 +249,8 @@ class NutritionViewModel {
         protein: Double,
         calories: Double,
         context: ModelContext,
-        estimate: GeminiFoodService.Estimate? = nil
+        estimate: GeminiFoodService.Estimate? = nil,
+        copyingMacrosFrom source: MealLog? = nil
     ) {
         guard let log = todaysLog else { return }
         let meal = MealLog(
@@ -256,18 +258,18 @@ class NutritionViewModel {
             food: food,
             protein: protein,
             calories: calories,
-            fatG: estimate?.fatG ?? 0,
-            carbsG: estimate?.carbsG ?? 0,
-            fiberG: estimate?.fiberG ?? 0,
-            sugarG: estimate?.sugarG ?? 0,
-            sodiumMg: estimate?.sodiumMg ?? 0,
-            ironMg: estimate?.ironMg ?? 0,
-            calciumMg: estimate?.calciumMg ?? 0,
-            magnesiumMg: estimate?.magnesiumMg ?? 0,
-            zincMg: estimate?.zincMg ?? 0,
-            vitaminDMcg: estimate?.vitaminDMcg ?? 0,
-            potassiumMg: estimate?.potassiumMg ?? 0,
-            vitaminCMg: estimate?.vitaminCMg ?? 0
+            fatG: estimate?.fatG ?? source?.fatG ?? 0,
+            carbsG: estimate?.carbsG ?? source?.carbsG ?? 0,
+            fiberG: estimate?.fiberG ?? source?.fiberG ?? 0,
+            sugarG: estimate?.sugarG ?? source?.sugarG ?? 0,
+            sodiumMg: estimate?.sodiumMg ?? source?.sodiumMg ?? 0,
+            ironMg: estimate?.ironMg ?? source?.ironMg ?? 0,
+            calciumMg: estimate?.calciumMg ?? source?.calciumMg ?? 0,
+            magnesiumMg: estimate?.magnesiumMg ?? source?.magnesiumMg ?? 0,
+            zincMg: estimate?.zincMg ?? source?.zincMg ?? 0,
+            vitaminDMcg: estimate?.vitaminDMcg ?? source?.vitaminDMcg ?? 0,
+            potassiumMg: estimate?.potassiumMg ?? source?.potassiumMg ?? 0,
+            vitaminCMg: estimate?.vitaminCMg ?? source?.vitaminCMg ?? 0
         )
         context.insert(meal)
         meal.nutritionLog = log

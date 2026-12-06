@@ -409,13 +409,19 @@ struct PulseNutritionView: View {
         // Quick saved meals
         QuickSavedMealTemplatesCard(onMealLogged: { vm.load(context: modelContext) })
 
+        // Fastest path first: one tap to log again, one tap for water.
+        if !vm.recentMeals.isEmpty {
+            RecentMealsCard(vm: vm, modelContext: modelContext)
+        }
+        DrinkQuickCard(modelContext: modelContext, onOpenFull: { showDrinkManagement = true })
+
+        // Training and food together: fuel suggestion after today's session.
+        TodayPostWorkoutFuel()
+
         // Logged meals
         if !vm.meals.isEmpty {
             LoggedMealsCard(vm: vm, modelContext: modelContext)
         }
-
-        // Drinks
-        DrinkQuickCard(modelContext: modelContext, onOpenFull: { showDrinkManagement = true })
 
         PulseCollapsible(title: "Calories & nutrients", icon: "chart.pie.fill", color: Pulse.energy) {
             CalorieDeficitCard()
@@ -426,11 +432,6 @@ struct PulseNutritionView: View {
             NutritionSupplementsCard()
         }
 
-        if !vm.recentMeals.isEmpty {
-            PulseCollapsible(title: "Recent meals", icon: "clock.fill", color: Pulse.hydration) {
-                RecentMealsCard(vm: vm, modelContext: modelContext)
-            }
-        }
     }
 
     // MARK: - Templates Section
