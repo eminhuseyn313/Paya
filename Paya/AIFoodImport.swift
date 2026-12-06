@@ -42,7 +42,8 @@ struct AIFoodImportView: View {
     @State private var error: String?
     @State private var est: AIFoodEstimate?
     // quick fixes
-    @State private var extraOil = false, sauce = false
+    @State private var extraOil = false
+    @State private var sauce = false
     @State private var portion = 1.0
 
     private var adjusted: AIFoodEstimate.Macros {
