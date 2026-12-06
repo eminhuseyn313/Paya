@@ -136,6 +136,14 @@ class ExerciseDatabase {
         "dead hang": ["hang"], "tib raise": ["tibialis"],
         "single arm": ["one arm"], "one hand": ["one arm"],
         "push down": ["pushdown"],
+        "glute abductor": ["hip abduction machine"], "hip abductor": ["hip abduction machine"],
+        "abductor": ["hip abduction machine", "thigh abductor"], "outer thigh machine": ["hip abduction machine"],
+        "adductor": ["hip adduction machine"], "inner thigh machine": ["hip adduction machine"],
+        "glute kickback": ["cable glute kickback"], "kickback glute": ["cable glute kickback"],
+        "pec fly": ["pec deck"], "rear delt machine": ["reverse machine flyes"], "rear delt fly": ["reverse machine flyes"],
+        "reverse pec deck": ["reverse machine flyes"], "chest machine": ["chest press machine"],
+        "shoulder machine": ["shoulder press machine"], "dip machine": ["triceps dip machine"],
+        "pull through": ["cable pull-through"], "hip thrust smith": ["smith machine hip thrust"],
     ]
 
     // MARK: - Filter
