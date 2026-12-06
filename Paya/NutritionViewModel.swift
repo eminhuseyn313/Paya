@@ -314,6 +314,12 @@ class NutritionViewModel {
             calories: meal.calories
         )
         context.insert(template)
+        // One saved-meal system: the same meal also appears in the Today "Quick meals" grid.
+        let h = Calendar.current.component(.hour, from: meal.loggedAt)
+        let slot = h < 11 ? "Breakfast" : (h < 16 ? "Lunch" : (h < 21 ? "Dinner" : "Snack"))
+        let quick = SavedMealTemplate(name: meal.name, food: meal.food, protein: meal.protein, calories: meal.calories,
+                                      fatG: meal.fatG, carbsG: meal.carbsG, fiberG: meal.fiberG, mealSlot: slot)
+        context.insert(quick)
         try? context.save()
         load(context: context)
         Haptics.success()

@@ -467,6 +467,26 @@ struct LoggedMealsCard: View {
 
     @State private var selectedMeal: MealLog?
 
+    /// Meals grouped by time of day, in the order eaten.
+    private var timeGroups: [(name: String, meals: [MealLog])] {
+        let ordered = vm.meals.sorted { $0.loggedAt < $1.loggedAt }
+        func bucket(_ d: Date) -> String {
+            let h = Calendar.current.component(.hour, from: d)
+            switch h {
+            case 4..<11: return "Morning"
+            case 11..<16: return "Midday"
+            case 16..<21: return "Evening"
+            default: return "Night"
+            }
+        }
+        var result: [(name: String, meals: [MealLog])] = []
+        for m in ordered {
+            let b = bucket(m.loggedAt)
+            if let i = result.firstIndex(where: { $0.name == b }) { result[i].meals.append(m) } else { result.append((b, [m])) }
+        }
+        return result
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -481,7 +501,10 @@ struct LoggedMealsCard: View {
             }
 
             VStack(spacing: 6) {
-                ForEach(vm.meals) { meal in
+                ForEach(timeGroups, id: \.name) { group in
+                    Text(LocalizedStringKey(group.name)).font(.caption2.weight(.bold)).foregroundColor(Pulse.textTertiary)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
+                    ForEach(group.meals) { meal in
                     Button { selectedMeal = meal } label: {
                         HStack(alignment: .top, spacing: 10) {
                             VStack(alignment: .leading, spacing: 3) {
@@ -497,7 +520,7 @@ struct LoggedMealsCard: View {
                                         .background(Pulse.positive.opacity(0.12))
                                         .foregroundColor(Pulse.positive)
                                         .clipShape(Capsule())
-                                    Text("\(Int(meal.protein))g P · \(Int(meal.calories)) kcal")
+                                    Text("\(meal.loggedAt.formatted(date: .omitted, time: .shortened)) · \(Int(meal.protein))g P · \(Int(meal.calories)) kcal")
                                         .font(.caption)
                                         .foregroundColor(Pulse.textTertiary)
                                     if meal.fatG > 0 || meal.carbsG > 0 {
@@ -531,6 +554,7 @@ struct LoggedMealsCard: View {
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                     }
                     .buttonStyle(PulsePress())
+                    }
                 }
             }
         }
