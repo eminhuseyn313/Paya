@@ -1,15 +1,28 @@
 #!/bin/bash
-# One-command TestFlight release: bumps build number, archives, uploads.
-# Usage: ./release.sh
+# One-command TestFlight release using an App Store Connect API key (no Xcode login needed).
 set -euo pipefail
 cd "$(dirname "$0")"
+CFG="$HOME/.paya_asc"
+B="$HOME/.paya-build"; mkdir -p "$B"
+
+if [ ! -f "$CFG" ]; then
+  echo "ONE-TIME SETUP (2 minutes). In your browser open:"
+  echo "  https://appstoreconnect.apple.com/access/integrations/api"
+  echo "Click + (Generate API Key), name it Paya, access: Admin. Then Download the .p8 file."
+  echo "Copy the Issuer ID (top of page) and the Key ID (in the row)."
+  echo ""
+  read -r -p "Key ID: " KID
+  read -r -p "Issuer ID: " ISS
+  read -r -p "Drag the .p8 file here, press Enter: " P8
+  P8=$(echo "$P8" | sed "s/\\\\ / /g; s/^'//; s/'$//; s/ *$//")
+  cp "$P8" "$HOME/.paya_asc_key.p8"
+  printf 'KID=%s\nISS=%s\n' "$KID" "$ISS" > "$CFG"
+fi
+source "$CFG"
+AUTH=(-authenticationKeyPath "$HOME/.paya_asc_key.p8" -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS")
+
 PBX=Paya.xcodeproj/project.pbxproj
-CUR=$(grep -m1 -o 'CURRENT_PROJECT_VERSION = [0-9]*' "$PBX" | grep -o '[0-9]*$')
-NEW=$((CUR + 1))
-echo "Build $CUR -> $NEW"
-sed -i '' "s/CURRENT_PROJECT_VERSION = $CUR;/CURRENT_PROJECT_VERSION = $NEW;/" "$PBX"
-W=$(mktemp -d)
-cat > "$W/ExportOptions.plist" <<PL
+cat > "$B/ExportOptions.plist" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -21,13 +34,25 @@ cat > "$W/ExportOptions.plist" <<PL
 <key>manageAppVersionAndBuildNumber</key><true/>
 </dict></plist>
 PL
-echo "Archiving (a few minutes)..."
-xcodebuild archive -project Paya.xcodeproj -scheme Paya -configuration Release \
-  -destination 'generic/platform=iOS' -archivePath "$W/Paya.xcarchive" \
-  -allowProvisioningUpdates -quiet
+
+if [ -d "$B/Paya.xcarchive" ] && [ -f "$B/pending" ]; then
+  echo "Re-using the finished build (no rebuild needed)."
+else
+  CUR=$(grep -m1 -o 'CURRENT_PROJECT_VERSION = [0-9]*' "$PBX" | grep -o '[0-9]*$')
+  NEW=$((CUR + 1))
+  echo "Build $CUR -> $NEW"
+  sed -i '' "s/CURRENT_PROJECT_VERSION = $CUR;/CURRENT_PROJECT_VERSION = $NEW;/" "$PBX"
+  rm -rf "$B/Paya.xcarchive"
+  echo "Archiving (a few minutes)..."
+  xcodebuild archive -project Paya.xcodeproj -scheme Paya -configuration Release \
+    -destination 'generic/platform=iOS' -archivePath "$B/Paya.xcarchive" \
+    -allowProvisioningUpdates "${AUTH[@]}" -quiet
+  echo "$NEW" > "$B/pending"
+fi
+
 echo "Uploading to App Store Connect..."
-xcodebuild -exportArchive -archivePath "$W/Paya.xcarchive" \
-  -exportOptionsPlist "$W/ExportOptions.plist" -exportPath "$W/export" \
-  -allowProvisioningUpdates
-rm -rf "$W"
-echo "Done: build $NEW uploaded. Wait for the processing email, then add it to your TestFlight group."
+xcodebuild -exportArchive -archivePath "$B/Paya.xcarchive" \
+  -exportOptionsPlist "$B/ExportOptions.plist" -exportPath "$B/export" \
+  -allowProvisioningUpdates "${AUTH[@]}"
+echo "Done: build $(cat "$B/pending") uploaded. Wait for Apple's processing email, then add it to your TestFlight group."
+rm -rf "$B/Paya.xcarchive" "$B/pending"
