@@ -63335,6 +63335,36 @@
           }
         }
       }
+    },
+    "%lld of %lld done" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld / %lld tamamlandı"
+          }
+        }
+      }
+    },
+    "Muscles today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün işləyən əzələlər"
+          }
+        }
+      }
+    },
+    "Done by about %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Təxminən %@ saatda bitəcək"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

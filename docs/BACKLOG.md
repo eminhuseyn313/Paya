@@ -63,3 +63,9 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Watch live coaching: live rep counter + soft tap per rep, range-of-motion shrinking cue, uneven tempo cue, steady-tempo praise, lower trust gate (0.6) — DONE
 - Phone shows the same new cues — DONE
 - CLAUDE.md: rules for Claude (never ignore the owner) — DONE
+
+## Train tab — big pass 2 (build 38)
+- "This week" strip: 7 day dots, done / planned / today, "2 of 4 done" — DONE
+- Today muscle map: front + back figure with today's muscles lit, muscle names listed — DONE
+- "Done by about 19:40" finish estimate — DONE
+- Workout first: Plan & Coach + Tidy days moved under the exercise list — DONE

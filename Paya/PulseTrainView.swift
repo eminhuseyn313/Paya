@@ -162,6 +162,9 @@ struct PulseTrainView: View {
 
                                 // ━━━ Pre-Session: Day Hero ━━━
                                 if !vm.isSessionActive {
+                                    // Week at a glance
+                                    TrainWeekStrip(days: vm.availableDays, selected: vm.selectedDay)
+
                                     // Day selector — pill-style
                                     pulseDayPicker(vm: vm)
 
@@ -173,13 +176,6 @@ struct PulseTrainView: View {
                                         Task { await vm.loadRecoveryContext(context: modelContext, appState: appState) }
                                     })
 
-                                    // One labelled home for coach, program gap, mobility,
-                                    // warm-ups and effort budget (nothing removed).
-                                    PlanAndCoachRow(
-                                        needsMobility: !hasTodaysMobilityCheckIn,
-                                        onOpen: { showPlanSheet = true }
-                                    )
-                                    TidyDaysBanner(vm: vm, onOpen: { showTidyDays = true })
                                 } else if appState.flareEngineEnabled && appState.isFlareDay {
                                     FlareNotice(text: appState.flareWarningText)
                                 }
@@ -209,6 +205,15 @@ struct PulseTrainView: View {
                                     pulseEmptyDay(vm: vm)
                                 } else {
                                     exerciseOverview(vm: vm, visible: visible, activeId: activeId, scrollProxy: scrollProxy)
+                                }
+
+                                // Tools sit under the plan: the workout comes first.
+                                if !vm.isSessionActive {
+                                    PlanAndCoachRow(
+                                        needsMobility: !hasTodaysMobilityCheckIn,
+                                        onOpen: { showPlanSheet = true }
+                                    )
+                                    TidyDaysBanner(vm: vm, onOpen: { showTidyDays = true })
                                 }
 
                                 }   // end workout section
@@ -747,6 +752,12 @@ struct PulseTrainView: View {
                     trainStat("\(exercises.count)", Tr.t("exercises"), icon: "figure.strengthtraining.traditional")
                     trainStat("\(totalSets)", Tr.t("sets"), icon: "number")
                     trainStat("~\(estimatedMin)", Tr.t("minutes"), icon: "clock")
+                }
+                TodayMuscleMap(exercises: exercises, color: vm.selectedDay.color)
+                if !vm.isSessionActive {
+                    Label(finishEstimateText(minutes: estimatedMin), systemImage: "flag.checkered")
+                        .font(.pulse(size: 13, weight: .medium))
+                        .foregroundColor(Pulse.textSecondary)
                 }
             }
 
