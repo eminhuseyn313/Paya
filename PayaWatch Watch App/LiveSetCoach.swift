@@ -25,12 +25,15 @@ struct LiveSetCoach {
         case approachingLimit   // rep speed fell enough to fit ~1-2 reps in reserve
         case tooFast            // rep cycles shorter than the fast-rep heuristic, twice in a row
         case pushMore           // plan reached with almost no slowdown (set looked easy)
+        case rangeShrinking     // rep amplitude fell: reps getting shorter / sloppier
+        case uneven             // rep timing is inconsistent
+        case steady             // positive: smooth, even tempo
     }
 
     // MARK: Heuristic constants (mirror Paya/SetEffortCheck.swift)
 
     /// SetEffortCheck.highConfidence
-    static let minConfidence = 0.7
+    static let minConfidence = 0.6
     /// SetEffortCheck.fastRepSeconds: full rep cycle shorter than this ~ momentum.
     static let fastRepSeconds = 2.0
     /// SetEffortCheck.rir(forVelocityLoss:): loss < 30 % maps to RIR <= 2; < 10 % maps to RIR 4.
@@ -40,6 +43,11 @@ struct LiveSetCoach {
     /// Reps (rep peaks) needed before any cue. Cues never fire in the first 2 reps; the
     /// slowdown comparison needs 2 baseline + 2 recent rep durations (as SetEffortCheck does).
     static let minRepsAnyCue = 3
+    /// Rep amplitude (last 2 vs first 2) below this share = range of motion shrinking (HEURISTIC).
+    static let rangeDropShare = 0.7
+    /// Coefficient of variation of rep intervals: above = uneven, below = steady (HEURISTIC).
+    static let unevenCV = 0.30
+    static let steadyCV = 0.12
     static let minRepsForSlowdown = 5
     static let minRepsForTooFast = 4
     /// The newest peak is only trusted once this many seconds of signal follow it.
@@ -52,6 +60,7 @@ struct LiveSetCoach {
     private(set) var fired: Set<String> = []
     private var slowdownStreak = 0
     private var lastSlowdownRepCount = 0
+    private var rangeStreak = 0
 
     /// Reps the plan asks for; nil/0 disables target and push cues (timed holds, no plan).
     var plannedReps: Int?
@@ -69,6 +78,7 @@ struct LiveSetCoach {
         fired = []
         slowdownStreak = 0
         lastSlowdownRepCount = 0
+        rangeStreak = 0
     }
 
     // MARK: Update
@@ -79,7 +89,7 @@ struct LiveSetCoach {
     ///   - confidence: detector confidence 0...1 for this analysis.
     ///   - repOffset: user's rep-count correction (same offset the watch shows), added to the plan comparison.
     /// - Returns: the cues newly fired by this update (usually empty).
-    mutating func update(repTimes: [Double], windowSeconds: Double, confidence: Double, repOffset: Int = 0) -> [Cue] {
+    mutating func update(repTimes: [Double], windowSeconds: Double, confidence: Double, repOffset: Int = 0, amplitudes: [Double] = []) -> [Cue] {
         guard confidence >= minConfidence else { return [] }
 
         // Only settled peaks count.
@@ -130,6 +140,35 @@ struct LiveSetCoach {
             fired.insert("fast")
             cues.append(.tooFast)
         }
+        // (e) range of motion shrinking: amplitude of the last two settled reps vs the first two.
+        let amps = Array(amplitudes.prefix(peaks.count)).map { abs($0) }
+        if amps.count >= 4, !fired.contains("range") {
+            let first = (amps[0] + amps[1]) / 2
+            let last = (amps[amps.count - 1] + amps[amps.count - 2]) / 2
+            if first > 0, last < first * Self.rangeDropShare {
+                rangeStreak += 1
+            } else {
+                rangeStreak = 0
+            }
+            if rangeStreak >= 2 {
+                fired.insert("range")
+                cues.append(.rangeShrinking)
+            }
+        }
+
+        // (f) tempo consistency: uneven warns once, steady praises once.
+        if intervals.count >= 4 {
+            let mean = intervals.reduce(0, +) / Double(intervals.count)
+            let variance = intervals.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / Double(intervals.count)
+            let cv = mean > 0 ? variance.squareRoot() / mean : 0
+            if cv > Self.unevenCV, confidence >= 0.75, !pacedByTempo, !fired.contains("uneven") {
+                fired.insert("uneven")
+                cues.append(.uneven)
+            } else if cv < Self.steadyCV, cues.isEmpty, !fired.contains("steady") {
+                fired.insert("steady")
+                cues.append(.steady)
+            }
+        }
         return cues
     }
 
@@ -141,6 +180,9 @@ struct LiveSetCoach {
         case .approachingLimit: return String(localized: "About 1–2 reps left")
         case .tooFast: return String(localized: "Reps are quick · slow the lowering")
         case .pushMore: return String(localized: "Looks easy · one more rep?")
+        case .rangeShrinking: return String(localized: "Range is shrinking · full reps")
+        case .uneven: return String(localized: "Uneven tempo · keep it steady")
+        case .steady: return String(localized: "Smooth, steady tempo")
         }
     }
 }

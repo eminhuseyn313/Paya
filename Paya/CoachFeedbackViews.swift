@@ -235,6 +235,9 @@ enum LiveCueText {
         case "limit": return (Tr.t("About 1–2 reps left"), "gauge.with.dots.needle.67percent", Pulse.warning)
         case "fast": return (Tr.t("Reps are quick · slow the lowering"), "tortoise.fill", Pulse.warning)
         case "push": return (Tr.t("Looks easy · one more rep?"), "plus.circle.fill", Pulse.positive)
+        case "range": return (Tr.t("Range is shrinking · full reps"), "arrow.up.and.down", Pulse.warning)
+        case "uneven": return (Tr.t("Uneven tempo · keep it steady"), "waveform.path", Pulse.warning)
+        case "steady": return (Tr.t("Smooth, steady tempo"), "checkmark.seal.fill", Pulse.positive)
         default: return nil
         }
     }

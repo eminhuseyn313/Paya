@@ -63295,6 +63295,46 @@
           }
         }
       }
+    },
+    "minutes" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "dəqiqə"
+          }
+        }
+      }
+    },
+    "Range is shrinking · full reps" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Amplitud azalır · tam təkrar et"
+          }
+        }
+      }
+    },
+    "Uneven tempo · keep it steady" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tempo qeyri-bərabərdir · sabit saxla"
+          }
+        }
+      }
+    },
+    "Smooth, steady tempo" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hamar, sabit tempo"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

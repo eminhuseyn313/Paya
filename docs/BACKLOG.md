@@ -57,3 +57,9 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 
 ## Open ideas
 - None queued. Add new asks here.
+
+## Train tab + watch coaching (build 37)
+- Train: bigger day picker (Today / Done this week), 3 large stat tiles, "Last: 60 kg x 8" on every exercise row — DONE
+- Watch live coaching: live rep counter + soft tap per rep, range-of-motion shrinking cue, uneven tempo cue, steady-tempo praise, lower trust gate (0.6) — DONE
+- Phone shows the same new cues — DONE
+- CLAUDE.md: rules for Claude (never ignore the owner) — DONE

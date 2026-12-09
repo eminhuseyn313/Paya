@@ -116,10 +116,10 @@ struct RepDetector {
 
     /// Rep peaks found so far in the CURRENT set (whole buffer, times from buffer start).
     /// Used by LiveSetCoach; nil until the signal looks repetitive.
-    func liveAnalysis() -> (repTimes: [Double], windowSeconds: Double, confidence: Double)? {
+    func liveAnalysis() -> (repTimes: [Double], windowSeconds: Double, confidence: Double, amplitudes: [Double])? {
         guard inSet, buf.count > Int(sampleRate * minSetSeconds),
               let signal = analyzeSignal(buf) else { return nil }
-        return (signal.repTimes, Double(buf.count) / sampleRate, signal.confidence)
+        return (signal.repTimes, Double(buf.count) / sampleRate, signal.confidence, signal.repAmplitudes)
     }
 
     func analyse(_ samples: [[Double]]) -> Result? {

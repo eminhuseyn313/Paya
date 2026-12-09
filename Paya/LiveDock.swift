@@ -491,6 +491,7 @@ struct PulseSlimExerciseRow: View {
     let number: Int
     let exercise: ExerciseDefinition
     let color: Color
+    var lastText: String? = nil
     let onTap: () -> Void
 
     var body: some View {
@@ -511,6 +512,12 @@ struct PulseSlimExerciseRow: View {
                         .font(.caption)
                         .foregroundColor(Pulse.textSecondary)
                         .lineLimit(1)
+                    if let lastText {
+                        Text(verbatim: lastText)
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(Pulse.textTertiary)
+                            .lineLimit(1)
+                    }
                 }
                 Spacer()
                 Image(systemName: "chevron.down")

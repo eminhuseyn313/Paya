@@ -23,6 +23,9 @@ final class MotionSetDetector {
     private(set) var liveProgress: RepDetector.Progress?
     private(set) var isInSet = false
     private(set) var isRunning = false
+    /// Settled reps seen so far in the current set (live counter on the watch face).
+    private(set) var liveRepCount = 0
+    private var lastTickedReps = 0
 
     /// Tempo taps while a set is in progress; 0 disables the metronome.
     var tempoSeconds: Int {
@@ -105,6 +108,8 @@ final class MotionSetDetector {
     private func clearLiveCue() {
         cueClearTask?.cancel()
         liveCue = nil
+        liveRepCount = 0
+        lastTickedReps = 0
         coach.reset()
     }
 
@@ -116,8 +121,16 @@ final class MotionSetDetector {
         coach.plannedReps = wc.isTimed ? nil : wc.suggestedReps
         coach.pacedByTempo = tempoSeconds > 0
         guard let live = detector.liveAnalysis() else { return }
+        // Live rep counter + one soft tap per newly settled rep (off while the tempo metronome taps).
+        let settled = live.repTimes.filter { live.windowSeconds - $0 >= LiveSetCoach.peakSettleSeconds }.count
+        if live.confidence >= 0.45 {
+            if settled > lastTickedReps, tempoSeconds == 0 { WKInterfaceDevice.current().play(.click) }
+            lastTickedReps = max(lastTickedReps, settled)
+            liveRepCount = settled
+        }
         let cues = coach.update(repTimes: live.repTimes, windowSeconds: live.windowSeconds,
-                                confidence: live.confidence, repOffset: wc.repOffset)
+                                confidence: live.confidence, repOffset: wc.repOffset,
+                                amplitudes: live.amplitudes)
         guard let cue = cues.first else { return }   // at most one cue per tick; others fire on later ticks
         liveCue = cue
         let key: String
@@ -126,6 +139,9 @@ final class MotionSetDetector {
         case .approachingLimit: key = "limit"
         case .tooFast: key = "fast"
         case .pushMore: key = "push"
+        case .rangeShrinking: key = "range"
+        case .uneven: key = "uneven"
+        case .steady: key = "steady"
         }
         if WCSession.default.activationState == .activated, WCSession.default.isReachable {
             WCSession.default.sendMessage(["action": "liveCue", "cue": key], replyHandler: nil, errorHandler: nil)
@@ -139,6 +155,8 @@ final class MotionSetDetector {
                 WKInterfaceDevice.current().play(.click)
             }
         case .tooFast: WKInterfaceDevice.current().play(.directionDown)                    // softer, distinct
+        case .rangeShrinking, .uneven: WKInterfaceDevice.current().play(.retry)
+        case .steady: WKInterfaceDevice.current().play(.success)
         }
         cueClearTask?.cancel()
         cueClearTask = Task { @MainActor [weak self] in

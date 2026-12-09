@@ -1027,7 +1027,12 @@ private struct LogSetPage: View {
         if let cue = detector.liveCue {
             Text(LiveSetCoach.text(for: cue))
                 .font(.pulse(size: 12, weight: .bold, design: .rounded))
-                .foregroundColor(cue == .tooFast ? WatchPulse.warning : WatchPulse.positive)
+                .foregroundColor((cue == .tooFast || cue == .rangeShrinking || cue == .uneven) ? WatchPulse.warning : WatchPulse.positive)
+        } else if detector.isInSet, detector.liveRepCount > 0 {
+            Text("Rep \(detector.liveRepCount)")
+                .font(.pulse(size: 14, weight: .black, design: .rounded))
+                .foregroundColor(WatchPulse.positive)
+                .contentTransition(.numericText())
         } else if let n = repSuggestion {
             Button {
                 reps = n

@@ -649,6 +649,8 @@ struct PulseTrainView: View {
             HStack(spacing: 8) {
                 ForEach(selectableDays, id: \.code) { day in
                     let isSelected = vm.selectedDay.code == day.code
+                    let isToday = day.weekday == Calendar.current.component(.weekday, from: Date())
+                    let doneThisWeek = (lastDone(code: day.code)).map { $0 >= (Calendar.current.dateInterval(of: .weekOfYear, for: Date())?.start ?? .distantFuture) } ?? false
                     Button {
                         withAnimation(Pulse.Motion.standard) {
                             vm.switchDay(to: day, context: modelContext)
@@ -659,14 +661,22 @@ struct PulseTrainView: View {
                             Text(verbatim: DayText.name(day.name))
                                 .font(.pulse(size: 14, weight: .bold, design: .rounded))
                                 .lineLimit(1)
-                            if day.weekday > 0 {
+                            if doneThisWeek {
+                                Label(Tr.t("Done"), systemImage: "checkmark.circle.fill")
+                                    .font(.pulse(size: 12, weight: .semibold))
+                                    .lineLimit(1)
+                            } else if isToday {
+                                Text(verbatim: Tr.t("Today"))
+                                    .font(.pulse(size: 12, weight: .bold))
+                                    .lineLimit(1)
+                            } else if day.weekday > 0 {
                                 Text(verbatim: Tr.t(Calendar.current.weekdaySymbols[day.weekday - 1]))
                                     .font(.pulse(size: 12, weight: .medium))
                                     .lineLimit(1)
                             }
                         }
                         .padding(.horizontal, 14)
-                        .frame(minWidth: 64, minHeight: 54)
+                        .frame(minWidth: 84, minHeight: 60)
                         .background(isSelected ? day.color : Pulse.surfaceFallback)
                         .foregroundColor(isSelected ? .white : Pulse.textSecondary)
                         .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.sm))
@@ -729,14 +739,14 @@ struct PulseTrainView: View {
                 }
 
                 Spacer()
+            }
 
-                // Stats
-                if !exercises.isEmpty {
-                    HStack(spacing: 14) {
-                        trainStat("\(exercises.count)", Tr.t("exercises"))
-                        trainStat("\(totalSets)", Tr.t("sets"))
-                        trainStat("~\(estimatedMin)m", Tr.t("est."))
-                    }
+            // Stats: three big tiles (readable at a glance, like Strong / Hevy)
+            if !exercises.isEmpty {
+                HStack(spacing: 10) {
+                    trainStat("\(exercises.count)", Tr.t("exercises"), icon: "figure.strengthtraining.traditional")
+                    trainStat("\(totalSets)", Tr.t("sets"), icon: "number")
+                    trainStat("~\(estimatedMin)", Tr.t("minutes"), icon: "clock")
                 }
             }
 
@@ -829,16 +839,24 @@ struct PulseTrainView: View {
         .offset(y: hasAppeared ? 0 : 20)
     }
 
-    private func trainStat(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 1) {
+    private func trainStat(_ value: String, _ label: String, icon: String = "circle.fill") -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon)
+                .font(.pulse(size: 13, weight: .semibold))
+                .foregroundColor(Pulse.textTertiary)
             Text(value)
-                .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                .font(.pulse(size: 20, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textPrimary)
                 .monospacedDigit()
             Text(verbatim: label)
-                .font(.pulse(size: 9, weight: .medium))
-                .foregroundColor(Pulse.textTertiary)
+                .font(.pulse(size: 13, weight: .medium))
+                .foregroundColor(Pulse.textSecondary)
         }
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .padding(.vertical, 10)
+        .background(Pulse.surfaceElevatedFallback.opacity(0.6))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Exercise Overview
@@ -874,7 +892,12 @@ struct PulseTrainView: View {
                                     .accessibilityLabel("Collapse")
                                 }
                         } else {
-                            PulseSlimExerciseRow(number: index + 1, exercise: ex, color: vm.selectedDay.color) {
+                            PulseSlimExerciseRow(
+                                number: index + 1, exercise: ex, color: vm.selectedDay.color,
+                                lastText: vm.previousData(for: ex).map {
+                                    Tr.f("Last: %@", LiveFormat.setValue(weightKg: $0.weightKg, reps: $0.reps, exercise: ex, vm: vm, useLbs: appState.profile.prefersLbs))
+                                }
+                            ) {
                                 Haptics.light()
                                 detailExerciseId = ex.id
                             }
