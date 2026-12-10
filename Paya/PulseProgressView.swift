@@ -323,6 +323,7 @@ struct PulseProgressView: View {
         Group {
             WeeklySummaryShareCard()
             MonthWrappedCard(sessions: viewModel.allSessions)
+            HabitGridCard(sessions: viewModel.allSessions)
         }
         RecentPRsCard(sessions: viewModel.allSessions)
         if !PlateauEngine.detect(sessions: viewModel.allSessions).isEmpty {

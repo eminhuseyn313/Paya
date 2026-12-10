@@ -63465,6 +63465,206 @@
           }
         }
       }
+    },
+    "Train hard" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sərt məşq et"
+          }
+        }
+      }
+    },
+    "Train light" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüngül məşq et"
+          }
+        }
+      }
+    },
+    "Strain" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gərginlik"
+          }
+        }
+      }
+    },
+    "so far" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "indiyə qədər"
+          }
+        }
+      }
+    },
+    "Aim for %lld–%lld today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün hədəf: %lld–%lld"
+          }
+        }
+      }
+    },
+    "Recovery is good. A good day to push." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa yaxşıdır. Bu gün güclü məşq üçün yaxşı gündür."
+          }
+        }
+      }
+    },
+    "Recovery is okay. Train, but keep some effort in reserve." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa normaldır. Məşq et, amma bir az ehtiyat saxla."
+          }
+        }
+      }
+    },
+    "Your body is asking for recovery. Walk, stretch, sleep well." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bədənin bərpa istəyir. Gəz, uza, yaxşı yat."
+          }
+        }
+      }
+    },
+    "No recovery data yet. Go by how you feel." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hələ bərpa məlumatı yoxdur. Hisslərinə görə hərəkət et."
+          }
+        }
+      }
+    },
+    "Workouts" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşqlər"
+          }
+        }
+      }
+    },
+    "Protein goal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zülal hədəfi"
+          }
+        }
+      }
+    },
+    "%lld days in a row" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ardıcıl %lld gün"
+          }
+        }
+      }
+    },
+    "Best: %lld" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ən yaxşı: %lld"
+          }
+        }
+      }
+    },
+    "Not met" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yerinə yetirilməyib"
+          }
+        }
+      }
+    },
+    "Met" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yerinə yetirilib"
+          }
+        }
+      }
+    },
+    "Deep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dərin"
+          }
+        }
+      }
+    },
+    "REM" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "REM"
+          }
+        }
+      }
+    },
+    "Great sleep. Your body is ready for a hard session today." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əla yuxu. Bədənin bu gün sərt məşqa hazırdır."
+          }
+        }
+      }
+    },
+    "Decent night. An earlier wind-down tonight will help deep sleep." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yaxşı gecə. Bu gecə daha erkən sakitləşmək dərin yuxuya kömək edər."
+          }
+        }
+      }
+    },
+    "Short night. Keep today's training lighter and aim for an earlier bedtime." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qısa gecə. Bu gün məşqi yüngül saxla və daha erkən yat."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

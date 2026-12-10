@@ -184,6 +184,7 @@ struct PulseDashboardView: View {
 
             if moreExpanded {
                 VStack(spacing: 24) {
+                    StrainCard(readiness: hasReadiness ? readinessScore : nil)
                     if nextAction != .weekly { WeeklyReviewCard { showWeeklyReview = true } }
                     if nextAction != .checkIn { heroInsightCard }
                     todayFocus

@@ -74,4 +74,8 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Month Wrapped: workout-frequency bubble calendar with month arrows, colours per workout type, tap-to-filter — DONE (Progress > Overview)
 - Energy balance + macro donut + fibre card — DONE (Nutrition > Insights)
 - Already in app (kept): readiness ring hero, training-load zones (ACWR), cycle card, watch live coach
-- Next from docs/DESIGN_PLAN.md: Strain score, Train/Rest decision, widgets, habit grids, sleep/stress screens
+- Strain score + daily call (Train hard / light / Rest) with range — DONE (Home > More for today)
+- Habit grid, 6 months, Workouts + Protein goal, streak + best — DONE (Progress > Overview)
+- Sleep score ring + coach tip — DONE (Health tab)
+- Widgets: Recovery, Nutrition, Hydration, Training already exist — kept
+- Stress screen: needs a stress data source (no stress metric in app yet) — HRV-based stress view is the next candidate

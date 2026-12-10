@@ -641,7 +641,10 @@ struct PulseHealthView: View {
                         meaning: "Most adults do best with 7–9 hours. Consistency matters as much as the total.")
                 })
 
-            SleepTrackerCard(vm: vm, appState: appState, modelContext: modelContext)
+            Group {
+                SleepScoreCard()
+                SleepTrackerCard(vm: vm, appState: appState, modelContext: modelContext)
+            }
             JointPainCard(vm: vm, appState: appState, modelContext: modelContext)
             if appState.flareEngineEnabled {
                 FlareDayToggle(vm: vm, appState: appState, modelContext: modelContext)
