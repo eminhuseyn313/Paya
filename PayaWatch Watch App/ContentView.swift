@@ -19,6 +19,8 @@ struct ContentView: View {
                 TabView(selection: $selectedPage) {
                     TodayView(onStartPlannedWorkout: { selectedPage = 1 })
                         .tag(0)
+                    TodayRingsGlanceView()
+                        .tag(8)
                     StartWorkoutView()
                         .tag(1)
                     ReadinessGlanceView()

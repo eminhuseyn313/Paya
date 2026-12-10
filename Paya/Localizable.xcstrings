@@ -64373,6 +64373,106 @@
           }
         }
       }
+    },
+    "Workout done" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşq bitdi"
+          }
+        }
+      }
+    },
+    "No new records today. Steady work counts." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün yeni rekord yoxdur. Sabit iş də sayılır."
+          }
+        }
+      }
+    },
+    "1 new record" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 yeni rekord"
+          }
+        }
+      }
+    },
+    "%lld new records" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld yeni rekord"
+          }
+        }
+      }
+    },
+    "Estimated max %@, was %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Təxmini maksimum %@, əvvəl %@ idi"
+          }
+        }
+      }
+    },
+    "Pure bodyweight work. Nice." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yalnız öz çəkinlə iş. Əla."
+          }
+        }
+      }
+    },
+    "%@ vs last time" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ötən dəfədən %@"
+          }
+        }
+      }
+    },
+    "Total lifted: %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cəmi qaldırılan: %@"
+          }
+        }
+      }
+    },
+    "First time with this workout. Next time you will see how it compares." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu məşq ilk dəfədir. Növbəti dəfə müqayisəni görəcəksən."
+          }
+        }
+      }
+    },
+    "Muscles hit" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İşləyən əzələlər"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

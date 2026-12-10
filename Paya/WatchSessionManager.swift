@@ -390,9 +390,10 @@ final class WatchSessionManager: NSObject {
     /// Push the phone's baseline-relative readiness score to the watch so it
     /// doesn't have to fall back on absolute-threshold guesswork (population
     /// averages for HRV/RHR miss personal baselines by a wide margin).
-    func pushReadiness(score: Int, band: String, recommendation: String?) {
+    func pushReadiness(score: Int, band: String, recommendation: String?,
+                       sleepScore: Int? = nil, effortScore: Int? = nil) {
         guard isFullyConnected, WCSession.default.activationState == .activated else {
-            pendingReadiness = (score, band, recommendation)
+            pendingReadiness = (score, band, recommendation, sleepScore, effortScore)
             return
         }
         pendingReadiness = nil
@@ -401,6 +402,10 @@ final class WatchSessionManager: NSObject {
         context["readinessBand"] = band
         context["readinessRecommendation"] = recommendation ?? ""
         context["readinessTimestamp"] = Date()
+        // Sleep + Effort scores for the watch's three-ring glance.
+        // Removed when unknown so the watch shows "–", not a stale number.
+        if let sleepScore { context["sleepScore"] = sleepScore } else { context.removeValue(forKey: "sleepScore") }
+        if let effortScore { context["effortScore"] = effortScore } else { context.removeValue(forKey: "effortScore") }
         sendContext(context, tag: "context")
     }
 
@@ -435,7 +440,7 @@ final class WatchSessionManager: NSObject {
     /// snapshot matters — older ones are stale by definition.
     private var pendingSnapshot: WatchSessionSnapshot? = nil
     private var pendingWaterMl: Int? = nil
-    private var pendingReadiness: (score: Int, band: String, recommendation: String?)? = nil
+    private var pendingReadiness: (score: Int, band: String, recommendation: String?, sleepScore: Int?, effortScore: Int?)? = nil
 
     /// Retry any queued pushes — called when reachability flips to true.
     private func flushPendingPushes() {
@@ -451,7 +456,8 @@ final class WatchSessionManager: NSObject {
         }
         if let r = pendingReadiness {
             pendingReadiness = nil
-            pushReadiness(score: r.score, band: r.band, recommendation: r.recommendation)
+            pushReadiness(score: r.score, band: r.band, recommendation: r.recommendation,
+                          sleepScore: r.sleepScore, effortScore: r.effortScore)
         }
     }
 

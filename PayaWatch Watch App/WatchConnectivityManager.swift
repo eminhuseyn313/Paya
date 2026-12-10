@@ -84,6 +84,9 @@ final class WatchConnectivityManager: NSObject {
     var phoneReadinessBand: String? = nil
     var phoneReadinessRecommendation: String? = nil
     var phoneReadinessTimestamp: Date? = nil
+    // Sleep + Effort scores (0...100) from the phone, for the 3-ring glance.
+    var phoneSleepScore: Int? = nil
+    var phoneEffortScore: Int? = nil
 
     // Rest timer — end date + total duration from the phone, counted down
     // locally by SessionView (against its own ticking `now`) so there's no
@@ -564,6 +567,8 @@ final class WatchConnectivityManager: NSObject {
             phoneReadinessBand = context["readinessBand"] as? String
             phoneReadinessRecommendation = context["readinessRecommendation"] as? String
             phoneReadinessTimestamp = context["readinessTimestamp"] as? Date
+            phoneSleepScore = context["sleepScore"] as? Int
+            phoneEffortScore = context["effortScore"] as? Int
         }
 
         // Mirror into the App Group so the watch face complication (a

@@ -2494,6 +2494,26 @@
           }
         }
       }
+    },
+    "Recovery" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa"
+          }
+        }
+      }
+    },
+    "Effort" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səy"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

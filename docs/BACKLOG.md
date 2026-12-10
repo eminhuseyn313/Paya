@@ -104,3 +104,11 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Progress: 3 panes + More (Records, Training load, History, Patterns), merged PR cards, plain load card, Month recap story header with Share, rest-days note.
 - Fixed: literal \n in four background properties (compile errors from build 45).
 - NOT done: PR-first finish summary (SessionCelebrationView untouched), watch 3-ring glance, story-style monthly push, ACWRCard small text, Home removed DailyWhyCard.
+
+## Watch 3-ring glance
+- Watch: Recovery / Sleep / Effort rings page after Today (TodayRingsGlanceView). Phone sends sleepScore + effortScore with readiness. "–" when no data. Azerbaijani pairs in docs/design/strings_watch.json — DONE (not compiled)
+
+## Build 47
+- Finish-workout screen: records first, neutral volume vs last time (never negative), muscles hit, Share, one Done button; extra stats behind "More details".
+- Watch: 3-ring glance page (Recovery / Sleep / Effort), phone now sends sleepScore and effortScore.
+- Still open: monthly recap push notification, widgets unverified, watch rep counter accuracy unproven.

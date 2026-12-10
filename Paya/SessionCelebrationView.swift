@@ -53,7 +53,7 @@ struct SessionCelebrationView: View {
     private var volumeKg: Double { data?.volumeKg ?? 0 }
     private var hasVolume: Bool { data?.hasVolume ?? false }
     private var comparison: WeightComparison { WeightComparison.best(for: volumeKg) }
-    private var heroColor: Color { hasVolume ? comparison.glowColor : Pulse.positive }
+    private var heroColor: Color { Pulse.positive }
 
     private func weightText(_ kg: Double) -> String {
         let v = useLbs ? kg * 2.20462 : kg
@@ -75,12 +75,6 @@ struct SessionCelebrationView: View {
             )
             .scaleEffect(pulseScale)
             .ignoresSafeArea()
-
-            if !reduceMotion && isCelebration {
-                CelebrationParticles(color: heroColor, phase: particlePhase)
-                    .opacity(showContent ? 1 : 0)
-                    .ignoresSafeArea()
-            }
 
             if let d = data {
                 ScrollView(showsIndicators: false) {
@@ -133,9 +127,6 @@ struct SessionCelebrationView: View {
             withAnimation(.easeOut(duration: 0.4).delay(0.8)) { showButton = true }
             if !reduceMotion {
                 withAnimation(.easeInOut(duration: 2.0).repeatForever(autoreverses: true)) { pulseScale = 1.08 }
-                if isCelebration {
-                    withAnimation(.linear(duration: 20).repeatForever(autoreverses: false)) { particlePhase = 1 }
-                }
             }
         }
         .onDisappear { CelebrationPending.isShowing = false }
@@ -166,115 +157,172 @@ struct SessionCelebrationView: View {
         .frame(maxHeight: .infinity, alignment: .top)
     }
 
+    // 1. Big title with the day name.
     private func hero(_ d: SessionSummaryData) -> some View {
-        VStack(spacing: 0) {
-            Text(isCelebration ? "SESSION COMPLETE" : "SESSION SUMMARY")
-                .font(.pulse(size: 11, weight: .heavy, design: .rounded))
-                .tracking(3)
-                .foregroundColor(heroColor.opacity(0.7))
-                .opacity(showContent ? 1 : 0)
-                .offset(y: showContent ? 0 : 10)
-
-            if !isCelebration {
-                Text(Self.dateLine(session.date))
-                    .font(.pulse(size: 12, weight: .medium))
-                    .foregroundColor(Pulse.textTertiary)
-                    .padding(.top, 6)
-            }
-
-            ZStack {
-                Circle().fill(heroColor.opacity(0.08)).frame(width: 130, height: 130).scaleEffect(pulseScale)
-                Circle().fill(heroColor.opacity(0.04)).frame(width: 168, height: 168).scaleEffect(pulseScale * 0.95)
-                Image(systemName: d.hasVolume ? comparison.sfSymbol : "figure.strengthtraining.traditional")
-                    .font(.pulse(size: 60, weight: .medium))
-                    .foregroundStyle(LinearGradient(colors: [heroColor, heroColor.opacity(0.6)],
-                                                    startPoint: .top, endPoint: .bottom))
-                    .shadow(color: heroColor.opacity(0.5), radius: 20)
-            }
-            .frame(height: 170)
-            .padding(.top, 14)
-            .scaleEffect(showContent ? 1 : 0.5)
-            .opacity(showContent ? 1 : 0)
-
-            VStack(spacing: 6) {
-                if d.hasVolume {
-                    Text(volumeString)
-                        .font(.pulse(size: 52, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                    Text(Tr.f("Total %@ lifted", unit))
-                        .font(.pulse(size: 15, weight: .medium))
-                        .foregroundColor(Pulse.textSecondary)
-                } else {
-                    Text("\(d.totalReps)")
-                        .font(.pulse(size: 52, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
-                    Text("total reps crushed")
-                        .font(.pulse(size: 15, weight: .medium))
-                        .foregroundColor(Pulse.textSecondary)
-                }
-                if let v = d.verdict {
-                    Text(v.headline)
-                        .font(.pulse(size: 16, weight: .semibold))
-                        .foregroundColor(.white.opacity(0.92))
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 10)
-                }
-            }
-            .opacity(showContent ? 1 : 0)
-            .offset(y: showContent ? 0 : 20)
+        VStack(spacing: 6) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.pulse(size: 44, weight: .semibold))
+                .foregroundColor(heroColor)
+                .shadow(color: heroColor.opacity(0.5), radius: 16)
+            Text(Tr.t("Workout done"))
+                .font(.pulse(size: 34, weight: .heavy, design: .rounded))
+                .foregroundColor(.white)
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.7)
+            Text(isCelebration ? SessionSummaryData.weekdayName(session.date)
+                               : Self.dateLine(session.date))
+                .font(.pulse(size: 15, weight: .semibold))
+                .foregroundColor(Pulse.textSecondary)
         }
+        .frame(maxWidth: .infinity)
+        .opacity(showContent ? 1 : 0)
+        .offset(y: showContent ? 0 : 12)
     }
 
     @ViewBuilder
     private func content(_ d: SessionSummaryData) -> some View {
-        // One duration for the whole screen (the watch's when it recorded this session).
-        HStack(spacing: 0) {
-            StatPill(label: "Duration", value: SessionSummaryData.clock(d.durationSec))
-            StatPill(label: "Sets", value: d.rowSets > d.completedSets ? "\(d.completedSets)/\(d.rowSets)" : "\(d.completedSets)")
-            StatPill(label: "Exercises", value: "\(d.exerciseCount)")
-        }
-        .opacity(showComparison ? 1 : 0)
-
-        weekChips(d)
-            .opacity(showComparison ? 1 : 0)
-
         Group {
-            if let w = d.watch { WatchRecordedCard(summary: w) }
-
-            if d.hasVolume {
-                LiftEquivalentCard(volumeKg: d.volumeKg, prefersLbs: useLbs, sessionId: session.id)
-            } else {
-                VStack(spacing: 8) {
-                    Text("Pure bodyweight power")
-                        .font(.pulse(size: 20, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
-                    Text(Tr.f("You moved your own body through %lld reps across %lld sets", d.totalReps, d.completedSets))
-                        .font(.pulse(size: 13, weight: .medium))
-                        .foregroundColor(Pulse.textTertiary)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(20)
-                .frame(maxWidth: .infinity)
-                .background(RoundedRectangle(cornerRadius: 20).fill(Color.white.opacity(0.06))
-                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(heroColor.opacity(0.2), lineWidth: 1)))
-            }
-
-            changedCard(d)
-            if isCelebration { nextCard(d) }
+            recordsCard(d)      // 2. personal records first
+            volumeCard(d)       // 3. volume vs last time
+            musclesCard()       // 4. muscles hit
         }
-        .scaleEffect(showComparison ? 1 : 0.94)
+        .scaleEffect(showComparison ? 1 : 0.96)
         .opacity(showComparison ? 1 : 0)
 
-        // Re-opened from History or the calendar: the sets and muscles are the point.
+        // Re-opened from History or the calendar: the sets are the point.
         if !isCelebration {
             SessionExercisesCard(session: session, useLbs: useLbs)
-            BodyHeatmapCard(session: session)
         }
 
         moreSection(d)
+    }
+
+    // 2. Personal records (existing detection: SessionSummaryData.prs).
+    @ViewBuilder
+    private func recordsCard(_ d: SessionSummaryData) -> some View {
+        if d.prs.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                PulseCapsLabel(title: Tr.t("Personal records"), icon: "trophy.fill", tint: Pulse.textSecondary)
+                Text(Tr.t("No new records today. Steady work counts."))
+                    .font(.pulse(size: 16, weight: .semibold))
+                    .foregroundColor(Pulse.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .pulseCard(tint: Pulse.recovery)
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                PulseCapsLabel(title: Tr.t("Personal records"), icon: "trophy.fill", tint: Pulse.nutrition)
+                Text(d.prs.count == 1 ? Tr.t("1 new record") : Tr.f("%lld new records", d.prs.count))
+                    .font(.pulse(size: 24, weight: .heavy, design: .rounded))
+                    .foregroundColor(.white)
+                ForEach(d.prs.prefix(3)) { pr in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: pr.name)
+                            .font(.pulse(size: 16, weight: .bold))
+                            .foregroundColor(Pulse.textPrimary)
+                        Text(Tr.f("Estimated max %@, was %@", weightText(pr.e1rmKg), weightText(pr.previousKg)))
+                            .font(.pulse(size: 13, weight: .medium))
+                            .foregroundColor(Pulse.textSecondary)
+                    }
+                }
+                if d.prs.count > 3 {
+                    Text(Tr.f("+%lld more personal bests", d.prs.count - 3))
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.textTertiary)
+                }
+            }
+            .pulseCard(tint: Pulse.nutrition)
+        }
+    }
+
+    /// Last time's volume, worked back from this session and the verdict's % change.
+    private func lastTimeKg(_ d: SessionSummaryData) -> Double? {
+        guard d.hasVolume, let pct = d.verdict?.volumeDeltaPercent else { return nil }
+        let factor = 1 + pct / 100
+        guard factor > 0.01 else { return nil }
+        let prev = d.volumeKg / factor
+        return prev > 10 ? prev : nil
+    }
+
+    // 3. Volume vs last time. Never leads with a negative number.
+    private func volumeCard(_ d: SessionSummaryData) -> some View {
+        let pct = d.verdict?.volumeDeltaPercent
+        let prev = lastTimeKg(d)
+        return VStack(alignment: .leading, spacing: 6) {
+            PulseCapsLabel(title: Tr.t("Volume"), icon: "scalemass.fill", tint: Pulse.hydration)
+            if !d.hasVolume {
+                Text(Tr.f("%lld reps", d.totalReps))
+                    .font(.pulse(size: 30, weight: .heavy, design: .rounded))
+                    .foregroundColor(.white)
+                Text(Tr.t("Pure bodyweight work. Nice."))
+                    .font(.pulse(size: 14, weight: .medium))
+                    .foregroundColor(Pulse.textSecondary)
+            } else if let pct, let prev, pct >= 5 {
+                HStack(spacing: 6) {
+                    Image(systemName: "arrow.up.right")
+                        .font(.pulse(size: 22, weight: .heavy))
+                    Text(Tr.f("%@ vs last time", "+\(Int(pct.rounded()))%"))
+                        .font(.pulse(size: 30, weight: .heavy, design: .rounded))
+                }
+                .foregroundColor(Pulse.positive)
+                Text(Tr.f("Total lifted: %@", weightText(d.volumeKg)))
+                    .font(.pulse(size: 15, weight: .semibold))
+                    .foregroundColor(Pulse.textPrimary)
+                Text(Tr.f("Last time: %@", weightText(prev)))
+                    .font(.pulse(size: 14, weight: .medium))
+                    .foregroundColor(Pulse.textSecondary)
+            } else if let prev {
+                Text(Tr.f("Total lifted: %@", weightText(d.volumeKg)))
+                    .font(.pulse(size: 26, weight: .heavy, design: .rounded))
+                    .foregroundColor(.white)
+                    .minimumScaleFactor(0.7).lineLimit(1)
+                Text(Tr.f("Last time: %@", weightText(prev)))
+                    .font(.pulse(size: 15, weight: .medium))
+                    .foregroundColor(Pulse.textSecondary)
+            } else {
+                Text(Tr.f("Total lifted: %@", weightText(d.volumeKg)))
+                    .font(.pulse(size: 26, weight: .heavy, design: .rounded))
+                    .foregroundColor(.white)
+                    .minimumScaleFactor(0.7).lineLimit(1)
+                Text(Tr.t("First time with this workout. Next time you will see how it compares."))
+                    .font(.pulse(size: 14, weight: .medium))
+                    .foregroundColor(Pulse.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .pulseCard(tint: Pulse.hydration)
+    }
+
+    // 4. Muscles hit (same helpers as the Muscle Map card).
+    @ViewBuilder
+    private func musclesCard() -> some View {
+        let sets = MuscleWork.sets(for: session)
+        if !sets.isEmpty {
+            let colors = MuscleWork.colors(sets)
+            let names: [String] = sets.sorted { $0.value > $1.value }.map { Tr.t($0.key.displayName) }
+            VStack(alignment: .leading, spacing: 10) {
+                PulseCapsLabel(title: Tr.t("Muscles hit"), icon: "figure.strengthtraining.traditional", tint: Pulse.critical)
+                HStack(alignment: .center, spacing: 14) {
+                    BodyFigureView(isFront: true, regionColors: colors, fillOpacity: 0.65, height: 150)
+                    BodyFigureView(isFront: false, regionColors: colors, fillOpacity: 0.65, height: 150)
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(Array(names.prefix(5)), id: \.self) { name in
+                            Text(verbatim: name)
+                                .font(.pulse(size: 14, weight: .semibold))
+                                .foregroundColor(Pulse.textPrimary)
+                                .lineLimit(1)
+                        }
+                        if names.count > 5 {
+                            Text(verbatim: "+\(names.count - 5)")
+                                .font(.pulse(size: 13, weight: .semibold))
+                                .foregroundColor(Pulse.textTertiary)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+            .pulseCard(tint: Pulse.critical)
+        }
     }
 
     private func weekChips(_ d: SessionSummaryData) -> some View {
@@ -290,55 +338,12 @@ struct SessionCelebrationView: View {
 
     private func chip(_ icon: String, _ text: String, _ color: Color) -> some View {
         HStack(spacing: 5) {
-            Image(systemName: icon).font(.pulse(size: 11, weight: .bold))
-            Text(text).font(.pulse(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            Image(systemName: icon).font(.pulse(size: 13, weight: .bold))
+            Text(text).font(.pulse(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
         }
         .foregroundColor(color)
         .padding(.horizontal, 10).padding(.vertical, 6)
         .background(Capsule().fill(color.opacity(0.14)))
-    }
-
-    // What improved / what dropped.
-    private func changedCard(_ d: SessionSummaryData) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("What changed", "arrow.up.right.circle.fill", Pulse.positive)
-            if !d.prs.isEmpty {
-                ForEach(d.prs.prefix(3)) { pr in
-                    HStack(alignment: .top, spacing: 8) {
-                        Text("🏆").font(.pulse(size: 14))
-                        Text(Tr.f("New personal best: %@ (estimated max %@, was %@)",
-                                  pr.name, weightText(pr.e1rmKg), weightText(pr.previousKg)))
-                            .font(.pulse(size: 13, weight: .medium))
-                            .foregroundColor(Pulse.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                if d.prs.count > 3 {
-                    Text(Tr.f("+%lld more personal bests", d.prs.count - 3))
-                        .font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
-                }
-            }
-            if let v = d.verdict, let pct = v.volumeDeltaPercent,
-               let b = v.bullets.first(where: { $0.metric == .volume }) {
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: pct >= 5 ? "arrow.up.right" : (pct <= -5 ? "arrow.down.right" : "equal"))
-                        .font(.pulse(size: 12, weight: .bold))
-                        .foregroundColor(pct >= 5 ? Pulse.positive : (pct <= -5 ? Pulse.warning : Pulse.textSecondary))
-                        .frame(width: 18)
-                    Text(b.text)
-                        .font(.pulse(size: 13, weight: .medium))
-                        .foregroundColor(Pulse.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } else if d.prs.isEmpty {
-                Text("First session of this type logged, so there is nothing to compare yet. Next time you will see what improved.")
-                    .font(.pulse(size: 13))
-                    .foregroundColor(Pulse.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .payaCard(padding: 14)
     }
 
     // What's next: recovery + next planned day + protein tip.
@@ -359,7 +364,7 @@ struct SessionCelebrationView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text("Rule-of-thumb suggestions based on your plan, not medical advice.")
-                .font(.pulse(size: 10)).foregroundColor(Pulse.textTertiary)
+                .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .payaCard(padding: 14)
@@ -385,12 +390,23 @@ struct SessionCelebrationView: View {
             .font(.pulse(size: 13, weight: .semibold))
             .foregroundColor(Pulse.textSecondary)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
+            .frame(minHeight: 44)
         }
         .opacity(showComparison ? 1 : 0)
 
         if showMore {
             VStack(spacing: 16) {
+                HStack(spacing: 0) {
+                    StatPill(label: "Duration", value: SessionSummaryData.clock(d.durationSec))
+                    StatPill(label: "Sets", value: d.rowSets > d.completedSets ? "\(d.completedSets)/\(d.rowSets)" : "\(d.completedSets)")
+                    StatPill(label: "Exercises", value: "\(d.exerciseCount)")
+                }
+                weekChips(d)
+                if let w = d.watch { WatchRecordedCard(summary: w) }
+                if d.hasVolume {
+                    LiftEquivalentCard(volumeKg: d.volumeKg, prefersLbs: useLbs, sessionId: session.id)
+                }
+                if isCelebration { nextCard(d) }
                 if let v = d.verdict {
                     let extra = v.bullets.filter { $0.metric != .volume }
                     if !extra.isEmpty || v.dataNote != nil {
@@ -401,7 +417,7 @@ struct SessionCelebrationView: View {
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             if let n = v.dataNote {
-                                Text(n).font(.pulse(size: 11)).foregroundColor(Pulse.textTertiary)
+                                Text(n).font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -413,8 +429,8 @@ struct SessionCelebrationView: View {
                 hrSection(d)
                 if isCelebration {
                     SessionExercisesCard(session: session, useLbs: useLbs)
-                    BodyHeatmapCard(session: session)
                 }
+                BodyHeatmapCard(session: session)
             }
             .transition(.opacity.combined(with: .move(edge: .top)))
         }
@@ -440,28 +456,27 @@ struct SessionCelebrationView: View {
         }
     }
 
+    // 5. Share + one big Done button.
     private var bottomButtons: some View {
         VStack(spacing: 10) {
-            Button { showShare = true } label: {
-                Label("Share workout", systemImage: "square.and.arrow.up")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(isCelebration ? .white : .black)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(isCelebration ? Color.white.opacity(0.12) : heroColor)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-            }
             Button {
                 if isCelebration { CelebrationPending.clear() }
                 onContinue()
             } label: {
-                Text(isCelebration ? "Continue" : "Done")
-                    .font(.headline.weight(.bold))
-                    .foregroundColor(isCelebration ? .black : .white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 15)
-                    .background(isCelebration ? heroColor : Color.white.opacity(0.12))
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                Text(Tr.t("Done"))
+                    .font(.pulse(size: 18, weight: .bold))
+                    .foregroundColor(.black)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(heroColor)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            }
+            Button { showShare = true } label: {
+                Label(Tr.t("Share workout"), systemImage: "square.and.arrow.up")
+                    .font(.pulse(size: 15, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(Color.white.opacity(0.12))
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
         }
         .padding(.horizontal, 24)
@@ -493,7 +508,7 @@ private struct StatPill: View {
                 .foregroundColor(.white)
                 .monospacedDigit()
             Text(Tr.t(label))
-                .font(.pulse(size: 10, weight: .semibold))
+                .font(.pulse(size: 13, weight: .semibold))
                 .foregroundColor(Pulse.textTertiary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

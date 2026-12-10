@@ -905,10 +905,28 @@ struct PulseDashboardView: View {
                 )
                 // Push the phone's baseline-relative score to the watch so
                 // it doesn't have to guess from population-average thresholds
+                // Sleep score + Effort score use the same maths as the Home hero
+                // (TodayRingsHero.load in PulseKit.swift).
+                var watchSleepScore: Int? = nil
+                let bio = BiometricStore.shared.today
+                let sleepTotal = bio?.sleepHours ?? 0
+                if sleepTotal > 0 {
+                    var sc = Int((100 * min(1, sleepTotal / 8)).rounded())
+                    if let deep = bio?.sleepDeep, let rem = bio?.sleepREM {
+                        sc = Int((60 * min(1, sleepTotal / 8) + 20 * min(1, (deep / sleepTotal) / 0.15) + 20 * min(1, (rem / sleepTotal) / 0.22)).rounded())
+                    }
+                    watchSleepScore = sc
+                }
+                let effortSince = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
+                let effortSessions = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
+                    predicate: #Predicate { $0.date >= effortSince }))) ?? []
+                let watchEffort = StrainEngine.today(sessions: effortSessions, readiness: readiness.score).score
                 WatchSessionManager.shared.pushReadiness(
                     score: readiness.score,
                     band: readiness.band.rawValue,
-                    recommendation: readiness.recommendation
+                    recommendation: readiness.recommendation,
+                    sleepScore: watchSleepScore,
+                    effortScore: watchEffort
                 )
             }
             WatchHealthPush.pushFlareAndBriefing(
