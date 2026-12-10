@@ -35,9 +35,11 @@ cat > "$B/ExportOptions.plist" <<PL
 </dict></plist>
 PL
 
-if [ -d "$B/Paya.xcarchive" ] && [ -f "$B/pending" ]; then
-  echo "Re-using the finished build (no rebuild needed)."
+HEAD_NOW=$(git rev-parse HEAD)
+if [ -d "$B/Paya.xcarchive" ] && [ -f "$B/pending" ] && [ "$(cat "$B/pending_commit" 2>/dev/null)" = "$HEAD_NOW" ]; then
+  echo "Re-using the finished build of THIS code (no rebuild needed)."
 else
+  rm -rf "$B/Paya.xcarchive" "$B/pending" "$B/pending_commit"
   CUR=$(grep -m1 -o 'CURRENT_PROJECT_VERSION = [0-9]*' "$PBX" | grep -o '[0-9]*$')
   NEW=$((CUR + 1))
   echo "Build $CUR -> $NEW"
@@ -48,6 +50,7 @@ else
     -destination 'generic/platform=iOS' -archivePath "$B/Paya.xcarchive" \
     -allowProvisioningUpdates "${AUTH[@]}" -quiet
   echo "$NEW" > "$B/pending"
+  echo "$HEAD_NOW" > "$B/pending_commit"
 fi
 
 echo "Uploading to App Store Connect..."
@@ -55,4 +58,4 @@ xcodebuild -exportArchive -archivePath "$B/Paya.xcarchive" \
   -exportOptionsPlist "$B/ExportOptions.plist" -exportPath "$B/export" \
   -allowProvisioningUpdates "${AUTH[@]}"
 echo "Done: build $(cat "$B/pending") uploaded. Wait for Apple's processing email, then add it to your TestFlight group."
-rm -rf "$B/Paya.xcarchive" "$B/pending"
+rm -rf "$B/Paya.xcarchive" "$B/pending" "$B/pending_commit"

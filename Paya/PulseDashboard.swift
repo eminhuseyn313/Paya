@@ -184,7 +184,6 @@ struct PulseDashboardView: View {
 
             if moreExpanded {
                 VStack(spacing: 24) {
-                    StrainCard(readiness: hasReadiness ? readinessScore : nil)
                     if nextAction != .weekly { WeeklyReviewCard { showWeeklyReview = true } }
                     if nextAction != .checkIn { heroInsightCard }
                     todayFocus
@@ -208,29 +207,43 @@ struct PulseDashboardView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 24) {
 
-                        // 1. Greeting
-                        greetingBar
-                            .padding(.top, 8)
+                        Group {
+                            // 1. Greeting
+                            greetingBar
+                                .padding(.top, 8)
 
-                        // 2. Score + one sentence. Details are one tap away.
-                        heroReadiness
+                            // 2. Score + one sentence. Details are one tap away.
+                            heroReadiness
 
-                        if nextAction == .flare { nextActionCard }
+                            // 2b. Virtual Coach: one sentence of advice
+                            CoachChipCard(text: viewModel.readiness?.recommendation)
+
+                            if nextAction == .flare { nextActionCard }
+                        }
 
                         // 3. Today's workout
                         todayWorkoutCard
 
-                        // 4. Vitals at a glance
-                        vitalsOrbs
+                        // 4. Today's numbers, always visible: strain, sleep, stress
+                        Group {
+                            StrainCard(readiness: hasReadiness ? readinessScore : nil)
+                            SleepScoreCard()
+                            StressCard()
+                        }
 
-                        if nextAction == .checkIn || nextAction == .weekly { nextActionCard }
+                        Group {
+                            // 5. Vitals at a glance
+                            vitalsOrbs
 
-                        // 5. Consistency + fast logging
-                        weekPulse
-                        quickActions
+                            if nextAction == .checkIn || nextAction == .weekly { nextActionCard }
 
-                        // 6. Everything else, one tap deeper
-                        moreToday
+                            // 6. Consistency + fast logging
+                            weekPulse
+                            quickActions
+
+                            // 7. Everything else, one tap deeper
+                            moreToday
+                        }
 
                         Spacer().frame(height: 56)
                     }

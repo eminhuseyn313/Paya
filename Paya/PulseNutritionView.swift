@@ -70,6 +70,9 @@ struct PulseNutritionView: View {
                         // ━━━ Hero: Macro Rings ━━━
                         heroMacros
 
+                        // ━━━ Energy balance + macro donut ━━━
+                        MacroBalanceCard(log: vm.todaysLog)
+
                         // ━━━ Section Picker ━━━
                         pulseSectionPicker
 
@@ -484,7 +487,6 @@ struct PulseNutritionView: View {
 
     @ViewBuilder
     private var insightsSection: some View {
-        MacroBalanceCard(log: vm.todaysLog)
         NutritionStreakCard()
         NutritionTrendCard()
         EnergyFoodCard(modelContext: modelContext)

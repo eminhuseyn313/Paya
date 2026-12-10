@@ -80,3 +80,10 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Widgets: Recovery, Nutrition, Hydration, Training already exist — kept
 - Stress card (HRV + resting HR vs your own baseline, 7-day bars, honest 'estimate' note) — DONE (Health tab)
 - Watch rest screen: +30s and Skip buttons side by side — DONE (build 42)
+
+## Visible redesign pass (build 43)
+- Home: Virtual Coach card + Strain, Sleep and Stress cards always visible under today's workout — DONE
+- Health: Sleep + Stress cards right under the hero — DONE
+- Nutrition: Energy balance + macro donut under the rings on every section — DONE
+- Progress: Month Wrapped + Habit grid right under the hero — DONE
+- release.sh: reuses a finished build only if it is from the same code commit (stale builds were reaching TestFlight) — DONE

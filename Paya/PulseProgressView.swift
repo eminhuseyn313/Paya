@@ -315,16 +315,16 @@ struct PulseProgressView: View {
             latestRecordHero
         }
         journeyHero
+        Group {
+            MonthWrappedCard(sessions: viewModel.allSessions)
+            HabitGridCard(sessions: viewModel.allSessions)
+        }
         rangePicker
 
         if viewModel.totalSessionCount < 6 { unlockCard }
 
         paneHeader("This week", "What changed lately")
-        Group {
-            WeeklySummaryShareCard()
-            MonthWrappedCard(sessions: viewModel.allSessions)
-            HabitGridCard(sessions: viewModel.allSessions)
-        }
+        WeeklySummaryShareCard()
         RecentPRsCard(sessions: viewModel.allSessions)
         if !PlateauEngine.detect(sessions: viewModel.allSessions).isEmpty {
             PlateauCard(sessions: viewModel.allSessions)

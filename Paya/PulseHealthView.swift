@@ -138,6 +138,12 @@ struct PulseHealthView: View {
                             NarrativeCard(narrative: narrative, isLoading: narrativeLoading)
                         }
 
+                        // ━━━ 2b. Sleep and stress, always visible ━━━
+                        VStack(spacing: 16) {
+                            SleepScoreCard()
+                            StressCard()
+                        }
+
                         // ━━━ 3. Glance (vitals) → log today → everything else folded ━━━
                         vitalsSection
                         logTodaySection
@@ -641,11 +647,7 @@ struct PulseHealthView: View {
                         meaning: "Most adults do best with 7–9 hours. Consistency matters as much as the total.")
                 })
 
-            Group {
-                SleepScoreCard()
-                StressCard()
-                SleepTrackerCard(vm: vm, appState: appState, modelContext: modelContext)
-            }
+            SleepTrackerCard(vm: vm, appState: appState, modelContext: modelContext)
             JointPainCard(vm: vm, appState: appState, modelContext: modelContext)
             if appState.flareEngineEnabled {
                 FlareDayToggle(vm: vm, appState: appState, modelContext: modelContext)

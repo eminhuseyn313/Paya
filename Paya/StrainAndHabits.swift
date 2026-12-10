@@ -418,3 +418,32 @@ struct StressCard: View {
         }
     }
 }
+
+
+// MARK: - Virtual Coach chip (one sentence)
+
+struct CoachChipCard: View {
+    let text: String?
+    var body: some View {
+        if let text, !text.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Label(Tr.t("Virtual Coach"), systemImage: "brain.head.profile")
+                    .font(.pulse(size: 13, weight: .bold))
+                    .foregroundColor(Pulse.nutrition)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 32)
+                    .background(Pulse.nutrition.opacity(0.14))
+                    .clipShape(Capsule())
+                Text(verbatim: Tr.t(text))
+                    .font(.pulse(size: 16, weight: .medium))
+                    .foregroundColor(Pulse.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Pulse.nutrition.opacity(0.07))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Pulse.nutrition.opacity(0.2), lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+    }
+}

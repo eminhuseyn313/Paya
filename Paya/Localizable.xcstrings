@@ -63715,6 +63715,16 @@
           }
         }
       }
+    },
+    "Virtual Coach" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Virtual məşqçi"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
