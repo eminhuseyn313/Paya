@@ -216,7 +216,7 @@ struct PulseDashboardView: View {
                             heroReadiness
 
                             // 2b. Virtual Coach: one sentence of advice
-                            CoachChipCard(text: viewModel.readiness?.recommendation)
+                            CoachChipCard(text: viewModel.readiness?.recommendation ?? "Check in with how you feel, then pick today's plan.")
 
                             if nextAction == .flare { nextActionCard }
                         }

@@ -63725,6 +63725,46 @@
           }
         }
       }
+    },
+    "Log a workout and your effort for today shows up here." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşq qeyd et, bu günkü gücün burada görünəcək."
+          }
+        }
+      }
+    },
+    "Wear your Apple Watch to bed and last night's sleep score shows up here." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yatarkən Apple Watch tax, dünən gecənin yuxu balı burada görünəcək."
+          }
+        }
+      }
+    },
+    "Needs a few days of heart rate variability from Apple Health. Wear your watch." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Health-dən bir neçə günlük HRV lazımdır. Saatı tax."
+          }
+        }
+      }
+    },
+    "Check in with how you feel, then pick today's plan." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Özünü necə hiss etdiyini seç, sonra bu günün planını seç."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

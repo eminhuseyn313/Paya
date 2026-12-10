@@ -117,6 +117,9 @@ struct StrainCard: View {
                 .background(c.opacity(0.08))
                 .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(c.opacity(0.25), lineWidth: 1))
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            } else {
+                MetricEmptyCard(title: Tr.t("Strain"), icon: "bolt.fill", tint: Pulse.energy,
+                                message: Tr.t("Log a workout and your effort for today shows up here."))
             }
         }
         .onAppear {
@@ -272,7 +275,10 @@ struct SleepScoreCard: View {
 
     var body: some View {
         Group {
-            if total > 0 {
+            if total <= 0 {
+                MetricEmptyCard(title: Tr.t("Sleep"), icon: "bed.double.fill", tint: Pulse.hydration,
+                                message: Tr.t("Wear your Apple Watch to bed and last night's sleep score shows up here."))
+            } else {
                 let c: Color = score >= 80 ? Pulse.positive : (score >= 60 ? Pulse.nutrition : Pulse.hydration)
                 VStack(alignment: .leading, spacing: 14) {
                     Label(Tr.t("Sleep"), systemImage: "bed.double.fill")
@@ -362,7 +368,10 @@ struct StressCard: View {
 
     var body: some View {
         Group {
-            if let v = today {
+            if today == nil {
+                MetricEmptyCard(title: Tr.t("Stress"), icon: "brain.head.profile", tint: Pulse.nutrition,
+                                message: Tr.t("Needs a few days of heart rate variability from Apple Health. Wear your watch."))
+            } else if let v = today {
                 let c = StressEngine.color(v)
                 VStack(alignment: .leading, spacing: 14) {
                     Label(Tr.t("Stress"), systemImage: "brain.head.profile")
@@ -445,5 +454,36 @@ struct CoachChipCard: View {
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Pulse.nutrition.opacity(0.2), lineWidth: 1))
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
+    }
+}
+
+
+/// Friendly placeholder so a card never silently disappears.
+struct MetricEmptyCard: View {
+    let title: String
+    let icon: String
+    let tint: Color
+    let message: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(title, systemImage: icon)
+                .font(.pulse(size: 13, weight: .bold))
+                .foregroundColor(Pulse.textSecondary)
+                .textCase(.uppercase)
+            HStack(spacing: 14) {
+                Circle().stroke(tint.opacity(0.25), style: StrokeStyle(lineWidth: 8, dash: [3, 6]))
+                    .frame(width: 56, height: 56)
+                    .overlay(Image(systemName: icon).foregroundColor(tint.opacity(0.7)))
+                Text(verbatim: message)
+                    .font(.pulse(size: 14))
+                    .foregroundColor(Pulse.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tint.opacity(0.06))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(tint.opacity(0.18), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
