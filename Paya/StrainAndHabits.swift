@@ -335,3 +335,83 @@ struct SleepScoreCard: View {
         }
     }
 }
+
+// MARK: - Stress (from your own HRV + resting heart rate vs your 14-day baseline)
+
+/// HEURISTIC, not a medical measure: lower HRV and higher resting HR than YOUR normal read as higher body stress.
+enum StressEngine {
+    static func index(zHRV: Double?, zRHR: Double?) -> Int? {
+        guard zHRV != nil || zRHR != nil else { return nil }
+        let v = 40 - 18 * (zHRV ?? 0) + 12 * (zRHR ?? 0)
+        return Int(max(0, min(100, v)).rounded())
+    }
+    static func label(_ v: Int) -> String {
+        v < 35 ? Tr.t("Low stress") : (v < 65 ? Tr.t("Medium stress") : Tr.t("High stress"))
+    }
+    static func color(_ v: Int) -> Color {
+        v < 35 ? Pulse.positive : (v < 65 ? Pulse.nutrition : Pulse.energy)
+    }
+}
+
+struct StressCard: View {
+    @State private var today: Int?
+    @State private var week: [(date: Date, value: Int)] = []
+
+    var body: some View {
+        Group {
+            if let v = today {
+                let c = StressEngine.color(v)
+                VStack(alignment: .leading, spacing: 14) {
+                    Label(Tr.t("Stress"), systemImage: "brain.head.profile")
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.textSecondary)
+                        .textCase(.uppercase)
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text("\(v)")
+                            .font(.pulse(size: 40, weight: .bold, design: .rounded))
+                            .foregroundColor(c)
+                        Text(StressEngine.label(v))
+                            .font(.pulse(size: 17, weight: .semibold))
+                            .foregroundColor(Pulse.textPrimary)
+                    }
+                    if week.count > 1 {
+                        HStack(alignment: .bottom, spacing: 8) {
+                            ForEach(Array(week.enumerated()), id: \.offset) { _, p in
+                                VStack(spacing: 4) {
+                                    RoundedRectangle(cornerRadius: 4)
+                                        .fill(StressEngine.color(p.value))
+                                        .frame(height: max(6, CGFloat(p.value) / 100 * 60))
+                                    Text(verbatim: String(p.date.formatted(.dateTime.weekday(.narrow))))
+                                        .font(.pulse(size: 13))
+                                        .foregroundColor(Pulse.textTertiary)
+                                }
+                                .frame(maxWidth: .infinity)
+                            }
+                        }
+                        .frame(height: 84, alignment: .bottom)
+                    }
+                    Text(Tr.t("Based on your HRV and resting heart rate compared with your own normal. It is an estimate, not a medical measure."))
+                        .font(.pulse(size: 13))
+                        .foregroundColor(Pulse.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(c.opacity(0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            }
+        }
+        .onAppear(perform: load)
+    }
+
+    private func load() {
+        let s = BiometricStore.shared
+        today = StressEngine.index(zHRV: s.zScoreToday(for: .hrv), zRHR: s.zScoreToday(for: .restingHR))
+        let hrv = Dictionary(uniqueKeysWithValues: s.recentZScores(for: .hrv, days: 7).map { (Calendar.current.startOfDay(for: $0.date), $0.z) })
+        let rhr = Dictionary(uniqueKeysWithValues: s.recentZScores(for: .restingHR, days: 7).map { (Calendar.current.startOfDay(for: $0.date), $0.z) })
+        let keys = Set(hrv.keys).union(rhr.keys).sorted()
+        week = keys.compactMap { d in
+            StressEngine.index(zHRV: hrv[d], zRHR: rhr[d]).map { (date: d, value: $0) }
+        }
+    }
+}

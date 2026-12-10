@@ -643,6 +643,7 @@ struct PulseHealthView: View {
 
             Group {
                 SleepScoreCard()
+                StressCard()
                 SleepTrackerCard(vm: vm, appState: appState, modelContext: modelContext)
             }
             JointPainCard(vm: vm, appState: appState, modelContext: modelContext)

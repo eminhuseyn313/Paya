@@ -63665,6 +63665,46 @@
           }
         }
       }
+    },
+    "Low stress" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aşağı stress"
+          }
+        }
+      }
+    },
+    "Medium stress" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Orta stress"
+          }
+        }
+      }
+    },
+    "High stress" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüksək stress"
+          }
+        }
+      }
+    },
+    "Based on your HRV and resting heart rate compared with your own normal. It is an estimate, not a medical measure." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "HRV və istirahət pulsunun öz normalınla müqayisəsinə əsaslanır. Bu təxmindir, tibbi ölçmə deyil."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

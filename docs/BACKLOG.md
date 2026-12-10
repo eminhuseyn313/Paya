@@ -78,4 +78,4 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Habit grid, 6 months, Workouts + Protein goal, streak + best — DONE (Progress > Overview)
 - Sleep score ring + coach tip — DONE (Health tab)
 - Widgets: Recovery, Nutrition, Hydration, Training already exist — kept
-- Stress screen: needs a stress data source (no stress metric in app yet) — HRV-based stress view is the next candidate
+- Stress card (HRV + resting HR vs your own baseline, 7-day bars, honest 'estimate' note) — DONE (Health tab)
