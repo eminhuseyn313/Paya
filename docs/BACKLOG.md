@@ -94,3 +94,13 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Every card using pulseSurface / pulseSurfaceGlow now uses the new style (Train hero, Progress, Health lists, week strip).
 - Strain, Sleep, Stress, Wrapped, Macro, Habit cards use the same style.
 - Each tab has its own colour glow (Home state, Train orange, Nutrition amber, Health pink, Progress green).
+
+## Build 46: team redesign (benchmark + UX audit + product review, 4 developers, 1 reviewer)
+- Docs: docs/design/00_SPEC.md, 01_benchmark.md, 02_ux_audit.md, 03_product.md.
+- Home: Today hero (Recovery/Sleep/Effort rings + decision), one big action button, Coach card with Ask Paya, weekly streak card (rest days allowed), vital tiles, Stress. Removed: vitals orbs, driver strip, Why sheet, watch pill, journey banner, quick chips, duplicate focus/insight cards, DailyWhyCard from More.
+- Train: week strip is the day picker (duplicate removed), 44pt targets, 13pt text, volume-vs-last only when positive.
+- Nutrition: protein hero, one Log food button, Repeat yesterday, Log again chips, first-meal empty state.
+- Health: hero action (sleep + Log how you feel), plain-word section titles, Connect Apple Health card, duplicate sleep tile removed.
+- Progress: 3 panes + More (Records, Training load, History, Patterns), merged PR cards, plain load card, Month recap story header with Share, rest-days note.
+- Fixed: literal \n in four background properties (compile errors from build 45).
+- NOT done: PR-first finish summary (SessionCelebrationView untouched), watch 3-ring glance, story-style monthly push, ACWRCard small text, Home removed DailyWhyCard.

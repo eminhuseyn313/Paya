@@ -24,18 +24,30 @@ private enum PulseProgressSection: String, CaseIterable, Identifiable {
     case overview = "Overview"
     case strength = "Strength"
     case body = "Body"
+    case records = "Records"
     case load = "Load"
     case history = "History"
     case insights = "Insights"
     var id: String { rawValue }
 
-    var title: String { Tr.t(rawValue) }
+    var title: String {
+        switch self {
+        case .overview: return Tr.t("Overview")
+        case .strength: return Tr.t("Strength")
+        case .body: return Tr.t("Body")
+        case .records: return Tr.t("Records")
+        case .load: return Tr.t("Training load")
+        case .history: return Tr.t("History")
+        case .insights: return Tr.t("Patterns")
+        }
+    }
 
     var icon: String {
         switch self {
         case .overview: return "square.grid.2x2.fill"
         case .strength: return "trophy.fill"
         case .body: return "figure.stand"
+        case .records: return "trophy.fill"
         case .load: return "chart.bar.fill"
         case .history: return "calendar"
         case .insights: return "lightbulb.fill"
@@ -47,6 +59,7 @@ private enum PulseProgressSection: String, CaseIterable, Identifiable {
         case .overview: return Pulse.positive
         case .strength: return Pulse.nutrition
         case .body: return Pulse.ai
+        case .records: return Pulse.warning
         case .load: return Pulse.energy
         case .history: return Pulse.hydration
         case .insights: return Pulse.recovery
@@ -59,7 +72,8 @@ private enum PulseProgressSection: String, CaseIterable, Identifiable {
         case .overview: return ""
         case .strength: return Tr.t("Standards, lift trends, personal records")
         case .body: return Tr.t("Weight, composition, measurements, photos")
-        case .load: return Tr.t("Volume, fatigue, heart rate, session trends")
+        case .records: return Tr.t("Every personal best in one list")
+        case .load: return Tr.t("How hard you train and how well you recover")
         case .history: return Tr.t("Calendar, session log, milestones, patterns")
         case .insights: return Tr.t("Gym brain and what your data connects")
         }
@@ -140,6 +154,7 @@ struct PulseProgressView: View {
                                 case .overview: overviewPane
                                 case .strength: strengthPane
                                 case .body: bodyPane
+                                case .records: recordsPane
                                 case .load: loadPane
                                 case .history: historyPane
                                 case .insights: insightsPane
@@ -182,7 +197,9 @@ struct PulseProgressView: View {
 
     // MARK: - Background
 
-    private var progressBackground: some View {\n        ZStack {\n            PulseTabGlow(tint: Pulse.positive)
+    private var progressBackground: some View {
+        ZStack {
+            PulseTabGlow(tint: Pulse.positive)
             Circle()
                 .fill(Pulse.positive.opacity(0.04))
                 .frame(width: 350, height: 350)
@@ -200,7 +217,7 @@ struct PulseProgressView: View {
 
     private var progressSectionPicker: some View {
         let core: [PulseProgressSection] = [.overview, .strength, .body]
-        let more: [PulseProgressSection] = [.load, .history, .insights]
+        let more: [PulseProgressSection] = [.records, .load, .history, .insights]
         let moreSelected = more.contains(section)
         return HStack(spacing: 8) {
             ForEach(core) { s in
@@ -234,7 +251,7 @@ struct PulseProgressView: View {
     private func chipLabel(_ icon: String, _ title: String, selected: Bool, color: Color) -> some View {
         HStack(spacing: 5) {
             Image(systemName: icon)
-                .font(.pulse(size: 11, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
             Text(title)
                 .font(.pulse(size: 13, weight: selected ? .bold : .medium))
                 .lineLimit(1)
@@ -261,7 +278,7 @@ struct PulseProgressView: View {
                 .font(.pulse(size: 15, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textPrimary)
             Text(Tr.t(takeaway))
-                .font(.pulse(size: 12))
+                .font(.pulse(size: 13))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -278,7 +295,7 @@ struct PulseProgressView: View {
                     Haptics.select()
                 } label: {
                     Text(r.label)
-                        .font(.pulse(size: 12, weight: range == r ? .bold : .medium))
+                        .font(.pulse(size: 13, weight: range == r ? .bold : .medium))
                         .foregroundColor(range == r ? Pulse.textPrimary : Pulse.textTertiary)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(range == r ? Color.white.opacity(0.10) : Color.clear)
@@ -321,13 +338,8 @@ struct PulseProgressView: View {
 
         if viewModel.totalSessionCount < 6 { unlockCard }
 
-        paneHeader("This week", "What changed lately")
+        paneHeader("This week", "Your week in short")
         WeeklySummaryShareCard()
-        RecentPRsCard(sessions: viewModel.allSessions)
-        if !PlateauEngine.detect(sessions: viewModel.allSessions).isEmpty {
-            PlateauCard(sessions: viewModel.allSessions)
-        }
-
         PulseCollapsible(title: "Consistency & trophies", icon: "flame.fill", color: Pulse.energy) {
             ConsistencyScoreCard(sessions: viewModel.allSessions, plannedPerWeek: TrainingDayStore.all(context: modelContext).count)
             TrophyCaseCard()
@@ -341,6 +353,10 @@ struct PulseProgressView: View {
     @ViewBuilder
     private var latestRecordHero: some View {
         if let pr = ProgressAnalytics.recentPRs(sessions: viewModel.allSessions, daysBack: 14).first {
+            Button {
+                withAnimation(Pulse.Motion.standard) { section = .records }
+                Haptics.select()
+            } label: {
             HStack(spacing: 14) {
                 Image(systemName: "trophy.fill")
                     .font(.pulse(size: 26, weight: .bold))
@@ -361,9 +377,14 @@ struct PulseProgressView: View {
                         .foregroundColor(Pulse.textSecondary)
                 }
                 Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.pulse(size: 13, weight: .bold))
+                    .foregroundColor(Pulse.textTertiary)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .pulseSurface(padding: 16)
+            }
+            .buttonStyle(PulsePress())
         }
     }
 
@@ -422,7 +443,7 @@ struct PulseProgressView: View {
                     Image(systemName: h.icon)
                         .font(.pulse(size: 14, weight: .bold))
                         .foregroundColor(h.tone)
-                        .frame(width: 30, height: 30)
+                        .frame(width: 32, height: 32)
                         .background(h.tone.opacity(0.14))
                         .clipShape(Circle())
                     Text(h.text)
@@ -456,7 +477,7 @@ struct PulseProgressView: View {
             if viewModel.totalWeightChange != 0 {
                 HStack(spacing: 8) {
                     Image(systemName: viewModel.totalWeightChange > 0 ? "arrow.up.right" : "arrow.down.right")
-                        .font(.pulse(size: 11, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.recovery)
                     Text(Tr.f("%+.1f kg total", viewModel.totalWeightChange))
                         .font(.pulse(size: 13, weight: .semibold))
@@ -464,7 +485,7 @@ struct PulseProgressView: View {
                     if viewModel.weeklyWeightChange != 0 {
                         Text("·").foregroundColor(Pulse.textTertiary)
                         Text(Tr.f("%+.1f kg/week", viewModel.weeklyWeightChange))
-                            .font(.pulse(size: 12, weight: .medium))
+                            .font(.pulse(size: 13, weight: .medium))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
@@ -477,7 +498,7 @@ struct PulseProgressView: View {
 
             // Lifetime totals kept (previously the hero numbers).
             Text(Tr.f("Lifetime: %d sessions · %@ kg", viewModel.totalSessionCount, compactVolume(lifetimeVolume)))
-                .font(.pulse(size: 11, weight: .medium))
+                .font(.pulse(size: 13, weight: .medium))
                 .foregroundColor(Pulse.textTertiary)
                 .frame(maxWidth: .infinity)
         }
@@ -497,13 +518,13 @@ struct PulseProgressView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(label)
-                .font(.pulse(size: 10, weight: .medium))
+                .font(.pulse(size: 13, weight: .medium))
                 .foregroundColor(Pulse.textTertiary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             if let delta {
                 Text(delta)
-                    .font(.pulse(size: 10, weight: .semibold))
+                    .font(.pulse(size: 13, weight: .semibold))
                     .foregroundColor(Pulse.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -614,7 +635,7 @@ struct PulseProgressView: View {
     private var unlockCard: some View {
         let hasRepeat = headline?.hasTrend ?? false
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Unlock more insights")
+            Text(Tr.t("Unlock more insights"))
                 .font(.pulse(size: 14, weight: .bold))
                 .foregroundColor(Pulse.textPrimary)
             unlockRow(done: hasRepeat, text: Tr.t("Log the same lift in two periods to see your strength trend"))
@@ -631,7 +652,7 @@ struct PulseProgressView: View {
                 .font(.pulse(size: 14))
                 .foregroundColor(done ? Pulse.positive : Pulse.textTertiary)
             Text(text)
-                .font(.pulse(size: 12))
+                .font(.pulse(size: 13))
                 .foregroundColor(done ? Pulse.textTertiary : Pulse.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -659,13 +680,13 @@ struct PulseProgressView: View {
                                 .font(.pulse(size: 14, weight: .semibold))
                                 .foregroundColor(Pulse.textPrimary)
                             Text(s.blurb)
-                                .font(.pulse(size: 11))
+                                .font(.pulse(size: 13))
                                 .foregroundColor(Pulse.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right")
-                            .font(.pulse(size: 11, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     .padding(.horizontal, 16)
@@ -690,15 +711,9 @@ struct PulseProgressView: View {
         StrengthStandardsCard(sessions: viewModel.allSessions)
         ExerciseProgressionCard(sessions: viewModel.allSessions)
 
-        PulseCollapsible(title: "Personal records", icon: "trophy.fill", color: Pulse.nutrition) {
-            PersonalBestTimelineCard()
-            PRWallCard(sessions: viewModel.allSessions)
-            PRTimelineCard(sessions: viewModel.allSessions)
-            VolumePRCard(sessions: viewModel.allSessions)
-            VolumeLandmarkCard(sessions: viewModel.allSessions)
-        }
+        recordsLinkRow
 
-        PulseCollapsible(title: "Strength analysis", icon: "chart.line.uptrend.xyaxis", color: Pulse.hydration) {
+        PulseCollapsible(title: "Strength details", icon: "chart.line.uptrend.xyaxis", color: Pulse.hydration) {
             StrengthRadarCard(sessions: viewModel.allSessions)
             StrengthToWeightCard(sessions: viewModel.allSessions)
             EstimatedOneRMCard(sessions: viewModel.allSessions)
@@ -707,7 +722,7 @@ struct PulseProgressView: View {
             ExerciseAlternativesCard(sessions: viewModel.allSessions)
         }
 
-        PulseCollapsible(title: "Muscle & recovery", icon: "figure.strengthtraining.traditional", color: Pulse.positive) {
+        PulseCollapsible(title: "Muscles", icon: "figure.strengthtraining.traditional", color: Pulse.positive) {
             WeeklyBodyMapCard(sessions: viewModel.allSessions)
             MuscleRecoveryInsightCard(sessions: viewModel.allSessions)
             if !PlateauEngine.detect(sessions: viewModel.allSessions).isEmpty {
@@ -716,11 +731,49 @@ struct PulseProgressView: View {
         }
     }
 
+    // MARK: - Records (one list: latest, then every record view inside one fold)
+
+    private var recordsLinkRow: some View {
+        Button {
+            withAnimation(Pulse.Motion.standard) { section = .records }
+            Haptics.select()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "trophy.fill")
+                    .font(.pulse(size: 15))
+                    .foregroundColor(Pulse.warning)
+                Text(Tr.t("See all my records"))
+                    .font(.pulse(size: 15, weight: .semibold))
+                    .foregroundColor(Pulse.textPrimary)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.pulse(size: 13, weight: .bold))
+                    .foregroundColor(Pulse.textTertiary)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .pulseSurface(padding: 14)
+        }
+        .buttonStyle(PulsePress())
+    }
+
+    @ViewBuilder
+    private var recordsPane: some View {
+        paneHeader("My records", "Your personal bests, newest first")
+        RecentPRsCard(sessions: viewModel.allSessions)
+        PRWallCard(sessions: viewModel.allSessions)
+        PulseCollapsible(title: "More record views", icon: "trophy.fill", color: Pulse.nutrition) {
+            PRTimelineCard(sessions: viewModel.allSessions)
+            PersonalBestTimelineCard()
+            VolumePRCard(sessions: viewModel.allSessions)
+            VolumeLandmarkCard(sessions: viewModel.allSessions)
+        }
+    }
+
     // MARK: - Body
 
     @ViewBuilder
     private var bodyPane: some View {
-        paneHeader("Body", "Weight is the headline; the rest explains it")
+        paneHeader("Body", "Your weight first, the rest explains it")
         ProgressWeightChart(vm: viewModel)
 
         CardCarousel {
@@ -742,11 +795,11 @@ struct PulseProgressView: View {
                                 .foregroundColor(Pulse.ai)
                         }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Body Tracking")
+                            Text(Tr.t("Body Tracking"))
                                 .font(.pulse(size: 14, weight: .semibold))
                                 .foregroundColor(Pulse.textPrimary)
-                            Text("Measurements & progress photos")
-                                .font(.pulse(size: 11))
+                            Text(Tr.t("Measurements & progress photos"))
+                                .font(.pulse(size: 13))
                                 .foregroundColor(Pulse.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -754,7 +807,7 @@ struct PulseProgressView: View {
                         HStack {
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.pulse(size: 11, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -770,13 +823,13 @@ struct PulseProgressView: View {
 
     @ViewBuilder
     private var loadPane: some View {
-        paneHeader("Training load", "How hard you train and how well you recover")
+        paneHeader("Training load", "Are you doing enough, and not too much?")
         rangePicker
         let ss = rangeSessions
-        WorkoutIntensityScoreCard(sessions: ss)
+        loadSummaryCard
         ACWRCard()
 
-        PulseCollapsible(title: "Volume & periodization", icon: "chart.bar.fill", color: Pulse.ai) {
+        PulseCollapsible(title: "Volume and variety", icon: "chart.bar.fill", color: Pulse.ai) {
             PeriodizationCard(sessions: ss)
             WeeklyVolumeTrendCard(sessions: ss)
             RepRangeAnalysisCard(sessions: ss)
@@ -785,14 +838,15 @@ struct PulseProgressView: View {
             WeeklyLoadCard(sessions: ss)
         }
 
-        PulseCollapsible(title: "Fatigue & recovery", icon: "battery.75percent", color: Pulse.warning) {
+        PulseCollapsible(title: "Tiredness and rest", icon: "battery.75percent", color: Pulse.warning) {
+            WorkoutIntensityScoreCard(sessions: ss)
             FatigueIndexCard(sessions: ss)
             MuscleFreshnessMap(sessions: ss)
             MuscleBalanceCard(sessions: ss)
             RestTimeAnalyticsCard(sessions: ss)
         }
 
-        PulseCollapsible(title: "Heart rate & biometrics", icon: "heart.fill", color: Pulse.vitals) {
+        PulseCollapsible(title: "Heart rate", icon: "heart.fill", color: Pulse.vitals) {
             HRZoneDistributionCard(sessions: ss)
             PersonalHRZoneCard()
             TrimpTimelineCard(sessions: ss)
@@ -803,13 +857,42 @@ struct PulseProgressView: View {
             WatchReportCard()
         }
 
-        PulseCollapsible(title: "Session trends", icon: "clock.fill", color: Pulse.recovery) {
+        PulseCollapsible(title: "Session notes", icon: "clock.fill", color: Pulse.recovery) {
             RPETrendCard(sessions: ss)
             MoodPerformanceCard()
             SessionDurationTrendCard(sessions: ss)
             SessionBaselinesCard(sessions: ss)
             FeltVsMeasuredCard(sessions: ss)
         }
+    }
+
+    /// One plain sentence + three numbers for the chosen range (no jargon).
+    private var loadSummaryCard: some View {
+        let ss = rangeSessions
+        let weeks = max(1.0, Double(range.days ?? 84) / 7.0)
+        let perWeek = Double(ss.count) / weeks
+        let vol = volume(of: ss)
+        let sentence: String
+        if ss.isEmpty {
+            sentence = Tr.t("No workouts in this period yet. One session starts your trend.")
+        } else if perWeek >= 3 {
+            sentence = Tr.t("Steady training. Keep one easy day each week.")
+        } else {
+            sentence = Tr.t("A gentle pace. Add one more session when you feel ready.")
+        }
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(sentence)
+                .font(.pulse(size: 17, weight: .bold, design: .rounded))
+                .foregroundColor(Pulse.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 0) {
+                journeyStat(value: "\(ss.count)", label: Tr.t("Workouts"), delta: nil, color: Pulse.energy)
+                journeyStat(value: String(format: "%.1f", perWeek), label: Tr.t("Per week"), delta: nil, color: Pulse.positive)
+                journeyStat(value: compactVolume(vol), label: Tr.t("Volume (kg)"), delta: nil, color: Pulse.nutrition)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pulseCard(tint: Pulse.energy, radius: 24, padding: 16)
     }
 
     // MARK: - History
@@ -820,13 +903,13 @@ struct PulseProgressView: View {
         TrainingCalendarV2()
         SessionHistoryCardV2()
 
-        PulseCollapsible(title: "History & milestones", icon: "star.fill", color: Pulse.nutrition) {
+        PulseCollapsible(title: "Milestones", icon: "star.fill", color: Pulse.nutrition) {
             WorkoutMilestonesCard(sessions: viewModel.allSessions)
             TrainingHeatmapCard()
             WeeklyVolumeChart(vm: viewModel)
         }
 
-        PulseCollapsible(title: "Training patterns", icon: "calendar", color: Pulse.hydration) {
+        PulseCollapsible(title: "How you train", icon: "calendar", color: Pulse.hydration) {
             TrainingTimeAnalysisCard()
                 .requiresPro()
             ExercisePreferenceCard()
@@ -840,7 +923,7 @@ struct PulseProgressView: View {
 
     @ViewBuilder
     private var insightsPane: some View {
-        paneHeader("Insights", "Patterns Paya found in your data (associations, not proof)")
+        paneHeader("Patterns", "What Paya noticed in your data (hints, not proof)")
         GymBrainSummaryCard(sessionCount: viewModel.allSessions.count)
         GymExtrasCard(sessionCount: viewModel.allSessions.count)
         CorrelationInsightsCard()

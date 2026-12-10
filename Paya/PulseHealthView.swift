@@ -125,28 +125,32 @@ struct PulseHealthView: View {
             ZStack {
                 healthBackground
 
+                ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 28) {
+                    VStack(spacing: 24) {
 
-                        // ━━━ 1. Hero: readiness + what to do + source chip ━━━
+                        // ━━━ 1. Hero action: log how you feel (+ last night's sleep) ━━━
+                        checkInHero(proxy: proxy)
+
+                        // ━━━ 2. Sleep, then stress, then recovery ━━━
+                        VStack(spacing: 16) {
+                            SleepScoreCard()
+                            StressCard()
+                        }
+
                         wellnessHero
 
-                        // ━━━ 2. The one insight worth reading (synthesis layer) ━━━
+                        // ━━━ 3. The one insight worth reading (synthesis layer) ━━━
                         // Proactive care-team prompt only appears when data warrants it.
                         VStack(spacing: 12) {
                             CareTeamPromptCard()
                             NarrativeCard(narrative: narrative, isLoading: narrativeLoading)
                         }
 
-                        // ━━━ 2b. Sleep and stress, always visible ━━━
-                        VStack(spacing: 16) {
-                            SleepScoreCard()
-                            StressCard()
-                        }
-
-                        // ━━━ 3. Glance (vitals) → log today → everything else folded ━━━
+                        // ━━━ 4. Glance (vitals) → check in → everything else folded ━━━
                         vitalsSection
                         logTodaySection
+                            .id("healthCheckIn")
                         moreSections
 
                         Spacer().frame(height: 40)
@@ -155,6 +159,7 @@ struct PulseHealthView: View {
                     .padding(.top, 8)
                 }
                 .scrollDismissesKeyboard(.interactively)
+                }
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
@@ -209,7 +214,9 @@ struct PulseHealthView: View {
 
     // MARK: - Background
 
-    private var healthBackground: some View {\n        ZStack {\n            PulseTabGlow(tint: Pulse.vitals)
+    private var healthBackground: some View {
+        ZStack {
+            PulseTabGlow(tint: Pulse.vitals)
             // Calm wellness glow
             BreathingOrb(color: wellnessColor, size: 280)
                 .offset(y: -220)
@@ -247,6 +254,40 @@ struct PulseHealthView: View {
         }
     }
 
+    // MARK: - Hero action
+
+    private func checkInHero(proxy: ScrollViewProxy) -> some View {
+        let sleepLine: String = {
+            if let h = vm.applHealthSleepHours {
+                return Tr.f("You slept %@ h last night", String(format: "%.1f", h))
+            }
+            return Tr.t("Add last night's sleep to see your score")
+        }()
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(verbatim: sleepLine)
+                .font(.pulse(size: 15, weight: .semibold, design: .rounded))
+                .foregroundColor(Pulse.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                Haptics.medium()
+                withAnimation(Pulse.Motion.standard) { proxy.scrollTo("healthCheckIn", anchor: .top) }
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "square.and.pencil")
+                        .font(.pulse(size: 15, weight: .bold))
+                    Text("Log how you feel")
+                        .font(.pulse(size: 16, weight: .bold, design: .rounded))
+                }
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(Pulse.ai, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PulsePrimaryPress())
+        }
+        .pulseCard(tint: Pulse.ai, radius: 24, padding: 16)
+    }
+
     // MARK: - Hero
 
     private var wellnessHero: some View {
@@ -271,7 +312,7 @@ struct PulseHealthView: View {
             }
             .buttonStyle(PulsePress())
             .accessibilityLabel(hasAnyWellnessInput
-                ? Tr.f("Readiness %lld, %@", Int(wellnessScore), Tr.t(wellnessLabel))
+                ? Tr.f("Recovery %lld, %@", Int(wellnessScore), Tr.t(wellnessLabel))
                 : Tr.t("No data yet"))
 
             VStack(alignment: .leading, spacing: 4) {
@@ -300,7 +341,7 @@ struct PulseHealthView: View {
                     Text("How this score is made")
                         .font(.pulse(size: 13, weight: .semibold))
                         .foregroundColor(Pulse.hydration)
-                        .frame(minHeight: 36)
+                        .frame(minHeight: 44)
                 }
                 dataSourceChip
             }
@@ -397,9 +438,9 @@ struct PulseHealthView: View {
                     Circle().fill(s.color).frame(width: 7, height: 7)
                 }
                 Image(systemName: s.icon)
-                    .font(.pulse(size: 12, weight: .semibold))
+                    .font(.pulse(size: 13, weight: .semibold))
                 Text(s.label)
-                    .font(.pulse(size: 12, weight: .semibold))
+                    .font(.pulse(size: 13, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
@@ -438,12 +479,12 @@ struct PulseHealthView: View {
                                actionLabel: String? = nil, action: (() -> Void)? = nil) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon)
-                .font(.pulse(size: 12, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(color)
-                .frame(width: 24, height: 24)
+                .frame(width: 28, height: 28)
                 .background(color.opacity(0.14))
                 .clipShape(Circle())
-            Text(title)
+            Text(verbatim: Tr.t(title))
                 .font(.pulse(size: 18, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textPrimary)
                 .accessibilityAddTraits(.isHeader)
@@ -457,7 +498,7 @@ struct PulseHealthView: View {
                         Text(actionLabel)
                             .font(.pulse(size: 13, weight: .medium))
                         Image(systemName: "chevron.right")
-                            .font(.pulse(size: 10, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                     }
                     .foregroundColor(Pulse.textSecondary)
                     .frame(minHeight: 44)
@@ -548,7 +589,7 @@ struct PulseHealthView: View {
                     })
 
                 HealthVitalTile(
-                    icon: "waveform.path.ecg", label: "HRV",
+                    icon: "waveform.path.ecg", label: Tr.t("Heart recovery"),
                     value: vm.applHealthHRV.map { String(format: "%.0f", $0) }, unit: "ms", color: Pulse.recovery,
                     current: vm.applHealthHRV, series: hrvSeries,
                     // Higher than own baseline = better autonomic recovery
@@ -558,7 +599,7 @@ struct PulseHealthView: View {
                     showsClock: !HealthFreshness.isToday(vm.hrvTimestamp),
                     action: {
                         whyItem = tileWhy(
-                            title: Tr.t("HRV"), valueText: vm.applHealthHRV.map { String(format: "%.0f ms", $0) } ?? "—",
+                            title: Tr.t("Heart recovery (HRV)"), valueText: vm.applHealthHRV.map { String(format: "%.0f ms", $0) } ?? "—",
                             freshness: HealthFreshness.label(for: vm.hrvTimestamp), series: hrvSeries,
                             format: { String(format: "%.0f ms", $0) },
                             meaning: "Higher than your usual generally means your body is recovering well. It varies a lot day to day, so watch the trend.")
@@ -598,23 +639,19 @@ struct PulseHealthView: View {
             }
 
             if !vm.healthKitAuthorized {
-                Button { showAppleHealth = true } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "heart.text.square")
-                            .font(.pulse(size: 13, weight: .semibold))
-                        Text("Connect Apple Health to fill these in")
-                            .font(.pulse(size: 13, weight: .medium))
-                            .multilineTextAlignment(.leading)
-                        Spacer(minLength: 0)
-                    }
-                    .foregroundColor(Pulse.textSecondary)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+                PulseEmptyState(
+                    icon: "heart.text.square",
+                    title: Tr.t("No health data yet"),
+                    message: Tr.t("Connect Apple Health and these tiles fill in by themselves."),
+                    ctaLabel: Tr.t("Connect Apple Health"),
+                    ctaIcon: "heart.fill",
+                    accentColor: Pulse.vitals,
+                    action: { showAppleHealth = true }
+                )
+                .pulseCard(tint: Pulse.vitals, radius: 24, padding: 12)
             }
 
-            PulseCollapsible(title: "Stress & load", icon: "gauge.with.dots.needle.67percent", color: Pulse.vitals) {
+            PulseCollapsible(title: "Body stress", icon: "gauge.with.dots.needle.67percent", color: Pulse.vitals) {
                 // Allostatic load — composite stress accumulation from wearable signals
                 // (McEwen & Stellar 1993, Johns Hopkins 2025, Davy et al. 2024)
                 AllostasisCard()
@@ -625,25 +662,8 @@ struct PulseHealthView: View {
     // MARK: - Log today (the inputs touched daily)
 
     private var logTodaySection: some View {
-        let sleepSeries = VitalSeries.make(history: history, sampleDate: .now, floor: 0.25) { $0.sleepHours }
         return VStack(alignment: .leading, spacing: 12) {
-            sectionHeader("Log today", icon: "square.and.pencil", color: Pulse.ai)
-
-            HealthVitalTile(
-                icon: "moon.fill", label: "Sleep",
-                value: vm.applHealthSleepHours.map { String(format: "%.1f", $0) }, unit: "hrs", color: Pulse.ai,
-                current: vm.applHealthSleepHours, series: sleepSeries,
-                polarity: .higherBetter, deltaFormat: "%+.1f h",
-                freshness: vm.applHealthSleepHours == nil ? nil : Tr.t("Last night"),
-                wide: true,
-                action: {
-                    whyItem = tileWhy(
-                        title: Tr.t("Sleep"), valueText: vm.applHealthSleepHours.map { String(format: "%.1f h", $0) } ?? "—",
-                        freshness: vm.applHealthSleepHours == nil ? nil : Tr.t("Last night"), series: sleepSeries,
-                        format: { String(format: "%.1f h", $0) },
-                        // 7–9 h for adults 18–64 (Hirshkowitz et al. 2015, National Sleep Foundation).
-                        meaning: "Most adults do best with 7–9 hours. Consistency matters as much as the total.")
-                })
+            sectionHeader("Check in today", icon: "square.and.pencil", color: Pulse.ai)
 
             SleepTrackerCard(vm: vm, appState: appState, modelContext: modelContext)
             JointPainCard(vm: vm, appState: appState, modelContext: modelContext)
@@ -662,14 +682,14 @@ struct PulseHealthView: View {
         let energySeries = VitalSeries.make(history: history, sampleDate: nil, partialToday: true, floor: 25) { $0.activeEnergy }
         let profile = ProfileStore.current(context: modelContext)
         return VStack(alignment: .leading, spacing: 10) {
-            PulseCollapsible(title: "Sleep details", icon: "bed.double.fill", color: Pulse.ai) {
+            PulseCollapsible(title: "Sleep", icon: "bed.double.fill", color: Pulse.ai) {
                 SleepStagesCard()
                 // Sleep debt — accumulated deficit with decay model
                 // (Van Dongen 2003), grounded in NSF 7-9h recommendation
                 SleepDebtCard()
             }
 
-            PulseCollapsible(title: "Activity", icon: "figure.walk", color: Pulse.energy) {
+            PulseCollapsible(title: "Movement", icon: "figure.walk", color: Pulse.energy) {
                 moreLink("See all", icon: "list.bullet") { showHealthActivities = true }
             LazyVGrid(columns: tileColumns, spacing: 12) {
                 HealthVitalTile(
@@ -716,7 +736,7 @@ struct PulseHealthView: View {
                 NotesCard(vm: vm, notesText: $notesText, modelContext: modelContext)
             }
 
-            PulseCollapsible(title: "Nutrition & plan", icon: "leaf.fill", color: Pulse.nutrition) {
+            PulseCollapsible(title: "Food plan", icon: "leaf.fill", color: Pulse.nutrition) {
             // Quick-access: AI diet plan — surfaced here so it's not buried
             if profile?.healthJourneyCompleted == true {
                 Button { showSymptomDiet = true } label: {
@@ -729,7 +749,7 @@ struct PulseHealthView: View {
                             .foregroundColor(Pulse.textPrimary)
                         Spacer()
                         Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(size: 13, weight: .semibold))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     .padding(.horizontal, 14)
@@ -765,7 +785,7 @@ struct PulseHealthView: View {
                 }
             }
 
-            PulseCollapsible(title: "Conditions & risk", icon: "cross.case.fill", color: Pulse.critical) {
+            PulseCollapsible(title: "Health notes", icon: "cross.case.fill", color: Pulse.critical) {
                 moreLink("Trend journal", icon: "book.fill") { showTrendJournal = true }
                 FlareRiskFactorsCard()
                 MedicalDisclaimerFooter(kind: .flare)
@@ -786,7 +806,7 @@ struct PulseHealthView: View {
                 Image(systemName: icon).font(.pulse(size: 13, weight: .semibold))
                 Text(verbatim: Tr.t(title)).font(.pulse(size: 13, weight: .semibold))
                 Spacer()
-                Image(systemName: "chevron.right").font(.pulse(size: 11, weight: .bold))
+                Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold))
             }
             .foregroundColor(Pulse.hydration)
             .padding(.horizontal, 12)
@@ -863,16 +883,17 @@ struct PulseCollapsible<Content: View>: View {
                         .clipShape(Circle())
 
                     Text(verbatim: Tr.t(title))
-                        .font(.pulse(size: 14, weight: .semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
 
                     Spacer()
 
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                        .font(.pulse(size: 10, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
                 }
-                .padding(.vertical, 14)
+                .frame(minHeight: 48)
+                .padding(.vertical, 6)
                 .padding(.horizontal, 16)
                 .contentShape(Rectangle())
             }

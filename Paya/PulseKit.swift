@@ -36,7 +36,7 @@ struct PulseCapsLabel: View {
         HStack(spacing: 6) {
             if let icon { Image(systemName: icon).font(.pulse(size: 13, weight: .bold)) }
             Text(verbatim: title).font(.pulse(size: 13, weight: .bold)).textCase(.uppercase).tracking(0.6)
-            if chevron { Image(systemName: "chevron.right").font(.pulse(size: 11, weight: .bold)) }
+            if chevron { Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold)) }
         }
         .foregroundColor(tint)
     }

@@ -198,6 +198,10 @@ struct HabitGridCard: View {
                 Spacer()
             }
             .font(.pulse(size: 13))
+            Text(Tr.t("Rest days are fine. A gap does not undo your progress."))
+                .font(.pulse(size: 13))
+                .foregroundColor(Pulse.textTertiary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .pulseCard(tint: Pulse.positive, radius: 24, padding: 16)
         .onAppear { load() }

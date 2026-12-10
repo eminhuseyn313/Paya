@@ -294,7 +294,7 @@ struct LiveDock: View {
                     Button("Undo") { vm.undoLastLoggedSet() }
                         .font(.pulse(size: 14, weight: .bold))
                         .foregroundColor(Pulse.textSecondary)
-                        .frame(minWidth: 52, minHeight: 32)
+                        .frame(minWidth: 52, minHeight: 44)
                 }
             }
 
@@ -443,11 +443,11 @@ struct ExerciseCounterChip: View {
                     .monospacedDigit()
                     .foregroundColor(Pulse.textPrimary)
                 Image(systemName: "chevron.down")
-                    .font(.pulse(size: 9, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
             }
             .padding(.horizontal, 10)
-            .frame(minHeight: 36)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -464,7 +464,7 @@ struct LiveHeartRateLabel: View {
     var body: some View {
         HStack(spacing: 3) {
             Image(systemName: "heart.fill")
-                .font(.pulse(size: 11))
+                .font(.pulse(size: 13))
                 .foregroundColor(hr.currentBPM == nil ? Pulse.textTertiary : .red)
             if let bpm = hr.currentBPM {
                 Text(verbatim: "\(bpm)")
@@ -472,7 +472,7 @@ struct LiveHeartRateLabel: View {
                     .monospacedDigit()
                     .foregroundColor(hr.currentZone?.color ?? Pulse.textPrimary)
                 Text(verbatim: Tr.t("bpm"))
-                    .font(.pulse(size: 10, weight: .semibold))
+                    .font(.pulse(size: 13, weight: .semibold))
                     .foregroundColor(Pulse.textTertiary)
             } else {
                 Text(verbatim: "--")

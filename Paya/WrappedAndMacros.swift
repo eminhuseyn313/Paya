@@ -41,33 +41,64 @@ struct MonthWrappedCard: View {
         return Tr.f("%lld sessions last month", lastMonth.count)   // never lead with a drop
     }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Label(Tr.t("Workout frequency"), systemImage: "calendar")
-                    .font(.pulse(size: 13, weight: .bold))
-                    .foregroundColor(Pulse.textSecondary)
-                    .textCase(.uppercase)
-                Spacer()
-                Button { monthOffset -= 1; Haptics.select() } label: {
-                    Image(systemName: "chevron.left").frame(width: 44, height: 44)
-                }
-                Text(verbatim: monthTitle)
-                    .font(.pulse(size: 13, weight: .semibold))
-                    .foregroundColor(Pulse.textPrimary)
-                Button { monthOffset = min(0, monthOffset + 1); Haptics.select() } label: {
-                    Image(systemName: "chevron.right").frame(width: 44, height: 44)
-                }
-                .disabled(monthOffset >= 0)
-            }
-            .foregroundColor(Pulse.textSecondary)
+    private var activeDays: Int {
+        Set(thisMonth.map { cal.startOfDay(for: $0.date) }).count
+    }
 
+    private var monthPRCount: Int {
+        guard let end = cal.date(byAdding: .month, value: 1, to: monthStart) else { return 0 }
+        return ProgressAnalytics.recentPRs(sessions: sessions, daysBack: 800)
+            .filter { $0.date >= monthStart && $0.date < end }.count
+    }
+
+    private var monthVolumeKg: Double {
+        var total = 0.0
+        for s in thisMonth {
+            for ex in s.exercises {
+                for st in ex.sets where st.isCompleted { total += st.weightKg * Double(st.reps) }
+            }
+        }
+        return total
+    }
+
+    private var volumeText: String {
+        let v = monthVolumeKg
+        if v >= 1000 { return String(format: "%.1f t", v / 1000) }
+        return String(format: "%.0f kg", v)
+    }
+
+    private var shareText: String {
+        var parts: [String] = []
+        parts.append(Tr.f("My %@ with Paya", monthTitle))
+        parts.append(Tr.f("%lld workouts on %lld days", thisMonth.count, activeDays))
+        if monthPRCount > 0 { parts.append(Tr.f("%lld new personal records", monthPRCount)) }
+        if monthVolumeKg > 0 { parts.append(Tr.f("%@ lifted in total", volumeText)) }
+        return parts.joined(separator: "\n")
+    }
+
+    private var storyHeader: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(verbatim: monthTitle)
+                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                    .foregroundColor(Pulse.textPrimary)
+                Spacer()
+                ShareLink(item: shareText) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "square.and.arrow.up")
+                        Text(Tr.t("Share"))
+                    }
+                    .font(.pulse(size: 14, weight: .semibold))
+                    .foregroundColor(Pulse.textPrimary)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 44)
+                    .background(Color.white.opacity(0.12))
+                    .clipShape(Capsule())
+                }
+            }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: thisMonth.count > lastMonth.count ? "arrow.up" : "flame.fill")
-                    .font(.pulse(size: 18, weight: .bold))
-                    .foregroundColor(Pulse.positive)
                 Text("\(thisMonth.count)")
-                    .font(.pulse(size: 44, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 56, weight: .bold, design: .rounded))
                     .foregroundColor(Pulse.textPrimary)
                 Text(Tr.t("workouts"))
                     .font(.pulse(size: 17, weight: .medium))
@@ -76,6 +107,58 @@ struct MonthWrappedCard: View {
             Text(deltaText)
                 .font(.pulse(size: 14))
                 .foregroundColor(Pulse.textSecondary)
+            HStack(spacing: 8) {
+                storyChip("\(activeDays)", Tr.t("active days"))
+                storyChip("\(monthPRCount)", Tr.t("records"))
+                if monthVolumeKg > 0 { storyChip(volumeText, Tr.t("lifted")) }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(
+            LinearGradient(colors: [Pulse.energy.opacity(0.30), Pulse.positive.opacity(0.14)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+    }
+
+    private func storyChip(_ value: String, _ label: String) -> some View {
+        VStack(spacing: 2) {
+            Text(verbatim: value)
+                .font(.pulse(size: 17, weight: .bold, design: .rounded))
+                .foregroundColor(Pulse.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(verbatim: label)
+                .font(.pulse(size: 13))
+                .foregroundColor(Pulse.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .background(Color.black.opacity(0.18))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Label(Tr.t("Your month"), systemImage: "calendar")
+                    .font(.pulse(size: 13, weight: .bold))
+                    .foregroundColor(Pulse.textSecondary)
+                    .textCase(.uppercase)
+                Spacer()
+                Button { monthOffset -= 1; Haptics.select() } label: {
+                    Image(systemName: "chevron.left").frame(width: 44, height: 44)
+                }
+                Button { monthOffset = min(0, monthOffset + 1); Haptics.select() } label: {
+                    Image(systemName: "chevron.right").frame(width: 44, height: 44)
+                }
+                .disabled(monthOffset >= 0)
+            }
+            .foregroundColor(Pulse.textSecondary)
+
+            storyHeader
 
             bubbleGrid
 

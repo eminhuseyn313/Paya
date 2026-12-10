@@ -1,0 +1,313 @@
+import SwiftUI
+import SwiftData
+
+// MARK: - Home components
+//
+// New building blocks for the Home tab (PulseDashboard.swift). They only use
+// kit pieces that already exist: pulseCard, PulseCapsLabel, PulseScoreRing,
+// PulsePress, Haptics, Pulse colours and StrainEngine.
+
+// MARK: One big action button
+
+struct HomePrimaryButton: View {
+    let title: String
+    let icon: String
+    var tint: Color = Pulse.energy
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Haptics.light()
+            action()
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: icon)
+                    .font(.pulse(size: 18, weight: .bold))
+                Text(verbatim: title)
+                    .font(.pulse(size: 18, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .foregroundColor(.white)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(tint))
+            .shadow(color: tint.opacity(0.35), radius: 12, x: 0, y: 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityLabel(title)
+    }
+}
+
+/// Quiet text button under the main action. 44pt tall.
+struct HomeLinkButton: View {
+    let title: String
+    var tint: Color = Pulse.energy
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Haptics.light()
+            action()
+        } label: {
+            Text(verbatim: title)
+                .font(.pulse(size: 15, weight: .semibold))
+                .foregroundColor(tint)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PulsePress())
+    }
+}
+
+// MARK: Hero: today's three rings + one decision line
+
+struct HomeTodayHero: View {
+    let readiness: Int?
+    let band: String
+    var onRecovery: () -> Void = {}
+
+    @Environment(\.modelContext) private var modelContext
+    @State private var strain: StrainEngine.Result?
+    @State private var sleepScore: Int?
+    @State private var sleepText = ""
+
+    private var hasData: Bool { readiness != nil || sleepScore != nil }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            rings
+            decisionLine
+        }
+        .pulseCard(tint: Pulse.recovery, radius: 28, padding: 18)
+        .onAppear(perform: load)
+        .onChange(of: readiness) { _, _ in load() }
+    }
+
+    private var rings: some View {
+        HStack(alignment: .top, spacing: 4) {
+            Button(action: onRecovery) {
+                PulseScoreRing(value: readiness, label: Tr.t("Recovery"),
+                               caption: readiness == nil ? Tr.t("No data yet") : band,
+                               tint: Pulse.recovery, size: 104)
+            }
+            .buttonStyle(PulsePress())
+            PulseScoreRing(value: sleepScore, label: Tr.t("Sleep"),
+                           caption: sleepScore == nil ? Tr.t("No data yet") : sleepText,
+                           tint: Pulse.ai, size: 104)
+            PulseScoreRing(value: hasData ? strain?.score : nil, label: Tr.t("Effort"),
+                           caption: (hasData ? strain : nil).map { Tr.f("Aim %lld–%lld", $0.low, $0.high) } ?? Tr.t("No data yet"),
+                           tint: Pulse.energy, size: 104)
+        }
+    }
+
+    private var decisionTitle: String {
+        guard hasData, let strain else { return Tr.t("No data yet") }
+        switch strain.decision {
+        case .hard: return Tr.t("Train hard")
+        case .light: return Tr.t("Train light")
+        case .rest: return Tr.t("Rest day")
+        }
+    }
+
+    private var decisionIcon: String {
+        guard hasData, let strain else { return "heart.text.square" }
+        switch strain.decision {
+        case .hard: return "flame.fill"
+        case .light: return "figure.walk"
+        case .rest: return "moon.zzz.fill"
+        }
+    }
+
+    private var decisionReason: String {
+        guard hasData, let strain else {
+            return Tr.t("Check in or wear your watch and your day will show up here.")
+        }
+        return strain.reason
+    }
+
+    private var decisionLine: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: decisionIcon)
+                .font(.pulse(size: 18, weight: .bold))
+                .foregroundColor(hasData ? Pulse.recovery : Pulse.textTertiary)
+                .frame(width: 24)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: decisionTitle)
+                    .font(.pulse(size: 17, weight: .bold, design: .rounded))
+                    .foregroundColor(Pulse.textPrimary)
+                Text(verbatim: decisionReason)
+                    .font(.pulse(size: 14, weight: .medium))
+                    .foregroundColor(Pulse.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if hasData, let strain {
+                    Text(verbatim: Tr.f("Aim for %lld–%lld effort today", strain.low, strain.high))
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.energy)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white.opacity(0.05))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private func load() {
+        let since = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
+        let sessions = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
+            predicate: #Predicate { $0.date >= since }))) ?? []
+        strain = StrainEngine.today(sessions: sessions, readiness: readiness)
+        let s = BiometricStore.shared.today
+        let total = s?.sleepHours ?? 0
+        if total > 0 {
+            var score = Int((100 * min(1, total / 8)).rounded())
+            if let deep = s?.sleepDeep, let rem = s?.sleepREM {
+                score = Int((60 * min(1, total / 8) + 20 * min(1, (deep / total) / 0.15) + 20 * min(1, (rem / total) / 0.22)).rounded())
+            }
+            sleepScore = score
+            let m = Int((total * 60).rounded())
+            sleepText = "\(m / 60)h \(m % 60)m"
+        }
+    }
+}
+
+// MARK: Coach card (cites a number, plus Ask Paya)
+
+struct HomeCoachCard: View {
+    let text: String?
+    let onAsk: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label(Tr.t("Virtual Coach"), systemImage: "brain.head.profile")
+                .font(.pulse(size: 13, weight: .bold))
+                .foregroundColor(Pulse.nutrition)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 32)
+                .background(Pulse.nutrition.opacity(0.14))
+                .clipShape(Capsule())
+            Text(verbatim: (text?.isEmpty == false ? text : nil) ?? Tr.t("Ask your health anything"))
+                .font(.pulse(size: 16, weight: .medium))
+                .foregroundColor(Pulse.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                Haptics.light()
+                onAsk()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "sparkles")
+                        .font(.pulse(size: 14, weight: .bold))
+                    Text(Tr.t("Ask Paya"))
+                        .font(.pulse(size: 15, weight: .semibold))
+                }
+                .foregroundColor(Pulse.ai)
+                .padding(.horizontal, 18)
+                .frame(minHeight: 44)
+                .background(Pulse.ai.opacity(0.14))
+                .clipShape(Capsule())
+                .contentShape(Capsule())
+            }
+            .buttonStyle(PulsePress())
+        }
+        .pulseCard(tint: Pulse.nutrition, radius: 24, padding: 16)
+    }
+}
+
+// MARK: This week + weekly streak
+
+struct HomeWeekCard: View {
+    let days: [WeekDayStatus]
+    let done: Int
+    let planned: Int
+    let weeklyStreak: Int
+    let lastWorkout: String?
+    let onOpen: () -> Void
+
+    var body: some View {
+        Button {
+            Haptics.light()
+            onOpen()
+        } label: {
+            VStack(alignment: .leading, spacing: 12) {
+                header
+                if !days.isEmpty { dayStrip }
+                footer
+            }
+            .pulseCard(tint: Pulse.energy, radius: 24, padding: 16)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityHint("Opens the full training calendar")
+    }
+
+    private var header: some View {
+        HStack(spacing: 8) {
+            PulseCapsLabel(title: Tr.t("This week"), icon: "calendar", tint: Pulse.energy)
+            Spacer(minLength: 8)
+            if weeklyStreak >= 1 {
+                HStack(spacing: 4) {
+                    Image(systemName: "flame.fill")
+                        .font(.pulse(size: 13, weight: .bold))
+                    Text(verbatim: Tr.f("%lld week streak", weeklyStreak))
+                        .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                }
+                .foregroundColor(Pulse.energy)
+                .padding(.horizontal, 10)
+                .frame(minHeight: 32)
+                .background(Pulse.energy.opacity(0.14))
+                .clipShape(Capsule())
+            }
+            Image(systemName: "chevron.right")
+                .font(.pulse(size: 13, weight: .bold))
+                .foregroundColor(Pulse.textTertiary)
+        }
+    }
+
+    private var dayStrip: some View {
+        HStack(spacing: 0) {
+            ForEach(days) { day in
+                VStack(spacing: 6) {
+                    Text(verbatim: day.label)
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(day.isToday ? Pulse.textPrimary : Pulse.textSecondary)
+                    ZStack {
+                        Circle()
+                            .fill(day.dotColor.opacity(day.isToday ? 0.2 : 0.1))
+                            .frame(width: 32, height: 32)
+                        if day.trained {
+                            Image(systemName: "checkmark")
+                                .font(.pulse(size: 13, weight: .black))
+                                .foregroundColor(Pulse.positive)
+                        } else if day.isToday {
+                            Circle()
+                                .fill(Pulse.energy)
+                                .frame(width: 8, height: 8)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 44)
+            }
+        }
+    }
+
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: Tr.f("%lld of %lld workouts", done, planned))
+                .font(.pulse(size: 17, weight: .bold, design: .rounded))
+                .foregroundColor(Pulse.textPrimary)
+            Text(verbatim: weeklyStreak >= 1
+                 ? Tr.t("Rest days are part of the plan. Keep hitting your weekly goal.")
+                 : Tr.t("Hit your weekly goal to start a streak. Rest days are fine."))
+                .font(.pulse(size: 13))
+                .foregroundColor(Pulse.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if let lastWorkout {
+                Text(verbatim: Tr.f("Last workout: %@", lastWorkout))
+                    .font(.pulse(size: 13))
+                    .foregroundColor(Pulse.textTertiary)
+            }
+        }
+    }
+}
