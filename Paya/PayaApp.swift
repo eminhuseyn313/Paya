@@ -53,6 +53,12 @@ struct PayaApp: App {
                         )
                         await NotificationManager.shared.scheduleWeeklyReview(profile: appState.profile)
                     }
+                    if notifStatus != .notDetermined {
+                        await NotificationManager.shared.scheduleMonthlyRecap(
+                            profile: appState.profile,
+                            context: ModelContext(SharedModelContainer.shared)
+                        )
+                    }
                     StepMilestoneObserver.start()
 
                     // Check momentum streak badges

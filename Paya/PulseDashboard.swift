@@ -963,6 +963,11 @@ struct PulseDashboardView: View {
                 let exercises = ProgramData.exercises(for: sessionType)
                 return exercises.prefix(5).map(\.name)
             }
+            let widgetExtras = WidgetSnapshotWriter.trainingExtras(
+                context: modelContext,
+                todayCode: todayDay?.code,
+                completedSessionDates: viewModel.allCompletedSessions.map(\.date)
+            )
             WidgetSnapshotWriter.write(
                 recoveryScore: viewModel.readiness?.score,
                 recoveryBand: viewModel.readiness?.band.rawValue,
@@ -974,7 +979,10 @@ struct PulseDashboardView: View {
                 proteinTargetG: viewModel.todaysNutrition?.proteinTarget ?? 0,
                 calories: viewModel.todaysNutrition?.totalCalories ?? 0,
                 calorieTarget: viewModel.todaysNutrition?.calorieTarget ?? 0,
-                nextExercises: exerciseNames
+                nextExercises: exerciseNames,
+                exerciseCount: widgetExtras.exerciseCount,
+                weekWorkoutsDone: widgetExtras.weekDone,
+                weekWorkoutsPlanned: widgetExtras.weekPlanned
             )
 
             // Week day statuses (Mon–Sun) + weekly streak

@@ -64473,6 +64473,26 @@
           }
         }
       }
+    },
+    "Your %@ recap is ready" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ayının icmalı hazırdır"
+          }
+        }
+      }
+    },
+    "You trained %lld times in %@. See your month." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@ ayında %1$lld dəfə məşq etdin. Ayına bax."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 struct ContentView: View {
 
@@ -147,6 +148,13 @@ struct ContentView: View {
                 refreshWatchPlan()
                 WatchHealthPush.pushMeds(context: modelContext)
                 WatchSessionManager.shared.refreshStatus()   // re-check paired / worn state
+                Task {
+                    // Refresh the monthly recap count, only if the user already answered the permission prompt.
+                    let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+                    if status != .notDetermined {
+                        await NotificationManager.shared.scheduleMonthlyRecap(profile: appState.profile, context: modelContext)
+                    }
+                }
             case .background:
                 // Tell the active session (if any) to persist immediately
                 NotificationCenter.default.post(name: .payaWillBackground, object: nil)

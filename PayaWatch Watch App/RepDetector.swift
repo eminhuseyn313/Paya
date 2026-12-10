@@ -35,8 +35,8 @@ struct RepDetector {
     }
 
     let sampleRate: Double
-    var startThreshold = 0.10
-    var endThreshold = 0.05
+    var startThreshold = 0.07
+    var endThreshold = 0.04
     var stillSecondsToEnd = 3.5
     var minSetSeconds = 4.0
     var maxSetSeconds = 150.0
@@ -45,6 +45,8 @@ struct RepDetector {
     var minPeriodicity = 0.30
 
     private var energy = 0.0
+    /// Slow average of the energy while still, so a noisy wrist or sensor still ends a set.
+    private var floorEnergy = 0.0
     private var quiet = 0
     private var setPeak = 0.0
     private var inSet = false
@@ -71,6 +73,7 @@ struct RepDetector {
         let sample = [ax, ay, az]
 
         if !inSet {
+            if energy < startThreshold { floorEnergy = 0.97 * floorEnergy + 0.03 * energy }
             pre.append(sample)
             if pre.count > Int(sampleRate) { pre.removeFirst() }
             if energy > startThreshold {
@@ -84,7 +87,7 @@ struct RepDetector {
 
         buf.append(sample)
         setPeak = max(setPeak, energy)
-        quiet = energy < max(endThreshold, 0.25 * setPeak) ? quiet + 1 : 0
+        quiet = energy < max(endThreshold, 0.25 * setPeak, min(2.0 * floorEnergy, 0.09)) ? quiet + 1 : 0
 
         if Double(buf.count) / sampleRate > maxSetSeconds {
             reset()

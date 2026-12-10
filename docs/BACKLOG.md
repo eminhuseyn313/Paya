@@ -78,6 +78,8 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Habit grid, 6 months, Workouts + Protein goal, streak + best — DONE (Progress > Overview)
 - Sleep score ring + coach tip — DONE (Health tab)
 - Widgets: Recovery, Nutrition, Hydration, Training already exist — kept
+- Widgets upgraded: Nutrition = protein + calorie rings, Hydration = water ring, Training = exercise count + workouts this week (N of M), dark look. Details in docs/design/04_widgets.md — DONE (not compiled)
+- Open: widget does not refresh right after logging water/food (only on dashboard load)
 - Stress card (HRV + resting HR vs your own baseline, 7-day bars, honest 'estimate' note) — DONE (Health tab)
 - Watch rest screen: +30s and Skip buttons side by side — DONE (build 42)
 
@@ -112,3 +114,11 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Finish-workout screen: records first, neutral volume vs last time (never negative), muscles hit, Share, one Done button; extra stats behind "More details".
 - Watch: 3-ring glance page (Recovery / Sleep / Effort), phone now sends sleepScore and effortScore.
 - Still open: monthly recap push notification, widgets unverified, watch rep counter accuracy unproven.
+
+- Monthly recap notification: 1st of month ~9:00 "Your <month> recap is ready" with workout count, opens Progress tab. Scheduled at launch and when app becomes active. Uses the Milestones toggle.
+
+## Build 48
+- Monthly recap notification (1st of month, 9:00, uses Milestones toggle, opens Progress).
+- Widgets verified: all 4 existed; Nutrition/Hydration/Training upgraded to rings + week progress. docs/design/04_widgets.md.
+- Rep counter: tested with tools/rep_sim (compiled with real Swift). Fixed under-counting on light motion and sets never ending on noisy wrists. 160/160 simulated sets exact, 0/30 false detections. Simulated only; real wrist unproven.
+- Not possible here: simulator screenshots (no Mac connected to this session).

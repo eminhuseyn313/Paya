@@ -251,6 +251,62 @@ class NotificationManager {
         try? await center.add(UNNotificationRequest(identifier: "weekly_review", content: content, trigger: trigger))
     }
 
+    /// 1st of the month, ~9:00: "Your <month> recap is ready". A repeating
+    /// calendar trigger cannot know the workout count, so this schedules ONE
+    /// non-repeating request for the next 1st and is refreshed on every launch
+    /// and every time the app becomes active (count = completed sessions in
+    /// the month that ends at that 1st). Uses the Milestones toggle (Progress group).
+    func scheduleMonthlyRecap(profile: UserProfile, context: ModelContext) async {
+        let id = "monthly_recap"
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [id])
+        guard isCategoryEnabled(.milestone, profile: profile) else { return }
+        guard !isQuietHours(hour: 9, minute: 0, profile: profile) else { return }
+
+        let calendar = Calendar.current
+        // Next "day 1, 09:00" strictly in the future.
+        guard let fireDate = calendar.nextDate(
+            after: Date(),
+            matching: DateComponents(day: 1, hour: 9, minute: 0),
+            matchingPolicy: .nextTime
+        ) else { return }
+        // The month being recapped is the one just before the fire date.
+        guard let monthStart = calendar.date(byAdding: .month, value: -1, to: fireDate),
+              let recapStart = calendar.dateInterval(of: .month, for: monthStart)?.start,
+              let recapEnd = calendar.dateInterval(of: .month, for: monthStart)?.end else { return }
+
+        let descriptor = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate<TrainingSession> {
+                $0.isCompleted && $0.date >= recapStart && $0.date < recapEnd
+            }
+        )
+        let activeId = ActiveProfile.id
+        let sessions = ((try? context.fetch(descriptor)) ?? []).filter {
+            $0.profileId == nil || $0.profileId == activeId
+        }
+        let count = sessions.count
+        guard count > 0 else { return }   // never say "0 times"
+
+        let language = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+        let formatter = DateFormatter()
+        formatter.locale = language == "system" ? Locale.autoupdatingCurrent : Locale(identifier: language)
+        formatter.dateFormat = "LLLL"
+        let monthName = formatter.string(from: recapStart)
+
+        let content = UNMutableNotificationContent()
+        content.title = Tr.f("Your %@ recap is ready", monthName)
+        content.body = Tr.f("You trained %lld times in %@. See your month.", count, monthName)
+        content.sound = .default
+        content.threadIdentifier = "monthly_recap"
+        content.userInfo = ["destination": NotificationDestination.progress.rawValue]
+
+        let trigger = UNCalendarNotificationTrigger(
+            dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate),
+            repeats: false
+        )
+        try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+    }
+
     func scheduleDailyBriefing(
         headline: String,
         context: ModelContext,
