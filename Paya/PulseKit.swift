@@ -1,0 +1,209 @@
+import SwiftUI
+import SwiftData
+
+// MARK: - Paya design kit (the reference look: tinted glass cards, big rings, caps labels, glow)
+
+extension View {
+    /// The one card style for the whole app: tinted gradient fill, light top edge, soft shadow.
+    func pulseCard(tint: Color = Pulse.recovery, radius: CGFloat = 24, padding: CGFloat = 16) -> some View {
+        self
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                ZStack {
+                    RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Pulse.surfaceFallback)
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        .fill(LinearGradient(colors: [tint.opacity(0.16), tint.opacity(0.03)],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing))
+                }
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .stroke(LinearGradient(colors: [tint.opacity(0.35), Color.white.opacity(0.04)],
+                                           startPoint: .top, endPoint: .bottom), lineWidth: 1)
+            )
+            .shadow(color: tint.opacity(0.10), radius: 16, x: 0, y: 8)
+    }
+}
+
+/// Small caps label with optional chevron, like "SLEEP >" in the reference screens.
+struct PulseCapsLabel: View {
+    let title: String
+    var icon: String? = nil
+    var tint: Color = Pulse.textSecondary
+    var chevron: Bool = false
+    var body: some View {
+        HStack(spacing: 6) {
+            if let icon { Image(systemName: icon).font(.pulse(size: 13, weight: .bold)) }
+            Text(verbatim: title).font(.pulse(size: 13, weight: .bold)).textCase(.uppercase).tracking(0.6)
+            if chevron { Image(systemName: "chevron.right").font(.pulse(size: 11, weight: .bold)) }
+        }
+        .foregroundColor(tint)
+    }
+}
+
+/// Soft coloured glow behind a screen's top. Use as the first layer of a tab background.
+struct PulseTabGlow: View {
+    let tint: Color
+    var body: some View {
+        ZStack(alignment: .top) {
+            Pulse.canvasFallback.ignoresSafeArea()
+            Ellipse()
+                .fill(tint.opacity(0.22))
+                .frame(width: 420, height: 320)
+                .blur(radius: 90)
+                .offset(y: -150)
+                .allowsHitTesting(false)
+        }
+    }
+}
+
+/// One ring with a big number inside and a caps label under it.
+struct PulseScoreRing: View {
+    let value: Int?          // nil = no data
+    let label: String
+    let caption: String
+    let tint: Color
+    var size: CGFloat = 92
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ZStack {
+                Circle().fill(tint.opacity(0.10)).frame(width: size, height: size)
+                Circle().stroke(tint.opacity(0.18), lineWidth: 9).frame(width: size - 6, height: size - 6)
+                if let value {
+                    Circle().trim(from: 0, to: CGFloat(min(max(value, 0), 100)) / 100)
+                        .stroke(tint, style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                        .frame(width: size - 6, height: size - 6)
+                        .rotationEffect(.degrees(-90))
+                        .shadow(color: tint.opacity(0.5), radius: 6)
+                    Text("\(value)").font(.pulse(size: size * 0.32, weight: .bold, design: .rounded))
+                        .foregroundColor(Pulse.textPrimary).monospacedDigit()
+                } else {
+                    Text("–").font(.pulse(size: size * 0.32, weight: .bold, design: .rounded))
+                        .foregroundColor(Pulse.textTertiary)
+                }
+            }
+            .frame(width: size, height: size)
+            Text(verbatim: label).font(.pulse(size: 13, weight: .bold)).textCase(.uppercase).tracking(0.5)
+                .foregroundColor(tint)
+            Text(verbatim: caption).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                .lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label) \(value.map(String.init) ?? "no data")")
+    }
+}
+
+/// HOME HERO: Recovery, Sleep and Strain side by side, the way the reference apps open.
+struct TodayRingsHero: View {
+    let readiness: Int?
+    let band: String
+    var onRecovery: () -> Void = {}
+    @Environment(\.modelContext) private var modelContext
+    @State private var strain: StrainEngine.Result?
+    @State private var sleepScore: Int?
+    @State private var sleepText = ""
+
+    var body: some View {
+        VStack(spacing: 16) {
+            HStack(alignment: .top, spacing: 4) {
+                Button(action: onRecovery) {
+                    PulseScoreRing(value: readiness, label: Tr.t("Recovery"),
+                                   caption: readiness == nil ? Tr.t("No data yet") : band,
+                                   tint: Pulse.recovery, size: 104)
+                }.buttonStyle(PulsePress())
+                PulseScoreRing(value: sleepScore, label: Tr.t("Sleep"),
+                               caption: sleepScore == nil ? Tr.t("No data yet") : sleepText,
+                               tint: Pulse.ai, size: 104)
+                PulseScoreRing(value: strain?.score, label: Tr.t("Strain"),
+                               caption: strain.map { Tr.f("Aim %lld–%lld", $0.low, $0.high) } ?? Tr.t("No data yet"),
+                               tint: Pulse.energy, size: 104)
+            }
+            if let strain {
+                HStack(spacing: 8) {
+                    Image(systemName: strain.decision == .hard ? "flame.fill" : (strain.decision == .light ? "figure.walk" : "moon.zzz.fill"))
+                        .foregroundColor(Pulse.recovery)
+                    Text(verbatim: strain.reason)
+                        .font(.pulse(size: 14, weight: .medium)).foregroundColor(Pulse.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .padding(12)
+                .background(Color.white.opacity(0.05))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+        }
+        .pulseCard(tint: Pulse.recovery, radius: 28, padding: 18)
+        .onAppear(perform: load)
+    }
+
+    private func load() {
+        let since = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
+        let sessions = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
+            predicate: #Predicate { $0.date >= since }))) ?? []
+        strain = StrainEngine.today(sessions: sessions, readiness: readiness)
+        let s = BiometricStore.shared.today
+        let total = s?.sleepHours ?? 0
+        if total > 0 {
+            var score = Int((100 * min(1, total / 8)).rounded())
+            if let deep = s?.sleepDeep, let rem = s?.sleepREM {
+                score = Int((60 * min(1, total / 8) + 20 * min(1, (deep / total) / 0.15) + 20 * min(1, (rem / total) / 0.22)).rounded())
+            }
+            sleepScore = score
+            let m = Int((total * 60).rounded())
+            sleepText = "\(m / 60)h \(m % 60)m"
+        }
+    }
+}
+
+/// A tinted tile: caps label, big number, small unit/goal line, optional ring. Used in 2-column grids.
+struct PulseVitalTile: View {
+    let title: String
+    let icon: String
+    let value: String
+    let unit: String
+    let detail: String
+    let tint: Color
+    var progress: Double? = nil
+    var action: () -> Void = {}
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    PulseCapsLabel(title: title, icon: icon, tint: tint)
+                    Spacer(minLength: 0)
+                }
+                HStack(alignment: .center) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text(verbatim: value).font(.pulse(size: 30, weight: .bold, design: .rounded))
+                                .foregroundColor(Pulse.textPrimary).monospacedDigit()
+                                .lineLimit(1).minimumScaleFactor(0.6)
+                            Text(verbatim: unit).font(.pulse(size: 13, weight: .semibold)).foregroundColor(tint)
+                        }
+                        Text(verbatim: detail).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    Spacer(minLength: 0)
+                    if let progress {
+                        ZStack {
+                            Circle().stroke(tint.opacity(0.2), lineWidth: 6)
+                            Circle().trim(from: 0, to: CGFloat(min(max(progress, 0), 1)))
+                                .stroke(tint, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                                .rotationEffect(.degrees(-90))
+                        }
+                        .frame(width: 40, height: 40)
+                    }
+                }
+            }
+            .pulseCard(tint: tint, radius: 22, padding: 14)
+            .frame(minHeight: 44)
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title) \(value) \(unit), \(detail)")
+    }
+}

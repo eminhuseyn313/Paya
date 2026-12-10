@@ -623,9 +623,7 @@ struct PulseTrainView: View {
 
     // MARK: - Atmospheric Background
 
-    private var trainBackground: some View {
-        ZStack {
-            Pulse.canvasFallback.ignoresSafeArea()
+    private var trainBackground: some View {\n        ZStack {\n            PulseTabGlow(tint: Pulse.energy)
 
             if let vm = vm, vm.isSessionActive {
                 // Active session: energy gradient pulses

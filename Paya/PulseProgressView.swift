@@ -182,9 +182,7 @@ struct PulseProgressView: View {
 
     // MARK: - Background
 
-    private var progressBackground: some View {
-        ZStack {
-            Pulse.canvasFallback.ignoresSafeArea()
+    private var progressBackground: some View {\n        ZStack {\n            PulseTabGlow(tint: Pulse.positive)
             Circle()
                 .fill(Pulse.positive.opacity(0.04))
                 .frame(width: 350, height: 350)
@@ -681,11 +679,7 @@ struct PulseProgressView: View {
                 }
             }
         }
-        .background(
-            RoundedRectangle(cornerRadius: Pulse.Radius.lg)
-                .fill(Pulse.surfaceFallback)
-                .overlay(RoundedRectangle(cornerRadius: Pulse.Radius.lg).stroke(Color.white.opacity(0.06), lineWidth: 0.5))
-        )
+        .pulseCard(tint: Pulse.positive, radius: 24, padding: 0)
     }
 
     // MARK: - Strength

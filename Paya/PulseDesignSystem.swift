@@ -130,32 +130,12 @@ extension Pulse {
 extension View {
     /// Pulse card — organic floating surface on dark canvas
     func pulseSurface(radius: CGFloat = Pulse.Radius.lg, padding: CGFloat = Pulse.Spacing.md) -> some View {
-        self
-            .padding(padding)
-            .background(
-                RoundedRectangle(cornerRadius: radius)
-                    .fill(Pulse.surfaceFallback)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: radius)
-                            .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
-                    )
-            )
+        self.pulseCard(tint: Pulse.recovery, radius: radius, padding: padding)
     }
 
     /// Pulse card with glow accent
     func pulseSurfaceGlow(color: Color, radius: CGFloat = Pulse.Radius.lg, padding: CGFloat = Pulse.Spacing.md) -> some View {
-        self
-            .padding(padding)
-            .background(
-                ZStack {
-                    RoundedRectangle(cornerRadius: radius)
-                        .fill(Pulse.surfaceFallback)
-                    RoundedRectangle(cornerRadius: radius)
-                        .fill(color.opacity(0.05))
-                    RoundedRectangle(cornerRadius: radius)
-                        .stroke(color.opacity(0.15), lineWidth: 0.5)
-                }
-            )
+        self.pulseCard(tint: color, radius: radius, padding: padding)
     }
 
     /// Glass surface — translucent with blur feel

@@ -168,9 +168,7 @@ struct PulseNutritionView: View {
 
     // MARK: - Background
 
-    private var nutritionBackground: some View {
-        ZStack {
-            Pulse.canvasFallback.ignoresSafeArea()
+    private var nutritionBackground: some View {\n        ZStack {\n            PulseTabGlow(tint: Pulse.nutrition)
             Circle()
                 .fill(Pulse.nutrition.opacity(0.04))
                 .frame(width: 350, height: 350)

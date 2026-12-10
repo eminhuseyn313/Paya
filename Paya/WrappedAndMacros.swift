@@ -107,10 +107,7 @@ struct MonthWrappedCard: View {
                 .font(.pulse(size: 13))
                 .foregroundColor(Pulse.textTertiary)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Pulse.surfaceFallback)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .pulseCard(tint: Pulse.energy, radius: 24, padding: 16)
         .onAppear { days = TrainingDayStore.allSnapshots(context: modelContext) }
     }
 
@@ -239,10 +236,7 @@ struct MacroBalanceCard: View {
             }
             .font(.pulse(size: 14))
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Pulse.surfaceFallback)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .pulseCard(tint: Pulse.nutrition, radius: 24, padding: 16)
     }
 
     private func macroRow(_ name: String, grams: Double, share: Double, color: Color) -> some View {

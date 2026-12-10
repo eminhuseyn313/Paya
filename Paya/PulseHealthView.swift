@@ -209,9 +209,7 @@ struct PulseHealthView: View {
 
     // MARK: - Background
 
-    private var healthBackground: some View {
-        ZStack {
-            Pulse.canvasFallback.ignoresSafeArea()
+    private var healthBackground: some View {\n        ZStack {\n            PulseTabGlow(tint: Pulse.vitals)
             // Calm wellness glow
             BreathingOrb(color: wellnessColor, size: 280)
                 .offset(y: -220)
@@ -892,13 +890,6 @@ struct PulseCollapsible<Content: View>: View {
                 ))
             }
         }
-        .background(
-            RoundedRectangle(cornerRadius: Pulse.Radius.lg)
-                .fill(Pulse.surfaceFallback)
-                .overlay(
-                    RoundedRectangle(cornerRadius: Pulse.Radius.lg)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
-                )
-        )
+        .pulseCard(tint: Pulse.vitals, radius: 24, padding: 0)
     }
 }

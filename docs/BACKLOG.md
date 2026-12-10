@@ -87,3 +87,10 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Nutrition: Energy balance + macro donut under the rings on every section — DONE
 - Progress: Month Wrapped + Habit grid right under the hero — DONE
 - release.sh: reuses a finished build only if it is from the same code commit (stale builds were reaching TestFlight) — DONE
+
+## Build 45: real redesign (design kit)
+- PulseKit.swift: one card style (tinted gradient, light edge, shadow), caps labels, big score rings, vital tiles, per-tab coloured glow.
+- Home: Recovery / Sleep / Strain rings hero + decision line; vitals as 2-column tinted tiles; workout card tinted.
+- Every card using pulseSurface / pulseSurfaceGlow now uses the new style (Train hero, Progress, Health lists, week strip).
+- Strain, Sleep, Stress, Wrapped, Macro, Habit cards use the same style.
+- Each tab has its own colour glow (Home state, Train orange, Nutrition amber, Health pink, Progress green).

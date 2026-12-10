@@ -68,10 +68,7 @@ struct TrainWeekStrip: View {
                 }
             }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Pulse.surfaceFallback)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .pulseCard(tint: Pulse.energy, radius: 24, padding: 16)
         .accessibilityElement(children: .combine)
         .onAppear(perform: load)
     }

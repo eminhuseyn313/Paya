@@ -112,11 +112,7 @@ struct StrainCard: View {
                         .font(.pulse(size: 13))
                         .foregroundColor(Pulse.textTertiary)
                 }
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(c.opacity(0.08))
-                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(c.opacity(0.25), lineWidth: 1))
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .pulseCard(tint: c, radius: 24, padding: 16)
             } else {
                 MetricEmptyCard(title: Tr.t("Strain"), icon: "bolt.fill", tint: Pulse.energy,
                                 message: Tr.t("Log a workout and your effort for today shows up here."))
@@ -203,10 +199,7 @@ struct HabitGridCard: View {
             }
             .font(.pulse(size: 13))
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Pulse.surfaceFallback)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .pulseCard(tint: Pulse.positive, radius: 24, padding: 16)
         .onAppear { load() }
         .onChange(of: habit) { _, _ in load() }
     }
@@ -320,10 +313,7 @@ struct SleepScoreCard: View {
                     .background(c.opacity(0.10))
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Pulse.surfaceFallback)
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .pulseCard(tint: c, radius: 24, padding: 16)
             }
         }
         .onAppear { summary = BiometricStore.shared.today }
@@ -407,10 +397,7 @@ struct StressCard: View {
                         .foregroundColor(Pulse.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(c.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .pulseCard(tint: c, radius: 24, padding: 16)
             }
         }
         .onAppear(perform: load)
@@ -448,11 +435,7 @@ struct CoachChipCard: View {
                     .foregroundColor(Pulse.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Pulse.nutrition.opacity(0.07))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Pulse.nutrition.opacity(0.2), lineWidth: 1))
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .pulseCard(tint: Pulse.nutrition, radius: 24, padding: 16)
         }
     }
 }
@@ -480,10 +463,6 @@ struct MetricEmptyCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(tint.opacity(0.06))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(tint.opacity(0.18), lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .pulseCard(tint: tint, radius: 24, padding: 16)
     }
 }

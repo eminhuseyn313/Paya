@@ -213,7 +213,11 @@ struct PulseDashboardView: View {
                                 .padding(.top, 8)
 
                             // 2. Score + one sentence. Details are one tap away.
-                            heroReadiness
+                            TodayRingsHero(
+                                readiness: hasReadiness ? readinessScore : nil,
+                                band: readinessBand,
+                                onRecovery: { showReadinessDetail = true }
+                            )
 
                             // 2b. Virtual Coach: one sentence of advice
                             CoachChipCard(text: viewModel.readiness?.recommendation ?? "Check in with how you feel, then pick today's plan.")
@@ -226,14 +230,12 @@ struct PulseDashboardView: View {
 
                         // 4. Today's numbers, always visible: strain, sleep, stress
                         Group {
-                            StrainCard(readiness: hasReadiness ? readinessScore : nil)
-                            SleepScoreCard()
                             StressCard()
                         }
 
                         Group {
                             // 5. Vitals at a glance
-                            vitalsOrbs
+                            vitalsGrid
 
                             if nextAction == .checkIn || nextAction == .weekly { nextActionCard }
 
@@ -396,8 +398,7 @@ struct PulseDashboardView: View {
     private var atmosphericBackground: some View {
         ZStack {
             // Base canvas
-            Pulse.canvasFallback
-                .ignoresSafeArea()
+            PulseTabGlow(tint: stateColor)
 
             // State-responsive ambient glow
             BreathingOrb(color: stateColor, size: 300)
@@ -592,11 +593,47 @@ struct PulseDashboardView: View {
                         .clipShape(Capsule())
                 }
             }
-            .padding(16)
-            .background(RoundedRectangle(cornerRadius: Pulse.Radius.md).fill(Pulse.surfaceFallback))
+            .pulseCard(tint: Pulse.energy, radius: 24, padding: 16)
             .contentShape(Rectangle())
         }
         .buttonStyle(PulsePress())
+    }
+
+    // MARK: - Vitals grid (tinted tiles, 2 columns)
+
+    private var vitalsGrid: some View {
+        let protein = viewModel.todaysNutrition?.totalProtein ?? 0
+        let proteinTarget = viewModel.todaysNutrition?.proteinTarget ?? appState.profile.proteinTargetG
+        let calories = viewModel.todaysNutrition?.totalCalories ?? 0
+        let calorieTarget = viewModel.todaysNutrition?.calorieTarget
+            ?? (appState.isTrainingDay ? appState.profile.trainingDayCalories : appState.profile.restDayCalories)
+        let waterMl = WaterStore.todayTotal(context: modelContext)
+        let waterTarget = Double(WaterStore.dailyTargetMl)
+        let cols = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+        return VStack(alignment: .leading, spacing: 12) {
+            PulseCapsLabel(title: Tr.t("Today"), icon: "sun.max.fill")
+                .padding(.horizontal, 4)
+            LazyVGrid(columns: cols, spacing: 12) {
+                PulseVitalTile(title: Tr.t("Protein"), icon: "fork.knife", value: "\(Int(protein))", unit: "g",
+                               detail: Tr.f("of %lld g", Int(proteinTarget)), tint: Pulse.nutrition,
+                               progress: proteinTarget > 0 ? protein / proteinTarget : 0,
+                               action: { showFoodQuickPicker = true })
+                PulseVitalTile(title: Tr.t("Calories"), icon: "flame.fill", value: "\(Int(calories))", unit: "kcal",
+                               detail: Tr.f("of %lld", Int(calorieTarget)), tint: Pulse.energy,
+                               progress: calorieTarget > 0 ? calories / calorieTarget : 0,
+                               action: { showFoodQuickPicker = true })
+                PulseVitalTile(title: Tr.t("Water"), icon: "drop.fill",
+                               value: waterMl >= 1000 ? String(format: "%.1f", Double(waterMl) / 1000) : "\(waterMl)",
+                               unit: waterMl >= 1000 ? "L" : "ml",
+                               detail: Tr.f("of %lld ml", Int(waterTarget)), tint: Pulse.hydration,
+                               progress: waterTarget > 0 ? Double(waterMl) / waterTarget : 0,
+                               action: { showWaterSheet = true })
+                PulseVitalTile(title: Tr.t("Weight"), icon: "scalemass.fill",
+                               value: viewModel.latestWeight.map { String(format: "%.1f", $0) } ?? "–",
+                               unit: "kg", detail: Tr.t("Tap to log"), tint: Pulse.recovery,
+                               action: { showWeightEntry = true })
+            }
+        }
     }
 
     // MARK: - Why this number?
