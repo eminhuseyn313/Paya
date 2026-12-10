@@ -320,7 +320,10 @@ struct PulseProgressView: View {
         if viewModel.totalSessionCount < 6 { unlockCard }
 
         paneHeader("This week", "What changed lately")
-        WeeklySummaryShareCard()
+        Group {
+            WeeklySummaryShareCard()
+            MonthWrappedCard(sessions: viewModel.allSessions)
+        }
         RecentPRsCard(sessions: viewModel.allSessions)
         if !PlateauEngine.detect(sessions: viewModel.allSessions).isEmpty {
             PlateauCard(sessions: viewModel.allSessions)

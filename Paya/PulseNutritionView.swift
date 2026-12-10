@@ -484,6 +484,7 @@ struct PulseNutritionView: View {
 
     @ViewBuilder
     private var insightsSection: some View {
+        MacroBalanceCard(log: vm.todaysLog)
         NutritionStreakCard()
         NutritionTrendCard()
         EnergyFoodCard(modelContext: modelContext)

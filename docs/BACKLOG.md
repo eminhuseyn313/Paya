@@ -69,3 +69,9 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Today muscle map: front + back figure with today's muscles lit, muscle names listed — DONE
 - "Done by about 19:40" finish estimate — DONE
 - Workout first: Plan & Coach + Tidy days moved under the exercise list — DONE
+
+## Design pass from reference screens (build 39)
+- Month Wrapped: workout-frequency bubble calendar with month arrows, colours per workout type, tap-to-filter — DONE (Progress > Overview)
+- Energy balance + macro donut + fibre card — DONE (Nutrition > Insights)
+- Already in app (kept): readiness ring hero, training-load zones (ACWR), cycle card, watch live coach
+- Next from docs/DESIGN_PLAN.md: Strain score, Train/Rest decision, widgets, habit grids, sleep/stress screens

@@ -63365,6 +63365,106 @@
           }
         }
       }
+    },
+    "Workout frequency" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşq tezliyi"
+          }
+        }
+      }
+    },
+    "%lld more than the month before" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əvvəlki aydan %lld çox"
+          }
+        }
+      }
+    },
+    "Same as the month before" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əvvəlki ay ilə eyni"
+          }
+        }
+      }
+    },
+    "%lld sessions last month" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keçən ay %lld məşq"
+          }
+        }
+      }
+    },
+    "Tap a workout type to filter" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Süzmək üçün məşq növünə toxun"
+          }
+        }
+      }
+    },
+    "Macronutrients" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Makronutrientlər"
+          }
+        }
+      }
+    },
+    "Energy balance" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enerji balansı"
+          }
+        }
+      }
+    },
+    "kcal left today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kkal qalıb"
+          }
+        }
+      }
+    },
+    "kcal over the goal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kkal hədəfdən çox"
+          }
+        }
+      }
+    },
+    "kcal eaten" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kkal yeyilib"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
