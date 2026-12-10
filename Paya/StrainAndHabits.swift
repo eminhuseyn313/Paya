@@ -108,6 +108,9 @@ struct StrainCard: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
+                    Text(Tr.t("An estimate from your sets and activity, not a medical measure."))
+                        .font(.pulse(size: 13))
+                        .foregroundColor(Pulse.textTertiary)
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -407,8 +410,8 @@ struct StressCard: View {
     private func load() {
         let s = BiometricStore.shared
         today = StressEngine.index(zHRV: s.zScoreToday(for: .hrv), zRHR: s.zScoreToday(for: .restingHR))
-        let hrv = Dictionary(uniqueKeysWithValues: s.recentZScores(for: .hrv, days: 7).map { (Calendar.current.startOfDay(for: $0.date), $0.z) })
-        let rhr = Dictionary(uniqueKeysWithValues: s.recentZScores(for: .restingHR, days: 7).map { (Calendar.current.startOfDay(for: $0.date), $0.z) })
+        let hrv = Dictionary(s.recentZScores(for: .hrv, days: 7).map { (Calendar.current.startOfDay(for: $0.date), $0.z) }, uniquingKeysWith: { _, new in new })
+        let rhr = Dictionary(s.recentZScores(for: .restingHR, days: 7).map { (Calendar.current.startOfDay(for: $0.date), $0.z) }, uniquingKeysWith: { _, new in new })
         let keys = Set(hrv.keys).union(rhr.keys).sorted()
         week = keys.compactMap { d in
             StressEngine.index(zHRV: hrv[d], zRHR: rhr[d]).map { (date: d, value: $0) }

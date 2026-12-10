@@ -271,6 +271,13 @@ final class WatchConnectivityManager: NSObject {
         WCSession.default.sendMessage(["action": "selectExercise", "exerciseId": id], replyHandler: nil, errorHandler: nil)
     }
 
+    /// +30 s on the watch countdown (local only; the next phone update may reset it).
+    func extendRest(by seconds: Int = 30) {
+        guard let end = restEndDate else { return }
+        restEndDate = end.addingTimeInterval(Double(seconds))
+        restTotalSeconds += seconds
+    }
+
     func skipRest() {
         if OfflineSessionManager.shared.isActive { OfflineSessionManager.shared.skipRest(); return }
         guard WCSession.default.activationState == .activated else { return }

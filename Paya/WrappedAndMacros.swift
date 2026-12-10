@@ -63,7 +63,7 @@ struct MonthWrappedCard: View {
             .foregroundColor(Pulse.textSecondary)
 
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: thisMonth.count >= lastMonth.count ? "arrow.up" : "flame.fill")
+                Image(systemName: thisMonth.count > lastMonth.count ? "arrow.up" : "flame.fill")
                     .font(.pulse(size: 18, weight: .bold))
                     .foregroundColor(Pulse.positive)
                 Text("\(thisMonth.count)")
@@ -150,7 +150,7 @@ struct MonthWrappedCard: View {
                             .foregroundColor(.white)
                         if filtered.count > 1 {
                             Text("×\(filtered.count)")
-                                .font(.pulse(size: 10, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(.white.opacity(0.9))
                         }
                     }

@@ -79,3 +79,4 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Sleep score ring + coach tip — DONE (Health tab)
 - Widgets: Recovery, Nutrition, Hydration, Training already exist — kept
 - Stress card (HRV + resting HR vs your own baseline, 7-day bars, honest 'estimate' note) — DONE (Health tab)
+- Watch rest screen: +30s and Skip buttons side by side — DONE (build 42)

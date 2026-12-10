@@ -1395,16 +1395,28 @@ struct RestingView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
 
-            Button {
-                WKInterfaceDevice.current().play(.click)
-                wc.skipRest()
-            } label: {
-                Text(hrReady ? String(localized: "Start Set") : String(localized: "Skip Rest"))
-                    .font(.pulse(size: 14, weight: .bold, design: .rounded))
-                    .frame(maxWidth: .infinity)
+            HStack(spacing: 6) {
+                Button {
+                    WKInterfaceDevice.current().play(.click)
+                    wc.extendRest(by: 30)
+                } label: {
+                    Text("+30s")
+                        .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .tint(WatchPulse.textSecondary)
+                Button {
+                    WKInterfaceDevice.current().play(.click)
+                    wc.skipRest()
+                } label: {
+                    Text(hrReady ? String(localized: "Start Set") : String(localized: "Skip"))
+                        .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .tint(hrReady ? WatchPulse.positive : WatchPulse.textSecondary)
             }
-            .buttonStyle(.bordered)
-            .tint(hrReady ? WatchPulse.positive : WatchPulse.textSecondary)
         }
         .padding(.horizontal, 4)
     }

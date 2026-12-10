@@ -63705,6 +63705,16 @@
           }
         }
       }
+    },
+    "An estimate from your sets and activity, not a medical measure." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Setlərin və aktivliyin əsasında təxmin, tibbi ölçmə deyil."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
