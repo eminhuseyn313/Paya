@@ -23,7 +23,8 @@ final class AIQuota {
 
     /// Thrown when the monthly cap is reached (locally or reported by the server).
     struct QuotaError: LocalizedError {
-        var errorDescription: String? { AIQuota.shared.calmMessage }
+        let message: String
+        var errorDescription: String? { message }
     }
 
     private(set) var used: Int = 0
@@ -113,7 +114,7 @@ final class AIQuota {
         if monthKey != Self.currentMonthKey() { reload() }
         if isFull {
             limitHitTick += 1
-            throw QuotaError()
+            throw QuotaError(message: calmMessage)
         }
         do {
             let text = try await SupabaseClient.shared.askCoach(summary: summary)
@@ -122,7 +123,7 @@ final class AIQuota {
         } catch {
             if Self.looksLikeQuotaError(error) {
                 noteServerQuotaExceeded()
-                throw QuotaError()
+                throw QuotaError(message: calmMessage)
             }
             throw error
         }

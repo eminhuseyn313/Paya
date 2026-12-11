@@ -4,7 +4,7 @@ import Foundation
 /// status labels) and so never reach a SwiftUI `Text("literal")`. Reads the in-app
 /// language ("paya_language") and looks the English text up in Localizable.xcstrings,
 /// falling back to the English text itself. Exercise names are never passed through here.
-enum Tr {
+nonisolated enum Tr {
     static var bundle: Bundle {
         let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
         if lang != "system",

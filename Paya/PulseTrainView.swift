@@ -720,10 +720,6 @@ struct PulseTrainView: View {
         let exercises = vm.orderedExercises
         let totalSets = exercises.reduce(0) { $0 + $1.sets }
         let estimatedMin = Int(Double(totalSets) * 2.5)
-        let muscleGroups: [String] = {
-            var seen = Set<String>()
-            return exercises.map(\.muscleGroup).filter { seen.insert($0).inserted }
-        }()
 
         // The advice stack used to render even when empty, adding its 12 pt + the outer 16 pt
         // spacing as a dead gap between the hero card and the Plan & Coach row.

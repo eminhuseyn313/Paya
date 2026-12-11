@@ -377,7 +377,7 @@ final class PurchaseManager {
                 bestExpiry = exp
                 bestPlan = plan
                 bestJWS = result.jwsRepresentation
-                trial = (t.offerType == .introductory)
+                trial = (t.offer?.type == .introductory)
             }
         }
 
