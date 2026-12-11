@@ -136,3 +136,5 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - New: Workout cost card, Variety card, watch Intervals timer, Breathwork calmer result.
 - Reviewed by 4 read-through reviewers: no definite compile errors. NOT built. NOT seen on a screen.
 - Still open: exercise names az, Intervals needs extended runtime, localisation audit (docs/design/14 not written), engine text built from English pieces, unused code removal.
+
+- [B4] Progress screen: "Share report" (More menu) makes an A4 PDF (ProgressReportPDF.swift, ProgressReportView.swift). Watch Intervals now records as a HIIT workout so haptics keep going with the wrist down (toggle "Record as workout"). Not compiled.

@@ -170,7 +170,7 @@ struct ProfileEditorView: View {
                                     .foregroundColor(profile.color)
                             }
                             .shadow(color: profile.color.opacity(0.2), radius: 16)
-                            Text(profile.name.isEmpty ? "New Profile" : profile.name)
+                            Text(profile.name.isEmpty ? Tr.t("New Profile") : profile.name)
                                 .font(.pulse(size: 20, weight: .bold, design: .rounded))
                                 .foregroundColor(Pulse.textPrimary)
                         }
@@ -179,24 +179,24 @@ struct ProfileEditorView: View {
                         .scaleEffect(hasAppeared ? 1 : 0.9)
 
                         // Basics
-                        PulseEditorSection(title: "Basics", icon: "person.fill", color: Pulse.hydration) {
-                            PulseTextField(label: "Name", text: $profile.name)
-                            PulseStepperRow(label: "Age", value: $profile.age, range: 12...90, unit: "years")
+                        PulseEditorSection(title: Tr.t("Basics"), icon: "person.fill", color: Pulse.hydration) {
+                            PulseTextField(label: Tr.t("Name"), text: $profile.name)
+                            PulseStepperRow(label: Tr.t("Age"), value: $profile.age, range: 12...90, unit: Tr.t("years"))
                                 .onChange(of: profile.age) { _, newAge in
                                     profile.birthYear = Calendar.current.component(.year, from: Date()) - newAge
                                 }
-                            PulsePickerRow(label: "Sex", selection: $profile.sexRaw, options: [("male", "Male"), ("female", "Female")])
+                            PulsePickerRow(label: Tr.t("Sex"), selection: $profile.sexRaw, options: [("male", Tr.t("Male")), ("female", Tr.t("Female"))])
                         }
 
                         // Body
-                        PulseEditorSection(title: "Body", icon: "figure.stand", color: Pulse.recovery) {
-                            PulseNumberRow(label: "Height", value: $profile.heightCm, unit: "cm")
-                            PulseNumberRow(label: "Weight", value: $profile.currentWeightKg, unit: "kg")
-                            PulseNumberRow(label: "Goal weight", value: $profile.bodyWeightGoalKg, unit: "kg")
+                        PulseEditorSection(title: Tr.t("Body"), icon: "figure.stand", color: Pulse.recovery) {
+                            PulseNumberRow(label: Tr.t("Height"), value: $profile.heightCm, unit: "cm")
+                            PulseNumberRow(label: Tr.t("Weight"), value: $profile.currentWeightKg, unit: "kg")
+                            PulseNumberRow(label: Tr.t("Goal weight"), value: $profile.bodyWeightGoalKg, unit: "kg")
                         }
 
                         // Training goal
-                        PulseEditorSection(title: "Training Goal", icon: "target", color: Pulse.energy) {
+                        PulseEditorSection(title: Tr.t("Training Goal"), icon: "target", color: Pulse.energy) {
                             Picker("Goal", selection: Binding(
                                 get: { profile.goal },
                                 set: { profile.goal = $0 }
@@ -236,7 +236,7 @@ struct ProfileEditorView: View {
                         }
 
                         // Chronic condition
-                        PulseEditorSection(title: "Condition Tracking", icon: "heart.text.clipboard", color: Pulse.vitals) {
+                        PulseEditorSection(title: Tr.t("Condition Tracking"), icon: "heart.text.clipboard", color: Pulse.vitals) {
                             Toggle(isOn: $profile.hasInflammatoryCondition) {
                                 Text("Chronic condition")
                                     .font(.pulse(.bodySm))
@@ -262,11 +262,11 @@ struct ProfileEditorView: View {
                         }
 
                         // Targets summary
-                        PulseEditorSection(title: "Targets", icon: "chart.bar.fill", color: Pulse.nutrition) {
+                        PulseEditorSection(title: Tr.t("Targets"), icon: "chart.bar.fill", color: Pulse.nutrition) {
                             HStack {
-                                PulseTargetPill(label: "Protein", value: "\(Int(profile.proteinTargetG))g", color: Pulse.nutrition)
-                                PulseTargetPill(label: "Train day", value: "\(Int(profile.trainingDayCalories))", color: Pulse.energy)
-                                PulseTargetPill(label: "Rest day", value: "\(Int(profile.restDayCalories))", color: Pulse.recovery)
+                                PulseTargetPill(label: Tr.t("Protein"), value: "\(Int(profile.proteinTargetG))g", color: Pulse.nutrition)
+                                PulseTargetPill(label: Tr.t("Train day"), value: "\(Int(profile.trainingDayCalories))", color: Pulse.energy)
+                                PulseTargetPill(label: Tr.t("Rest day"), value: "\(Int(profile.restDayCalories))", color: Pulse.recovery)
                             }
                         }
 

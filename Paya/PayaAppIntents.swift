@@ -27,7 +27,7 @@ struct LogWaterIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let context = ModelContext(SharedModelContainer.shared)
         let total = WaterStore.addWater(amountMl, context: context)
-        return .result(dialog: "Logged \(amountMl)ml — you're at \(total)ml today.")
+        return .result(dialog: IntentDialog(stringLiteral: Tr.f("Logged %lldml — you're at %lldml today.", amountMl, total)))
     }
 }
 
@@ -51,7 +51,7 @@ struct LogProteinIntent: AppIntent {
         vm.addMeal(name: "Protein", food: "\(Int(g)) g protein", protein: g, calories: g * 4, context: context)
         let total = Int(vm.todaysLog?.totalProtein ?? g)
         let target = Int(vm.todaysLog?.proteinTarget ?? 0)
-        return .result(dialog: "Logged \(Int(g)) g protein. You're at \(total) of \(target) g today.")
+        return .result(dialog: IntentDialog(stringLiteral: Tr.f("Logged %lld g protein. You're at %lld of %lld g today.", Int(g), total, target)))
     }
 }
 
@@ -77,7 +77,7 @@ struct LogBodyWeightIntent: AppIntent {
         }
         try? context.save()
         _ = await HealthKitManager.shared.saveBodyWeight(weightKg)
-        return .result(dialog: "Logged \(weightKg, format: .number.precision(.fractionLength(1)))kg.")
+        return .result(dialog: IntentDialog(stringLiteral: Tr.f("Logged %.1fkg.", weightKg)))
     }
 }
 
@@ -104,7 +104,7 @@ struct LogFlareIntent: AppIntent {
             context.insert(newLog)
         }
         try? context.save()
-        return .result(dialog: "Logged today as a flare day. Take it easy — I've noted it.")
+        return .result(dialog: IntentDialog(stringLiteral: Tr.t("Logged today as a flare day. Take it easy — I've noted it.")))
     }
 }
 
@@ -125,7 +125,7 @@ struct FlareRiskStatusIntent: AppIntent {
         )
         let healthLogs = (try? context.fetch(descriptor)) ?? []
         let assessment = FlareDetectionEngine.shared.assess(biometrics: biometrics, healthLogs: healthLogs)
-        return .result(dialog: "Flare risk is \(assessment.level.displayName.lowercased()). \(assessment.recommendation)")
+        return .result(dialog: IntentDialog(stringLiteral: Tr.f("Flare risk is %@. %@", assessment.level.displayName.lowercased(), assessment.recommendation)))
     }
 }
 

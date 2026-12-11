@@ -53,7 +53,7 @@ struct ACWRCard: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Training load")
                             .font(.pulse(size: 15, weight: .semibold))
-                        Text("Needs about 3 weeks of logged sessions to compare this week with your normal.")
+                        Text(Tr.t("Needs about 3 weeks of logged sessions to compare this week with your normal."))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -111,13 +111,13 @@ struct ACWRCard: View {
                         // Breakdown
                         VStack(alignment: .leading, spacing: 6) {
                             loadRow(
-                                label: "Acute (7d)",
+                                label: Tr.t("Acute (7d)"),
                                 value: acuteLoad,
                                 icon: "bolt.fill",
                                 color: Pulse.nutrition
                             )
                             loadRow(
-                                label: "Chronic (28d avg)",
+                                label: Tr.t("Chronic (28d avg)"),
                                 value: chronicLoad,
                                 icon: "chart.line.uptrend.xyaxis",
                                 color: Pulse.hydration
@@ -185,13 +185,13 @@ struct ACWRCard: View {
                             ViewThatFits(in: .horizontal) {
                                 HStack(spacing: 12) {
                                     legendDot(color: Pulse.positive, label: "0.8–1.3 steady")
-                                    legendDot(color: Pulse.warning, label: ">1.3 building fast")
-                                    legendDot(color: Pulse.warning, label: ">1.5 big jump")
+                                    legendDot(color: Pulse.warning, label: Tr.t(">1.3 building fast"))
+                                    legendDot(color: Pulse.warning, label: Tr.t(">1.5 big jump"))
                                 }
                                 VStack(alignment: .leading, spacing: 4) {
                                     legendDot(color: Pulse.positive, label: "0.8–1.3 steady")
-                                    legendDot(color: Pulse.warning, label: ">1.3 building fast")
-                                    legendDot(color: Pulse.warning, label: ">1.5 big jump")
+                                    legendDot(color: Pulse.warning, label: Tr.t(">1.3 building fast"))
+                                    legendDot(color: Pulse.warning, label: Tr.t(">1.5 big jump"))
                                 }
                             }
                         }

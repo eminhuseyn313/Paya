@@ -45,17 +45,17 @@ struct BodyRecompCard: View {
 
                     HStack(spacing: 12) {
                         recompMetric(
-                            title: "Weight Δ",
+                            title: Tr.t("Weight Δ"),
                             value: String(format: "%+.1f %@", useLbs ? a.weightChange * 2.20462 : a.weightChange, unit),
                             color: abs(a.weightChange) < 0.5 ? Pulse.positive : Pulse.nutrition
                         )
                         recompMetric(
-                            title: "Strength Δ",
+                            title: Tr.t("Strength Δ"),
                             value: String(format: "%+.1f%%", a.strengthChange),
                             color: a.strengthChange > 0 ? Pulse.positive : Pulse.warning
                         )
                         recompMetric(
-                            title: "Est. Lean Δ",
+                            title: Tr.t("Est. Lean Δ"),
                             value: String(format: "%+.1f %@", useLbs ? a.estimatedLeanChange * 2.20462 : a.estimatedLeanChange, unit),
                             color: a.estimatedLeanChange > 0 ? Pulse.hydration : Pulse.warning
                         )
@@ -76,7 +76,7 @@ struct BodyRecompCard: View {
                                 LineMark(
                                     x: .value("Week", point.weekLabel),
                                     y: .value("Value", useLbs ? point.estimatedLean * 2.20462 : point.estimatedLean),
-                                    series: .value("Series", "Lean Mass")
+                                    series: .value("Series", Tr.t("Lean Mass"))
                                 )
                                 .foregroundStyle(Pulse.hydration)
                                 .interpolationMethod(.catmullRom)
@@ -233,13 +233,13 @@ struct BodyRecompCard: View {
             insight = "Weight and strength both rising — lean bulk phase. Roughly 60% of weight gain is estimated as lean tissue at your training intensity."
         } else if weightChange < -1 && strengthChange > 0 {
             status = .cutting
-            insight = "Losing weight while maintaining or gaining strength — ideal cut. Muscle preservation looks good."
+            insight = Tr.t("Losing weight while maintaining or gaining strength — ideal cut. Muscle preservation looks good.")
         } else if weightChange < -1 && strengthChange <= 0 {
             status = .caution
-            insight = "Weight and strength both declining. Consider more protein and a little more food to protect muscle."
+            insight = Tr.t("Weight and strength both declining. Consider more protein and a little more food to protect muscle.")
         } else {
             status = .maintaining
-            insight = "Maintaining current body composition. To drive change, adjust calorie intake or training volume."
+            insight = Tr.t("Maintaining current body composition. To drive change, adjust calorie intake or training volume.")
         }
 
         analysis = RecompAnalysis(
@@ -268,7 +268,7 @@ private struct RecompAnalysis {
     var statusLabel: String {
         switch status {
         case .recomping: return "Recomping"
-        case .bulking: return "Lean Bulk"
+        case .bulking: return Tr.t("Lean Bulk")
         case .cutting: return "Cutting"
         case .caution: return "Caution"
         case .maintaining: return "Maintaining"

@@ -218,7 +218,7 @@ struct WeeklyReviewView: View {
                 }
 
                 if let r = review {
-                    Text(r.headline)
+                    Text(Tr.t(r.headline))
                         .font(.pulse(size: 28, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
 
@@ -232,7 +232,7 @@ struct WeeklyReviewView: View {
                                         .frame(width: 34, height: 34)
                                         .background(Circle().fill(row.color.opacity(0.15)))
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(row.title).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                                        Text(Tr.t(row.title)).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                                         Text(row.value).font(.pulse(size: 17, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
                                     }
                                     Spacer()
@@ -255,7 +255,7 @@ struct WeeklyReviewView: View {
                         ForEach(r.notes) { n in
                             HStack(alignment: .top, spacing: 10) {
                                 Image(systemName: n.icon).foregroundColor(n.color).frame(width: 22)
-                                Text(n.text).font(.pulse(size: 15)).foregroundColor(Pulse.textPrimary)
+                                Text(Tr.t(n.text)).font(.pulse(size: 15)).foregroundColor(Pulse.textPrimary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }

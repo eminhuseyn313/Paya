@@ -291,7 +291,7 @@ struct BathroomLogSheet: View {
                 .background(color.opacity(0.2))
                 .foregroundColor(color)
                 .clipShape(Circle())
-            Text(desc)
+            Text(Tr.t(desc))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textSecondary)
         }

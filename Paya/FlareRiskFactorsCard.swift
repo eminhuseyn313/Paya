@@ -47,10 +47,10 @@ struct FlareRiskFactorsCard: View {
             result.append(Factor(
                 id: "pressure",
                 icon: "barometer",
-                label: "Barometric pressure",
+                label: Tr.t("Barometric pressure"),
                 value: drop > 0 ? Tr.f("↓ %.1f kPa vs yesterday", drop) : Tr.f("↑ %.1f kPa vs yesterday", -drop),
                 elevated: drop >= 1.0,
-                note: "Sharp pressure drops are linked to joint pain flares in older adults (Timmermans et al., 2015)."
+                note: Tr.t("Sharp pressure drops are linked to joint pain flares in older adults (Timmermans et al., 2015).")
             ))
         }
         if let aqi {
@@ -59,10 +59,10 @@ struct FlareRiskFactorsCard: View {
             result.append(Factor(
                 id: "aqi",
                 icon: "aqi.medium",
-                label: "Air quality",
+                label: Tr.t("Air quality"),
                 value: Tr.f("AQI %lld", Int(aqi)),
                 elevated: elevated,
-                note: aqi > 150 ? "Unhealthy — consider limiting time outdoors." : (elevated ? "Unhealthy for sensitive groups." : "Good to moderate.")
+                note: aqi > 150 ? Tr.t("Unhealthy — consider limiting time outdoors.") : (elevated ? Tr.t("Unhealthy for sensitive groups.") : Tr.t("Good to moderate."))
             ))
         }
         if let noiseDb {
@@ -72,10 +72,10 @@ struct FlareRiskFactorsCard: View {
             result.append(Factor(
                 id: "noise",
                 icon: "waveform",
-                label: "Ambient noise",
+                label: Tr.t("Ambient noise"),
                 value: Tr.f("%.0f dB avg", noiseDb),
                 elevated: elevated,
-                note: "WHO guidance flags sustained exposure above ~70dB as a stress and sleep-disruption risk."
+                note: Tr.t("WHO guidance flags sustained exposure above ~70dB as a stress and sleep-disruption risk.")
             ))
         }
         return result
@@ -98,7 +98,7 @@ struct FlareRiskFactorsCard: View {
                 Text("Today's Flare Risk Factors")
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
-                    title: "Flare Risk Factors",
+                    title: Tr.t("Flare Risk Factors"),
                     explanation: "Environmental factors read against published thresholds, shown today rather than waiting for a correlation to prove itself over weeks. Not a diagnosis — a heads-up worth weighing against how you actually feel."
                 )
                 Spacer()

@@ -69,15 +69,15 @@ struct ProgramScienceView: View {
                 HStack(spacing: 8) {
                     splitBadge
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(splitName)
+                        Text(Tr.t(splitName))
                             .font(.pulse(size: 15, weight: .bold))
-                        Text("\(recommendation.daysPerWeek)×/week")
+                        Text(Tr.f("%lld×/week", recommendation.daysPerWeek))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
 
-                Text(splitExplanation)
+                Text(Tr.t(splitExplanation))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -91,9 +91,9 @@ struct ProgramScienceView: View {
 
     private var splitName: String {
         switch recommendation.daysPerWeek {
-        case ..<4: return "Full Body"
-        case 4:    return "Upper / Lower"
-        default:   return "Push / Pull / Legs"
+        case ..<4: return Tr.t("Full Body")
+        case 4:    return Tr.t("Upper / Lower")
+        default:   return Tr.t("Push / Pull / Legs")
         }
     }
 
@@ -111,13 +111,13 @@ struct ProgramScienceView: View {
     private var splitExplanation: String {
         switch recommendation.daysPerWeek {
         case ..<3:
-            return "With \(recommendation.daysPerWeek) training days, full-body sessions are the only way to achieve the 2×/week frequency per muscle group that the literature consistently shows is superior for hypertrophy. Splitting by body part at this low frequency trains each muscle only once a week, which studies show gives less growth."
+            return Tr.f("With %lld training days, full-body sessions are the only way to achieve the 2×/week frequency per muscle group that the literature consistently shows is superior for hypertrophy. Splitting by body part at this low frequency trains each muscle only once a week, which studies show gives less growth.", recommendation.daysPerWeek)
         case 3:
-            return "Three full-body sessions spread across the week let each muscle group accumulate stimulus roughly twice per week. The Schoenfeld 2016 meta-analysis found significantly greater hypertrophy with 2×/week frequency vs. 1×. Full-body also distributes fatigue more evenly than concentrating all chest or leg work into one day."
+            return Tr.t("Three full-body sessions spread across the week let each muscle group accumulate stimulus roughly twice per week. The Schoenfeld 2016 meta-analysis found significantly greater hypertrophy with 2×/week frequency vs. 1×. Full-body also distributes fatigue more evenly than concentrating all chest or leg work into one day.")
         case 4:
-            return "Four days enables an Upper/Lower split — each muscle group trained twice weekly at higher per-session volume than full-body allows. This hits each muscle twice a week, the pattern studies favour, with enough exercises per muscle."
+            return Tr.t("Four days enables an Upper/Lower split — each muscle group trained twice weekly at higher per-session volume than full-body allows. This hits each muscle twice a week, the pattern studies favour, with enough exercises per muscle.")
         default:
-            return "At \(recommendation.daysPerWeek) days per week, a Push/Pull/Legs-style split maintains 2×/week frequency for every muscle group while allowing enough exercise variety and volume per session to drive continued adaptation. The additional days make space for direct arm, delt, and isolation work that lower frequencies must deprioritize."
+            return Tr.f("At %lld days per week, a Push/Pull/Legs-style split maintains 2×/week frequency for every muscle group while allowing enough exercise variety and volume per session to drive continued adaptation. The additional days make space for direct arm, delt, and isolation work that lower frequencies must deprioritize.", recommendation.daysPerWeek)
         }
     }
 
@@ -133,7 +133,7 @@ struct ProgramScienceView: View {
                 let freq = muscleFrequency
                 ForEach(freq.sorted(by: { $0.value > $1.value }), id: \.key) { muscle, times in
                     HStack {
-                        Text(muscle)
+                        Text(Tr.t(muscle))
                             .font(.pulse(.caption))
                         Spacer()
                         HStack(spacing: 3) {
@@ -143,7 +143,7 @@ struct ProgramScienceView: View {
                                     .frame(width: 6, height: 6)
                             }
                         }
-                        Text("\(times)×/wk")
+                        Text(Tr.f("%lld×/wk", times))
                             .font(.pulse(.caption).monospacedDigit())
                             .foregroundColor(Pulse.textTertiary)
                             .frame(width: 40, alignment: .trailing)
@@ -210,7 +210,7 @@ struct ProgramScienceView: View {
                 .font(.pulse(size: 13, weight: .bold).monospacedDigit())
                 .foregroundColor(Color(hex: hex))
                 .frame(width: 32, alignment: .leading)
-            Text(text)
+            Text(Tr.t(text))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -279,14 +279,14 @@ struct ProgramScienceView: View {
 
         return VStack(alignment: .leading, spacing: 2) {
             HStack {
-                Text(vol.muscle)
+                Text(Tr.t(vol.muscle))
                     .font(.pulse(.caption))
                 Spacer()
-                Text("\(vol.sets) sets")
+                Text(Tr.f("%lld sets", vol.sets))
                     .font(.pulse(.caption).monospacedDigit())
                 Text("·")
                     .foregroundColor(Pulse.textTertiary)
-                Text(zone)
+                Text(Tr.t(zone))
                     .font(.pulse(size: 13, weight: .semibold))
                     .foregroundColor(Color(hex: zoneHex))
             }
@@ -334,11 +334,11 @@ struct ProgramScienceView: View {
     private var rpeGuidance: String {
         switch experience {
         case .beginner:
-            return "As a beginner, stay at RPE 6-7 (2-3 reps short of failure). The stimulus threshold for growth is lower when you're new — technique quality matters more than proximity to failure at this stage."
+            return Tr.t("As a beginner, stay at RPE 6-7 (2-3 reps short of failure). The stimulus threshold for growth is lower when you're new — technique quality matters more than proximity to failure at this stage.")
         case .intermediate:
-            return "Train at RPE 7-8 on most sets (1-2 reps in reserve). Research shows most hypertrophy occurs in this range — going to true failure on every set adds disproportionate fatigue without proportionate growth."
+            return Tr.t("Train at RPE 7-8 on most sets (1-2 reps in reserve). Research shows most hypertrophy occurs in this range — going to true failure on every set adds disproportionate fatigue without proportionate growth.")
         case .advanced:
-            return "Push the last 1-2 sets to RPE 9-10 (near or at failure). Advanced lifters need higher relative effort to trigger adaptation. Research supports failure training selectively, not on every set — use it on isolation and machine movements where failure is safest."
+            return Tr.t("Push the last 1-2 sets to RPE 9-10 (near or at failure). Advanced lifters need higher relative effort to trigger adaptation. Research supports failure training selectively, not on every set — use it on isolation and machine movements where failure is safest.")
         }
     }
 
@@ -351,9 +351,9 @@ struct ProgramScienceView: View {
                 .background(Pulse.ai)
                 .clipShape(Circle())
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(Tr.t(title))
                     .font(.pulse(size: 13, weight: .bold))
-                Text(text)
+                Text(Tr.t(text))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -376,7 +376,7 @@ struct ProgramScienceView: View {
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.recovery)
                             .padding(.top, 2)
-                        Text(line)
+                        Text(Tr.t(line))
                             .font(.pulse(.caption))
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -402,9 +402,9 @@ struct ProgramScienceView: View {
             accentHex: "059669"
         ) {
             VStack(alignment: .leading, spacing: 10) {
-                nutritionRow("Protein", "\(Int(targets.proteinG))g/day", nutritionProteinExplanation)
-                nutritionRow("Training-day calories", "\(Int(targets.trainingDayCalories)) kcal", nutritionCalorieExplanation)
-                nutritionRow("Rest-day calories", "\(Int(targets.restDayCalories)) kcal", "Rest days use a lower activity multiplier — you're not burning the session itself.")
+                nutritionRow("Protein", Tr.f("%lldg/day", Int(targets.proteinG)), nutritionProteinExplanation)
+                nutritionRow("Training-day calories", Tr.f("%lld kcal", Int(targets.trainingDayCalories)), nutritionCalorieExplanation)
+                nutritionRow("Rest-day calories", Tr.f("%lld kcal", Int(targets.restDayCalories)), "Rest days use a lower activity multiplier — you're not burning the session itself.")
 
                 CitationRow(text: "Morton et al. (2018). \"A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength.\" BJSM. — Gains plateau at ~1.6g/kg/day, upper CI 2.2g/kg.")
 
@@ -421,35 +421,35 @@ struct ProgramScienceView: View {
         case .fatLoss: perKg = 2.2
         case .stayFit, .endurance: perKg = 1.6
         }
-        return "Set at \(String(format: "%.1f", perKg))g/kg body weight. Morton et al. 2018 meta-analysis found resistance-training muscle gains plateau around 1.6g/kg, with an upper bound of 2.2g/kg for those in a deficit or training hardest."
+        return Tr.f("Set at %.1fg/kg body weight. Morton et al. 2018 meta-analysis found resistance-training muscle gains plateau around 1.6g/kg, with an upper bound of 2.2g/kg for those in a deficit or training hardest.", perKg)
     }
 
     private var nutritionCalorieExplanation: String {
         switch goal {
         case .hypertrophy:
-            return "~10% above maintenance (Mifflin-St Jeor × 1.55 PAL). Slater & Phillips lean-gain guidance shows larger surpluses add disproportionate fat without more muscle."
+            return Tr.t("~10% above maintenance (Mifflin-St Jeor × 1.55 PAL). Slater & Phillips lean-gain guidance shows larger surpluses add disproportionate fat without more muscle.")
         case .strength:
-            return "~5% above maintenance. Strength gains are primarily neural — a modest surplus supports recovery without unnecessary fat gain."
+            return Tr.t("~5% above maintenance. Strength gains are primarily neural — a modest surplus supports recovery without unnecessary fat gain.")
         case .fatLoss:
-            return "~15-22% below maintenance. Garthe et al. 2011 found slower deficit rates preserved more lean mass than aggressive cuts at the same total weight loss."
+            return Tr.t("~15-22% below maintenance. Garthe et al. 2011 found slower deficit rates preserved more lean mass than aggressive cuts at the same total weight loss.")
         case .stayFit:
-            return "At maintenance. No surplus or deficit needed for the maintenance goal."
+            return Tr.t("At maintenance. No surplus or deficit needed for the maintenance goal.")
         case .endurance:
-            return "~5% above maintenance. Endurance training increases energy expenditure — a small surplus covers the additional cardio demand."
+            return Tr.t("~5% above maintenance. Endurance training increases energy expenditure — a small surplus covers the additional cardio demand.")
         }
     }
 
     private func nutritionRow(_ label: String, _ value: String, _ detail: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack {
-                Text(label)
+                Text(Tr.t(label))
                     .font(.pulse(size: 13, weight: .semibold))
                 Spacer()
                 Text(value)
                     .font(.pulse(size: 13, weight: .bold).monospacedDigit())
                     .foregroundColor(Pulse.positive)
             }
-            Text(detail)
+            Text(Tr.t(detail))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -519,7 +519,7 @@ private struct ScienceSection<Content: View>: View {
                         .frame(width: 28, height: 28)
                         .background(Color(hex: accentHex).opacity(0.12))
                         .clipShape(Circle())
-                    Text(title)
+                    Text(Tr.t(title))
                         .font(.pulse(size: 15, weight: .bold))
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
@@ -550,7 +550,7 @@ private struct CitationRow: View {
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.aiText)
                 .padding(.top, 3)
-            Text(text)
+            Text(Tr.t(text))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .italic()

@@ -68,7 +68,7 @@ enum DailyNarrativeEngine {
             sourceCount += 1
             let severity = assessment.level == .high ? 95 : 80
             points.append(.init(
-                source: "Flare risk",
+                source: Tr.t("Flare risk"),
                 text: Tr.f("%@ flare risk today — %@.", Tr.t(assessment.level.rawValue), Tr.t(assessment.recommendation.components(separatedBy: ".").first ?? assessment.recommendation)),
                 icon: "exclamationmark.triangle.fill",
                 colorHex: assessment.level == .high ? "DC2626" : "D97706",
@@ -80,7 +80,7 @@ enum DailyNarrativeEngine {
             // earns a high priority even though today's raw level is low.
             sourceCount += 1
             points.append(.init(
-                source: "Flare forecast",
+                source: Tr.t("Flare forecast"),
                 text: forecast.summary,
                 icon: "chart.line.uptrend.xyaxis",
                 colorHex: "D97706",
@@ -94,7 +94,7 @@ enum DailyNarrativeEngine {
             sourceCount += 1
             if report.band == .elevated || report.band == .high {
                 points.append(.init(
-                    source: "Stress load",
+                    source: Tr.t("Stress load"),
                     text: "\(report.band.rawValue) stress load, \(report.trajectory.rawValue.lowercased()) over the last 2 weeks. \(report.recommendation)",
                     icon: "waveform.path.ecg.rectangle",
                     colorHex: report.band == .high ? "DC2626" : "D97706",
@@ -102,7 +102,7 @@ enum DailyNarrativeEngine {
                 ))
             } else if report.trajectory == .rising {
                 points.append(.init(
-                    source: "Stress load",
+                    source: Tr.t("Stress load"),
                     text: "Stress load is trending up, still \(report.band.rawValue.lowercased()) — worth watching before it compounds.",
                     icon: "arrow.up.right",
                     colorHex: "D97706",
@@ -159,7 +159,7 @@ enum DailyNarrativeEngine {
         if cycleOverview.isAvailable, let topRec = cycleOverview.recommendations.first {
             sourceCount += 1
             points.append(.init(
-                source: "Cycle phase",
+                source: Tr.t("Cycle phase"),
                 text: "\(topRec.title) — \(topRec.detail)",
                 icon: "moon.stars.fill",
                 colorHex: "8B5CF6",
@@ -187,7 +187,7 @@ enum DailyNarrativeEngine {
         if let topWellness = wellnessInsights.first {
             sourceCount += 1
             points.append(.init(
-                source: "Today's pattern",
+                source: Tr.t("Today's pattern"),
                 text: topWellness.text,
                 icon: topWellness.icon,
                 colorHex: topWellness.colorHex,

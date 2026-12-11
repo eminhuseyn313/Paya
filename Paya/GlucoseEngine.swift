@@ -437,7 +437,7 @@ enum GlucoseEngine {
             if avgCV < 36 {
                 insights.append(Insight(
                     category: .variability,
-                    headline: "Your glucose is stable",
+                    headline: Tr.t("Your glucose is stable"),
                     detail: "Your 7-day glucose coefficient of variation is \(String(format: "%.0f", avgCV))% — below the 36% clinical stability threshold (Danne et al. 2017, International Consensus on TIR).",
                     metric: "CV \(String(format: "%.0f", avgCV))%",
                     metricTone: .positive
@@ -445,7 +445,7 @@ enum GlucoseEngine {
             } else {
                 insights.append(Insight(
                     category: .variability,
-                    headline: "Higher glucose variability detected",
+                    headline: Tr.t("Higher glucose variability detected"),
                     detail: "Your 7-day CV is \(String(format: "%.0f", avgCV))% — above the 36% stability threshold. High variability is linked to oxidative stress (Monnier et al. 2003, JAMA). Consider pairing carbs with protein/fat.",
                     metric: "CV \(String(format: "%.0f", avgCV))%",
                     metricTone: .negative
@@ -459,7 +459,7 @@ enum GlucoseEngine {
             let avgTIR = recent7.map(\.timeInRange).reduce(0, +) / Double(recent7.count)
             insights.append(Insight(
                 category: .timeInRange,
-                headline: avgTIR >= 70 ? "Excellent time in range" : "Time in range could improve",
+                headline: avgTIR >= 70 ? Tr.t("Excellent time in range") : Tr.t("Time in range could improve"),
                 detail: "\(String(format: "%.0f", avgTIR))% of your readings are in the 70-180 mg/dL range (target ≥70%, Battelino et al. 2019, Diabetes Care International Consensus).",
                 metric: "\(String(format: "%.0f", avgTIR))% TIR",
                 metricTone: avgTIR >= 70 ? .positive : .negative
@@ -470,7 +470,7 @@ enum GlucoseEngine {
         if let worst = rankings.first, worst.avgDelta > 30 {
             insights.append(Insight(
                 category: .mealResponse,
-                headline: "Biggest glucose spike",
+                headline: Tr.t("Biggest glucose spike"),
                 detail: "\"\(worst.food)\" causes your highest average glucose spike (+\(String(format: "%.0f", worst.avgDelta)) mg/dL, \(worst.occurrences) meals). Zeevi et al. 2015 (Cell) showed individual glycemic responses vary dramatically — this is YOUR response.",
                 metric: "+\(String(format: "%.0f", worst.avgDelta)) mg/dL",
                 metricTone: .negative
@@ -481,7 +481,7 @@ enum GlucoseEngine {
         if rankings.count >= 3, let best = rankings.last, best.avgDelta < 30 {
             insights.append(Insight(
                 category: .mealResponse,
-                headline: "Gentlest on your glucose",
+                headline: Tr.t("Gentlest on your glucose"),
                 detail: "\"\(best.food)\" produces your smallest glucose response (+\(String(format: "%.0f", best.avgDelta)) mg/dL average). Consider this as a go-to for stable energy.",
                 metric: "+\(String(format: "%.0f", best.avgDelta)) mg/dL",
                 metricTone: .positive
@@ -500,7 +500,7 @@ enum GlucoseEngine {
                 if abs(diff) > 5 {
                     insights.append(Insight(
                         category: .workout,
-                        headline: diff > 0 ? "Optimal glucose → better sessions" : "Glucose zone didn't impact volume",
+                        headline: diff > 0 ? Tr.t("Optimal glucose → better sessions") : Tr.t("Glucose zone didn't impact volume"),
                         detail: "Sessions with pre-workout glucose 70-120 mg/dL averaged \(String(format: "%.0f", optAvgVol)) kg volume vs \(String(format: "%.0f", nonOptAvgVol)) kg otherwise. Cockcroft et al. 2020 (J Sports Sci): 60-120 mg/dL supports optimal fat oxidation.",
                         metric: "\(diff > 0 ? "+" : "")\(String(format: "%.0f", diff))% volume",
                         metricTone: diff > 0 ? .positive : .neutral

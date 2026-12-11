@@ -239,7 +239,7 @@ struct DashboardView: View {
                         score: score,
                         band: score >= 80 ? .primed : score >= 60 ? .steady : score >= 40 ? .caution : .recover,
                         drivers: [],
-                        recommendation: "Not enough history yet. Check back tomorrow.",
+                        recommendation: Tr.t("Not enough history yet. Check back tomorrow."),
                         journeyNotes: []
                     ))
                 }
@@ -304,8 +304,8 @@ struct DashboardView: View {
                 let day = Calendar.current.startOfDay(for: Date()).timeIntervalSince1970
                 NotificationManager.shared.recordInInbox(
                     category: .training,
-                    title: "Training day",
-                    body: "Your planned session is ready when you are.",
+                    title: Tr.t("Training day"),
+                    body: Tr.t("Your planned session is ready when you are."),
                     destination: .train,
                     deduplicationKey: "training_day_\(Int(day))",
                     context: modelContext
@@ -753,7 +753,7 @@ struct TodayFocusCard: View {
         if let sleep = lastHealth?.sleepHours, sleep < 6 {
             result.append(DailyAction(
                 icon: "moon.fill",
-                title: "Short night. Consider a lighter session.",
+                title: Tr.t("Short night. Consider a lighter session."),
                 detail: String(format: "%.1fh sleep. About 20%% less volume may help.", sleep),
                 color: Pulse.hydration,
                 priority: 1,
@@ -771,7 +771,7 @@ struct TodayFocusCard: View {
             if deficit > 30 {
                 result.append(DailyAction(
                     icon: "fork.knife",
-                    title: "Front-load protein today",
+                    title: Tr.t("Front-load protein today"),
                     detail: String(format: "%.0fg short on protein yesterday.", deficit),
                     color: Pulse.hydration,
                     priority: 2,
@@ -800,7 +800,7 @@ struct TodayFocusCard: View {
             result.append(DailyAction(
                 icon: "exclamationmark.triangle.fill",
                 title: "\(consecutiveDays) days straight — watch fatigue",
-                detail: "Consider lighter volume today.",
+                detail: Tr.t("Consider lighter volume today."),
                 color: Pulse.nutrition,
                 priority: 2,
                 domain: "training"
@@ -810,8 +810,8 @@ struct TodayFocusCard: View {
         if let energy = lastHealth?.energyLevel, energy == 1 {
             result.append(DailyAction(
                 icon: "bolt.slash.fill",
-                title: "Low energy — check hydration",
-                detail: "Aim 2-3L water, eat within 1h of waking.",
+                title: Tr.t("Low energy — check hydration"),
+                detail: Tr.t("Aim 2-3L water, eat within 1h of waking."),
                 color: Pulse.nutrition,
                 priority: 3,
                 domain: "health"
@@ -845,7 +845,7 @@ struct VitalsStrip: View {
             // Protein
             vitalCell(
                 icon: "fork.knife",
-                label: "Protein",
+                label: Tr.t("Protein"),
                 value: "\(Int(viewModel.todaysNutrition?.totalProtein ?? 0))",
                 unit: "g",
                 progress: viewModel.proteinProgress,
@@ -857,7 +857,7 @@ struct VitalsStrip: View {
             // Calories
             vitalCell(
                 icon: "flame.fill",
-                label: "Calories",
+                label: Tr.t("Calories"),
                 value: "\(Int(viewModel.todaysNutrition?.totalCalories ?? 0))",
                 unit: "",
                 progress: viewModel.calorieProgress,
@@ -869,7 +869,7 @@ struct VitalsStrip: View {
             // Water
             vitalCell(
                 icon: "drop.fill",
-                label: "Water",
+                label: Tr.t("Water"),
                 value: waterMl >= 1000 ? String(format: "%.1f", Double(waterMl) / 1000) : "\(waterMl)",
                 unit: waterMl >= 1000 ? "L" : "ml",
                 progress: min(1.0, Double(waterMl) / Double(WaterStore.dailyTargetMl)),
@@ -881,7 +881,7 @@ struct VitalsStrip: View {
             // Weight
             vitalCell(
                 icon: "scalemass.fill",
-                label: "Weight",
+                label: Tr.t("Weight"),
                 value: viewModel.latestWeight.map { String(format: "%.1f", $0) } ?? "—",
                 unit: "kg",
                 progress: nil,
@@ -1021,7 +1021,7 @@ struct RecoveryBrief: View {
         if let score = viewModel.recoveryScore, score < 50 {
             items.append(BriefItem(
                 title: "Low readiness (\(score)/100)",
-                detail: "Consider lighter loads or active recovery today.",
+                detail: Tr.t("Consider lighter loads or active recovery today."),
                 color: "DC2626"
             ))
         }
@@ -1040,7 +1040,7 @@ struct RecoveryBrief: View {
         // Journey notes from readiness engine
         if let notes = viewModel.readiness?.journeyNotes, !notes.isEmpty {
             items.append(BriefItem(
-                title: "Trend",
+                title: Tr.t("Trend"),
                 detail: notes.first ?? "",
                 color: "2563EB"
             ))
@@ -1130,7 +1130,7 @@ struct WeekSummary: View {
             HStack(spacing: 0) {
                 statCell(
                     value: "\(viewModel.thisWeekSessions)/\(viewModel.thisWeekPossibleSessions)",
-                    label: "Sessions",
+                    label: Tr.t("Sessions"),
                     color: sessionColor
                 )
                 Rectangle()
@@ -1139,7 +1139,7 @@ struct WeekSummary: View {
                     .padding(.horizontal, 4)
                 statCell(
                     value: volumeLabel,
-                    label: "Volume",
+                    label: Tr.t("Volume"),
                     color: Pulse.recovery
                 )
                 if let lastSession = viewModel.lastSession {
@@ -1149,7 +1149,7 @@ struct WeekSummary: View {
                         .padding(.horizontal, 4)
                     statCell(
                         value: lastSessionLabel(lastSession),
-                        label: "Last session",
+                        label: Tr.t("Last session"),
                         color: .secondary
                     )
                 }

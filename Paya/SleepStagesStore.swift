@@ -3,6 +3,8 @@ import HealthKit
 import Observation
 
 // MARK: - Sleep stages, last 30 nights
+// (Value types are `nonisolated`: the project defaults to MainActor, and they are
+// built on the HealthKit callback queue.)
 //
 // Reads HealthKit sleepAnalysis (the read type is already requested by
 // HealthKitManager.readTypes, so no new permission prompt). Nights are grouped
@@ -16,13 +18,13 @@ import Observation
 // only used to work out time in bed for the efficiency figure.
 // Stage data is an estimate from wrist motion and heart rate. Not medical.
 
-enum SleepStage: Int, CaseIterable, Sendable {
+nonisolated enum SleepStage: Int, CaseIterable, Sendable {
     case awake = 0, rem = 1, core = 2, deep = 3
 
     /// Chart order, top to bottom.
     static let chartOrder: [SleepStage] = [.awake, .rem, .core, .deep]
 
-    var label: String {
+    @MainActor var label: String {
         switch self {
         case .awake: return Tr.t("Awake")
         case .rem:   return Tr.t("REM")
@@ -32,7 +34,7 @@ enum SleepStage: Int, CaseIterable, Sendable {
     }
 }
 
-struct SleepSegment: Identifiable, Sendable {
+nonisolated struct SleepSegment: Identifiable, Sendable {
     let id = UUID()
     let stage: SleepStage
     let start: Date
@@ -40,7 +42,7 @@ struct SleepSegment: Identifiable, Sendable {
     var seconds: TimeInterval { end.timeIntervalSince(start) }
 }
 
-struct SleepNight: Identifiable, Sendable {
+nonisolated struct SleepNight: Identifiable, Sendable {
     /// Start of the wake-up day.
     let id: Date
     let segments: [SleepSegment]

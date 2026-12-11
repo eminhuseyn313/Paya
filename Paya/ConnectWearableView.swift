@@ -167,17 +167,17 @@ struct AmazfitWalkthroughCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 WalkthroughStep(
                     number: 1,
-                    title: "Open the Zepp app",
-                    detail: "Make sure your watch is synced. If not installed, download 'Zepp' from the App Store."
+                    title: Tr.t("Open the Zepp app"),
+                    detail: Tr.t("Make sure your watch is synced. If not installed, download 'Zepp' from the App Store.")
                 )
                 WalkthroughStep(
                     number: 2,
-                    title: "Go to Profile → Apps → Health",
-                    detail: "Tap on Apple Health integration."
+                    title: Tr.t("Go to Profile → Apps → Health"),
+                    detail: Tr.t("Tap on Apple Health integration.")
                 )
                 WalkthroughStep(
                     number: 3,
-                    title: "Choose what to share",
+                    title: Tr.t("Choose what to share"),
                     detail: "Paya can use sleep, heart rate, heart rate variability, and steps. Enable only what you’re comfortable sharing; change access anytime in Apple Health settings."
                 )
             }
@@ -242,12 +242,12 @@ struct WalkthroughStep: View {
 struct OtherWearablesCard: View {
 
     private let wearables: [(BiometricSource, String)] = [
-        (.fitbit, "If your app does not write to Apple Health, a sync bridge may be needed"),
-        (.whoop, "Set up automatically via WHOOP app"),
-        (.oura, "Oura app → Settings → Integrations → Apple Health"),
-        (.garmin, "Garmin Connect → Settings → Apple Health"),
-        (.polar, "Polar Flow → Settings → Apple Health"),
-        (.withings, "Withings app → Profile → Apple Health")
+        (.fitbit, Tr.t("If your app does not write to Apple Health, a sync bridge may be needed")),
+        (.whoop, Tr.t("Set up automatically via WHOOP app")),
+        (.oura, Tr.t("Oura app → Settings → Integrations → Apple Health")),
+        (.garmin, Tr.t("Garmin Connect → Settings → Apple Health")),
+        (.polar, Tr.t("Polar Flow → Settings → Apple Health")),
+        (.withings, Tr.t("Withings app → Profile → Apple Health"))
     ]
 
     var body: some View {
@@ -302,15 +302,15 @@ struct HowItWorksCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 InfoBullet(
                     icon: "brain.head.profile",
-                    text: "Paya learns what is normal for you over 14 days. Then it can spot changes that may point to a flare."
+                    text: Tr.t("Paya learns what is normal for you over 14 days. Then it can spot changes that may point to a flare.")
                 )
                 InfoBullet(
                     icon: "iphone.and.arrow.forward",
-                    text: "All processing happens on-device. Your biometrics never leave your iPhone."
+                    text: Tr.t("All processing happens on-device. Your biometrics never leave your iPhone.")
                 )
                 InfoBullet(
                     icon: "waveform.path.ecg",
-                    text: "The more you log, the smarter it gets. Flare-day tags help the model learn your unique pattern."
+                    text: Tr.t("The more you log, the smarter it gets. Flare-day tags help the model learn your unique pattern.")
                 )
             }
         }

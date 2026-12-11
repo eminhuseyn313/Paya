@@ -55,14 +55,14 @@ struct PostWorkoutWindowCard: View {
                     // Remaining macros
                     HStack(spacing: 8) {
                         macroGauge(
-                            label: "Protein left",
+                            label: Tr.t("Protein left"),
                             remaining: proteinRemaining,
                             target: proteinTarget,
                             unit: "g",
                             color: Pulse.hydration
                         )
                         macroGauge(
-                            label: "Calories left",
+                            label: Tr.t("Calories left"),
                             remaining: caloriesRemaining,
                             target: calorieTarget,
                             unit: "cal",
@@ -130,13 +130,13 @@ struct PostWorkoutWindowCard: View {
 
     private var suggestion: String {
         if proteinRemaining > 40 {
-            return "You still need \(Int(proteinRemaining))g protein today. A shake (40g whey) or chicken breast (35g) would cover most of it."
+            return Tr.f("You still need %lldg protein today. A shake (40g whey) or chicken breast (35g) would cover most of it.", Int(proteinRemaining))
         } else if proteinRemaining > 20 {
-            return "Only \(Int(proteinRemaining))g protein to go — a Greek yogurt (20g) or a protein bar would close the gap."
+            return Tr.f("Only %lldg protein to go — a Greek yogurt (20g) or a protein bar would close the gap.", Int(proteinRemaining))
         } else if proteinRemaining > 0 {
-            return "Almost there — just \(Int(proteinRemaining))g protein left. You're on track for a solid recovery day."
+            return Tr.f("Almost there — just %lldg protein left. You're on track for a solid recovery day.", Int(proteinRemaining))
         } else {
-            return "Protein target reached. Whole foods for the rest of your calories will help recovery."
+            return Tr.t("Protein target reached. Whole foods for the rest of your calories will help recovery.")
         }
     }
 

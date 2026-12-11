@@ -49,39 +49,39 @@ enum BehaviorTags {
     static let all: [BehaviorTagDef] = [
         // Recovery
         BehaviorTagDef(id: "cold_shower", label: "Cold shower", icon: "snowflake", colorHex: "0891B2", category: .recovery,
-                       recoveryImpactHint: "Cold exposure may improve HRV via vagal activation"),
+                       recoveryImpactHint: Tr.t("Cold exposure may improve HRV via vagal activation")),
         BehaviorTagDef(id: "stretching", label: "Stretching", icon: "figure.flexibility", colorHex: "059669", category: .recovery,
-                       recoveryImpactHint: "Gentle mobility work supports parasympathetic recovery"),
+                       recoveryImpactHint: Tr.t("Gentle mobility work supports parasympathetic recovery")),
         BehaviorTagDef(id: "sauna", label: "Sauna / Heat", icon: "flame.fill", colorHex: "DC2626", category: .recovery,
-                       recoveryImpactHint: "Heat exposure elevates HR short-term but may improve HRV next-day"),
+                       recoveryImpactHint: Tr.t("Heat exposure elevates HR short-term but may improve HRV next-day")),
         BehaviorTagDef(id: "massage", label: "Massage / Foam roll", icon: "hand.raised.fill", colorHex: "8B5CF6", category: .recovery,
-                       recoveryImpactHint: "Soft tissue work can reduce perceived soreness and improve sleep"),
+                       recoveryImpactHint: Tr.t("Soft tissue work can reduce perceived soreness and improve sleep")),
 
         // Lifestyle
         BehaviorTagDef(id: "alcohol", label: "Alcohol", icon: "wineglass.fill", colorHex: "B45309", category: .lifestyle,
-                       recoveryImpactHint: "Even moderate alcohol suppresses HRV and disrupts deep sleep"),
+                       recoveryImpactHint: Tr.t("Even moderate alcohol suppresses HRV and disrupts deep sleep")),
         BehaviorTagDef(id: "late_screen", label: "Late screen time", icon: "iphone", colorHex: "F59E0B", category: .lifestyle,
-                       recoveryImpactHint: "Blue light exposure after 9 PM delays melatonin onset"),
+                       recoveryImpactHint: Tr.t("Blue light exposure after 9 PM delays melatonin onset")),
         BehaviorTagDef(id: "outdoor_time", label: "30+ min outdoors", icon: "sun.max.fill", colorHex: "059669", category: .lifestyle,
-                       recoveryImpactHint: "Daylight exposure anchors circadian rhythm and supports sleep quality"),
+                       recoveryImpactHint: Tr.t("Daylight exposure anchors circadian rhythm and supports sleep quality")),
         BehaviorTagDef(id: "nap", label: "Nap", icon: "moon.zzz.fill", colorHex: "2563EB", category: .lifestyle,
-                       recoveryImpactHint: "20-30 min naps can restore alertness without hurting night sleep"),
+                       recoveryImpactHint: Tr.t("20-30 min naps can restore alertness without hurting night sleep")),
 
         // Nutrition
         BehaviorTagDef(id: "late_meal", label: "Late meal (< 2h before bed)", icon: "fork.knife", colorHex: "DC2626", category: .nutrition,
-                       recoveryImpactHint: "Eating close to sleep can reduce deep sleep and elevate resting HR"),
+                       recoveryImpactHint: Tr.t("Eating close to sleep can reduce deep sleep and elevate resting HR")),
         BehaviorTagDef(id: "high_protein_day", label: "Hit protein target", icon: "target", colorHex: "059669", category: .nutrition,
-                       recoveryImpactHint: "Adequate protein supports muscle recovery and readiness"),
+                       recoveryImpactHint: Tr.t("Adequate protein supports muscle recovery and readiness")),
         BehaviorTagDef(id: "creatine", label: "Creatine", icon: "pills.fill", colorHex: "0891B2", category: .nutrition,
-                       recoveryImpactHint: "5g/day supports ATP regeneration and may improve training capacity"),
+                       recoveryImpactHint: Tr.t("5g/day supports ATP regeneration and may improve training capacity")),
 
         // Stress
         BehaviorTagDef(id: "meditation", label: "Meditation", icon: "brain.head.profile.fill", colorHex: "8B5CF6", category: .stress,
-                       recoveryImpactHint: "Mindfulness practice improves HRV and reduces cortisol"),
+                       recoveryImpactHint: Tr.t("Mindfulness practice improves HRV and reduces cortisol")),
         BehaviorTagDef(id: "high_stress", label: "High-stress day", icon: "exclamationmark.triangle.fill", colorHex: "DC2626", category: .stress,
-                       recoveryImpactHint: "Psychological stress suppresses HRV and impairs recovery"),
+                       recoveryImpactHint: Tr.t("Psychological stress suppresses HRV and impairs recovery")),
         BehaviorTagDef(id: "breathwork", label: "Breathwork", icon: "wind", colorHex: "0891B2", category: .stress,
-                       recoveryImpactHint: "Coherent breathing shifts autonomic balance toward parasympathetic"),
+                       recoveryImpactHint: Tr.t("Coherent breathing shifts autonomic balance toward parasympathetic")),
     ]
 
     static func tag(for id: String) -> BehaviorTagDef? {

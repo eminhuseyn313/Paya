@@ -145,7 +145,7 @@ struct TodayView: View {
                         score: score,
                         band: score >= 80 ? .primed : score >= 60 ? .steady : score >= 40 ? .caution : .recover,
                         drivers: [],
-                        recommendation: "Limited biometric history — check back tomorrow for a baseline-relative score.",
+                        recommendation: Tr.t("Limited biometric history — check back tomorrow for a baseline-relative score."),
                         journeyNotes: []
                     ))
                 }
@@ -185,9 +185,9 @@ struct TodayView: View {
                 ContextCard(
                     icon: "moon.stars.fill",
                     iconColor: PayaColor.accent,
-                    title: "Last night's sleep",
+                    title: Tr.t("Last night's sleep"),
                     body_text: String(format: "%.1fh sleep", sleep)
-                        + (sleep >= 7 ? " — solid recovery base." : " — below optimal. Consider lighter intensity today.")
+                        + (sleep >= 7 ? Tr.t(" — solid recovery base.") : Tr.t(" — below optimal. Consider lighter intensity today."))
                 )
             }
 
@@ -196,7 +196,7 @@ struct TodayView: View {
                 ContextCard(
                     icon: "heart.text.clipboard",
                     iconColor: PayaColor.warning,
-                    title: "Recovery note",
+                    title: Tr.t("Recovery note"),
                     body_text: "Readiness at \(score)/100. \(score < 40 ? "Consider a rest or light mobility day." : "Reduce volume ~20% from plan.")"
                 )
             }
@@ -208,10 +208,10 @@ struct TodayView: View {
                 ContextCard(
                     icon: "figure.strengthtraining.traditional",
                     iconColor: PayaColor.primary,
-                    title: "Training today",
+                    title: Tr.t("Training today"),
                     body_text: "Your planned session is ready. Warming up before lifting reduces injury risk and improves first-set performance.",
                     action: { selectedTab = 1 },
-                    actionLabel: "Go to Train"
+                    actionLabel: Tr.t("Go to Train")
                 )
             }
 
@@ -221,10 +221,10 @@ struct TodayView: View {
                 ContextCard(
                     icon: "fork.knife",
                     iconColor: PayaColor.primary,
-                    title: "Front-load protein",
+                    title: Tr.t("Front-load protein"),
                     body_text: String(format: "%.0fg of %.0fg protein so far. Spreading intake across meals optimizes muscle protein synthesis.", protein, proteinTarget),
                     action: { selectedTab = 2 },
-                    actionLabel: "Log food"
+                    actionLabel: Tr.t("Log food")
                 )
             }
         }
@@ -238,10 +238,10 @@ struct TodayView: View {
             ContextCard(
                 icon: "checkmark.circle.fill",
                 iconColor: PayaColor.positive,
-                title: "Session complete",
+                title: Tr.t("Session complete"),
                 body_text: "\(exerciseCount) exercises in \(duration) min. Check your trends to see how this session compares.",
                 action: { selectedTab = 3 },
-                actionLabel: "View trends"
+                actionLabel: Tr.t("View trends")
             )
         }
 
@@ -258,7 +258,7 @@ struct TodayView: View {
                 ContextCard(
                     icon: "moon.fill",
                     iconColor: PayaColor.accent,
-                    title: "Evening wrap-up",
+                    title: Tr.t("Evening wrap-up"),
                     body_text: "Calories: \(calPct)% of target. Protein: \(protPct)% of target. \(protPct < 80 ? "A protein-rich snack before bed can help." : "Nutrition on track today.")"
                 )
             }
@@ -302,8 +302,8 @@ struct TodayView: View {
                 let day = Calendar.current.startOfDay(for: Date()).timeIntervalSince1970
                 NotificationManager.shared.recordInInbox(
                     category: .training,
-                    title: "Training day",
-                    body: "Your planned session is ready when you are.",
+                    title: Tr.t("Training day"),
+                    body: Tr.t("Your planned session is ready when you are."),
                     destination: .train,
                     deduplicationKey: "training_day_\(Int(day))",
                     context: modelContext

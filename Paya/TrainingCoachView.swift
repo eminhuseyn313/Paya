@@ -23,12 +23,12 @@ struct TrainingCoachCard: View {
                         .foregroundColor(Pulse.hydration)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(profile.cachedCoachRecommendation == nil ? "Get an AI training review" : "Your training review")
+                    Text(profile.cachedCoachRecommendation == nil ? Tr.t("Get an AI training review") : Tr.t("Your training review"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Text(profile.cachedCoachRecommendation == nil
-                         ? "Reads your plateaus, volume, and recovery to recommend what to change"
-                         : "Tap to review or regenerate")
+                         ? Tr.t("Reads your plateaus, volume, and recovery to recommend what to change")
+                         : Tr.t("Tap to review or regenerate"))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .lineLimit(2)
@@ -230,7 +230,7 @@ struct TrainingCoachView: View {
             profile: profile, context: modelContext, apiKey: appState.anthropicAPIKey
         )
         if result == nil {
-            errorText = AIService.shared.lastError ?? "Couldn't generate a recommendation right now."
+            errorText = AIService.shared.lastError ?? Tr.t("Couldn't generate a recommendation right now.")
         }
         try? modelContext.save()
         isGenerating = false
@@ -241,7 +241,7 @@ struct TrainingCoachView: View {
         TrainingCoachEngine.rebuildProgram(profile: profile, context: modelContext, priorityMuscle: target)
         try? modelContext.save()
         isRebuilding = false
-        rebuiltMessage = "Program rebuilt with \(target.displayName) focus."
+        rebuiltMessage = Tr.f("Program rebuilt with %@ focus.", target.displayName)
         didRebuild = true
         Haptics.success()
     }

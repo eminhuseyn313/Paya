@@ -41,7 +41,7 @@ struct PerformanceNutritionCard: View {
                     if let protein = proteinCorrelation {
                         correlationRow(
                             icon: "p.circle.fill",
-                            label: "Protein hit → session volume",
+                            label: Tr.t("Protein hit → session volume"),
                             correlation: protein,
                             color: Pulse.hydration
                         )
@@ -50,7 +50,7 @@ struct PerformanceNutritionCard: View {
                     if let cal = calorieCorrelation {
                         correlationRow(
                             icon: "c.circle.fill",
-                            label: "Calorie hit → session volume",
+                            label: Tr.t("Calorie hit → session volume"),
                             correlation: cal,
                             color: Pulse.nutrition
                         )
@@ -59,7 +59,7 @@ struct PerformanceNutritionCard: View {
                     if let sleep = sleepCorrelation {
                         correlationRow(
                             icon: "moon.fill",
-                            label: "Sleep 7h+ → session volume",
+                            label: Tr.t("Sleep 7h+ → session volume"),
                             correlation: sleep,
                             color: Pulse.ai
                         )

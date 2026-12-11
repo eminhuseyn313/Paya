@@ -267,7 +267,7 @@ struct HealthProfileSummaryView: View {
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
                             Spacer()
-                            Text(rec.domain)
+                            Text(Tr.t(rec.domain))
                                 .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.text(on: domainColor(rec.domain)))
                                 .padding(.horizontal, 6)

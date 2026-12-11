@@ -118,8 +118,8 @@ class RestTimerManager {
 
     private func scheduleCompletionNotification(in seconds: Int, exerciseName: String) {
         let content = UNMutableNotificationContent()
-        content.title = "⏱ Rest over — next set"
-        content.body = "\(exerciseName) is ready. Tap to open."
+        content.title = Tr.t("⏱ Rest over — next set")
+        content.body = Tr.f("%@ is ready. Tap to open.", exerciseName)
         content.sound = .default
         content.interruptionLevel = .timeSensitive
         content.userInfo = ["destination": NotificationDestination.train.rawValue]
@@ -136,8 +136,8 @@ class RestTimerManager {
         // get a countdown cue.
         if seconds > 15 {
             let headsUpContent = UNMutableNotificationContent()
-            headsUpContent.title = "10s left"
-            headsUpContent.body = "\(exerciseName) — get ready for the next set"
+            headsUpContent.title = Tr.t("10s left")
+            headsUpContent.body = Tr.f("%@ — get ready for the next set", exerciseName)
             headsUpContent.sound = .default
             headsUpContent.interruptionLevel = .timeSensitive
             headsUpContent.userInfo = ["destination": NotificationDestination.train.rawValue]
@@ -482,7 +482,7 @@ struct RestTimerBar: View {
 
                 // Time — the star of the card, always readable
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(isComplete ? "Ready for next set" : "Resting")
+                    Text(isComplete ? Tr.t("Ready for next set") : Tr.t("Resting"))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .lineLimit(1)

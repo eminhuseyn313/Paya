@@ -12,12 +12,12 @@ struct FoodQuickPickerSheet: View {
     let onPick: (AppState.NutritionAction) -> Void
 
     private let options: [(AppState.NutritionAction, String, String, String)] = [
-        (.describe, "mic.fill", "Describe it", "Say what you ate — AI estimates nutrition"),
-        (.scan, "barcode.viewfinder", "Scan barcode", "Instant lookup from product database"),
-        (.photo, "camera.fill", "Photo estimate", "Take a photo — AI identifies the food"),
-        (.search, "magnifyingglass", "Search food", "Browse the food database"),
-        (.label, "doc.text.viewfinder", "Scan label", "Read a nutrition facts label"),
-        (.manual, "square.and.pencil", "Manual entry", "Enter calories & macros directly"),
+        (.describe, "mic.fill", Tr.t("Describe it"), Tr.t("Say what you ate — AI estimates nutrition")),
+        (.scan, "barcode.viewfinder", Tr.t("Scan barcode"), Tr.t("Instant lookup from product database")),
+        (.photo, "camera.fill", Tr.t("Photo estimate"), Tr.t("Take a photo — AI identifies the food")),
+        (.search, "magnifyingglass", Tr.t("Search food"), Tr.t("Browse the food database")),
+        (.label, "doc.text.viewfinder", Tr.t("Scan label"), Tr.t("Read a nutrition facts label")),
+        (.manual, "square.and.pencil", Tr.t("Manual entry"), Tr.t("Enter calories & macros directly")),
     ]
 
     var body: some View {

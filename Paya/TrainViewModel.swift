@@ -224,7 +224,7 @@ class TrainViewModel {
         let avgPerSet = activeElapsed / Double(completed)
         let secondsLeft = Int(avgPerSet * Double(remaining))
         let m = secondsLeft / 60
-        if m < 1 { return "<1 min left" }
+        if m < 1 { return Tr.t("<1 min left") }
         return "\(m) min left"
     }
 
@@ -416,7 +416,7 @@ class TrainViewModel {
             sets: 3,
             repRange: .tenToTwelve,
             startWeightKg: resolvedStartWeight,
-            progressionNote: "Added for today",
+            progressionNote: Tr.t("Added for today"),
             isJointSensitive: poolMatch?.jointSensitive ?? false,
             specialProgressionRule: nil,
             alternativeExercise: nil,
@@ -2177,7 +2177,7 @@ class TrainViewModel {
             date: start,
             durationMinutes: Int((p["durationSec"] as? Double ?? 0) / 60),
             isCompleted: true,
-            notes: "Logged on Apple Watch without the phone.",
+            notes: Tr.t("Logged on Apple Watch without the phone."),
             sessionAvgHR: p["avgHR"] as? Int
         )
         session.profileId = ActiveProfile.id
@@ -2579,7 +2579,7 @@ class TrainViewModel {
                 sets: saved.sets.count,
                 repRange: .tenToTwelve,
                 startWeightKg: saved.sets.first?.weightKg ?? 0,
-                progressionNote: "Restored from saved session",
+                progressionNote: Tr.t("Restored from saved session"),
                 isJointSensitive: false,
                 specialProgressionRule: nil,
                 alternativeExercise: nil,

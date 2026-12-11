@@ -97,15 +97,15 @@ enum CoachFeedbackEngine {
     /// A few words for the wrist (the watch UI is English). Nil = say nothing.
     static func watchLine(_ kind: Kind) -> String? {
         switch kind {
-        case .pain: return "Pain? Stop."
-        case .collapse, .effortMax, .dropOff: return "Tough set. Rest longer."
-        case .personalBest: return "New best!"
-        case .effortEasy, .aboveRange, .doubleProgression: return "Strong. Add weight?"
-        case .firstTime: return "First time. Start light."
-        case .moreThanLast: return "Better than last time"
-        case .sameAsLast: return "Same as last time"
-        case .lessThanLast, .belowRange: return "Under target. That's okay."
-        case .inRange: return "On target"
+        case .pain: return Tr.t("Pain? Stop.")
+        case .collapse, .effortMax, .dropOff: return Tr.t("Tough set. Rest longer.")
+        case .personalBest: return Tr.t("New best!")
+        case .effortEasy, .aboveRange, .doubleProgression: return Tr.t("Strong. Add weight?")
+        case .firstTime: return Tr.t("First time. Start light.")
+        case .moreThanLast: return Tr.t("Better than last time")
+        case .sameAsLast: return Tr.t("Same as last time")
+        case .lessThanLast, .belowRange: return Tr.t("Under target. That's okay.")
+        case .inRange: return Tr.t("On target")
         case .plain: return nil
         }
     }

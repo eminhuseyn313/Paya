@@ -22,7 +22,7 @@ struct HRRecoveryCard: View {
         switch hrr {
         case 25...: return ("Well-trained", "059669")
         case 13..<25: return ("Average", "D97706")
-        default: return ("Slow — worth watching", "DC2626")
+        default: return (Tr.t("Slow — worth watching"), "DC2626")
         }
     }
 
@@ -43,7 +43,7 @@ struct HRRecoveryCard: View {
             }
 
             if recent.isEmpty {
-                EmptyChartHint(message: "Train with your HR monitor and linger a minute on the completion screen to capture recovery")
+                EmptyChartHint(message: Tr.t("Train with your HR monitor and linger a minute on the completion screen to capture recovery"))
             } else {
                 HStack(alignment: .bottom, spacing: 4) {
                     ForEach(Array(recent.enumerated()), id: \.offset) { _, point in
@@ -96,7 +96,7 @@ struct TrimpTimelineCard: View {
                 Text("30-day Load")
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
-                    title: "30-day Load",
+                    title: Tr.t("30-day Load"),
                     explanation: "TRIMP (Training Impulse) scores each session's cardiovascular cost from heart-rate zones and duration — a way to compare a short intense session against a long easy one on the same scale. Color = your session type (A/B/C)."
                 )
                 Spacer()
@@ -106,7 +106,7 @@ struct TrimpTimelineCard: View {
             }
 
             if points.isEmpty {
-                EmptyChartHint(message: "Complete a session with your HR monitor to see load trends")
+                EmptyChartHint(message: Tr.t("Complete a session with your HR monitor to see load trends"))
             } else {
                 Chart {
                     ForEach(points) { point in
@@ -194,7 +194,7 @@ struct WeeklyLoadCard: View {
                 Text("Weekly Rhythm")
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
-                    title: "Weekly Rhythm",
+                    title: Tr.t("Weekly Rhythm"),
                     explanation: "Total training load (TRIMP) per week over the last 6 weeks — a steady build without big jumps works well for most people."
                 )
                 Spacer()
@@ -216,11 +216,11 @@ struct WeeklyLoadCard: View {
             }
 
             if weeks.allSatisfy({ $0.totalTrimp == 0 && $0.sessionCount == 0 }) {
-                EmptyChartHint(message: "No sessions logged yet")
+                EmptyChartHint(message: Tr.t("No sessions logged yet"))
             } else if weeks.allSatisfy({ $0.totalTrimp == 0 }) {
                 // Sessions exist but none carried heart-rate data — plotting
                 // zero-height bars would read as "no load" rather than "not measured".
-                EmptyChartHint(message: "Needs heart-rate data (Apple Watch or BLE strap) during sessions to compute load")
+                EmptyChartHint(message: Tr.t("Needs heart-rate data (Apple Watch or BLE strap) during sessions to compute load"))
             } else {
                 Chart {
                     ForEach(weeks) { week in
@@ -306,7 +306,7 @@ struct SessionBaselinesCard: View {
                 Text("Session Baselines")
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
-                    title: "Session Baselines",
+                    title: Tr.t("Session Baselines"),
                     explanation: "Your typical training load (TRIMP) and duration for each session type, built from your own history. \"Last\" compares your most recent session of that type against your average — a big jump up or down is worth noticing."
                 )
                 Spacer()
@@ -407,7 +407,7 @@ struct FeltVsMeasuredCard: View {
                 Text("Felt vs Measured")
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
-                    title: "Felt vs Measured",
+                    title: Tr.t("Felt vs Measured"),
                     explanation: "Compares how hard sessions felt with what your heart rate measured. A gap can mean you need more rest. It is worth noticing."
                 )
                 Spacer()

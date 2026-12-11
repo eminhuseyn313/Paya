@@ -57,36 +57,36 @@ enum LifestyleScores {
         if let y = yesterday, let kcal = y.kcal, let target = y.kcalTarget, target > 0 {
             let r = kcal / target
             let f = clamp(r < 1 ? 1 - (1 - r) / 0.4 : 1 - (r - 1) / 0.6)
-            parts.append((.init(name: "Yesterday's calories", detail: Tr.f("%lld of %lld kcal", r0(kcal), r0(target)), fraction: f, weightPct: 25), 25))
+            parts.append((.init(name: Tr.t("Yesterday's calories"), detail: Tr.f("%lld of %lld kcal", r0(kcal), r0(target)), fraction: f, weightPct: 25), 25))
         }
         if let y = yesterday {
             let mealTarget = min(40, max(20, ds.weightKg * 0.4))
             let main = y.meals.filter { $0.kcal >= 250 }
             if main.count >= 2 {
                 let f = GymBrainMath.mean(main.map { clamp($0.protein / mealTarget) }) ?? 0
-                parts.append((.init(name: "Protein per meal", detail: Tr.f("target about %lld g per meal", r0(mealTarget)), fraction: f, weightPct: 15), 15))
+                parts.append((.init(name: Tr.t("Protein per meal"), detail: Tr.f("target about %lld g per meal", r0(mealTarget)), fraction: f, weightPct: 15), 15))
             }
         }
         let recentSession = ds.sessions.filter { $0.start >= ds.shifted(ds.today, by: -1) && $0.carbsWindowG != nil }.max { $0.start < $1.start }
         if let s = recentSession, let carbs = s.carbsWindowG {
             let target = max(20, ds.weightKg * 0.4)
-            parts.append((.init(name: "Carbs around training", detail: Tr.f("%lld g near your last session", r0(carbs)), fraction: clamp(carbs / target), weightPct: 15), 15))
+            parts.append((.init(name: Tr.t("Carbs around training"), detail: Tr.f("%lld g near your last session", r0(carbs)), fraction: clamp(carbs / target), weightPct: 15), 15))
         }
         if let y = yesterday, let ml = y.waterMl, ds.hydrationTargetMl > 0 {
             parts.append((.init(name: "Hydration", detail: Tr.f("%lld of %lld ml", r0(ml), r0(ds.hydrationTargetMl)), fraction: clamp(ml / ds.hydrationTargetMl), weightPct: 15), 15))
         }
         if let y = yesterday, y.drinkLogged {
-            parts.append((.init(name: "Caffeine after 2 pm", detail: Tr.f("%lld mg yesterday", r0(y.caffeineLateMg)), fraction: clamp(1 - y.caffeineLateMg / 100), weightPct: 10), 10))
+            parts.append((.init(name: Tr.t("Caffeine after 2 pm"), detail: Tr.f("%lld mg yesterday", r0(y.caffeineLateMg)), fraction: clamp(1 - y.caffeineLateMg / 100), weightPct: 10), 10))
         }
         let lastMeal = (ds.day(ds.today)?.meals ?? []).map(\.at).max() ?? (yesterday?.meals ?? []).map(\.at).max()
         if let lm = lastMeal {
             let hours = max(0, ds.now.timeIntervalSince(lm) / 3600)
             let f = hours <= 4 ? 1.0 : (hours >= 10 ? 0.3 : 1 - (hours - 4) / 6 * 0.7)
-            parts.append((.init(name: "Hours since last meal", detail: Tr.f("%lld h ago", r0(hours)), fraction: f, weightPct: 10), 10))
+            parts.append((.init(name: Tr.t("Hours since last meal"), detail: Tr.f("%lld h ago", r0(hours)), fraction: f, weightPct: 10), 10))
         }
         if let cv = yesterday?.glucoseCV {
             let f = cv <= 20 ? 1.0 : (cv >= 50 ? 0.0 : (50 - cv) / 30)
-            parts.append((.init(name: "Glucose steadiness", detail: Tr.f("variability %lld%%", r0(cv)), fraction: f, weightPct: 10), 10))
+            parts.append((.init(name: Tr.t("Glucose steadiness"), detail: Tr.f("variability %lld%%", r0(cv)), fraction: f, weightPct: 10), 10))
         }
         var s = combine(parts, minParts: 3)
         if s.value != nil {
@@ -103,7 +103,7 @@ enum LifestyleScores {
         var s = LifestyleScore()
         var parts: [LifestyleScore.Part] = []
         if let need = insight.extras["need"], let debt = insight.extras["debtNow"] {
-            parts.append(.init(name: "Sleep debt, last 5 nights",
+            parts.append(.init(name: Tr.t("Sleep debt, last 5 nights"),
                                detail: Tr.f("%@ h short of your %@ h need", String(format: "%.1f", debt), String(format: "%.1f", need)),
                                fraction: clamp(1 - debt / 8), weightPct: 0))
         }
@@ -152,19 +152,19 @@ enum LifestyleScores {
             let s = (d.map { ($0.mealCount > 0 ? 0.5 : 0) + ($0.drinkLogged ? 0.25 : 0) + ($0.checkedIn ? 0.25 : 0) }) ?? 0
             wSum += Double(i); sSum += Double(i) * s
         }
-        parts.append((.init(name: "Logging, last 14 days", detail: Tr.f("%lld%% weighted toward recent days", r0(sSum / wSum * 100)), fraction: sSum / wSum, weightPct: 40), 40))
+        parts.append((.init(name: Tr.t("Logging, last 14 days"), detail: Tr.f("%lld%% weighted toward recent days", r0(sSum / wSum * 100)), fraction: sSum / wSum, weightPct: 40), 40))
 
         let planned = ds.trainingWeekdays.count * 2
         if planned > 0 {
             let from = ds.shifted(ds.today, by: -14)
             let done = Set(ds.sessions.filter { $0.start >= from }.map { cal.startOfDay(for: $0.start) }).count
-            parts.append((.init(name: "Workouts vs plan", detail: Tr.f("%lld of %lld planned", done, planned), fraction: clamp(Double(done) / Double(planned)), weightPct: 25), 25))
+            parts.append((.init(name: Tr.t("Workouts vs plan"), detail: Tr.f("%lld of %lld planned", done, planned), fraction: clamp(Double(done) / Double(planned)), weightPct: 25), 25))
         }
 
         let onsets = ds.completeDays.filter { $0.date >= ds.shifted(ds.today, by: -14) }
             .compactMap { $0.bedtime.map(LifestyleStats.minutesAfterNoon) }
         if onsets.count >= 7, let sd = GymBrainMath.sd(onsets) {
-            parts.append((.init(name: "Bedtime regularity", detail: Tr.f("bedtime varies by about %lld min", r0(sd)), fraction: clamp(1 - sd / 90), weightPct: 20), 20))
+            parts.append((.init(name: Tr.t("Bedtime regularity"), detail: Tr.f("bedtime varies by about %lld min", r0(sd)), fraction: clamp(1 - sd / 90), weightPct: 20), 20))
         }
 
         // runs of unlogged days that ended with a return to logging
@@ -176,7 +176,7 @@ enum LifestyleScores {
             if logged { if seenLogged && run > 0 { runs.append(run) }; run = 0; seenLogged = true } else if seenLogged { run += 1 }
         }
         let avg = runs.isEmpty ? 1.0 : Double(runs.reduce(0, +)) / Double(runs.count)
-        parts.append((.init(name: "Bounce-back after a miss",
+        parts.append((.init(name: Tr.t("Bounce-back after a miss"),
                             detail: runs.isEmpty ? Tr.t("no gaps in 60 days") : Tr.f("gaps last %@ days on average", String(format: "%.1f", avg)),
                             fraction: clamp(1 - (avg - 1) / 4), weightPct: 15), 15))
 

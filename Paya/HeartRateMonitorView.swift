@@ -73,9 +73,9 @@ struct StatusCard: View {
 
     var statusText: String {
         switch ble.connectionState {
-        case .idle:                             return "Not connected"
-        case .bluetoothOff:                     return "Bluetooth is off"
-        case .unauthorized:                     return "Bluetooth permission needed"
+        case .idle:                             return Tr.t("Not connected")
+        case .bluetoothOff:                     return Tr.t("Bluetooth is off")
+        case .unauthorized:                     return Tr.t("Bluetooth permission needed")
         case .scanning:                         return "Searching..."
         case .connecting(let name):             return "Connecting to \(name)..."
         case .connected:
@@ -239,7 +239,7 @@ struct ScanControlsCard: View {
             } label: {
                 HStack {
                     Image(systemName: isScanning ? "stop.fill" : "magnifyingglass")
-                    Text(isScanning ? "Stop scanning" : "Scan for devices")
+                    Text(isScanning ? Tr.t("Stop scanning") : Tr.t("Scan for devices"))
                         .font(.pulse(size: 15, weight: .semibold))
                 }
                 .foregroundColor(Pulse.onFill)
@@ -288,11 +288,11 @@ struct CompatibleDevicesInfo: View {
                 Spacer()
             }
             VStack(alignment: .leading, spacing: 4) {
-                CompatBullet(text: "Coospo armbands & chest straps (HW9, HW706, H6, H808S)")
-                CompatBullet(text: "Polar chest straps (H10, H9, OH1)")
-                CompatBullet(text: "Wahoo TICKR series")
-                CompatBullet(text: "Garmin HRM-Dual, HRM-Pro, HRM-Fit")
-                CompatBullet(text: "Any device supporting BLE profile 0x180D")
+                CompatBullet(text: Tr.t("Coospo armbands & chest straps (HW9, HW706, H6, H808S)"))
+                CompatBullet(text: Tr.t("Polar chest straps (H10, H9, OH1)"))
+                CompatBullet(text: Tr.t("Wahoo TICKR series"))
+                CompatBullet(text: Tr.t("Garmin HRM-Dual, HRM-Pro, HRM-Fit"))
+                CompatBullet(text: Tr.t("Any device supporting BLE profile 0x180D"))
             }
             .padding(.leading, 4)
         }

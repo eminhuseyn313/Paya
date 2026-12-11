@@ -13,7 +13,7 @@ import SwiftData
 enum ShareTone: String, CaseIterable, Identifiable {
     case deadpan, hype, gentle
     var id: String { rawValue }
-    var title: String { rawValue.capitalized }
+    var title: String { Tr.t(rawValue.capitalized) }
 }
 
 enum ShareTheme: String, CaseIterable, Identifiable {
@@ -23,28 +23,35 @@ enum ShareTheme: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .titan: return "Titan"
-        case .neon: return "Neon"
-        case .wrapped: return "Wrapped"
-        case .bold: return "Bold"
-        case .receipt: return "Receipt"
-        case .boarding: return "Boarding"
-        case .tradingCard: return "Card"
-        case .newspaper: return "News"
-        case .wonders: return "Wonders"
-        case .levelUp: return "Level Up"
-        case .scoreboard: return "Scoreboard"
-        case .vinyl: return "Vinyl"
-        case .weather: return "Weather"
-        case .ticker: return "Ticker"
-        case .label: return "Facts"
-        case .passport: return "Passport"
-        case .tarot: return "Tarot"
-        case .license: return "License"
-        case .comic: return "Comic"
-        case .polaroid: return "Polaroid"
+        case .titan: return Tr.t("Titan")
+        case .neon: return Tr.t("Neon")
+        case .wrapped: return Tr.t("Wrapped")
+        case .bold: return Tr.t("Bold")
+        case .receipt: return Tr.t("Receipt")
+        case .boarding: return Tr.t("Boarding")
+        case .tradingCard: return Tr.t("Card")
+        case .newspaper: return Tr.t("News")
+        case .wonders: return Tr.t("Wonders")
+        case .levelUp: return Tr.t("Level Up")
+        case .scoreboard: return Tr.t("Scoreboard")
+        case .vinyl: return Tr.t("Vinyl")
+        case .weather: return Tr.t("Weather")
+        case .ticker: return Tr.t("Ticker")
+        case .label: return Tr.t("Facts")
+        case .passport: return Tr.t("Passport")
+        case .tarot: return Tr.t("Tarot")
+        case .license: return Tr.t("License")
+        case .comic: return Tr.t("Comic")
+        case .polaroid: return Tr.t("Polaroid")
         }
     }
+}
+
+/// Upper-cases text with the in-app language rules (Azerbaijani/Turkish dotted İ).
+private func payaUpper(_ s: String) -> String {
+    let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+    if lang == "az" || lang == "tr" { return s.uppercased(with: Locale(identifier: lang)) }
+    return s.uppercased()
 }
 
 struct SharePalette {
@@ -118,7 +125,7 @@ struct ShareContent {
         case .receipt: return pick("No refunds on leg day.", "PAID IN FULL. IN SWEAT.", "Thank you for showing up.")
         case .boarding: return pick("Delayed only by the first rep.", "Cleared for takeoff. Zero turbulence.", "A good trip. Rest well.")
         case .tradingCard: return pick("Pack odds: not great. Pulled it anyway.", "PULLED A HOLO. LET'S GO.", "A new one for your collection.")
-        case .newspaper: return pick("LOCAL USER MOVES HEAVY THING; SOURCES CONFIRM IT WAS HEAVY.", "RECORD CROWD WITNESSES \(v.uppercased()) MOVED.", "Local person keeps their promise to themselves.")
+        case .newspaper: return pick("LOCAL USER MOVES HEAVY THING; SOURCES CONFIRM IT WAS HEAVY.", Tr.f("RECORD CROWD WITNESSES %@ MOVED.", v.uppercased()), "Local person keeps their promise to themselves.")
         case .wonders: return headline ?? pick("It was heavy.", "Absolute unit.", "Quietly impressive.")
         case .levelUp: return pick("New ability: climbing stairs without sighing.", "LEVEL UP! +10 to everything.", "Progress saved.")
         case .scoreboard: return pick("The home crowd stays seated.", "THE CROWD GOES WILD!", "Past you would be proud.")
@@ -221,12 +228,12 @@ struct ThemedShareCard: View {
         }
     }
     private func mono(_ s: String, _ size: CGFloat = 13, bold: Bool = false, _ color: Color = Color(hex: "1A1A1A")) -> some View {
-        Text(s).font(.system(size: max(13, size), weight: bold ? .bold : .regular, design: .monospaced)).foregroundColor(color)
+        Text(Tr.t(s)).font(.system(size: max(13, size), weight: bold ? .bold : .regular, design: .monospaced)).foregroundColor(color)
     }
     private func stat(_ v: String, _ l: String, _ ink: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(v).font(.system(size: 24, weight: .heavy, design: .rounded)).foregroundColor(ink).lineLimit(1).minimumScaleFactor(0.5)
-            Text(l).font(.system(size: 13, weight: .bold)).tracking(1).foregroundColor(ink.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.5)
+            Text(Tr.t(l)).font(.system(size: 13, weight: .bold)).tracking(1).foregroundColor(ink.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.5)
         }
     }
 
@@ -241,7 +248,7 @@ struct ThemedShareCard: View {
             Text("\(c.volumeText) \(c.volumeUnit)").font(.system(size: 16, weight: .semibold)).foregroundColor(p.accent2)
             Rectangle().fill(p.accent).frame(width: 64, height: 4)
             Text(c.title).font(.system(size: 17, weight: .bold)).foregroundColor(.white)
-            Text("\(c.durationText) · \(c.sets) sets · \(c.exercises) exercises").font(.system(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.65))
+            Text(Tr.f("%@ · %lld sets · %lld exercises", c.durationText, c.sets, c.exercises)).font(.system(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.65))
         }
     }
 
@@ -249,7 +256,7 @@ struct ThemedShareCard: View {
         VStack(alignment: .leading, spacing: 10) {
             brand(.white)
             Spacer()
-            Text(c.tagline.uppercased()).font(.system(size: 15, weight: .heavy, design: .rounded)).tracking(2).foregroundColor(p.accent2)
+            Text(payaUpper(Tr.t(c.tagline))).font(.system(size: 15, weight: .heavy, design: .rounded)).tracking(2).foregroundColor(p.accent2)
             Text(c.durationText).font(.system(size: 84, weight: .black, design: .rounded)).foregroundColor(.white)
                 .minimumScaleFactor(0.5).lineLimit(1).shadow(color: p.accent, radius: 18)
             Text(c.title).font(.system(size: 22, weight: .bold, design: .rounded)).foregroundColor(.white)
@@ -264,7 +271,7 @@ struct ThemedShareCard: View {
         VStack(alignment: .leading, spacing: 14) {
             brand(.white)
             Spacer()
-            Text("Today you moved").font(.system(size: 20, weight: .semibold, design: .rounded)).foregroundColor(.white.opacity(0.9))
+            Text(Tr.t("Today you moved")).font(.system(size: 20, weight: .semibold, design: .rounded)).foregroundColor(.white.opacity(0.9))
             Text(c.volumeText).font(.system(size: 96, weight: .black, design: .rounded)).foregroundColor(.white).minimumScaleFactor(0.4).lineLimit(1)
             Text(c.volumeUnit).font(.system(size: 18, weight: .bold, design: .rounded)).foregroundColor(.white.opacity(0.9))
             if let h = c.headline {
@@ -272,7 +279,7 @@ struct ThemedShareCard: View {
                     .padding(.horizontal, 14).padding(.vertical, 10).background(Color.white.opacity(0.85)).clipShape(Capsule())
             }
             Spacer()
-            Text("\(c.title) · \(c.durationText) · \(c.sets) sets").font(.system(size: 13, weight: .semibold)).foregroundColor(.white.opacity(0.9))
+            Text(Tr.f("%@ · %@ · %lld sets", c.title, c.durationText, c.sets)).font(.system(size: 13, weight: .semibold)).foregroundColor(.white.opacity(0.9))
         }
     }
 
@@ -280,7 +287,7 @@ struct ThemedShareCard: View {
         VStack(alignment: .leading, spacing: 8) {
             brand(.black)
             Spacer()
-            Text(c.tagline.uppercased()).font(.system(size: 52, weight: .black, design: .rounded)).foregroundColor(.black).lineLimit(4).minimumScaleFactor(0.5)
+            Text(payaUpper(Tr.t(c.tagline))).font(.system(size: 52, weight: .black, design: .rounded)).foregroundColor(.black).lineLimit(4).minimumScaleFactor(0.5)
             Text(c.title).font(.system(size: 18, weight: .bold)).foregroundColor(.black.opacity(0.8))
             Spacer()
             HStack { stat(c.durationText, "TIME", .black); Spacer(); stat("\(c.sets)", "SETS", .black); Spacer(); stat(c.volumeText, c.volumeUnit.uppercased(), .black) }
@@ -302,12 +309,12 @@ struct ThemedShareCard: View {
                     Text(l.detail).lineLimit(1)
                 }.font(.system(size: 13, design: .monospaced)).foregroundColor(Color(hex: "1A1A1A"))
             }
-            if c.lines.count > 9 { mono("+ \(c.lines.count - 9) MORE ITEMS") }
+            if c.lines.count > 9 { mono(Tr.f("+ %lld MORE ITEMS", c.lines.count - 9)) }
             mono("- - - - - - - - - - - - - - - - -")
-            HStack { mono("TOTAL \(c.volumeUnit.uppercased())", 13, bold: true); Spacer(); mono(c.volumeText, 20, bold: true) }
-            mono("TIME \(c.durationText) · \(c.sets) SETS")
+            HStack { mono(Tr.f("TOTAL %@", c.volumeUnit.uppercased()), 13, bold: true); Spacer(); mono(c.volumeText, 20, bold: true) }
+            mono(Tr.f("TIME %@ · %lld SETS", c.durationText, c.sets))
             Spacer()
-            mono(c.hook(.receipt).uppercased(), 11, bold: true).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+            mono(payaUpper(c.hook(.receipt)), 11, bold: true).multilineTextAlignment(.center).frame(maxWidth: .infinity)
             mono("THANK YOU, COME AGAIN", 10).frame(maxWidth: .infinity)
         }
     }
@@ -318,12 +325,12 @@ struct ThemedShareCard: View {
         VStack(spacing: 0) {
             Spacer(minLength: 30)
             VStack(alignment: .leading, spacing: 14) {
-                HStack { Text("BOARDING PASS").font(.system(size: 13, weight: .black)).tracking(2); Spacer(); Text("PAYA AIR").font(.system(size: 13, weight: .black)).tracking(2) }
+                HStack { Text(Tr.t("BOARDING PASS")).font(.system(size: 13, weight: .black)).tracking(2); Spacer(); Text(Tr.t("PAYA AIR")).font(.system(size: 13, weight: .black)).tracking(2) }
                 HStack(alignment: .bottom) {
-                    VStack(alignment: .leading) { Text("REST").font(.system(size: 13, weight: .bold)).opacity(0.6); Text("RST").font(.system(size: 40, weight: .black, design: .rounded)) }
+                    VStack(alignment: .leading) { Text(Tr.t("REST")).font(.system(size: 13, weight: .bold)).opacity(0.6); Text("RST").font(.system(size: 40, weight: .black, design: .rounded)) }
                     Spacer(); Text("✈︎").font(.system(size: 28))
                     Spacer()
-                    VStack(alignment: .trailing) { Text("PUMP").font(.system(size: 13, weight: .bold)).opacity(0.6); Text("PMP").font(.system(size: 40, weight: .black, design: .rounded)) }
+                    VStack(alignment: .trailing) { Text(Tr.t("PUMP")).font(.system(size: 13, weight: .bold)).opacity(0.6); Text("PMP").font(.system(size: 40, weight: .black, design: .rounded)) }
                 }
                 HStack { stat(c.timeText, "GATE", .black); Spacer(); stat(c.durationText, "FLIGHT", .black); Spacer(); stat("\(c.sets)", "SEAT", .black) }
                 HStack { stat(c.title, "CLASS", .black); Spacer(); stat(c.weekday.uppercased(), "DAY", .black) }
@@ -332,7 +339,7 @@ struct ThemedShareCard: View {
             }
             .foregroundColor(.black).padding(20).background(Color.white).clipShape(RoundedRectangle(cornerRadius: 18))
             Spacer()
-            Text("\(c.volumeText) \(c.volumeUnit) carried").font(.system(size: 14, weight: .bold)).foregroundColor(.white)
+            Text(Tr.f("%@ %@ carried", c.volumeText, c.volumeUnit)).font(.system(size: 14, weight: .bold)).foregroundColor(.white)
             Spacer().frame(height: 10)
         }
     }
@@ -352,11 +359,11 @@ struct ThemedShareCard: View {
         VStack(spacing: 10) {
             Spacer(minLength: 6)
             VStack(spacing: 10) {
-                HStack { Text(c.title).font(.system(size: 17, weight: .black, design: .rounded)); Spacer(); Text("HP \(c.sets * 10)").font(.system(size: 15, weight: .bold)) }
+                HStack { Text(c.title).font(.system(size: 17, weight: .black, design: .rounded)); Spacer(); Text(Tr.f("HP %lld", c.sets * 10)).font(.system(size: 15, weight: .bold)) }
                 Text(c.emoji ?? "🏋️").font(.system(size: 100)).frame(maxWidth: .infinity).frame(height: 190)
                     .background(LinearGradient(colors: [rarity.color.opacity(0.5), rarity.color.opacity(0.15)], startPoint: .topLeading, endPoint: .bottomTrailing))
                     .clipShape(RoundedRectangle(cornerRadius: 10))
-                HStack { Text("★ \(rarity.name)").font(.system(size: 13, weight: .black)).foregroundColor(rarity.color); Spacer(); Text("\(c.durationText) · \(c.exercises) moves").font(.system(size: 13, weight: .medium)) }
+                HStack { Text("★ " + Tr.t(rarity.name)).font(.system(size: 13, weight: .black)).foregroundColor(rarity.color); Spacer(); Text(Tr.f("%@ · %lld moves", c.durationText, c.exercises)).font(.system(size: 13, weight: .medium)) }
                 Divider().background(Color.white.opacity(0.3))
                 HStack { stat(c.volumeText, c.volumeUnit.uppercased(), .white); Spacer(); stat("\(c.sets)", "SETS", .white); Spacer(); stat("\(c.sessionCount)", "SESSIONS", .white) }
                 Text(c.hook(.tradingCard)).font(.system(size: 13, weight: .medium, design: .rounded)).italic().foregroundColor(.white.opacity(0.8)).frame(maxWidth: .infinity, alignment: .leading)
@@ -373,11 +380,11 @@ struct ThemedShareCard: View {
     private var newspaper: some View {
         let ink = Color(hex: "1A1A1A")
         return VStack(alignment: .leading, spacing: 8) {
-            Text("THE DAILY REP").font(.system(size: 30, weight: .black, design: .serif)).foregroundColor(ink).frame(maxWidth: .infinity)
+            Text(Tr.t("THE DAILY REP")).font(.system(size: 30, weight: .black, design: .serif)).foregroundColor(ink).frame(maxWidth: .infinity)
             HStack { mono(c.weekday.uppercased() + " · " + c.dateText, 10); Spacer(); mono("PRICE: ONE SET", 10) }
             Rectangle().fill(ink).frame(height: 2)
             Text(c.hook(.newspaper)).font(.system(size: 26, weight: .black, design: .serif)).foregroundColor(ink).lineLimit(5).minimumScaleFactor(0.55)
-            Text("A \(c.durationText) session of \(c.title) ended with \(c.volumeText) \(c.volumeUnit) moved across \(c.sets) sets, witnesses said.")
+            Text(Tr.f("A %@ session of %@ ended with %@ %@ moved across %lld sets, witnesses said.", c.durationText, c.title, c.volumeText, c.volumeUnit, c.sets))
                 .font(.system(size: 13, design: .serif)).foregroundColor(ink.opacity(0.85))
             Rectangle().fill(ink.opacity(0.4)).frame(height: 1)
             ForEach(Array(c.lines.prefix(6).enumerated()), id: \.offset) { _, l in
@@ -401,7 +408,7 @@ struct ThemedShareCard: View {
             }
             Text(c.hook(.wonders)).font(.system(size: 26, weight: .heavy, design: .serif)).foregroundColor(ink).lineLimit(3).minimumScaleFactor(0.6)
             Rectangle().fill(ink).frame(height: 1)
-            mono("EXHIBIT: \(c.volumeText) \(c.volumeUnit.uppercased()) · \(c.title.uppercased())", 10, ink)
+            mono(Tr.f("EXHIBIT: %@ %@ · %@", c.volumeText, c.volumeUnit.uppercased(), c.title.uppercased()), 10, ink)
             Spacer().frame(height: 18)
         }
     }
@@ -413,7 +420,7 @@ struct ThemedShareCard: View {
         let level = max(1, c.sessionCount)
         return VStack(alignment: .leading, spacing: 12) {
             mono("PLAYER 1", 12, bold: true, green)
-            mono("LEVEL \(level)", 40, bold: true, .white)
+            mono(Tr.f("LEVEL %lld", level), 40, bold: true, .white)
             HStack(spacing: 2) { ForEach(0..<20, id: \.self) { i in Rectangle().fill(i < min(20, Int(c.volumeKgRaw / 600)) ? green : Color.white.opacity(0.15)).frame(height: 14) } }
             mono("XP +\(Int(c.volumeKgRaw))", 14, green)
             Spacer()
@@ -422,9 +429,9 @@ struct ThemedShareCard: View {
                 mono(c.hook(.levelUp), 13, .white)
             }.padding(12).background(Color.white.opacity(0.08)).overlay(Rectangle().stroke(Color(hex: "FFD84D"), lineWidth: 2))
             VStack(alignment: .leading, spacing: 4) {
-                mono("STR \(String(repeating: "█", count: max(1, min(10, c.sets / 2))))", 12, green)
-                mono("END \(String(repeating: "█", count: max(1, min(10, c.durationMin / 8))))", 12, green)
-                mono("VOL \(String(repeating: "█", count: max(1, min(10, Int(c.volumeKgRaw / 1200)))))", 12, green)
+                mono(Tr.f("STR %@", String(repeating: "█", count: max(1, min(10, c.sets / 2)))), 12, green)
+                mono(Tr.f("END %@", String(repeating: "█", count: max(1, min(10, c.durationMin / 8)))), 12, green)
+                mono(Tr.f("VOL %@", String(repeating: "█", count: max(1, min(10, Int(c.volumeKgRaw / 1200))))), 12, green)
             }
             brand(.white)
         }
@@ -481,7 +488,7 @@ struct ThemedShareCard: View {
             Spacer()
             Text(c.isLegs ? "⛈️" : (c.volumeKgRaw > 6000 ? "🌩️" : "⛅️")).font(.system(size: 90))
             Text("\(c.sets)°").font(.system(size: 80, weight: .thin, design: .rounded)).foregroundColor(.white)
-            Text("Heavy sets · \(chance)% chance of soreness").font(.system(size: 18, weight: .semibold, design: .rounded)).foregroundColor(.white)
+            Text(Tr.f("Heavy sets · %lld%% chance of soreness", chance)).font(.system(size: 18, weight: .semibold, design: .rounded)).foregroundColor(.white)
             Text(c.hook(.weather)).font(.system(size: 14, weight: .medium)).foregroundColor(.white.opacity(0.8))
             Spacer()
             HStack { stat(c.durationText, "DURATION", .white); Spacer(); stat(c.volumeText, c.volumeUnit.uppercased(), .white); Spacer(); stat(c.weekday.uppercased(), "TODAY", .white) }
@@ -501,7 +508,7 @@ struct ThemedShareCard: View {
         return VStack(alignment: .leading, spacing: 12) {
             mono("PAYA-YOU", 14, bold: true, green)
             mono("\(c.volumeText) \(c.volumeUnit.uppercased())", 34, bold: true, .white)
-            mono("\(up ? "▲" : "▼") \(abs(delta))% last \(h.count) sessions", 13, up ? green : Color(hex: "FF6B6B"))
+            mono(Tr.f("%@ %lld%% last %lld sessions", up ? "▲" : "▼", abs(delta), h.count), 13, up ? green : Color(hex: "FF6B6B"))
             GeometryReader { g in
                 let mx = max(h.max() ?? 1, 1), mn = h.min() ?? 0
                 Path { path in
@@ -523,10 +530,10 @@ struct ThemedShareCard: View {
     private var label: some View {
         let ink = Color.black
         return VStack(alignment: .leading, spacing: 4) {
-            Text("Workout Facts").font(.system(size: 38, weight: .black)).foregroundColor(ink)
-            Text("Serving size: 1 session (\(c.title))").font(.system(size: 13)).foregroundColor(ink)
+            Text(Tr.t("Workout Facts")).font(.system(size: 38, weight: .black)).foregroundColor(ink)
+            Text(Tr.f("Serving size: 1 session (%@)", c.title)).font(.system(size: 13)).foregroundColor(ink)
             Rectangle().fill(ink).frame(height: 10)
-            Text("Amount per session").font(.system(size: 13, weight: .bold)).foregroundColor(ink)
+            Text(Tr.t("Amount per session")).font(.system(size: 13, weight: .bold)).foregroundColor(ink)
             Group {
                 row("Total volume", "\(c.volumeText) \(c.volumeUnit)", ink)
                 row("Sets", "\(c.sets)", ink)
@@ -543,17 +550,18 @@ struct ThemedShareCard: View {
         .padding(14).overlay(Rectangle().stroke(ink, lineWidth: 2))
     }
     private func row(_ a: String, _ b: String, _ ink: Color) -> some View {
-        VStack(spacing: 2) { HStack { Text(a).font(.system(size: 14, weight: .bold)); Spacer(); Text(b).font(.system(size: 14)) }.foregroundColor(ink); Rectangle().fill(ink.opacity(0.4)).frame(height: 1) }
+        VStack(spacing: 2) { HStack { Text(Tr.t(a)).font(.system(size: 14, weight: .bold)); Spacer(); Text(b).font(.system(size: 14)) }.foregroundColor(ink); Rectangle().fill(ink.opacity(0.4)).frame(height: 1) }
     }
 
     // MARK: 16 passport
 
     private var passport: some View {
         let ink = Color(hex: "3B2A14")
-        let days = ["M", "T", "W", "T", "F", "S", "S"]
+        let dayLetters = Tr.t("M,T,W,T,F,S,S").components(separatedBy: ",")
+        let days = dayLetters.count == 7 ? dayLetters : ["M", "T", "W", "T", "F", "S", "S"]
         return VStack(alignment: .leading, spacing: 14) {
-            Text("PASSPORT").font(.system(size: 22, weight: .black, design: .serif)).tracking(4).foregroundColor(ink).frame(maxWidth: .infinity)
-            Text("Visited this week").font(.system(size: 13, weight: .semibold, design: .serif)).foregroundColor(ink)
+            Text(Tr.t("PASSPORT")).font(.system(size: 22, weight: .black, design: .serif)).tracking(4).foregroundColor(ink).frame(maxWidth: .infinity)
+            Text(Tr.t("Visited this week")).font(.system(size: 13, weight: .semibold, design: .serif)).foregroundColor(ink)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 12) {
                 ForEach(0..<7, id: \.self) { i in
                     ZStack {
@@ -562,7 +570,7 @@ struct ThemedShareCard: View {
                     }.rotationEffect(.degrees(Double(i * 7 % 15) - 7))
                 }
             }
-            Text("Today: \(c.title) · \(c.volumeText) \(c.volumeUnit)").font(.system(size: 14, weight: .bold, design: .serif)).foregroundColor(ink)
+            Text(Tr.f("Today: %@ · %@ %@", c.title, c.volumeText, c.volumeUnit)).font(.system(size: 14, weight: .bold, design: .serif)).foregroundColor(ink)
             Text(c.hook(.passport)).font(.system(size: 13, design: .serif)).italic().foregroundColor(ink)
             Spacer()
             brand(ink)
@@ -574,11 +582,11 @@ struct ThemedShareCard: View {
     private var tarot: some View {
         let gold = Color(hex: "E7C873")
         let card: (String, String, String) = {
-            if c.hour >= 21 || c.hour < 4 { return ("IX", "THE HERMIT", "🕯️") }
-            if c.volumeKgRaw > 10000 { return ("XVI", "THE TOWER", "🗼") }
-            if c.hour < 8 { return ("XIX", "THE SUN", "☀️") }
-            if c.isLegs { return ("VII", "THE CHARIOT", "🛞") }
-            return ("XI", "STRENGTH", "🦁")
+            if c.hour >= 21 || c.hour < 4 { return ("IX", Tr.t("THE HERMIT"), "🕯️") }
+            if c.volumeKgRaw > 10000 { return ("XVI", Tr.t("THE TOWER"), "🗼") }
+            if c.hour < 8 { return ("XIX", Tr.t("THE SUN"), "☀️") }
+            if c.isLegs { return ("VII", Tr.t("THE CHARIOT"), "🛞") }
+            return ("XI", Tr.t("STRENGTH"), "🦁")
         }()
         return VStack(spacing: 10) {
             Text(card.0).font(.system(size: 16, weight: .bold, design: .serif)).foregroundColor(gold)
@@ -587,7 +595,7 @@ struct ThemedShareCard: View {
             Text(card.1).font(.system(size: 26, weight: .black, design: .serif)).tracking(3).foregroundColor(gold)
             Text(c.hook(.tarot)).font(.system(size: 14, design: .serif)).italic().foregroundColor(.white.opacity(0.85)).multilineTextAlignment(.center)
             Spacer()
-            Text("\(c.title) · \(c.volumeText) \(c.volumeUnit) · \(c.durationText)").font(.system(size: 13, weight: .medium)).foregroundColor(gold.opacity(0.8))
+            Text(Tr.f("%@ · %@ %@ · %@", c.title, c.volumeText, c.volumeUnit, c.durationText)).font(.system(size: 13, weight: .medium)).foregroundColor(gold.opacity(0.8))
             brand(gold)
         }
         .padding(8).overlay(RoundedRectangle(cornerRadius: 12).stroke(gold, lineWidth: 3).padding(2))
@@ -598,13 +606,13 @@ struct ThemedShareCard: View {
     private var license: some View {
         let ink = Color(hex: "14304D")
         return VStack(alignment: .leading, spacing: 12) {
-            HStack { Text("LIFTING LICENSE").font(.system(size: 18, weight: .black)).foregroundColor(ink); Spacer(); Text("PAYA").font(.system(size: 13, weight: .black)).foregroundColor(ink.opacity(0.6)) }
+            HStack { Text(Tr.t("LIFTING LICENSE")).font(.system(size: 18, weight: .black)).foregroundColor(ink); Spacer(); Text("PAYA").font(.system(size: 13, weight: .black)).foregroundColor(ink.opacity(0.6)) }
             Rectangle().fill(ink).frame(height: 3)
             HStack(spacing: 14) {
                 ZStack { Circle().fill(ink); Text(c.initials).font(.system(size: 30, weight: .black, design: .rounded)).foregroundColor(.white) }.frame(width: 90, height: 90)
                 VStack(alignment: .leading, spacing: 6) {
                     stat("\(c.sessionCount)", "SESSIONS", ink)
-                    stat(c.lifetimeText, "LIFETIME \(c.volumeUnit.uppercased())", ink)
+                    stat(c.lifetimeText, Tr.f("LIFETIME %@", c.volumeUnit.uppercased()), ink)
                 }
             }
             stat(c.title, "TODAY'S RIDE", ink)
@@ -628,9 +636,9 @@ struct ThemedShareCard: View {
         }
         return VStack(spacing: 8) {
             brand(ink)
-            panel("🏋️ \(c.exercises) moves", "Setup: \(c.title)", Color.white)
-            panel("\(c.sets) SETS", "The struggle: \(c.durationText)", Color(hex: "FF9E9E"))
-            panel("POW! \(c.volumeText)", c.hook(.comic), Color(hex: "9EE7FF"))
+            panel(Tr.f("🏋️ %lld moves", c.exercises), Tr.f("Setup: %@", c.title), Color.white)
+            panel(Tr.f("%lld SETS", c.sets), Tr.f("The struggle: %@", c.durationText), Color(hex: "FF9E9E"))
+            panel(Tr.f("POW! %@", c.volumeText), c.hook(.comic), Color(hex: "9EE7FF"))
             Spacer()
         }
     }
@@ -640,13 +648,13 @@ struct ThemedShareCard: View {
     private var polaroid: some View {
         let names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
         return VStack(spacing: 12) {
-            Text("\(c.weekDays.filter { $0 }.count) this week").font(.system(size: 22, weight: .black, design: .rounded)).foregroundColor(.white)
+            Text(Tr.f("%lld this week", c.weekDays.filter { $0 }.count)).font(.system(size: 22, weight: .black, design: .rounded)).foregroundColor(.white)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 12) {
                 ForEach(0..<7, id: \.self) { i in
                     VStack(spacing: 4) {
                         Text(c.weekDays[i] ? (i % 2 == 0 ? "💪" : "🔥") : "·").font(.system(size: 34)).frame(maxWidth: .infinity).frame(height: 70)
                             .background(c.weekDays[i] ? p.accent.opacity(0.5) : Color.black.opacity(0.2))
-                        Text(names[i]).font(.system(size: 13, weight: .bold, design: .rounded)).foregroundColor(.black)
+                        Text(Tr.t(names[i])).font(.system(size: 13, weight: .bold, design: .rounded)).foregroundColor(.black)
                     }.padding(6).background(Color.white).rotationEffect(.degrees(Double(i * 5 % 9) - 4)).shadow(radius: 3)
                 }
             }
@@ -674,7 +682,7 @@ enum ThemedShareRenderer {
             let done = ex.sets.filter { $0.isCompleted }
             guard !done.isEmpty else { return nil }
             let best = (done.map(\.weightKg).max() ?? 0) * factor
-            return (ex.exerciseName, best > 0 ? "\(done.count)x · \(Int(best.rounded()))\(prefersLbs ? "lb" : "kg")" : "\(done.count) sets")
+            return (ex.exerciseName, best > 0 ? "\(done.count)x · \(Int(best.rounded()))\(prefersLbs ? "lb" : "kg")" : Tr.f("%lld sets", done.count))
         }
         func vol(_ s: TrainingSession) -> Double {
             s.exercises.reduce(0) { t, ex in t + ex.sets.filter { $0.isCompleted }.reduce(0) { $0 + $1.weightKg * Double($1.reps) } }

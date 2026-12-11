@@ -69,17 +69,17 @@ struct CircadianCard: View {
                             .foregroundColor(Pulse.textTertiary)
 
                         windowRow(icon: "dumbbell.fill", color: "059669",
-                                  label: "Peak training", time: p.optimalTrainingWindow,
-                                  note: "Body temperature and reaction time peak here")
+                                  label: Tr.t("Peak training"), time: p.optimalTrainingWindow,
+                                  note: Tr.t("Body temperature and reaction time peak here"))
                         windowRow(icon: "fork.knife", color: "F59E0B",
-                                  label: "Last meal", time: p.lastMealBy,
-                                  note: "At least 2h before bed for better sleep")
+                                  label: Tr.t("Last meal"), time: p.lastMealBy,
+                                  note: Tr.t("At least 2h before bed for better sleep"))
                         windowRow(icon: "moon.zzz.fill", color: "2563EB",
-                                  label: "Wind-down", time: p.windDownTime,
-                                  note: "Dim lights, no screens — melatonin onset")
+                                  label: Tr.t("Wind-down"), time: p.windDownTime,
+                                  note: Tr.t("Dim lights, no screens — melatonin onset"))
                         windowRow(icon: "cup.and.saucer.fill", color: "B45309",
-                                  label: "Last caffeine", time: p.lastCaffeineBy,
-                                  note: "Caffeine half-life ~5h (Drake et al. 2013)")
+                                  label: Tr.t("Last caffeine"), time: p.lastCaffeineBy,
+                                  note: Tr.t("Caffeine half-life ~5h (Drake et al. 2013)"))
                     }
                 }
 
@@ -258,9 +258,9 @@ private enum Chronotype {
 
     var label: String {
         switch self {
-        case .earlyBird: return "Early Bird"
+        case .earlyBird: return Tr.t("Early Bird")
         case .intermediate: return "Intermediate"
-        case .nightOwl: return "Night Owl"
+        case .nightOwl: return Tr.t("Night Owl")
         }
     }
 

@@ -48,25 +48,25 @@ enum TrainingGoal: String, CaseIterable, Codable {
     var summary: String {
         switch self {
         case .hypertrophy:
-            return "Maximum muscle growth. Higher training volume at RPE 7-9, calorie surplus, protein 2g/kg."
+            return Tr.t("Maximum muscle growth. Higher training volume at RPE 7-9, calorie surplus, protein 2g/kg.")
         case .strength:
-            return "Heavier loads, lower reps, longer rests. Progress measured in kg on the bar."
+            return Tr.t("Heavier loads, lower reps, longer rests. Progress measured in kg on the bar.")
         case .fatLoss:
-            return "Calorie deficit with high protein to keep muscle. Steps and Zone-2 cardio targets."
+            return Tr.t("Calorie deficit with high protein to keep muscle. Steps and Zone-2 cardio targets.")
         case .stayFit:
-            return "Balanced training, maintenance nutrition, consistency over intensity."
+            return Tr.t("Balanced training, maintenance nutrition, consistency over intensity.")
         case .endurance:
-            return "Cardio capacity focus. Zone-minutes targets, carb-forward nutrition."
+            return Tr.t("Cardio capacity focus. Zone-minutes targets, carb-forward nutrition.")
         }
     }
 
     var effortLevers: String {
         switch self {
-        case .hypertrophy: return "Volume progression · RPE 7-9 · set completion"
-        case .strength:    return "Load progression · RPE 7-9 on top sets"
-        case .fatLoss:     return "Deficit adherence · daily steps · weekly TRIMP"
-        case .stayFit:     return "Session consistency · streaks"
-        case .endurance:   return "Zone 2-3 minutes · weekly TRIMP"
+        case .hypertrophy: return Tr.t("Volume progression · RPE 7-9 · set completion")
+        case .strength:    return Tr.t("Load progression · RPE 7-9 on top sets")
+        case .fatLoss:     return Tr.t("Deficit adherence · daily steps · weekly TRIMP")
+        case .stayFit:     return Tr.t("Session consistency · streaks")
+        case .endurance:   return Tr.t("Zone 2-3 minutes · weekly TRIMP")
         }
     }
 }

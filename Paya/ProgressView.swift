@@ -93,7 +93,7 @@ struct ProgressTabView: View {
 
         // Group 1: Personal Records
         ProgressCollapsible(
-            title: "Personal records",
+            title: Tr.t("Personal records"),
             icon: "trophy.fill",
             color: "F59E0B"
         ) {
@@ -107,7 +107,7 @@ struct ProgressTabView: View {
 
         // Group 2: Strength Analysis
         ProgressCollapsible(
-            title: "Strength analysis",
+            title: Tr.t("Strength analysis"),
             icon: "chart.line.uptrend.xyaxis",
             color: "2563EB"
         ) {
@@ -122,7 +122,7 @@ struct ProgressTabView: View {
 
         // Group 3: Muscle & Recovery
         ProgressCollapsible(
-            title: "Muscle & recovery",
+            title: Tr.t("Muscle & recovery"),
             icon: "figure.strengthtraining.traditional",
             color: "059669"
         ) {
@@ -186,7 +186,7 @@ struct ProgressTabView: View {
 
         // Group 1: Volume & Periodization
         ProgressCollapsible(
-            title: "Volume & periodization",
+            title: Tr.t("Volume & periodization"),
             icon: "chart.bar.fill",
             color: "8B5CF6"
         ) {
@@ -200,7 +200,7 @@ struct ProgressTabView: View {
 
         // Group 2: Fatigue & Recovery
         ProgressCollapsible(
-            title: "Fatigue & recovery",
+            title: Tr.t("Fatigue & recovery"),
             icon: "battery.75percent",
             color: "F59E0B"
         ) {
@@ -212,7 +212,7 @@ struct ProgressTabView: View {
 
         // Group 3: Heart Rate & Biometrics
         ProgressCollapsible(
-            title: "Heart rate & biometrics",
+            title: Tr.t("Heart rate & biometrics"),
             icon: "heart.fill",
             color: "DC2626"
         ) {
@@ -224,7 +224,7 @@ struct ProgressTabView: View {
 
         // Group 4: Session Trends
         ProgressCollapsible(
-            title: "Session trends",
+            title: Tr.t("Session trends"),
             icon: "clock.fill",
             color: "0891B2"
         ) {
@@ -251,7 +251,7 @@ struct ProgressTabView: View {
 
         // Group 1: Training Patterns
         ProgressCollapsible(
-            title: "Training patterns",
+            title: Tr.t("Training patterns"),
             icon: "calendar",
             color: "2563EB"
         ) {
@@ -265,7 +265,7 @@ struct ProgressTabView: View {
 
         // Group 2: History & Milestones
         ProgressCollapsible(
-            title: "History & milestones",
+            title: Tr.t("History & milestones"),
             icon: "star.fill",
             color: "F59E0B"
         ) {
@@ -277,7 +277,7 @@ struct ProgressTabView: View {
 
         // Group 3: Insights
         ProgressCollapsible(
-            title: "Insights",
+            title: Tr.t("Insights"),
             icon: "lightbulb.fill",
             color: "059669"
         ) {
@@ -379,14 +379,14 @@ struct ProgressStatsRow: View {
         HStack(spacing: 10) {
             ProgressStatChip(
                 value: "\(vm.totalSessionCount)",
-                label: "Total Sessions",
+                label: Tr.t("Total Sessions"),
                 icon: "dumbbell.fill",
                 color: Pulse.hydration,
                 action: { onSelectSection(.consistency) }
             )
             ProgressStatChip(
                 value: "\(vm.currentStreak)",
-                label: "Week Streak",
+                label: Tr.t("Week Streak"),
                 icon: "flame.fill",
                 color: Pulse.warning,
                 action: { onSelectSection(.consistency) }
@@ -395,7 +395,7 @@ struct ProgressStatsRow: View {
                 value: vm.weightLogs.isEmpty
                     ? "--"
                     : String(format: "%.1f", useLbs ? vm.totalWeightChange * 2.20462 : vm.totalWeightChange),
-                label: useLbs ? "lbs Change" : "kg Change",
+                label: useLbs ? Tr.t("lbs Change") : Tr.t("kg Change"),
                 icon: "arrow.up.arrow.down",
                 color: Pulse.hydration,
                 action: { onSelectSection(.body) }
@@ -581,7 +581,7 @@ struct WeeklyVolumeChart: View {
             if vm.weeklyVolumes.isEmpty {
                 EmptyChartPlaceholder(
                     icon: "chart.bar.fill",
-                    message: "Complete sessions to see volume trends"
+                    message: Tr.t("Complete sessions to see volume trends")
                 )
             } else {
                 Chart(vm.weeklyVolumes) { week in

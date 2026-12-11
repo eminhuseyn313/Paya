@@ -1,0 +1,254 @@
+[
+ {
+  "new": "4W",
+  "az": "4H"
+ },
+ {
+  "new": "12W",
+  "az": "12H"
+ },
+ {
+  "new": "6M",
+  "az": "6A"
+ },
+ {
+  "new": "All",
+  "az": "Hamısı"
+ },
+ {
+  "new": "Last 4 weeks",
+  "az": "Son 4 həftə"
+ },
+ {
+  "new": "Last 12 weeks",
+  "az": "Son 12 həftə"
+ },
+ {
+  "new": "Last 6 months",
+  "az": "Son 6 ay"
+ },
+ {
+  "new": "All time",
+  "az": "Bütün dövr"
+ },
+ {
+  "new": "You trained %lld times, about %@ a week.",
+  "az": "%lld dəfə məşq etdin, həftədə təxminən %@."
+ },
+ {
+  "new": "%lld new personal records.",
+  "az": "%lld yeni şəxsi rekord."
+ },
+ {
+  "new": "%@ estimated max is up %@ kg.",
+  "az": "%@ təxmini maksimumu %@ kq artıb."
+ },
+ {
+  "new": "Your best streak was %lld weeks in a row.",
+  "az": "Ən yaxşı seriyan ardıcıl %lld həftə oldu."
+ },
+ {
+  "new": "Sleep averaged %@ hours. A solid base.",
+  "az": "Yuxu orta hesabla %@ saat oldu. Möhkəm baza."
+ },
+ {
+  "new": "Your HRV trend is moving up.",
+  "az": "HRV meylin yuxarı gedir."
+ },
+ {
+  "new": "Protein averaged %lld g, close to your target.",
+  "az": "Protein orta %lld q oldu, hədəfə yaxın."
+ },
+ {
+  "new": "You kept showing up. Every logged day builds your picture.",
+  "az": "Gəlməyə davam etdin. Hər qeyd olunan gün mənzərəni tamamlayır."
+ },
+ {
+  "new": "One workout starts your trend. Pick an easy one.",
+  "az": "Bir məşq meylini başladır. Asan birini seç."
+ },
+ {
+  "new": "Add one more session a week when you feel ready.",
+  "az": "Hazır hiss edəndə həftədə bir məşq əlavə et."
+ },
+ {
+  "new": "Protect an earlier night or two. Sleep powers recovery.",
+  "az": "Bir-iki gecə daha tez yat. Yuxu bərpanı gücləndirir."
+ },
+ {
+  "new": "Add one protein-rich meal to reach your %lld g target.",
+  "az": "%lld q hədəfinə çatmaq üçün bir zülallı yemək əlavə et."
+ },
+ {
+  "new": "Log your meals for a few days to unlock nutrition trends.",
+  "az": "Qidalanma meyllərini açmaq üçün bir neçə gün yeməklərini qeyd et."
+ },
+ {
+  "new": "Keep the same steady rhythm. Small repeats add up.",
+  "az": "Eyni sabit ritmi saxla. Kiçik təkrarlar toplanır."
+ },
+ {
+  "new": "Not enough data yet",
+  "az": "Hələ kifayət qədər məlumat yoxdur"
+ },
+ {
+  "new": "avg %@ %@",
+  "az": "orta %@ %@"
+ },
+ {
+  "new": "Paya  |  page %lld of %lld",
+  "az": "Paya  |  səhifə %lld / %lld"
+ },
+ {
+  "new": "Estimate, not medical.",
+  "az": "Təxminidir, tibbi deyil."
+ },
+ {
+  "new": "Workouts",
+  "az": "Məşqlər"
+ },
+ {
+  "new": "Total volume (kg)",
+  "az": "Ümumi həcm (kq)"
+ },
+ {
+  "new": "Personal records",
+  "az": "Şəxsi rekordlar"
+ },
+ {
+  "new": "Sessions per week",
+  "az": "Həftədə məşq"
+ },
+ {
+  "new": "Best streak (weeks)",
+  "az": "Ən yaxşı seriya (həftə)"
+ },
+ {
+  "new": "What went well",
+  "az": "Nə yaxşı getdi"
+ },
+ {
+  "new": "Next focus",
+  "az": "Növbəti fokus"
+ },
+ {
+  "new": "Recovery and body signals",
+  "az": "Bərpa və bədən siqnalları"
+ },
+ {
+  "new": "Recovery (estimate)",
+  "az": "Bərpa (təxmini)"
+ },
+ {
+  "new": "Sleep",
+  "az": "Yuxu"
+ },
+ {
+  "new": "HRV",
+  "az": "HRV"
+ },
+ {
+  "new": "Resting heart rate",
+  "az": "İstirahət ürək döyüntüsü"
+ },
+ {
+  "new": "Progress report",
+  "az": "Tərəqqi hesabatı"
+ },
+ {
+  "new": "Made %@",
+  "az": "Hazırlanıb: %@"
+ },
+ {
+  "new": "Body weight",
+  "az": "Bədən çəkisi"
+ },
+ {
+  "new": "Weight trend",
+  "az": "Çəki meyli"
+ },
+ {
+  "new": "Weight trend: steady",
+  "az": "Çəki meyli: sabit"
+ },
+ {
+  "new": "Weight trend: %@ kg over the period",
+  "az": "Çəki meyli: dövr ərzində %@ kq"
+ },
+ {
+  "new": "Top lifts (estimated max)",
+  "az": "Əsas hərəkətlər (təxmini maksimum)"
+ },
+ {
+  "new": "Log a lift in two or more sessions to see its trend.",
+  "az": "Meylini görmək üçün hərəkəti iki və ya daha çox məşqdə qeyd et."
+ },
+ {
+  "new": "Lift",
+  "az": "Hərəkət"
+ },
+ {
+  "new": "Sessions",
+  "az": "Məşqlər"
+ },
+ {
+  "new": "Start",
+  "az": "Başlanğıc"
+ },
+ {
+  "new": "Best",
+  "az": "Ən yaxşı"
+ },
+ {
+  "new": "Change",
+  "az": "Dəyişiklik"
+ },
+ {
+  "new": "Holding steady",
+  "az": "Sabit qalır"
+ },
+ {
+  "new": "Nutrition",
+  "az": "Qidalanma"
+ },
+ {
+  "new": "Average protein per day",
+  "az": "Günlük orta protein"
+ },
+ {
+  "new": "Average calories per day",
+  "az": "Günlük orta kalori"
+ },
+ {
+  "new": "Days logged",
+  "az": "Qeyd olunan gün"
+ },
+ {
+  "new": "Your protein target is %lld g.",
+  "az": "Protein hədəfin %lld q-dır."
+ },
+ {
+  "new": "No meals logged in this period.",
+  "az": "Bu dövrdə yemək qeyd olunmayıb."
+ },
+ {
+  "new": "Range",
+  "az": "Aralıq"
+ },
+ {
+  "new": "Building your report...",
+  "az": "Hesabat hazırlanır..."
+ },
+ {
+  "new": "Progress report page",
+  "az": "Tərəqqi hesabatı səhifəsi"
+ },
+ {
+  "new": "Share report",
+  "az": "Hesabatı paylaş"
+ },
+ {
+  "new": "Done",
+  "az": "Hazır"
+ }
+]

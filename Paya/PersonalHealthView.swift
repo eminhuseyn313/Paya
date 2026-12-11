@@ -43,7 +43,7 @@ struct PersonalHealthView: View {
                     if isLoading {
                         RealProgressBar(
                             progress: dayProgress,
-                            title: isToday ? "Building today's picture…" : "Loading that day…"
+                            title: isToday ? Tr.t("Building today's picture…") : Tr.t("Loading that day…")
                         )
                         .padding(.top, 60)
                     } else if let overview {
@@ -90,7 +90,7 @@ struct PersonalHealthView: View {
 
                         // Weekly patterns
                         if isLoadingWeek {
-                            RealProgressBar(progress: weekProgress, title: "Building this week's picture…")
+                            RealProgressBar(progress: weekProgress, title: Tr.t("Building this week's picture…"))
                                 .padding(.top, 8)
                         } else if !weekSummaries.isEmpty {
                             WeeklyPatternsCard(summaries: weekSummaries)
@@ -475,9 +475,9 @@ struct BodySection: View {
                             .foregroundColor(Pulse.ai)
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(String(format: "%.1f hours", sleep))
+                        Text(Tr.f("%.1f hours", sleep))
                             .font(.pulse(size: 15, weight: .bold))
-                        let quality = sleep >= 7 ? "Within the usual 7-9 h" : sleep >= 6 ? "A little below the usual 7-9 h" : "Below the usual 7-9 h"
+                        let quality = sleep >= 7 ? Tr.t("Within the usual 7-9 h") : sleep >= 6 ? Tr.t("A little below the usual 7-9 h") : Tr.t("Below the usual 7-9 h")
                         Text(quality)
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.positive)
@@ -824,7 +824,7 @@ struct TimelineSection: View {
             HStack {
                 SectionLabel(icon: "clock", title: "Timeline", color: "6B7280")
                 Spacer()
-                Button(showFullDay ? "Waking hours" : "Full 24h") {
+                Button(showFullDay ? Tr.t("Waking hours") : Tr.t("Full 24h")) {
                     withAnimation { showFullDay.toggle() }
                 }
                 .font(.pulse(.caption))

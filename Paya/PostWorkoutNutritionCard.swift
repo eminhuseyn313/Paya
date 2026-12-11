@@ -125,21 +125,21 @@ struct PostWorkoutNutritionCard: View {
         switch intensity {
         case .high:
             return [
-                "Whey shake + banana + honey",
-                "Rice + chicken breast + fruit juice",
-                "Greek yogurt + granola + berries"
+                Tr.t("Whey shake + banana + honey"),
+                Tr.t("Rice + chicken breast + fruit juice"),
+                Tr.t("Greek yogurt + granola + berries")
             ]
         case .moderate:
             return [
-                "Protein shake + rice cake",
-                "Eggs + toast + fruit",
-                "Cottage cheese + crackers"
+                Tr.t("Protein shake + rice cake"),
+                Tr.t("Eggs + toast + fruit"),
+                Tr.t("Cottage cheese + crackers")
             ]
         case .light:
             return [
-                "Protein bar + apple",
-                "Smoothie with protein powder",
-                "Boiled eggs + fruit"
+                Tr.t("Protein bar + apple"),
+                Tr.t("Smoothie with protein powder"),
+                Tr.t("Boiled eggs + fruit")
             ]
         }
     }

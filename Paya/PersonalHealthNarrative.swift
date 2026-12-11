@@ -69,7 +69,7 @@ struct PersonalHealthNarrativeCard: View {
                     Button {
                         withAnimation { isExpanded.toggle() }
                     } label: {
-                        Text(isExpanded ? "Show less" : "Read full narrative")
+                        Text(isExpanded ? Tr.t("Show less") : Tr.t("Read full narrative"))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.hydrationText)
                             .frame(minHeight: 44)

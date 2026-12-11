@@ -141,7 +141,7 @@ struct ChronoNutritionDetailView: View {
                 Image(systemName: categoryIcon(insight.category))
                     .font(.pulse(.caption))
                     .foregroundColor(toneColor(insight.metricColor))
-                Text(insight.category.rawValue)
+                Text(Tr.t(insight.category.rawValue))
                     .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
                     .textCase(.uppercase)
@@ -150,7 +150,7 @@ struct ChronoNutritionDetailView: View {
                     Circle()
                         .fill(confidenceColor(insight.confidence))
                         .frame(width: 5, height: 5)
-                    Text(insight.confidence.rawValue)
+                    Text(Tr.t(insight.confidence.rawValue))
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
                 }

@@ -59,7 +59,7 @@ enum TrainingScienceEngine {
             return VolumeAdjustment(
                 setDelta: 0,
                 restMultiplier: 1.15,
-                intensityNote: "Stop 2-3 reps short of failure — build the movement pattern first"
+                intensityNote: Tr.t("Stop 2-3 reps short of failure — build the movement pattern first")
             )
         case .intermediate:
             return VolumeAdjustment(setDelta: 0, restMultiplier: 1.0, intensityNote: "")
@@ -67,7 +67,7 @@ enum TrainingScienceEngine {
             return VolumeAdjustment(
                 setDelta: 1,
                 restMultiplier: 0.9,
-                intensityNote: "Push the last set to RPE 9-10"
+                intensityNote: Tr.t("Push the last set to RPE 9-10")
             )
         }
     }
@@ -149,7 +149,7 @@ enum TrainingScienceEngine {
         case .beginner:
             return "As someone newer to training, sets are kept at the plan's starting level and rests a bit longer — technique first, intensity later."
         case .intermediate:
-            return "Volume and rest are used as written — you're past the point where more sets beat consistent, progressive ones."
+            return Tr.t("Volume and rest are used as written — you're past the point where more sets beat consistent, progressive ones.")
         case .advanced:
             return "An extra set is added to key compounds and rests are tightened — you need the added stimulus to keep progressing."
         }

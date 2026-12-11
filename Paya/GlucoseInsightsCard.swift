@@ -40,7 +40,9 @@ struct GlucoseInsightsCard: View {
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             } else if let overview {
-                                Text("\(overview.insights.count) insight\(overview.insights.count == 1 ? "" : "s") • \(overview.postMealCurves.count) meals tracked")
+                                Text(overview.insights.count == 1
+                                     ? Tr.f("%lld insight • %lld meals tracked", overview.insights.count, overview.postMealCurves.count)
+                                     : Tr.f("%lld insights • %lld meals tracked", overview.insights.count, overview.postMealCurves.count))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
@@ -80,7 +82,7 @@ struct GlucoseInsightsCard: View {
                             Text(topInsight.metric)
                                 .font(.pulse(size: 16, weight: .black, design: .rounded))
                                 .foregroundColor(Pulse.text(on: toneColor(topInsight.metricTone)))
-                            Text(topInsight.headline)
+                            Text(Tr.t(topInsight.headline))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .lineLimit(2)
@@ -114,7 +116,7 @@ struct GlucoseInsightsCard: View {
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
-            Text(label)
+            Text(Tr.t(label))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
@@ -183,7 +185,7 @@ struct GlucoseDetailView: View {
                     Text("Your Glucose Profile")
                         .font(.title3.weight(.bold))
                         .foregroundColor(Pulse.textPrimary)
-                    Text("\(overview.dayStats.count) days of CGM data")
+                    Text(Tr.f("%lld days of CGM data", overview.dayStats.count))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -212,7 +214,7 @@ struct GlucoseDetailView: View {
             Text(value)
                 .font(.pulse(size: 14, weight: .black, design: .rounded))
                 .foregroundColor(Pulse.text(on: color))
-            Text(label)
+            Text(Tr.t(label))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
@@ -227,7 +229,7 @@ struct GlucoseDetailView: View {
                     Button {
                         withAnimation(.easeInOut(duration: 0.2)) { selectedTab = tab }
                     } label: {
-                        Text(tab.rawValue)
+                        Text(Tr.t(tab.rawValue))
                             .font(.pulse(.caption))
                             .foregroundColor(selectedTab == tab ? Pulse.textPrimary : Pulse.textTertiary)
                             .padding(.horizontal, 14)
@@ -273,7 +275,7 @@ struct GlucoseDetailView: View {
     private func insightCard(_ insight: GlucoseEngine.Insight) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                Text(insight.category.rawValue)
+                Text(Tr.t(insight.category.rawValue))
                     .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.text(on: glucoseAccent))
                     .textCase(.uppercase)
@@ -283,10 +285,10 @@ struct GlucoseDetailView: View {
                     .font(.pulse(size: 14, weight: .black, design: .rounded))
                     .foregroundColor(Pulse.text(on: toneColor(insight.metricTone)))
             }
-            Text(insight.headline)
+            Text(Tr.t(insight.headline))
                 .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textPrimary)
-            Text(insight.detail)
+            Text(Tr.t(insight.detail))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -317,7 +319,7 @@ struct GlucoseDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(curve.mealName)
+                    Text(Tr.t(curve.mealName))
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.text(on: glucoseAccent))
                     Text(curve.foodDescription)
@@ -408,11 +410,11 @@ struct GlucoseDetailView: View {
                 Text(value)
                     .font(.pulse(size: 13, weight: .bold, design: .rounded))
                     .foregroundColor(Pulse.textPrimary)
-                Text(unit)
+                Text(Tr.t(unit))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
-            Text(label)
+            Text(Tr.t(label))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
@@ -450,7 +452,7 @@ struct GlucoseDetailView: View {
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textPrimary)
                     .lineLimit(1)
-                Text("\(ranking.occurrences) meals • peaks at \(ranking.avgTimeToPeak) min")
+                Text(Tr.f("%lld meals • peaks at %lld min", ranking.occurrences, ranking.avgTimeToPeak))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
@@ -461,7 +463,7 @@ struct GlucoseDetailView: View {
                 Text("+\(String(format: "%.0f", ranking.avgDelta))")
                     .font(.pulse(size: 14, weight: .black, design: .rounded))
                     .foregroundColor(ranking.avgDelta > 40 ? Pulse.warning : ranking.avgDelta > 25 ? Pulse.nutrition : Pulse.positive)
-                Text(ranking.trend.rawValue)
+                Text(Tr.t(ranking.trend.rawValue))
                     .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(ranking.trend == .improving ? Pulse.positive : ranking.trend == .worsening ? Pulse.warning : Pulse.textTertiary)
             }
@@ -523,7 +525,7 @@ struct GlucoseDetailView: View {
                 Text(corr.sessionDate, style: .date)
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textPrimary)
-                Text("Pre-workout: \(String(format: "%.0f", corr.preWorkoutGlucose)) mg/dL")
+                Text(Tr.f("Pre-workout: %@ mg/dL", String(format: "%.0f", corr.preWorkoutGlucose)))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
@@ -535,7 +537,7 @@ struct GlucoseDetailView: View {
                     .font(.pulse(size: 13, weight: .bold, design: .rounded))
                     .foregroundColor(Pulse.textPrimary)
                 if let rpe = corr.sessionRPE {
-                    Text("Felt \(rpe)/10")
+                    Text(Tr.f("Felt %lld/10", rpe))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -557,10 +559,10 @@ struct GlucoseDetailView: View {
 
     private func zoneLabel(_ zone: GlucoseEngine.PreWorkoutCorrelation.GlucoseZone) -> String {
         switch zone {
-        case .low: return "Low"
-        case .optimal: return "In range"
-        case .elevated: return "Elevated"
-        case .high: return "High"
+        case .low: return Tr.t("Low")
+        case .optimal: return Tr.t("In range")
+        case .elevated: return Tr.t("Elevated")
+        case .high: return Tr.t("High")
         }
     }
 
@@ -588,7 +590,7 @@ struct GlucoseDetailView: View {
 
     private func methodLine(_ text: String, source: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(text)
+            Text(Tr.t(text))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textSecondary)
             Text(source)
@@ -613,10 +615,10 @@ struct GlucoseDetailView: View {
             Image(systemName: "waveform.path.ecg")
                 .font(.pulse(size: 28))
                 .foregroundColor(Pulse.textTertiary.opacity(0.5))
-            Text(title)
+            Text(Tr.t(title))
                 .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textSecondary)
-            Text(detail)
+            Text(Tr.t(detail))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .multilineTextAlignment(.center)

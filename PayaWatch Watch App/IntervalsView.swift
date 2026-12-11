@@ -6,8 +6,10 @@ import WatchKit
 // Work / rest rounds felt on the wrist. Time comes from Date arithmetic, not
 // from counting timer ticks, so frame skips and a slow main thread never drift.
 // Haptics: .start into WORK, .click into REST, .click ticks at 3-2-1, .success at the end.
-// Note: no extended-runtime session here. Keep the wrist raised, or start a
-// HIIT workout from the Start page (the workout keeps the app alive).
+// Keep-alive: Start also begins an indoor HIIT HKWorkoutSession through
+// WorkoutManager (unless the user turns "Record as workout" off, or another
+// workout is already running). The session keeps the app alive when the wrist
+// drops, so haptics keep firing, and the workout is saved to Health on Stop/Finish.
 
 private struct IntervalPreset: Identifiable, Equatable {
     let work: Int
@@ -42,6 +44,9 @@ struct IntervalsView: View {
     @State private var lastRound = 1
     @State private var lastTick = -1
     @State private var ticker: Timer?
+    @AppStorage("paya_intervals_record_workout") private var recordWorkout = true
+    /// True only when THIS screen started the workout (so it never ends someone else's).
+    @State private var ownsWorkout = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var preset: IntervalPreset { presets[min(max(selected, 0), presets.count - 1)] }
@@ -77,7 +82,11 @@ struct IntervalsView: View {
             .padding(.horizontal, 4)
         }
         .background(WatchPulse.canvas)
-        .onDisappear { stopTimer() }
+        .onDisappear {
+            // While recording, the timer and haptics must keep going even when
+            // this page scrolls out of view. Without a workout, stop as before.
+            if !ownsWorkout { stopTimer() }
+        }
     }
 
     // MARK: Setup
@@ -113,6 +122,14 @@ struct IntervalsView: View {
                 .font(.pulse(size: 13))
                 .foregroundColor(WatchPulse.textSecondary)
                 .multilineTextAlignment(.center)
+
+            Toggle(isOn: $recordWorkout) {
+                Text("Record as workout")
+                    .font(.pulse(size: 13, weight: .semibold))
+                    .foregroundColor(WatchPulse.textSecondary)
+            }
+            .tint(WatchPulse.positive)
+            .frame(minHeight: 44)
 
             Button {
                 begin()
@@ -176,6 +193,13 @@ struct IntervalsView: View {
                 .accessibilityLabel(Text("Stop"))
             }
             .padding(.top, 4)
+
+            if ownsWorkout {
+                Label("Recording as a workout", systemImage: "heart.fill")
+                    .font(.pulse(size: 13, weight: .semibold))
+                    .foregroundColor(WatchPulse.textTertiary)
+                    .padding(.top, 2)
+            }
         }
     }
 
@@ -218,6 +242,7 @@ struct IntervalsView: View {
         lastPhase = .work
         lastRound = 1
         lastTick = -1
+        startWorkoutIfWanted()
         WKInterfaceDevice.current().play(.start)
         startTimer()
     }
@@ -227,14 +252,35 @@ struct IntervalsView: View {
             resumedAt = Date()
             now = resumedAt
             paused = false
+            if ownsWorkout { WorkoutManager.shared.resume() }
         } else {
             accumulated += Date().timeIntervalSince(resumedAt)
             paused = true
+            if ownsWorkout { WorkoutManager.shared.pause() }
         }
+    }
+
+    private func startWorkoutIfWanted() {
+        guard recordWorkout, !WorkoutManager.shared.isActive else {
+            ownsWorkout = false
+            return
+        }
+        ownsWorkout = true
+        IntervalsKeepAlive.shared.isRunning = true
+        WorkoutManager.shared.start(.hiit, linked: false)
+    }
+
+    private func endWorkoutIfOwned() {
+        guard ownsWorkout else { return }
+        ownsWorkout = false
+        IntervalsKeepAlive.shared.isRunning = false
+        WorkoutManager.shared.end()
+        WorkoutManager.shared.dismissSummary()
     }
 
     private func stopAll() {
         stopTimer()
+        endWorkoutIfOwned()
         running = false
         paused = false
         accumulated = 0
@@ -262,6 +308,7 @@ struct IntervalsView: View {
             running = false
             finished = true
             accumulated = 0
+            endWorkoutIfOwned()
             WKInterfaceDevice.current().play(.success)
             return
         }

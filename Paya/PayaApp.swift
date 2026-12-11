@@ -60,6 +60,7 @@ struct PayaApp: App {
                         )
                     }
                     StepMilestoneObserver.start()
+                    InactivityNudge.startObserving()
 
                     // Check momentum streak badges
                     MomentumEngine.grantBadges(context: ModelContext(SharedModelContainer.shared))

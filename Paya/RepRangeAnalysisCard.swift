@@ -50,7 +50,7 @@ struct RepRangeAnalysisCard: View {
                                     .font(.pulse(size: 13, weight: .bold, design: .rounded))
                                     .foregroundColor(zone.color)
 
-                                Text(zone.label)
+                                Text(Tr.t(zone.label))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textPrimary)
                                     .lineLimit(1)
@@ -59,7 +59,7 @@ struct RepRangeAnalysisCard: View {
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
 
-                                Text(zone.purpose)
+                                Text(Tr.t(zone.purpose))
                                     .font(.pulse(.caption))
                                     .foregroundColor(zone.color)
                             }
@@ -94,13 +94,13 @@ struct RepRangeAnalysisCard: View {
         let end = zones.first { $0.label == "Endur." }?.percent ?? 0
 
         if hyp > 60 {
-            return "Strongly hypertrophy-focused — great for muscle building. Consider adding some heavy 3-5 rep sets for strength."
+            return Tr.t("Strongly hypertrophy-focused — great for muscle building. Consider adding some heavy 3-5 rep sets for strength.")
         } else if str > 50 {
-            return "Strength-dominant training. Add some 8-12 rep sets on accessories for muscle growth."
+            return Tr.t("Strength-dominant training. Add some 8-12 rep sets on accessories for muscle growth.")
         } else if end > 40 {
-            return "High proportion of endurance work. If building muscle is the goal, shift more sets to 6-12 reps."
+            return Tr.t("High proportion of endurance work. If building muscle is the goal, shift more sets to 6-12 reps.")
         } else {
-            return "Well-balanced rep distribution across training zones. Good variety for overall development."
+            return Tr.t("Well-balanced rep distribution across training zones. Good variety for overall development.")
         }
     }
 

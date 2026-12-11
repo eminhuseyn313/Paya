@@ -35,7 +35,7 @@ struct CycleAwareCard: View {
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             } else if let day = overview?.currentDay {
-                                Text("\(day.phase.rawValue) • Day \(day.dayOfCycle) of \(day.cycleLength)")
+                                Text(Tr.f("%@ • Day %lld of %lld", Tr.t(day.phase.rawValue), day.dayOfCycle, day.cycleLength))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
@@ -172,11 +172,11 @@ struct CycleAwareDetailView: View {
                         .foregroundColor(phaseColor)
                 }
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(overview.currentPhase.rawValue)
+                    Text(Tr.t(overview.currentPhase.rawValue))
                         .font(.pulse(size: 20, weight: .bold))
                         .foregroundColor(Pulse.textPrimary)
                     if let day = overview.currentDay {
-                        Text("Day \(day.dayOfCycle) of \(day.cycleLength)-day cycle")
+                        Text(Tr.f("Day %lld of %lld-day cycle", day.dayOfCycle, day.cycleLength))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
@@ -192,15 +192,15 @@ struct CycleAwareDetailView: View {
         let description: String = {
             switch overview.currentPhase {
             case .menstrual:
-                return "Estrogen and progesterone are at their lowest. Your body is recovering — honor it. Moderate intensity, iron-rich foods, and quality sleep are your priorities."
+                return Tr.t("Estrogen and progesterone are at their lowest. Your body is recovering — honor it. Moderate intensity, iron-rich foods, and quality sleep are your priorities.")
             case .follicular:
-                return "Rising estrogen powers up your neuromuscular system. This is your strength window — the best time for heavy lifts, progressive overload, and setting PRs."
+                return Tr.t("Rising estrogen powers up your neuromuscular system. This is your strength window — the best time for heavy lifts, progressive overload, and setting PRs.")
             case .ovulatory:
-                return "Estrogen peaks — you'll feel at your most energetic. But joint laxity also peaks, so warm up thoroughly and be mindful of explosive movements."
+                return Tr.t("Estrogen peaks — you'll feel at your most energetic. But joint laxity also peaks, so warm up thoroughly and be mindful of explosive movements.")
             case .luteal:
-                return "Progesterone raises your core temperature and perceived exertion. The same weights feel harder — that's hormonal, not a fitness decline. Your body burns more fat and needs more calories."
+                return Tr.t("Progesterone raises your core temperature and perceived exertion. The same weights feel harder — that's hormonal, not a fitness decline. Your body burns more fat and needs more calories.")
             case .unknown:
-                return "Track your menstrual flow in Apple Health to unlock phase-specific guidance."
+                return Tr.t("Track your menstrual flow in Apple Health to unlock phase-specific guidance.")
             }
         }()
 
@@ -240,7 +240,7 @@ struct CycleAwareDetailView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack {
-                    Text(rec.category.rawValue)
+                    Text(Tr.t(rec.category.rawValue))
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(categoryColor(rec.category))
                         .textCase(.uppercase)
@@ -289,8 +289,8 @@ struct CycleAwareDetailView: View {
             }
 
             Text(trend.hasShift
-                 ? "Biphasic pattern detected — consistent with ovulatory cycles (Barron & Fehring 2005). The \(String(format: "%.2f", trend.shift))°C rise confirms the luteal progesterone surge."
-                 : "No clear biphasic shift yet. This may indicate anovulatory cycle or insufficient data. More nights with Apple Watch will clarify.")
+                 ? Tr.f("Biphasic pattern detected — consistent with ovulatory cycles (Barron & Fehring 2005). The %@°C rise confirms the luteal progesterone surge.", String(format: "%.2f", trend.shift))
+                 : Tr.t("No clear biphasic shift yet. This may indicate anovulatory cycle or insufficient data. More nights with Apple Watch will clarify."))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
@@ -304,7 +304,7 @@ struct CycleAwareDetailView: View {
             Text(value)
                 .font(.pulse(size: 15, weight: .black))
                 .foregroundColor(Pulse.textPrimary)
-            Text(label)
+            Text(Tr.t(label))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
@@ -329,7 +329,7 @@ struct CycleAwareDetailView: View {
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                         Spacer()
-                        Text("\(cycle.length) days")
+                        Text(Tr.f("%lld days", cycle.length))
                             .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(cycle.length >= 24 && cycle.length <= 35 ? Pulse.positive : Pulse.warning)
                     }
@@ -365,7 +365,7 @@ struct CycleAwareDetailView: View {
 
     private func methodLine(_ text: String, source: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(text)
+            Text(Tr.t(text))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textSecondary)
             Text(source)

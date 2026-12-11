@@ -56,7 +56,7 @@ struct CloudSyncSettingsRow: View {
             HStack {
                 SettingsIcon(icon: "person.crop.circle.badge.checkmark", color: Pulse.positive)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(client.userEmail ?? "Signed In")
+                    Text(client.userEmail ?? Tr.t("Signed In"))
                         .font(.pulse(.bodySm))
                         .foregroundColor(.primary)
                     if let last = client.lastSyncDate {
@@ -105,7 +105,7 @@ struct CloudSyncSettingsRow: View {
             } label: {
                 HStack {
                     SettingsIcon(icon: "icloud.and.arrow.down.fill", color: Color(hex: "10B981"))
-                    Text(isRestoring ? "Restoring..." : (restoreMessage ?? "Restore from cloud"))
+                    Text(isRestoring ? "Restoring..." : (restoreMessage ?? Tr.t("Restore from cloud")))
                         .foregroundColor(.primary)
                     Spacer()
                     if isRestoring {
@@ -185,7 +185,7 @@ struct CloudAuthView: View {
                     formView
                 }
             }
-            .navigationTitle(showCheckEmail ? "Check Your Email" : (isSignUp ? "Sign Up" : "Sign In"))
+            .navigationTitle(showCheckEmail ? Tr.t("Check Your Email") : (isSignUp ? Tr.t("Sign Up") : Tr.t("Sign In")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -299,7 +299,7 @@ struct CloudAuthView: View {
                         .foregroundColor(Pulse.ai)
                 }
 
-                Text(isSignUp ? "Create Account" : "Sign In")
+                Text(isSignUp ? Tr.t("Create Account") : Tr.t("Sign In"))
                     .font(.title2.weight(.bold))
 
                 Text("Your data stays on-device and syncs encrypted to the cloud as a backup.")
@@ -356,7 +356,7 @@ struct CloudAuthView: View {
                         ProgressView()
                             .tint(.white)
                     }
-                    Text(isSignUp ? "Create Account" : "Sign In")
+                    Text(isSignUp ? Tr.t("Create Account") : Tr.t("Sign In"))
                         .font(.pulse(.headline))
                 }
                 .frame(maxWidth: .infinity)
@@ -373,7 +373,7 @@ struct CloudAuthView: View {
                 withAnimation { isSignUp.toggle() }
                 errorMessage = nil
             } label: {
-                Text(isSignUp ? "Already have an account? Sign In" : "Don't have an account? Sign Up")
+                Text(isSignUp ? Tr.t("Already have an account? Sign In") : Tr.t("Don't have an account? Sign Up"))
                     .font(.pulse(.bodySm))
                     .foregroundColor(Pulse.aiText)
             }

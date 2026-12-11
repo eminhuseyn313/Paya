@@ -22,25 +22,25 @@ enum WhatsNew {
 
     static let pages: [Page] = [
         Page(icon: "sparkles",
-             title: "AI check-up for your program",
-             text: "Finds lifts ready for more weight and muscles that need more work.",
-             whereText: "Train tab, top menu, Program check-up", tab: 1),
+             title: Tr.t("AI check-up for your program"),
+             text: Tr.t("Finds lifts ready for more weight and muscles that need more work."),
+             whereText: Tr.t("Train tab, top menu, Program check-up"), tab: 1),
         Page(icon: "fork.knife",
-             title: "A smarter Food tab",
-             text: "Close-the-gap ideas, favorites, and AI estimates for recipes and restaurant dishes.",
-             whereText: "Food tab, the + More button", tab: 2),
+             title: Tr.t("A smarter Food tab"),
+             text: Tr.t("Close-the-gap ideas, favorites, and AI estimates for recipes and restaurant dishes."),
+             whereText: Tr.t("Food tab, the + More button"), tab: 2),
         Page(icon: "square.and.arrow.up",
-             title: "20 share designs",
-             text: "Tap Surprise me to get a fresh design every time you share a workout.",
-             whereText: "Finish a workout, then Share", tab: 1),
+             title: Tr.t("20 share designs"),
+             text: Tr.t("Tap Surprise me to get a fresh design every time you share a workout."),
+             whereText: Tr.t("Finish a workout, then Share"), tab: 1),
         Page(icon: "figure.arms.open",
-             title: "Pick exercises by muscle",
-             text: "Tap a muscle on the body to see exercises for it, then add one.",
-             whereText: "Train tab, edit a day, Add exercise, Body", tab: 1),
+             title: Tr.t("Pick exercises by muscle"),
+             text: Tr.t("Tap a muscle on the body to see exercises for it, then add one."),
+             whereText: Tr.t("Train tab, edit a day, Add exercise, Body"), tab: 1),
         Page(icon: "applewatch",
-             title: "Your watch learns your exercises",
-             text: "After a few sets it can tell which exercise you are doing and offer to switch.",
-             whereText: "Start a workout on Apple Watch"),
+             title: Tr.t("Your watch learns your exercises"),
+             text: Tr.t("After a few sets it can tell which exercise you are doing and offer to switch."),
+             whereText: Tr.t("Start a workout on Apple Watch")),
     ]
 
     static func shouldPresent() -> Bool {
@@ -123,7 +123,7 @@ struct WhatsNewView: View {
                     Haptics.light()
                 }
             } label: {
-                Text(LocalizedStringKey(isLast ? "Got it" : "Next"))
+                Text(LocalizedStringKey(isLast ? Tr.t("Got it") : "Next"))
                     .font(.pulse(size: 17, weight: .bold))
                     .foregroundColor(Pulse.onFill)
                     .frame(maxWidth: .infinity, minHeight: 54)

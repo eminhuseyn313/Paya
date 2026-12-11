@@ -8,21 +8,21 @@ enum NotificationCategory: String, Codable, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .training: return "Training reminders"
-        case .meal: return "Meal reminders"
-        case .supplement: return "Supplement reminders"
-        case .hydration: return "Hydration reminders"
-        case .recovery: return "Recovery prompts"
-        case .weighIn: return "Weigh-in reminders"
+        case .training: return Tr.t("Training reminders")
+        case .meal: return Tr.t("Meal reminders")
+        case .supplement: return Tr.t("Supplement reminders")
+        case .hydration: return Tr.t("Hydration reminders")
+        case .recovery: return Tr.t("Recovery prompts")
+        case .weighIn: return Tr.t("Weigh-in reminders")
         case .milestone: return "Milestones"
-        case .flareRisk: return "Flare-risk alerts"
-        case .restTimer: return "Rest timer"
-        case .medication: return "Medication reminders"
-        case .eyeCare: return "Eye care reminders"
-        case .circadian: return "Morning light reminders"
-        case .postWorkoutNutrition: return "Post-workout nutrition"
-        case .weeklyDigest: return "Weekly review"
-        case .dailyBriefing: return "Daily briefing"
+        case .flareRisk: return Tr.t("Flare-risk alerts")
+        case .restTimer: return Tr.t("Rest timer")
+        case .medication: return Tr.t("Medication reminders")
+        case .eyeCare: return Tr.t("Eye care reminders")
+        case .circadian: return Tr.t("Morning light reminders")
+        case .postWorkoutNutrition: return Tr.t("Post-workout nutrition")
+        case .weeklyDigest: return Tr.t("Weekly review")
+        case .dailyBriefing: return Tr.t("Daily briefing")
         }
     }
 }

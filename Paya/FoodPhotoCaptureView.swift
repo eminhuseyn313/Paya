@@ -150,7 +150,7 @@ struct FoodPhotoEstimateView: View {
                         self.photoComment = ""
                         self.showCamera = true
                     } label: {
-                        Text(errorText != nil ? "Take a new photo" : "Retake Photo")
+                        Text(errorText != nil ? Tr.t("Take a new photo") : Tr.t("Retake Photo"))
                             .font(.pulse(size: 15, weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
@@ -207,7 +207,7 @@ struct FoodPhotoEstimateView: View {
                 }
             }
             if portionCount != 1.0 {
-                Text(portionCount < 1 ? "Logging half the plate" : "Plate shared \(Int(portionCount)) ways — logging your portion")
+                Text(portionCount < 1 ? Tr.t("Logging half the plate") : Tr.f("Plate shared %lld ways — logging your portion", Int(portionCount)))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
@@ -265,7 +265,7 @@ struct FoodPhotoEstimateView: View {
                 )
                 dismiss()
             } label: {
-                Text(portionCount == 1.0 ? "Log this" : "Log my portion")
+                Text(portionCount == 1.0 ? Tr.t("Log this") : Tr.t("Log my portion"))
                     .font(.pulse(size: 15, weight: .semibold))
                     .foregroundColor(Pulse.onFill)
                     .frame(maxWidth: .infinity)
@@ -280,7 +280,7 @@ struct FoodPhotoEstimateView: View {
 
     private func runEstimate(on image: UIImage) async {
         guard let jpegData = image.jpegData(compressionQuality: 0.7) else {
-            errorText = "Couldn't process that photo — try again."
+            errorText = Tr.t("Couldn't process that photo — try again.")
             return
         }
         isLoading = true

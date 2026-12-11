@@ -43,7 +43,7 @@ struct EyeCareDetailView: View {
                                         Text(slot.label)
                                             .font(.pulse(size: 15, weight: .medium))
                                             .foregroundColor(slot.isPast ? .secondary : .primary)
-                                        Text(slot.isDropSlot ? "Lubricating drops" : "20-20-20 break")
+                                        Text(slot.isDropSlot ? Tr.t("Lubricating drops") : Tr.t("20-20-20 break"))
                                             .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
@@ -78,16 +78,16 @@ struct EyeCareDetailView: View {
                             .font(.pulse(size: 15, weight: .semibold))
 
                         guideRow(icon: "drop.fill", color: "0891B2",
-                                 title: "Eye Drops",
-                                 detail: "OTC lubricating drops every ~4 hours relieve dry-eye symptoms. Not medicated drops — those need a prescription schedule.")
+                                 title: Tr.t("Eye Drops"),
+                                 detail: Tr.t("OTC lubricating drops every ~4 hours relieve dry-eye symptoms. Not medicated drops — those need a prescription schedule."))
 
                         guideRow(icon: "eye.trianglebadge.exclamationmark.fill", color: "8B5CF6",
-                                 title: "20-20-20 Rule",
-                                 detail: "Every 20 min of screen work, look 20 ft away for 20 sec. American Optometric Association's guideline for reducing digital eye strain.")
+                                 title: Tr.t("20-20-20 Rule"),
+                                 detail: Tr.t("Every 20 min of screen work, look 20 ft away for 20 sec. American Optometric Association's guideline for reducing digital eye strain."))
 
                         guideRow(icon: "sun.max.fill", color: "D97706",
-                                 title: "Outdoor Time",
-                                 detail: "2+ hours/day of outdoor light significantly reduces myopia progression in children and adolescents (Sherwin et al., Ophthalmology 2012).")
+                                 title: Tr.t("Outdoor Time"),
+                                 detail: Tr.t("2+ hours/day of outdoor light significantly reduces myopia progression in children and adolescents (Sherwin et al., Ophthalmology 2012)."))
                     }
                     .payaCard(padding: 14)
 

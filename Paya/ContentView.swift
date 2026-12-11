@@ -147,6 +147,7 @@ struct ContentView: View {
                 PurchaseManager.shared.checkDeveloperAccess()
                 refreshWatchPlan()
                 WatchHealthPush.pushMeds(context: modelContext)
+                Task { await InactivityNudge.refresh(profile: appState.profile) }
                 WatchSessionManager.shared.refreshStatus()   // re-check paired / worn state
                 Task {
                     // Refresh the monthly recap count, only if the user already answered the permission prompt.

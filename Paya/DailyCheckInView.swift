@@ -53,8 +53,8 @@ struct DailyCheckInView: View {
 
                     // MARK: - Body
                     MoodRow(
-                        title: "Body",
-                        subtitle: "How does your body feel?",
+                        title: Tr.t("Body"),
+                        subtitle: Tr.t("How does your body feel?"),
                         value: $soreness,
                         options: [
                             (1, "😣", "Wrecked"),
@@ -67,8 +67,8 @@ struct DailyCheckInView: View {
 
                     // MARK: - Energy
                     MoodRow(
-                        title: "Energy",
-                        subtitle: "How's your energy right now?",
+                        title: Tr.t("Energy"),
+                        subtitle: Tr.t("How's your energy right now?"),
                         value: $energy,
                         options: [
                             (1, "🪫", "Empty"),
@@ -81,8 +81,8 @@ struct DailyCheckInView: View {
 
                     // MARK: - Sleep
                     MoodRow(
-                        title: "Sleep",
-                        subtitle: "How'd you sleep?",
+                        title: Tr.t("Sleep"),
+                        subtitle: Tr.t("How'd you sleep?"),
                         value: $sleep,
                         options: [
                             (1, "💀", "Awful"),
@@ -95,8 +95,8 @@ struct DailyCheckInView: View {
 
                     // MARK: - Stress
                     MoodRow(
-                        title: "Stress",
-                        subtitle: "Mental load today?",
+                        title: Tr.t("Stress"),
+                        subtitle: Tr.t("Mental load today?"),
                         value: $stress,
                         options: [
                             (1, "🧘", "Calm"),
@@ -210,7 +210,7 @@ struct DailyCheckInView: View {
                                         .font(.pulse(size: 18, weight: .bold))
                                         .transition(.scale.combined(with: .opacity))
                                 }
-                                Text(didSave ? "Logged" : "Log check-in")
+                                Text(didSave ? "Logged" : Tr.t("Log check-in"))
                                     .font(.pulse(size: 16, weight: .bold, design: .rounded))
                             }
                             .foregroundColor(.white)
@@ -452,7 +452,7 @@ struct StiffnessRow: View {
 struct SorenessSection: View {
     @Binding var soreness: Int?
 
-    let labels = ["", "Fresh", "A little tight", "Sore", "Quite sore", "Very sore"]
+    let labels = ["", "Fresh", Tr.t("A little tight"), "Sore", Tr.t("Quite sore"), Tr.t("Very sore")]
     let colors = ["", "059669", "84CC16", "D97706", "F97316", "DC2626"]
 
     var body: some View {

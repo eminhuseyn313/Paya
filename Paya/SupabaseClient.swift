@@ -139,7 +139,7 @@ final class SupabaseClient {
         let errorDescription: String?
         let msg: String?
 
-        var message: String { errorDescription ?? msg ?? error ?? "Unknown auth error" }
+        var message: String { errorDescription ?? msg ?? error ?? Tr.t("Unknown auth error") }
     }
 
     /// Sign up with email + password. When Supabase has email confirmation
@@ -441,7 +441,7 @@ final class SupabaseClient {
         guard let (data, response) = try? await session.data(for: request),
               let http = response as? HTTPURLResponse, http.statusCode < 400,
               let auth = try? decoder.decode(AuthResponse.self, from: data) else {
-            syncError = "Failed to verify email confirmation"
+            syncError = Tr.t("Failed to verify email confirmation")
             return
         }
         applySession(auth)
@@ -672,7 +672,7 @@ final class SupabaseClient {
         var errorDescription: String? {
             switch self {
             case .auth(let msg): return msg
-            case .networkError: return "Network error — check your connection"
+            case .networkError: return Tr.t("Network error — check your connection")
             case .upload(let msg): return msg
             case .download(let msg): return msg
             }

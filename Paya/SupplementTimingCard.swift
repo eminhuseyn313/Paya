@@ -183,8 +183,8 @@ struct SupplementTimingCard: View {
                 icon: "bolt.fill",
                 color: Pulse.nutrition,
                 rationale: isTrainingDay
-                    ? "30-60 min before training for peak effect (Goldstein 2010). Avoid after 2pm for sleep quality."
-                    : "Morning only on rest days. Consider skipping it after a short night. Caffeine hides tiredness."
+                    ? Tr.t("30-60 min before training for peak effect (Goldstein 2010). Avoid after 2pm for sleep quality.")
+                    : Tr.t("Morning only on rest days. Consider skipping it after a short night. Caffeine hides tiredness.")
             )
         }
 
@@ -196,7 +196,7 @@ struct SupplementTimingCard: View {
                 hour: hour,
                 icon: "atom",
                 color: Pulse.hydration,
-                rationale: "Timing doesn't matter (ISSN 2017), but post-workout with carbs may slightly improve muscle uptake."
+                rationale: Tr.t("Timing doesn't matter (ISSN 2017), but post-workout with carbs may slightly improve muscle uptake.")
             )
         }
 
@@ -204,53 +204,53 @@ struct SupplementTimingCard: View {
         if name.contains("protein") || name.contains("whey") || name.contains("casein") {
             let hour = isTrainingDay ? trainingHour + 1 : 12
             return TimingInfo(
-                label: isTrainingDay ? "Post-train" : "With meal",
+                label: isTrainingDay ? "Post-train" : Tr.t("With meal"),
                 hour: hour,
                 icon: "fork.knife",
                 color: Pulse.positive,
                 rationale: isTrainingDay
-                    ? "Within 2h post-training. Total daily intake matters more than timing (Schoenfeld & Aragon 2018)."
-                    : "Distribute evenly across meals — 20-40g per serving works well."
+                    ? Tr.t("Within 2h post-training. Total daily intake matters more than timing (Schoenfeld & Aragon 2018).")
+                    : Tr.t("Distribute evenly across meals — 20-40g per serving works well.")
             )
         }
 
         // Vitamin D
         if name.contains("vitamin d") || name.contains("d3") {
             return TimingInfo(
-                label: "Breakfast",
+                label: Tr.t("Breakfast"),
                 hour: 8,
                 icon: "sun.max.fill",
                 color: Pulse.nutrition,
-                rationale: "Take with a fat-containing meal for absorption (Dawson-Hughes 2017)."
+                rationale: Tr.t("Take with a fat-containing meal for absorption (Dawson-Hughes 2017).")
             )
         }
 
         // Fish oil / omega-3
         if name.contains("fish oil") || name.contains("omega") {
             return TimingInfo(
-                label: "With meal",
+                label: Tr.t("With meal"),
                 hour: 12,
                 icon: "drop.fill",
                 color: Pulse.recovery,
-                rationale: "With food for absorption. Split dose if taking >2g (Schuchardt & Hahn 2013)."
+                rationale: Tr.t("With food for absorption. Split dose if taking >2g (Schuchardt & Hahn 2013).")
             )
         }
 
         // Magnesium
         if name.contains("magnesium") || name.contains("mg ") {
             return TimingInfo(
-                label: "Evening",
+                label: Tr.t("Evening"),
                 hour: 21,
                 icon: "moon.fill",
                 color: Pulse.ai,
-                rationale: "Evening dosing may support sleep quality and muscle recovery (Abbasi et al. 2012)."
+                rationale: Tr.t("Evening dosing may support sleep quality and muscle recovery (Abbasi et al. 2012).")
             )
         }
 
         // Beta-alanine
         if name.contains("beta-alanine") || name.contains("beta alanine") {
             return TimingInfo(
-                label: "Any time",
+                label: Tr.t("Any time"),
                 hour: 10,
                 icon: "sparkles",
                 color: Pulse.recovery,
@@ -261,21 +261,21 @@ struct SupplementTimingCard: View {
         // ZMA / Zinc
         if name.contains("zma") || name.contains("zinc") {
             return TimingInfo(
-                label: "Bedtime",
+                label: Tr.t("Bedtime"),
                 hour: 22,
                 icon: "moon.stars.fill",
                 color: Pulse.ai,
-                rationale: "Take on empty stomach before bed. Don't combine with calcium — it blocks zinc absorption."
+                rationale: Tr.t("Take on empty stomach before bed. Don't combine with calcium — it blocks zinc absorption.")
             )
         }
 
         // Default
         return TimingInfo(
-            label: "With meal",
+            label: Tr.t("With meal"),
             hour: 9,
             icon: "pill.fill",
             color: Pulse.positive,
-            rationale: "Follow the dosing instructions on the label."
+            rationale: Tr.t("Follow the dosing instructions on the label.")
         )
     }
 

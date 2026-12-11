@@ -30,7 +30,7 @@ struct HealthView: View {
 
                     Picker("Section", selection: $section) {
                         ForEach(HealthSection.allCases) { s in
-                            Text(s.rawValue).tag(s)
+                            Text(Tr.t(s.rawValue)).tag(s)
                         }
                     }
                     .pickerStyle(.segmented)
@@ -45,7 +45,7 @@ struct HealthView: View {
 
                         // Group 1: Health tracking inputs
                         ProgressCollapsible(
-                            title: "Health tracking",
+                            title: Tr.t("Health tracking"),
                             icon: "list.clipboard.fill",
                             color: "2563EB"
                         ) {
@@ -58,7 +58,7 @@ struct HealthView: View {
 
                         // Group 2: Risk & observations
                         ProgressCollapsible(
-                            title: "Risk & observations",
+                            title: Tr.t("Risk & observations"),
                             icon: "exclamationmark.shield.fill",
                             color: "B45309"
                         ) {
@@ -133,31 +133,31 @@ struct AppleHealthCard: View {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                     HealthMetricCard(
                         icon: "moon.fill",
-                        label: "Sleep",
+                        label: Tr.t("Sleep"),
                         value: vm.applHealthSleepHours.map { String(format: "%.1fh", $0) } ?? "—",
                         color: Pulse.ai
                     )
                     HealthMetricCard(
                         icon: "heart.fill",
-                        label: "Resting HR",
+                        label: Tr.t("Resting HR"),
                         value: vm.applHealthRestingHR.map { "\($0)" } ?? "—",
                         color: Pulse.vitals
                     )
                     HealthMetricCard(
                         icon: "waveform.path.ecg",
-                        label: "HRV",
+                        label: Tr.t("HRV"),
                         value: vm.applHealthHRV.map { String(format: "%.0f ms", $0) } ?? "—",
                         color: Pulse.hydration
                     )
                     HealthMetricCard(
                         icon: "figure.walk",
-                        label: "Steps",
+                        label: Tr.t("Steps"),
                         value: vm.applHealthSteps.map { "\($0)" } ?? "—",
                         color: Pulse.positive
                     )
                     HealthMetricCard(
                         icon: "speaker.wave.2.fill",
-                        label: "Avg Noise",
+                        label: Tr.t("Avg Noise"),
                         value: vm.applHealthAvgNoiseDb.map { "\(Int($0))dB" } ?? "—",
                         color: (vm.applHealthAvgNoiseDb ?? 0) >= 70 ? Pulse.warning : Color(hex: "6B7280")
                     )
@@ -216,12 +216,12 @@ struct FlareDayToggle: View {
                         ? Pulse.warning
                         : Pulse.positive)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(appState.isFlareDay ? "Flare day" : "No flare")
+                    Text(appState.isFlareDay ? Tr.t("Flare day") : Tr.t("No flare"))
                         .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Text(appState.isFlareDay
                          ? "Weights reduced 25% · Tap to clear"
-                         : "Tap if you feel a flare coming on")
+                         : Tr.t("Tap if you feel a flare coming on"))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -339,7 +339,7 @@ struct SleepTrackerCard: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Tr.t(delta < 0 ? "Less sleep" : "More sleep"))
+        .accessibilityLabel(Tr.t(delta < 0 ? Tr.t("Less sleep") : Tr.t("More sleep")))
     }
 }
 
@@ -582,7 +582,7 @@ struct SupplementAdviceCard: View {
                         ProgressView().tint(Pulse.onFill)
                     } else {
                         Image(systemName: "sparkles")
-                        Text(vm.supplementAdvice == nil ? "Get advice" : "New advice")
+                        Text(vm.supplementAdvice == nil ? Tr.t("Get advice") : Tr.t("New advice"))
                     }
                 }
                 .font(.pulse(size: 15, weight: .semibold))

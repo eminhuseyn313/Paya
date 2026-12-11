@@ -268,7 +268,7 @@ struct TrainView: View {
                                     ? Pulse.warning
                                     : .secondary)
                         }
-                        .accessibilityLabel(appState.isFlareDay ? "Flare day is on" : "Toggle flare day")
+                        .accessibilityLabel(appState.isFlareDay ? Tr.t("Flare day is on") : Tr.t("Toggle flare day"))
                     }
                 }
             }
@@ -381,7 +381,7 @@ struct TrainView: View {
                 isPresented: $showFlareToggle,
                 titleVisibility: .visible
             ) {
-                Button(appState.isFlareDay ? "Turn off flare day" : "Turn on flare day") {
+                Button(appState.isFlareDay ? Tr.t("Turn off flare day") : Tr.t("Turn on flare day")) {
                     appState.isFlareDay.toggle()
                     vm?.updateFlareDay(appState.isFlareDay)
                     Haptics.medium()
@@ -1198,13 +1198,13 @@ struct CompleteSessionSheet: View {
                             SummaryStatPill(
                                 icon: "timer",
                                 value: vm.sessionDurationFormatted,
-                                label: "Duration",
+                                label: Tr.t("Duration"),
                                 color: Pulse.hydration
                             )
                             SummaryStatPill(
                                 icon: "checkmark.circle.fill",
                                 value: "\(vm.totalCompletedSets)",
-                                label: "Sets done",
+                                label: Tr.t("Sets done"),
                                 color: Pulse.positive
                             )
                             SummaryStatPill(

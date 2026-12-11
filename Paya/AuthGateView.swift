@@ -155,7 +155,7 @@ struct AuthGateView: View {
                             ProgressView()
                                 .tint(.white)
                         }
-                        Text(isSignUp ? "Create Account" : "Sign In")
+                        Text(isSignUp ? Tr.t("Create Account") : Tr.t("Sign In"))
                             .font(.pulse(size: 17, weight: .bold))
                     }
                     .frame(maxWidth: .infinity)
@@ -172,9 +172,9 @@ struct AuthGateView: View {
                     withAnimation { isSignUp.toggle() }
                     errorMessage = nil
                 } label: {
-                    Text(isSignUp
-                         ? "Already have an account? **Sign In**"
-                         : "Don't have an account? **Sign Up**")
+                    Text(LocalizedStringKey(isSignUp
+                         ? Tr.t("Already have an account? **Sign In**")
+                         : Tr.t("Don't have an account? **Sign Up**")))
                         .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.textSecondary)
                 }
@@ -431,7 +431,7 @@ struct AuthGateView: View {
 
     private func sendPasswordReset() async {
         guard !email.isEmpty else {
-            errorMessage = "Enter your email address first"
+            errorMessage = Tr.t("Enter your email address first")
             return
         }
         isLoading = true
@@ -455,7 +455,7 @@ struct AuthGateView: View {
                   let identityTokenData = appleIDCredential.identityToken,
                   let idToken = String(data: identityTokenData, encoding: .utf8),
                   let nonce = currentNonce else {
-                errorMessage = "Could not process Apple credentials"
+                errorMessage = Tr.t("Could not process Apple credentials")
                 return
             }
 

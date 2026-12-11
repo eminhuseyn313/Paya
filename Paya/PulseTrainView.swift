@@ -396,7 +396,7 @@ struct PulseTrainView: View {
                             HStack(spacing: 5) {
                                 Image(systemName: appState.isFlareDay ? "flame.fill" : "flame")
                                     .font(.pulse(size: 13, weight: .semibold))
-                                Text(appState.isFlareDay ? "Flare day on" : "Flare day")
+                                Text(appState.isFlareDay ? Tr.t("Flare day on") : Tr.t("Flare day"))
                                     .font(.pulse(size: 13, weight: .semibold))
                                     .lineLimit(1)
                             }
@@ -408,7 +408,7 @@ struct PulseTrainView: View {
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                         }
-                        .accessibilityLabel(appState.isFlareDay ? "Flare day is on" : "Flare day")
+                        .accessibilityLabel(appState.isFlareDay ? Tr.t("Flare day is on") : Tr.t("Flare day"))
                     }
                 }
             }
@@ -563,7 +563,7 @@ struct PulseTrainView: View {
                 RetroactiveWorkoutView()
             }
             .confirmationDialog("Flare day", isPresented: $showFlareToggle, titleVisibility: .visible) {
-                Button(appState.isFlareDay ? "Turn off flare day" : "Turn on flare day") {
+                Button(appState.isFlareDay ? Tr.t("Turn off flare day") : Tr.t("Turn on flare day")) {
                     appState.isFlareDay.toggle()
                     vm?.updateFlareDay(appState.isFlareDay)
                     Haptics.medium()
@@ -813,7 +813,7 @@ struct PulseTrainView: View {
                         .font(.pulse(size: 14, weight: .bold))
                         .foregroundColor(glucoseAlert.level == .low ? Pulse.warning : Pulse.critical)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(glucoseAlert.level == .low ? "Low glucose" : "High glucose")
+                        Text(glucoseAlert.level == .low ? Tr.t("Low glucose") : Tr.t("High glucose"))
                             .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textPrimary)
                         Text(glucoseAlert.message)
@@ -978,9 +978,9 @@ struct PulseTrainView: View {
     private func pulseEmptyDay(vm: TrainViewModel) -> some View {
         PulseEmptyState(
             icon: "figure.strengthtraining.traditional",
-            title: "No exercises yet",
+            title: Tr.t("No exercises yet"),
             message: "Build your \(vm.selectedDay.name) session — pick exercises from the library or let the composer do it for you.",
-            ctaLabel: "Compose session",
+            ctaLabel: Tr.t("Compose session"),
             ctaIcon: "plus.circle.fill",
             accentColor: vm.selectedDay.color,
             action: { showSessionEditor = true }

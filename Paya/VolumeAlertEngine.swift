@@ -119,17 +119,17 @@ struct VolumeAlertCard: View {
             volumeCard(
                 icon: "arrow.down.right.circle.fill",
                 colorHex: "F59E0B",
-                title: "Volume is dropping",
-                message: String(format: "This week's volume is %.0f%% below your 4-week average (%.0f kg vs %.0f kg). A temporary dip is fine — deloads help — but sustained drops can slow progress.", pct, current, avg),
-                source: "Schoenfeld et al. (2017) — minimum effective dose"
+                title: Tr.t("Volume is dropping"),
+                message: Tr.f("This week's volume is %.0f%% below your 4-week average (%.0f kg vs %.0f kg). A temporary dip is fine — deloads help — but sustained drops can slow progress.", pct, current, avg),
+                source: Tr.t("Schoenfeld et al. (2017) — minimum effective dose")
             )
         case .spike(let current, let avg, let pct):
             volumeCard(
                 icon: "arrow.up.right.circle.fill",
                 colorHex: "FFB547",
-                title: "Big volume jump",
-                message: String(format: "This week's volume is %.0f%% above your 4-week average (%.0f kg vs %.0f kg). Big jumps are linked to more injuries. Consider spreading the increase over 2-3 weeks.", pct, current, avg),
-                source: "Kreher & Schwartz (2012) — acute:chronic workload ratio"
+                title: Tr.t("Big volume jump"),
+                message: Tr.f("This week's volume is %.0f%% above your 4-week average (%.0f kg vs %.0f kg). Big jumps are linked to more injuries. Consider spreading the increase over 2-3 weeks.", pct, current, avg),
+                source: Tr.t("Kreher & Schwartz (2012) — acute:chronic workload ratio")
             )
         }
     }

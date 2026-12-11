@@ -94,12 +94,12 @@ class AIService {
 
         // Fall back to Claude API — requires explicit consent
         guard externalAIAllowed else {
-            lastError = "AI data sharing is not enabled. Turn on \"Allow External AI\" in Settings to use cloud-based AI features."
+            lastError = Tr.t("AI data sharing is not enabled. Turn on \"Allow External AI\" in Settings to use cloud-based AI features.")
             return nil
         }
 
         guard !apiKey.isEmpty else {
-            lastError = "This AI feature isn't available in this version of Paya."
+            lastError = Tr.t("This AI feature isn't available in this version of Paya.")
             return nil
         }
 
@@ -147,7 +147,7 @@ class AIService {
 
         guard let url = URL(string: "https://api.anthropic.com/v1/messages"),
               let bodyData = try? JSONSerialization.data(withJSONObject: body) else {
-            lastError = "Couldn't build the request."
+            lastError = Tr.t("Couldn't build the request.")
             return nil
         }
 
@@ -167,9 +167,9 @@ class AIService {
                     .flatMap { $0["message"] as? String }
                 switch http.statusCode {
                 case 401:
-                    lastError = "That Claude API key was rejected — check it in Settings."
+                    lastError = Tr.t("That Claude API key was rejected — check it in Settings.")
                 case 429:
-                    lastError = "Claude API rate limit hit — try again in a moment."
+                    lastError = Tr.t("Claude API rate limit hit — try again in a moment.")
                 default:
                     lastError = apiMessage ?? "Claude API returned an error (\(http.statusCode))."
                 }
@@ -179,7 +179,7 @@ class AIService {
             guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let content = json["content"] as? [[String: Any]],
                   let text = content.first?["text"] as? String else {
-                lastError = "Got an unexpected response shape back from Claude."
+                lastError = Tr.t("Got an unexpected response shape back from Claude.")
                 return nil
             }
             return text

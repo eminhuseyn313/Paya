@@ -63,10 +63,10 @@ enum GeminiFoodService {
 
         var errorDescription: String? {
             switch self {
-            case .noAPIKey: return "Add a free Gemini API key in Settings to use this."
-            case .noConsent: return "Enable \"Allow External AI\" in Settings before using cloud-based food estimation."
+            case .noAPIKey: return Tr.t("Add a free Gemini API key in Settings to use this.")
+            case .noConsent: return Tr.t("Enable \"Allow External AI\" in Settings before using cloud-based food estimation.")
             case .requestFailed(let detail): return "Gemini request failed: \(detail)"
-            case .unparseable: return "Couldn't read a food estimate from the response — try rephrasing."
+            case .unparseable: return Tr.t("Couldn't read a food estimate from the response — try rephrasing.")
             }
         }
     }
@@ -273,7 +273,7 @@ enum GeminiFoodService {
                 }
             }
         }
-        throw ServiceError.requestFailed(lastError?.localizedDescription ?? "unknown network error")
+        throw ServiceError.requestFailed(lastError?.localizedDescription ?? Tr.t("unknown network error"))
     }
 
     private static func checkResponse(_ response: URLResponse, data: Data) throws {
@@ -287,7 +287,7 @@ enum GeminiFoodService {
                 throw ServiceError.requestFailed("invalid API key (HTTP \(status))" + (serverDetail.map { " — \($0)" } ?? ""))
             }
             if status == 429 {
-                throw ServiceError.requestFailed("rate limited (HTTP 429)" + (serverDetail.map { " — \($0)" } ?? " — try again shortly"))
+                throw ServiceError.requestFailed("rate limited (HTTP 429)" + (serverDetail.map { " — \($0)" } ?? Tr.t(" — try again shortly")))
             }
             throw ServiceError.requestFailed("HTTP \(status)" + (serverDetail.map { " — \($0)" } ?? ""))
         }

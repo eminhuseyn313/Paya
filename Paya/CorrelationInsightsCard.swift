@@ -47,8 +47,8 @@ struct CorrelationInsightsCard: View {
                     }
                 } else if insights.isEmpty {
                     Text(sampleDays < 8
-                         ? "Keep logging — need 8+ overlapping days to find patterns."
-                         : "No strong correlations yet. Normal result — check back as more data builds up.")
+                         ? Tr.t("Keep logging — need 8+ overlapping days to find patterns.")
+                         : Tr.t("No strong correlations yet. Normal result — check back as more data builds up."))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 } else {
@@ -579,11 +579,11 @@ struct CorrelationDetailView: View {
                 .foregroundColor(Pulse.textTertiary)
 
             VStack(alignment: .leading, spacing: 6) {
-                methodologyRow("chart.bar.fill", "Pearson correlation coefficient (r) measures linear association between -1 and +1")
-                methodologyRow("line.horizontal.3.decrease", "Only pairs with |r| >= 0.35 shown — Cohen's moderate effect-size band (Cohen J., 1988)")
-                methodologyRow("calendar", "Minimum 8 overlapping days required — below that, coefficients are too noisy")
+                methodologyRow("chart.bar.fill", Tr.t("Pearson correlation coefficient (r) measures linear association between -1 and +1"))
+                methodologyRow("line.horizontal.3.decrease", Tr.t("Only pairs with |r| >= 0.35 shown — Cohen's moderate effect-size band (Cohen J., 1988)"))
+                methodologyRow("calendar", Tr.t("Minimum 8 overlapping days required — below that, coefficients are too noisy"))
                 methodologyRow("clock.arrow.2.circlepath", "Delayed effects test today's behavior against tomorrow's biometrics — dietary inflammation takes 12–36 h to surface (Shivappa 2014)")
-                methodologyRow("exclamationmark.triangle.fill", "Correlation ≠ causation — two things moving together doesn't prove one causes the other")
+                methodologyRow("exclamationmark.triangle.fill", Tr.t("Correlation ≠ causation — two things moving together doesn't prove one causes the other"))
             }
         }
         .padding(14)

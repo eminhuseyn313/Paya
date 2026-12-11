@@ -109,7 +109,7 @@ enum DoctorReportPDF {
         }
 
         if !report.topCorrelations.isEmpty {
-            append("Patterns Observed in Self-Tracked Data", font: .boldSystemFont(ofSize: 16), spacingAfter: 4)
+            append(Tr.t("Patterns Observed in Self-Tracked Data"), font: .boldSystemFont(ofSize: 16), spacingAfter: 4)
             for insight in report.topCorrelations {
                 append("• \(insight.text)", font: .systemFont(ofSize: 12), color: .darkGray)
             }

@@ -1,0 +1,550 @@
+[
+ {
+  "new": "%+.0f min",
+  "az": "%+.0f dəq"
+ },
+ {
+  "new": "%+.0f%% bad",
+  "az": "%+.0f%% pis nəticə"
+ },
+ {
+  "new": "%@ is due 💊",
+  "az": "%@ qəbul vaxtıdır 💊"
+ },
+ {
+  "new": "%@ · %@ — mark it taken once you've had it.",
+  "az": "%@ · %@ — qəbul etdikdən sonra qeyd edin."
+ },
+ {
+  "new": "%lld insight • %lld meals tracked",
+  "az": "%lld müşahidə • %lld yemək izlənib"
+ },
+ {
+  "new": "%lld insights • %lld meals tracked",
+  "az": "%lld müşahidə • %lld yemək izlənib"
+ },
+ {
+  "new": "%lld training days/week",
+  "az": "həftədə %lld məşq günü"
+ },
+ {
+  "new": "1000–2000 IU daily",
+  "az": "gündə 1000–2000 IU"
+ },
+ {
+  "new": "20-20-20 break 👁️",
+  "az": "20-20-20 fasiləsi 👁️"
+ },
+ {
+  "new": "20–40g post-training",
+  "az": "məşqdən sonra 20–40 q"
+ },
+ {
+  "new": "250–500 mcg daily",
+  "az": "gündə 250–500 mkq"
+ },
+ {
+  "new": "2–3g EPA+DHA daily",
+  "az": "gündə 2–3 q EPA+DHA"
+ },
+ {
+  "new": "30-40g protein post-training within 60 min",
+  "az": "Məşqdən sonra 60 dəqiqə ərzində 30–40 q zülal"
+ },
+ {
+  "new": "3–5g daily, any time",
+  "az": "gündə 3–5 q, istənilən vaxt"
+ },
+ {
+  "new": "3–6 mg/kg pre-training",
+  "az": "məşqdən əvvəl 3–6 mq/kq"
+ },
+ {
+  "new": "A good time for lubricating eye drops if you use them — especially on a long screen day.",
+  "az": "İstifadə edirsinizsə, göz damcısı üçün yaxşı vaxtdır — xüsusilə ekran qarşısında uzun gündə."
+ },
+ {
+  "new": "A moderate-to-strong relationship exists for you.",
+  "az": "Sizdə orta və ya güclü əlaqə görünür."
+ },
+ {
+  "new": "A weak but consistent pattern.",
+  "az": "Zəif, amma sabit bir qanunauyğunluq."
+ },
+ {
+  "new": "Adjust training to match your recovery capacity — quality over quantity.",
+  "az": "Məşqi bərpa imkanınıza uyğunlaşdırın — say yox, keyfiyyət."
+ },
+ {
+  "new": "Aim for 7 hours asleep for 7 nights in a row, then compare next-day calories with your usual.",
+  "az": "Ardıcıl 7 gecə 7 saat yatmağa çalışın, sonra ertəsi günün kalorisini adi dəyərinizlə müqayisə edin."
+ },
+ {
+  "new": "Anti-inflammatory, joint health (Calder 2017)",
+  "az": "İltihab əleyhinə, oynaqların sağlamlığı üçün (Calder 2017)"
+ },
+ {
+  "new": "Below the 7–9h recommendation (Walker 2017). Prioritize extending sleep — it directly impacts recovery and muscle protein synthesis.",
+  "az": "7–9 saatlıq tövsiyədən aşağıdır (Walker 2017). Yuxunu uzatmağa üstünlük verin — bu, bərpaya və əzələ zülalı sintezinə birbaşa təsir edir."
+ },
+ {
+  "new": "CV",
+  "az": "DƏ"
+ },
+ {
+  "new": "Caffeine timing",
+  "az": "Kofein vaxtı"
+ },
+ {
+  "new": "Carb-load (7-10g/kg) before long sessions",
+  "az": "Uzun məşqlərdən əvvəl karbohidrat yükləməsi (7–10 q/kq)"
+ },
+ {
+  "new": "Carbs 60-90 min pre-training for glycogen stores",
+  "az": "Qlikogen ehtiyatı üçün məşqdən 60–90 dəqiqə əvvəl karbohidrat"
+ },
+ {
+  "new": "Casein-rich food before bed for overnight synthesis",
+  "az": "Gecə sintezi üçün yatmazdan əvvəl kazeinlə zəngin qida"
+ },
+ {
+  "new": "Compared with your own recent normal: a long-running shortfall is already part of your normal, so only extra debt shows up here.",
+  "az": "Son dövrdəki öz normanızla müqayisə olunur: uzun müddətdir davam edən çatışmazlıq artıq normanızın bir hissəsidir, ona görə burada yalnız əlavə borc görünür."
+ },
+ {
+  "new": "Consistent meal timing supports circadian rhythm",
+  "az": "Sabit yemək vaxtları sirkad ritmi dəstəkləyir"
+ },
+ {
+  "new": "Convenient way to hit protein target (Morton 2018)",
+  "az": "Zülal hədəfinə çatmaq üçün rahat yol (Morton 2018)"
+ },
+ {
+  "new": "Correlation r=%.2f across %lld days. %@",
+  "az": "Korrelyasiya r=%.2f, %lld gün üzrə. %@"
+ },
+ {
+  "new": "Couldn't generate coaching — check connection.",
+  "az": "Məsləhət hazırlamaq alınmadı — bağlantını yoxlayın."
+ },
+ {
+  "new": "Days >2500 kcal: %.0f%% ideal stool. Days 1500-2200 kcal: %.0f%%.",
+  "az": ">2500 kkal olan günlər: %.0f%% ideal nəcis. 1500–2200 kkal olan günlər: %.0f%%."
+ },
+ {
+  "new": "Days with >50g sugar: %.0f%% bad outcomes (Bristol 1-2 or 6-7). Days ≤25g: %.0f%%.",
+  "az": ">50 q şəkər olan günlər: %.0f%% pis nəticə (Bristol 1–2 və ya 6–7). ≤25 q olan günlər: %.0f%%."
+ },
+ {
+  "new": "Days with >80g fat: %.0f%% bad outcomes. Days ≤40g: %.0f%%.",
+  "az": ">80 q yağ olan günlər: %.0f%% pis nəticə. ≤40 q olan günlər: %.0f%%."
+ },
+ {
+  "new": "Days with GI symptoms avg %.0f%@ %@. Clean days: %.0f%@. Koloski 2019: individual trigger identification through personal pattern analysis is the gold standard.",
+  "az": "Həzm simptomu olan günlərdə orta %.0f%@ %@. Simptomsuz günlərdə: %.0f%@. Koloski 2019: şəxsi qanunauyğunluqların təhlili ilə fərdi tətikləyiciləri tapmaq ən etibarlı üsuldur."
+ },
+ {
+  "new": "Days with ≤10h eating window: avg %.1fh sleep. Days with >13h window: avg %.1fh. Wirth et al. 2020: time-restricted eating (≤12h) improves cardiometabolic markers including HRV.",
+  "az": "Yemək pəncərəsi ≤10 saat olan günlər: orta %.1f saat yuxu. Pəncərə >13 saat olan günlər: orta %.1f saat. Wirth və b. 2020: vaxt məhdudiyyətli qidalanma (≤12 saat) kardiometabolik göstəriciləri, o cümlədən HRV-ni yaxşılaşdıra bilər."
+ },
+ {
+  "new": "Days with ≥25g fiber: %.0f%% ideal Bristol (3-4). Days with <15g: %.0f%%. Lewis & Heaton 1997: Bristol 3-4 indicates optimal 18-36h transit time.",
+  "az": "≥25 q lif olan günlər: %.0f%% ideal Bristol (3–4). <15 q olan günlər: %.0f%%. Lewis və Heaton 1997: Bristol 3–4 optimal 18–36 saatlıq keçid vaxtını göstərir."
+ },
+ {
+  "new": "Deep sleep impact",
+  "az": "Dərin yuxuya təsir"
+ },
+ {
+  "new": "Deep sleep isn't strongly affected by meal timing",
+  "az": "Dərin yuxu yemək vaxtından güclü təsirlənmir"
+ },
+ {
+  "new": "Deep sleep share: %.0f%% after early dinners vs. %.0f%% after late meals. St-Onge et al. 2016: meal composition and timing directly predict sleep architecture.",
+  "az": "Dərin yuxu payı: erkən şam yeməyindən sonra %.0f%%, gec yeməkdən sonra %.0f%%. St-Onge və b. 2016: yeməyin tərkibi və vaxtı yuxunun quruluşunu müəyyən edən amillərdəndir."
+ },
+ {
+  "new": "Did you take %@?",
+  "az": "%@ qəbul etdiniz?"
+ },
+ {
+  "new": "Dinner timing has little effect on your sleep",
+  "az": "Şam yeməyi vaxtının yuxunuza təsiri azdır"
+ },
+ {
+  "new": "During sessions > 60 min",
+  "az": "60 dəqiqədən uzun məşqlər zamanı"
+ },
+ {
+  "new": "Early dinners boost your morning HRV",
+  "az": "Erkən şam yeməyi səhər HRV-nizi yaxşılaşdırır"
+ },
+ {
+  "new": "Eat within 2h pre/post-training for MPS window",
+  "az": "Əzələ zülalı sintezi pəncərəsi üçün məşqdən 2 saat əvvəl/sonra yeyin"
+ },
+ {
+  "new": "Eating window",
+  "az": "Yemək pəncərəsi"
+ },
+ {
+  "new": "Eating window length doesn't clearly affect your sleep",
+  "az": "Yemək pəncərəsinin uzunluğu yuxunuza açıq təsir etmir"
+ },
+ {
+  "new": "Electrolytes during sessions > 60 min",
+  "az": "60 dəqiqədən uzun məşqlər zamanı elektrolit"
+ },
+ {
+  "new": "Elevated (120-160)",
+  "az": "Yüksək (120–160)"
+ },
+ {
+  "new": "Emerging",
+  "az": "Formalaşır"
+ },
+ {
+  "new": "Emphasize whole foods over supplements",
+  "az": "Əlavələrdən çox tam qidalara üstünlük verin"
+ },
+ {
+  "new": "Essential — not available in plant foods (ISSN)",
+  "az": "Vacibdir — bitki qidalarında yoxdur (ISSN)"
+ },
+ {
+  "new": "Estrogen and progesterone are at their lowest. Your body is recovering — honor it. Moderate intensity, iron-rich foods, and quality sleep are your priorities.",
+  "az": "Estrogen və progesteron ən aşağı səviyyədədir. Bədəniniz bərpa olunur — buna hörmət edin. Orta intensivlik, dəmirlə zəngin qida və keyfiyyətli yuxu prioritetinizdir."
+ },
+ {
+  "new": "Estrogen peaks — you'll feel at your most energetic. But joint laxity also peaks, so warm up thoroughly and be mindful of explosive movements.",
+  "az": "Estrogen zirvədədir — özünüzü ən enerjili hiss edəcəksiniz. Lakin oynaqların boşluğu da artır, ona görə yaxşı qızının və partlayışlı hərəkətlərdə ehtiyatlı olun."
+ },
+ {
+  "new": "Excellent target. Consistent timing matters more than duration — keep wake time within ±30 min daily.",
+  "az": "Əla hədəfdir. Sabit vaxt müddətdən daha vacibdir — oyanma vaxtını hər gün ±30 dəqiqə daxilində saxlayın."
+ },
+ {
+  "new": "Eye drops 👁️",
+  "az": "Göz damcısı 👁️"
+ },
+ {
+  "new": "Fat intake has modest digestive impact",
+  "az": "Yağ qəbulunun həzmə təsiri azdır"
+ },
+ {
+  "new": "Fat tolerance",
+  "az": "Yağa dözümlülük"
+ },
+ {
+  "new": "Felt %lld/10",
+  "az": "Hiss: %lld/10"
+ },
+ {
+  "new": "Fiber impact",
+  "az": "Lifin təsiri"
+ },
+ {
+  "new": "Fiber intake doesn't strongly affect your stool quality",
+  "az": "Lif qəbulu nəcis keyfiyyətinizə güclü təsir etmir"
+ },
+ {
+  "new": "Focus on full-body sessions to maximize stimulus per workout. Active recovery on off days — walking, mobility work.",
+  "az": "Hər məşqdə maksimum stimul üçün bütün bədən məşqlərinə üstünlük verin. İstirahət günlərində aktiv bərpa — gəzinti, hərəkətlilik işi."
+ },
+ {
+  "new": "Follicular",
+  "az": "Follikulyar"
+ },
+ {
+  "new": "Front-load protein at breakfast to reduce hunger",
+  "az": "Aclığı azaltmaq üçün zülalı səhər yeməyində çox qəbul edin"
+ },
+ {
+  "new": "GI symptom days have %@ %@ intake",
+  "az": "Həzm simptomu olan günlərdə %@ %@ qəbulu olur"
+ },
+ {
+  "new": "Glucose Variability",
+  "az": "Qlükoza dəyişkənliyi"
+ },
+ {
+  "new": "Go outside for at least 10 minutes within an hour of waking for 7 days, and log it. Compare deep sleep and time to fall asleep.",
+  "az": "7 gün ərzində oyandıqdan sonra bir saat içində ən azı 10 dəqiqə çölə çıxın və qeyd edin. Dərin yuxunu və yuxuya getmə müddətini müqayisə edin."
+ },
+ {
+  "new": "Good balance of stimulus and recovery. Ensure at least 48h between training the same muscle group.",
+  "az": "Stimul və bərpa arasında yaxşı tarazlıq. Eyni əzələ qrupunun məşqləri arasında ən azı 48 saat olsun."
+ },
+ {
+  "new": "HRV recovery",
+  "az": "HRV bərpası"
+ },
+ {
+  "new": "High (>160)",
+  "az": "Yüksək (>160)"
+ },
+ {
+  "new": "High fiber seems to upset your digestion",
+  "az": "Çox lif həzminizi pozur kimi görünür"
+ },
+ {
+  "new": "High-fat days upset your digestion",
+  "az": "Yağlı günlər həzminizi pozur"
+ },
+ {
+  "new": "High-fiber days lead to better digestion for you",
+  "az": "Lifli günlərdə həzminiz daha yaxşı olur"
+ },
+ {
+  "new": "High-sugar days predict digestive issues",
+  "az": "Şəkərli günlər həzm problemləri ilə əlaqəlidir"
+ },
+ {
+  "new": "Hydration link",
+  "az": "Su qəbulu əlaqəsi"
+ },
+ {
+  "new": "ISSN: strongest evidence for strength & lean mass (Kreider 2017)",
+  "az": "ISSN: güc və yağsız kütlə üçün ən güclü sübut (Kreider 2017)"
+ },
+ {
+  "new": "Improves performance & fat oxidation (ISSN position stand)",
+  "az": "Performansı və yağ oksidləşməsini artırır (ISSN mövqeyi)"
+ },
+ {
+  "new": "Last meal timing",
+  "az": "Son yemək vaxtı"
+ },
+ {
+  "new": "Late dinners affect your sleep",
+  "az": "Gec şam yeməyi yuxunuza təsir edir"
+ },
+ {
+  "new": "Late meals cut into your deep sleep",
+  "az": "Gec yeməklər dərin yuxunuzu azaldır"
+ },
+ {
+  "new": "Look at something 20 feet away for 20 seconds — the American Optometric Association's rule of thumb for reducing digital eye strain.",
+  "az": "20 saniyə ərzində 20 fut (təxminən 6 metr) uzaqlıqdakı bir şeyə baxın — rəqəmsal göz yorğunluğunu azaltmaq üçün Amerika Optometriya Assosiasiyasının qaydasıdır."
+ },
+ {
+  "new": "Low (<70)",
+  "az": "Aşağı (<70)"
+ },
+ {
+  "new": "Low stress — great for recovery. Maintain with regular movement breaks and social connection.",
+  "az": "Stress aşağıdır — bərpa üçün əladır. Mütəmadi hərəkət fasilələri və ünsiyyətlə bunu qoruyun."
+ },
+ {
+  "new": "Luteal",
+  "az": "Lutein"
+ },
+ {
+  "new": "Maintains performance in prolonged exercise (ACSM)",
+  "az": "Uzunmüddətli məşqdə performansı qorumağa kömək edir (ACSM)"
+ },
+ {
+  "new": "Meal Response",
+  "az": "Yemək reaksiyası"
+ },
+ {
+  "new": "Meal size",
+  "az": "Yemək həcmi"
+ },
+ {
+  "new": "Meal timing",
+  "az": "Yemək vaxtı"
+ },
+ {
+  "new": "Meal timing has a modest effect on your HRV",
+  "az": "Yemək vaxtının HRV-nizə təsiri məhduddur"
+ },
+ {
+  "new": "Meals",
+  "az": "Yeməklər"
+ },
+ {
+  "new": "Menstrual",
+  "az": "Menstruasiya"
+ },
+ {
+  "new": "Monitor how you feel — adjust training intensity based on daily energy and soreness.",
+  "az": "Özünüzü necə hiss etdiyinizi izləyin — məşq intensivliyini gündəlik enerji və əzələ ağrısına görə tənzimləyin."
+ },
+ {
+  "new": "More drinks went with a bigger drop in heart rate variability the next morning (about %@ ms per extra drink).",
+  "az": "Daha çox içki ertəsi səhər ürək dərəb dəyişkənliyinin daha çox azalması ilə üst-üstə düşdü (hər əlavə içki üçün təxminən %@ ms)."
+ },
+ {
+  "new": "Next-morning HRV after early dinner: %.0f ms. After late meal: %.0f ms (%+.0f%%). Iao et al. 2021: late eating consistently worsens recovery markers across 23 studies.",
+  "az": "Erkən şam yeməyindən sonra ertəsi səhər HRV: %.0f ms. Gec yeməkdən sonra: %.0f ms (%+.0f%%). Iao və b. 2021: gec yemək 23 tədqiqatda bərpa göstəricilərinin pisləşməsi ilə əlaqələndirilib."
+ },
+ {
+  "new": "Nights after eating past 9 PM: avg %.1fh sleep. Early dinners (before 8 PM): avg %.1fh. Based on Crispim et al. 2011 — eating within 2h of bed extends sleep onset latency.",
+  "az": "Saat 21:00-dan sonra yemək yeyilən gecələr: orta %.1f saat yuxu. Erkən şam yeməyi (20:00-dan əvvəl): orta %.1f saat. Crispim və b. 2011 əsasında — yatmazdan 2 saat əvvəl yemək yuxuya getməni uzadır."
+ },
+ {
+  "new": "On days with a caffeinated drink at or after 2 PM, you average %@h of sleep that night vs. %@h on days without — based on %lld late-caffeine nights and %lld early/no-caffeine nights.",
+  "az": "Saat 14:00-da və ya sonra kofeinli içki içdiyiniz günlərdə həmin gecə orta %@ saat, içmədiyiniz günlərdə %@ saat yatırsınız — %lld gec kofeinli və %lld erkən/kofeinsiz gecə əsasında."
+ },
+ {
+  "new": "On stressful days you drink about %lld ml less water than usual.",
+  "az": "Stresli günlərdə adətdən təxminən %lld ml az su içirsiniz."
+ },
+ {
+  "new": "On stressful days you eat about %lld kcal more from snacks than usual.",
+  "az": "Stresli günlərdə qəlyanaltılardan adətdən təxminən %lld kkal çox yeyirsiniz."
+ },
+ {
+  "new": "On stressful days you take in about %lld mg more caffeine than usual.",
+  "az": "Stresli günlərdə adətdən təxminən %lld mq çox kofein qəbul edirsiniz."
+ },
+ {
+  "new": "Optimal (70-120)",
+  "az": "Optimal (70–120)"
+ },
+ {
+  "new": "Overeating days worsen your digestion",
+  "az": "Çox yemək günləri həzminizi pisləşdirir"
+ },
+ {
+  "new": "Ovulatory",
+  "az": "Ovulyasiya"
+ },
+ {
+  "new": "Pre-Workout Glucose",
+  "az": "Məşqdən əvvəl qlükoza"
+ },
+ {
+  "new": "Progesterone raises your core temperature and perceived exertion. The same weights feel harder — that's hormonal, not a fitness decline. Your body burns more fat and needs more calories.",
+  "az": "Progesteron bədən istiliyini və hiss olunan yükü artırır. Eyni çəkilər daha ağır gəlir — bu hormonaldır, forma itkisi deyil. Bədəniniz daha çox yağ yandırır və daha çox kaloriyaya ehtiyac duyur."
+ },
+ {
+  "new": "Rankings",
+  "az": "Sıralama"
+ },
+ {
+  "new": "Rising estrogen powers up your neuromuscular system. This is your strength window — the best time for heavy lifts, progressive overload, and setting PRs.",
+  "az": "Yüksələn estrogen sinir-əzələ sisteminizi gücləndirir. Bu, güc pəncərənizdir — ağır qaldırmalar, tədricən yük artırma və yeni rekordlar üçün ən yaxşı vaxt."
+ },
+ {
+  "new": "Shorter eating windows improve your sleep",
+  "az": "Qısa yemək pəncərəsi yuxunuzu yaxşılaşdırır"
+ },
+ {
+  "new": "Sleep Target: %@h/night",
+  "az": "Yuxu hədəfi: gecədə %@ saat"
+ },
+ {
+  "new": "Sleep duration",
+  "az": "Yuxu müddəti"
+ },
+ {
+  "new": "Solid target. Cool room (65–68°F), no screens 30 min before bed, consistent schedule.",
+  "az": "Yaxşı hədəfdir. Sərin otaq (18–20°C), yatmazdan 30 dəqiqə əvvəl ekransız, sabit rejim."
+ },
+ {
+  "new": "Stress Level: %lld/5",
+  "az": "Stress səviyyəsi: %lld/5"
+ },
+ {
+  "new": "Sugar intake doesn't significantly affect your digestion",
+  "az": "Şəkər qəbulu həzminizə əhəmiyyətli təsir etmir"
+ },
+ {
+  "new": "Sugar response",
+  "az": "Şəkərə reaksiya"
+ },
+ {
+  "new": "Symptom trigger",
+  "az": "Simptom tətikləyicisi"
+ },
+ {
+  "new": "Time in Range",
+  "az": "Hədəf aralığında vaxt"
+ },
+ {
+  "new": "Total calorie intake doesn't strongly affect stool quality",
+  "az": "Ümumi kalori qəbulu nəcis keyfiyyətinə güclü təsir etmir"
+ },
+ {
+  "new": "Track your menstrual flow in Apple Health to unlock phase-specific guidance.",
+  "az": "Mərhələyə uyğun tövsiyələri açmaq üçün Apple Health-də menstruasiya axınını qeyd edin."
+ },
+ {
+  "new": "Wider eating windows correlate with longer sleep",
+  "az": "Geniş yemək pəncərəsi daha uzun yuxu ilə əlaqəlidir"
+ },
+ {
+  "new": "Wider eating windows correlate with shorter sleep",
+  "az": "Geniş yemək pəncərəsi daha qısa yuxu ilə əlaqəlidir"
+ },
+ {
+  "new": "Widespread deficiency; supports immune & bone health (Holick 2007)",
+  "az": "Çatışmazlığı geniş yayılıb; immunitetin və sümük sağlamlığının dəstəklənməsinə kömək edir (Holick 2007)"
+ },
+ {
+  "new": "With more sleep debt than usual, your sets feel harder for the same training.",
+  "az": "Yuxu borcu adətdən çox olanda eyni məşqda hər set sizə daha ağır gəlir."
+ },
+ {
+  "new": "Your calorie gap has shrunk by roughly %lld kcal a day: about %lld%% from eating more, %lld%% from moving less.",
+  "az": "Kalori fərqiniz gündə təxminən %lld kkal azalıb: təxminən %lld%% daha çox yeməkdən, %lld%% daha az hərəkətdən."
+ },
+ {
+  "new": "fiber",
+  "az": "lif"
+ },
+ {
+  "new": "mg/dL",
+  "az": "mq/dL"
+ },
+ {
+  "new": "x/wk",
+  "az": "dəfə/həftə"
+ },
+ {
+  "new": "↑ Worsening",
+  "az": "↑ Pisləşir"
+ },
+ {
+  "new": "→ Stable",
+  "az": "→ Sabit"
+ },
+ {
+  "new": "↓ Improving",
+  "az": "↓ Yaxşılaşır"
+ },
+ {
+  "new": "−%.1fh sleep",
+  "az": "−%.1f saat yuxu"
+ },
+ {
+  "new": "1 bar, typical brand",
+  "az": "1 bar, adi marka"
+ },
+ {
+  "new": "1 can, drained",
+  "az": "1 qutu, suyu süzülmüş"
+ },
+ {
+  "new": "1 cup low-fat",
+  "az": "1 stəkan, az yağlı"
+ },
+ {
+  "new": "1 cup plain",
+  "az": "1 stəkan, sadə"
+ },
+ {
+  "new": "1 cup, shelled",
+  "az": "1 stəkan, qabığı soyulmuş"
+ },
+ {
+  "new": "1 scoop + water",
+  "az": "1 ölçü qaşığı + su"
+ },
+ {
+  "new": "3 large eggs",
+  "az": "3 böyük yumurta"
+ }
+]

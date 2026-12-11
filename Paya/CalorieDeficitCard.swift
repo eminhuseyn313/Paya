@@ -116,22 +116,22 @@ enum CalorieDeficitEngine {
 
     private static func evaluateTarget(balance: Double, goal: TrainingGoal, caloriesIn: Double) -> (Bool, String) {
         guard caloriesIn > 0 else {
-            return (false, "No food logged yet")
+            return (false, Tr.t("No food logged yet"))
         }
 
         switch goal {
         case .fatLoss:
             let isOn = balance < -200 && balance > -800
-            return (isOn, "Target: 300-700 kcal under your burn")
+            return (isOn, Tr.t("Target: 300-700 kcal under your burn"))
         case .hypertrophy:
             let isOn = balance > 100 && balance < 600
-            return (isOn, "Target: 200-500 kcal surplus")
+            return (isOn, Tr.t("Target: 200-500 kcal surplus"))
         case .strength:
             let isOn = abs(balance) < 400
-            return (isOn, "Target: within ±300 kcal of TDEE")
+            return (isOn, Tr.t("Target: within ±300 kcal of TDEE"))
         case .stayFit, .endurance:
             let isOn = abs(balance) < 300
-            return (isOn, "Target: within ±200 kcal of TDEE")
+            return (isOn, Tr.t("Target: within ±200 kcal of TDEE"))
         }
     }
 
@@ -149,15 +149,15 @@ enum CalorieDeficitEngine {
                 title = "\(report.streakDays)-day streak!"
                 body = "You've hit your calorie target \(report.streakDays) days in a row. Balance: \(Int(balance)) kcal."
             } else {
-                title = "On target today"
+                title = Tr.t("On target today")
                 body = "Calorie balance: \(Int(balance)) kcal — right where it should be for \(profile.goal.displayName.lowercased())."
             }
         } else {
             if balance > 0 {
-                title = "Over target today"
+                title = Tr.t("Over target today")
                 body = "You're \(Int(balance)) kcal over your estimated expenditure. \(report.today.targetDescription)."
             } else {
-                title = "Calorie check"
+                title = Tr.t("Calorie check")
                 body = "You are \(Int(abs(balance))) kcal under your burn. \(report.today.targetDescription)."
             }
         }

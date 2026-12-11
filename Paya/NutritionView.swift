@@ -338,7 +338,7 @@ struct NutritionProgressCard: View {
                 MacroRing(
                     progress: proteinProgress,
                     color: Pulse.hydration,
-                    label: "Protein",
+                    label: Tr.t("Protein"),
                     value: "\(Int(vm.todaysLog?.totalProtein ?? 0))g",
                     target: "\(Int(vm.todaysLog?.proteinTarget ?? 170))g"
                 )
@@ -347,7 +347,7 @@ struct NutritionProgressCard: View {
                 MacroRing(
                     progress: calorieProgress,
                     color: Pulse.positive,
-                    label: "Calories",
+                    label: Tr.t("Calories"),
                     value: "\(Int(vm.todaysLog?.totalCalories ?? 0))",
                     target: "\(Int(vm.todaysLog?.calorieTarget ?? 2200))"
                 )
@@ -355,10 +355,10 @@ struct NutritionProgressCard: View {
 
             if let log = vm.todaysLog, (log.totalFat > 0 || log.totalCarbs > 0) {
                 HStack(spacing: 0) {
-                    macroStat(label: "Carbs", value: "\(Int(log.totalCarbs))g", hex: "F97316")
-                    macroStat(label: "Fat", value: "\(Int(log.totalFat))g", hex: "8B5CF6")
-                    macroStat(label: "Fiber", value: "\(Int(log.totalFiber))g", hex: "22C55E")
-                    macroStat(label: "Sugar", value: "\(Int(log.totalSugar))g", hex: "F59E0B")
+                    macroStat(label: Tr.t("Carbs"), value: "\(Int(log.totalCarbs))g", hex: "F97316")
+                    macroStat(label: Tr.t("Fat"), value: "\(Int(log.totalFat))g", hex: "8B5CF6")
+                    macroStat(label: Tr.t("Fiber"), value: "\(Int(log.totalFiber))g", hex: "22C55E")
+                    macroStat(label: Tr.t("Sugar"), value: "\(Int(log.totalSugar))g", hex: "F59E0B")
                 }
             }
         }
@@ -421,7 +421,7 @@ struct QuickActionBar: View {
                 QuickActionChip(icon: "doc.text.viewfinder", label: "Label", color: Pulse.ai, action: onLabel)
                 QuickActionChip(icon: "magnifyingglass", label: "Search", color: Pulse.positive, action: onSearch)
                 QuickActionChip(icon: "plus.circle.fill", label: "Manual", color: Pulse.warning, action: onManual)
-                QuickActionChip(emoji: "🇦🇿", label: "Local", color: Pulse.positive, action: onAze)
+                QuickActionChip(emoji: "🇦🇿", label: Tr.t("Local"), color: Pulse.positive, action: onAze)
             }
             .padding(.horizontal, 2)
         }
@@ -788,7 +788,7 @@ struct AISuggestionCard: View {
                         Text("Thinking…")
                     } else {
                         Image(systemName: "sparkles")
-                        Text(vm.aiSuggestion == nil ? "Get suggestion" : "Get new suggestion")
+                        Text(vm.aiSuggestion == nil ? Tr.t("Get suggestion") : Tr.t("Get new suggestion"))
                     }
                 }
                 .font(.pulse(size: 15, weight: .semibold))
@@ -1134,10 +1134,10 @@ struct ManualLogSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 12) {
-                    LabeledField(label: "Meal name", text: $vm.mealName)
-                    LabeledField(label: "What you ate", text: $vm.mealFood)
-                    LabeledField(label: "Protein (g)", text: $vm.mealProtein, keyboard: .decimalPad)
-                    LabeledField(label: "Calories", text: $vm.mealCalories, keyboard: .numberPad)
+                    LabeledField(label: Tr.t("Meal name"), text: $vm.mealName)
+                    LabeledField(label: Tr.t("What you ate"), text: $vm.mealFood)
+                    LabeledField(label: Tr.t("Protein (g)"), text: $vm.mealProtein, keyboard: .decimalPad)
+                    LabeledField(label: Tr.t("Calories"), text: $vm.mealCalories, keyboard: .numberPad)
 
                     Button {
                         vm.addManualMeal(context: modelContext)
@@ -1287,7 +1287,7 @@ struct CustomTemplatesCard: View {
         }
         .payaCard(padding: 14)
         .confirmationDialog(
-            "Delete this saved meal?",
+            Tr.t("Delete this saved meal?"),
             isPresented: Binding(
                 get: { templatePendingDelete != nil },
                 set: { if !$0 { templatePendingDelete = nil } }

@@ -407,6 +407,7 @@ struct SettingsView: View {
                                 if inGroup(.preferences) {
                                 Section {
                                     NotificationRow()
+                                    InactivityNudgeCard()
                                     HStack {
                                         SettingsIcon(icon: "sun.horizon.fill", color: Color(hex: "F59E0B"))
                                         Text("Morning Check-in")
@@ -518,6 +519,8 @@ struct SettingsView: View {
                                 .foregroundColor(.primary)
                         }
                     }
+
+                    NutritionImportRow()
 
                     Button(role: .destructive) {
                         showExportConfirm = true

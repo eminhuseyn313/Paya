@@ -7,13 +7,14 @@ import WatchKit
 struct ContentView: View {
     @State private var workout = WorkoutManager.shared
     @State private var wc = WatchConnectivityManager.shared
+    @State private var intervalsKeepAlive = IntervalsKeepAlive.shared
     @State private var selectedPage = 0
 
     var body: some View {
         Group {
-            if workout.isActive {
+            if workout.isActive && !intervalsKeepAlive.isRunning {
                 ActiveWorkoutView()
-            } else if let summary = workout.lastSummary {
+            } else if !workout.isActive, let summary = workout.lastSummary {
                 SummaryView(summary: summary)
             } else {
                 TabView(selection: $selectedPage) {

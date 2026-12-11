@@ -195,7 +195,7 @@ struct HealthJourneyView: View {
             .padding(.horizontal, 20)
 
             // Step title
-            Text(stepTitle)
+            Text(Tr.t(stepTitle))
                 .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.text(on: accent))
                 .textCase(.uppercase)
@@ -248,7 +248,7 @@ struct HealthJourneyView: View {
                                 withAnimation(.spring(response: 0.2)) { bloodType = bt }
                                 Haptics.light()
                             } label: {
-                                Text(bt.isEmpty ? "Skip" : bt)
+                                Text(bt.isEmpty ? Tr.t("Skip") : bt)
                                     .font(.pulse(size: 14, weight: .bold))
                                     .foregroundColor(bloodType == bt ? .white : Pulse.textSecondary)
                                     .frame(maxWidth: .infinity)
@@ -954,7 +954,7 @@ struct HealthJourneyView: View {
                     .font(.pulse(.caption))
                     .foregroundColor(color)
                     .frame(width: 20)
-                Text("\(count) \(label.lowercased()) \(count == 1 ? "insight" : "insights")")
+                Text(Tr.f(count == 1 ? "%lld %@ insight" : "%lld %@ insights", count, Tr.t(label).lowercased()))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                 Spacer()
@@ -1060,11 +1060,11 @@ struct HealthJourneyView: View {
                     .foregroundColor(color)
             }
 
-            Text(title)
+            Text(Tr.t(title))
                 .font(.title2.bold())
                 .foregroundColor(Pulse.textPrimary)
 
-            Text(subtitle)
+            Text(Tr.t(subtitle))
                 .font(.pulse(.bodySm))
                 .foregroundColor(Pulse.textSecondary)
                 .multilineTextAlignment(.center)
@@ -1075,7 +1075,7 @@ struct HealthJourneyView: View {
     }
 
     private func sectionLabel(_ text: String) -> some View {
-        Text(text)
+        Text(Tr.t(text))
             .font(.pulse(size: 13, weight: .bold))
             .foregroundColor(Pulse.textTertiary)
             .textCase(.uppercase)
@@ -1107,7 +1107,7 @@ struct HealthJourneyView: View {
                             .foregroundColor(isSelected ? color : Pulse.textTertiary)
                             .frame(width: 18)
 
-                        Text(item.name)
+                        Text(Tr.t(item.name))
                             .font(.pulse(.caption))
                             .foregroundColor(isSelected ? Pulse.textPrimary : Pulse.textSecondary)
                             .lineLimit(2)
@@ -1150,7 +1150,7 @@ struct HealthJourneyView: View {
                             .foregroundColor(isSelected ? color : Pulse.textTertiary)
                             .frame(width: 22)
 
-                        Text(option.label)
+                        Text(Tr.t(option.label))
                             .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(isSelected ? Pulse.textPrimary : Pulse.textSecondary)
 
@@ -1185,7 +1185,7 @@ struct HealthJourneyView: View {
         VStack(spacing: 10) {
             // Input field
             HStack(spacing: 8) {
-                TextField(placeholder, text: newItem)
+                TextField(Tr.t(placeholder), text: newItem)
                     .font(.pulse(.bodySm))
                     .padding(12)
                     .background(Pulse.surfaceFallback)
@@ -1238,7 +1238,7 @@ struct HealthJourneyView: View {
                 .font(.pulse(.bodySm))
                 .foregroundColor(Pulse.textTertiary)
                 .frame(width: 20)
-            Text(text)
+            Text(Tr.t(text))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1329,7 +1329,7 @@ struct HealthJourneyView: View {
                             Image(systemName: icon)
                                 .font(.pulse(.caption))
                                 .foregroundColor(color)
-                            Text("\(count) \(label)")
+                            Text("\(count) \(Tr.t(label))")
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                         }
@@ -1471,7 +1471,7 @@ struct ContraindicationPreviewSheet: View {
                     Image(systemName: icon)
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(color)
-                    Text(title)
+                    Text(Tr.t(title))
                         .font(.pulse(size: 15, weight: .bold))
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
@@ -1524,7 +1524,7 @@ struct ContraindicationPreviewSheet: View {
 
     @ViewBuilder
     private func severityBadge(_ severity: HealthContraindicationEngine.Warning.Severity) -> some View {
-        Text(severity.rawValue.uppercased())
+        Text(Tr.t(severity.rawValue.capitalized).uppercased())
             .font(.pulse(size: 13, weight: .black))
             .foregroundColor(Pulse.onFill)
             .padding(.horizontal, 5)

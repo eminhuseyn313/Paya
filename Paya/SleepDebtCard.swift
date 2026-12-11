@@ -76,7 +76,7 @@ struct SleepDebtCard: View {
                     Text(String(format: "%.1fh", abs(sleepDebt)))
                         .font(.pulse(size: 20, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
-                    Text(sleepDebt <= 0 ? "ahead" : "to catch up")
+                    Text(sleepDebt <= 0 ? "ahead" : Tr.t("to catch up"))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -176,23 +176,23 @@ struct SleepDebtCard: View {
     private var debtTextColor: Color { Pulse.text(on: debtColor) }
 
     private var debtLabel: String {
-        if sleepDebt <= 0 { return "Well rested" }
-        if sleepDebt < 3 { return "A little behind" }
-        if sleepDebt < 5 { return "Behind. Sleep helps most" }
-        return "Well behind. Rest is part of training"
+        if sleepDebt <= 0 { return Tr.t("Well rested") }
+        if sleepDebt < 3 { return Tr.t("A little behind") }
+        if sleepDebt < 5 { return Tr.t("Behind. Sleep helps most") }
+        return Tr.t("Well behind. Rest is part of training")
     }
 
     private var recommendation: String {
         if sleepDebt <= 0 {
-            return "You are at or above your sleep target. Steady sleep helps you adapt to training."
+            return Tr.t("You are at or above your sleep target. Steady sleep helps you adapt to training.")
         }
         if sleepDebt < 3 {
-            return "An extra 30 minutes tonight can close this gap. Try skipping caffeine after 2pm."
+            return Tr.t("An extra 30 minutes tonight can close this gap. Try skipping caffeine after 2pm.")
         }
         if sleepDebt < 5 {
-            return "Consider a lighter session and an earlier night until you catch up."
+            return Tr.t("Consider a lighter session and an earlier night until you catch up.")
         }
-        return "Consider a lighter week and aim for 9 hours a night for the next 3 days."
+        return Tr.t("Consider a lighter week and aim for 9 hours a night for the next 3 days.")
     }
 
     private func barColor(for hours: Double) -> Color {

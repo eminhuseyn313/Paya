@@ -57,7 +57,7 @@ struct NutrientTimingCard: View {
                     timingRow(
                         icon: "fork.knife",
                         color: preWindowColor(pre),
-                        title: "Pre-workout window",
+                        title: Tr.t("Pre-workout window"),
                         value: formatMinutes(pre),
                         subtitle: preWindowAdvice(pre)
                     )
@@ -68,7 +68,7 @@ struct NutrientTimingCard: View {
                     timingRow(
                         icon: "takeoutbag.and.cup.and.straw.fill",
                         color: postWindowColor(post),
-                        title: "Post-workout meal",
+                        title: Tr.t("Post-workout meal"),
                         value: formatMinutes(post),
                         subtitle: postWindowAdvice(post)
                     )
@@ -79,11 +79,11 @@ struct NutrientTimingCard: View {
                     timingRow(
                         icon: "target",
                         color: protein >= 25 ? "059669" : "DC2626",
-                        title: "Post-workout protein",
+                        title: Tr.t("Post-workout protein"),
                         value: "\(Int(protein))g avg",
                         subtitle: protein >= 25
-                            ? "Good — meeting the 25-40g window for muscle protein synthesis."
-                            : "Low — aim for 25-40g protein within 2h post-workout (Kerksick 2017)."
+                            ? Tr.t("Good — meeting the 25-40g window for muscle protein synthesis.")
+                            : Tr.t("Low — aim for 25-40g protein within 2h post-workout (Kerksick 2017).")
                     )
                 }
 
@@ -172,7 +172,7 @@ struct NutrientTimingCard: View {
             switch self {
             case .excellent: return "Excellent"
             case .good: return "Good"
-            case .needsWork: return "Needs work"
+            case .needsWork: return Tr.t("Needs work")
             case .unknown: return ""
             }
         }
@@ -308,24 +308,24 @@ struct NutrientTimingCard: View {
 
     private func preWindowAdvice(_ min: Double) -> String {
         if min >= 60 && min <= 180 {
-            return "Optimal — your body has fuel without digestive load."
+            return Tr.t("Optimal — your body has fuel without digestive load.")
         }
         if min < 60 {
-            return "Very short — eating too close to training may cause discomfort. Aim for 60-120 min."
+            return Tr.t("Very short — eating too close to training may cause discomfort. Aim for 60-120 min.")
         }
         if min <= 240 {
-            return "Slightly long — consider a small snack 60-90 min before training."
+            return Tr.t("Slightly long — consider a small snack 60-90 min before training.")
         }
-        return "Long gap — you may be training fasted. If intentional, ensure adequate post-workout nutrition."
+        return Tr.t("Long gap — you may be training fasted. If intentional, ensure adequate post-workout nutrition.")
     }
 
     private func postWindowAdvice(_ min: Double) -> String {
         if min <= 60 {
-            return "Great timing. Your body is ready to refuel now."
+            return Tr.t("Great timing. Your body is ready to refuel now.")
         }
         if min <= 120 {
-            return "Good — within the 2-hour window for muscle protein synthesis (Aragon & Schoenfeld 2013)."
+            return Tr.t("Good — within the 2-hour window for muscle protein synthesis (Aragon & Schoenfeld 2013).")
         }
-        return "Long gap — aim to eat within 2 hours post-workout, especially if pre-workout meal was >3h prior."
+        return Tr.t("Long gap — aim to eat within 2 hours post-workout, especially if pre-workout meal was >3h prior.")
     }
 }

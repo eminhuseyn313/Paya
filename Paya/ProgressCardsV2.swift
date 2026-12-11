@@ -49,7 +49,7 @@ struct ExerciseProgressionCard: View {
                 Text(Tr.t("Strength Progression"))
                     .font(.pulse(size: 15, weight: .bold))
                 CardInfoButton(
-                    title: "Strength Progression",
+                    title: Tr.t("Strength Progression"),
                     explanation: "Tracks estimated 1-rep max (e1RM) per exercise over time, using the Epley formula: weight × (1 + reps/30) — so a heavier set of 5 and a lighter set of 12 can be compared on the same scale even though neither is an actual 1-rep attempt."
                 )
                 Spacer()
@@ -278,7 +278,7 @@ struct RecentPRsCard: View {
                 Text("Recent Records")
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
-                    title: "Recent Records",
+                    title: Tr.t("Recent Records"),
                     explanation: "New personal bests from the last 30 days — heaviest weight, best estimated 1-rep max (Epley formula: weight × (1 + reps/30)), or most reps at a given weight for each exercise."
                 )
                 Spacer()
@@ -353,7 +353,7 @@ struct VolumeLandmarkCard: View {
                 Text("Weekly Volume vs. Landmarks")
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
-                    title: "Weekly Volume vs. Landmarks",
+                    title: Tr.t("Weekly Volume vs. Landmarks"),
                     explanation: "Hard sets per muscle this week, plotted against published volume landmarks (MEV = minimum effective volume, MAV = maximum adaptive volume, MRV = maximum recoverable volume — from Schoenfeld's volume-response meta-analyses and Israetel/RP's landmark framework). Under MEV won't grow the muscle much; past MRV adds fatigue without more gain."
                 )
                 Spacer()
@@ -375,10 +375,10 @@ struct VolumeLandmarkCard: View {
                 }
 
                 HStack(spacing: 12) {
-                    legendDot(color: "9CA3AF", label: "Under MEV")
-                    legendDot(color: "059669", label: "Growing")
-                    legendDot(color: "D97706", label: "High")
-                    legendDot(color: "DC2626", label: "Excessive")
+                    legendDot(color: "9CA3AF", label: Tr.t("Under MEV"))
+                    legendDot(color: "059669", label: Tr.t("Growing"))
+                    legendDot(color: "D97706", label: Tr.t("High"))
+                    legendDot(color: "DC2626", label: Tr.t("Excessive"))
                 }
                 .padding(.top, 2)
             }

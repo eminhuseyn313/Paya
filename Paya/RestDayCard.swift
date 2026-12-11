@@ -11,30 +11,30 @@ struct RestDayCard: View {
         if let score = readinessScore, score < 60 {
             list.append(RecoveryActivity(
                 icon: "bed.double.fill",
-                title: "Prioritize sleep",
-                detail: "Your recovery is low. Aim for 8+ hours of sleep tonight.",
+                title: Tr.t("Prioritize sleep"),
+                detail: Tr.t("Your recovery is low. Aim for 8+ hours of sleep tonight."),
                 colorHex: "8B5CF6"
             ))
         }
 
         list.append(RecoveryActivity(
             icon: "figure.walk",
-            title: "Light walk",
-            detail: "20-30 min at a conversational pace — boosts recovery without adding fatigue",
+            title: Tr.t("Light walk"),
+            detail: Tr.t("20-30 min at a conversational pace — boosts recovery without adding fatigue"),
             colorHex: "059669"
         ))
 
         list.append(RecoveryActivity(
             icon: "figure.flexibility",
-            title: "Stretch & mobility",
-            detail: "10 min focusing on hips, shoulders, and thoracic spine",
+            title: Tr.t("Stretch & mobility"),
+            detail: Tr.t("10 min focusing on hips, shoulders, and thoracic spine"),
             colorHex: "2563EB"
         ))
 
         if let days = lastSessionDaysAgo, days >= 2 {
             list.append(RecoveryActivity(
                 icon: "drop.fill",
-                title: "Hydration focus",
+                title: Tr.t("Hydration focus"),
                 detail: Tr.f("%lld days since your last session — stay ahead on water for tomorrow", days),
                 colorHex: "0891B2"
             ))
@@ -42,8 +42,8 @@ struct RestDayCard: View {
 
         list.append(RecoveryActivity(
             icon: "fork.knife",
-            title: "Hit your protein",
-            detail: "Rest days need the same protein as training days — muscles rebuild now",
+            title: Tr.t("Hit your protein"),
+            detail: Tr.t("Rest days need the same protein as training days — muscles rebuild now"),
             colorHex: "F59E0B"
         ))
 

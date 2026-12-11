@@ -121,11 +121,11 @@ struct PulseHealthView: View {
     }
 
     private var wellnessLabel: String {
-        if !hasAnyWellnessInput { return "No data yet" }
-        if flareCaution && wellnessScore >= 50 { return "Take it easier" }
+        if !hasAnyWellnessInput { return Tr.t("No data yet") }
+        if flareCaution && wellnessScore >= 50 { return Tr.t("Take it easier") }
         if wellnessScore >= 75 { return "Thriving" }
         if wellnessScore >= 50 { return "Balanced" }
-        if wellnessScore >= 30 { return "Take it easier" }
+        if wellnessScore >= 30 { return Tr.t("Take it easier") }
         return "Low"
     }
 
@@ -588,7 +588,7 @@ struct PulseHealthView: View {
 
         return VStack(alignment: .leading, spacing: 12) {
             sectionHeader("Vitals", icon: "waveform.path.ecg", color: Pulse.vitals,
-                          actionLabel: "See all", action: { showAppleHealth = true })
+                          actionLabel: Tr.t("See all"), action: { showAppleHealth = true })
 
             LazyVGrid(columns: tileColumns, spacing: 12) {
                 if let bpm = liveBPM {
@@ -619,7 +619,7 @@ struct PulseHealthView: View {
                             title: Tr.t("Rest HR"), valueText: vm.applHealthRestingHR.map { "\($0) bpm" } ?? "—",
                             freshness: HealthFreshness.label(for: vm.restingHRTimestamp), series: hrSeries,
                             format: { String(format: "%.0f bpm", $0) },
-                            meaning: "Lower than your usual generally means better recovery; a rise of several beats can signal strain or illness.")
+                            meaning: Tr.t("Lower than your usual generally means better recovery; a rise of several beats can signal strain or illness."))
                     })
 
                 HealthVitalTile(
@@ -718,6 +718,9 @@ struct PulseHealthView: View {
         return VStack(alignment: .leading, spacing: 10) {
             PulseCollapsible(title: "Sleep", icon: "bed.double.fill", color: Pulse.ai) {
                 SleepStagesCard()
+                // Stage chart + past nights (tap to open), then the smart alarm card
+                SleepHypnogramCard()
+                SmartAlarmCard()
                 // Sleep debt — accumulated deficit with decay model
                 // (Van Dongen 2003), grounded in NSF 7-9h recommendation
                 SleepDebtCard()

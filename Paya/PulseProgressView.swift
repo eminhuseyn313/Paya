@@ -123,6 +123,7 @@ struct PulseProgressView: View {
     @State private var viewModel = ProgressViewModel()
     @State private var bodySignals: [WellnessCorrelationEngine.Insight] = []
     @State private var showBodyTracking = false
+    @State private var showShareReport = false
     @State private var section: PulseProgressSection = .overview
     @State private var range: ProgressRange = .w12
     @State private var headline: ProgressHeadline?
@@ -187,6 +188,7 @@ struct PulseProgressView: View {
         .onChange(of: appState.dataRefreshTrigger) { _, _ in reload() }
         .onChange(of: range) { _, _ in headline = computeHeadline() }
         .sheet(isPresented: $showBodyTracking) { BodyTrackingView() }
+        .sheet(isPresented: $showShareReport) { ProgressReportView() }
     }
 
     private func reload() {
@@ -238,6 +240,13 @@ struct PulseProgressView: View {
                     } label: {
                         Label(s.title, systemImage: s.icon)
                     }
+                }
+                Divider()
+                Button {
+                    Haptics.select()
+                    showShareReport = true
+                } label: {
+                    Label(Tr.t("Share report"), systemImage: "square.and.arrow.up")
                 }
             } label: {
                 chipLabel(moreSelected ? section.icon : "ellipsis",

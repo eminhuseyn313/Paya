@@ -108,13 +108,13 @@ struct TrendsView: View {
         HStack(spacing: 10) {
             SummaryStatCell(
                 value: "\(progressVM.totalSessionCount)",
-                label: "Total Sessions",
+                label: Tr.t("Total Sessions"),
                 icon: "dumbbell.fill",
                 color: PayaColor.primary
             )
             SummaryStatCell(
                 value: "\(progressVM.currentStreak)",
-                label: "Week Streak",
+                label: Tr.t("Week Streak"),
                 icon: "flame.fill",
                 color: PayaColor.critical
             )
@@ -122,7 +122,7 @@ struct TrendsView: View {
                 value: progressVM.weightLogs.isEmpty
                     ? "--"
                     : String(format: "%.1f", useLbs ? progressVM.totalWeightChange * 2.20462 : progressVM.totalWeightChange),
-                label: useLbs ? "lbs Change" : "kg Change",
+                label: useLbs ? Tr.t("lbs Change") : Tr.t("kg Change"),
                 icon: "arrow.up.arrow.down",
                 color: progressVM.totalWeightChange <= 0 ? PayaColor.positive : PayaColor.warning
             )
@@ -137,7 +137,7 @@ struct TrendsView: View {
 
         // Personal records
         ProgressCollapsible(
-            title: "Personal records",
+            title: Tr.t("Personal records"),
             icon: "trophy.fill",
             color: "D97706"
         ) {
@@ -151,7 +151,7 @@ struct TrendsView: View {
 
         // Strength analysis
         ProgressCollapsible(
-            title: "Strength analysis",
+            title: Tr.t("Strength analysis"),
             icon: "chart.line.uptrend.xyaxis",
             color: "2563EB"
         ) {
@@ -166,7 +166,7 @@ struct TrendsView: View {
 
         // Muscle & recovery
         ProgressCollapsible(
-            title: "Muscle & recovery",
+            title: Tr.t("Muscle & recovery"),
             icon: "figure.strengthtraining.traditional",
             color: "059669"
         ) {
@@ -186,7 +186,7 @@ struct TrendsView: View {
 
         // Load management
         ProgressCollapsible(
-            title: "Load management",
+            title: Tr.t("Load management"),
             icon: "chart.bar.fill",
             color: "8B5CF6"
         ) {
@@ -205,7 +205,7 @@ struct TrendsView: View {
 
         // Session trends
         ProgressCollapsible(
-            title: "Session trends",
+            title: Tr.t("Session trends"),
             icon: "clock.fill",
             color: "2563EB"
         ) {
@@ -217,7 +217,7 @@ struct TrendsView: View {
 
         // Consistency
         ProgressCollapsible(
-            title: "Consistency",
+            title: Tr.t("Consistency"),
             icon: "calendar",
             color: "059669"
         ) {
@@ -230,7 +230,7 @@ struct TrendsView: View {
 
         // Insights from dashboard
         ProgressCollapsible(
-            title: "Training insights",
+            title: Tr.t("Training insights"),
             icon: "lightbulb.fill",
             color: "D97706"
         ) {
@@ -345,7 +345,7 @@ struct TrendsView: View {
 
         // Advanced health metrics (opt-in)
         ProgressCollapsible(
-            title: "Advanced metrics",
+            title: Tr.t("Advanced metrics"),
             icon: "waveform.path.ecg",
             color: "8B5CF6"
         ) {
@@ -357,7 +357,7 @@ struct TrendsView: View {
 
         // Flare & correlations
         ProgressCollapsible(
-            title: "Flare & correlations",
+            title: Tr.t("Flare & correlations"),
             icon: "exclamationmark.shield.fill",
             color: "D97706"
         ) {
