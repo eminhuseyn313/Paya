@@ -1419,18 +1419,19 @@ struct FlareNotice: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.pulse(.caption))
-                .foregroundColor(Pulse.warning)
+            Image(systemName: "flame.fill")
+                .font(.pulse(size: 13, weight: .semibold))
+                .foregroundColor(Pulse.energyText)
             Text(text)
-                .font(.pulse(.caption))
-                .foregroundColor(Pulse.warning)
-                .lineLimit(1)
+                .font(.pulse(size: 13, weight: .regular))
+                .foregroundColor(Pulse.textPrimary)
+                .lineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer()
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Pulse.warning.opacity(0.1))
+        .background(Pulse.energy.opacity(0.10))
         .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 }

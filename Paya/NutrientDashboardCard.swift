@@ -21,22 +21,22 @@ struct NutrientDashboardCard: View {
                             .foregroundColor(Pulse.positive)
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Nutrient Balance")
+                        Text(Tr.t("Nutrient Balance"))
                             .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                         if let report, !hasIntake(report) {
                             // Zero logged food would score every nutrient "low" —
                             // that's missing data, not a deficiency.
-                            Text("Log a meal to see your nutrient balance")
+                            Text(Tr.t("Log a meal to see your nutrient balance"))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         } else if let report {
                             let defCount = report.deficits.count
-                            Text(defCount == 0 ? "All nutrients on track" : "\(defCount) nutrient\(defCount == 1 ? "" : "s") running low")
-                                .font(.pulse(.caption))
+                            Text(defCount == 0 ? Tr.t("All nutrients on track") : Tr.f(defCount == 1 ? "%lld nutrient running low" : "%lld nutrients running low", defCount))
+                                .font(.pulse(size: 13))
                                 .foregroundColor(defCount == 0 ? .secondary : Pulse.nutrition)
                         } else {
-                            Text("Tap to see your nutrient breakdown")
+                            Text(Tr.t("Tap to see your nutrient breakdown"))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
@@ -85,13 +85,14 @@ struct NutrientDashboardCard: View {
                     Circle()
                         .fill(Color(hex: nutrient.level.color))
                         .frame(width: 6, height: 6)
-                    Text(nutrient.target.name)
-                        .font(.pulse(.caption))
+                    Text(Tr.t(nutrient.target.name))
+                        .font(.pulse(size: 13))
                         .foregroundColor(Pulse.textPrimary)
                         .lineLimit(1)
                     Spacer()
-                    Text("\(Int(nutrient.percentRDA))%")
+                    Text(nutrient.percentRDA > 100 ? Tr.t("Above target") : "\(Int(nutrient.percentRDA))%")
                         .font(.pulse(size: 13, weight: .bold, design: .monospaced))
+                        .lineLimit(1).minimumScaleFactor(0.7)
                         .foregroundColor(Color(hex: nutrient.level.color))
                 }
             }
@@ -125,11 +126,11 @@ struct NutrientDetailView: View {
                 }
                 .padding(16)
             }
-            .navigationTitle("Nutrients")
+            .navigationTitle(Tr.t("Nutrients"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Done")) { dismiss() }
                 }
             }
         }
@@ -149,21 +150,21 @@ struct NutrientDetailView: View {
                         .foregroundColor(Pulse.positive)
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Daily Nutrient Balance")
+                    Text(Tr.t("Daily Nutrient Balance"))
                         .font(.pulse(.headline))
                     let ok = report.nutrients.filter { $0.level == .adequate }.count
-                    Text("\(ok)/\(report.nutrients.count) nutrients at adequate levels")
-                        .font(.pulse(.caption))
+                    Text(Tr.f("%lld/%lld nutrients at adequate levels", ok, report.nutrients.count))
+                        .font(.pulse(size: 13))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
             }
 
             HStack(spacing: 10) {
-                legendPill("Good", color: "059669")
-                legendPill("Low", color: "F59E0B")
-                legendPill("Very Low", color: "DC2626")
-                legendPill("High", color: "2563EB")
+                legendPill(Tr.t("Good"), color: "059669")
+                legendPill(Tr.t("Low"), color: "FFB547")
+                legendPill(Tr.t("Very Low"), color: "A8A29E")
+                legendPill(Tr.t("High"), color: "3B82F6")
             }
         }
         .payaCard(padding: 16)
@@ -172,7 +173,7 @@ struct NutrientDetailView: View {
     private func legendPill(_ label: String, color: String) -> some View {
         HStack(spacing: 4) {
             Circle().fill(Color(hex: color)).frame(width: 6, height: 6)
-            Text(label).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+            Text(label).font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
         }
     }
 
@@ -180,7 +181,7 @@ struct NutrientDetailView: View {
 
     private var nutrientGrid: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("YOUR INTAKE VS RDA")
+            Text(Tr.t("YOUR INTAKE VS RDA"))
                 .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
@@ -194,7 +195,7 @@ struct NutrientDetailView: View {
 
     private var recommendationsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("CONSIDER SUPPLEMENTING")
+            Text(Tr.t("CONSIDER SUPPLEMENTING"))
                 .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
@@ -220,7 +221,7 @@ struct NutrientDetailView: View {
 
     private var stopSuggestionsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("REVIEW YOUR SUPPLEMENTS")
+            Text(Tr.t("REVIEW YOUR SUPPLEMENTS"))
                 .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
@@ -251,7 +252,7 @@ struct NutrientDetailView: View {
         return Group {
             if !low.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("TOP FOOD SOURCES")
+                    Text(Tr.t("TOP FOOD SOURCES"))
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
 
@@ -291,10 +292,10 @@ struct NutrientDetailView: View {
 
     private var rdaSourceNote: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("DATA SOURCE")
+            Text(Tr.t("DATA SOURCE"))
                 .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
-            Text("RDA values from the Institute of Medicine / National Academies \"Dietary Reference Intakes\" (2019 consolidated tables), adjusted for your age (\(age)) and sex (\(sex.lowercased())). Nutrient amounts are AI-estimated from food descriptions — not lab-measured. Use as directional guidance, not clinical data.")
+            Text(Tr.f("RDA values from the Institute of Medicine / National Academies \"Dietary Reference Intakes\" (2019 consolidated tables), adjusted for your age (%lld) and sex (%@). Nutrient amounts are AI-estimated from food descriptions — not lab-measured. Use as directional guidance, not clinical data.", age, sex.lowercased()))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -332,7 +333,7 @@ struct NutrientRow: View {
                         Image(systemName: nutrient.level.icon)
                             .font(.pulse(.caption))
                             .foregroundColor(Color(hex: nutrient.level.color))
-                        Text(nutrient.target.name)
+                        Text(Tr.t(nutrient.target.name))
                             .font(.pulse(size: 15, weight: .semibold))
 
                         if nutrient.isSupplemented {
@@ -353,7 +354,7 @@ struct NutrientRow: View {
                         VStack(alignment: .trailing, spacing: 1) {
                             Text("\(formatted(nutrient.todayIntake))/\(formatted(nutrient.target.rda))\(nutrient.target.unit)")
                                 .font(.pulse(size: 13, weight: .semibold, design: .monospaced))
-                            Text("\(Int(nutrient.percentRDA))% of RDA")
+                            Text(nutrient.percentRDA > 100 ? Tr.t("Above target") : Tr.f("%lld%% of RDA", Int(nutrient.percentRDA)))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Color(hex: nutrient.level.color))
                         }
@@ -386,7 +387,7 @@ struct NutrientRow: View {
 
                     if nutrient.weekPercentRDA > 0 && nutrient.weekPercentRDA != nutrient.percentRDA {
                         HStack(spacing: 4) {
-                            Text("7-day avg:")
+                            Text(Tr.t("7-day avg:"))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                             Text("\(formatted(nutrient.weekAvgIntake))\(nutrient.target.unit) (\(Int(nutrient.weekPercentRDA))%)")
@@ -410,7 +411,7 @@ struct NutrientRow: View {
                         .padding(.horizontal, 10)
 
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("FROM YOUR FOOD LOG")
+                        Text(Tr.t("FROM YOUR FOOD LOG"))
                             .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textTertiary)
                             .padding(.top, 4)
@@ -440,7 +441,7 @@ struct NutrientRow: View {
                                             .font(.pulse(size: 13, weight: .semibold, design: .monospaced))
                                             .foregroundColor(Pulse.textPrimary)
                                         let pct = nutrient.target.rda > 0 ? (item.amount / nutrient.target.rda) * 100 : 0
-                                        Text("\(Int(pct))% of RDA")
+                                        Text(pct > 100 ? Tr.t("Above target") : Tr.f("%lld%% of RDA", Int(pct)))
                                             .font(.pulse(.caption))
                                             .foregroundColor(Color(hex: nutrient.level.color))
                                     }

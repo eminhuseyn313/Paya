@@ -15,7 +15,7 @@ struct ConsistencyScoreCard: View {
             HStack {
                 Image(systemName: "checkmark.seal.fill")
                     .foregroundColor(scoreColor)
-                Text("Consistency")
+                Text(Tr.t("Consistency"))
                     .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 ZStack {
@@ -38,7 +38,7 @@ struct ConsistencyScoreCard: View {
                 .foregroundColor(Pulse.textTertiary)
 
             if weeksOfHistory > 0 && weeksOfHistory < 4 {
-                Text("Early estimate · \(weeksOfHistory) week\(weeksOfHistory == 1 ? "" : "s") of history")
+                Text(Tr.f("Early estimate · %lld weeks of history", weeksOfHistory))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
@@ -70,14 +70,14 @@ struct ConsistencyScoreCard: View {
             HStack(spacing: 16) {
                 HStack(spacing: 4) {
                     Circle().fill(scoreColor).frame(width: 5, height: 5)
-                    Text("Target: \(plannedPerWeek)/week")
+                    Text(Tr.f("Target: %lld/week", plannedPerWeek))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 HStack(spacing: 4) {
                     let avg = weekData.isEmpty ? 0 : weekData.map(\.sessions).reduce(0, +) / max(1, weekData.count)
                     Circle().fill(scoreColor.opacity(0.4)).frame(width: 5, height: 5)
-                    Text("Avg: \(avg)/week")
+                    Text(Tr.f("Avg: %lld/week", avg))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -89,17 +89,16 @@ struct ConsistencyScoreCard: View {
 
     private var scoreColor: Color {
         if score >= 80 { return Pulse.positive }
-        if score >= 50 { return Pulse.warning }
-        return Pulse.warning
+        return Pulse.hydration
     }
 
     private var scoreMessage: String {
-        if weeksOfHistory == 0 { return "Log a workout to see your consistency." }
-        if score >= 90 { return "Elite consistency. You're building a real habit." }
-        if score >= 75 { return "Strong consistency. Keep showing up." }
-        if score >= 50 { return "Decent, but there's room to improve." }
-        if score >= 25 { return "Getting started. Even 2 sessions/week builds a streak." }
-        return "Start training this week to build your score."
+        if weeksOfHistory == 0 { return Tr.t("Log a workout to see your consistency.") }
+        if score >= 90 { return Tr.t("Elite consistency. You're building a real habit.") }
+        if score >= 75 { return Tr.t("Strong consistency. Keep showing up.") }
+        if score >= 50 { return Tr.t("Decent, but there's room to improve.") }
+        if score >= 25 { return Tr.t("Getting started. Even 2 sessions/week builds a streak.") }
+        return Tr.t("Start training this week to build your score.")
     }
 
     private func compute() {

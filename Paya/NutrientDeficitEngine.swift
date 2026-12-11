@@ -83,11 +83,12 @@ enum NutrientDeficitEngine {
 
             var color: String {
                 switch self {
-                case .critical: return "EF4444"
-                case .low: return "F97316"
+                // No red for nutrients: low food-database data is not an alarm.
+                case .critical: return "A8A29E"
+                case .low: return "FFB547"
                 case .adequate: return "22C55E"
                 case .high: return "3B82F6"
-                case .excessive: return "DC2626"
+                case .excessive: return "FFB547"
                 }
             }
 

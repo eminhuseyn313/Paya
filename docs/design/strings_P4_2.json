@@ -2,7 +2,7 @@
  {
   "old": "A 10-second morning check-in shapes your readiness score and helps Paya learn your patterns. Tap to log how you feel.",
   "new": "A 10-second check-in shapes your recovery score. Tap to log how you feel.",
-  "az": ""
+  "az": "10 saniyəlik yoxlama bərpa xalınızı formalaşdırır. Necə hiss etdiyinizi qeyd etmək üçün toxunun."
  },
  {
   "old": "Low readiness — consider a lighter session",
@@ -22,12 +22,12 @@
  {
   "old": "High readiness — great recovery day",
   "new": "Recovery is high. A good day for light movement.",
-  "az": ""
+  "az": "Bərpa yüksəkdir. Yüngül hərəkət üçün yaxşı gün."
  },
  {
   "old": "Recovery day — refuel and rest",
   "new": "Rest day. Refuel and recover.",
-  "az": ""
+  "az": "İstirahət günü. Qidalanın və bərpa olun."
  },
  {
   "old": "Optimal training window",
@@ -37,22 +37,22 @@
  {
   "old": "Window passed for today",
   "new": "Your best time has passed for today",
-  "az": ""
+  "az": "Bu gün üçün ən yaxşı vaxtınız keçdi"
  },
  {
   "old": "Chtourou & Souissi (2012): neuromuscular peak at body temp max. Sedliak et al. (2009): consistent training time → 22% better strength gains.",
   "new": "Body temperature tends to peak in the late afternoon. Training at a steady time of day is linked to better strength gains in studies. Estimate, not medical.",
-  "az": ""
+  "az": "Bədən istiliyi adətən günorta sonrası ən yüksək olur. Tədqiqatlarda gündə eyni vaxtda məşq daha yaxşı güc artımı ilə əlaqələndirilir. Təxmindir, tibbi deyil."
  },
  {
   "old": "Your training times vary a lot (SD > 3h). Sedliak et al. found consistent timing yields 22% better strength gains — try to train at a similar time each day.",
   "new": "Your training times vary a lot. Consider training at a similar time each day.",
-  "az": ""
+  "az": "Məşq vaxtlarınız çox dəyişir. Hər gün oxşar vaxtda məşq etməyi düşünün."
  },
  {
   "old": "You typically train around %@ — great consistency. Keep it up for optimal circadian adaptation.",
   "new": "You usually train around %@. Great consistency. Keep it up.",
-  "az": ""
+  "az": "Adətən təxminən %@ ətrafında məşq edirsiniz. Əla ardıcıllıq. Davam edin."
  },
  {
   "old": "Take a rest day",
@@ -67,12 +67,12 @@
  {
   "old": "Elevated flare risk",
   "new": "A flare may be a little more likely",
-  "az": ""
+  "az": "Alovlanma ehtimalı bir az daha yüksək ola bilər"
  },
  {
   "old": "Flare risk trending up",
   "new": "A flare may be getting more likely",
-  "az": ""
+  "az": "Alovlanma ehtimalı artıyor ola bilər"
  },
  {
   "old": "Primed (%lld/100) — small progression nudge",
@@ -82,22 +82,22 @@
  {
   "old": "Low recovery (%lld/100)",
   "new": "Lower recovery (%lld/100)",
-  "az": ""
+  "az": "Daha aşağı bərpa (%lld/100)"
  },
  {
   "old": "Poor recovery (%lld/100)",
   "new": "Low recovery (%lld/100)",
-  "az": ""
+  "az": "Aşağı bərpa (%lld/100)"
  },
  {
   "old": "Yesterday was ~%lld%% of your recent daily average — well above your norm",
   "new": "Yesterday was about %lld%% of your usual. Go a little easier today.",
-  "az": ""
+  "az": "Dünən adi səviyyənizin təxminən %lld%% -i qədər idi. Bu gün bir az yüngül olun."
  },
  {
   "old": "Heavier than usual yesterday (TRIMP %lld)",
   "new": "Yesterday was heavier than usual",
-  "az": ""
+  "az": "Dünən adidən ağır idi"
  },
  {
   "old": "HRV trend below baseline (%@)",
@@ -107,102 +107,102 @@
  {
   "old": "Luteal phase — higher RPE expected",
   "new": "Luteal phase. Sets may feel harder.",
-  "az": ""
+  "az": "Luteal faza. Setlər daha çətin hiss oluna bilər."
  },
  {
   "old": "Averaging %@ sets/week — below the 10-set minimum for hypertrophy (Schoenfeld & Grgic 2018). Add 2-3 sets next week.",
   "new": "You average %@ sets a week. About 10 helps muscle grow. Consider adding 2-3 sets next week.",
-  "az": ""
+  "az": "Həftədə orta hesabla %@ set edirsiniz. Təxminən 10 əzələ böyüməsinə kömək edir. Gələn həftə 2-3 set əlavə etməyi düşünün."
  },
  {
   "old": "Averaging %@ sets/week — beyond MRV for most lifters. Cut 3-4 sets to improve recovery.",
   "new": "You average %@ sets a week. That is a lot. Consider 3-4 fewer sets to recover better.",
-  "az": ""
+  "az": "Həftədə orta hesabla %@ set edirsiniz. Bu çoxdur. Daha yaxşı bərpa üçün 3-4 set azaltmağı düşünün."
  },
  {
-  "old": "\"Volume spike detected\"",
-  "new": "\"Big jump in volume\"",
-  "az": ""
+  "old": "Volume spike detected",
+  "new": "Big jump in volume",
+  "az": "Həcmdə böyük sıçrayış"
  },
  {
   "old": "%.0f%% more volume than last week. Acute:chronic ratio is elevated — keep RPE moderate to manage fatigue.",
   "new": "%.0f%% more volume than last week. Consider keeping sets moderate this week.",
-  "az": ""
+  "az": "Keçən həftədən %.0f%% çox həcm. Bu həftə setləri orta səviyyədə saxlamağı düşünün."
  },
  {
   "old": "Weight hasn't moved in 4 sessions (%@ %@). Try swapping to %@ for 3-4 weeks, or add a technique intensifier (pause reps, tempo sets).",
   "new": "Weight has stayed at %@ %@ for 4 sessions. Try %@ for 3-4 weeks, or slow your reps down.",
-  "az": ""
+  "az": "Çəki 4 məşqdir %@ %@ səviyyəsində qalıb. 3-4 həftə %@ yoxlayın və ya təkrarları yavaşladın."
  },
  {
   "old": "Weight stuck at %@ %@ for 4 sessions. Try a different rep range (drop to 4-6 for a strength block, or increase to 12-15 for metabolite stress).",
   "new": "Weight has stayed at %@ %@ for 4 sessions. Try a different rep range, like 4-6 for strength or 12-15 for a pump.",
-  "az": ""
+  "az": "Çəki 4 məşqdir %@ %@ səviyyəsində qalıb. Fərqli təkrar aralığı yoxlayın: güc üçün 4-6, pump üçün 12-15."
  },
  {
   "old": "Hit top of rep range on all sets. Drop assistance to %@ %@ (%@) next session.",
   "new": "You hit the top of your rep range on every set. Try less assistance next time: %@ %@ (%@).",
-  "az": ""
+  "az": "Hər setdə təkrar aralığının yuxarısına çatdınız. Növbəti dəfə daha az dəstək yoxlayın: %@ %@ (%@)."
  },
  {
   "old": "Hit top of rep range on all sets. Move to %@ %@ (+%@) next session.",
   "new": "You hit the top of your rep range on every set. Try %@ %@ (+%@) next time.",
-  "az": ""
+  "az": "Hər setdə təkrar aralığının yuxarısına çatdınız. Növbəti dəfə %@ %@ (+%@) yoxlayın."
  },
  {
-  "old": "\"Average RPE is high\"",
-  "new": "\"Sets are feeling hard\"",
-  "az": ""
+  "old": "Average RPE is high",
+  "new": "Sets are feeling hard",
+  "az": "Setlər çətin hiss olunur"
  },
  {
   "old": "Running at RPE %.1f average across 4 weeks. Consider a deload week (reduce volume 40-50%%, keep intensity) to dissipate fatigue before pushing again.",
   "new": "Your sets have felt hard for 4 weeks (average %.1f out of 10). Consider an easier week with fewer sets, then build again.",
-  "az": ""
+  "az": "Setləriniz 4 həftədir çətin hiss olunur (orta %.1f / 10). Daha az setli yüngül həftə düşünün, sonra yenidən artırın."
  },
  {
   "old": "%lld consecutive training days. Recovery quality drops after 4-5 straight days (Kreher & Schwartz 2012). Schedule a rest day tomorrow.",
   "new": "%lld training days in a row. Consider a rest day tomorrow.",
-  "az": ""
+  "az": "Ardıcıl %lld məşq günü. Sabah istirahət gününü düşünün."
  },
  {
   "old": "Only %.0f%% of sets in the 1-5 rep range. Including 2-3 heavy compound sets per session builds strength that supports hypertrophy long-term.",
   "new": "Only %.0f%% of your sets are heavy (1-5 reps). Consider adding 2-3 heavy sets to each session.",
-  "az": ""
+  "az": "Setlərinizin yalnız %.0f%% -i ağırdır (1-5 təkrar). Hər məşqə 2-3 ağır set əlavə etməyi düşünün."
  },
  {
   "old": "%.0f%% of sets are 13+ reps. For muscle growth, Schoenfeld (2021) shows 6-12 reps are most efficient. Reserve high-rep work for finishers.",
   "new": "%.0f%% of your sets are 13+ reps. For muscle growth, 6-12 reps work well. Keep high reps for the end.",
-  "az": ""
+  "az": "Setlərinizin %.0f%% -i 13+ təkrardır. Əzələ böyüməsi üçün 6-12 təkrar yaxşıdır. Çox təkrarı sona saxlayın."
  },
  {
   "old": "Doing %@ sets/week in ~1 session. Splitting across 2 sessions improves recovery and per-set quality (Schoenfeld 2016 meta-analysis).",
   "new": "You do %@ sets a week in about 1 session. Consider splitting them over 2 sessions.",
-  "az": ""
+  "az": "Həftədə təxminən 1 məşqdə %@ set edirsiniz. Onları 2 məşqə bölməyi düşünün."
  },
  {
-  "old": "\"Steps during a deficit\"",
-  "new": "\"Steps while eating less\"",
-  "az": ""
+  "old": "Steps during a deficit",
+  "new": "Steps while eating less",
+  "az": "Az yeyərkən addımlar"
  },
  {
   "old": "The morning after alcohol your HRV runs about %lld ms lower than your usual.",
   "new": "The morning after alcohol your heart rate variability runs about %lld ms lower than your usual.",
-  "az": ""
+  "az": "Alkoqoldan sonrakı səhər ürək dərəbliyi dəyişkənliyiniz adidən təxminən %lld ms aşağı olur."
  },
  {
   "old": "Two days after, your HRV is still about %lld ms lower.",
   "new": "Two days after, your heart rate variability is still about %lld ms lower.",
-  "az": ""
+  "az": "İki gün sonra ürək dərəbliyi dəyişkənliyiniz hələ də təxminən %lld ms aşağıdır."
  },
  {
   "old": "More drinks went with a bigger HRV drop the next morning",
   "new": "More drinks went with a bigger drop in heart rate variability the next morning",
-  "az": ""
+  "az": "Daha çox içki ertəsi səhər ürək dərəbliyi dəyişkənliyində daha böyük düşüşlə getdi"
  },
  {
   "old": "Your readiness score is not changed - this only sets an expectation for the next days.",
   "new": "Your recovery score is not changed. This only sets an expectation for the next days.",
-  "az": ""
+  "az": "Bərpa xalınız dəyişmir. Bu yalnız növbəti günlər üçün gözlənti yaradır."
  },
  {
   "old": "Run 30 alcohol-free days, then compare your HRV, resting heart rate and REM with this month's pattern.",
@@ -210,19 +210,19 @@
   "az": "30 gün alkoqolsuz yaşayın. Sonra yuxunuzun və ürək dərəbliyinizin dəyişib-dəyişmədiyinə baxın."
  },
  {
-  "old": "\"No alcohol for 30 days. Compare HRV, resting heart rate and REM sleep with the month before.\"",
-  "new": "\"No alcohol for 30 days. Then compare your sleep and heart rate with the month before.\"",
-  "az": ""
+  "old": "No alcohol for 30 days. Compare HRV, resting heart rate and REM sleep with the month before.",
+  "new": "No alcohol for 30 days. Then compare your sleep and heart rate with the month before.",
+  "az": "30 gün alkoqolsuz. Sonra yuxunuzu və ürək dərəbliyinizi əvvəlki ayla müqayisə edin."
  },
  {
   "old": "your sets feel harder (higher RPE) for the same training.",
   "new": "your sets feel harder for the same training.",
-  "az": ""
+  "az": "eyni məşqdə setləriniz daha çətin hiss olunur."
  },
  {
   "old": "a long-running shortfall is already part of your baseline, so only extra debt shows up here.",
   "new": "a long-running shortfall is already part of your normal, so only extra debt shows up here.",
-  "az": ""
+  "az": "uzun müddətli çatışmazlıq artıq adi səviyyənizin bir hissəsidir, ona görə burada yalnız əlavə borc görünür."
  },
  {
   "old": "Needs effort (RPE) logged on your sets and a session length. Sleep delay is estimated from in-bed time and is rough.",
@@ -232,42 +232,42 @@
  {
   "old": "On high-stress days you drink",
   "new": "On stressful days you drink",
-  "az": ""
+  "az": "Stresli günlərdə içirsiniz"
  },
  {
   "old": "On high-stress days you take in",
   "new": "On stressful days you take in",
-  "az": ""
+  "az": "Stresli günlərdə qəbul edirsiniz"
  },
  {
   "old": "On high-stress days you eat",
   "new": "On stressful days you eat",
-  "az": ""
+  "az": "Stresli günlərdə yeyirsiniz"
  },
  {
-  "old": "Tr.t(\"high-stress days\")",
-  "new": "Tr.t(\"stressful days\")",
-  "az": ""
+  "old": "high-stress days",
+  "new": "stressful days",
+  "az": "stresli günlər"
  },
  {
   "old": "The high-stress tag is your own call and tends to be used on unusual days, so part of this may be the kind of day it is, not stress itself.",
   "new": "The stress tag is your own call and tends to be used on unusual days, so part of this may be the kind of day it is, not stress itself.",
-  "az": ""
+  "az": "Stress etiketi sizin öz seçiminizdir və adətən qeyri-adi günlərdə istifadə olunur, ona görə bunun bir hissəsi günün xarakteri ola bilər, stressin özü yox."
  },
  {
-  "old": "\"a high-stress day\"",
-  "new": "\"a stressful day\"",
-  "az": ""
+  "old": "a high-stress day",
+  "new": "a stressful day",
+  "az": "stresli gün"
  },
  {
   "old": "No calorie deficit in your last 4 weeks of food logs, so there is nothing to compensate for.",
   "new": "No calorie gap in your last 4 weeks of food logs, so there is nothing to make up.",
-  "az": ""
+  "az": "Son 4 həftəlik qida qeydlərində kalori fərqi yoxdur, ona görə bərpa ediləcək bir şey yoxdur."
  },
  {
   "old": "Your deficit has shrunk by roughly",
   "new": "Your calorie gap has shrunk by roughly",
-  "az": ""
+  "az": "Kalori fərqiniz təxminən azalıb:"
  },
  {
   "old": "A lapse means 2 or more days with no meal, drink or check-in logged. Days you simply forgot to log count the same as days you skipped.",
@@ -275,84 +275,84 @@
   "az": "Fasilə, heç nə qeyd olunmayan 2 və ya daha çox gündür."
  },
  {
-  "old": "Tr.t(\"logging lapses\")",
-  "new": "Tr.t(\"logging pauses\")",
-  "az": ""
+  "old": "logging lapses",
+  "new": "logging pauses",
+  "az": "qeyd fasilələri"
  },
  {
   "old": "A steady bedtime and a calm, dark room are the usual first steps for broken sleep. If it persists, discuss it with your clinician.",
   "new": "Try a steady bedtime and a calm, dark room. If broken sleep lasts, talk to your doctor.",
-  "az": ""
+  "az": "Sabit yuxu vaxtı və sakit, qaranlıq otaq yoxlayın. Kəsik yuxu davam edərsə, həkiminizlə danışın."
  },
  {
   "old": "Ask your clinician whether timing can move. Do not change a dose or interval on your own.",
   "new": "Ask your doctor before moving a dose. Do not change it on your own.",
-  "az": ""
+  "az": "Dozanı dəyişməzdən əvvəl həkiminizdən soruşun. Özbaşına dəyişməyin."
  },
  {
   "old": "A lasting rise in morning stiffness is worth telling your clinician about.",
   "new": "If morning stiffness stays higher, tell your doctor.",
-  "az": ""
+  "az": "Səhər sərtliyi yüksək qalarsa, həkiminizə deyin."
  },
  {
-  "old": "Tr.f(\"HRV %@ ms\"",
-  "new": "Tr.f(\"heart rate variability %@ ms\"",
-  "az": ""
+  "old": "HRV %@ ms",
+  "new": "heart rate variability %@ ms",
+  "az": "ürək dərəbliyi dəyişkənliyi %@ ms"
  },
  {
   "old": "Consider a rest day, fluids and easier movement. Ask your clinician whether to hold any medication during an infection - do not stop it on your own. Contact a clinician if you have a fever or trouble breathing.",
   "new": "Consider a rest day, fluids and easier movement.",
-  "az": ""
+  "az": "İstirahət günü, maye və yüngül hərəkəti düşünün."
  },
  {
   "old": "Paya's own rule, not a diagnosis.",
   "new": "Paya's own rule. If this worries you, talk to your doctor.",
-  "az": ""
+  "az": "Bu Payanın öz qaydasıdır. Bu sizi narahat edirsə, həkiminizlə danışın."
  },
  {
   "old": "No illness signature today: your resting heart rate, HRV, breathing and temperature are close to your normal.",
   "new": "No sign of illness today: your resting heart rate, heart rate variability, breathing and temperature are close to your normal.",
-  "az": ""
+  "az": "Bu gün xəstəlik əlaməti yoxdur: istirahət ürək dərəbliyi, ürək dərəbliyi dəyişkənliyi, nəfəs və temperatur adi səviyyənizə yaxındır."
  },
  {
   "old": "Joint pain is up without a body-wide illness signature, which looks more like a flare than an infection.",
   "new": "Joint pain is up without body-wide signals, which looks more like a flare than an infection.",
-  "az": ""
+  "az": "Oynaq ağrısı bədən üzrə əlamətlər olmadan artıb, bu infeksiyadan çox alovlanmaya bənzəyir."
  },
  {
   "old": "with poor air quality",
   "new": "with bad air",
-  "az": ""
+  "az": "pis havalı yerə"
  },
  {
   "old": "Readiness scores, sleep analysis",
   "new": "Recovery scores, sleep analysis",
-  "az": ""
+  "az": "Bərpa xalları, yuxu təhlili"
  },
  {
   "old": "Notified at 9 AM on elevated-risk days",
   "new": "Notified at 9 AM when a flare may be more likely",
-  "az": ""
+  "az": "Alovlanma ehtimalı daha yüksək olanda saat 9-da xəbərdarlıq"
  },
  {
   "old": "readiness insights",
   "new": "recovery insights",
-  "az": ""
+  "az": "bərpa təhlilləri"
  },
  {
   "old": "Enables flare-risk detection and flare-day load reductions — watches HRV, sleep,",
   "new": "Helps spot when a flare may be more likely and lowers loads on flare days. Watches heart rate variability, sleep,",
-  "az": ""
+  "az": "Alovlanma ehtimalının nə vaxt artdığını görməyə kömək edir və alovlanma günlərində yükü azaldır. Ürək dərəbliyi dəyişkənliyi, yuxu,"
  },
  {
   "old": "Enables flare-risk tracking and joint-safe load adjustments",
   "new": "Helps spot when a flare may be more likely and adjusts loads to be gentler on joints",
-  "az": ""
+  "az": "Alovlanma ehtimalının nə vaxt artdığını görməyə kömək edir və yükləri oynaqlara daha yumşaq edir"
  },
  {
   "old": "Flag threshold is Paya's own heuristic.",
   "new": "The flag level is Paya's own rule.",
-  "az": ""
+  "az": "Bayraq səviyyəsi Payanın öz qaydasıdır."
  },
  {
   "old": "Readiness",
@@ -362,17 +362,17 @@
  {
   "old": "Slightly below optimal",
   "new": "A little below the usual 7-9 h",
-  "az": ""
+  "az": "Adi 7-9 saatdan bir az aşağı"
  },
  {
   "old": "Within recommended range",
   "new": "Within the usual 7-9 h",
-  "az": ""
+  "az": "Adi 7-9 saat daxilində"
  },
  {
   "old": "Below recommended 7-9h",
   "new": "Below the usual 7-9 h",
-  "az": ""
+  "az": "Adi 7-9 saatdan aşağı"
  },
  {
   "old": "Estimate, not medical.",

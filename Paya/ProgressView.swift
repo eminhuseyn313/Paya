@@ -357,7 +357,7 @@ struct BodySignalsCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Text("Based on today's heart rate against logged meals and water — patterns worth noticing, not a diagnosis.")
+            Text("Based on today's heart rate against logged meals and water — patterns worth noticing. Estimate, not medical.")
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .padding(.top, 2)
@@ -397,9 +397,7 @@ struct ProgressStatsRow: View {
                     : String(format: "%.1f", useLbs ? vm.totalWeightChange * 2.20462 : vm.totalWeightChange),
                 label: useLbs ? "lbs Change" : "kg Change",
                 icon: "arrow.up.arrow.down",
-                color: vm.totalWeightChange <= 0
-                    ? Pulse.positive
-                    : Pulse.warning,
+                color: Pulse.hydration,
                 action: { onSelectSection(.body) }
             )
         }
@@ -448,11 +446,18 @@ struct ProgressWeightChart: View {
     private var unit: String { useLbs ? "lbs" : "kg" }
     private func convert(_ kg: Double) -> Double { useLbs ? kg * 2.20462 : kg }
 
+    /// Y range hugs the data (min-1 ... max+1) so the line is never flat against a 0 baseline.
+    private var weightDomain: ClosedRange<Double> {
+        let vals = vm.last30Weights.map { convert($0.weightKg) }
+        guard let lo = vals.min(), let hi = vals.max() else { return 0...1 }
+        return (lo - 1)...(hi + 1)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Body Weight")
+                    Text(Tr.t("Body Weight"))
                         .font(.pulse(size: 15, weight: .semibold))
                     if !vm.weightLogs.isEmpty {
                         HStack(spacing: 8) {
@@ -460,17 +465,17 @@ struct ProgressWeightChart: View {
                                         convert(vm.weightLogs.last?.weightKg ?? 0), Tr.t(unit)))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
-                            Text(Tr.f("%+.1f %@ total",
-                                        convert(vm.totalWeightChange), Tr.t(unit)))
-                                .font(.pulse(.caption))
-                                .foregroundColor(vm.totalWeightChange <= 0
-                                    ? Pulse.positive
-                                    : Pulse.warning)
+                            if vm.weightLogs.count >= 2 {
+                                Text(Tr.f("%+.1f %@ total",
+                                            convert(vm.totalWeightChange), Tr.t(unit)))
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.textSecondary)
+                            }
                         }
                     }
                 }
                 Spacer()
-                Text("Last 30 entries")
+                Text(Tr.t("Last 30 entries"))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
@@ -478,7 +483,7 @@ struct ProgressWeightChart: View {
             if vm.last30Weights.isEmpty {
                 EmptyChartPlaceholder(
                     icon: "scalemass.fill",
-                    message: "Log your weight to see the trend"
+                    message: Tr.t("Log your weight to see the trend")
                 )
             } else {
                 Chart(vm.last30Weights, id: \.id) { entry in
@@ -514,12 +519,12 @@ struct ProgressWeightChart: View {
                 }
                 .frame(height: 85)
                 .chartXAxis {
-                    AxisMarks(values: .stride(by: .day, count: 7)) {
-                        AxisValueLabel(format: .dateTime.day().month())
+                    AxisMarks(values: .automatic(desiredCount: 4)) {
+                        AxisValueLabel(format: .dateTime.month(.abbreviated).day(), centered: false)
                             .font(.pulse(.caption))
                     }
                 }
-                .chartYScale(domain: .automatic(includesZero: false))
+                .chartYScale(domain: weightDomain)
                 .chartYAxis {
                     AxisMarks(position: .trailing,
                               values: .automatic(desiredCount: 4)) {
@@ -531,19 +536,13 @@ struct ProgressWeightChart: View {
 
             if vm.weightLogs.count >= 2 {
                 HStack(spacing: 6) {
-                    Image(systemName: vm.weeklyWeightChange <= 0
-                          ? "arrow.down.circle.fill"
-                          : "arrow.up.circle.fill")
-                        .foregroundColor(vm.weeklyWeightChange <= 0
-                            ? Pulse.positive
-                            : Pulse.warning)
+                    Image(systemName: "scalemass")
+                        .foregroundColor(Pulse.textTertiary)
                         .font(.pulse(.caption))
-                    Text(Tr.f("%+.2f %@ this week",
+                    Text(Tr.f("%+.1f %@ over the last 7 entries",
                                 convert(vm.weeklyWeightChange), Tr.t(unit)))
                         .font(.pulse(.caption))
-                        .foregroundColor(vm.weeklyWeightChange <= 0
-                            ? Pulse.positive
-                            : Pulse.warning)
+                        .foregroundColor(Pulse.textSecondary)
                     Spacer()
                 }
             }
@@ -553,7 +552,7 @@ struct ProgressWeightChart: View {
                     Image(systemName: "arrow.up.right.circle")
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
-                    Text("If this pace continues: ~\(String(format: "%.1f", convert(projection.projectedIn4Weeks)))\(unit) in 4 weeks, ~\(String(format: "%.1f", convert(projection.projectedIn8Weeks)))\(unit) in 8. A straight-line estimate, not a guarantee.")
+                    Text(Tr.f("If this pace continues: ~%.1f %@ in 4 weeks, ~%.1f %@ in 8. A straight-line estimate, not a guarantee.", convert(projection.projectedIn4Weeks), Tr.t(unit), convert(projection.projectedIn8Weeks), Tr.t(unit)))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)

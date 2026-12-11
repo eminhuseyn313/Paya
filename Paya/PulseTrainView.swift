@@ -335,7 +335,7 @@ struct PulseTrainView: View {
                         if liveActive {
                             if appState.flareEngineEnabled {
                                 Button { showFlareToggle = true } label: {
-                                    Label(appState.isFlareDay ? "Flare on" : "Flare", systemImage: appState.isFlareDay ? "exclamationmark.triangle.fill" : "exclamationmark.triangle")
+                                    Label(appState.isFlareDay ? "Flare day on" : "Flare day", systemImage: appState.isFlareDay ? "flame.fill" : "flame")
                                 }
                             }
                             Button(role: .destructive) { showDiscardConfirm = true } label: {
@@ -394,17 +394,19 @@ struct PulseTrainView: View {
                     if appState.flareEngineEnabled && !liveActive {
                         Button { showFlareToggle = true } label: {
                             HStack(spacing: 5) {
-                                Image(systemName: appState.isFlareDay ? "exclamationmark.triangle.fill" : "exclamationmark.triangle")
-                                    .font(.pulse(.caption))
-                                // Icon only while training: the bar is slim.
-                                if !liveActive {
-                                    Text(appState.isFlareDay ? "Flare on" : "Flare")
-                                        .font(.pulse(.caption))
-                                }
+                                Image(systemName: appState.isFlareDay ? "flame.fill" : "flame")
+                                    .font(.pulse(size: 13, weight: .semibold))
+                                Text(appState.isFlareDay ? "Flare day on" : "Flare day")
+                                    .font(.pulse(size: 13, weight: .semibold))
+                                    .lineLimit(1)
                             }
-                            .foregroundColor(appState.isFlareDay ? Pulse.warning : Pulse.textSecondary)
-                            .padding(.horizontal, 4)
+                            .foregroundColor(appState.isFlareDay ? Pulse.energyText : Pulse.textSecondary)
+                            .padding(.horizontal, 10)
+                            .frame(minHeight: 36)
+                            .background(Capsule().fill(Pulse.energy.opacity(appState.isFlareDay ? 0.14 : 0.06)))
+                            .overlay(Capsule().stroke(Pulse.energy.opacity(0.3), lineWidth: 1))
                             .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                         }
                         .accessibilityLabel(appState.isFlareDay ? "Flare day is on" : "Flare day")
                     }
@@ -790,13 +792,13 @@ struct PulseTrainView: View {
             // Flare warning
             if appState.flareEngineEnabled && appState.isFlareDay && !appState.flareWarningText.isEmpty {
                 HStack(spacing: 6) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.pulse(.caption))
-                        .foregroundColor(Pulse.warning)
+                    Image(systemName: "flame.fill")
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.energyText)
                     Text(appState.flareWarningText)
-                        .font(.pulse(.caption))
-                        .foregroundColor(Pulse.warning)
-                        .lineLimit(2)
+                        .font(.pulse(size: 13, weight: .regular))
+                        .foregroundColor(Pulse.textPrimary)
+                        .lineLimit(3)
                 }
                 .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -837,18 +839,19 @@ struct PulseTrainView: View {
                 if (adjustment.severity == .caution || adjustment.severity == .deload) && vm.fullExerciseCountBeforeQuickMode == nil {
                     Button { vm.applyQuickSessionMode() } label: {
                         HStack(spacing: 8) {
-                            Image(systemName: "bolt.fill").font(.pulse(.caption)).foregroundColor(Pulse.ai)
-                            Text("Shorter option: 20 min, big lifts only").font(.pulse(.caption)).foregroundColor(Pulse.aiText)
+                            Image(systemName: "bolt.fill").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.energyText)
+                            Text("Shorter option: 20 min, big lifts only").font(.pulse(size: 13, weight: .regular)).foregroundColor(Pulse.textSecondary)
+                                .multilineTextAlignment(.leading)
                             Spacer()
-                            Text("Use shorter").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.onFill)
+                            Text("Use shorter").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.energyText)
                                 .padding(.horizontal, 10).padding(.vertical, 8)
-                                .background(Pulse.ai).clipShape(Capsule())
+                                .overlay(Capsule().stroke(Pulse.energy.opacity(0.5), lineWidth: 1))
                         }
                     }
                     .buttonStyle(PulsePress())
                     .padding(10)
                     .frame(minHeight: 44)
-                    .background(Pulse.ai.opacity(0.06))
+                    .background(Pulse.surfaceFallback)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
             }
@@ -993,6 +996,14 @@ struct PulseRecoveryBadge: View {
     @State private var expanded = false
     @State private var showGlossary = false
 
+    /// Calm one-line summary, no negative number up front.
+    static func headline(_ a: RecoveryAdjuster.Adjustment) -> String {
+        let pct = abs(Int(((a.multiplier - 1.0) * 100).rounded()))
+        if a.multiplier > 1.0 { return Tr.f("Ready for a small step up (about %lld%% more)", pct) }
+        if a.severity == .deload { return Tr.f("Easier day suggested (about %lld%% less)", pct) }
+        return Tr.f("Lighter day suggested (about %lld%% less)", pct)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             Button {
@@ -1000,18 +1011,17 @@ struct PulseRecoveryBadge: View {
                 Haptics.light()
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: adjustment.severity.icon)
-                        .font(.pulse(.caption))
-                        .foregroundColor(adjustment.severity.color)
-                    Text(adjustment.multiplier > 1.0 ? Pulse.state(.recovery, 85).label : Tr.t(adjustment.severity.label))
-                        .font(.pulse(size: 13, weight: .bold))
+                    Image(systemName: adjustment.multiplier > 1.0 ? "arrow.up.circle" : "leaf")
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.energyText)
+                    Text(verbatim: PulseRecoveryBadge.headline(adjustment))
+                        .font(.pulse(size: 13, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
-                    Text(adjustment.signedPercentLabel)
-                        .font(.pulse(size: 13, weight: .bold))
-                        .foregroundColor(Pulse.text(on: adjustment.severity.color))
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     Text(Tr.f(adjustment.reasons.count == 1 ? "%lld reason" : "%lld reasons", adjustment.reasons.count))
-                        .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                        .font(.pulse(size: 13, weight: .regular)).foregroundColor(Pulse.textSecondary)
                     Image(systemName: expanded ? "chevron.up" : "chevron.down")
                         .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
                 }
@@ -1024,8 +1034,9 @@ struct PulseRecoveryBadge: View {
                     ForEach(adjustment.reasons) { reason in
                         HStack(spacing: 8) {
                             Image(systemName: reason.icon).font(.pulse(.caption))
-                                .foregroundColor(adjustment.severity.color).frame(width: 16)
+                                .foregroundColor(Pulse.energyText).frame(width: 16)
                             Text(Tr.t(reason.text)).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     Button { showGlossary = true } label: {
@@ -1041,11 +1052,11 @@ struct PulseRecoveryBadge: View {
         }
         .sheet(isPresented: $showGlossary) { GlossarySheet() }
         .padding(12)
-        .background(adjustment.severity.color.opacity(0.06))
+        .background(Pulse.energy.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.sm))
         .overlay(
             RoundedRectangle(cornerRadius: Pulse.Radius.sm)
-                .stroke(adjustment.severity.color.opacity(0.15), lineWidth: 0.5)
+                .stroke(Pulse.energy.opacity(0.2), lineWidth: 0.5)
         )
     }
 }

@@ -385,7 +385,7 @@ struct EnergyAfterSection: View {
     @Binding var energy: Int?
 
     let options: [(id: Int, icon: String, label: String, color: String)] = [
-        (1, "battery.25", "Drained", "DC2626"),
+        (1, "battery.25", "Drained", "4A9BFF"),
         (2, "battery.50", "OK", "D97706"),
         (3, "battery.100", "Energized", "059669")
     ]
@@ -406,20 +406,18 @@ struct EnergyAfterSection: View {
                         VStack(spacing: 4) {
                             Image(systemName: option.icon)
                                 .font(.title3)
-                                .foregroundColor(energy == option.id
-                                    ? Pulse.onFill
-                                    : Color(hex: option.color))
+                                .foregroundColor(Pulse.textPrimary)
                             Text(Tr.t(option.label))
                                 .font(.pulse(size: 13, weight: .bold))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
-                                .foregroundColor(energy == option.id ? Pulse.onFill : .primary)
+                                .foregroundColor(Pulse.textPrimary)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .frame(minHeight: 44)
                         .background(energy == option.id
-                            ? Color(hex: option.color)
+                            ? Color(hex: option.color).opacity(0.45)
                             : Pulse.surfaceElevatedFallback)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                     }

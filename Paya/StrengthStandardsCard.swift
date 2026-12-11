@@ -140,14 +140,14 @@ struct StrengthStandardsCard: View {
             HStack {
                 Image(systemName: "chart.bar.xaxis.ascending")
                     .foregroundColor(Pulse.hydration)
-                Text("Strength Standards")
+                Text(Tr.t("Strength Standards"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(Pulse.textPrimary)
                 Spacer()
             }
 
             if standards.isEmpty {
-                Text("Log compound lifts (bench, squat, deadlift, OHP, rows) to see your strength level")
+                Text(Tr.t("Log compound lifts (bench, squat, deadlift, OHP, rows) to see your strength level"))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                     .frame(maxWidth: .infinity)
@@ -157,7 +157,7 @@ struct StrengthStandardsCard: View {
                     StandardRow(standard: standard, useLbs: appState.profile.prefersLbs)
                 }
 
-                Text("Based on your best estimated 1-rep max vs bodyweight (popular strength-standards ratios).")
+                Text(Tr.t("Based on your best estimated 1-rep max vs bodyweight (popular strength-standards ratios)."))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
@@ -215,7 +215,7 @@ private struct StandardRow: View {
             }
 
             HStack {
-                Text(standard.level.rawValue)
+                Text(Tr.t(standard.level.rawValue))
                     .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(standard.level.color)
                 Text("· " + Tr.f("%.1f× bodyweight", standard.bwRatio))
@@ -223,11 +223,11 @@ private struct StandardRow: View {
                     .foregroundColor(Pulse.textTertiary)
                 Spacer()
                 if let next = standard.nextThreshold, let name = nextLevelName {
-                    Text("+\(Int((disp(next) - disp(standard.e1rm)).rounded())) \(unit) to \(name)")
+                    Text(Tr.f("+%lld %@ to %@", Int((disp(next) - disp(standard.e1rm)).rounded()), Tr.t(unit), Tr.t(name)))
                         .font(.pulse(size: 13, weight: .semibold))
                         .foregroundColor(Pulse.nutrition)
                 } else {
-                    Text("Top level reached")
+                    Text(Tr.t("Top level reached"))
                         .font(.pulse(size: 13, weight: .semibold))
                         .foregroundColor(Pulse.positive)
                 }

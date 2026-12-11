@@ -36,7 +36,8 @@ class ProgressViewModel {
             predicate: #Predicate<BodyWeightLog> { $0.profileId == pid },
             sortBy: [SortDescriptor(\.date)]
         )
-        weightLogs = (try? context.fetch(descriptor)) ?? []
+        // Ignore bogus entries (0 / tiny values from failed imports) so charts and totals stay honest.
+        weightLogs = ((try? context.fetch(descriptor)) ?? []).filter { $0.weightKg >= 20 && $0.weightKg <= 400 }
     }
 
     // MARK: - Sessions

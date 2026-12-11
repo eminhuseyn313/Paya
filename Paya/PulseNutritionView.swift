@@ -220,9 +220,13 @@ struct PulseNutritionView: View {
 
         let proteinLeft = max(0, Int(proteinTarget - protein))
         let caloriesLeft = Int(calorieTarget - calories)
-        let leftLine = caloriesLeft >= 0
-            ? Tr.f("Left today: %lld g protein · %lld kcal", proteinLeft, caloriesLeft)
-            : Tr.f("Protein left: %lld g · %lld kcal over target", proteinLeft, -caloriesLeft)
+        // Never lead with a negative number: protein first, calories only while there is room.
+        let leftLine: String = {
+            if proteinLeft == 0 { return caloriesLeft >= 0 ? Tr.f("Protein goal reached · %lld kcal left", caloriesLeft) : Tr.t("Protein goal reached") }
+            return caloriesLeft >= 0
+                ? Tr.f("%lld g to go · %lld kcal left", proteinLeft, caloriesLeft)
+                : Tr.f("%lld g protein to go", proteinLeft)
+        }()
 
         return VStack(spacing: 10) {
         HStack(spacing: 28) {
@@ -248,7 +252,7 @@ struct PulseNutritionView: View {
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
-                Text("Protein")
+                Text("P · Protein")
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.nutrition)
             }
@@ -282,7 +286,7 @@ struct PulseNutritionView: View {
         }
         .frame(maxWidth: .infinity)
         Text(verbatim: leftLine)
-            .font(.pulse(size: 15, weight: .semibold, design: .rounded))
+            .font(.pulse(size: 20, weight: .bold, design: .rounded))
             .foregroundColor(Pulse.textPrimary)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)

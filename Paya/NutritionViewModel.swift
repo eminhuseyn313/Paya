@@ -155,6 +155,10 @@ class NutritionViewModel {
         var seen: Set<String> = []
         var unique: [MealLog] = []
         for meal in recent {
+            // Skip junk rows (no name, or nothing logged: 0 kcal and 0 protein).
+            let hasName = !meal.food.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                || !meal.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            if !hasName || (meal.calories <= 0 && meal.protein <= 0) { continue }
             let key = "\(meal.name)|\(meal.food)"
             if !seen.contains(key) {
                 seen.insert(key)

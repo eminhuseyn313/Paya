@@ -128,20 +128,21 @@ struct TodayMuscleMap: View {
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 14) {
-            BodyFigureView(isFront: true, regionColors: regions, fillOpacity: 0.65, height: 150)
-            BodyFigureView(isFront: false, regionColors: regions, fillOpacity: 0.65, height: 150)
+        HStack(alignment: .center, spacing: 10) {
+            BodyFigureView(isFront: true, regionColors: regions, fillOpacity: 0.65, height: 120)
+            BodyFigureView(isFront: false, regionColors: regions, fillOpacity: 0.65, height: 120)
             VStack(alignment: .leading, spacing: 6) {
                 Text(Tr.t("Muscles today"))
                     .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textSecondary)
                 ForEach(Array(muscleNames.prefix(5)), id: \.self) { name in
-                    HStack(spacing: 6) {
-                        Circle().fill(color).frame(width: 8, height: 8)
+                    HStack(alignment: .top, spacing: 6) {
+                        Circle().fill(color).frame(width: 8, height: 8).padding(.top, 5)
                         Text(verbatim: name)
                             .font(.pulse(size: 14, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
-                            .lineLimit(1)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if muscleNames.count > 5 {
@@ -150,7 +151,7 @@ struct TodayMuscleMap: View {
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
     }

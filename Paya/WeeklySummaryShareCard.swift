@@ -189,11 +189,11 @@ struct WeeklySummaryShareCard: View {
                 HStack {
                     Text("Paya")
                         .font(.pulse(size: 15, weight: .black))
-                        .foregroundColor(.white.opacity(0.6))
+                        .foregroundColor(.white.opacity(0.7))
                     Spacer()
                     Text("Weekly Report")
                         .font(.pulse(.caption))
-                        .foregroundColor(.white.opacity(0.6))
+                        .foregroundColor(.white.opacity(0.7))
                 }
                 HStack(alignment: .firstTextBaseline) {
                     Text(name)
@@ -266,7 +266,7 @@ struct WeeklySummaryShareCard: View {
             HStack {
                 Text("Tracked with Paya — 100% on-device")
                     .font(.pulse(.caption))
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundColor(.white.opacity(0.65))
                 Spacer()
                 Image(systemName: "lock.shield.fill")
                     .font(.pulse(.caption))

@@ -378,7 +378,7 @@ struct PulseDashboardView: View {
             }
             Button("Not now", role: .cancel) {}
         } message: {
-            Text("Paya reads your sleep, heart rate, HRV, steps, weight and workouts to personalize training, recovery and nutrition. It writes back only your weight and completed workouts. Your data stays on your device and is never sold.")
+            Text("Paya reads your sleep, heart rate, heart rate variability, steps, weight and workouts to personalize training, recovery and nutrition. It writes back only your weight and completed workouts. Your data stays on your device and is never sold.")
         }
     }
 

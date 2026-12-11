@@ -686,20 +686,20 @@ struct MealSuggestionCard: View {
             HStack(spacing: 6) {
                 Image(systemName: "fork.knife.circle.fill")
                     .foregroundColor(Pulse.positive)
-                Text("What to Eat Next")
+                Text(Tr.t("What to Eat Next"))
                     .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
-                Text("\(Int(remainingProtein))g protein left")
+                Text(Tr.f("%lld g protein left", Int(remainingProtein)))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
             if remainingProtein <= 0 {
-                Text("Protein target hit for today — nice work.")
+                Text(Tr.t("Protein target hit for today — nice work."))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             } else if suggestions.isEmpty {
-                Text("No matching options for your diet preference right now.")
+                Text(Tr.t("No matching options for your diet preference right now."))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             } else {
@@ -707,9 +707,9 @@ struct MealSuggestionCard: View {
                     ForEach(suggestions) { option in
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(option.name)
+                                Text(Tr.t(option.name))
                                     .font(.pulse(.caption))
-                                Text("\(option.servingNote) · \(Int(option.proteinG))g protein · \(Int(option.calories)) kcal")
+                                Text(Tr.f("%@ · %lld g protein · %lld kcal", Tr.t(option.servingNote), Int(option.proteinG), Int(option.calories)))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
@@ -721,6 +721,7 @@ struct MealSuggestionCard: View {
                                 Image(systemName: "plus.circle.fill")
                                     .font(.title3)
                                     .foregroundColor(Pulse.positive)
+                                    .frame(minWidth: 44, minHeight: 44)
                             }
                             .buttonStyle(PulsePress())
                         }

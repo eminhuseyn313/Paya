@@ -315,17 +315,11 @@ struct SleepScoreCard: View {
                         scoreRing(st)
                         stageColumn
                     }
-                    HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "lightbulb.fill").foregroundColor(Pulse.nutrition)
-                        Text(verbatim: st.sentence ?? "")
-                            .font(.pulse(.bodySm))
-                            .foregroundColor(Pulse.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Pulse.ai.opacity(0.10))
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    Text(verbatim: st.sentence ?? "")
+                        .font(.pulse(.bodySm))
+                        .foregroundColor(Pulse.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     footnote
                 }
                 .pulseCard(tint: Pulse.ai, radius: 24, padding: 16)
@@ -487,10 +481,10 @@ struct StressCard: View {
                 }
                 .pulseCard(tint: st.color, radius: 24, padding: 16)
             } else if validDays < StressEngine.minDays {
-                MetricEmptyCard(title: Tr.t("Body stress (estimate)"), icon: "brain.head.profile", tint: Pulse.nutrition,
+                MetricEmptyCard(title: Tr.t("Body stress (estimate)"), icon: "brain.head.profile", tint: Pulse.ai,
                                 message: Tr.f("Needs 7 days of watch data (%lld so far)", validDays))
             } else {
-                MetricEmptyCard(title: Tr.t("Body stress (estimate)"), icon: "brain.head.profile", tint: Pulse.nutrition,
+                MetricEmptyCard(title: Tr.t("Body stress (estimate)"), icon: "brain.head.profile", tint: Pulse.ai,
                                 message: Tr.t("No data yet. Wear your watch."))
             }
         }
@@ -563,10 +557,11 @@ struct MetricEmptyCard: View {
                 .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textSecondary)
                 .textCase(.uppercase)
-            HStack(spacing: 14) {
-                Circle().stroke(tint.opacity(0.25), style: StrokeStyle(lineWidth: 8, dash: [3, 6]))
-                    .frame(width: 56, height: 56)
-                    .overlay(Image(systemName: icon).foregroundColor(tint.opacity(0.7)))
+            HStack(spacing: 12) {
+                Image(systemName: icon)
+                    .font(.pulse(size: 20, weight: .semibold))
+                    .foregroundColor(tint)
+                    .frame(width: 32)
                 Text(verbatim: message)
                     .font(.pulse(.bodySm))
                     .foregroundColor(Pulse.textSecondary)

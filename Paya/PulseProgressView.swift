@@ -164,7 +164,7 @@ struct PulseProgressView: View {
                         }
 
                         // Tab-bar-safe bottom space.
-                        Spacer().frame(height: 40)
+                        Spacer().frame(height: 96)
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
@@ -474,9 +474,9 @@ struct PulseProgressView: View {
                 )
             }
 
-            if viewModel.totalWeightChange != 0 {
+            if viewModel.weightLogs.count >= 2 && viewModel.totalWeightChange != 0 {
                 HStack(spacing: 8) {
-                    Image(systemName: viewModel.totalWeightChange > 0 ? "arrow.up.right" : "arrow.down.right")
+                    Image(systemName: "scalemass")
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.recovery)
                     Text(Tr.f("%+.1f kg total", viewModel.totalWeightChange))

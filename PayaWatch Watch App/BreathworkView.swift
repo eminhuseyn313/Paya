@@ -29,6 +29,11 @@ struct BreathworkView: View {
     @State private var preHRV: Double?
     @State private var postHRV: Double?
     @State private var timer: Timer?
+    @State private var hrTimer: Timer?
+    @State private var hrPoints: [BreathHRPoint] = []
+    @State private var sessionStart = Date()
+    @State private var sessionEnd = Date()
+    @State private var calmResult: BreathCalmResult?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let inhaleSeconds: Double = 4
@@ -188,6 +193,10 @@ struct BreathworkView: View {
                 .font(.pulse(size: 15, weight: .bold, design: .rounded))
                 .foregroundColor(WatchPulse.textPrimary)
 
+            if let calm = calmResult {
+                BreathCalmCard(result: calm)
+            }
+
             if let pre = preHRV, let post = postHRV {
                 VStack(spacing: 4) {
                     HStack {
@@ -225,14 +234,17 @@ struct BreathworkView: View {
                 .background(WatchPulse.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
             } else {
+                if calmResult == nil {
                 Text("No heart rate variability reading. Wear your watch snugly.")
                     .font(.pulse(size: 13))
                     .foregroundColor(WatchPulse.textSecondary)
                     .multilineTextAlignment(.center)
+                }
             }
 
             Button {
                 phase = .ready
+                calmResult = nil
                 breathCount = 0
                 preHRV = nil
                 postHRV = nil
@@ -262,6 +274,10 @@ struct BreathworkView: View {
         breathCount = 0
         isInhaling = true
         ringProgress = 0
+        calmResult = nil
+        hrPoints = []
+        sessionStart = Date()
+        startHRSampling()
         runBreathCycle()
     }
 
@@ -269,7 +285,9 @@ struct BreathworkView: View {
         guard breathCount < totalBreaths, phase == .breathing else {
             // Done breathing — measure post HRV
             stopBreathing()
+            sessionEnd = Date()
             phase = .postMeasure
+            computeCalm()
             measureHRV { value in
                 postHRV = value
                 phase = .complete
@@ -308,6 +326,33 @@ struct BreathworkView: View {
     private func stopBreathing() {
         timer?.invalidate()
         timer = nil
+        hrTimer?.invalidate()
+        hrTimer = nil
+    }
+
+    /// Live heart rate (only available while a workout session runs).
+    private func startHRSampling() {
+        hrTimer?.invalidate()
+        hrTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in
+            DispatchQueue.main.async {
+                if let bpm = WorkoutManager.shared.heartRate {
+                    hrPoints.append(BreathHRPoint(time: Date(), bpm: bpm))
+                }
+            }
+        }
+    }
+
+    /// First 30 s vs last 30 s. Falls back to HealthKit samples when no live data.
+    private func computeCalm() {
+        let start = sessionStart
+        let end = sessionEnd
+        if let r = BreathCalmResult.make(points: hrPoints, start: start, end: end) {
+            calmResult = r
+            return
+        }
+        BreathCalmResult.fetchHealthKitPoints(start: start, end: end) { points in
+            calmResult = BreathCalmResult.make(points: points, start: start, end: end)
+        }
     }
 
     private func measureHRV(completion: @escaping (Double?) -> Void) {

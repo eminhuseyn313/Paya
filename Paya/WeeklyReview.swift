@@ -115,7 +115,7 @@ enum WeeklyReviewEngine {
         if let (hrv, _) = avg({ $0.hrv }, from: thisStart, to: end) {
             let prev = avg({ $0.hrv }, from: prevStart, to: thisStart)?.0
             rows.append(.init(
-                icon: "waveform.path.ecg", title: "HRV",
+                icon: "waveform.path.ecg", title: "Heart rate variability",
                 value: Tr.f("%lld ms avg", Int(hrv.rounded())),
                 detail: prev.map { Tr.f("%@%lld ms vs last week", Int((hrv - $0).rounded()) >= 0 ? "+" : "", Int((hrv - $0).rounded())) },
                 color: Pulse.recovery))

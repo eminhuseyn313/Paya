@@ -602,7 +602,7 @@ struct PulseHealthView: View {
                     showsClock: !HealthFreshness.isToday(vm.hrvTimestamp),
                     action: {
                         whyItem = tileWhy(
-                            title: Tr.t("Heart recovery (HRV)"), valueText: vm.applHealthHRV.map { String(format: "%.0f ms", $0) } ?? "—",
+                            title: Tr.t("Heart rate variability"), valueText: vm.applHealthHRV.map { String(format: "%.0f ms", $0) } ?? "—",
                             freshness: HealthFreshness.label(for: vm.hrvTimestamp), series: hrvSeries,
                             format: { String(format: "%.0f ms", $0) },
                             meaning: "Higher than your usual generally means your body is recovering well. It varies a lot day to day, so watch the trend.")

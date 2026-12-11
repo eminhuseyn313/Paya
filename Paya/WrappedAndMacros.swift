@@ -201,17 +201,14 @@ struct MonthWrappedCard: View {
         let weekday = cal.component(.weekday, from: first)
         let lead = (weekday + 5) % 7
         let cells: [Int?] = Array(repeating: nil, count: lead) + (1...count).map { Optional($0) }
-        let rows = stride(from: 0, to: cells.count, by: 7).map { Array(cells[$0..<min($0 + 7, cells.count)]) }
         let byDay = Dictionary(grouping: thisMonth) { cal.component(.day, from: $0.date) }
+        let columns = Array(repeating: GridItem(.flexible(minimum: 30), spacing: 6), count: 7)
 
-        return VStack(spacing: 6) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                HStack(spacing: 6) {
-                    ForEach(0..<7, id: \.self) { i in
-                        let day = i < row.count ? row[i] : nil
-                        bubble(day: day, sessions: day.flatMap { byDay[$0] } ?? [])
-                    }
-                }
+        // One flat 7-column grid: every cell has the same fixed size, so no row can collapse.
+        return LazyVGrid(columns: columns, spacing: 6) {
+            ForEach(0..<cells.count, id: \.self) { idx in
+                let day = cells[idx]
+                bubble(day: day, sessions: day.flatMap { byDay[$0] } ?? [])
             }
         }
     }
@@ -225,24 +222,30 @@ struct MonthWrappedCard: View {
                     Circle().fill(Color(hex: colorHex(s.sessionType)))
                         .shadow(color: Color(hex: colorHex(s.sessionType)).opacity(0.5), radius: 6)
                     VStack(spacing: 0) {
-                        Text("\(day)")
+                        Text(verbatim: "\(day)")
                             .font(.pulse(size: 13, weight: .bold, design: .rounded))
                             .foregroundColor(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                         if filtered.count > 1 {
-                            Text("×\(filtered.count)")
+                            Text(verbatim: "×\(filtered.count)")
                                 .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(.white.opacity(0.9))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
                         }
                     }
                 } else {
-                    Text("\(day)")
+                    Text(verbatim: "\(day)")
                         .font(.pulse(size: 13))
                         .foregroundColor(Pulse.textTertiary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
             }
         }
         .frame(maxWidth: .infinity)
-        .aspectRatio(1, contentMode: .fit)
+        .frame(height: 38)
     }
 }
 

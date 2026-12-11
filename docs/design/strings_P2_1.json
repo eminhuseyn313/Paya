@@ -1,0 +1,67 @@
+[
+ {
+  "old": "PREVIOUS",
+  "new": "PREV",
+  "az": "ƏVVƏL"
+ },
+ {
+  "old": "RPE Trend",
+  "new": "Effort trend",
+  "az": "Səy trendi"
+ },
+ {
+  "old": "Your readiness is low — aim for 8+ hours tonight",
+  "new": "Your recovery is low. Aim for 8+ hours of sleep tonight.",
+  "az": "Bərpan aşağıdır. Bu gecə 8+ saat yat."
+ },
+ {
+  "old": "Session RPE from your post-workout reflection. Sustained RPE > 9 increases injury risk.",
+  "new": "How hard each session felt, from your reflections. A run of very hard sessions can slow you down.",
+  "az": "Hər məşqin nə qədər çətin olduğu, qeydlərindən. Çox çətin məşqlər ardıcıl olarsa, səni yavaşlada bilər."
+ },
+ {
+  "old": "Based on Renaissance Periodization's published hypertrophy volume guidance, weighed against your equipment, experience, and any joint areas you've flagged — not a diagnosis, a starting point.",
+  "new": "Based on published muscle-growth volume guidance, your equipment, your experience and any sore joints you flagged. A starting point.",
+  "az": "Əzələ artımı üçün dərc olunmuş həcm tövsiyələrinə, avadanlığına, təcrübənə və qeyd etdiyin ağrılı oynaqlara əsaslanır. Başlanğıc nöqtəsidir."
+ },
+ {
+  "old": "Deficit, protein, fatigue, caffeine, soreness, rest and time of day - each switches on when your own data is enough to say something reliable.",
+  "new": "Each insight turns on when you have enough of your own data.",
+  "az": "Hər təhlil kifayət qədər öz məlumatın olanda aktivləşir."
+ },
+ {
+  "old": "This captures the frequency sweet spot identified in the meta-analyses while giving enough exercise slots to address each muscle with adequate sets.",
+  "new": "This hits each muscle twice a week, the pattern studies favour, with enough exercises per muscle.",
+  "az": "Bu, hər əzələni həftədə iki dəfə işlədir, tədqiqatların üstün tutduğu modeldir, hər əzələ üçün kifayət qədər hərəkətlə."
+ },
+ {
+  "old": "Splitting into body parts at this low frequency means each muscle gets trained only once a week — suboptimal by the meta-analytic data.",
+  "new": "Splitting by body part at this low frequency trains each muscle only once a week, which studies show gives less growth.",
+  "az": "Bu az gün sayında bədən hissələrinə bölmək hər əzələni həftədə bir dəfə işlədir, tədqiqatlara görə bu, daha az artım verir."
+ },
+ {
+  "old": "Fradkin et al. (2010): targeted warm-ups reduce injury risk. Dynamic drills > static stretching pre-resistance training (Behm & Chaouachi 2011).",
+  "new": "Moving warm-ups beat static stretching before lifting (Fradkin 2010, Behm and Chaouachi 2011).",
+  "az": "Qaldırmadan əvvəl hərəkətli qızınma statik uzanmadan üstündür (Fradkin 2010, Behm və Chaouachi 2011)."
+ },
+ {
+  "old": "The intermediate sweet spot:",
+  "new": "A solid plan for intermediate lifters:",
+  "az": "Orta səviyyəli idmançılar üçün etibarlı plan:"
+ },
+ {
+  "old": "Your recovery is low — switch to a 20-min session with only the key compound lifts, 2 sets each. Still counts toward your weekly volume.",
+  "new": "Your recovery is low. Try a 20-minute session: key lifts, 2 sets each. It still counts.",
+  "az": "Bərpan aşağıdır. 20 dəqiqəlik məşq sına: əsas hərəkətlər, hər biri 2 set. Yenə də sayılır."
+ },
+ {
+  "old": "(new, shown when trend is flat or down)",
+  "new": "Steady",
+  "az": "Sabit"
+ },
+ {
+  "old": "Primed (recovery label in PulseRecoveryBadge/RecoveryBanner)",
+  "new": "Ready (via Pulse.state(.recovery, 85).label)",
+  "az": "Hazır"
+ }
+]

@@ -235,7 +235,7 @@ enum ReadinessEngine {
             if hrv.score < 55 && checkIn.soreness >= 4 {
                 notes.append(Tr.t("You feel sore and your body agrees. Today is a good rest day."))
             } else if hrv.score >= 70 && checkIn.soreness >= 4 {
-                notes.append(Tr.t("Your HRV looks normal but you're feeling sore — how you feel matters as much as the numbers, so this still counts."))
+                notes.append(Tr.t("Your body looks fine but you feel sore — how you feel matters as much as the numbers, so this still counts."))
             } else if hrv.score < 55 && checkIn.soreness <= 2 {
                 notes.append(Tr.t("You feel fine, but your body is still catching up. Go a little easier."))
             }

@@ -31,11 +31,11 @@ struct TrophyCaseCard: View {
                 HStack(spacing: 8) {
                     Image(systemName: "trophy.fill")
                         .foregroundColor(Pulse.nutrition)
-                    Text("Achievements")
+                    Text(Tr.t("Achievements"))
                         .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
-                    Text("See all")
+                    Text(Tr.t("See all"))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.hydrationText)
                     Image(systemName: "chevron.right")
@@ -45,7 +45,7 @@ struct TrophyCaseCard: View {
 
                 // Progress
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("\(achievements.count) of \(total) badges earned")
+                    Text(Tr.f("%lld of %lld badges earned", achievements.count, total))
                         .font(.pulse(size: 13, weight: .semibold))
                         .foregroundColor(Pulse.textSecondary)
                     ProgressView(value: Double(achievements.count), total: Double(max(total, 1)))
@@ -53,7 +53,7 @@ struct TrophyCaseCard: View {
                 }
 
                 if achievements.isEmpty {
-                    Text("Complete sessions, hit targets, and stay consistent to earn badges.")
+                    Text(Tr.t("Complete sessions, hit targets, and stay consistent to earn badges."))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                 } else {
@@ -77,10 +77,10 @@ struct TrophyCaseCard: View {
                             .background(Pulse.surfaceElevatedFallback)
                             .clipShape(Circle())
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Next: \(Tr.t(next.title))")
+                            Text(Tr.f("Next: %@", Tr.t(next.title)))
                                 .font(.pulse(size: 13, weight: .semibold))
                                 .foregroundColor(Pulse.textPrimary)
-                            Text(next.subtitle)
+                            Text(Tr.t(next.subtitle))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                         }
@@ -144,7 +144,7 @@ private struct AchievementsSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    Text("\(earned.count) of \(AchievementEngine.allBadges.count) earned")
+                    Text(Tr.f("%lld of %lld earned", earned.count, AchievementEngine.allBadges.count))
                         .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.textSecondary)
 
@@ -159,18 +159,18 @@ private struct AchievementsSheet: View {
                                     BadgeCell(icon: badge.icon, title: "", colorHex: badge.colorHex, locked: got == nil)
                                         .frame(width: 56)
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(badge.title)
+                                        Text(Tr.t(badge.title))
                                             .font(.pulse(size: 15, weight: .semibold))
                                             .foregroundColor(got == nil ? Pulse.textSecondary : Pulse.textPrimary)
-                                        Text(badge.subtitle)
+                                        Text(Tr.t(badge.subtitle))
                                             .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textSecondary)
                                         if let got {
-                                            Text("Earned \(got.earnedAt.formatted(date: .abbreviated, time: .omitted))")
+                                            Text(Tr.f("Earned %@", got.earnedAt.formatted(date: .abbreviated, time: .omitted)))
                                                 .font(.pulse(.caption))
                                                 .foregroundColor(Pulse.positive)
                                         } else {
-                                            Text("Locked")
+                                            Text(Tr.t("Locked"))
                                                 .font(.pulse(.caption))
                                                 .foregroundColor(Pulse.textTertiary)
                                         }

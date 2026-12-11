@@ -152,14 +152,17 @@ struct HealthVitalTile: View {
             case .neutral: nil
         }
         let signed = String(format: deltaFormat, diff)
-        return (up ? .up : .down, Tr.f("%@ vs usual", signed), good)
+        // Words first, number second; never lead with a negative number.
+        return (up ? .up : .down,
+                up ? Tr.f("Above your usual · %@", signed) : Tr.f("Below your usual · %@", signed),
+                good)
     }
 
     private var deltaColor: Color {
         guard let d = delta else { return Pulse.textSecondary }
         switch d.good {
         case .some(true): return Pulse.positive
-        case .some(false): return Pulse.warning
+        case .some(false): return Pulse.textSecondary   // neutral: lower/higher than usual is not a warning
         case .none: return Pulse.textSecondary
         }
     }
@@ -168,8 +171,8 @@ struct HealthVitalTile: View {
         guard let d = delta else { return nil }
         switch d.trend {
         case .steady: return Tr.t("In your usual range")
-        case .up: return Tr.f("%@, above usual", d.text)
-        case .down: return Tr.f("%@, below usual", d.text)
+        case .up: return d.text
+        case .down: return d.text
         }
     }
 
@@ -199,7 +202,7 @@ struct HealthVitalTile: View {
                 }
             }
             .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: wide ? 44 : 150, alignment: .topLeading)
             .background(
                 RoundedRectangle(cornerRadius: Pulse.Radius.md)
                     .fill(Pulse.surfaceFallback)
@@ -226,15 +229,19 @@ struct HealthVitalTile: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Image(systemName: icon)
-                    .font(.pulse(size: 13, weight: .bold))
-                    .foregroundColor(color)
-                Text(label)
-                    .font(.pulse(size: 13, weight: .semibold))
-                    .foregroundColor(Pulse.textSecondary)
-                    .lineLimit(1)
-                Spacer(minLength: 4)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Image(systemName: icon)
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(color)
+                    Text(verbatim: Tr.t(label))
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.textSecondary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
                 if let f = freshness {
                     HStack(spacing: 3) {
                         if freshnessIsLive {
@@ -242,44 +249,52 @@ struct HealthVitalTile: View {
                         } else if showsClock {
                             Image(systemName: "clock").font(.pulse(.caption))
                         }
-                        Text(f)
+                        Text(verbatim: f)
                             .font(.pulse(.caption))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                     }
                     .foregroundColor(freshnessIsLive ? Pulse.positive : Pulse.textSecondary)
                 }
             }
 
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(value ?? "—")
-                    .font(.pulse(size: 30, weight: .bold, design: .rounded))
-                    .foregroundColor(Pulse.textPrimary)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                if value != nil, !unit.isEmpty {
-                    Text(unit)
-                        .font(.pulse(size: 13, weight: .medium))
-                        .foregroundColor(Pulse.textSecondary)
+            if let v = value {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(verbatim: v)
+                        .font(.pulse(size: 30, weight: .bold, design: .rounded))
+                        .foregroundColor(Pulse.textPrimary)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    if !unit.isEmpty {
+                        Text(verbatim: unit)
+                            .font(.pulse(size: 13, weight: .medium))
+                            .foregroundColor(Pulse.textSecondary)
+                    }
                 }
+            } else {
+                // No reading: say so in words, never a lone dash / bar.
+                Text(verbatim: Tr.t("No data yet"))
+                    .font(.pulse(size: 17, weight: .semibold, design: .rounded))
+                    .foregroundColor(Pulse.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
 
             if value == nil {
-                Text("No data yet")
-                    .font(.pulse(.caption))
-                    .foregroundColor(Pulse.textSecondary)
+                EmptyView()
             } else if let d = delta {
                 HStack(spacing: 4) {
                     Image(systemName: d.trend == .up ? "arrow.up" : (d.trend == .down ? "arrow.down" : "equal"))
                         .font(.pulse(size: 13, weight: .bold))
-                    Text(d.text)
+                    Text(verbatim: d.text)
                         .font(.pulse(.caption))
                         .lineLimit(2)
                         .minimumScaleFactor(0.85)
                 }
                 .foregroundColor(deltaColor)
             } else if let c = caption {
-                Text(c)
+                Text(verbatim: Tr.t(c))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                     .lineLimit(2)

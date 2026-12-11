@@ -184,7 +184,7 @@ struct SupplementTimingCard: View {
                 color: Pulse.nutrition,
                 rationale: isTrainingDay
                     ? "30-60 min before training for peak effect (Goldstein 2010). Avoid after 2pm for sleep quality."
-                    : "Morning only on rest days. Skip if sleep was poor — caffeine masks fatigue without resolving it."
+                    : "Morning only on rest days. Consider skipping it after a short night. Caffeine hides tiredness."
             )
         }
 
@@ -210,7 +210,7 @@ struct SupplementTimingCard: View {
                 color: Pulse.positive,
                 rationale: isTrainingDay
                     ? "Within 2h post-training. Total daily intake matters more than timing (Schoenfeld & Aragon 2018)."
-                    : "Distribute evenly across meals — 20-40g per serving for optimal MPS."
+                    : "Distribute evenly across meals — 20-40g per serving works well."
             )
         }
 

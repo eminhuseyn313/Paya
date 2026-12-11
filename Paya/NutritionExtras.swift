@@ -21,9 +21,9 @@ struct NutritionWeekCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("This week").font(.pulse(size: 15, weight: .bold))
+                Text(Tr.t("This week")).font(.pulse(size: 15, weight: .bold))
                 Spacer()
-                Text("avg \(avg) g · \(hit)/7 days near target").font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                Text(Tr.f("avg %lld g · %lld/7 days near target", avg, hit)).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             }
             HStack(alignment: .bottom, spacing: 8) {
                 ForEach(Array(days.enumerated()), id: \.offset) { _, d in
@@ -33,7 +33,7 @@ struct NutritionWeekCard: View {
                             RoundedRectangle(cornerRadius: 4).fill(Pulse.nutrition)
                                 .frame(height: d.target > 0 ? CGFloat(min(1, d.protein / d.target)) * 56 : 0)
                         }
-                        Text(d.label).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                        Text(d.label).font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary).lineLimit(1).minimumScaleFactor(0.7)
                     }.frame(maxWidth: .infinity)
                 }
             }
@@ -46,7 +46,7 @@ struct NutritionWeekCard: View {
                     yesterdayMeals = []
                     Haptics.success()
                 } label: {
-                    Label("Copy yesterday's \(yesterdayMeals.count) meals", systemImage: "doc.on.doc")
+                    Label(Tr.f("Copy yesterday's %lld meals", yesterdayMeals.count), systemImage: "doc.on.doc")
                         .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.nutrition).frame(minHeight: 44)
                 }
             }
@@ -63,9 +63,9 @@ struct NutritionWeekCard: View {
         let lo = Int((0.25 * bw).rounded()), hi = Int((0.4 * bw).rounded())
         let left = Int(log.proteinTarget - log.totalProtein)
         if let big = vm.meals.map(\.protein).max(), big > Double(hi) * 1.6 {
-            return "Tip: spreading protein over 3-5 meals (about \(lo)-\(hi) g each) works well. Your daily total matters most."
+            return Tr.f("Tip: spreading protein over 3-5 meals (about %lld-%lld g each) works well. Your daily total matters most.", lo, hi)
         }
-        return "Next meal: about \(lo)-\(hi) g protein fits well. \(left) g left today."
+        return Tr.f("Next meal: about %lld-%lld g protein fits well. %lld g left today.", lo, hi, left)
     }
 
     private func load() {
@@ -78,7 +78,7 @@ struct NutritionWeekCard: View {
         for i in 0..<7 {
             let day = cal.date(byAdding: .day, value: i, to: start) ?? start
             let l = logs.first { cal.isDate($0.date, inSameDayAs: day) }
-            out.append((day.formatted(.dateTime.weekday(.narrow)), l?.totalProtein ?? 0, l?.proteinTarget ?? appState.profile.proteinTargetG))
+            out.append((day.formatted(.dateTime.weekday(.abbreviated)), l?.totalProtein ?? 0, l?.proteinTarget ?? appState.profile.proteinTargetG))
         }
         days = out
         if let y = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: .now)),
@@ -111,21 +111,24 @@ struct MicronutrientWeekCard: View {
     var body: some View {
         if coverageDays > 0 {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Micronutrients this week").font(.pulse(size: 15, weight: .bold))
+                Text(Tr.t("Micronutrients this week")).font(.pulse(size: 15, weight: .bold))
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
                     HStack {
-                        Text(r.0).font(.pulse(.caption)).frame(width: 84, alignment: .leading)
+                        Text(Tr.t(r.0)).font(.pulse(size: 13)).frame(width: 96, alignment: .leading)
                         GeometryReader { g in
                             ZStack(alignment: .leading) {
                                 Capsule().fill(Pulse.nutrition.opacity(0.12))
-                                Capsule().fill(r.1 >= 0.9 ? Pulse.positive : Pulse.nutrition).frame(width: g.size.width * CGFloat(min(1, r.1)))
+                                Capsule().fill(r.1 >= 0.9 ? Pulse.positive : Pulse.nutrition).frame(width: g.size.width * CGFloat(min(1, max(0, r.1))))
                             }
                         }.frame(height: 8)
-                        Text("\(Int(r.1 * 100))%").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary).frame(width: 40, alignment: .trailing)
+                        Text(r.1 > 1 ? Tr.t("Above target") : "\(Int(r.1 * 100))%")
+                            .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                            .frame(width: 84, alignment: .trailing)
                     }
                 }
-                Text("Average of the \(coverageDays) day\(coverageDays == 1 ? "" : "s") with micronutrient data, vs FDA Daily Values. Food databases often miss micronutrients, so low bars may just mean missing data. Not medical advice.")
-                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                Text(Tr.f(coverageDays == 1 ? "Average of the %lld day with micronutrient data, vs FDA Daily Values. Food databases often miss micronutrients, so low bars may just mean missing data. Not medical advice." : "Average of the %lld days with micronutrient data, vs FDA Daily Values. Food databases often miss micronutrients, so low bars may just mean missing data. Not medical advice.", coverageDays))
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
             }
             .payaCard(padding: 14)
         } else {

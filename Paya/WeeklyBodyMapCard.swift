@@ -61,7 +61,7 @@ struct WeeklyBodyMapCard: View {
                         .foregroundColor(Pulse.textPrimary)
                     CardInfoButton(
                         title: "Weekly Body Map",
-                        explanation: "Sets from the last 7 days: 1 for a movement's main muscles, half for helpers. Colours compare them with rule-of-thumb weekly ranges (Renaissance Periodization): gray = under, green = growing, orange = high, red = excessive. Warning dots mark areas flagged by your mobility check-in or joint pain log, not a diagnosis."
+                        explanation: "Sets from the last 7 days: 1 for a movement's main muscles, half for helpers. Colours compare them with rule-of-thumb weekly ranges (Renaissance Periodization): gray = under, green = growing, orange = high, red = very high. Warning dots mark areas flagged by your mobility check-in or joint pain log, not a diagnosis."
                     )
                     Spacer()
                 }
