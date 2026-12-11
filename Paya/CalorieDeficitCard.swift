@@ -175,6 +175,16 @@ enum CalorieDeficitEngine {
     }
 }
 
+/// Short weekday name in the app language (never a number like "6").
+func payaWeekdayShort(_ date: Date) -> String {
+    let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+    var cal = Calendar.current
+    if lang != "system" { cal.locale = Locale(identifier: lang) }
+    let symbols = cal.shortWeekdaySymbols
+    let idx = cal.component(.weekday, from: date) - 1
+    return symbols.indices.contains(idx) ? symbols[idx] : ""
+}
+
 // MARK: - Calorie Deficit Card
 
 struct CalorieDeficitCard: View {
@@ -188,7 +198,7 @@ struct CalorieDeficitCard: View {
         Button { showDetail = true } label: {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text("Calorie Balance")
+                    Text(Tr.t("Calorie Balance"))
                         .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
@@ -197,7 +207,7 @@ struct CalorieDeficitCard: View {
                             Image(systemName: "flame.fill")
                                 .font(.pulse(.caption))
                                 .foregroundColor(.orange)
-                            Text("\(report.streakDays)d streak")
+                            Text(Tr.f("%lld d streak", report.streakDays))
                                 .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(.orange)
                         }
@@ -215,7 +225,7 @@ struct CalorieDeficitCard: View {
                     todayBalance(report.today)
                     weekBarChart(report)
                 } else {
-                    Text("Log food to see your balance")
+                    Text(Tr.t("Log food to see your balance"))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -244,7 +254,7 @@ struct CalorieDeficitCard: View {
                     Text("\(inVal)")
                         .font(.pulse(size: 20, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.positive)
-                    Text("eaten")
+                    Text(Tr.t("eaten"))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -257,8 +267,8 @@ struct CalorieDeficitCard: View {
                 VStack(spacing: 2) {
                     Text("\(outVal)")
                         .font(.pulse(size: 20, weight: .bold, design: .rounded))
-                        .foregroundColor(Pulse.energyText)
-                    Text("burned (est.)")
+                        .foregroundColor(Pulse.textPrimary)
+                    Text(Tr.t("burned (est.)"))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -271,10 +281,10 @@ struct CalorieDeficitCard: View {
                 VStack(spacing: 2) {
                     // Nothing eaten yet → "−2200 deficit" would just be the
                     // estimated burn echoed back as if it were a result.
-                    Text(inVal == 0 ? "—" : (bal >= 0 ? "+\(bal)" : "\(bal)"))
+                    Text(inVal == 0 ? "—" : "\(abs(bal))")
                         .font(.pulse(size: 20, weight: .bold, design: .rounded))
                         .foregroundColor(balanceColor(day))
-                    Text(inVal == 0 ? "log food" : (bal >= 0 ? "surplus" : "under"))
+                    Text(inVal == 0 ? Tr.t("log food") : (bal >= 0 ? Tr.t("over burn") : Tr.t("under burn")))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -300,7 +310,7 @@ struct CalorieDeficitCard: View {
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     Spacer()
-                    Text(day.targetDescription)
+                    Text(Tr.t(day.targetDescription))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -315,12 +325,11 @@ struct CalorieDeficitCard: View {
     }
 
     private func balanceInsight(_ day: CalorieDeficitEngine.DayResult) -> String {
-        if day.caloriesIn == 0 { return "No food logged yet" }
-        if day.isOnTarget { return "On track — within target range" }
-        if day.balance > 300 { return "Over target — consider lighter next meal" }
-        if day.balance > 0 { return "Slightly over — still close" }
-        if day.balance < -500 { return "\(abs(Int(day.balance))) kcal room left today" }
-        return "\(abs(Int(day.balance))) kcal room left today"
+        if day.caloriesIn == 0 { return Tr.t("No food logged yet") }
+        if day.isOnTarget { return Tr.t("On track — within target range") }
+        if day.balance > 300 { return Tr.t("Over target — consider lighter next meal") }
+        if day.balance > 0 { return Tr.t("Slightly over — still close") }
+        return Tr.f("%lld kcal room left today", abs(Int(day.balance)))
     }
 
     private func loadReport() {
@@ -335,11 +344,11 @@ struct CalorieDeficitCard: View {
         HStack(alignment: .bottom, spacing: 4) {
             ForEach(report.last7Days, id: \.date) { day in
                 VStack(spacing: 3) {
-                    let maxAbs = report.last7Days.map { abs($0.balance) }.max() ?? 500
-                    let barHeight = day.caloriesIn > 0 ? max(6, 32 * CGFloat(abs(day.balance) / max(1, maxAbs))) : 6
+                    let maxIn = report.last7Days.map { $0.caloriesIn }.max() ?? 1
+                    let barHeight = day.caloriesIn > 0 ? max(6, 32 * CGFloat(day.caloriesIn / max(1, maxIn))) : 6
 
                     if day.caloriesIn > 0 {
-                        Text(day.balance >= 0 ? "+\(Int(day.balance))" : "\(Int(day.balance))")
+                        Text("\(Int(day.caloriesIn))")
                             .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(barFill(day))
                             .lineLimit(1)
@@ -350,9 +359,11 @@ struct CalorieDeficitCard: View {
                         .fill(barFill(day))
                         .frame(height: barHeight)
 
-                    Text(day.date.formatted(.dateTime.weekday(.narrow)))
+                    Text(payaWeekdayShort(day.date))
                         .font(.pulse(.caption))
-                        .foregroundColor(Calendar.current.isDateInToday(day.date) ? .primary : .secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .foregroundColor(Calendar.current.isDateInToday(day.date) ? Pulse.textPrimary : Pulse.textSecondary)
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -385,11 +396,11 @@ struct CalorieDeficitDetailView: View {
                 }
                 .padding(16)
             }
-            .navigationTitle("Calorie Balance")
+            .navigationTitle(Tr.t("Calorie Balance"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Done")) { dismiss() }
                 }
             }
         }
@@ -411,9 +422,9 @@ struct CalorieDeficitDetailView: View {
                         .frame(width: 64, height: 64)
                         .rotationEffect(.degrees(-90))
                     VStack(spacing: 0) {
-                        Text("\(Int(today.balance))")
+                        Text("\(abs(Int(today.balance)))")
                             .font(.pulse(size: 18, weight: .bold, design: .rounded))
-                            .foregroundColor(balanceColor(today))
+                            .foregroundColor(Pulse.textPrimary)
                         Text("kcal")
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
@@ -421,7 +432,7 @@ struct CalorieDeficitDetailView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(today.isOnTarget ? "On Target" : (today.caloriesIn > 0 ? "Off Target" : "No Food Logged"))
+                    Text(today.isOnTarget ? Tr.t("On Target") : (today.caloriesIn > 0 ? Tr.t("Off Target") : Tr.t("No Food Logged")))
                         .font(.pulse(.headline))
 
                     HStack(spacing: 16) {
@@ -429,7 +440,7 @@ struct CalorieDeficitDetailView: View {
                             Text("\(Int(today.caloriesIn))")
                                 .font(.pulse(size: 15, weight: .bold))
                                 .foregroundColor(Pulse.positive)
-                            Text("Calories in")
+                            Text(Tr.t("Calories in"))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
@@ -437,7 +448,7 @@ struct CalorieDeficitDetailView: View {
                             Text("\(Int(today.caloriesOut))")
                                 .font(.pulse(size: 15, weight: .bold))
                                 .foregroundColor(Pulse.energyText)
-                            Text("Calories out")
+                            Text(Tr.t("Calories out"))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
@@ -447,7 +458,7 @@ struct CalorieDeficitDetailView: View {
             }
 
             if today.caloriesIn > 0 {
-                Text(today.targetDescription)
+                Text(Tr.t(today.targetDescription))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(10)
@@ -470,7 +481,7 @@ struct CalorieDeficitDetailView: View {
                     Text("\(report.streakDays)")
                         .font(.pulse(size: 22, weight: .bold, design: .rounded))
                 }
-                Text("Day streak")
+                Text(Tr.t("Day streak"))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
@@ -482,7 +493,7 @@ struct CalorieDeficitDetailView: View {
                 Text("\(onTarget)/7")
                     .font(.pulse(size: 22, weight: .bold, design: .rounded))
                     .foregroundColor(onTarget >= 5 ? Pulse.positive : .primary)
-                Text("Days on target")
+                Text(Tr.t("Days on target"))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
@@ -495,15 +506,17 @@ struct CalorieDeficitDetailView: View {
 
     private var weekBreakdown: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("LAST 7 DAYS")
+            Text(Tr.t("LAST 7 DAYS"))
                 .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             ForEach(report.last7Days.reversed(), id: \.date) { day in
                 HStack(spacing: 10) {
-                    Text(day.date.formatted(.dateTime.weekday(.abbreviated)))
+                    Text(payaWeekdayShort(day.date))
                         .font(.pulse(size: 13, weight: .semibold))
-                        .frame(width: 32, alignment: .leading)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(width: 40, alignment: .leading)
 
                     GeometryReader { geo in
                         let w = geo.size.width
@@ -521,7 +534,7 @@ struct CalorieDeficitDetailView: View {
                     }
                     .frame(height: 16)
 
-                    Text(day.caloriesIn > 0 ? "\(Int(day.balance))" : "—")
+                    Text(day.caloriesIn > 0 ? "\(abs(Int(day.balance)))" : "—")
                         .font(.pulse(.caption))
                         .foregroundColor(barFill(day))
                         .frame(width: 44, alignment: .trailing)
@@ -544,7 +557,7 @@ struct CalorieDeficitDetailView: View {
 
     private var goalExplanation: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("WHY THIS TARGET")
+            Text(Tr.t("WHY THIS TARGET"))
                 .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
@@ -561,7 +574,7 @@ struct CalorieDeficitDetailView: View {
                 }
             }()
 
-            Text(explanation)
+            Text(Tr.t(explanation))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)

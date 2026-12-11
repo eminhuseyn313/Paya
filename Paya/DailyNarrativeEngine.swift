@@ -69,7 +69,7 @@ enum DailyNarrativeEngine {
             let severity = assessment.level == .high ? 95 : 80
             points.append(.init(
                 source: "Flare risk",
-                text: "\(assessment.level.rawValue) flare risk today — \(assessment.recommendation.components(separatedBy: ".").first ?? assessment.recommendation).",
+                text: Tr.f("%@ flare risk today — %@.", Tr.t(assessment.level.rawValue), Tr.t(assessment.recommendation.components(separatedBy: ".").first ?? assessment.recommendation)),
                 icon: "exclamationmark.triangle.fill",
                 colorHex: assessment.level == .high ? "DC2626" : "D97706",
                 priority: severity

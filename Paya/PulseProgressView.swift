@@ -84,7 +84,7 @@ private enum PulseProgressSection: String, CaseIterable, Identifiable {
 private enum ProgressRange: String, CaseIterable, Identifiable {
     case w4 = "4W", w12 = "12W", m6 = "6M", all = "All"
     var id: String { rawValue }
-    var label: String { self == .all ? Tr.t("All") : rawValue }
+    var label: String { Tr.t(rawValue) }
     /// nil = whole history (hero then compares the recent half with the earlier half).
     var days: Int? {
         switch self {
@@ -340,7 +340,7 @@ struct PulseProgressView: View {
 
         paneHeader("This week", "Your week in short")
         WeeklySummaryShareCard()
-        PulseCollapsible(title: "Consistency & trophies", icon: "flame.fill", color: Pulse.energy) {
+        PulseCollapsible(title: "Consistency & trophies", icon: "flame.fill", color: Pulse.positive) {
             ConsistencyScoreCard(sessions: viewModel.allSessions, plannedPerWeek: TrainingDayStore.all(context: modelContext).count)
             TrophyCaseCard()
         }
@@ -446,7 +446,7 @@ struct PulseProgressView: View {
                         .frame(width: 32, height: 32)
                         .background(h.tone.opacity(0.14))
                         .clipShape(Circle())
-                    Text(h.text)
+                    Text(verbatim: h.text.prefix(1).uppercased() + h.text.dropFirst())
                         .font(.pulse(size: 17, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -829,6 +829,7 @@ struct PulseProgressView: View {
         loadSummaryCard
         ACWRCard()
         LoadVarietyCard()
+        ActivityCostCard()
 
         PulseCollapsible(title: "Volume and variety", icon: "chart.bar.fill", color: Pulse.ai) {
             PeriodizationCard(sessions: ss)
@@ -847,7 +848,7 @@ struct PulseProgressView: View {
             RestTimeAnalyticsCard(sessions: ss)
         }
 
-        PulseCollapsible(title: "Heart rate", icon: "heart.fill", color: Pulse.vitals) {
+        PulseCollapsible(title: "Heart rate", icon: "heart.fill", color: Pulse.hydration) {
             HRZoneDistributionCard(sessions: ss)
             PersonalHRZoneCard()
             TrimpTimelineCard(sessions: ss)

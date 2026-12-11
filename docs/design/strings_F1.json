@@ -1,0 +1,226 @@
+[
+ {
+  "new": "4W",
+  "az": "4H"
+ },
+ {
+  "new": "12W",
+  "az": "12H"
+ },
+ {
+  "new": "6M",
+  "az": "6A"
+ },
+ {
+  "new": "All",
+  "az": "Hamısı"
+ },
+ {
+  "new": "Last 30 entries",
+  "az": "Son 30 qeyd"
+ },
+ {
+  "new": "%+.1f %@ over the last 7 entries",
+  "az": "Son 7 qeyd üzrə %+.1f %@"
+ },
+ {
+  "new": "If this pace continues: ~%.1f %@ in 4 weeks, ~%.1f %@ in 8. A straight-line estimate, not a guarantee.",
+  "az": "Bu templə davam etsə: 4 həftəyə ~%.1f %@, 8 həftəyə ~%.1f %@. Düz xətt təxminidir, zəmanət deyil."
+ },
+ {
+  "new": "If this pace continues: ~%.0f kg e1RM in 4 weeks, ~%.0f kg in 8. A straight-line estimate, not a guarantee.",
+  "az": "Bu templə davam etsə: 4 həftəyə ~%.0f kq e1RM, 8 həftəyə ~%.0f kq. Düz xətt təxminidir, zəmanət deyil."
+ },
+ {
+  "new": "+%lld %@ to %@",
+  "az": "+%lld %@ → %@"
+ },
+ {
+  "new": "Top level reached",
+  "az": "Ən yüksək səviyyəyə çatdınız"
+ },
+ {
+  "new": "Strength Standards",
+  "az": "Güc standartları"
+ },
+ {
+  "new": "Early estimate · %lld weeks of history",
+  "az": "İlkin təxmin · %lld həftəlik tarixçə"
+ },
+ {
+  "new": "Target: %lld/week",
+  "az": "Hədəf: həftədə %lld"
+ },
+ {
+  "new": "Avg: %lld/week",
+  "az": "Orta: həftədə %lld"
+ },
+ {
+  "new": "Consistency",
+  "az": "Ardıcıllıq"
+ },
+ {
+  "new": "%lld of %lld badges earned",
+  "az": "%lld / %lld nişan qazanılıb"
+ },
+ {
+  "new": "Next: %@",
+  "az": "Növbəti: %@"
+ },
+ {
+  "new": "Achievements",
+  "az": "Nailiyyətlər"
+ },
+ {
+  "new": "See all",
+  "az": "Hamısına bax"
+ },
+ {
+  "new": "%lld of %lld earned",
+  "az": "%lld / %lld qazanılıb"
+ },
+ {
+  "new": "Earned %@",
+  "az": "Qazanıldı: %@"
+ },
+ {
+  "new": "Locked",
+  "az": "Kilidli"
+ },
+ {
+  "new": "Strength Progression",
+  "az": "Güc irəliləyişi"
+ },
+ {
+  "new": "kg e1RM",
+  "az": "kq e1RM"
+ },
+ {
+  "new": "Complete sessions to see per-exercise strength trends.",
+  "az": "Hər hərəkət üzrə güc trendini görmək üçün məşqləri tamamlayın."
+ },
+ {
+  "new": "Log this exercise in at least 2 sessions to see the trend.",
+  "az": "Trendi görmək üçün bu hərəkəti ən azı 2 məşqdə qeyd edin."
+ },
+ {
+  "new": "Best Set",
+  "az": "Ən yaxşı set"
+ },
+ {
+  "new": "Est. 1RM",
+  "az": "Təxmini 1RM"
+ },
+ {
+  "new": "Best Volume",
+  "az": "Ən yaxşı həcm"
+ },
+ {
+  "new": "Stalled Lifts",
+  "az": "Dayanmış hərəkətlər"
+ },
+ {
+  "new": "Weekly Body Map",
+  "az": "Həftəlik bədən xəritəsi"
+ },
+ {
+  "new": "Front",
+  "az": "Ön"
+ },
+ {
+  "new": "Back",
+  "az": "Arxa"
+ },
+ {
+  "new": "Above range",
+  "az": "Normadan yuxarı"
+ },
+ {
+  "new": "Flagged by your mobility check-in or today's joint pain log — worth an easier day for that area.",
+  "az": "Hərəkətlilik yoxlamanız və ya bugünkü oynaq ağrısı qeydi ilə işarələnib — bu nahiyə üçün yüngül gün yaxşı olar."
+ },
+ {
+  "new": "Recovery Focus",
+  "az": "Bərpa fokusu"
+ },
+ {
+  "new": "Less",
+  "az": "Az"
+ },
+ {
+  "new": "More",
+  "az": "Daha çox"
+ },
+ {
+  "new": "Tap the info button to learn what these mean.",
+  "az": "Mənasını öyrənmək üçün info düyməsinə toxunun."
+ },
+ {
+  "new": "Cardio Fitness",
+  "az": "Kardio hazırlığı"
+ },
+ {
+  "new": "No cardio fitness readings yet — do an outdoor walk, run, or hike with your Watch to start building this trend.",
+  "az": "Hələ kardio göstəricisi yoxdur — Saatınızla çöldə gəzin, qaçın və ya yürüş edin."
+ },
+ {
+  "new": "VO2 max",
+  "az": "VO2 max"
+ },
+ {
+  "new": "bpm recovery",
+  "az": "bpm bərpa"
+ },
+ {
+  "new": "Body Weight",
+  "az": "Bədən çəkisi"
+ },
+ {
+  "new": "Log your weight to see the trend",
+  "az": "Trendi görmək üçün çəkinizi qeyd edin"
+ },
+ {
+  "new": "Log a workout to see your consistency.",
+  "az": "Ardıcıllığı görmək üçün məşq qeyd edin."
+ },
+ {
+  "new": "Elite consistency. You're building a real habit.",
+  "az": "Əla ardıcıllıq. Real vərdiş qurursunuz."
+ },
+ {
+  "new": "Strong consistency. Keep showing up.",
+  "az": "Güclü ardıcıllıq. Davam edin."
+ },
+ {
+  "new": "Decent, but there's room to improve.",
+  "az": "Yaxşıdır, daha da yaxşılaşa bilər."
+ },
+ {
+  "new": "Getting started. Even 2 sessions/week builds a streak.",
+  "az": "Başlanğıc. Həftədə 2 məşq də seriya yaradır."
+ },
+ {
+  "new": "Start training this week to build your score.",
+  "az": "Xalınızı qurmaq üçün bu həftə məşqə başlayın."
+ },
+ {
+  "new": "Beginner",
+  "az": "Başlanğıc"
+ },
+ {
+  "new": "Novice",
+  "az": "Yeni"
+ },
+ {
+  "new": "Intermediate",
+  "az": "Orta"
+ },
+ {
+  "new": "Advanced",
+  "az": "Qabaqcıl"
+ },
+ {
+  "new": "Elite",
+  "az": "Elit"
+ }
+]

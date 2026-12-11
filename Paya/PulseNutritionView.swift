@@ -612,12 +612,12 @@ struct PulseNutritionView: View {
             LoggedMealsCard(vm: vm, modelContext: modelContext)
         }
 
-        PulseCollapsible(title: "Calories and nutrients", icon: "chart.pie.fill", color: Pulse.energy) {
+        PulseCollapsible(title: "Calories and nutrients", icon: "chart.pie.fill", color: Pulse.nutrition) {
             CalorieDeficitCard()
             NutrientDashboardCard()
         }
 
-        PulseCollapsible(title: "Supplements", icon: "pills.fill", color: Pulse.ai) {
+        PulseCollapsible(title: "Supplements", icon: "pills.fill", color: Pulse.nutrition) {
             NutritionSupplementsCard()
         }
 

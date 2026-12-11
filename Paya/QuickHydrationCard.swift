@@ -90,7 +90,7 @@ struct QuickHydrationCard: View {
                                     HStack(spacing: 4) {
                                         Image(systemName: type.icon)
                                             .font(.pulse(.caption))
-                                        Text(type.displayName)
+                                        Text(type.localizedName)
                                             .font(.pulse(size: 13, weight: selectedDrink == type ? .bold : .medium))
                                     }
                                     .foregroundColor(selectedDrink == type ? Pulse.onFill : Color(hex: type.colorHex))

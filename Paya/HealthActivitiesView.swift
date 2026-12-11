@@ -63,7 +63,7 @@ struct HealthActivitiesView: View {
                             icon: "eye.fill",
                             color: Color(hex: "0EA5E9"),
                             title: "Eye Care",
-                            description: "4 reminders/day, \(LifestyleReminderSettings.eyeCareStartHour):00–\(LifestyleReminderSettings.eyeCareEndHour):00, alternating lubricating drops and the 20-20-20 rule.",
+                            description: Tr.f("4 reminders/day, %lld:00–%lld:00, alternating lubricating drops and the 20-20-20 rule.", LifestyleReminderSettings.eyeCareStartHour, LifestyleReminderSettings.eyeCareEndHour),
                             isOn: Binding(
                                 get: { state.profile.notificationCategoryEnabled[NotificationCategory.eyeCare.rawValue] ?? false },
                                 set: { state.profile.notificationCategoryEnabled[NotificationCategory.eyeCare.rawValue] = $0 }
@@ -77,7 +77,7 @@ struct HealthActivitiesView: View {
                             icon: "sun.max.fill",
                             color: Color(hex: "D97706"),
                             title: "Morning Light",
-                            description: "One reminder at \(morningLightLabel) — bright light soon after waking anchors your circadian rhythm (Czeisler et al.).",
+                            description: Tr.f("One reminder at %@ — bright light soon after waking anchors your circadian rhythm (Czeisler et al.).", morningLightLabel),
                             isOn: Binding(
                                 get: { state.profile.notificationCategoryEnabled[NotificationCategory.circadian.rawValue] ?? false },
                                 set: { state.profile.notificationCategoryEnabled[NotificationCategory.circadian.rawValue] = $0 }
@@ -91,7 +91,7 @@ struct HealthActivitiesView: View {
                             icon: "drop.fill",
                             color: Pulse.recovery,
                             title: "Hydration",
-                            description: "A nudge at \(LifestyleReminderSettings.hydrationCheckHour):00 if you're under 40% of your \(String(format: "%.1f", Double(LifestyleReminderSettings.hydrationTargetMl) / 1000))L target.",
+                            description: Tr.f("A nudge at %lld:00 if you're under 40%% of your %@L target.", LifestyleReminderSettings.hydrationCheckHour, String(format: "%.1f", Double(LifestyleReminderSettings.hydrationTargetMl) / 1000)),
                             isOn: Binding(
                                 get: { state.profile.notificationCategoryEnabled[NotificationCategory.hydration.rawValue] ?? false },
                                 set: { state.profile.notificationCategoryEnabled[NotificationCategory.hydration.rawValue] = $0 }
@@ -223,7 +223,7 @@ private struct ActivityRow: View {
                     Image(systemName: icon)
                         .foregroundColor(color)
                 }
-                Text(title)
+                Text(verbatim: Tr.t(title))
                     .font(.pulse(size: 15, weight: .semibold))
                     .foregroundColor(Pulse.textPrimary)
                 Spacer()
@@ -238,9 +238,9 @@ private struct ActivityRow: View {
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
-            Text(description)
+            Text(verbatim: Tr.t(description))
                 .font(.pulse(.caption))
-                .foregroundColor(Pulse.textTertiary)
+                .foregroundColor(Pulse.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .payaCard(padding: 14)

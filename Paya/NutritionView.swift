@@ -116,7 +116,7 @@ struct NutritionView: View {
                             .requiresPro()
                     }
 
-                    Spacer().frame(height: 40)
+                    Spacer().frame(height: 120)
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)

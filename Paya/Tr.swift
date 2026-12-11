@@ -15,6 +15,9 @@ enum Tr {
     static func t(_ key: String) -> String {
         bundle.localizedString(forKey: key, value: key, table: nil)
     }
+    /// Display-only exercise name: translated when Localizable has an entry, else the English
+    /// seed name. Never use the result as a data key (history matches on the English name).
+    static func exercise(_ name: String) -> String { t(name) }
     /// `Tr.f("%@ is low", name)` — translated format string, then arguments applied.
     static func f(_ key: String, _ args: CVarArg...) -> String {
         String(format: t(key), arguments: args)

@@ -5205,7 +5205,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "⚠️ Alovlanma riski: Yüksək"
+            "value" : "⚠️ Alovlanma ehtimalı: Yüksək"
           }
         }
       }
@@ -19498,7 +19498,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yüksəlmiş alovlanma riski"
+            "value" : "Yüksəlmiş alovlanma ehtimalı"
           }
         }
       }
@@ -19735,7 +19735,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma riskinin aşkarlanmasını və alovlanma günü yük azaldılmasını aktivləşdirir — artrit, lupus, fibromiyalgiya, ME/CFS və digərlərində HRV, yuxu və oynaq ağrısını izləyir."
+            "value" : "Alovlanma ehtimalınin aşkarlanmasını və alovlanma günü yük azaldılmasını aktivləşdirir — artrit, lupus, fibromiyalgiya, ME/CFS və digərlərində HRV, yuxu və oynaq ağrısını izləyir."
           }
         }
       }
@@ -19747,7 +19747,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma riski izləməsini və oynaqlara təhlükəsiz yük tənzimləməsini aktivləşdirir"
+            "value" : "Alovlanma ehtimalı izləməsini və oynaqlara uyğun yük tənzimləməsini aktivləşdirir"
           }
         }
       }
@@ -21339,7 +21339,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu günün alovlanma riskinə daxil edildi — yenilənmiş qiymətləndirmə üçün Əsas bölməyə bax."
+            "value" : "Bu günün alovlanma ehtimalınə daxil edildi — yenilənmiş qiymətləndirmə üçün Əsas bölməyə bax."
           }
         }
       }
@@ -22314,7 +22314,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma riski"
+            "value" : "Alovlanma ehtimalı"
           }
         }
       }
@@ -22326,7 +22326,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma riski · %@"
+            "value" : "Alovlanma ehtimalı · %@"
           }
         }
       }
@@ -22338,7 +22338,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma riski: %@"
+            "value" : "Alovlanma ehtimalı: %@"
           }
         }
       }
@@ -22361,7 +22361,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma riski: %@. %@"
+            "value" : "Alovlanma ehtimalı: %@. %@"
           }
         },
         "en" : {
@@ -22379,7 +22379,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma riski artır"
+            "value" : "Alovlanma ehtimalı artıb"
           }
         }
       }
@@ -22390,7 +22390,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma riski statusu"
+            "value" : "Alovlanma ehtimalı statusu"
           }
         }
       }
@@ -22402,7 +22402,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma riski artır"
+            "value" : "Alovlanma ehtimalı artıb"
           }
         }
       }
@@ -22414,7 +22414,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma riski: %@"
+            "value" : "Alovlanma ehtimalı: %@"
           }
         }
       }
@@ -22426,7 +22426,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma riski: Artmış"
+            "value" : "Alovlanma ehtimalı: Artmış"
           }
         }
       }
@@ -25122,7 +25122,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tətbiqi açmadan Paya-dan bu günkü alovlanma riski qiymətləndirməsini eşit."
+            "value" : "Tətbiqi açmadan Paya-dan bu günkü alovlanma ehtimalı qiymətləndirməsini eşit."
           }
         }
       }
@@ -25612,7 +25612,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yüksək alovlanma riski aşkarlandı"
+            "value" : "Yüksək alovlanma ehtimalı aşkarlandı"
           }
         }
       }
@@ -59684,7 +59684,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Təhlükəsiz məşq aralığınız"
+            "value" : "Sizə uyğun məşq aralığı"
           }
         }
       }
@@ -64960,6 +64960,2656 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%lld cədvəl bərpa edilə bilmədi"
+          }
+        }
+      }
+    },
+    "4W" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4H"
+          }
+        }
+      }
+    },
+    "12W" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "12H"
+          }
+        }
+      }
+    },
+    "6M" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "6A"
+          }
+        }
+      }
+    },
+    "%+.1f %@ over the last 7 entries" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son 7 qeyd üzrə %+.1f %@"
+          }
+        }
+      }
+    },
+    "If this pace continues: ~%.1f %@ in 4 weeks, ~%.1f %@ in 8. A straight-line estimate, not a guarantee." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu templə davam etsə: 4 həftəyə ~%.1f %@, 8 həftəyə ~%.1f %@. Düz xətt təxminidir, zəmanət deyil."
+          }
+        }
+      }
+    },
+    "If this pace continues: ~%.0f kg e1RM in 4 weeks, ~%.0f kg in 8. A straight-line estimate, not a guarantee." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu templə davam etsə: 4 həftəyə ~%.0f kq e1RM, 8 həftəyə ~%.0f kq. Düz xətt təxminidir, zəmanət deyil."
+          }
+        }
+      }
+    },
+    "Early estimate · %lld weeks of history" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İlkin təxmin · %lld həftəlik tarixçə"
+          }
+        }
+      }
+    },
+    "Above range" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Normadan yuxarı"
+          }
+        }
+      }
+    },
+    "Tap the info button to learn what these mean." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mənasını öyrənmək üçün info düyməsinə toxunun."
+          }
+        }
+      }
+    },
+    "Take it easier" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Özünüzə yüngül yanaşın"
+          }
+        }
+      }
+    },
+    "Flare forecast" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alovlanma proqnozu"
+          }
+        }
+      }
+    },
+    "Flare risk" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alovlanma riski"
+          }
+        }
+      }
+    },
+    "Stress load" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stress yükü"
+          }
+        }
+      }
+    },
+    "Digestion" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həzm"
+          }
+        }
+      }
+    },
+    "Above your usual · %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adi səviyyənizdən yuxarı · %@"
+          }
+        }
+      }
+    },
+    "Below your usual · %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adi səviyyənizdən aşağı · %@"
+          }
+        }
+      }
+    },
+    "+1 more signal · tap to expand" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+1 siqnal də var · açmaq üçün toxunun"
+          }
+        }
+      }
+    },
+    "+%lld more signals · tap to expand" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+%lld siqnal də var · açmaq üçün toxunun"
+          }
+        }
+      }
+    },
+    "%@ flare risk today — %@." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün alovlanma riski: %@ — %@."
+          }
+        }
+      }
+    },
+    "Less sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha az yuxu"
+          }
+        }
+      }
+    },
+    "More sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha çox yuxu"
+          }
+        }
+      }
+    },
+    "Your comfortable training range" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sizə rahat olan məşq aralığı"
+          }
+        }
+      }
+    },
+    "Your comfortable range looks like %@." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sizə rahat olan aralıq təxminən %@ kimi görünür."
+          }
+        }
+      }
+    },
+    "4 reminders/day, %lld:00–%lld:00, alternating lubricating drops and the 20-20-20 rule." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gündə 4 xatırlatma, %lld:00–%lld:00, nəmləndirici damcı və 20-20-20 qaydası növbə ilə."
+          }
+        }
+      }
+    },
+    "One reminder at %@ — bright light soon after waking anchors your circadian rhythm (Czeisler et al.)." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saat %@ üçün bir xatırlatma — oyandıqdan sonra parlaq işıq sirkadiyan ritminizi sabitləyir (Czeisler və b.)."
+          }
+        }
+      }
+    },
+    "A nudge at %lld:00 if you're under 40%% of your %@L target." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hədəfinizin 40%%-dən azını içmisinizsə, saat %lld:00-da xatırlatma — hədəf %@ L."
+          }
+        }
+      }
+    },
+    "No outdoor time logged this week yet." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu həftə açıq havada vaxt qeyd edilməyib."
+          }
+        }
+      }
+    },
+    "Averaging %lldm/day — hitting your target %lld/7 days." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gündə orta %lld dəq — hədəfə 7 gündən %lld-də çatmısınız."
+          }
+        }
+      }
+    },
+    "Averaging %lldm/day — %lldm short of your daily goal." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gündə orta %lld dəq — gündəlik hədəfdən %lld dəq azdır."
+          }
+        }
+      }
+    },
+    "Flare-risk and forecast figures are statistical estimates from your own tracked data. They are not a diagnosis or a prediction of illness. Talk to your doctor about symptoms or treatment changes." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alovlanma riski və proqnoz rəqəmləri sizin öz qeydlərinizə əsaslanan statistik təxminlərdir. Bu, diaqnoz və ya xəstəlik proqnozu deyil. Simptom və ya müalicə dəyişiklikləri barədə həkiminizlə danışın."
+          }
+        }
+      }
+    },
+    "Answers are generated from your logged data and general knowledge. They are not medical advice and can be wrong. Check anything health-related with a qualified professional." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cavablar qeydlərinizə və ümumi biliyə əsaslanır. Tibbi məsləhət deyil və səhv ola bilər. Sağlamlıqla bağlı hər şeyi mütəxəssislə yoxlayın."
+          }
+        }
+      }
+    },
+    "General information only — not a recommendation to start, stop or change any supplement or medicine. Check with your doctor or pharmacist, especially if you take prescription medication." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yalnız ümumi məlumatdır — əlavə və ya dərmanı başlamaq, dayandırmaq və ya dəyişmək tövsiyəsi deyil. Xüsusilə resept dərmanı qəbul edirsinizsə, həkim və ya əczaçı ilə məsləhətləşin."
+          }
+        }
+      }
+    },
+    "Paya only helps you remember and log doses you have been prescribed. It does not give dosing advice. Never change or stop medication without your prescriber." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya yalnız sizə təyin olunmuş dozaları xatırlamağa və qeyd etməyə kömək edir. Doza məsləhəti vermir. Həkimsiz dərmanı dəyişməyin və ya dayandırmayın."
+          }
+        }
+      }
+    },
+    "avg %lld g · %lld/7 days near target" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "orta %lld q · %lld/7 gün hədəfə yaxın"
+          }
+        }
+      }
+    },
+    "Copy yesterday's %lld meals" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dünənki %lld yeməyi kopyala"
+          }
+        }
+      }
+    },
+    "Tip: spreading protein over 3-5 meals (about %lld-%lld g each) works well. Your daily total matters most." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zülalı 3-5 yeməyə bölmək (hər birində təxminən %lld-%lld q) yaxşı işləyir. Ən vacibi günlük cəmdir."
+          }
+        }
+      }
+    },
+    "Next meal: about %lld-%lld g protein fits well. %lld g left today." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Növbəti yemək: təxminən %lld-%lld q zülal uyğundur. Bu gün %lld q qalıb."
+          }
+        }
+      }
+    },
+    "Above target" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hədəfdən yuxarı"
+          }
+        }
+      }
+    },
+    "Average of the %lld day with micronutrient data, vs FDA Daily Values. Food databases often miss micronutrients, so low bars may just mean missing data. Not medical advice." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mikroqida məlumatı olan %lld günün orta göstəricisi, FDA gündəlik dəyərlərinə qarşı. Qida bazalarında mikroqidalar tez-tez çatışmır, ona görə aşağı zolaqlar sadəcə çatışmayan məlumat ola bilər. Tibbi məsləhət deyil."
+          }
+        }
+      }
+    },
+    "Average of the %lld days with micronutrient data, vs FDA Daily Values. Food databases often miss micronutrients, so low bars may just mean missing data. Not medical advice." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mikroqida məlumatı olan %lld günün orta göstəricisi, FDA gündəlik dəyərlərinə qarşı. Qida bazalarında mikroqidalar tez-tez çatışmır, ona görə aşağı zolaqlar sadəcə çatışmayan məlumat ola bilər. Tibbi məsləhət deyil."
+          }
+        }
+      }
+    },
+    "%lld nutrient running low" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld qida maddəsi azdır"
+          }
+        }
+      }
+    },
+    "%lld nutrients running low" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld qida maddəsi azdır"
+          }
+        }
+      }
+    },
+    "Good" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yaxşı"
+          }
+        }
+      }
+    },
+    "Very Low" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çox aşağı"
+          }
+        }
+      }
+    },
+    "Very high" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çox yüksək"
+          }
+        }
+      }
+    },
+    "%lld g protein left" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld q zülal qalıb"
+          }
+        }
+      }
+    },
+    "%@ · %lld g protein · %lld kcal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · %lld q zülal · %lld kkal"
+          }
+        }
+      }
+    },
+    "%lld g protein" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld q zülal"
+          }
+        }
+      }
+    },
+    "· %lld g fat · %lld g carbs" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "· %lld q yağ · %lld q karbohidrat"
+          }
+        }
+      }
+    },
+    "%lld g protein · %lld kcal per 100 g" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld q zülal · 100 q-da %lld kkal"
+          }
+        }
+      }
+    },
+    "%@ · %lld g protein" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · %lld q zülal"
+          }
+        }
+      }
+    },
+    "+%lld ml" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "+%lld ml"
+          }
+        }
+      }
+    },
+    "%lld d streak" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld gün ardıcıl"
+          }
+        }
+      }
+    },
+    "over burn" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "yandırılandan çox"
+          }
+        }
+      }
+    },
+    "under burn" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "yandırılandan az"
+          }
+        }
+      }
+    },
+    "Target: 300-700 kcal under your burn" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hədəf: yandırdığınızdan 300-700 kkal az"
+          }
+        }
+      }
+    },
+    "Target: 200-500 kcal surplus" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hədəf: 200-500 kkal artıq"
+          }
+        }
+      }
+    },
+    "Target: within ±300 kcal of TDEE" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hədəf: gündəlik sərfdən ±300 kkal daxilində"
+          }
+        }
+      }
+    },
+    "Target: within ±200 kcal of TDEE" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hədəf: gündəlik sərfdən ±200 kkal daxilində"
+          }
+        }
+      }
+    },
+    "No food logged yet" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hələ qida əlavə edilməyib"
+          }
+        }
+      }
+    },
+    "On track — within target range" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yoldasınız — hədəf aralığındadır"
+          }
+        }
+      }
+    },
+    "Over target — consider lighter next meal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hədəfdən çox — növbəti yeməyi yüngül seçin"
+          }
+        }
+      }
+    },
+    "Slightly over — still close" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir az çox — hələ də yaxındır"
+          }
+        }
+      }
+    },
+    "%lld kcal room left today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün %lld kkal yer qalıb"
+          }
+        }
+      }
+    },
+    "Your goal is fat loss. Eating 300-700 kcal/day under your burn targets ~0.5-1% bodyweight loss per week — the evidence-based range that preserves lean mass while losing fat (Helms ER, et al. JISSN 2014)." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məqsədiniz yağ itirməkdir. Yandırdığınızdan gündə 300-700 kkal az yemək həftədə bədən çəkisinin ~0,5-1%-ni itirməyi hədəfləyir. Bu, yağ itirərkən əzələni qoruyan elmi aralıqdır (Helms ER, et al. JISSN 2014)."
+          }
+        }
+      }
+    },
+    "Your goal is muscle growth. A moderate surplus of 200-500 kcal/day provides the energy for new tissue synthesis without excessive fat gain (Iraki J, et al. JISSN 2019)." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məqsədiniz əzələ artımıdır. Gündə 200-500 kkal orta artıq yeni toxuma üçün enerji verir və artıq yağ yığmır (Iraki J, et al. JISSN 2019)."
+          }
+        }
+      }
+    },
+    "Your goal is strength. Staying within ±300 kcal of expenditure balances performance and body composition — enough fuel for hard sessions without drifting far from weight." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məqsədiniz güc artımıdır. Sərfdən ±300 kkal daxilində qalmaq performans və bədən tərkibini tarazlayır: ağır məşqlər üçün kifayət qədər yanacaq, çəkidən çox uzaqlaşmadan."
+          }
+        }
+      }
+    },
+    "Your goal is maintenance. Staying within ±200 kcal of expenditure keeps weight stable while supporting daily activity and training recovery." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məqsədiniz formanı saxlamaqdır. Sərfdən ±200 kkal daxilində qalmaq çəkini sabit saxlayır, gündəlik fəaliyyəti və məşqdən bərpanı dəstəkləyir."
+          }
+        }
+      }
+    },
+    "%lld ml remaining" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld ml qalıb"
+          }
+        }
+      }
+    },
+    "%lld mg caffeine" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld mg kofein"
+          }
+        }
+      }
+    },
+    "%lld g sugar" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld q şəkər"
+          }
+        }
+      }
+    },
+    "WHO recommends keeping added sugar under 25g/day. Your drink sugar alone is %lld g — consider switching to water or unsweetened alternatives." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ÜST əlavə şəkəri gündə 25 q-dan az saxlamağı tövsiyə edir. Təkcə içkilərdən şəkəriniz %lld q-dır, suya və ya şəkərsiz variantlara keçməyi düşünün."
+          }
+        }
+      }
+    },
+    "Target met" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hədəfə çatıldı"
+          }
+        }
+      }
+    },
+    "Coffee" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qəhvə"
+          }
+        }
+      }
+    },
+    "Espresso" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Espresso"
+          }
+        }
+      }
+    },
+    "Black Tea" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qara çay"
+          }
+        }
+      }
+    },
+    "Green Tea" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yaşıl çay"
+          }
+        }
+      }
+    },
+    "Energy Drink" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enerji içkisi"
+          }
+        }
+      }
+    },
+    "Juice" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Şirə"
+          }
+        }
+      }
+    },
+    "Soda" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qazlı içki"
+          }
+        }
+      }
+    },
+    "Sparkling" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qazlı su"
+          }
+        }
+      }
+    },
+    "Protein Shake" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zülal kokteyli"
+          }
+        }
+      }
+    },
+    "Pure hydration" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sırf nəmlənmə"
+          }
+        }
+      }
+    },
+    "0 cal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "0 kkal"
+          }
+        }
+      }
+    },
+    "%lld ml to go" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld ml qalıb"
+          }
+        }
+      }
+    },
+    "%lld-day avg: %lld kcal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld günlük orta: %lld kkal"
+          }
+        }
+      }
+    },
+    "%lld-day avg: %lld g protein" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld günlük orta: %lld q zülal"
+          }
+        }
+      }
+    },
+    "Early estimate · %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İlkin təxmin · %@"
+          }
+        }
+      }
+    },
+    "%lld d" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld gün"
+          }
+        }
+      }
+    },
+    "Daily, any time" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər gün, istənilən vaxt"
+          }
+        }
+      }
+    },
+    "2-3h before a hard session" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ağır məşqdən 2-3 saat əvvəl"
+          }
+        }
+      }
+    },
+    "During training" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşq zamanı"
+          }
+        }
+      }
+    },
+    "Morning, with food" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səhər, yeməklə"
+          }
+        }
+      }
+    },
+    "Post-workout" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşqdən sonra"
+          }
+        }
+      }
+    },
+    "Pre-sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yatmazdan əvvəl"
+          }
+        }
+      }
+    },
+    "Pre-workout" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşqdən əvvəl"
+          }
+        }
+      }
+    },
+    "With fat meal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yağlı yeməklə"
+          }
+        }
+      }
+    },
+    "With food" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yeməklə"
+          }
+        }
+      }
+    },
+    "With largest meal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ən böyük yeməklə"
+          }
+        }
+      }
+    },
+    "3 tbsp" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 xörək qaşığı"
+          }
+        }
+      }
+    },
+    "1 bowl" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 kasa"
+          }
+        }
+      }
+    },
+    "1 cup plain 2%" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 stəkan sadə 2%"
+          }
+        }
+      }
+    },
+    "150g cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "150 q bişmiş"
+          }
+        }
+      }
+    },
+    "Can worsen inflammation" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İltihabı artıra bilər"
+          }
+        }
+      }
+    },
+    "Raises blood sugar fast" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qan şəkərini tez qaldırır"
+          }
+        }
+      }
+    },
+    "Protein %lld g · Carbs %lld g · Fat %lld g" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zülal %lld q · Karbohidrat %lld q · Yağ %lld q"
+          }
+        }
+      }
+    },
+    "%lld g to go · %lld kcal left" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld q qalıb · %lld kkal qalıb"
+          }
+        }
+      }
+    },
+    "Lighter day suggested (about %lld%% less)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüngül gün tövsiyə olunur (təxminən %lld%% az)"
+          }
+        }
+      }
+    },
+    "Easier day suggested (about %lld%% less)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Asan gün tövsiyə olunur (təxminən %lld%% az)"
+          }
+        }
+      }
+    },
+    "Ready for a small step up (about %lld%% more)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kiçik artım üçün hazırsan (təxminən %lld%% çox)"
+          }
+        }
+      }
+    },
+    "Flare day on" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alovlanma günü aktivdir"
+          }
+        }
+      }
+    },
+    "Workout cost" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşqın təsiri"
+          }
+        }
+      }
+    },
+    "Needs a few more weeks of workouts and recovery data" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir neçə həftə də məşq və bərpa məlumatı lazımdır"
+          }
+        }
+      }
+    },
+    "%@: next morning usually a bit lower (about %lld points)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@: ertəsi səhər adətən bir az aşağı olur (təxminən %lld bal)"
+          }
+        }
+      }
+    },
+    "%@: next morning usually a bit higher (about %lld points)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@: ertəsi səhər adətən bir az yüksək olur (təxminən %lld bal)"
+          }
+        }
+      }
+    },
+    "%@: next morning usually about the same" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@: ertəsi səhər adətən təxminən eyni olur"
+          }
+        }
+      }
+    },
+    "Back to your usual by the next morning." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ertəsi səhərə qədər adi səviyyənə qayıdırsan."
+          }
+        }
+      }
+    },
+    "Usually back to your usual in 1 more day." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adətən 1 gün sonra adi səviyyənə qayıdırsan."
+          }
+        }
+      }
+    },
+    "Usually back to your usual in %lld more days." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adətən %lld gün sonra adi səviyyənə qayıdırsan."
+          }
+        }
+      }
+    },
+    "PREV" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ƏVVƏL"
+          }
+        }
+      }
+    },
+    "Effort trend" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səy trendi"
+          }
+        }
+      }
+    },
+    "Your recovery is low. Aim for 8+ hours of sleep tonight." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpan aşağıdır. Bu gecə 8+ saat yat."
+          }
+        }
+      }
+    },
+    "How hard each session felt, from your reflections. A run of very hard sessions can slow you down." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər məşqin nə qədər çətin olduğu, qeydlərindən. Çox çətin məşqlər ardıcıl olarsa, səni yavaşlada bilər."
+          }
+        }
+      }
+    },
+    "Based on published muscle-growth volume guidance, your equipment, your experience and any sore joints you flagged. A starting point." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əzələ artımı üçün dərc olunmuş həcm tövsiyələrinə, avadanlığına, təcrübənə və qeyd etdiyin ağrılı oynaqlara əsaslanır. Başlanğıc nöqtəsidir."
+          }
+        }
+      }
+    },
+    "Each insight turns on when you have enough of your own data." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər təhlil kifayət qədər öz məlumatın olanda aktivləşir."
+          }
+        }
+      }
+    },
+    "This hits each muscle twice a week, the pattern studies favour, with enough exercises per muscle." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu, hər əzələni həftədə iki dəfə işlədir, tədqiqatların üstün tutduğu modeldir, hər əzələ üçün kifayət qədər hərəkətlə."
+          }
+        }
+      }
+    },
+    "Splitting by body part at this low frequency trains each muscle only once a week, which studies show gives less growth." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu az gün sayında bədən hissələrinə bölmək hər əzələni həftədə bir dəfə işlədir, tədqiqatlara görə bu, daha az artım verir."
+          }
+        }
+      }
+    },
+    "Moving warm-ups beat static stretching before lifting (Fradkin 2010, Behm and Chaouachi 2011)." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qaldırmadan əvvəl hərəkətli qızınma statik uzanmadan üstündür (Fradkin 2010, Behm və Chaouachi 2011)."
+          }
+        }
+      }
+    },
+    "A solid plan for intermediate lifters:" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Orta səviyyəli idmançılar üçün etibarlı plan:"
+          }
+        }
+      }
+    },
+    "Your recovery is low. Try a 20-minute session: key lifts, 2 sets each. It still counts." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpan aşağıdır. 20 dəqiqəlik məşq sına: əsas hərəkətlər, hər biri 2 set. Yenə də sayılır."
+          }
+        }
+      }
+    },
+    "Ready (via Pulse.state(.recovery, 85).label)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hazır"
+          }
+        }
+      }
+    },
+    "You feel sore and your body agrees. Today is a good rest day." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Özünüzü ağrılı hiss edirsiniz və bədəniniz də razıdır. Bu gün istirahət üçün yaxşı gündür."
+          }
+        }
+      }
+    },
+    "You feel fine, but your body is still catching up. Go a little easier." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Özünüzü yaxşı hiss edirsiniz, amma bədəniniz hələ bərpa olunur. Bir az rahat keçin."
+          }
+        }
+      }
+    },
+    "A little below your usual. Keep the session and go slightly easier." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adi səviyyənizdən bir az aşağıdır. Məşqi saxlayın, bir az yüngül gedin."
+          }
+        }
+      }
+    },
+    " · %lld-day normal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : " · %lld günlük normal"
+          }
+        }
+      }
+    },
+    "Yesterday's session was harder than your typical week — today's recovery score reflects that carry-over fatigue." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dünənki məşq adi həftənizdən çətin idi — bugünkü bərpa balı bu yorğunluğu əks etdirir."
+          }
+        }
+      }
+    },
+    "Your body looks fine but you feel sore — how you feel matters as much as the numbers, so this still counts." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bədəniniz yaxşı görünür, amma ağrı hiss edirsiniz — hissiniz də rəqəmlər qədər vacibdir."
+          }
+        }
+      }
+    },
+    "Effort (estimate)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səy (təxmini)"
+          }
+        }
+      }
+    },
+    "Recovery is good. A steady day is suggested." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa yaxşıdır. Sabit gün tövsiyə olunur."
+          }
+        }
+      }
+    },
+    "Easy day suggested. A walk and good sleep help." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rahat gün tövsiyə olunur. Gəzinti və yaxşı yuxu kömək edir."
+          }
+        }
+      }
+    },
+    "Paya's own estimate from sets and activity. Estimate, not medical." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Setlərinizə və fəaliyyətinizə əsasən Payanın öz təxmini. Təxmindir, tibbi deyil."
+          }
+        }
+      }
+    },
+    "Sleep score" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxu balı"
+          }
+        }
+      }
+    },
+    "Slept well. Train as planned." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yaxşı yatdınız. Plana uyğun məşq edin."
+          }
+        }
+      }
+    },
+    "A decent night." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Normal bir gecə."
+          }
+        }
+      }
+    },
+    "Short night. Consider a lighter session and an earlier night." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qısa gecə. Yüngül məşq və erkən yatmağı düşünün."
+          }
+        }
+      }
+    },
+    "Based on sleep time only" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yalnız yuxu müddətinə əsaslanır"
+          }
+        }
+      }
+    },
+    "Estimate from Apple Watch sleep stages. Stages are approximate. Estimate, not medical." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Watch yuxu mərhələlərindən təxmin. Mərhələlər təxminidir. Təxmindir, tibbi deyil."
+          }
+        }
+      }
+    },
+    "Body stress (estimate)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bədən stressi (təxmini)"
+          }
+        }
+      }
+    },
+    "Calm" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sakit"
+          }
+        }
+      }
+    },
+    "Normal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Normal"
+          }
+        }
+      }
+    },
+    "Needs 7 days of watch data (%lld so far)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7 günlük saat məlumatı lazımdır (hələlik %lld)"
+          }
+        }
+      }
+    },
+    "Compares today's heart rate variability and resting heart rate with your own recent normal. Sleep, illness, alcohol and hard training also change it. An estimate, not a medical measure." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bugünkü ürək dərəbəgi dəyişkənliyini və istirahət nəbzini son normalınızla müqayisə edir. Yuxu, xəstəlik, alkohol və ağır məşq də onu dəyişir. Təxmindir, tibbi ölçü deyil."
+          }
+        }
+      }
+    },
+    "No data yet. Wear your watch." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hələ məlumat yoxdur. Saatı taxın."
+          }
+        }
+      }
+    },
+    "Training recovery" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşq bərpası"
+          }
+        }
+      }
+    },
+    "Your score is built from the five things below." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Balınız aşağıdakı beş şeydən qurulur."
+          }
+        }
+      }
+    },
+    "Today's suggestion" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bugünkü təklif"
+          }
+        }
+      }
+    },
+    "Each part is compared with your own normal over the last 30 days, not with other people. Heart rate variability counts most, then resting heart rate, sleep, training load and how you feel. A symptom you flag can lower the score." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər hissə başqalarına yox, son 30 gündəki öz normalınızla müqayisə olunur. Ən çox ürək dərəbəgi dəyişkənliyi, sonra istirahət nəbzi, yuxu, məşq yükü və hissiniz sayılır. Qeyd etdiyiniz simptom balı azalda bilər."
+          }
+        }
+      }
+    },
+    "Estimate from your heart rate variability, resting heart rate, sleep and how you feel, compared with your own normal. Estimate, not medical." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ürək dərəbəgi dəyişkənliyi, istirahət nəbzi, yuxu və hissinizdən öz normalınızla müqayisə əsasında təxmin. Təxmindir, tibbi deyil."
+          }
+        }
+      }
+    },
+    "Heart rate variability" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ürək dərəbəgi dəyişkənliyi"
+          }
+        }
+      }
+    },
+    "80+ Ready" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "80+ Hazır"
+          }
+        }
+      }
+    },
+    "60-79 Good" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "60-79 Yaxşı"
+          }
+        }
+      }
+    },
+    "40-59 Take it easier" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "40-59 Daha rahat"
+          }
+        }
+      }
+    },
+    "Under 40 Low" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "40-dan az Aşağı"
+          }
+        }
+      }
+    },
+    "A flare may be more likely soon" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alovlanma tezliklə daha ehtimal ola bilər"
+          }
+        }
+      }
+    },
+    "A flare may be more likely today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün alovlanma daha ehtimal ola bilər"
+          }
+        }
+      }
+    },
+    "Learning your usual — %lld of 7 days" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Normalınız öyrənilir — 7 gündən %lld"
+          }
+        }
+      }
+    },
+    "%lld / 100 from heart rate variability, resting heart rate and sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "100-dən %lld: ürək dərəbəgi dəyişkənliyi, istirahət nəbzi və yuxudan"
+          }
+        }
+      }
+    },
+    "SLEEP BALANCE" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "YUXU BALANSI"
+          }
+        }
+      }
+    },
+    "ahead" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "öndə"
+          }
+        }
+      }
+    },
+    "to catch up" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "yetişmək üçün"
+          }
+        }
+      }
+    },
+    "Well rested" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yaxşı dincəlib"
+          }
+        }
+      }
+    },
+    "A little behind" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir az geridə"
+          }
+        }
+      }
+    },
+    "Behind. Sleep helps most" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geridə. Yuxu ən çox kömək edir"
+          }
+        }
+      }
+    },
+    "Well behind. Rest is part of training" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xeyli geridə. İstirahət məşqin bir hissəsidir"
+          }
+        }
+      }
+    },
+    "8h goal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "8 saat hədəf"
+          }
+        }
+      }
+    },
+    "%lld g protein to go" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld q protein qalıb"
+          }
+        }
+      }
+    },
+    "Protein goal reached · %lld kcal left" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Protein hədəfinə çatdınız · %lld kkal qalıb"
+          }
+        }
+      }
+    },
+    "Protein goal reached" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Protein hədəfinə çatdınız"
+          }
+        }
+      }
+    },
+    "Aim for %@ (steady/easy/light)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hədəf: %@"
+          }
+        }
+      }
+    },
+    "No sleep stages yet. Sleep with your Apple Watch on and they show up here." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hələ yuxu mərhələsi yoxdur. Apple Watch ilə yatın, burada görünəcək."
+          }
+        }
+      }
+    },
+    "Deep sleep is when your body does most of its repair. Stages are approximate." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dərin yuxuda bədəniniz bərpanın çoxunu edir. Mərhələlər təxminidir."
+          }
+        }
+      }
+    },
+    "Needs 3 nights of sleep data. Wear your Apple Watch to bed." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 gecəlik yuxu məlumatı lazımdır. Apple Watch ilə yatın."
+          }
+        }
+      }
+    },
+    "Consider skipping it after a short night. Caffeine hides tiredness." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qısa gecədən sonra atlamağı düşünün. Kofein yorğunluğu gizlədir."
+          }
+        }
+      }
+    },
+    "20-40g per serving works well." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Porsiyada 20-40 q yaxşı işləyir."
+          }
+        }
+      }
+    },
+    "Based on today's heart rate against logged meals and water — patterns worth noticing. Estimate, not medical." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bugünkü nəbzin qeydə alınan yemək və su ilə müqayisəsi — diqqət yetirməyə dəyər nümunələr. Təxmindir, tibbi deyil."
+          }
+        }
+      }
+    },
+    "A 10-second check-in shapes your recovery score. Tap to log how you feel." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "10 saniyəlik yoxlama bərpa xalınızı formalaşdırır. Necə hiss etdiyinizi qeyd etmək üçün toxunun."
+          }
+        }
+      }
+    },
+    "Recovery is low. Consider a lighter session." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa aşağıdır. Daha yüngül məşqi düşünün."
+          }
+        }
+      }
+    },
+    "A fresh start" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Təzə başlanğıc"
+          }
+        }
+      }
+    },
+    "Recovery is high. A good day for light movement." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa yüksəkdir. Yüngül hərəkət üçün yaxşı gün."
+          }
+        }
+      }
+    },
+    "Rest day. Refuel and recover." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İstirahət günü. Qidalanın və bərpa olun."
+          }
+        }
+      }
+    },
+    "Your best training time" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ən yaxşı məşq vaxtınız"
+          }
+        }
+      }
+    },
+    "Your best time has passed for today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün üçün ən yaxşı vaxtınız keçdi"
+          }
+        }
+      }
+    },
+    "Body temperature tends to peak in the late afternoon. Training at a steady time of day is linked to better strength gains in studies. Estimate, not medical." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bədən istiliyi adətən günorta sonrası ən yüksək olur. Tədqiqatlarda gündə eyni vaxtda məşq daha yaxşı güc artımı ilə əlaqələndirilir. Təxmindir, tibbi deyil."
+          }
+        }
+      }
+    },
+    "Your training times vary a lot. Consider training at a similar time each day." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşq vaxtlarınız çox dəyişir. Hər gün oxşar vaxtda məşq etməyi düşünün."
+          }
+        }
+      }
+    },
+    "You usually train around %@. Great consistency. Keep it up." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adətən təxminən %@ ətrafında məşq edirsiniz. Əla ardıcıllıq. Davam edin."
+          }
+        }
+      }
+    },
+    "A flare may be a little more likely" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alovlanma ehtimalı bir az daha yüksək ola bilər"
+          }
+        }
+      }
+    },
+    "A flare may be getting more likely" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alovlanma ehtimalı artıyor ola bilər"
+          }
+        }
+      }
+    },
+    "Ready (%lld/100). A small step up is fine." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hazır (%lld/100). Kiçik artım yaxşıdır."
+          }
+        }
+      }
+    },
+    "Lower recovery (%lld/100)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha aşağı bərpa (%lld/100)"
+          }
+        }
+      }
+    },
+    "Yesterday was about %lld%% of your usual. Go a little easier today." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dünən adi səviyyənizin təxminən %lld%% -i qədər idi. Bu gün bir az yüngül olun."
+          }
+        }
+      }
+    },
+    "Yesterday was heavier than usual" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dünən adidən ağır idi"
+          }
+        }
+      }
+    },
+    "Your body needs a bit more rest (%@)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bədəninizə bir az daha istirahət lazımdır (%@)"
+          }
+        }
+      }
+    },
+    "Luteal phase. Sets may feel harder." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Luteal faza. Setlər daha çətin hiss oluna bilər."
+          }
+        }
+      }
+    },
+    "You average %@ sets a week. About 10 helps muscle grow. Consider adding 2-3 sets next week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həftədə orta hesabla %@ set edirsiniz. Təxminən 10 əzələ böyüməsinə kömək edir. Gələn həftə 2-3 set əlavə etməyi düşünün."
+          }
+        }
+      }
+    },
+    "You average %@ sets a week. That is a lot. Consider 3-4 fewer sets to recover better." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həftədə orta hesabla %@ set edirsiniz. Bu çoxdur. Daha yaxşı bərpa üçün 3-4 set azaltmağı düşünün."
+          }
+        }
+      }
+    },
+    "Big jump in volume" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həcmdə böyük sıçrayış"
+          }
+        }
+      }
+    },
+    "%.0f%% more volume than last week. Consider keeping sets moderate this week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keçən həftədən %.0f%% çox həcm. Bu həftə setləri orta səviyyədə saxlamağı düşünün."
+          }
+        }
+      }
+    },
+    "Weight has stayed at %@ %@ for 4 sessions. Try %@ for 3-4 weeks, or slow your reps down." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çəki 4 məşqdir %@ %@ səviyyəsində qalıb. 3-4 həftə %@ yoxlayın və ya təkrarları yavaşladın."
+          }
+        }
+      }
+    },
+    "Weight has stayed at %@ %@ for 4 sessions. Try a different rep range, like 4-6 for strength or 12-15 for a pump." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çəki 4 məşqdir %@ %@ səviyyəsində qalıb. Fərqli təkrar aralığı yoxlayın: güc üçün 4-6, pump üçün 12-15."
+          }
+        }
+      }
+    },
+    "You hit the top of your rep range on every set. Try less assistance next time: %@ %@ (%@)." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər setdə təkrar aralığının yuxarısına çatdınız. Növbəti dəfə daha az dəstək yoxlayın: %@ %@ (%@)."
+          }
+        }
+      }
+    },
+    "You hit the top of your rep range on every set. Try %@ %@ (+%@) next time." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər setdə təkrar aralığının yuxarısına çatdınız. Növbəti dəfə %@ %@ (+%@) yoxlayın."
+          }
+        }
+      }
+    },
+    "Sets are feeling hard" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Setlər çətin hiss olunur"
+          }
+        }
+      }
+    },
+    "Your sets have felt hard for 4 weeks (average %.1f out of 10). Consider an easier week with fewer sets, then build again." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Setləriniz 4 həftədir çətin hiss olunur (orta %.1f / 10). Daha az setli yüngül həftə düşünün, sonra yenidən artırın."
+          }
+        }
+      }
+    },
+    "%lld training days in a row. Consider a rest day tomorrow." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ardıcıl %lld məşq günü. Sabah istirahət gününü düşünün."
+          }
+        }
+      }
+    },
+    "Only %.0f%% of your sets are heavy (1-5 reps). Consider adding 2-3 heavy sets to each session." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Setlərinizin yalnız %.0f%% -i ağırdır (1-5 təkrar). Hər məşqə 2-3 ağır set əlavə etməyi düşünün."
+          }
+        }
+      }
+    },
+    "%.0f%% of your sets are 13+ reps. For muscle growth, 6-12 reps work well. Keep high reps for the end." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Setlərinizin %.0f%% -i 13+ təkrardır. Əzələ böyüməsi üçün 6-12 təkrar yaxşıdır. Çox təkrarı sona saxlayın."
+          }
+        }
+      }
+    },
+    "You do %@ sets a week in about 1 session. Consider splitting them over 2 sessions." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həftədə təxminən 1 məşqdə %@ set edirsiniz. Onları 2 məşqə bölməyi düşünün."
+          }
+        }
+      }
+    },
+    "Steps while eating less" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Az yeyərkən addımlar"
+          }
+        }
+      }
+    },
+    "The morning after alcohol your heart rate variability runs about %lld ms lower than your usual." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alkoqoldan sonrakı səhər ürək dərəbliyi dəyişkənliyiniz adidən təxminən %lld ms aşağı olur."
+          }
+        }
+      }
+    },
+    "Two days after, your heart rate variability is still about %lld ms lower." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İki gün sonra ürək dərəbliyi dəyişkənliyiniz hələ də təxminən %lld ms aşağıdır."
+          }
+        }
+      }
+    },
+    "More drinks went with a bigger drop in heart rate variability the next morning" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha çox içki ertəsi səhər ürək dərəbliyi dəyişkənliyində daha böyük düşüşlə getdi"
+          }
+        }
+      }
+    },
+    "Your recovery score is not changed. This only sets an expectation for the next days." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa xalınız dəyişmir. Bu yalnız növbəti günlər üçün gözlənti yaradır."
+          }
+        }
+      }
+    },
+    "Try 30 days without alcohol. Then see if your sleep and heart rate change." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "30 gün alkoqolsuz yaşayın. Sonra yuxunuzun və ürək dərəbliyinizin dəyişib-dəyişmədiyinə baxın."
+          }
+        }
+      }
+    },
+    "No alcohol for 30 days. Then compare your sleep and heart rate with the month before." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "30 gün alkoqolsuz. Sonra yuxunuzu və ürək dərəbliyinizi əvvəlki ayla müqayisə edin."
+          }
+        }
+      }
+    },
+    "your sets feel harder for the same training." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "eyni məşqdə setləriniz daha çətin hiss olunur."
+          }
+        }
+      }
+    },
+    "a long-running shortfall is already part of your normal, so only extra debt shows up here." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "uzun müddətli çatışmazlıq artıq adi səviyyənizin bir hissəsidir, ona görə burada yalnız əlavə borc görünür."
+          }
+        }
+      }
+    },
+    "Log how hard each set felt. We use it to guess how workouts change your sleep." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər seti nə qədər çətin hiss etdiyinizi qeyd edin. Bunu məşqlərin yuxuya təsirini təxmin etmək üçün istifadə edirik."
+          }
+        }
+      }
+    },
+    "On stressful days you drink" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stresli günlərdə içirsiniz"
+          }
+        }
+      }
+    },
+    "On stressful days you take in" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stresli günlərdə qəbul edirsiniz"
+          }
+        }
+      }
+    },
+    "On stressful days you eat" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stresli günlərdə yeyirsiniz"
+          }
+        }
+      }
+    },
+    "stressful days" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "stresli günlər"
+          }
+        }
+      }
+    },
+    "The stress tag is your own call and tends to be used on unusual days, so part of this may be the kind of day it is, not stress itself." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stress etiketi sizin öz seçiminizdir və adətən qeyri-adi günlərdə istifadə olunur, ona görə bunun bir hissəsi günün xarakteri ola bilər, stressin özü yox."
+          }
+        }
+      }
+    },
+    "a stressful day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "stresli gün"
+          }
+        }
+      }
+    },
+    "No calorie gap in your last 4 weeks of food logs, so there is nothing to make up." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son 4 həftəlik qida qeydlərində kalori fərqi yoxdur, ona görə bərpa ediləcək bir şey yoxdur."
+          }
+        }
+      }
+    },
+    "Your calorie gap has shrunk by roughly" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kalori fərqiniz təxminən azalıb:"
+          }
+        }
+      }
+    },
+    "A pause is 2 or more days with nothing logged." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fasilə, heç nə qeyd olunmayan 2 və ya daha çox gündür."
+          }
+        }
+      }
+    },
+    "logging pauses" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "qeyd fasilələri"
+          }
+        }
+      }
+    },
+    "Try a steady bedtime and a calm, dark room. If broken sleep lasts, talk to your doctor." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sabit yuxu vaxtı və sakit, qaranlıq otaq yoxlayın. Kəsik yuxu davam edərsə, həkiminizlə danışın."
+          }
+        }
+      }
+    },
+    "Ask your doctor before moving a dose. Do not change it on your own." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dozanı dəyişməzdən əvvəl həkiminizdən soruşun. Özbaşına dəyişməyin."
+          }
+        }
+      }
+    },
+    "If morning stiffness stays higher, tell your doctor." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səhər sərtliyi yüksək qalarsa, həkiminizə deyin."
+          }
+        }
+      }
+    },
+    "heart rate variability %@ ms" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ürək dərəbliyi dəyişkənliyi %@ ms"
+          }
+        }
+      }
+    },
+    "Consider a rest day, fluids and easier movement." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İstirahət günü, maye və yüngül hərəkəti düşünün."
+          }
+        }
+      }
+    },
+    "Paya's own rule. If this worries you, talk to your doctor." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu Payanın öz qaydasıdır. Bu sizi narahat edirsə, həkiminizlə danışın."
+          }
+        }
+      }
+    },
+    "No sign of illness today: your resting heart rate, heart rate variability, breathing and temperature are close to your normal." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün xəstəlik əlaməti yoxdur: istirahət ürək dərəbliyi, ürək dərəbliyi dəyişkənliyi, nəfəs və temperatur adi səviyyənizə yaxındır."
+          }
+        }
+      }
+    },
+    "Joint pain is up without body-wide signals, which looks more like a flare than an infection." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oynaq ağrısı bədən üzrə əlamətlər olmadan artıb, bu infeksiyadan çox alovlanmaya bənzəyir."
+          }
+        }
+      }
+    },
+    "with bad air" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "pis havalı yerə"
+          }
+        }
+      }
+    },
+    "Recovery scores, sleep analysis" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa xalları, yuxu təhlili"
+          }
+        }
+      }
+    },
+    "Notified at 9 AM when a flare may be more likely" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alovlanma ehtimalı daha yüksək olanda saat 9-da xəbərdarlıq"
+          }
+        }
+      }
+    },
+    "recovery insights" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "bərpa təhlilləri"
+          }
+        }
+      }
+    },
+    "Helps spot when a flare may be more likely and lowers loads on flare days. Watches heart rate variability, sleep," : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alovlanma ehtimalının nə vaxt artdığını görməyə kömək edir və alovlanma günlərində yükü azaldır. Ürək dərəbliyi dəyişkənliyi, yuxu,"
+          }
+        }
+      }
+    },
+    "Helps spot when a flare may be more likely and adjusts loads to be gentler on joints" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alovlanma ehtimalının nə vaxt artdığını görməyə kömək edir və yükləri oynaqlara daha yumşaq edir"
+          }
+        }
+      }
+    },
+    "The flag level is Paya's own rule." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bayraq səviyyəsi Payanın öz qaydasıdır."
+          }
+        }
+      }
+    },
+    "A little below the usual 7-9 h" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adi 7-9 saatdan bir az aşağı"
+          }
+        }
+      }
+    },
+    "Within the usual 7-9 h" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adi 7-9 saat daxilində"
+          }
+        }
+      }
+    },
+    "Below the usual 7-9 h" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adi 7-9 saatdan aşağı"
+          }
+        }
+      }
+    },
+    "RECOVERY" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "BƏRPA"
+          }
+        }
+      }
+    },
+    "NUTRITION" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "QİDALANMA"
+          }
+        }
+      }
+    },
+    "HYDRATION" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "SU"
+          }
+        }
+      }
+    },
+    "of" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "/"
+          }
+        }
+      }
+    },
+    "this week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "bu həftə"
+          }
+        }
+      }
+    },
+    "glasses to go" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "stəkan qalıb"
+          }
+        }
+      }
+    },
+    "Target reached" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hədəfə çatdınız"
+          }
+        }
+      }
+    },
+    "Open Paya to start" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Başlamaq üçün Paya-nı açın"
+          }
+        }
+      }
+    },
+    "Open Paya to sync" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sinxronizasiya üçün Paya-nı açın"
+          }
+        }
+      }
+    },
+    "day streak" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "gün ardıcıllıq"
           }
         }
       }

@@ -445,7 +445,7 @@ struct PlateauCard: View {
                 HStack {
                     Image(systemName: "arrow.trianglehead.2.clockwise")
                         .foregroundColor(Pulse.warning)
-                    Text("Stalled Lifts")
+                    Text(Tr.t("Stalled Lifts"))
                         .font(.pulse(size: 15, weight: .semibold))
                     Spacer()
                 }
@@ -456,9 +456,10 @@ struct PlateauCard: View {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(flag.exerciseName)
                                     .font(.pulse(.caption))
-                                Text(flag.suggestion)
+                                Text(Tr.t(flag.suggestion))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
+                                    .lineLimit(2)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer()

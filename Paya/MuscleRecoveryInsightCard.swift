@@ -7,6 +7,7 @@ struct MuscleRecoveryInsightCard: View {
     var sessions: [TrainingSession]
 
     @Environment(\.modelContext) private var modelContext
+    @State private var expanded = false
 
     private var insight: MuscleRecoveryInsightEngine.Insight? {
         MuscleRecoveryInsightEngine.generate(sessions: sessions, context: modelContext)
@@ -18,7 +19,7 @@ struct MuscleRecoveryInsightCard: View {
                 HStack(spacing: 6) {
                     Image(systemName: "pills.circle.fill")
                         .foregroundColor(Pulse.ai)
-                    Text("Recovery Focus")
+                    Text(Tr.t("Recovery Focus"))
                         .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     CardInfoButton(
@@ -30,7 +31,18 @@ struct MuscleRecoveryInsightCard: View {
                 Text(insight.text)
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
+                    .lineLimit(expanded ? nil : 2)
                     .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    withAnimation(Pulse.Motion.standard) { expanded.toggle() }
+                    Haptics.select()
+                } label: {
+                    Text(expanded ? Tr.t("Less") : Tr.t("More"))
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.hydration)
+                        .frame(minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
             }
             .payaCard(padding: 14)
         }

@@ -2714,6 +2714,126 @@
           }
         }
       }
+    },
+    "Intervals" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İntervallar"
+          }
+        }
+      }
+    },
+    "Work, rest, rounds. You feel each change on your wrist." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İş, istirahət, raundlar. Hər dəyişikliyi biləyinizdə hiss edirsiniz."
+          }
+        }
+      }
+    },
+    "Start" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Başla"
+          }
+        }
+      }
+    },
+    "Paused" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dayandırılıb"
+          }
+        }
+      }
+    },
+    "WORK" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İŞ"
+          }
+        }
+      }
+    },
+    "REST" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İSTİRAHƏT"
+          }
+        }
+      }
+    },
+    "Round %d of %d" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Raund %d / %d"
+          }
+        }
+      }
+    },
+    "Well done" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əla iş"
+          }
+        }
+      }
+    },
+    "%d rounds complete" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%d raund tamamlandı"
+          }
+        }
+      }
+    },
+    "Calmer" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha sakit"
+          }
+        }
+      }
+    },
+    "Nice and steady" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gözəl və sabit"
+          }
+        }
+      }
+    },
+    "Heart rate %d → %d bpm" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ürək döyüntüsü %d → %d vur/dəq"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

@@ -41,9 +41,9 @@ struct NutritionSupplementsCard: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Supplements")
+                    Text(Tr.t("Supplements"))
                         .font(.pulse(size: 15, weight: .semibold))
-                    Text("\(takenToday.count)/\(supplements.count) today")
+                    Text(Tr.f("%lld/%lld today", takenToday.count, supplements.count))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -55,7 +55,7 @@ struct NutritionSupplementsCard: View {
                         Image(systemName: "flame.fill")
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.warning)
-                        Text("\(streakDays)d")
+                        Text(Tr.f("%lld d", streakDays))
                             .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.warning)
                     }
@@ -80,7 +80,7 @@ struct NutritionSupplementsCard: View {
             }
 
             if supplements.isEmpty {
-                Text("No supplements configured — tap the sliders to add.")
+                Text(Tr.t("No supplements configured — tap the sliders to add."))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             } else {
@@ -100,7 +100,7 @@ struct NutritionSupplementsCard: View {
                                         .foregroundColor(Pulse.textPrimary)
                                         .strikethrough(taken)
                                     if !supplement.dose.isEmpty || !supplement.timing.isEmpty {
-                                        Text([supplement.dose, supplement.timing]
+                                        Text([supplement.dose, Tr.t(supplement.timing)]
                                             .filter { !$0.isEmpty }
                                             .joined(separator: " · "))
                                             .font(.pulse(.caption))

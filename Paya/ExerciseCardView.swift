@@ -48,7 +48,7 @@ struct ExerciseInfoSheet: View {
 
                     // Title + tags
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(exercise.name)
+                        Text(verbatim: Tr.exercise(exercise.name))
                             .font(.pulse(size: 24, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
                             .padding(.horizontal)
@@ -466,7 +466,7 @@ struct ExerciseCardView: View {
             }
 
             VStack(alignment: .leading, spacing: 3) {
-                Text(exercise.name)
+                Text(verbatim: Tr.exercise(exercise.name))
                     .font(.pulse(size: 15, weight: .bold))
                     .foregroundColor(state.allSetsCompleted ? Pulse.textSecondary : .primary)
                     .strikethrough(state.allSetsCompleted)
@@ -726,7 +726,7 @@ struct ExerciseCardView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(verbatim: exercise.name)
+                    Text(verbatim: Tr.exercise(exercise.name))
                         .font(.pulse(size: 17, weight: .bold, design: .rounded))
                         .foregroundColor(state.allSetsCompleted ? Pulse.textSecondary : Pulse.textPrimary)
                         .lineLimit(2)

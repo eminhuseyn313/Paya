@@ -230,13 +230,13 @@ struct PulseHealthView: View {
 
     private var healthBackground: some View {
         ZStack {
-            PulseTabGlow(tint: Pulse.vitals)
+            PulseTabGlow(tint: Pulse.ai)
             // Calm wellness glow
             BreathingOrb(color: wellnessColor, size: 280)
                 .offset(y: -220)
                 .opacity(0.4)
             Circle()
-                .fill(Pulse.vitals.opacity(0.03))
+                .fill(Pulse.ai.opacity(0.03))
                 .frame(width: 300, height: 300)
                 .blur(radius: 70)
                 .offset(x: 120, y: 300)
@@ -903,7 +903,9 @@ struct PulseCollapsible<Content: View>: View {
     @State private var isExpanded = false
 
     var body: some View {
-        VStack(spacing: 0) {
+        // Header is the only card; opened content sits below it as its own cards
+        // (no cards inside cards, no tinted container).
+        VStack(spacing: 12) {
             Button {
                 withAnimation(Pulse.Motion.standard) { isExpanded.toggle() }
                 Haptics.light()
@@ -932,19 +934,17 @@ struct PulseCollapsible<Content: View>: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(PulsePress(scale: 0.99))
+            .payaCard(padding: 0)
 
             if isExpanded {
                 VStack(spacing: 12) {
                     content()
                 }
-                .padding(.horizontal, 8)
-                .padding(.bottom, 12)
                 .transition(.asymmetric(
                     insertion: .opacity.combined(with: .scale(scale: 0.95, anchor: .top)),
                     removal: .opacity
                 ))
             }
         }
-        .pulseCard(tint: Pulse.vitals, radius: 24, padding: 0)
     }
 }

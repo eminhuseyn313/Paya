@@ -227,7 +227,7 @@ struct PulseTrainView: View {
                                 }   // end workout section
 
                                 // Small breathing room only: the dock is a real safe-area inset now.
-                                Color.clear.frame(height: 16)
+                                Color.clear.frame(height: showDock ? 16 : 96)
                             }
                             .padding(.horizontal, 16)
                             .padding(.top, 8)
@@ -543,7 +543,7 @@ struct PulseTrainView: View {
                                 .padding(16)
                         }
                         .background(Pulse.canvasFallback.ignoresSafeArea())
-                        .navigationTitle(ex.name)
+                        .navigationTitle(Tr.exercise(ex.name))
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar { ToolbarItem(placement: .confirmationAction) { Button(Tr.t("Done")) { detailExerciseId = nil } } }
                     }

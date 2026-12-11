@@ -35,7 +35,7 @@ enum VolumeLandmarkEngine {
             case .under: return "9CA3AF"
             case .growing: return "059669"
             case .high: return "D97706"
-            case .excessive: return "DC2626"
+            case .excessive: return "EA580C"
             }
         }
     }

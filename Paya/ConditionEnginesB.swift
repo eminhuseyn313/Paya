@@ -98,7 +98,7 @@ extension ConditionEngines {
                 let window = Tr.f("%1$lld to %2$lld%% of your usual session volume (about %3$lld to %4$lld kg)",
                                   pct(lo), pct(hi), Int((lo * usual).rounded()), Int((hi * usual).rounded()))
                 return CIItem(id: "load.vol", kind: .safeLoad, status: .finding,
-                              headline: Tr.f("Your safe window looks like %@.", window),
+                              headline: Tr.f("Your comfortable range looks like %@.", window),
                               detail: Tr.f("Each +10%% of session volume went with about %@ more points in the chance of joint pain the next day.", ConditionStats.fmt(slope * 10, 1)),
                               stat: CIFmt.stat(n: k, label: "rho", value: rho, ci: ci, p: p, unit: Tr.t("sessions")),
                               confidence: CIFmt.conf(n: k, effect: rho, replicated: rep),

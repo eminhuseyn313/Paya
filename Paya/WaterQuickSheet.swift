@@ -68,11 +68,11 @@ struct WaterQuickSheet: View {
                                     .foregroundColor(Pulse.positive)
                             }
                         } else {
-                            Text("\(remaining)ml to go")
+                            Text(Tr.f("%lld ml to go", remaining))
                                 .font(.pulse(size: 15, weight: .medium))
                                 .foregroundColor(Pulse.textSecondary)
                         }
-                        Text("of \(String(format: "%.1fL", Double(WaterStore.dailyTargetMl) / 1000.0)) target")
+                        Text(Tr.f("of %@ target", String(format: "%.1f L", Double(WaterStore.dailyTargetMl) / 1000.0)))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
@@ -109,7 +109,7 @@ struct WaterQuickSheet: View {
                             let amounts = selectedDrink == .espresso ? [30, 60, 90] : [100, 250, 330]
                             ForEach(amounts, id: \.self) { amount in
                                 Button { add(amount, drinkType: selectedDrink) } label: {
-                                    Text("+\(amount)ml")
+                                    Text(Tr.f("+%lld ml", amount))
                                         .font(.pulse(.caption))
                                         .foregroundColor(drinkColor)
                                         .frame(maxWidth: .infinity)
@@ -202,7 +202,7 @@ struct WaterQuickSheet: View {
             HStack(spacing: 4) {
                 Image(systemName: type.icon)
                     .font(.pulse(.caption))
-                Text(type.displayName)
+                Text(type.localizedName)
                     .font(.pulse(size: 13, weight: isSelected ? .bold : .medium))
             }
             .foregroundColor(isSelected ? Pulse.onFill : color)

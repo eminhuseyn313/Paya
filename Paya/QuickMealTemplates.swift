@@ -67,7 +67,7 @@ struct QuickSavedMealTemplatesCard: View {
             HStack {
                 Image(systemName: "bolt.circle.fill")
                     .foregroundColor(Pulse.nutrition)
-                Text("Quick meals")
+                Text(Tr.t("Quick meals"))
                     .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if !templates.isEmpty {
@@ -77,7 +77,7 @@ struct QuickSavedMealTemplatesCard: View {
                         HStack(spacing: 3) {
                             Image(systemName: "plus")
                                 .font(.pulse(.caption))
-                            Text("Save meal")
+                            Text(Tr.t("Save meal"))
                                 .font(.pulse(.caption))
                         }
                         .foregroundColor(Pulse.nutrition)
@@ -126,14 +126,18 @@ struct QuickSavedMealTemplatesCard: View {
                                         .foregroundColor(Pulse.textPrimary)
                                         .lineLimit(1)
                                     HStack(spacing: 4) {
-                                        Text("\(Int(template.protein))g P")
+                                        Text(Tr.f("%lld g protein", Int(template.protein)))
                                             .font(.pulse(.caption))
                                             .foregroundColor(Pulse.hydrationText)
-                                        Text("·")
-                                            .foregroundColor(Pulse.textTertiary)
-                                        Text("\(Int(template.calories)) cal")
-                                            .font(.pulse(.caption))
-                                            .foregroundColor(Pulse.textTertiary)
+                                        if template.calories > 0 {
+                                            Text("·")
+                                                .foregroundColor(Pulse.textTertiary)
+                                        }
+                                        if template.calories > 0 {
+                                            Text(Tr.f("%lld kcal", Int(template.calories)))
+                                                .font(.pulse(.caption))
+                                                .foregroundColor(Pulse.textTertiary)
+                                        }
                                     }
                                 }
                                 Spacer(minLength: 0)
@@ -150,7 +154,7 @@ struct QuickSavedMealTemplatesCard: View {
                 }
 
                 if templates.count > 4 {
-                    Text("\(templates.count - 4) more saved meals")
+                    Text(Tr.f("%lld more saved meals", templates.count - 4))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -246,7 +250,7 @@ struct CreateSavedMealTemplateSheet: View {
                     TextField("Name (e.g. Post-workout shake)", text: $name)
                     TextField("Description (e.g. 40g whey + banana)", text: $food)
                     Picker("Meal slot", selection: $selectedSlot) {
-                        ForEach(slots, id: \.self) { Text($0) }
+                        ForEach(slots, id: \.self) { Text(Tr.t($0)).tag($0) }
                     }
                 }
 
@@ -304,7 +308,7 @@ struct CreateSavedMealTemplateSheet: View {
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
-            .navigationTitle("Save meal template")
+            .navigationTitle(Tr.t("Save meal"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -320,7 +324,7 @@ struct CreateSavedMealTemplateSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
     }
 
     private func save() {

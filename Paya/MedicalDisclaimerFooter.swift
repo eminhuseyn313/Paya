@@ -26,11 +26,11 @@ struct MedicalDisclaimerFooter: View {
         HStack(alignment: .top, spacing: 6) {
             Image(systemName: "info.circle")
                 .font(.pulse(.caption))
-            Text(kind.text)
+            Text(verbatim: Tr.t(kind.text))
                 .font(.pulse(.caption))
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .foregroundColor(Pulse.textTertiary)
+        .foregroundColor(Pulse.textSecondary)
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
         .accessibilityElement(children: .combine)

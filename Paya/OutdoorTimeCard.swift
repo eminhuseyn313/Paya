@@ -124,7 +124,7 @@ struct OutdoorTimeCard: View {
                         Text(todayMinutes >= 60 ? String(format: "%.1fh", todayMinutes / 60) : "\(Int(todayMinutes))m")
                             .font(.title3.bold())
                             .monospacedDigit()
-                        Text("of \(Int(targetMinutes))m goal")
+                        Text(verbatim: Tr.f("of %lldm goal", Int(targetMinutes)))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                     }
@@ -264,13 +264,13 @@ struct OutdoorTimeCard: View {
 
     private var weekInsight: String {
         let daysWithData = weekData.filter { $0.minutes > 0 }
-        guard !daysWithData.isEmpty else { return "No outdoor time logged this week yet." }
+        guard !daysWithData.isEmpty else { return Tr.t("No outdoor time logged this week yet.") }
         let avg = daysWithData.reduce(0.0) { $0 + $1.minutes } / Double(daysWithData.count)
         let metTarget = weekData.filter { $0.minutes >= targetMinutes }.count
         if avg >= targetMinutes {
-            return "Averaging \(Int(avg))m/day — hitting your target \(metTarget)/7 days."
+            return Tr.f("Averaging %lldm/day — hitting your target %lld/7 days.", Int(avg), metTarget)
         } else {
-            return "Averaging \(Int(avg))m/day — \(Int(targetMinutes - avg))m short of your daily goal."
+            return Tr.f("Averaging %lldm/day — %lldm short of your daily goal.", Int(avg), Int(targetMinutes - avg))
         }
     }
 }

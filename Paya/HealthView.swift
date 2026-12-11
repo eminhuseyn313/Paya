@@ -299,21 +299,47 @@ struct SleepTrackerCard: View {
                 Text("Sleep last night")
                     .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
-                Text(String(format: "%.1fh", sleepHours))
-                    .font(.pulse(size: 15, weight: .bold))
-                    .foregroundColor(Pulse.aiText)
+                Text(verbatim: String(format: "%.1fh", sleepHours))
+                    .font(.pulse(size: 17, weight: .bold, design: .rounded))
+                    .foregroundColor(Pulse.textPrimary)
             }
-            Slider(value: $sleepHours, in: 3...10, step: 0.5) { editing in
-                if !editing {
-                    vm.updateSleepHours(sleepHours, context: modelContext, appState: appState)
+            // Plain steppers instead of the oversized system slider thumb.
+            HStack(spacing: 12) {
+                sleepStep(systemName: "minus", delta: -0.5)
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Pulse.ai.opacity(0.18))
+                        Capsule().fill(Pulse.ai)
+                            .frame(width: geo.size.width * CGFloat((sleepHours - 3) / 7))
+                    }
                 }
+                .frame(height: 8)
+                sleepStep(systemName: "plus", delta: 0.5)
             }
-            .tint(Pulse.ai)
         }
         .payaCard(padding: 14)
         .onAppear {
             sleepHours = vm.applHealthSleepHours ?? vm.todaysLog?.sleepHours ?? 7.0
         }
+    }
+
+    private func sleepStep(systemName: String, delta: Double) -> some View {
+        Button {
+            let next = min(10, max(3, sleepHours + delta))
+            guard next != sleepHours else { return }
+            sleepHours = next
+            Haptics.light()
+            vm.updateSleepHours(next, context: modelContext, appState: appState)
+        } label: {
+            Image(systemName: systemName)
+                .font(.pulse(size: 15, weight: .bold))
+                .foregroundColor(Pulse.textPrimary)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(Pulse.ai.opacity(0.18)))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Tr.t(delta < 0 ? "Less sleep" : "More sleep"))
     }
 }
 
@@ -496,11 +522,16 @@ struct NotesCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Notes")
                 .font(.pulse(size: 15, weight: .semibold))
-            TextField("Symptoms, thoughts, observations", text: $notesText, axis: .vertical)
+            TextField(text: $notesText,
+                      prompt: Text(verbatim: Tr.t("Symptoms, thoughts, observations")).foregroundColor(Pulse.textSecondary),
+                      axis: .vertical) {
+                Text("Notes")
+            }
+                .font(.pulse(size: 15, weight: .medium))
+                .foregroundColor(Pulse.textPrimary)
                 .lineLimit(3...6)
                 .padding(10)
-                .background(Pulse.surfaceElevatedFallback)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.14), lineWidth: 1))
                 .onChange(of: notesText) { _, val in
                     vm.updateNotes(val, context: modelContext)
                 }

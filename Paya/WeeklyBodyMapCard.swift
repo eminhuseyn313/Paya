@@ -56,7 +56,7 @@ struct WeeklyBodyMapCard: View {
                 HStack(spacing: 6) {
                     Image(systemName: "figure.strengthtraining.traditional")
                         .foregroundColor(Pulse.hydration)
-                    Text("Weekly Body Map")
+                    Text(Tr.t("Weekly Body Map"))
                         .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     CardInfoButton(
@@ -70,19 +70,17 @@ struct WeeklyBodyMapCard: View {
                     Spacer()
                     VStack(spacing: 4) {
                         ZStack {
-                            BodyFigureView(isFront: true, regionColors: regionColors)
-                                .frame(maxWidth: 140)
+                            BodyFigureView(isFront: true, regionColors: regionColors, height: 200)
                             warningOverlay(isFront: true)
                         }
-                        Text("Front").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                        Text(Tr.t("Front")).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }
                     VStack(spacing: 4) {
                         ZStack {
-                            BodyFigureView(isFront: false, regionColors: regionColors)
-                                .frame(maxWidth: 140)
+                            BodyFigureView(isFront: false, regionColors: regionColors, height: 200)
                             warningOverlay(isFront: false)
                         }
-                        Text("Back").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                        Text(Tr.t("Back")).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }
                     Spacer()
                 }
@@ -91,7 +89,7 @@ struct WeeklyBodyMapCard: View {
                     legendDot("9CA3AF", "Under")
                     legendDot("059669", "Growing")
                     legendDot("D97706", "High")
-                    legendDot("DC2626", "Excessive")
+                    legendDot("EA580C", "Above range")
                 }
 
                 if !flaggedRegions.isEmpty {
@@ -99,7 +97,7 @@ struct WeeklyBodyMapCard: View {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.warning)
-                        Text("Flagged by your mobility check-in or today's joint pain log — worth an easier day for that area.")
+                        Text(Tr.t("Flagged by your mobility check-in or today's joint pain log — worth an easier day for that area."))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)

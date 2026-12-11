@@ -242,7 +242,7 @@ struct LiveDock: View {
             let s = st.sets[idx]
             return Tr.f("Next: %@", LiveFormat.setValue(weightKg: s.weightKg, reps: s.reps, exercise: ex, vm: vm, useLbs: useLbs))
         }
-        if let next = nextExerciseNeedingWork { return Tr.f("Then: %@", next.name) }
+        if let next = nextExerciseNeedingWork { return Tr.f("Then: %@", Tr.exercise(next.name)) }
         return nil
     }
 
@@ -521,7 +521,7 @@ struct PulseSlimExerciseRow: View {
                     .background(color.opacity(0.15))
                     .clipShape(Circle())
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: exercise.name)
+                    Text(verbatim: Tr.exercise(exercise.name))
                         .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                         .lineLimit(1)
@@ -548,6 +548,6 @@ struct PulseSlimExerciseRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PulsePress())
-        .accessibilityLabel(exercise.name)
+        .accessibilityLabel(Tr.exercise(exercise.name))
     }
 }

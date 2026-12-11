@@ -454,6 +454,9 @@ enum DrinkType: String, Codable, CaseIterable, Identifiable {
         }
     }
 
+    /// Translated name for display (displayName stays English: it is stored in logs).
+    var localizedName: String { Tr.t(displayName) }
+
     var icon: String {
         switch self {
         case .water:         return "drop.fill"
@@ -574,28 +577,28 @@ enum DrinkType: String, Codable, CaseIterable, Identifiable {
     var components: [(label: String, value: String, icon: String, hex: String)] {
         var result: [(String, String, String, String)] = []
         if caffeineMgPer250ml > 0 {
-            result.append(("Caffeine", "\(Int(caffeineMgPer250ml))mg", "bolt.fill", "B45309"))
+            result.append((Tr.t("Caffeine"), "\(Int(caffeineMgPer250ml))mg", "bolt.fill", "B45309"))
         }
         if caloriesPer250ml > 0 {
-            result.append(("Calories", "\(Int(caloriesPer250ml))kcal", "flame.fill", "DC2626"))
+            result.append((Tr.t("Calories"), "\(Int(caloriesPer250ml))kcal", "flame.fill", "DC2626"))
         }
         if sugarGPer250ml > 0 {
-            result.append(("Sugar", "\(Int(sugarGPer250ml))g", "cube.fill", "F59E0B"))
+            result.append((Tr.t("Sugar"), "\(Int(sugarGPer250ml))g", "cube.fill", "F59E0B"))
         }
         if proteinGPer250ml > 0 {
-            result.append(("Protein", String(format: "%.1fg", proteinGPer250ml), "fish.fill", "2563EB"))
+            result.append((Tr.t("Protein"), String(format: "%.1fg", proteinGPer250ml), "fish.fill", "2563EB"))
         }
         if calciumMgPer250ml > 0 {
-            result.append(("Calcium", "\(Int(calciumMgPer250ml))mg", "bone.fill", "059669"))
+            result.append((Tr.t("Calcium"), "\(Int(calciumMgPer250ml))mg", "bone.fill", "059669"))
         }
         if potassiumMgPer250ml > 0 {
-            result.append(("Potassium", "\(Int(potassiumMgPer250ml))mg", "leaf.fill", "22C55E"))
+            result.append((Tr.t("Potassium"), "\(Int(potassiumMgPer250ml))mg", "leaf.fill", "22C55E"))
         }
         if magnesiumMgPer250ml > 0 {
-            result.append(("Magnesium", "\(Int(magnesiumMgPer250ml))mg", "sparkles", "8B5CF6"))
+            result.append((Tr.t("Magnesium"), "\(Int(magnesiumMgPer250ml))mg", "sparkles", "8B5CF6"))
         }
         if result.isEmpty {
-            result.append(("Pure hydration", "0 cal", "drop.fill", "0891B2"))
+            result.append((Tr.t("Pure hydration"), Tr.t("0 cal"), "drop.fill", "0891B2"))
         }
         return result
     }

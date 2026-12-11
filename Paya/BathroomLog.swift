@@ -90,7 +90,7 @@ struct BathroomTrackingCard: View {
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                             if let bs = log.bristolScale {
-                                Text("Bristol \(bs)")
+                                Text(verbatim: Tr.f("Bristol %lld", Int(bs)))
                                     .font(.pulse(.caption))
                                     .foregroundColor(bristolColor(bs))
                                     .padding(.horizontal, 6)
@@ -128,14 +128,13 @@ struct BathroomTrackingCard: View {
                         .font(.pulse(size: 22, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                 }
-                Text(label)
+                Text(verbatim: Tr.t(label))
                     .font(.pulse(.caption))
-                    .foregroundColor(Pulse.textTertiary)
+                    .foregroundColor(Pulse.textSecondary)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-            .background(Pulse.surfaceFallback)
-            .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.sm))
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .padding(.vertical, 4)
+            .overlay(RoundedRectangle(cornerRadius: Pulse.Radius.sm).stroke(Color.white.opacity(0.10), lineWidth: 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

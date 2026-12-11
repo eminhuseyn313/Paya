@@ -13,7 +13,7 @@ enum CIKind: String, CaseIterable, Identifiable {
         case .weather: return Tr.t("Weather sensitivity")
         case .sleep: return Tr.t("Broken sleep and pain")
         case .medication: return Tr.t("Medication timing")
-        case .safeLoad: return Tr.t("Your safe training window")
+        case .safeLoad: return Tr.t("Your comfortable training range")
         case .diet: return Tr.t("Possible food triggers")
         case .pacing: return Tr.t("Activity pacing")
         case .flareProfile: return Tr.t("How your flares run")

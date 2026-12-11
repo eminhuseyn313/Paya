@@ -21,7 +21,7 @@ struct DrinkManagementView: View {
     }
 
     private var targetL: String {
-        String(format: "%.1fL", Double(WaterStore.dailyTargetMl) / 1000.0)
+        String(format: "%.1f L", Double(WaterStore.dailyTargetMl) / 1000.0)
     }
 
     var body: some View {
@@ -70,7 +70,7 @@ struct DrinkManagementView: View {
                         size: 28,
                         color: Pulse.recovery
                     )
-                    Text("of \(targetL)")
+                    Text(Tr.f("of %@", targetL))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -80,13 +80,13 @@ struct DrinkManagementView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundColor(Pulse.positive)
-                    Text("Daily target reached")
+                    Text(Tr.t("Daily target reached"))
                         .font(.pulse(size: 13, weight: .semibold))
                         .foregroundColor(Pulse.positive)
                 }
             } else {
                 let remaining = max(0, WaterStore.dailyTargetMl - waterMl)
-                Text("\(remaining)ml remaining")
+                Text(Tr.f("%lld ml remaining", remaining))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
@@ -125,7 +125,7 @@ struct DrinkManagementView: View {
                                         .font(.pulse(.bodySm))
                                         .foregroundColor(selectedDrink == type ? Color(hex: type.colorHex) : .secondary)
                                 }
-                                Text(type.displayName)
+                                Text(type.localizedName)
                                     .font(.pulse(size: 13, weight: selectedDrink == type ? .bold : .medium))
                                     .foregroundColor(selectedDrink == type ? .primary : .secondary)
                                     .lineLimit(1)
@@ -196,10 +196,10 @@ struct DrinkManagementView: View {
                 Image(systemName: selectedDrink.icon)
                     .font(.pulse(.caption))
                     .foregroundColor(drinkColor)
-                Text("What's in \(selectedDrink.displayName.lowercased())")
+                Text(Tr.f("What's in %@", selectedDrink.localizedName.lowercased()))
                     .font(.pulse(size: 13, weight: .semibold))
                 Spacer()
-                Text("per 250ml")
+                Text(Tr.t("per 250ml"))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
@@ -247,7 +247,7 @@ struct DrinkManagementView: View {
                             intakeStat(
                                 icon: "bolt.fill",
                                 value: "\(Int(caffeineMg))mg",
-                                label: "Caffeine",
+                                label: Tr.t("Caffeine"),
                                 hex: caffeineColorHex,
                                 badge: caffeineLevel
                             )
@@ -256,8 +256,8 @@ struct DrinkManagementView: View {
                             intakeStat(
                                 icon: "flame.fill",
                                 value: "\(Int(drinkCalories))",
-                                label: "Drink kcal",
-                                hex: "DC2626",
+                                label: Tr.t("Drink kcal"),
+                                hex: "FFB547",
                                 badge: nil
                             )
                         }
@@ -265,9 +265,9 @@ struct DrinkManagementView: View {
                             intakeStat(
                                 icon: "cube.fill",
                                 value: "\(Int(drinkSugar))g",
-                                label: "Sugar",
-                                hex: sugarLevel > 50 ? "DC2626" : "F59E0B",
-                                badge: sugarLevel > 50 ? "High" : nil
+                                label: Tr.t("Sugar"),
+                                hex: "FFB547",
+                                badge: sugarLevel > 50 ? Tr.t("High") : nil
                             )
                         }
                     }
@@ -283,7 +283,7 @@ struct DrinkManagementView: View {
                     }
 
                     if drinkSugar > 50 {
-                        Text("WHO recommends keeping added sugar under 25g/day. Your drink sugar alone is \(Int(drinkSugar))g — consider switching to water or unsweetened alternatives.")
+                        Text(Tr.f("WHO recommends keeping added sugar under 25g/day. Your drink sugar alone is %lld g — consider switching to water or unsweetened alternatives.", Int(drinkSugar)))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.warning)
                     }
@@ -325,10 +325,10 @@ struct DrinkManagementView: View {
 
     private var caffeineLevel: String {
         switch caffeineMg {
-        case ..<100: return "Low"
-        case 100..<300: return "Moderate"
-        case 300..<400: return "High"
-        default: return "Very high"
+        case ..<100: return Tr.t("Low")
+        case 100..<300: return Tr.t("Moderate")
+        case 300..<400: return Tr.t("High")
+        default: return Tr.t("Very high")
         }
     }
 
@@ -352,7 +352,7 @@ struct DrinkManagementView: View {
                     .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
                 Spacer()
-                Text("\(todayEvents.count) entries")
+                Text(Tr.f("%lld entries", todayEvents.count))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
@@ -377,18 +377,18 @@ struct DrinkManagementView: View {
                                 .foregroundColor(eventColor)
                         }
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(type.displayName)
+                            Text(type.localizedName)
                                 .font(.pulse(size: 13, weight: .semibold))
                             HStack(spacing: 6) {
                                 Text(event.date.formatted(date: .omitted, time: .shortened))
                                 if type.caffeineMgPer250ml > 0 {
                                     let caffMg = Int(Double(event.ml) / 250.0 * type.caffeineMgPer250ml)
-                                    Text("\(caffMg)mg caff")
+                                    Text(Tr.f("%lld mg caffeine", caffMg))
                                         .foregroundColor(Pulse.warning)
                                 }
                                 if type.sugarGPer250ml > 0 {
                                     let sugarG = Int(Double(event.ml) / 250.0 * type.sugarGPer250ml)
-                                    Text("\(sugarG)g sugar")
+                                    Text(Tr.f("%lld g sugar", sugarG))
                                         .foregroundColor(Pulse.nutrition)
                                 }
                             }
@@ -452,8 +452,8 @@ struct DrinkManagementView: View {
                 .frame(height: 100)
 
                 HStack(spacing: 12) {
-                    legendDot("Target met", color: "059669")
-                    legendDot("Below target", color: "0891B2")
+                    legendDot(Tr.t("Target met"), color: "059669")
+                    legendDot(Tr.t("Below target"), color: "0891B2")
                 }
             }
         }

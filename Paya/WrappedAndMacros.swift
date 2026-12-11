@@ -322,6 +322,7 @@ struct MacroBalanceCard: View {
             }
             .font(.pulse(size: 14))
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .pulseCard(tint: Pulse.nutrition, radius: 24, padding: 16)
     }
 
