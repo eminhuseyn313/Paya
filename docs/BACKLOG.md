@@ -122,3 +122,11 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Widgets verified: all 4 existed; Nutrition/Hydration/Training upgraded to rings + week progress. docs/design/04_widgets.md.
 - Rep counter: tested with tools/rep_sim (compiled with real Swift). Fixed under-counting on light motion and sets never ending on noisy wrists. 160/160 simulated sets exact, 0/30 false detections. Simulated only; real wrist unproven.
 - Not possible here: simulator screenshots (no Mac connected to this session).
+
+## Build 49
+- Sweep done: P2-2, P3-1, P3-2, P4-1, P5 (text floor 13pt, no red on wellness, text-on-tint, copy). 60 new az strings merged.
+- Watch complication + widget band label now say Ready/Good/Take it easier/Low.
+- New: LoadVarietyCard (Foster monotony) in Progress > Training load.
+- Screenshot lists: docs/design/12_screenshot_issues.md (batch 1 + 2).
+- NOOP research: docs/design/15_noop_research.md.
+- UNFINISHED (agents hit usage limit): P2-1 (Train batch 1), P3-3 (Home/Health batch 3), P4-2 (other screens batch 2), screenshot-fix map, localisation audit. Screenshot fixes S1-S11, H1-H5, D1-D3, HE1-HE6, N1-N10, T1-T7 NOT yet done.

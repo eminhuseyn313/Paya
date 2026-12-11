@@ -828,6 +828,7 @@ struct PulseProgressView: View {
         let ss = rangeSessions
         loadSummaryCard
         ACWRCard()
+        LoadVarietyCard()
 
         PulseCollapsible(title: "Volume and variety", icon: "chart.bar.fill", color: Pulse.ai) {
             PeriodizationCard(sessions: ss)

@@ -2514,6 +2514,206 @@
           }
         }
       }
+    },
+    "Recovery %lld · %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa %lld · %@"
+          }
+        }
+      }
+    },
+    "No recovery score yet" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa balı hələ yoxdur"
+          }
+        }
+      }
+    },
+    "Ready" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hazır"
+          }
+        }
+      }
+    },
+    "Good" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yaxşı"
+          }
+        }
+      }
+    },
+    "Take it easier" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha rahat keçin"
+          }
+        }
+      }
+    },
+    "Ready to train. Go with your plan." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşqə hazırsınız. Planınızla davam edin."
+          }
+        }
+      }
+    },
+    "Good to go. Train as planned." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər şey yaxşıdır. Plan üzrə məşq edin."
+          }
+        }
+      }
+    },
+    "Take it a bit easier today." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün bir az daha rahat keçin."
+          }
+        }
+      }
+    },
+    "Easy day suggested. Rest is part of training." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüngül gün tövsiyə olunur. İstirahət məşqin bir hissəsidir."
+          }
+        }
+      }
+    },
+    "Great" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əla"
+          }
+        }
+      }
+    },
+    "Fair" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Orta"
+          }
+        }
+      }
+    },
+    "Short" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qısa"
+          }
+        }
+      }
+    },
+    "ok" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "yaxşı"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Normal"
+          }
+        }
+      }
+    },
+    "Wear your watch overnight to learn your normal." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Normalınızı öyrənmək üçün saatı gecə taxın."
+          }
+        }
+      }
+    },
+    "4s in, 6s out\nSlow breathing helps you unwind" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 san nəfəs al, 6 san ver\nYavaş nəfəs sakitləşməyə kömək edir"
+          }
+        }
+      }
+    },
+    "Your usual: %.0fms" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adi göstəriciniz: %.0fms"
+          }
+        }
+      }
+    },
+    "No heart rate variability reading. Wear your watch snugly." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ürək ritmi dəyişkənliyi ölçüsü yoxdur. Saatı bərk taxın."
+          }
+        }
+      }
+    },
+    "Not sure of the count · check reps" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sayına əmin deyil · təkrarları yoxlayın"
+          }
+        }
+      }
+    },
+    "No data" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məlumat yoxdur"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
