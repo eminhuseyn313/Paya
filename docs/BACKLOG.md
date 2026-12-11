@@ -130,3 +130,9 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Screenshot lists: docs/design/12_screenshot_issues.md (batch 1 + 2).
 - NOOP research: docs/design/15_noop_research.md.
 - UNFINISHED (agents hit usage limit): P2-1 (Train batch 1), P3-3 (Home/Health batch 3), P4-2 (other screens batch 2), screenshot-fix map, localisation audit. Screenshot fixes S1-S11, H1-H5, D1-D3, HE1-HE6, N1-N10, T1-T7 NOT yet done.
+
+## Build 50
+- All 8 sweeps done. Screenshot fixes: Progress S1-S11, Health H/HE, Nutrition+Diet D/N, Train T1-T7 (see docs/design/12 and 16).
+- New: Workout cost card, Variety card, watch Intervals timer, Breathwork calmer result.
+- Reviewed by 4 read-through reviewers: no definite compile errors. NOT built. NOT seen on a screen.
+- Still open: exercise names az, Intervals needs extended runtime, localisation audit (docs/design/14 not written), engine text built from English pieces, unused code removal.

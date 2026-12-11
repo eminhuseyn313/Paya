@@ -94,11 +94,11 @@ struct ActivityCostCard: View {
         for c in (try? modelContext.fetch(cfgDesc)) ?? [] { names[c.code] = c.name }
 
         let workouts: [ActivityCostEngine.Workout] = sessions.compactMap { s in
-            guard let label = label(for: s, names: names) else { return nil }
+            guard let lbl = label(for: s, names: names) else { return nil }
             let volume = s.exercises.reduce(0.0) { t, ex in
                 t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
             }
-            return .init(date: s.date, type: label, load: max(volume, Double(s.durationMinutes), 1))
+            return .init(date: s.date, type: lbl, load: max(volume, Double(s.durationMinutes), 1))
         }
         costs = ActivityCostEngine.evaluate(workouts: workouts, recovery: recoveryProxy())
         loaded = true
