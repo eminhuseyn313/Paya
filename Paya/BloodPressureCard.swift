@@ -121,8 +121,8 @@ struct BloodPressureCard: View {
                 Text("Blood Pressure")
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
-                    title: "Blood Pressure",
-                    explanation: "Categories follow the AHA's 2017 guideline: Normal <120/<80, Elevated 120-129/<80, Stage 1 130-139 or 80-89, Stage 2 ≥140 or ≥90, Crisis >180 or >120 (seek care right away). This app is not a medical device — log readings from your own cuff, or connect one that syncs to Apple Health."
+                    title: Tr.t("Blood Pressure"),
+                    explanation: Tr.t("Categories follow the AHA's 2017 guideline: Normal <120/<80, Elevated 120-129/<80, Stage 1 130-139 or 80-89, Stage 2 ≥140 or ≥90, Crisis >180 or >120 (seek care right away). This app is not a medical device — log readings from your own cuff, or connect one that syncs to Apple Health.")
                 )
                 Spacer()
                 Button {
@@ -142,7 +142,7 @@ struct BloodPressureCard: View {
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     Spacer()
-                    Text(category.rawValue)
+                    Text(Tr.t(category.rawValue))
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Color(hex: category.colorHex))
                         .padding(.horizontal, 8)

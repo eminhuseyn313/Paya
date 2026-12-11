@@ -225,7 +225,7 @@ class TrainViewModel {
         let secondsLeft = Int(avgPerSet * Double(remaining))
         let m = secondsLeft / 60
         if m < 1 { return Tr.t("<1 min left") }
-        return "\(m) min left"
+        return Tr.f("%lld min left", m)
     }
 
     var sessionDurationFormatted: String {
@@ -602,7 +602,7 @@ class TrainViewModel {
             startWeightKg: newStartWeight,
             progressionNote: old.progressionNote,
             isJointSensitive: poolMatch?.jointSensitive ?? old.isJointSensitive,
-            specialProgressionRule: "Swapped in for today · \(old.name) resumes next session",
+            specialProgressionRule: Tr.f("Swapped in for today · %@ resumes next session", old.name),
             alternativeExercise: old.alternativeExercise,
             muscleGroup: poolMatch?.muscleGroup ?? old.muscleGroup,
             gifURL: nil,
@@ -1015,19 +1015,19 @@ class TrainViewModel {
                             self.preWorkoutGlucoseAlert = PreWorkoutGlucoseAlert(
                                 glucose: latest.value,
                                 level: .low,
-                                message: "Glucose \(Int(latest.value)) mg/dL — have a snack before training (ADA: <100 mg/dL requires carbs before exercise)"
+                                message: Tr.f("Glucose %lld mg/dL — have a snack before training (ADA: <100 mg/dL requires carbs before exercise)", Int(latest.value))
                             )
                         } else if latest.value > 250 {
                             self.preWorkoutGlucoseAlert = PreWorkoutGlucoseAlert(
                                 glucose: latest.value,
                                 level: .high,
-                                message: "Glucose \(Int(latest.value)) mg/dL — check for ketones before intense exercise (ADA: >250 mg/dL with ketones is a contraindication)"
+                                message: Tr.f("Glucose %lld mg/dL — check for ketones before intense exercise (ADA: >250 mg/dL with ketones is a contraindication)", Int(latest.value))
                             )
                         } else {
                             self.preWorkoutGlucoseAlert = PreWorkoutGlucoseAlert(
                                 glucose: latest.value,
                                 level: .optimal,
-                                message: "Glucose \(Int(latest.value)) mg/dL — good to train"
+                                message: Tr.f("Glucose %lld mg/dL — good to train", Int(latest.value))
                             )
                         }
                     }
@@ -1969,8 +1969,8 @@ class TrainViewModel {
         let set = state.sets[current.setIndex]
         let completedExercises = effectiveExercises.filter { exerciseStates[$0.id]?.allSetsCompleted == true }.count
         let restTimer = RestTimerManager.shared
-        let setLabel = "Set \(current.setIndex + 1) of \(state.sets.count)"
-        let exerciseProgress = "\(completedExercises) of \(effectiveExercises.count) exercises"
+        let setLabel = Tr.f("Set %lld of %lld", current.setIndex + 1, state.sets.count)
+        let exerciseProgress = Tr.f("%lld of %lld exercises", completedExercises, effectiveExercises.count)
         let restEndDate = restTimer.isActive ? restTimer.deadline : nil
         let restTotalSeconds = restTimer.isActive ? restTimer.totalSeconds : nil
 

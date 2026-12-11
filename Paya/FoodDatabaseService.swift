@@ -68,7 +68,7 @@ class FoodDatabaseService {
             let (data, _) = try await URLSession.shared.data(from: url)
             return parseProduct(from: data)
         } catch {
-            lastError = "Network error: \(error.localizedDescription)"
+            lastError = Tr.f("Network error: %@", error.localizedDescription)
             return nil
         }
     }
@@ -129,7 +129,7 @@ class FoodDatabaseService {
         do {
             let (data, response) = try await URLSession.shared.data(from: url)
             if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
-                lastError = http.statusCode == 403 ? "USDA API key was rejected — check it in Settings." : "USDA search failed (HTTP \(http.statusCode))."
+                lastError = http.statusCode == 403 ? Tr.t("USDA API key was rejected — check it in Settings.") : Tr.f("USDA search failed (HTTP %lld).", http.statusCode)
                 return []
             }
             guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],

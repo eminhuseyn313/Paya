@@ -205,7 +205,7 @@ struct ChronoNutritionDetailView: View {
                 .foregroundColor(Pulse.textTertiary)
                 .frame(width: 14)
                 .padding(.top, 2)
-            Text(text)
+            Text(Tr.t(text))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)

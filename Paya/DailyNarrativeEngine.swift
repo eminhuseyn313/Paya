@@ -95,7 +95,7 @@ enum DailyNarrativeEngine {
             if report.band == .elevated || report.band == .high {
                 points.append(.init(
                     source: Tr.t("Stress load"),
-                    text: "\(report.band.rawValue) stress load, \(report.trajectory.rawValue.lowercased()) over the last 2 weeks. \(report.recommendation)",
+                    text: Tr.f("%@ stress load, %@ over the last 2 weeks. %@", Tr.t(report.band.rawValue), Tr.t(report.trajectory.rawValue).lowercased(), Tr.t(report.recommendation)),
                     icon: "waveform.path.ecg.rectangle",
                     colorHex: report.band == .high ? "DC2626" : "D97706",
                     priority: report.band == .high ? 90 : 70
@@ -103,7 +103,7 @@ enum DailyNarrativeEngine {
             } else if report.trajectory == .rising {
                 points.append(.init(
                     source: Tr.t("Stress load"),
-                    text: "Stress load is trending up, still \(report.band.rawValue.lowercased()) — worth watching before it compounds.",
+                    text: Tr.f("Stress load is trending up, still %@ — worth watching before it compounds.", Tr.t(report.band.rawValue).lowercased()),
                     icon: "arrow.up.right",
                     colorHex: "D97706",
                     priority: 40
@@ -117,7 +117,7 @@ enum DailyNarrativeEngine {
             sourceCount += 1
             points.append(.init(
                 source: "Digestion",
-                text: "\(topTrigger.label) preceded a bad outcome \(Int(topTrigger.badOutcomeRate * 100))% of the time (\(topTrigger.occurrences) occurrences tracked).",
+                text: Tr.f("%@ preceded a bad outcome %lld%% of the time (%lld occurrences tracked).", Tr.t(topTrigger.label), Int(topTrigger.badOutcomeRate * 100), topTrigger.occurrences),
                 icon: "fork.knife.circle.fill",
                 colorHex: "D97706",
                 priority: 55
@@ -175,7 +175,7 @@ enum DailyNarrativeEngine {
             sourceCount += 1
             points.append(.init(
                 source: "Calendar",
-                text: "Today is \(holidayName) — routine (training, meals, sleep timing) commonly shifts on holidays.",
+                text: Tr.f("Today is %@ — routine (training, meals, sleep timing) commonly shifts on holidays.", holidayName),
                 icon: "calendar.badge.clock",
                 colorHex: "8B5CF6",
                 priority: 15

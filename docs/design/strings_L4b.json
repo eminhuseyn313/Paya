@@ -1,0 +1,627 @@
+[
+ {
+  "new": "Estimate from consumer wearable data, not clinical biomarkers. Estimate, not medical. Levine (2013) phenotypic age model adapted.",
+  "az": "Klinik biomarkerlər yox, gündəlik taxılan cihazın məlumatlarına əsaslanan təxmindir. Təbabət deyil, təxmindir. Levine (2013) fenotipik yaş modeli uyğunlaşdırılıb.",
+  "target": "app"
+ },
+ {
+  "new": "Paya reads your sleep, heart rate, heart rate variability, steps, weight and workouts to personalize training, recovery and nutrition. It writes back only your weight and completed workouts. Your data stays on your device and is never sold.",
+  "az": "Paya məşqi, bərpanı və qidalanmanı sənə uyğunlaşdırmaq üçün yuxunu, ürək döyüntüsünü, ürək döyüntüsünün dəyişkənliyini, addımları, çəkini və məşqləri oxuyur. Geri yalnız çəkini və tamamlanmış məşqləri yazır. Məlumatların cihazında qalır və heç vaxt satılmır.",
+  "target": "app"
+ },
+ {
+  "new": "Advanced analytics",
+  "az": "Təkmilləşdirilmiş analitika",
+  "target": "app"
+ },
+ {
+  "new": "Correlations, trend analysis and recovery insights built from your own logs.",
+  "az": "Öz qeydlərindən qurulan korrelyasiyalar, trend təhlili və bərpa göstəriciləri.",
+  "target": "app"
+ },
+ {
+  "new": "Context-aware reminders — sunscreen (UV-based), hydration, eye drops, and custom routines.",
+  "az": "Duruma uyğun xatırlatmalar — günəşdən qoruyucu krem (UV-ə görə), su qəbulu, göz damcıları və öz vərdişlərin.",
+  "target": "app"
+ },
+ {
+  "new": "Progress photos",
+  "az": "İrəliləyiş şəkilləri",
+  "target": "app"
+ },
+ {
+  "new": "Track your physique changes with a private, on-device photo timeline.",
+  "az": "Bədən dəyişikliklərini cihazda saxlanılan şəxsi şəkil xətti ilə izlə.",
+  "target": "app"
+ },
+ {
+  "new": "Export data",
+  "az": "Məlumatı ixrac et",
+  "target": "app"
+ },
+ {
+  "new": "Export your logs as CSV for your coach, doctor, or personal records.",
+  "az": "Qeydlərini məşqçin, həkimin və ya şəxsi arxivin üçün CSV kimi ixrac et.",
+  "target": "app"
+ },
+ {
+  "new": "Bluetooth is off. Enable it in Settings.",
+  "az": "Bluetooth söndürülüb. Parametrlərdən aktiv et.",
+  "target": "app"
+ },
+ {
+  "new": "Paya doesn't have Bluetooth permission. Enable in Settings.",
+  "az": "Paya-nın Bluetooth icazəsi yoxdur. Parametrlərdən aktiv et.",
+  "target": "app"
+ },
+ {
+  "new": "Bluetooth Low Energy is not supported on this device.",
+  "az": "Bluetooth Low Energy bu cihazda dəstəklənmir.",
+  "target": "app"
+ },
+ {
+  "new": "Unknown HR Monitor",
+  "az": "Naməlum ürək sensoru",
+  "target": "app"
+ },
+ {
+  "new": "unknown error",
+  "az": "naməlum xəta",
+  "target": "app"
+ },
+ {
+  "new": "You're losing faster than planned (%@kg/wk) — a bit more room to protect muscle and energy.",
+  "az": "Planlaşdırıldığından tez arıqlayırsan (%@ kq/həftə) — əzələni və enerjini qorumaq üçün bir az daha yer var.",
+  "target": "app"
+ },
+ {
+  "new": "Weight loss has slowed (%@kg/wk) — trimming a little to get back on pace.",
+  "az": "Arıqlama yavaşlayıb (%@ kq/həftə) — tempə qayıtmaq üçün bir az azaldılır.",
+  "target": "app"
+ },
+ {
+  "new": "You're gaining slower than planned (%@kg/wk) — adding calories to support growth.",
+  "az": "Planlaşdırıldığından yavaş çəki alırsan (%@ kq/həftə) — böyümə üçün kalori əlavə edilir.",
+  "target": "app"
+ },
+ {
+  "new": "Gaining faster than planned (%@kg/wk) — easing back so it stays lean.",
+  "az": "Planlaşdırıldığından tez çəki alırsan (%@ kq/həftə) — arıq qalması üçün azaldılır.",
+  "target": "app"
+ },
+ {
+  "new": "Trending down (%@kg/wk) — adding calories to hold steady.",
+  "az": "Çəki enir (%@ kq/həftə) — sabit qalmaq üçün kalori əlavə edilir.",
+  "target": "app"
+ },
+ {
+  "new": "Trending up (%@kg/wk) — trimming to hold steady.",
+  "az": "Çəki artır (%@ kq/həftə) — sabit qalmaq üçün azaldılır.",
+  "target": "app"
+ },
+ {
+  "new": "14d rate",
+  "az": "14 gün göstəricisi",
+  "target": "app"
+ },
+ {
+  "new": "%@: no nutrition logged",
+  "az": "%@: qidalanma qeyd edilməyib",
+  "target": "app"
+ },
+ {
+  "new": "protein target met",
+  "az": "zülal hədəfinə çatılıb",
+  "target": "app"
+ },
+ {
+  "new": "calorie target met",
+  "az": "kalori hədəfinə çatılıb",
+  "target": "app"
+ },
+ {
+  "new": "Camera unavailable",
+  "az": "Kamera əlçatan deyil",
+  "target": "app"
+ },
+ {
+  "new": "Camera permission denied. Enable in Settings.",
+  "az": "Kameraya icazə verilməyib. Parametrlərdən aktiv et.",
+  "target": "app"
+ },
+ {
+  "new": "No camera available on this device",
+  "az": "Bu cihazda kamera yoxdur",
+  "target": "app"
+ },
+ {
+  "new": "Could not configure camera input",
+  "az": "Kamera girişi qurula bilmədi",
+  "target": "app"
+ },
+ {
+  "new": "Camera setup failed: %@",
+  "az": "Kameranın qurulması alınmadı: %@",
+  "target": "app"
+ },
+ {
+  "new": "Could not configure photo output",
+  "az": "Şəkil çıxışı qurula bilmədi",
+  "target": "app"
+ },
+ {
+  "new": "Could not configure metadata output",
+  "az": "Metadata çıxışı qurula bilmədi",
+  "target": "app"
+ },
+ {
+  "new": "Scanned food",
+  "az": "Skan edilmiş qida",
+  "target": "app"
+ },
+ {
+  "new": "Couldn't process that photo — try again.",
+  "az": "Şəkli emal etmək alınmadı — yenidən cəhd et.",
+  "target": "app"
+ },
+ {
+  "new": "Couldn't generate a recommendation right now.",
+  "az": "Hazırda tövsiyə yaratmaq alınmadı.",
+  "target": "app"
+ },
+ {
+  "new": "Program rebuilt with %@ focus.",
+  "az": "Proqram %@ fokusu ilə yenidən quruldu.",
+  "target": "app"
+ },
+ {
+  "new": "10s left",
+  "az": "10 san qaldı",
+  "target": "app"
+ },
+ {
+  "new": "%@ — get ready for the next set",
+  "az": "%@ — növbəti sətə hazırlaş",
+  "target": "app"
+ },
+ {
+  "new": "New Profile",
+  "az": "Yeni profil",
+  "target": "app"
+ },
+ {
+  "new": "Male",
+  "az": "Kişi",
+  "target": "app"
+ },
+ {
+  "new": "Female",
+  "az": "Qadın",
+  "target": "app"
+ },
+ {
+  "new": "Helps spot when a flare may be more likely and lowers loads on flare days. Watches heart rate variability, sleep, joint pain across arthritis, lupus, fibromyalgia, ME/CFS, and more.",
+  "az": "Alevlənmənin nə vaxt daha ehtimal olduğunu müəyyən etməyə kömək edir və alevlənmə günlərində yükləri azaldır. Artrit, lupus, fibromialgiya, ME/XYS və digər hallarda ürək döyüntüsünün dəyişkənliyini, yuxunu və oynaq ağrısını izləyir.",
+  "target": "app"
+ },
+ {
+  "new": "You still need %lldg protein today. A shake (40g whey) or chicken breast (35g) would cover most of it.",
+  "az": "Bu gün hələ %lld q zülala ehtiyacın var. Bir şeyk (40 q zülal tozu) və ya toyuq döşü (35 q) çoxunu təmin edər.",
+  "target": "app"
+ },
+ {
+  "new": "Only %lldg protein to go — a Greek yogurt (20g) or a protein bar would close the gap.",
+  "az": "Cəmi %lld q zülal qalıb — yunan yoqurtu (20 q) və ya protein batonu boşluğu dolduracaq.",
+  "target": "app"
+ },
+ {
+  "new": "Almost there — just %lldg protein left. You're on track for a solid recovery day.",
+  "az": "Az qaldı — cəmi %lld q zülal qalıb. Yaxşı bərpa günü üçün düzgün yoldasan.",
+  "target": "app"
+ },
+ {
+  "new": "Separate hard lumps",
+  "az": "Ayrı-ayrı bərk topaqlar",
+  "target": "app"
+ },
+ {
+  "new": "Lumpy sausage shape",
+  "az": "Topaqlı kolbasa forması",
+  "target": "app"
+ },
+ {
+  "new": "Sausage with cracks",
+  "az": "Çatlı kolbasa forması",
+  "target": "app"
+ },
+ {
+  "new": "Smooth soft sausage ✓",
+  "az": "Hamar yumşaq kolbasa forması ✓",
+  "target": "app"
+ },
+ {
+  "new": "Soft blobs with clear edges",
+  "az": "Kənarları aydın yumşaq parçalar",
+  "target": "app"
+ },
+ {
+  "new": "Mushy, fluffy pieces",
+  "az": "Yumşaq, qabarıq parçalar",
+  "target": "app"
+ },
+ {
+  "new": "Watery, no solid pieces",
+  "az": "Sulu, bərk parça yoxdur",
+  "target": "app"
+ },
+ {
+  "new": "Big volume jump",
+  "az": "Həcmdə böyük artım",
+  "target": "app"
+ },
+ {
+  "new": "This week's volume is %.0f%% below your 4-week average (%.0f kg vs %.0f kg). A temporary dip is fine — deloads help — but sustained drops can slow progress.",
+  "az": "Bu həftəki həcm 4 həftəlik ortalamandan %.0f%% aşağıdır (%.0f kq, ortalama %.0f kq). Müvəqqəti enmə normaldır — yüngülləşdirmə həftələri kömək edir — amma uzun müddətli enmə irəliləyişi yavaşıda bilər.",
+  "target": "app"
+ },
+ {
+  "new": "This week's volume is %.0f%% above your 4-week average (%.0f kg vs %.0f kg). Big jumps are linked to more injuries. Consider spreading the increase over 2-3 weeks.",
+  "az": "Bu həftəki həcm 4 həftəlik ortalamandan %.0f%% yuxarıdır (%.0f kq, ortalama %.0f kq). Böyük sıçrayışlar daha çox zədə ilə bağlıdır. Artımı 2-3 həftəyə yaymağı düşün.",
+  "target": "app"
+ },
+ {
+  "new": "Schoenfeld et al. (2017) — minimum effective dose",
+  "az": "Schoenfeld və b. (2017) — minimum effektiv doza",
+  "target": "app"
+ },
+ {
+  "new": "Kreher & Schwartz (2012) — acute:chronic workload ratio",
+  "az": "Kreher və Schwartz (2012) — kəskin:xroniki yük nisbəti",
+  "target": "app"
+ },
+ {
+  "new": "Loading that day…",
+  "az": "O gün yüklənir…",
+  "target": "app"
+ },
+ {
+  "new": "%.1f hours",
+  "az": "%.1f saat",
+  "target": "app"
+ },
+ {
+  "new": "Compares your food log macros with next-day bathroom outcomes",
+  "az": "Qida qeydindəki makroları növbəti günün tualet nəticələri ilə müqayisə edir",
+  "target": "app"
+ },
+ {
+  "new": "Bristol Stool Scale 3-4 = ideal transit time (Lewis & Heaton 1997)",
+  "az": "Bristol nəcis şkalası 3-4 = ideal keçid vaxtı (Lewis və Heaton 1997)",
+  "target": "app"
+ },
+ {
+  "new": "Individual trigger identification is the gold standard (Koloski 2019)",
+  "az": "Fərdi tetikləyicilərin müəyyən edilməsi qızıl standartdır (Koloski 2019)",
+  "target": "app"
+ },
+ {
+  "new": "Uses 12-24h lag window matching typical gut transit (Böhn 2013)",
+  "az": "Tipik bağırsaq keçidinə uyğun 12-24 saatlıq gecikmə pəncərəsindən istifadə edir (Böhn 2013)",
+  "target": "app"
+ },
+ {
+  "new": "Enter your email address first",
+  "az": "Əvvəlcə e-poçt ünvanını daxil et",
+  "target": "app"
+ },
+ {
+  "new": "Could not process Apple credentials",
+  "az": "Apple məlumatlarını emal etmək alınmadı",
+  "target": "app"
+ },
+ {
+  "new": "Heart rate variability shows how well your body has recovered. It counts most in your score.",
+  "az": "Ürək döyüntüsünün dəyişkənliyi bədənin nə qədər bərpa olduğunu göstərir. Nəticədə ən çox çəkisi var.",
+  "target": "app"
+ },
+ {
+  "new": "Resting heart rate often runs higher when you are tired, stressed or unwell.",
+  "az": "İstirahət ürək döyüntüsü yorğun, stresli və ya özünü pis hiss edəndə çox vaxt yüksək olur.",
+  "target": "app"
+ },
+ {
+  "new": "Last night's sleep, compared with the 7 to 9 hours most adults need and with your own pattern.",
+  "az": "Dünən gecənin yuxusu, böyüklərin çoxuna lazım olan 7-9 saatla və öz adi nümunənlə müqayisədə.",
+  "target": "app"
+ },
+ {
+  "new": "Yesterday's training compared with your 7-day average. A much harder day can lower today's score.",
+  "az": "Dünənki məşq 7 günlük ortalamanla müqayisədə. Çox ağır gün bugünkü nəticəni aşağı sala bilər.",
+  "target": "app"
+ },
+ {
+  "new": "Your morning check-in. How sore and how energised you feel, which a watch cannot see.",
+  "az": "Səhər yoxlaman. Nə qədər ağrılı və enerjili hiss etdiyin — saatın görə bilmədiyi şey.",
+  "target": "app"
+ },
+ {
+  "new": "Your heart rate variability is low. Consider a lighter day and an earlier night.",
+  "az": "Ürək döyüntüsünün dəyişkənliyi aşağıdır. Daha yüngül gün və daha erkən yuxu düşün.",
+  "target": "app"
+ },
+ {
+  "new": "Your resting heart rate is above your normal. Sleep, stress and hard training can all do this. An easy day helps.",
+  "az": "İstirahət ürək döyüntün adi səviyyəndən yüksəkdir. Yuxu, stress və ağır məşq buna səbəb ola bilər. Yüngül gün kömək edir.",
+  "target": "app"
+ },
+ {
+  "new": "Sleep was short. Keep training moderate today. A 20 minute nap can help.",
+  "az": "Yuxu qısa olub. Bu gün məşqi orta səviyyədə saxla. 20 dəqiqəlik qısa yuxu kömək edə bilər.",
+  "target": "app"
+ },
+ {
+  "new": "Yesterday was heavier than your usual. Consider mobility or lighter work today.",
+  "az": "Dünən adi gündən ağır idi. Bu gün hərəkətlilik və ya daha yüngül iş düşün.",
+  "target": "app"
+ },
+ {
+  "new": "You said you feel below average. Trust that. Consider an easier session.",
+  "az": "Özünü ortadan pis hiss etdiyini dedin. Buna güvən. Daha yüngül məşq düşün.",
+  "target": "app"
+ },
+ {
+  "new": "Habit formed: %@",
+  "az": "Vərdiş formalaşdı: %@",
+  "target": "app"
+ },
+ {
+  "new": "21-day %@ streak",
+  "az": "21 günlük %@ seriyası",
+  "target": "app"
+ },
+ {
+  "new": "Automatic: %@",
+  "az": "Avtomatik: %@",
+  "target": "app"
+ },
+ {
+  "new": "Elite Session",
+  "az": "Elit məşq",
+  "target": "app"
+ },
+ {
+  "new": "Strong Session",
+  "az": "Güclü məşq",
+  "target": "app"
+ },
+ {
+  "new": "Solid Session",
+  "az": "Möhkəm məşq",
+  "target": "app"
+ },
+ {
+  "new": "Light Session",
+  "az": "Yüngül məşq",
+  "target": "app"
+ },
+ {
+  "new": "Recovery Session",
+  "az": "Bərpa məşqi",
+  "target": "app"
+ },
+ {
+  "new": "Microphone or speech recognition access was denied. Enable it in Settings > Privacy > Speech Recognition.",
+  "az": "Mikrofon və ya nitq tanıma icazəsi verilməyib. Parametrlər > Məxfilik > Nitq tanıma bölməsindən aktiv et.",
+  "target": "app"
+ },
+ {
+  "new": "Speech recognition isn't available right now — check your connection and try again.",
+  "az": "Nitq tanıma hazırda əlçatan deyil — bağlantını yoxla və yenidən cəhd et.",
+  "target": "app"
+ },
+ {
+  "new": "Voice recognition doesn't support %@ yet — transcribing in English instead. Type your description for full-language support.",
+  "az": "Səs tanıma hələ %@ dilini dəstəkləmir — əvəzinə ingiliscə mətnə çevrilir. Tam dil dəstəyi üçün təsvirini yaz.",
+  "target": "app"
+ },
+ {
+  "new": "this language",
+  "az": "bu dil",
+  "target": "app"
+ },
+ {
+  "new": "Couldn't start the microphone: %@",
+  "az": "Mikrofonu işə salmaq alınmadı: %@",
+  "target": "app"
+ },
+ {
+  "new": "%llds rest",
+  "az": "%lld san istirahət",
+  "target": "app"
+ },
+ {
+  "new": "Compares you with your own 30-day normal and a 14-day trend (Johns Hopkins 2025, Davy et al. 2024)",
+  "az": "Səni öz 30 günlük normanla və 14 günlük trendlə müqayisə edir (Johns Hopkins 2025, Davy və b. 2024)",
+  "target": "app"
+ },
+ {
+  "new": "Everything is compared with your own normal, not population averages",
+  "az": "Hər şey əhali ortalamasına yox, sənin öz normana görə müqayisə olunur",
+  "target": "app"
+ },
+ {
+  "new": "Estimate, not medical. It follows stress build-up from your watch signals.",
+  "az": "Təxmindir, tibbi deyil. Saatın siqnallarından stress yığılmasını izləyir.",
+  "target": "app"
+ },
+ {
+  "new": "Today's the day — %@ is on the plan.",
+  "az": "Bu gün o gündür — planda %@ var.",
+  "target": "app"
+ },
+ {
+  "new": "See how training, nutrition and sleep went compared with last week.",
+  "az": "Məşq, qidalanma və yuxunun keçən həftə ilə müqayisədə necə getdiyinə bax.",
+  "target": "app"
+ },
+ {
+  "new": "Your day, in short",
+  "az": "Gününün qısa icmalı",
+  "target": "app"
+ },
+ {
+  "new": "%lld bpm avg",
+  "az": "orta %lld vur/dəq",
+  "target": "app"
+ },
+ {
+  "new": "Compares your logged meal times with same-night sleep data from Apple Watch",
+  "az": "Qeyd etdiyin yemək vaxtlarını Apple Watch-dan həmin gecənin yuxu məlumatı ilə müqayisə edir",
+  "target": "app"
+ },
+ {
+  "new": "Uses split-group analysis (early vs. late dinner) and Pearson correlation",
+  "az": "Bölünmüş qrup təhlilindən (erkən və gec şam yeməyi) və Pearson korrelyasiyasından istifadə edir",
+  "target": "app"
+ },
+ {
+  "new": "Grounded in Crispim 2011, St-Onge 2016, Iao 2021, Wirth 2020",
+  "az": "Crispim 2011, St-Onge 2016, Iao 2021, Wirth 2020 işlərinə əsaslanır",
+  "target": "app"
+ },
+ {
+  "new": "%.1fh sleep",
+  "az": "%.1f s yuxu",
+  "target": "app"
+ },
+ {
+  "new": "Early bird",
+  "az": "Səhər quşu",
+  "target": "app"
+ },
+ {
+  "new": "Night owl",
+  "az": "Gecə bayquşu",
+  "target": "app"
+ },
+ {
+  "new": "Neutral",
+  "az": "Neytral",
+  "target": "app"
+ },
+ {
+  "new": " — %.1f km away",
+  "az": " — %.1f km məsafədə",
+  "target": "app"
+ },
+ {
+  "new": "%.1f days",
+  "az": "%.1f gün",
+  "target": "app"
+ },
+ {
+  "new": "%lld spot tagged as flare/joint pain doesn't match anything trained in the last 3 days — worth tracking if this is part of a pattern.",
+  "az": "Alevlənmə/oynaq ağrısı kimi qeyd edilmiş %lld nöqtə son 3 gündə məşq edilən heç bir şeylə üst-üstə düşmür — bu bir qanunauyğunluğun hissəsidirsə, izləməyə dəyər.",
+  "target": "app"
+ },
+ {
+  "new": "%lld spots tagged as flare/joint pain don't match anything trained in the last 3 days — worth tracking if this is part of a pattern.",
+  "az": "Alevlənmə/oynaq ağrısı kimi qeyd edilmiş %lld nöqtə son 3 gündə məşq edilən heç bir şeylə üst-üstə düşmür — bu bir qanunauyğunluğun hissəsidirsə, izləməyə dəyər.",
+  "target": "app"
+ },
+ {
+  "new": "Your %lld sore spot today lines up with your last 3 days of training.",
+  "az": "Bu gün ağrıyan %lld nöqtə son 3 günlük məşqinlə uyğun gəlir.",
+  "target": "app"
+ },
+ {
+  "new": "All %lld sore spots today line up with your last 3 days of training.",
+  "az": "Bu gün ağrıyan bütün %lld nöqtə son 3 günlük məşqinlə uyğun gəlir.",
+  "target": "app"
+ },
+ {
+  "new": "Today's %lld sore spot doesn't match your last 3 days of training — could be from further back or daily life.",
+  "az": "Bu günkü %lld ağrıyan nöqtə son 3 günlük məşqinlə uyğun gəlmir — daha əvvəlki məşqdən və ya gündəlik həyatdan ola bilər.",
+  "target": "app"
+ },
+ {
+  "new": "None of today's %lld sore spots match your last 3 days of training — could be from further back or daily life.",
+  "az": "Bu gün ağrıyan %lld nöqtənin heç biri son 3 günlük məşqinlə uyğun gəlmir — daha əvvəlki məşqdən və ya gündəlik həyatdan ola bilər.",
+  "target": "app"
+ },
+ {
+  "new": "%lld of %lld sore spots match your recent training; %lld don't line up with anything trained in the last 3 days.",
+  "az": "Ağrıyan %2$lld nöqtədən %1$lld-i son məşqinlə uyğundur; %3$lld-i son 3 gündə məşq edilən heç bir şeylə üst-üstə düşmür.",
+  "target": "app"
+ },
+ {
+  "new": "Stage 1 Hypertension",
+  "az": "1-ci mərhələ hipertoniya",
+  "target": "app"
+ },
+ {
+  "new": "Stage 2 Hypertension",
+  "az": "2-ci mərhələ hipertoniya",
+  "target": "app"
+ },
+ {
+  "new": "Hypertensive Crisis",
+  "az": "Hipertonik böhran",
+  "target": "app"
+ },
+ {
+  "new": "Categories follow the AHA's 2017 guideline: Normal <120/<80, Elevated 120-129/<80, Stage 1 130-139 or 80-89, Stage 2 ≥140 or ≥90, Crisis >180 or >120 (seek care right away). This app is not a medical device — log readings from your own cuff, or connect one that syncs to Apple Health.",
+  "az": "Kateqoriyalar AHA-nın 2017 təlimatına əsaslanır: Normal <120/<80, Yüksəlmiş 120-129/<80, 1-ci mərhələ 130-139 və ya 80-89, 2-ci mərhələ ≥140 və ya ≥90, Böhran >180 və ya >120 (dərhal tibbi yardım al). Bu tətbiq tibbi cihaz deyil — göstəriciləri öz manşetindən qeyd et və ya Apple Health ilə sinxronlaşan manşet qoş.",
+  "target": "app"
+ },
+ {
+  "new": "WHO 2020 physical activity guidelines; Wilson et al. 2012, J Strength Cond Res (concurrent training meta-analysis).",
+  "az": "ÜST 2020 fiziki aktivlik təlimatları; Wilson və b. 2012, J Strength Cond Res (paralel məşq meta-analizi).",
+  "target": "app"
+ },
+ {
+  "new": "WHO 2020 physical activity guidelines (150-300 min/week); Donnelly et al. 2009, ACSM position stand on weight loss.",
+  "az": "ÜST 2020 fiziki aktivlik təlimatları (həftədə 150-300 dəq); Donnelly və b. 2009, ACSM-in çəki itirmə mövqeyi.",
+  "target": "app"
+ },
+ {
+  "new": "WHO 2020 physical activity guidelines; the 10% weekly increase is a rule of thumb, not a research-established limit.",
+  "az": "ÜST 2020 fiziki aktivlik təlimatları; həftəlik 10% artım təcrübə qaydasıdır, tədqiqatla müəyyən edilmiş hədd deyil.",
+  "target": "app"
+ },
+ {
+  "new": "Seiler 2010, Int J Sports Physiol Perform (training intensity distribution); the 10% weekly increase is a rule of thumb.",
+  "az": "Seiler 2010, Int J Sports Physiol Perform (məşq intensivliyinin bölgüsü); həftəlik 10% artım təcrübə qaydasıdır.",
+  "target": "app"
+ },
+ {
+  "new": "Network error: %@",
+  "az": "Şəbəkə xətası: %@",
+  "target": "app"
+ },
+ {
+  "new": "USDA API key was rejected — check it in Settings.",
+  "az": "USDA API açarı rədd edildi — Parametrlərdən yoxla.",
+  "target": "app"
+ },
+ {
+  "new": "USDA search failed (HTTP %lld).",
+  "az": "USDA axtarışı alınmadı (HTTP %lld).",
+  "target": "app"
+ },
+ {
+  "new": "NEXT SET",
+  "az": "NÖVBƏTİ SET",
+  "target": "watch"
+ },
+ {
+  "new": "Recovery %lld%@",
+  "az": "Bərpa %lld%@",
+  "target": "watch"
+ },
+ {
+  "new": "Your recovery score, right on your watch face.",
+  "az": "Bərpa göstəricin, birbaşa saatının ekranında.",
+  "target": "watch"
+ }
+]

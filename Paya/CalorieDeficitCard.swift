@@ -146,19 +146,19 @@ enum CalorieDeficitEngine {
 
         if report.today.isOnTarget {
             if report.streakDays > 1 {
-                title = "\(report.streakDays)-day streak!"
-                body = "You've hit your calorie target \(report.streakDays) days in a row. Balance: \(Int(balance)) kcal."
+                title = Tr.f("%lld-day streak!", report.streakDays)
+                body = Tr.f("You've hit your calorie target %lld days in a row. Balance: %lld kcal.", report.streakDays, Int(balance))
             } else {
                 title = Tr.t("On target today")
-                body = "Calorie balance: \(Int(balance)) kcal — right where it should be for \(profile.goal.displayName.lowercased())."
+                body = Tr.f("Calorie balance: %lld kcal — right where it should be for %@.", Int(balance), profile.goal.displayName.lowercased())
             }
         } else {
             if balance > 0 {
                 title = Tr.t("Over target today")
-                body = "You're \(Int(balance)) kcal over your estimated expenditure. \(report.today.targetDescription)."
+                body = Tr.f("You're %lld kcal over your estimated expenditure. %@.", Int(balance), report.today.targetDescription)
             } else {
                 title = Tr.t("Calorie check")
-                body = "You are \(Int(abs(balance))) kcal under your burn. \(report.today.targetDescription)."
+                body = Tr.f("You are %lld kcal under your burn. %@.", Int(abs(balance)), report.today.targetDescription)
             }
         }
 

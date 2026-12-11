@@ -231,8 +231,8 @@ enum BehaviorRecoveryEngine {
             guard abs(delta) >= 3 else { continue }
 
             let pctChange = abs(delta / avgWithout * 100)
-            let direction = isPositive ? "higher" : "lower"
-            let text = "Days after \(tagDef.label.lowercased()), your recovery averages \(Int(pctChange))% \(direction)."
+            let direction = isPositive ? Tr.t("higher") : Tr.t("lower")
+            let text = Tr.f("Days after %@, your recovery averages %lld%% %@.", Tr.t(tagDef.label).lowercased(), Int(pctChange), direction)
 
             insights.append(BehaviorInsight(
                 id: tagDef.id,

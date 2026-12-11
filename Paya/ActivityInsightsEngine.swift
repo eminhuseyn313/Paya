@@ -205,7 +205,7 @@ enum ActivityInsightsEngine {
         switch goal {
         case .hypertrophy, .strength:
             target = 150
-            sources = "WHO 2020 physical activity guidelines; Wilson et al. 2012, J Strength Cond Res (concurrent training meta-analysis)."
+            sources = Tr.t("WHO 2020 physical activity guidelines; Wilson et al. 2012, J Strength Cond Res (concurrent training meta-analysis).")
             let near = legSessionNear(sessions: sessions, start: current.start, end: current.end)
             if hard, let near {
                 headline = Tr.t("Hard cardio next to a leg day")
@@ -239,7 +239,7 @@ enum ActivityInsightsEngine {
 
         case .fatLoss:
             target = 150
-            sources = "WHO 2020 physical activity guidelines (150-300 min/week); Donnelly et al. 2009, ACSM position stand on weight loss."
+            sources = Tr.t("WHO 2020 physical activity guidelines (150-300 min/week); Donnelly et al. 2009, ACSM position stand on weight loss.")
             let remaining = 150 - week.equivalent
             if remaining > 0 {
                 headline = Tr.f("%ld min to your weekly baseline", remaining)
@@ -272,7 +272,7 @@ enum ActivityInsightsEngine {
 
         case .stayFit:
             target = 150
-            sources = "WHO 2020 physical activity guidelines; the 10% weekly increase is a rule of thumb, not a research-established limit."
+            sources = Tr.t("WHO 2020 physical activity guidelines; the 10% weekly increase is a rule of thumb, not a research-established limit.")
             if let prior = priorWeeksAverage(), prior > 0 {
                 let next = Int((Double(max(week.equivalent, Int(prior))) * 1.1).rounded())
                 headline = Tr.t("Steady progression")
@@ -294,7 +294,7 @@ enum ActivityInsightsEngine {
 
         case .endurance:
             target = 150
-            sources = "Seiler 2010, Int J Sports Physiol Perform (training intensity distribution); the 10% weekly increase is a rule of thumb."
+            sources = Tr.t("Seiler 2010, Int J Sports Physiol Perform (training intensity distribution); the 10% weekly increase is a rule of thumb.")
             // Share of aerobic sessions in the last 14 days that were light/moderate.
             let from = current.end.addingTimeInterval(-14 * 86400)
             let recent = sessions.filter { $0.sourceRaw == "appleFitness" && aerobicLabels.contains($0.sessionType)

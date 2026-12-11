@@ -38,13 +38,13 @@ enum SorenessCorrelationEngine {
         var summary: String? {
             guard referenceSession != nil, soreCount > 0 else { return nil }
             if flareTaggedUnexplainedCount > 0 {
-                return "\(flareTaggedUnexplainedCount) spot\(flareTaggedUnexplainedCount == 1 ? "" : "s") tagged as flare/joint pain don't match anything trained in the last 3 days — worth tracking if this is part of a pattern."
+                return Tr.f(flareTaggedUnexplainedCount == 1 ? "%lld spot tagged as flare/joint pain doesn't match anything trained in the last 3 days — worth tracking if this is part of a pattern." : "%lld spots tagged as flare/joint pain don't match anything trained in the last 3 days — worth tracking if this is part of a pattern.", flareTaggedUnexplainedCount)
             } else if unexplainedCount == 0 {
-                return "All \(soreCount) sore spot\(soreCount == 1 ? "" : "s") today line up with your last 3 days of training."
+                return Tr.f(soreCount == 1 ? "Your %lld sore spot today lines up with your last 3 days of training." : "All %lld sore spots today line up with your last 3 days of training.", soreCount)
             } else if matchedCount == 0 {
-                return "None of today's \(soreCount) sore spot\(soreCount == 1 ? "" : "s") match your last 3 days of training — could be from further back or daily life."
+                return Tr.f(soreCount == 1 ? "Today's %lld sore spot doesn't match your last 3 days of training — could be from further back or daily life." : "None of today's %lld sore spots match your last 3 days of training — could be from further back or daily life.", soreCount)
             } else {
-                return "\(matchedCount) of \(soreCount) sore spots match your recent training; \(unexplainedCount) don't line up with anything trained in the last 3 days."
+                return Tr.f("%lld of %lld sore spots match your recent training; %lld don't line up with anything trained in the last 3 days.", matchedCount, soreCount, unexplainedCount)
             }
         }
     }

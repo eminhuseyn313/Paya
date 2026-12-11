@@ -202,7 +202,7 @@ struct WeeklyLoadCard: View {
                     HStack(spacing: 3) {
                         Image(systemName: trend >= 0 ? "arrow.up.right" : "arrow.down.right")
                             .font(.pulse(.caption))
-                        Text("\(abs(trend))% vs last week")
+                        Text(Tr.f("%lld%% vs last week", abs(trend)))
                             .font(.pulse(size: 13, weight: .bold))
                     }
                     .foregroundColor(trend >= 0 ? Pulse.positive : Pulse.warning)

@@ -104,7 +104,7 @@ class NotificationManager {
         for day in TrainingDayStore.allSnapshots(context: context) where (1...7).contains(day.weekday) {
             let content = UNMutableNotificationContent()
             content.title = "\(day.name) · \(day.focus)"
-            content.body = "Today's the day — \(day.focus.lowercased()) is on the plan."
+            content.body = Tr.f("Today's the day — %@ is on the plan.", day.focus.lowercased())
             content.sound = .default
             content.threadIdentifier = "training"
             content.userInfo = ["destination": NotificationDestination.train.rawValue]
@@ -239,8 +239,8 @@ class NotificationManager {
         center.removePendingNotificationRequests(withIdentifiers: ["weekly_review"])
         guard isCategoryEnabled(.weeklyDigest, profile: profile) else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Your week in review"
-        content.body = "See how training, nutrition and sleep went compared with last week."
+        content.title = Tr.t("Your week in review")
+        content.body = Tr.t("See how training, nutrition and sleep went compared with last week.")
         content.sound = .default
         content.userInfo = ["destination": NotificationDestination.home.rawValue]
         var when = DateComponents()
@@ -319,7 +319,7 @@ class NotificationManager {
 
         let id = "\(Self.dailyBriefingPrefix)\(Self.todayStamp())"
         let content = UNMutableNotificationContent()
-        content.title = "Your day, in short"
+        content.title = Tr.t("Your day, in short")
         content.body = headline
         content.sound = .default
         content.userInfo = ["destination": NotificationDestination.health.rawValue]

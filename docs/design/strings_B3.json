@@ -1,0 +1,150 @@
+[
+  {
+    "new": "Time to move",
+    "az": "Hərəkət vaxtı"
+  },
+  {
+    "new": "Time to stand and move for 2 minutes",
+    "az": "Ayağa qalxıb 2 dəqiqə hərəkət etmək vaxtıdır"
+  },
+  {
+    "new": "Movement nudge",
+    "az": "Hərəkət xatırlatması"
+  },
+  {
+    "new": "A gentle reminder to stand up after sitting for a while",
+    "az": "Uzun oturduqdan sonra ayağa qalxmaq üçün yumşaq xatırlatma"
+  },
+  {
+    "new": "Nudge me after sitting for",
+    "az": "Bu qədər oturduqdan sonra xatırlat"
+  },
+  {
+    "new": "%lld min",
+    "az": "%lld dəq"
+  },
+  {
+    "new": "Active from",
+    "az": "Aktiv saatların başlanğıcı"
+  },
+  {
+    "new": "Active until",
+    "az": "Aktiv saatların sonu"
+  },
+  {
+    "new": "Quiet hours are respected. At most one nudge every 2 hours.",
+    "az": "Sakit saatlara hörmət olunur. Ən çoxu 2 saatdan bir xatırlatma."
+  },
+  {
+    "new": "Turn on notifications for Paya in iPhone Settings to use this.",
+    "az": "Bunu istifadə etmək üçün iPhone Ayarlarında Paya bildirişlərini aktiv edin."
+  },
+  {
+    "new": "Import food log from CSV",
+    "az": "Qida jurnalını CSV-dən idxal et"
+  },
+  {
+    "new": "Import food log",
+    "az": "Qida jurnalını idxal et"
+  },
+  {
+    "new": "Close",
+    "az": "Bağla"
+  },
+  {
+    "new": "Bring your food log to Paya",
+    "az": "Qida jurnalınızı Payaya gətirin"
+  },
+  {
+    "new": "Works with Cronometer, MacroFactor and most CSV food logs. You will see everything before anything is saved.",
+    "az": "Cronometer, MacroFactor və əksər CSV qida jurnalları ilə işləyir. Heç nə saxlanmazdan əvvəl hamısını görəcəksiniz."
+  },
+  {
+    "new": "Choose CSV file",
+    "az": "CSV faylı seç"
+  },
+  {
+    "new": "Import %lld meals",
+    "az": "%lld yeməyi idxal et"
+  },
+  {
+    "new": "Nothing new to import",
+    "az": "İdxal üçün yeni heç nə yoxdur"
+  },
+  {
+    "new": "%lld meals on %lld days",
+    "az": "%lld gündə %lld yemək"
+  },
+  {
+    "new": "%lld already in Paya will be skipped",
+    "az": "Payada artıq olan %lld ötürüləcək"
+  },
+  {
+    "new": "%lld empty or unreadable rows ignored",
+    "az": "%lld boş və ya oxunmayan sətir nəzərə alınmadı"
+  },
+  {
+    "new": "Already in Paya",
+    "az": "Payada artıq var"
+  },
+  {
+    "new": "%lld kcal",
+    "az": "%lld kkal"
+  },
+  {
+    "new": "Imported %lld meals",
+    "az": "%lld yemək idxal edildi"
+  },
+  {
+    "new": "Done",
+    "az": "Hazırdır"
+  },
+  {
+    "new": "Couldn't open that file.",
+    "az": "Fayl açıla bilmədi."
+  },
+  {
+    "new": "Couldn't read that file.",
+    "az": "Fayl oxuna bilmədi."
+  },
+  {
+    "new": "That file is empty.",
+    "az": "Fayl boşdur."
+  },
+  {
+    "new": "No date column found. Paya needs a Date or Day column.",
+    "az": "Tarix sütunu tapılmadı. Paya Date və ya Day sütunu tələb edir."
+  },
+  {
+    "new": "No calories, protein, carbs or fat columns found.",
+    "az": "Kalori, zülal, karbohidrat və ya yağ sütunları tapılmadı."
+  },
+  {
+    "new": "No rows with food data were found.",
+    "az": "Qida məlumatı olan sətir tapılmadı."
+  },
+  {
+    "new": "Breakfast",
+    "az": "Səhər yeməyi"
+  },
+  {
+    "new": "Lunch",
+    "az": "Nahar"
+  },
+  {
+    "new": "Dinner",
+    "az": "Şam yeməyi"
+  },
+  {
+    "new": "Snack",
+    "az": "Qəlyanaltı"
+  },
+  {
+    "new": "Meal",
+    "az": "Yemək"
+  },
+  {
+    "new": "Daily total",
+    "az": "Günlük cəm"
+  }
+]

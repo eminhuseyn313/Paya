@@ -77,7 +77,7 @@ struct StatusCard: View {
         case .bluetoothOff:                     return Tr.t("Bluetooth is off")
         case .unauthorized:                     return Tr.t("Bluetooth permission needed")
         case .scanning:                         return "Searching..."
-        case .connecting(let name):             return "Connecting to \(name)..."
+        case .connecting(let name):             return Tr.f("Connecting to %@...", name)
         case .connected:
             return ble.connectedDeviceName ?? "Connected"
         case .disconnected:                     return "Disconnected"

@@ -59,7 +59,7 @@ struct PostWorkoutNutritionCard: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Post-Workout Nutrition")
                         .font(.pulse(size: 15, weight: .semibold))
-                    Text("Eat within \(windowMinutes) min to help recovery")
+                    Text(Tr.f("Eat within %lld min to help recovery", windowMinutes))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }

@@ -123,7 +123,7 @@ class AIService {
                 let response = try await session.respond(to: userMessage)
                 return response.content
             } catch {
-                lastError = "Apple Intelligence error: \(error.localizedDescription)"
+                lastError = Tr.f("Apple Intelligence error: %@", error.localizedDescription)
                 return nil
             }
         }
@@ -171,7 +171,7 @@ class AIService {
                 case 429:
                     lastError = Tr.t("Claude API rate limit hit — try again in a moment.")
                 default:
-                    lastError = apiMessage ?? "Claude API returned an error (\(http.statusCode))."
+                    lastError = apiMessage ?? Tr.f("Claude API returned an error (%lld).", http.statusCode)
                 }
                 return nil
             }
@@ -184,7 +184,7 @@ class AIService {
             }
             return text
         } catch {
-            lastError = "Network error: \(error.localizedDescription)"
+            lastError = Tr.f("Network error: %@", error.localizedDescription)
             return nil
         }
     }

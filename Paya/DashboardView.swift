@@ -356,7 +356,7 @@ struct DashboardView: View {
     private func review(_ session: TrainingSession, as day: DaySnapshot) {
         guard let workoutId = session.externalWorkoutId else { return }
         session.sessionType = day.code
-        session.notes = "Logged via Apple Health and matched to \(day.name) by you. Exercise and set details were not provided by the source workout."
+        session.notes = Tr.f("Logged via Apple Health and matched to %@ by you. Exercise and set details were not provided by the source workout.", day.name)
         finishReview(session, workoutId: workoutId)
     }
 
@@ -799,7 +799,7 @@ struct TodayFocusCard: View {
         if consecutiveDays >= 3 && appState.isTrainingDay {
             result.append(DailyAction(
                 icon: "exclamationmark.triangle.fill",
-                title: "\(consecutiveDays) days straight — watch fatigue",
+                title: Tr.f("%lld days straight — watch fatigue", consecutiveDays),
                 detail: Tr.t("Consider lighter volume today."),
                 color: Pulse.nutrition,
                 priority: 2,
@@ -1020,7 +1020,7 @@ struct RecoveryBrief: View {
         // Low readiness
         if let score = viewModel.recoveryScore, score < 50 {
             items.append(BriefItem(
-                title: "Low readiness (\(score)/100)",
+                title: Tr.f("Low readiness (%lld/100)", score),
                 detail: Tr.t("Consider lighter loads or active recovery today."),
                 color: "DC2626"
             ))

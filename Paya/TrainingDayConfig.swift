@@ -135,7 +135,7 @@ enum TrainingDayStore {
         let nextOrder = (existing.map { $0.orderIndex }.max() ?? -1) + 1
         let color = presetColors[existing.count % presetColors.count]
         let config = TrainingDayConfig(
-            code: code, name: "New day", focus: "Custom day",
+            code: code, name: Tr.t("New day"), focus: Tr.t("Custom day"),
             colorHex: color, weekday: 0,
             orderIndex: nextOrder, profileId: ActiveProfile.id
         )

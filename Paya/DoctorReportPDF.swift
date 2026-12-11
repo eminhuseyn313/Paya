@@ -46,16 +46,16 @@ enum DoctorReportPDF {
         let dateFormatter = DateFormatter()
         dateFormatter.dateStyle = .medium
 
-        append("Paya Health Summary", font: .boldSystemFont(ofSize: 22), spacingAfter: 2)
+        append(Tr.t("Paya Health Summary"), font: .boldSystemFont(ofSize: 22), spacingAfter: 2)
         append(
-            "\(report.profileName) — \(dateFormatter.string(from: report.periodStart)) to \(dateFormatter.string(from: .now)) (\(report.periodDays) days)",
+            Tr.f("%@ — %@ to %@ (%lld days)", report.profileName, dateFormatter.string(from: report.periodStart), dateFormatter.string(from: .now), report.periodDays),
             font: .systemFont(ofSize: 12),
             color: .darkGray,
             spacingAfter: 18
         )
 
-        append("Flare Activity", font: .boldSystemFont(ofSize: 16), spacingAfter: 4)
-        append("\(report.flareDayCount) flare day\(report.flareDayCount == 1 ? "" : "s") logged in this period.", font: .systemFont(ofSize: 13))
+        append(Tr.t("Flare Activity"), font: .boldSystemFont(ofSize: 16), spacingAfter: 4)
+        append((report.flareDayCount == 1 ? Tr.t("1 flare day logged in this period.") : Tr.f("%lld flare days logged in this period.", report.flareDayCount)), font: .systemFont(ofSize: 13))
         if !report.flareDates.isEmpty {
             let dates = report.flareDates.map { dateFormatter.string(from: $0) }.joined(separator: ", ")
             append(dates, font: .systemFont(ofSize: 12), color: .darkGray, spacingAfter: 14)
@@ -63,8 +63,8 @@ enum DoctorReportPDF {
             append(" ", font: .systemFont(ofSize: 6), spacingAfter: 10)
         }
 
-        append("Sleep & Recovery", font: .boldSystemFont(ofSize: 16), spacingAfter: 4)
-        append("Average sleep: \(report.avgSleepHours.map { String(format: "%.1fh/night", $0) } ?? "no data") — trend: \(report.sleepTrend)", font: .systemFont(ofSize: 13))
+        append(Tr.t("Sleep & Recovery"), font: .boldSystemFont(ofSize: 16), spacingAfter: 4)
+        append(Tr.f("Average sleep: %@ — trend: %@", report.avgSleepHours.map { String(format: Tr.t("%.1fh/night"), $0) } ?? Tr.t("no data"), Tr.t(report.sleepTrend)), font: .systemFont(ofSize: 13))
         if let hrv = report.avgHRV {
             append(Tr.f("Average HRV: %.0fms", hrv), font: .systemFont(ofSize: 13))
         }
@@ -74,35 +74,35 @@ enum DoctorReportPDF {
             append(" ", font: .systemFont(ofSize: 6), spacingAfter: 10)
         }
 
-        append("Training Load", font: .boldSystemFont(ofSize: 16), spacingAfter: 4)
-        append("\(report.totalSessions) completed sessions (\(String(format: "%.1f", report.avgSessionsPerWeek))/week average), \(Int(report.totalVolumeKg))kg total volume lifted.", font: .systemFont(ofSize: 13), spacingAfter: 14)
+        append(Tr.t("Training Load"), font: .boldSystemFont(ofSize: 16), spacingAfter: 4)
+        append(Tr.f("%lld completed sessions (%.1f/week average), %lldkg total volume lifted.", report.totalSessions, report.avgSessionsPerWeek, Int(report.totalVolumeKg)), font: .systemFont(ofSize: 13), spacingAfter: 14)
 
         if !report.medications.isEmpty {
-            append("Medication Adherence", font: .boldSystemFont(ofSize: 16), spacingAfter: 4)
+            append(Tr.t("Medication Adherence"), font: .boldSystemFont(ofSize: 16), spacingAfter: 4)
             for med in report.medications {
                 let line = med.dosesExpected > 0
-                    ? "\(med.name) (\(med.dose), \(med.frequency)): \(med.dosesTaken)/\(med.dosesExpected) doses logged — \(med.adherencePercent)%"
-                    : "\(med.name) (\(med.dose), as needed): \(med.dosesTaken) doses logged"
+                    ? Tr.f("%@ (%@, %@): %lld/%lld doses logged — %lld%%", med.name, med.dose, med.frequency, med.dosesTaken, med.dosesExpected, med.adherencePercent)
+                    : Tr.f("%@ (%@, as needed): %lld doses logged", med.name, med.dose, med.dosesTaken)
                 append(line, font: .systemFont(ofSize: 13))
             }
             append(" ", font: .systemFont(ofSize: 6), spacingAfter: 10)
         }
 
         if report.checkInCount > 0 {
-            append("Self-Reported Wellness", font: .boldSystemFont(ofSize: 16), spacingAfter: 4)
-            append("\(report.checkInCount) morning check-ins logged in this period.", font: .systemFont(ofSize: 13))
+            append(Tr.t("Self-Reported Wellness"), font: .boldSystemFont(ofSize: 16), spacingAfter: 4)
+            append(Tr.f("%lld morning check-ins logged in this period.", report.checkInCount), font: .systemFont(ofSize: 13))
             if let energy = report.avgCheckInEnergy {
-                append("Average self-reported energy: \(String(format: "%.1f", energy))/3", font: .systemFont(ofSize: 13))
+                append(Tr.f("Average self-reported energy: %.1f/3", energy), font: .systemFont(ofSize: 13))
             }
             if let soreness = report.avgCheckInSoreness {
-                append("Average soreness: \(String(format: "%.1f", soreness))/5", font: .systemFont(ofSize: 13))
+                append(Tr.f("Average soreness: %.1f/5", soreness), font: .systemFont(ofSize: 13))
             }
             if !report.topBehaviors.isEmpty {
                 let behaviors = report.topBehaviors.map { tag, count in
                     let label = BehaviorTags.tag(for: tag)?.label ?? tag
                     return "\(label) (\(count)x)"
                 }.joined(separator: ", ")
-                append("Most frequent behaviors tagged: \(behaviors)", font: .systemFont(ofSize: 12), color: .darkGray, spacingAfter: 14)
+                append(Tr.f("Most frequent behaviors tagged: %@", behaviors), font: .systemFont(ofSize: 12), color: .darkGray, spacingAfter: 14)
             } else {
                 append(" ", font: .systemFont(ofSize: 6), spacingAfter: 10)
             }
@@ -117,7 +117,7 @@ enum DoctorReportPDF {
         }
 
         if !report.patternFindings.isEmpty {
-            append("Pattern findings", font: .boldSystemFont(ofSize: 16), spacingAfter: 4)
+            append(Tr.t("Pattern findings"), font: .boldSystemFont(ofSize: 16), spacingAfter: 4)
             for line in report.patternFindings {
                 append("• \(line)", font: .systemFont(ofSize: 12), color: .darkGray)
             }

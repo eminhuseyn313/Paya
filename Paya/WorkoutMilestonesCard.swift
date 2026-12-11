@@ -132,7 +132,7 @@ struct WorkoutMilestonesCard: View {
 
             all.append(Milestone(
                 emoji: def.emoji,
-                title: def.title,
+                title: Tr.t(def.title),
                 subtitle: def.type.subtitle(target: def.target),
                 isAchieved: achieved,
                 progress: prog,

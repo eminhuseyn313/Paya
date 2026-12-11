@@ -102,7 +102,7 @@ struct OptimalTrainingWindowCard: View {
                                 Image(systemName: "moon.fill")
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.ai)
-                                Text(String(format: "%.1fh sleep", sleep))
+                                Text(Tr.f("%.1fh sleep", sleep))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
@@ -213,17 +213,17 @@ struct OptimalTrainingWindowCard: View {
 
         if normalizedWake < 6.5 {
             // Early bird — shift window earlier
-            chronotype = "Early bird"
+            chronotype = Tr.t("Early bird")
             peakStart = 14
             peakEnd = 17
         } else if normalizedWake > 8.5 {
             // Night owl — shift window later
-            chronotype = "Night owl"
+            chronotype = Tr.t("Night owl")
             peakStart = 17
             peakEnd = 20
         } else {
             // Neutral
-            chronotype = "Neutral"
+            chronotype = Tr.t("Neutral")
             peakStart = 16
             peakEnd = 19
         }
@@ -267,10 +267,10 @@ struct OptimalTrainingWindowCard: View {
             let variance = hours.map { pow(Double($0) - avgHour, 2) }.reduce(0, +) / Double(hours.count)
 
             if variance > 9 { // SD > 3 hours
-                consistencyNote = "Your training times vary a lot. Consider training at a similar time each day."
+                consistencyNote = Tr.t("Your training times vary a lot. Consider training at a similar time each day.")
             } else {
                 let avgFormatted = String(format: "%d:%02d", Int(avgHour), Int((avgHour - Double(Int(avgHour))) * 60))
-                consistencyNote = "You usually train around \(avgFormatted). Great consistency. Keep it up."
+                consistencyNote = Tr.f("You usually train around %@. Great consistency. Keep it up.", avgFormatted)
             }
         }
     }

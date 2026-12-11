@@ -197,7 +197,7 @@ struct ActivityDetailView: View {
                 .padding(.trailing, 24)
             VStack(alignment: .leading, spacing: 4) {
                 Spacer()
-                Text(d.isIndoor ? "Indoor activity, no route" : (d.kind.canHaveRoute ? "No route saved for this activity" : " "))
+                Text(d.isIndoor ? Tr.t("Indoor activity, no route") : (d.kind.canHaveRoute ? Tr.t("No route saved for this activity") : " "))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
             }
@@ -372,7 +372,7 @@ struct ActivityDetailView: View {
 
     private var fallbackCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(notFound ? "Details are not available for this activity" : "")
+            Text(notFound ? Tr.t("Details are not available for this activity") : "")
                 .font(.pulse(.bodySm))
                 .foregroundColor(Pulse.textPrimary)
             Text("Paya could not read this workout from Apple Health. Check that Paya has permission to read workouts and routes in Settings, Health, Data Access.")
@@ -508,7 +508,7 @@ struct ActivityWeatherCard: View {
                         if let a = weather.apparentC { Text("Feels \(ActivityUnits.temperature(a))") }
                         if let h = weather.humidity { Text("Humidity \(Int(h.rounded()))%") }
                         if let w = weather.windKmh { Text("Wind \(ActivityUnits.wind(w))") }
-                        if let p = weather.precipitationMm, p >= 0.2 { Text(String(format: "Rain %.1f mm", p)) }
+                        if let p = weather.precipitationMm, p >= 0.2 { Text(Tr.f("Rain %.1f mm", p)) }
                     }
                     .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }

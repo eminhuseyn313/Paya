@@ -168,7 +168,7 @@ final class SupabaseClient {
 
         if http.statusCode >= 400 {
             let authErr = try? decoder.decode(AuthError.self, from: data)
-            throw SyncError.auth(authErr?.message ?? "Sign up failed (\(http.statusCode))")
+            throw SyncError.auth(authErr?.message ?? Tr.f("Sign up failed (%lld)", http.statusCode))
         }
 
         // When email confirmation is enabled, Supabase returns a user
@@ -201,7 +201,7 @@ final class SupabaseClient {
 
         if http.statusCode >= 400 {
             let authErr = try? decoder.decode(AuthError.self, from: data)
-            throw SyncError.auth(authErr?.message ?? "Sign in failed (\(http.statusCode))")
+            throw SyncError.auth(authErr?.message ?? Tr.f("Sign in failed (%lld)", http.statusCode))
         }
 
         let auth = try decoder.decode(AuthResponse.self, from: data)
@@ -226,7 +226,7 @@ final class SupabaseClient {
 
         if http.statusCode >= 400 {
             let authErr = try? decoder.decode(AuthError.self, from: data)
-            throw SyncError.auth(authErr?.message ?? "Password reset failed (\(http.statusCode))")
+            throw SyncError.auth(authErr?.message ?? Tr.f("Password reset failed (%lld)", http.statusCode))
         }
         // Success — Supabase sends the email. No token in response.
     }
@@ -250,7 +250,7 @@ final class SupabaseClient {
 
         if http.statusCode >= 400 {
             let authErr = try? decoder.decode(AuthError.self, from: data)
-            throw SyncError.auth(authErr?.message ?? "Password update failed (\(http.statusCode))")
+            throw SyncError.auth(authErr?.message ?? Tr.f("Password update failed (%lld)", http.statusCode))
         }
     }
 
@@ -277,7 +277,7 @@ final class SupabaseClient {
         let (_, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw SyncError.networkError }
         guard http.statusCode < 400 else {
-            throw SyncError.auth("Account deletion failed (\(http.statusCode)). Please try again or contact support.")
+            throw SyncError.auth(Tr.f("Account deletion failed (%lld). Please try again or contact support.", http.statusCode))
         }
         // Account is gone server-side. Keep the last-user marker so the NEXT
         // account to sign in on this device triggers the different-user wipe
@@ -345,7 +345,7 @@ final class SupabaseClient {
 
         if http.statusCode >= 400 {
             let authErr = try? decoder.decode(AuthError.self, from: data)
-            throw SyncError.auth(authErr?.message ?? "Apple sign-in failed (\(http.statusCode))")
+            throw SyncError.auth(authErr?.message ?? Tr.f("Apple sign-in failed (%lld)", http.statusCode))
         }
 
         let auth = try decoder.decode(AuthResponse.self, from: data)

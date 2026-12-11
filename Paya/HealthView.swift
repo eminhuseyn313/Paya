@@ -455,7 +455,7 @@ struct WaterIntakeCard: View {
             }
 
             if caffeineMg >= 50 {
-                Text("About \(Int(caffeineMg))mg of caffeine today. It may change how you sleep tonight.")
+                Text(Tr.f("About %lldmg of caffeine today. It may change how you sleep tonight.", Int(caffeineMg)))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }

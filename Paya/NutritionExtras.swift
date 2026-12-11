@@ -174,7 +174,7 @@ struct WeightTrendCard: View {
                         Spacer()
                         Text(String(format: "%.1f kg", trendKg)).font(.pulse(size: 15, weight: .semibold))
                     }
-                    Text(String(format: "%+.2f%% per week (smoothed over %d weigh-ins)", rate, count)).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                    Text(Tr.f("%+.2f%% per week (smoothed over %lld weigh-ins)", rate, count)).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     Text(advice(rate)).font(.pulse(.caption)).fixedSize(horizontal: false, vertical: true)
                     Text("Daily weight is noisy; the smoothed trend is what counts. Ranges are common coaching conventions, not rules.")
                         .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)

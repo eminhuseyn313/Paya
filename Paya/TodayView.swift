@@ -197,7 +197,7 @@ struct TodayView: View {
                     icon: "heart.text.clipboard",
                     iconColor: PayaColor.warning,
                     title: Tr.t("Recovery note"),
-                    body_text: "Readiness at \(score)/100. \(score < 40 ? "Consider a rest or light mobility day." : "Reduce volume ~20% from plan.")"
+                    body_text: Tr.f("Readiness at %lld/100. %@", score, score < 40 ? Tr.t("Consider a rest or light mobility day.") : Tr.t("Reduce volume ~20% from plan."))
                 )
             }
         }
@@ -239,7 +239,7 @@ struct TodayView: View {
                 icon: "checkmark.circle.fill",
                 iconColor: PayaColor.positive,
                 title: Tr.t("Session complete"),
-                body_text: "\(exerciseCount) exercises in \(duration) min. Check your trends to see how this session compares.",
+                body_text: Tr.f("%lld exercises in %lld min. Check your trends to see how this session compares.", exerciseCount, duration),
                 action: { selectedTab = 3 },
                 actionLabel: Tr.t("View trends")
             )
@@ -259,7 +259,7 @@ struct TodayView: View {
                     icon: "moon.fill",
                     iconColor: PayaColor.accent,
                     title: Tr.t("Evening wrap-up"),
-                    body_text: "Calories: \(calPct)% of target. Protein: \(protPct)% of target. \(protPct < 80 ? "A protein-rich snack before bed can help." : "Nutrition on track today.")"
+                    body_text: Tr.f("Calories: %lld%% of target. Protein: %lld%% of target. %@", calPct, protPct, protPct < 80 ? Tr.t("A protein-rich snack before bed can help.") : Tr.t("Nutrition on track today."))
                 )
             }
         }

@@ -18,7 +18,7 @@ struct TrainingSplitCard: View {
                         Text("Training Split")
                             .font(.subheadline.weight(.semibold))
                         Spacer()
-                        Text(detectedSplit)
+                        Text(Tr.t(detectedSplit))
                             .font(.pulse(.micro))
                             .foregroundColor(Pulse.onFill)
                             .padding(.horizontal, 7)
@@ -51,7 +51,7 @@ struct TrainingSplitCard: View {
                     }
 
                     HStack(spacing: 16) {
-                        splitStat(label: "Avg rest between", value: String(format: "%.1f days", avgRestDays))
+                        splitStat(label: "Avg rest between", value: Tr.f("%.1f days", avgRestDays))
                         splitStat(label: "Sessions/week", value: String(format: "%.1f", Double(splitDays.filter { !$0.isRest }.count) / max(1, Double(splitDays.count) / 7)))
                         splitStat(label: "Pattern", value: detectedSplit)
                     }
@@ -70,7 +70,7 @@ struct TrainingSplitCard: View {
         VStack(spacing: 2) {
             Text(value)
                 .font(.pulse(.caption))
-            Text(label)
+            Text(Tr.t(label))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }

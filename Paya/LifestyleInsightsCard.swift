@@ -363,7 +363,7 @@ private struct InsightCard: View {
                     started.insert(e.title)
                     ExperimentStore.add(title: e.title, metric: e.metric, startDate: .now, notes: e.notes, context: modelContext)
                 } label: {
-                    Label(isOn ? "Experiment started" : "Start this experiment",
+                    Label(isOn ? Tr.t("Experiment started") : Tr.t("Start this experiment"),
                           systemImage: isOn ? "checkmark.circle.fill" : "flask.fill")
                         .font(.pulse(.caption))
                         .foregroundColor(isOn ? Pulse.positive : Pulse.ai)

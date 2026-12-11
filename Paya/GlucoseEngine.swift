@@ -438,7 +438,7 @@ enum GlucoseEngine {
                 insights.append(Insight(
                     category: .variability,
                     headline: Tr.t("Your glucose is stable"),
-                    detail: "Your 7-day glucose coefficient of variation is \(String(format: "%.0f", avgCV))% — below the 36% clinical stability threshold (Danne et al. 2017, International Consensus on TIR).",
+                    detail: Tr.f("Your 7-day glucose coefficient of variation is %.0f%% — below the 36%% clinical stability threshold (Danne et al. 2017, International Consensus on TIR).", avgCV),
                     metric: "CV \(String(format: "%.0f", avgCV))%",
                     metricTone: .positive
                 ))
@@ -446,7 +446,7 @@ enum GlucoseEngine {
                 insights.append(Insight(
                     category: .variability,
                     headline: Tr.t("Higher glucose variability detected"),
-                    detail: "Your 7-day CV is \(String(format: "%.0f", avgCV))% — above the 36% stability threshold. High variability is linked to oxidative stress (Monnier et al. 2003, JAMA). Consider pairing carbs with protein/fat.",
+                    detail: Tr.f("Your 7-day CV is %.0f%% — above the 36%% stability threshold. High variability is linked to oxidative stress (Monnier et al. 2003, JAMA). Consider pairing carbs with protein/fat.", avgCV),
                     metric: "CV \(String(format: "%.0f", avgCV))%",
                     metricTone: .negative
                 ))
@@ -460,7 +460,7 @@ enum GlucoseEngine {
             insights.append(Insight(
                 category: .timeInRange,
                 headline: avgTIR >= 70 ? Tr.t("Excellent time in range") : Tr.t("Time in range could improve"),
-                detail: "\(String(format: "%.0f", avgTIR))% of your readings are in the 70-180 mg/dL range (target ≥70%, Battelino et al. 2019, Diabetes Care International Consensus).",
+                detail: Tr.f("%.0f%% of your readings are in the 70-180 mg/dL range (target ≥70%%, Battelino et al. 2019, Diabetes Care International Consensus).", avgTIR),
                 metric: "\(String(format: "%.0f", avgTIR))% TIR",
                 metricTone: avgTIR >= 70 ? .positive : .negative
             ))
@@ -471,7 +471,7 @@ enum GlucoseEngine {
             insights.append(Insight(
                 category: .mealResponse,
                 headline: Tr.t("Biggest glucose spike"),
-                detail: "\"\(worst.food)\" causes your highest average glucose spike (+\(String(format: "%.0f", worst.avgDelta)) mg/dL, \(worst.occurrences) meals). Zeevi et al. 2015 (Cell) showed individual glycemic responses vary dramatically — this is YOUR response.",
+                detail: Tr.f("\"%@\" causes your highest average glucose spike (+%.0f mg/dL, %lld meals). Zeevi et al. 2015 (Cell) showed individual glycemic responses vary dramatically — this is YOUR response.", worst.food, worst.avgDelta, worst.occurrences),
                 metric: "+\(String(format: "%.0f", worst.avgDelta)) mg/dL",
                 metricTone: .negative
             ))
@@ -482,7 +482,7 @@ enum GlucoseEngine {
             insights.append(Insight(
                 category: .mealResponse,
                 headline: Tr.t("Gentlest on your glucose"),
-                detail: "\"\(best.food)\" produces your smallest glucose response (+\(String(format: "%.0f", best.avgDelta)) mg/dL average). Consider this as a go-to for stable energy.",
+                detail: Tr.f("\"%@\" produces your smallest glucose response (+%.0f mg/dL average). Consider this as a go-to for stable energy.", best.food, best.avgDelta),
                 metric: "+\(String(format: "%.0f", best.avgDelta)) mg/dL",
                 metricTone: .positive
             ))
@@ -501,7 +501,7 @@ enum GlucoseEngine {
                     insights.append(Insight(
                         category: .workout,
                         headline: diff > 0 ? Tr.t("Optimal glucose → better sessions") : Tr.t("Glucose zone didn't impact volume"),
-                        detail: "Sessions with pre-workout glucose 70-120 mg/dL averaged \(String(format: "%.0f", optAvgVol)) kg volume vs \(String(format: "%.0f", nonOptAvgVol)) kg otherwise. Cockcroft et al. 2020 (J Sports Sci): 60-120 mg/dL supports optimal fat oxidation.",
+                        detail: Tr.f("Sessions with pre-workout glucose 70-120 mg/dL averaged %.0f kg volume vs %.0f kg otherwise. Cockcroft et al. 2020 (J Sports Sci): 60-120 mg/dL supports optimal fat oxidation.", optAvgVol, nonOptAvgVol),
                         metric: "\(diff > 0 ? "+" : "")\(String(format: "%.0f", diff))% volume",
                         metricTone: diff > 0 ? .positive : .neutral
                     ))

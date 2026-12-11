@@ -2964,6 +2964,36 @@
           }
         }
       }
+    },
+    "NEXT SET" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "NÖVBƏTİ SET"
+          }
+        }
+      }
+    },
+    "Recovery %lld%@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa %lld%@"
+          }
+        }
+      }
+    },
+    "Your recovery score, right on your watch face." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa göstəricin, birbaşa saatının ekranında."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

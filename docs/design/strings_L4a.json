@@ -1,0 +1,1457 @@
+[
+ {
+  "new": "New to training",
+  "az": "Təcrübəsiz başlayan",
+  "target": "app"
+ },
+ {
+  "new": "1–3 years consistent",
+  "az": "1–3 il fasiləsiz",
+  "target": "app"
+ },
+ {
+  "new": "3+ years consistent",
+  "az": "3+ il fasiləsiz",
+  "target": "app"
+ },
+ {
+  "new": "Full gym",
+  "az": "Tam idman zalı",
+  "target": "app"
+ },
+ {
+  "new": "Dumbbells at home",
+  "az": "Evdə qantellər",
+  "target": "app"
+ },
+ {
+  "new": "Bodyweight only",
+  "az": "Yalnız öz çəkin",
+  "target": "app"
+ },
+ {
+  "new": "Machines, cables, barbells, everything",
+  "az": "Trenajorlar, bloklar, ştanqlar, hər şey",
+  "target": "app"
+ },
+ {
+  "new": "Dumbbells (and maybe a bench), no machines",
+  "az": "Qantellər (və bəlkə skamya), trenajor yoxdur",
+  "target": "app"
+ },
+ {
+  "new": "No equipment at all",
+  "az": "Heç bir avadanlıq yoxdur",
+  "target": "app"
+ },
+ {
+  "new": "Eats everything",
+  "az": "Hər şey yeyir",
+  "target": "app"
+ },
+ {
+  "new": "No meat or fish",
+  "az": "Ət və balıq yoxdur",
+  "target": "app"
+ },
+ {
+  "new": "No animal products at all",
+  "az": "Heç bir heyvan məhsulu yoxdur",
+  "target": "app"
+ },
+ {
+  "new": "Fish, no other meat",
+  "az": "Balıq var, başqa ət yoxdur",
+  "target": "app"
+ },
+ {
+  "new": "No particular focus",
+  "az": "Xüsusi fokus yoxdur",
+  "target": "app"
+ },
+ {
+  "new": "Shoulder",
+  "az": "Çiyin",
+  "target": "app"
+ },
+ {
+  "new": "Lower back",
+  "az": "Bel",
+  "target": "app"
+ },
+ {
+  "new": "Knee",
+  "az": "Diz",
+  "target": "app"
+ },
+ {
+  "new": "Wrist",
+  "az": "Bilək",
+  "target": "app"
+ },
+ {
+  "new": "Elbow",
+  "az": "Dirsək",
+  "target": "app"
+ },
+ {
+  "new": "Hip",
+  "az": "Omba",
+  "target": "app"
+ },
+ {
+  "new": "Glucose Variability",
+  "az": "Qlükoza dəyişkənliyi",
+  "target": "app"
+ },
+ {
+  "new": "Meal Response",
+  "az": "Yeməyə reaksiya",
+  "target": "app"
+ },
+ {
+  "new": "Pre-Workout Glucose",
+  "az": "Məşqdən əvvəl qlükoza",
+  "target": "app"
+ },
+ {
+  "new": "Time in Range",
+  "az": "Hədəf aralığında vaxt",
+  "target": "app"
+ },
+ {
+  "new": "Excellent time in range",
+  "az": "Əla hədəf aralığı",
+  "target": "app"
+ },
+ {
+  "new": "Time in range could improve",
+  "az": "Hədəf aralığında vaxt yaxşılaşa bilər",
+  "target": "app"
+ },
+ {
+  "new": "Optimal glucose → better sessions",
+  "az": "Optimal qlükoza → daha yaxşı məşqlər",
+  "target": "app"
+ },
+ {
+  "new": "Glucose zone didn't impact volume",
+  "az": "Qlükoza zonası həcmə təsir etmədi",
+  "target": "app"
+ },
+ {
+  "new": "<1 min left",
+  "az": "<1 dəq qalıb",
+  "target": "app"
+ },
+ {
+  "new": "Added for today",
+  "az": "Bu gün üçün əlavə edildi",
+  "target": "app"
+ },
+ {
+  "new": "Logged on Apple Watch without the phone.",
+  "az": "Apple Watch-da telefonsuz qeyd edilib.",
+  "target": "app"
+ },
+ {
+  "new": "Restored from saved session",
+  "az": "Saxlanmış məşqdən bərpa edildi",
+  "target": "app"
+ },
+ {
+  "new": " — solid recovery base.",
+  "az": " — möhkəm bərpa bazası.",
+  "target": "app"
+ },
+ {
+  "new": " — below optimal. Consider lighter intensity today.",
+  "az": " — optimaldan aşağıdır. Bu gün daha yüngül intensivlik düşün.",
+  "target": "app"
+ },
+ {
+  "new": "Go to Train",
+  "az": "Məşqə keç",
+  "target": "app"
+ },
+ {
+  "new": "View trends",
+  "az": "Trendlərə bax",
+  "target": "app"
+ },
+ {
+  "new": "Stop 2-3 reps short of failure — build the movement pattern first",
+  "az": "Tükənməyə 2-3 təkrar qalmış dayan — əvvəlcə hərəkət texnikasını qur",
+  "target": "app"
+ },
+ {
+  "new": "Push the last set to RPE 9-10",
+  "az": "Son seti RPE 9-10-a qədər çək",
+  "target": "app"
+ },
+ {
+  "new": "Volume and rest are used as written — you're past the point where more sets beat consistent, progressive ones.",
+  "az": "Həcm və istirahət olduğu kimi tətbiq olunur — daha çox set artıq ardıcıl, tədricən artan məşqdən üstün deyil.",
+  "target": "app"
+ },
+ {
+  "new": "On target today",
+  "az": "Bu gün hədəfdəsən",
+  "target": "app"
+ },
+ {
+  "new": "Over target today",
+  "az": "Bu gün hədəfi aşmısan",
+  "target": "app"
+ },
+ {
+  "new": "Calorie check",
+  "az": "Kalori yoxlaması",
+  "target": "app"
+ },
+ {
+  "new": "Choose what to share",
+  "az": "Nəyi paylaşacağını seç",
+  "target": "app"
+ },
+ {
+  "new": "If your app does not write to Apple Health, a sync bridge may be needed",
+  "az": "Tətbiq Apple Health-ə yazmırsa, sinxronizasiya körpüsü lazım ola bilər",
+  "target": "app"
+ },
+ {
+  "new": "Set up automatically via WHOOP app",
+  "az": "WHOOP tətbiqi ilə avtomatik qurulur",
+  "target": "app"
+ },
+ {
+  "new": "Oura app → Settings → Integrations → Apple Health",
+  "az": "Oura tətbiqi → Ayarlar → İnteqrasiyalar → Apple Health",
+  "target": "app"
+ },
+ {
+  "new": "Garmin Connect → Settings → Apple Health",
+  "az": "Garmin Connect → Ayarlar → Apple Health",
+  "target": "app"
+ },
+ {
+  "new": "Polar Flow → Settings → Apple Health",
+  "az": "Polar Flow → Ayarlar → Apple Health",
+  "target": "app"
+ },
+ {
+  "new": "Withings app → Profile → Apple Health",
+  "az": "Withings tətbiqi → Profil → Apple Health",
+  "target": "app"
+ },
+ {
+  "new": "Cold exposure may improve HRV via vagal activation",
+  "az": "Soyuğa məruz qalma vaqal aktivləşmə yolu ilə HRV-ni yaxşılaşdıra bilər",
+  "target": "app"
+ },
+ {
+  "new": "Gentle mobility work supports parasympathetic recovery",
+  "az": "Yüngül çeviklik işi parasimpatik bərpanı dəstəkləyir",
+  "target": "app"
+ },
+ {
+  "new": "Heat exposure elevates HR short-term but may improve HRV next-day",
+  "az": "İstiyə məruz qalma nəbzi qısa müddətə qaldırır, amma ertəsi gün HRV-ni yaxşılaşdıra bilər",
+  "target": "app"
+ },
+ {
+  "new": "Soft tissue work can reduce perceived soreness and improve sleep",
+  "az": "Yumşaq toxuma masajı ağrı hissini azalda və yuxunu yaxşılaşdıra bilər",
+  "target": "app"
+ },
+ {
+  "new": "Even moderate alcohol suppresses HRV and disrupts deep sleep",
+  "az": "Orta miqdarda alkoqol da HRV-ni aşağı salır və dərin yuxunu pozur",
+  "target": "app"
+ },
+ {
+  "new": "Blue light exposure after 9 PM delays melatonin onset",
+  "az": "Axşam 9-dan sonra mavi işıq melatoninin ifrazını gecikdirir",
+  "target": "app"
+ },
+ {
+  "new": "Daylight exposure anchors circadian rhythm and supports sleep quality",
+  "az": "Gün işığı sirkadiyan ritmi möhkəmləndirir və yuxu keyfiyyətini dəstəkləyir",
+  "target": "app"
+ },
+ {
+  "new": "20-30 min naps can restore alertness without hurting night sleep",
+  "az": "20-30 dəqiqəlik qısa yuxu gecə yuxusuna zərər vermədən diqqəti bərpa edə bilər",
+  "target": "app"
+ },
+ {
+  "new": "Eating close to sleep can reduce deep sleep and elevate resting HR",
+  "az": "Yuxudan əvvəl yeməyin dərin yuxunu azalda və istirahət nəbzini qaldıra bilər",
+  "target": "app"
+ },
+ {
+  "new": "Adequate protein supports muscle recovery and readiness",
+  "az": "Kifayət qədər zülal əzələ bərpasını və hazırlığı dəstəkləyir",
+  "target": "app"
+ },
+ {
+  "new": "5g/day supports ATP regeneration and may improve training capacity",
+  "az": "Gündə 5 q ATP bərpasını dəstəkləyir və məşq gücünü artıra bilər",
+  "target": "app"
+ },
+ {
+  "new": "Mindfulness practice improves HRV and reduces cortisol",
+  "az": "Mindfulness təcrübəsi HRV-ni yaxşılaşdırır və kortizolu azaldır",
+  "target": "app"
+ },
+ {
+  "new": "Psychological stress suppresses HRV and impairs recovery",
+  "az": "Psixoloji stress HRV-ni aşağı salır və bərpanı pozur",
+  "target": "app"
+ },
+ {
+  "new": "Coherent breathing shifts autonomic balance toward parasympathetic",
+  "az": "Ahəngdar nəfəs vegetativ balansı parasimpatik tərəfə yönəldir",
+  "target": "app"
+ },
+ {
+  "new": "30-60 min before training for peak effect (Goldstein 2010). Avoid after 2pm for sleep quality.",
+  "az": "Ən yaxşı təsir üçün məşqdən 30-60 dəq əvvəl (Goldstein 2010). Yuxu keyfiyyəti üçün saat 14:00-dan sonra içmə.",
+  "target": "app"
+ },
+ {
+  "new": "Morning only on rest days. Consider skipping it after a short night. Caffeine hides tiredness.",
+  "az": "İstirahət günlərində yalnız səhər. Qısa yuxudan sonra buraxmağı düşün. Kofein yorğunluğu gizlədir.",
+  "target": "app"
+ },
+ {
+  "new": "Timing doesn't matter (ISSN 2017), but post-workout with carbs may slightly improve muscle uptake.",
+  "az": "Vaxtın əhəmiyyəti yoxdur (ISSN 2017), amma məşqdən sonra karbohidratla qəbul əzələyə sorulmanı bir az yaxşılaşdıra bilər.",
+  "target": "app"
+ },
+ {
+  "new": "Within 2h post-training. Total daily intake matters more than timing (Schoenfeld & Aragon 2018).",
+  "az": "Məşqdən sonra 2 saat ərzində. Günlük ümumi miqdar vaxtdan daha vacibdir (Schoenfeld & Aragon 2018).",
+  "target": "app"
+ },
+ {
+  "new": "Distribute evenly across meals — 20-40g per serving works well.",
+  "az": "Yeməklərə bərabər böl — porsiyada 20-40 q yaxşı işləyir.",
+  "target": "app"
+ },
+ {
+  "new": "Take with a fat-containing meal for absorption (Dawson-Hughes 2017).",
+  "az": "Sorulma üçün yağlı yeməklə qəbul et (Dawson-Hughes 2017).",
+  "target": "app"
+ },
+ {
+  "new": "With food for absorption. Split dose if taking >2g (Schuchardt & Hahn 2013).",
+  "az": "Sorulma üçün yeməklə. 2 q-dan çox qəbul edirsənsə, dozanı böl (Schuchardt & Hahn 2013).",
+  "target": "app"
+ },
+ {
+  "new": "Evening dosing may support sleep quality and muscle recovery (Abbasi et al. 2012).",
+  "az": "Axşam qəbulu yuxu keyfiyyətini və əzələ bərpasını dəstəkləyə bilər (Abbasi et al. 2012).",
+  "target": "app"
+ },
+ {
+  "new": "Take on empty stomach before bed. Don't combine with calcium — it blocks zinc absorption.",
+  "az": "Yatmazdan əvvəl ac qarına qəbul et. Kalsiumla birlikdə qəbul etmə — sinkin sorulmasını əngəlləyir.",
+  "target": "app"
+ },
+ {
+  "new": "Follow the dosing instructions on the label.",
+  "az": "Etiketdəki doza göstərişinə əməl et.",
+  "target": "app"
+ },
+ {
+  "new": "Your rating",
+  "az": "Qiymətin",
+  "target": "app"
+ },
+ {
+  "new": "Unknown auth error",
+  "az": "Naməlum giriş xətası",
+  "target": "app"
+ },
+ {
+  "new": "Failed to verify email confirmation",
+  "az": "E-poçt təsdiqi yoxlanıla bilmədi",
+  "target": "app"
+ },
+ {
+  "new": "Network error — check your connection",
+  "az": "Şəbəkə xətası — bağlantını yoxla",
+  "target": "app"
+ },
+ {
+  "new": " Factor digestive health into food recommendations.",
+  "az": " Qida tövsiyələrində həzm sağlamlığını nəzərə al.",
+  "target": "app"
+ },
+ {
+  "new": "Weight is steady. If you want to gain muscle, a small calorie bump may help.",
+  "az": "Çəki sabitdir. Əzələ qazanmaq istəyirsənsə, kaloriyanı bir az artırmaq kömək edə bilər.",
+  "target": "app"
+ },
+ {
+  "new": "Weight is steady, which suits maintenance.",
+  "az": "Çəki sabitdir, bu da saxlama üçün uyğundur.",
+  "target": "app"
+ },
+ {
+  "new": "Weight is dropping while you aim to build. Consider eating a little more.",
+  "az": "Əzələ qazanmağı hədəfləyərkən çəki düşür. Bir az çox yemək düşün.",
+  "target": "app"
+ },
+ {
+  "new": "Weight is rising. If fat loss is the goal, a small calorie reduction could help.",
+  "az": "Çəki artır. Hədəf yağ itirməkdirsə, kaloriyanı bir az azaltmaq kömək edə bilər.",
+  "target": "app"
+ },
+ {
+  "new": "Today's Log",
+  "az": "Bugünkü qeyd",
+  "target": "app"
+ },
+ {
+  "new": "Good — meeting the 25-40g window for muscle protein synthesis.",
+  "az": "Yaxşı — əzələ zülalı sintezi üçün 25-40 q həddinə çatırsan.",
+  "target": "app"
+ },
+ {
+  "new": "Low — aim for 25-40g protein within 2h post-workout (Kerksick 2017).",
+  "az": "Aşağı — məşqdən sonra 2 saat ərzində 25-40 q zülal hədəflə (Kerksick 2017).",
+  "target": "app"
+ },
+ {
+  "new": "Needs work",
+  "az": "Yaxşılaşdırmaq lazımdır",
+  "target": "app"
+ },
+ {
+  "new": "Optimal — your body has fuel without digestive load.",
+  "az": "Optimal — bədənində həzm yükü olmadan yanacaq var.",
+  "target": "app"
+ },
+ {
+  "new": "Very short — eating too close to training may cause discomfort. Aim for 60-120 min.",
+  "az": "Çox qısa — məşqə çox yaxın yemək narahatlıq yarada bilər. 60-120 dəq hədəflə.",
+  "target": "app"
+ },
+ {
+  "new": "Slightly long — consider a small snack 60-90 min before training.",
+  "az": "Bir az uzun — məşqdən 60-90 dəq əvvəl kiçik qəlyanaltı düşün.",
+  "target": "app"
+ },
+ {
+  "new": "Long gap — you may be training fasted. If intentional, ensure adequate post-workout nutrition.",
+  "az": "Uzun fasilə — ac qarına məşq edə bilərsən. Qəsdəndirsə, məşqdən sonra kifayət qədər qidalan.",
+  "target": "app"
+ },
+ {
+  "new": "Good — within the 2-hour window for muscle protein synthesis (Aragon & Schoenfeld 2013).",
+  "az": "Yaxşı — əzələ zülalı sintezi üçün 2 saatlıq pəncərədədir (Aragon & Schoenfeld 2013).",
+  "target": "app"
+ },
+ {
+  "new": "Long gap — aim to eat within 2 hours post-workout, especially if pre-workout meal was >3h prior.",
+  "az": "Uzun fasilə — məşqdən sonra 2 saat ərzində yemək hədəflə, xüsusilə məşqdən əvvəlki yemək 3 saatdan çox əvvəl olubsa.",
+  "target": "app"
+ },
+ {
+  "new": "Patterns Observed in Self-Tracked Data",
+  "az": "Şəxsi izləmə məlumatlarında müşahidə olunan nümunələr",
+  "target": "app"
+ },
+ {
+  "new": "Describe it",
+  "az": "Təsvir et",
+  "target": "app"
+ },
+ {
+  "new": "Say what you ate — AI estimates nutrition",
+  "az": "Nə yediyini de — AI qidalanmanı təxmin edir",
+  "target": "app"
+ },
+ {
+  "new": "Instant lookup from product database",
+  "az": "Məhsul bazasından ani axtarış",
+  "target": "app"
+ },
+ {
+  "new": "Photo estimate",
+  "az": "Foto ilə təxmin",
+  "target": "app"
+ },
+ {
+  "new": "Take a photo — AI identifies the food",
+  "az": "Foto çək — AI yeməyi tanıyır",
+  "target": "app"
+ },
+ {
+  "new": "Browse the food database",
+  "az": "Qida bazasına bax",
+  "target": "app"
+ },
+ {
+  "new": "Scan label",
+  "az": "Etiketi skan et",
+  "target": "app"
+ },
+ {
+  "new": "Read a nutrition facts label",
+  "az": "Qida dəyəri etiketini oxu",
+  "target": "app"
+ },
+ {
+  "new": "Manual entry",
+  "az": "Əl ilə daxil et",
+  "target": "app"
+ },
+ {
+  "new": "Enter calories & macros directly",
+  "az": "Kalori və makroları birbaşa daxil et",
+  "target": "app"
+ },
+ {
+  "new": "Enable \"Allow External AI\" in Settings before using cloud-based food estimation.",
+  "az": "Bulud əsaslı qida təxmini üçün əvvəlcə Ayarlarda \"Xarici süni intellektə icazə ver\" seçimini aç.",
+  "target": "app"
+ },
+ {
+  "new": "Couldn't read a food estimate from the response — try rephrasing.",
+  "az": "Cavabdan qida təxmini oxunmadı — başqa cür ifadə etməyə çalış.",
+  "target": "app"
+ },
+ {
+  "new": "unknown network error",
+  "az": "naməlum şəbəkə xətası",
+  "target": "app"
+ },
+ {
+  "new": " — try again shortly",
+  "az": " — bir az sonra yenidən yoxla",
+  "target": "app"
+ },
+ {
+  "new": "Signed In",
+  "az": "Daxil olunub",
+  "target": "app"
+ },
+ {
+  "new": "Restore from cloud",
+  "az": "Buluddan bərpa et",
+  "target": "app"
+ },
+ {
+  "new": "Maximum muscle growth. Higher training volume at RPE 7-9, calorie surplus, protein 2g/kg.",
+  "az": "Maksimum əzələ artımı. RPE 7-9 ilə daha çox məşq həcmi, kalori artıqlığı, zülal 2 q/kq.",
+  "target": "app"
+ },
+ {
+  "new": "Heavier loads, lower reps, longer rests. Progress measured in kg on the bar.",
+  "az": "Daha ağır yük, az təkrar, uzun istirahət. İrəliləyiş ştanqdakı kq ilə ölçülür.",
+  "target": "app"
+ },
+ {
+  "new": "Calorie deficit with high protein to keep muscle. Steps and Zone-2 cardio targets.",
+  "az": "Əzələni qorumaq üçün yüksək zülallı kalori defisiti. Addım və Zona-2 kardio hədəfləri.",
+  "target": "app"
+ },
+ {
+  "new": "Balanced training, maintenance nutrition, consistency over intensity.",
+  "az": "Balanslı məşq, saxlama qidalanması, intensivlikdən çox ardıcıllıq.",
+  "target": "app"
+ },
+ {
+  "new": "Cardio capacity focus. Zone-minutes targets, carb-forward nutrition.",
+  "az": "Kardio gücünə fokus. Zona-dəqiqə hədəfləri, karbohidrat yönümlü qidalanma.",
+  "target": "app"
+ },
+ {
+  "new": "Volume progression · RPE 7-9 · set completion",
+  "az": "Həcm artımı · RPE 7-9 · setlərin tamamlanması",
+  "target": "app"
+ },
+ {
+  "new": "Load progression · RPE 7-9 on top sets",
+  "az": "Yük artımı · əsas setlərdə RPE 7-9",
+  "target": "app"
+ },
+ {
+  "new": "Deficit adherence · daily steps · weekly TRIMP",
+  "az": "Defisitə əməl · gündəlik addım · həftəlik TRIMP",
+  "target": "app"
+ },
+ {
+  "new": "Session consistency · streaks",
+  "az": "Məşq ardıcıllığı · seriyalar",
+  "target": "app"
+ },
+ {
+  "new": "Zone 2-3 minutes · weekly TRIMP",
+  "az": "Zona 2-3 dəqiqələri · həftəlik TRIMP",
+  "target": "app"
+ },
+ {
+  "new": "Supplement reminders",
+  "az": "Əlavə xatırlatmaları",
+  "target": "app"
+ },
+ {
+  "new": "Recovery prompts",
+  "az": "Bərpa xatırlatmaları",
+  "target": "app"
+ },
+ {
+  "new": "Weigh-in reminders",
+  "az": "Çəkilmə xatırlatmaları",
+  "target": "app"
+ },
+ {
+  "new": "Flare-risk alerts",
+  "az": "Alovlanma riski xəbərdarlıqları",
+  "target": "app"
+ },
+ {
+  "new": "Rest timer",
+  "az": "İstirahət taymeri",
+  "target": "app"
+ },
+ {
+  "new": "Medication reminders",
+  "az": "Dərman xatırlatmaları",
+  "target": "app"
+ },
+ {
+  "new": "Eye care reminders",
+  "az": "Göz qayğısı xatırlatmaları",
+  "target": "app"
+ },
+ {
+  "new": "Morning light reminders",
+  "az": "Səhər işığı xatırlatmaları",
+  "target": "app"
+ },
+ {
+  "new": "Post-workout nutrition",
+  "az": "Məşqdən sonrakı qidalanma",
+  "target": "app"
+ },
+ {
+  "new": "Weekly review",
+  "az": "Həftəlik icmal",
+  "target": "app"
+ },
+ {
+  "new": "Daily briefing",
+  "az": "Gündəlik xülasə",
+  "target": "app"
+ },
+ {
+  "new": "AI data sharing is not enabled. Turn on \"Allow External AI\" in Settings to use cloud-based AI features.",
+  "az": "AI məlumat paylaşımı aktiv deyil. Bulud əsaslı AI funksiyaları üçün Ayarlarda \"Xarici süni intellektə icazə ver\" seçimini aç.",
+  "target": "app"
+ },
+ {
+  "new": "This AI feature isn't available in this version of Paya.",
+  "az": "Bu AI funksiyası Paya-nın bu versiyasında mövcud deyil.",
+  "target": "app"
+ },
+ {
+  "new": "Couldn't build the request.",
+  "az": "Sorğu hazırlana bilmədi.",
+  "target": "app"
+ },
+ {
+  "new": "That Claude API key was rejected — check it in Settings.",
+  "az": "Bu Claude API açarı qəbul edilmədi — Ayarlarda yoxla.",
+  "target": "app"
+ },
+ {
+  "new": "Claude API rate limit hit — try again in a moment.",
+  "az": "Claude API limiti dolub — bir azdan yenidən yoxla.",
+  "target": "app"
+ },
+ {
+  "new": "Got an unexpected response shape back from Claude.",
+  "az": "Claude-dan gözlənilməz formatda cavab gəldi.",
+  "target": "app"
+ },
+ {
+  "new": "A little tight",
+  "az": "Bir az gərgin",
+  "target": "app"
+ },
+ {
+  "new": "Quite sore",
+  "az": "Xeyli ağrıyır",
+  "target": "app"
+ },
+ {
+  "new": "Very sore",
+  "az": "Çox ağrıyır",
+  "target": "app"
+ },
+ {
+  "new": "Whey shake + banana + honey",
+  "az": "Zərdab zülalı kokteyli + banan + bal",
+  "target": "app"
+ },
+ {
+  "new": "Rice + chicken breast + fruit juice",
+  "az": "Düyü + toyuq döşü + meyvə şirəsi",
+  "target": "app"
+ },
+ {
+  "new": "Greek yogurt + granola + berries",
+  "az": "Yunan qatığı + qranola + giləmeyvə",
+  "target": "app"
+ },
+ {
+  "new": "Protein shake + rice cake",
+  "az": "Protein kokteyli + düyü çörəyi",
+  "target": "app"
+ },
+ {
+  "new": "Eggs + toast + fruit",
+  "az": "Yumurta + tost + meyvə",
+  "target": "app"
+ },
+ {
+  "new": "Cottage cheese + crackers",
+  "az": "Süzmə pendir + krekerlər",
+  "target": "app"
+ },
+ {
+  "new": "Protein bar + apple",
+  "az": "Protein batonu + alma",
+  "target": "app"
+ },
+ {
+  "new": "Smoothie with protein powder",
+  "az": "Protein tozlu smuzi",
+  "target": "app"
+ },
+ {
+  "new": "Boiled eggs + fruit",
+  "az": "Qaynadılmış yumurta + meyvə",
+  "target": "app"
+ },
+ {
+  "new": "Not connected",
+  "az": "Qoşulmayıb",
+  "target": "app"
+ },
+ {
+  "new": "Bluetooth is off",
+  "az": "Bluetooth söndürülüb",
+  "target": "app"
+ },
+ {
+  "new": "Bluetooth permission needed",
+  "az": "Bluetooth icazəsi lazımdır",
+  "target": "app"
+ },
+ {
+  "new": "SLEEP BALANCE · —",
+  "az": "YUXU BALANSI · —",
+  "target": "app"
+ },
+ {
+  "new": "You are at or above your sleep target. Steady sleep helps you adapt to training.",
+  "az": "Yuxu hədəfindəsən və ya ondan yuxarısan. Sabit yuxu məşqə uyğunlaşmağa kömək edir.",
+  "target": "app"
+ },
+ {
+  "new": "An extra 30 minutes tonight can close this gap. Try skipping caffeine after 2pm.",
+  "az": "Bu gecə əlavə 30 dəqiqə bu fərqi bağlaya bilər. Saat 14:00-dan sonra kofeindən çəkin.",
+  "target": "app"
+ },
+ {
+  "new": "Consider a lighter session and an earlier night until you catch up.",
+  "az": "Fərqi bağlayana qədər daha yüngül məşq və erkən yuxu düşün.",
+  "target": "app"
+ },
+ {
+  "new": "Consider a lighter week and aim for 9 hours a night for the next 3 days.",
+  "az": "Daha yüngül həftə düşün və növbəti 3 gün gecədə 9 saat yatmağı hədəflə.",
+  "target": "app"
+ },
+ {
+  "new": "Weight and strength both declining. Consider more protein and a little more food to protect muscle.",
+  "az": "Çəki və güc hər ikisi azalır. Əzələni qorumaq üçün daha çox zülal və bir az çox yemək düşün.",
+  "target": "app"
+ },
+ {
+  "new": "Cycle phase",
+  "az": "Dövrə fazası",
+  "target": "app"
+ },
+ {
+  "new": "Today's pattern",
+  "az": "Bugünkü qanunauyğunluq",
+  "target": "app"
+ },
+ {
+  "new": "At least 2h before bed for better sleep",
+  "az": "Daha yaxşı yuxu üçün yatmazdan ən azı 2 saat əvvəl",
+  "target": "app"
+ },
+ {
+  "new": "Early Bird",
+  "az": "Səhərçi",
+  "target": "app"
+ },
+ {
+  "new": "Night Owl",
+  "az": "Gecəçi",
+  "target": "app"
+ },
+ {
+  "new": "Pain? Stop.",
+  "az": "Ağrı? Dayan.",
+  "target": "app"
+ },
+ {
+  "new": "Tough set. Rest longer.",
+  "az": "Çətin set. Daha uzun istirahət et.",
+  "target": "app"
+ },
+ {
+  "new": "New best!",
+  "az": "Yeni rekord!",
+  "target": "app"
+ },
+ {
+  "new": "Strong. Add weight?",
+  "az": "Güclüdür. Çəki artır?",
+  "target": "app"
+ },
+ {
+  "new": "First time. Start light.",
+  "az": "İlk dəfədir. Yüngül başla.",
+  "target": "app"
+ },
+ {
+  "new": "Better than last time",
+  "az": "Ötən dəfədən yaxşıdır",
+  "target": "app"
+ },
+ {
+  "new": "Same as last time",
+  "az": "Ötən dəfə ilə eynidir",
+  "target": "app"
+ },
+ {
+  "new": "Under target. That's okay.",
+  "az": "Hədəfdən aşağıdır. Eybi yox.",
+  "target": "app"
+ },
+ {
+  "new": "Straight Bar",
+  "az": "Düz qol",
+  "target": "app"
+ },
+ {
+  "new": "EZ Bar",
+  "az": "EZ qol",
+  "target": "app"
+ },
+ {
+  "new": "Wide Grip Bar",
+  "az": "Geniş tutuşlu qol",
+  "target": "app"
+ },
+ {
+  "new": "Ankle Strap",
+  "az": "Topuq qayışı",
+  "target": "app"
+ },
+ {
+  "new": "Needs about 3 weeks of logged sessions to compare this week with your normal.",
+  "az": "Bu həftəni normalınla müqayisə etmək üçün təxminən 3 həftəlik qeydə alınmış məşq lazımdır.",
+  "target": "app"
+ },
+ {
+  "new": "Ratio",
+  "az": "Nisbət",
+  "target": "app"
+ },
+ {
+  "new": ">1.3 building fast",
+  "az": ">1.3 sürətlə artır",
+  "target": "app"
+ },
+ {
+  "new": ">1.5 big jump",
+  "az": ">1.5 böyük sıçrayış",
+  "target": "app"
+ },
+ {
+  "new": "Short sleep (%.1fh)",
+  "az": "Qısa yuxu (%.1f saat)",
+  "target": "app"
+ },
+ {
+  "new": "How this week's training compares to your recent average. Big jumps are linked to more injuries in studies of team sports.",
+  "az": "Bu həftəki məşqin son orta göstəricinlə necə müqayisə olunur. Komanda idmanı üzrə tədqiqatlarda böyük sıçrayışlar daha çox zədə ilə əlaqələndirilir.",
+  "target": "app"
+ },
+ {
+  "new": "%.1fh sleep",
+  "az": "%.1f saat yuxu",
+  "target": "app"
+ },
+ {
+  "new": "Your planned session is ready. Warming up before lifting reduces injury risk and improves first-set performance.",
+  "az": "Planlaşdırılmış məşqin hazırdır. Ağırlıq qaldırmazdan əvvəl qızınmaq zədə riskini azaldır və ilk setin nəticəsini yaxşılaşdırır.",
+  "target": "app"
+ },
+ {
+  "new": "%.0fg of %.0fg protein so far. Spreading intake across meals optimizes muscle protein synthesis.",
+  "az": "İndiyə qədər %.0f q / %.0f q zülal. Qəbulu yeməklərə bölmək əzələ zülalı sintezini optimallaşdırır.",
+  "target": "app"
+ },
+ {
+  "new": "Every exercise is picked from a real movement-pattern pool — not a fixed catalogue entry — so the plan is assembled specifically for your goal, equipment, and level. Tap any exercise for the coaching note explaining why that pattern is in the session.",
+  "az": "Hər hərəkət real hərəkət nümunəsi hovuzundan seçilir — sabit kataloqdan yox — beləliklə plan məhz sənin hədəfin, avadanlığın və səviyyən üçün qurulur. Bu nümunənin məşqdə niyə olduğunu izah edən məsləhət üçün istənilən hərəkətə toxun.",
+  "target": "app"
+ },
+ {
+  "new": "Progression is double progression: add a rep each session until you hit the top of the rep range, then add weight and drop back down. After 5 consecutive training weeks, the next week auto-deloads (~35% lighter) to dissipate fatigue before the next block — this isn't a one-time plan, it's how the same plan should evolve week to week.",
+  "az": "İrəliləyiş ikiqat irəliləyişdir: təkrar diapazonunun yuxarı həddinə çatana qədər hər məşqdə bir təkrar əlavə et, sonra çəki artır və yenidən başla. Ardıcıl 5 məşq həftəsindən sonra növbəti həftə avtomatik yüngülləşir (~35% yüngül) ki, yorğunluq növbəti mərhələdən əvvəl çıxsın — bu birdəfəlik plan deyil, eyni plan həftədən-həftəyə belə inkişaf etməlidir.",
+  "target": "app"
+ },
+ {
+  "new": "Rest periods are trimmed slightly (women show greater resistance to fatigue in sustained effort), and a hip/glute activation exercise is added on lower-body days — real injury-prevention research (ACL risk), not a different program.",
+  "az": "İstirahət fasilələri bir az qısaldılır (qadınlar davamlı səydə yorğunluğa qarşı daha davamlıdır) və aşağı bədən günlərinə omba/sağrı aktivləşdirmə hərəkəti əlavə olunur — bu, fərqli proqram deyil, real zədənin qarşısını alma tədqiqatıdır (ACL riski).",
+  "target": "app"
+ },
+ {
+  "new": "3×/week full-body gives each muscle group frequency roughly twice a week, which the frequency research favors over a single hard hit.",
+  "az": "Həftədə 3 dəfə tam bədən hər əzələ qrupuna təxminən həftədə iki dəfə yük verir; tezlik tədqiqatları bunu bir dəfəlik ağır zərbədən üstün tutur.",
+  "target": "app"
+ },
+ {
+  "new": "4×/week upper/lower lets you train each muscle group twice weekly at more volume per session than full-body allows — a good fit once you have four days.",
+  "az": "Həftədə 4 dəfə yuxarı/aşağı bədən hər əzələ qrupunu həftədə iki dəfə, tam bədən məşqindən daha çox həcmlə işlətməyə imkan verir — dörd günün olanda yaxşı seçimdir.",
+  "target": "app"
+ },
+ {
+  "new": "As someone newer to training, sets are kept at the plan's starting level and rests a bit longer — technique first, intensity later.",
+  "az": "Məşqə yeni olduğun üçün setlər planın başlanğıc səviyyəsində saxlanılır və istirahət bir az uzundur — əvvəlcə texnika, sonra intensivlik.",
+  "target": "app"
+ },
+ {
+  "new": "An extra set is added to key compounds and rests are tightened — you need the added stimulus to keep progressing.",
+  "az": "Əsas mürəkkəb hərəkətlərə əlavə set qoyulur və istirahət qısaldılır — irəliləməyə davam etmək üçün əlavə stimul lazımdır.",
+  "target": "app"
+ },
+ {
+  "new": "Timing doesn't matter — beta-alanine works by saturation, not acute effect (ISSN 2015). Split to reduce tingling.",
+  "az": "Vaxtın əhəmiyyəti yoxdur — beta-alanin kəskin təsirlə yox, toplanma ilə işləyir (ISSN 2015). Qarışqalanmanı azaltmaq üçün böl.",
+  "target": "app"
+ },
+ {
+  "new": "How fast your heart rate falls in the minute after your last effort. A bigger drop usually means better fitness.",
+  "az": "Son səydən sonrakı dəqiqədə nəbzin nə qədər sürətlə enir. Böyük enmə adətən daha yaxşı fiziki hazırlıq deməkdir.",
+  "target": "app"
+ },
+ {
+  "new": "Total training load (TRIMP) per week over the last 6 weeks — a steady build without big jumps works well for most people.",
+  "az": "Son 6 həftə üçün həftəlik ümumi məşq yükü (TRIMP) — böyük sıçrayışsız sabit artım əksər insanlar üçün yaxşı işləyir.",
+  "target": "app"
+ },
+ {
+  "new": "Compares how hard sessions felt with what your heart rate measured. A gap can mean you need more rest. It is worth noticing.",
+  "az": "Məşqlərin nə qədər çətin hiss olunduğunu nəbzinin ölçdüyü ilə müqayisə edir. Fərq daha çox istirahətə ehtiyacını göstərə bilər. Diqqət etməyə dəyər.",
+  "target": "app"
+ },
+ {
+  "new": "Gaining a bit fast (over ~0.5%/week). A slightly smaller surplus keeps more of it as muscle.",
+  "az": "Bir az sürətlə artırsan (həftədə ~0.5%-dən çox). Bir az kiçik artıq kalori əzələnin daha çoxunu saxlayır.",
+  "target": "app"
+ },
+ {
+  "new": "A gentle gain (about 0.25-0.5%/week) is a common lean-bulk pace. You're on it.",
+  "az": "Yavaş artım (həftədə təxminən 0.25-0.5%) təmiz kütlə artımı üçün adi tempdir. Sən bu tempdəsən.",
+  "target": "app"
+ },
+ {
+  "new": "Losing faster than ~1%/week. Eat a little more to protect muscle and energy.",
+  "az": "Həftədə ~1%-dən sürətli itirirsən. Əzələ və enerjini qorumaq üçün bir az çox ye.",
+  "target": "app"
+ },
+ {
+  "new": "A steady loss (about 0.5-1%/week) is a common pace that keeps muscle. You're on it.",
+  "az": "Sabit itki (həftədə təxminən 0.5-1%) əzələni saxlayan adi tempdir. Sən bu tempdəsən.",
+  "target": "app"
+ },
+ {
+  "new": "Average HRV: %.0fms",
+  "az": "Orta HRV: %.0f ms",
+  "target": "app"
+ },
+ {
+  "new": "Average resting heart rate: %.0f bpm",
+  "az": "Orta istirahət nəbzi: %.0f döyünmə/dəq",
+  "target": "app"
+ },
+ {
+  "new": "Generated by Paya, a personal self-tracking app. All figures are self-reported or from consumer wearables (not clinical-grade instruments) and are provided for context, not diagnosis.",
+  "az": "Paya tərəfindən yaradılıb — şəxsi özünüizləmə tətbiqi. Bütün rəqəmlər özün daxil etdiyin və ya istehlak səviyyəli geyilən cihazlardan gəlir (klinik dəqiqlikdə deyil) və diaqnoz üçün yox, kontekst üçün verilir.",
+  "target": "app"
+ },
+ {
+  "new": "%.0f%% more volume on good days",
+  "az": "Yaxşı günlərdə %.0f%% daha çox həcm",
+  "target": "app"
+ },
+ {
+  "new": "No strong correlation yet — your training performance is consistent regardless of nutrition/sleep variations. That's a sign of good habits.",
+  "az": "Hələ güclü əlaqə yoxdur — məşq performansın qidalanma/yuxu dəyişikliklərindən asılı olmayaraq sabitdir. Bu, yaxşı vərdişlərin əlamətidir.",
+  "target": "app"
+ },
+ {
+  "new": "Protein is your biggest performance driver — sessions after hitting your protein target produce %.0f%% more volume. Prioritize protein the day before heavy sessions.",
+  "az": "Zülal ən böyük performans amilindir — zülal hədəfinə çatdığın günlərdən sonrakı məşqlərdə həcm %.0f%% çox olur. Ağır məşqlərdən əvvəlki gün zülala üstünlük ver.",
+  "target": "app"
+ },
+ {
+  "new": "Calorie intake matters most — sessions after hitting calorie targets produce %.0f%% more volume. Don't under-eat before training days.",
+  "az": "Kalori qəbulu ən vacibdir — kalori hədəfinə çatdığın günlərdən sonrakı məşqlərdə həcm %.0f%% çox olur. Məşq günlərindən əvvəl az yemə.",
+  "target": "app"
+ },
+ {
+  "new": "Sleep is your biggest lever — sessions after 7+ hours produce %.0f%% more volume. Protect your sleep before big training days.",
+  "az": "Yuxu ən böyük təsir gücündür — 7+ saat yuxudan sonrakı məşqlərdə həcm %.0f%% çox olur. Böyük məşq günlərindən əvvəl yuxunu qoru.",
+  "target": "app"
+ },
+ {
+  "new": "Your last 7 days compared with your 4-week average. About 0.8 to 1.3 is a steady build for most people. Big jumps are linked to more injuries in studies of team sports. It is not a prediction for you. Estimate, not medical.",
+  "az": "Son 7 günün 4 həftəlik ortalamanla müqayisə olunur. Əksər insanlar üçün təxminən 0.8-dən 1.3-ə qədər sabit artımdır. Böyük sıçrayışlar komanda idmanı tədqiqatlarında daha çox zədə ilə əlaqələndirilir. Bu sənin üçün proqnoz deyil. Təxmindir, tibbi göstərici deyil.",
+  "target": "app"
+ },
+ {
+  "new": "Logged via Apple Health and matched to %@ by you. Exercise and set details were not provided by the source workout.",
+  "az": "Apple Health vasitəsilə qeyd edilib və sən tərəfindən %@ ilə uyğunlaşdırılıb. Hərəkət və set təfərrüatları mənbə məşqdə verilməyib.",
+  "target": "app"
+ },
+ {
+  "new": "%lld days straight — watch fatigue",
+  "az": "%lld gün ardıcıl — yorğunluğa diqqət et",
+  "target": "app"
+ },
+ {
+  "new": "Low readiness (%lld/100)",
+  "az": "Aşağı hazırlıq (%lld/100)",
+  "target": "app"
+ },
+ {
+  "new": "Your 7-day glucose coefficient of variation is %.0f%% — below the 36%% clinical stability threshold (Danne et al. 2017, International Consensus on TIR).",
+  "az": "7 günlük qlükoza variasiya əmsalın %.0f%% — 36%% klinik sabitlik həddindən aşağıdır (Danne et al. 2017, TIR üzrə Beynəlxalq Konsensus).",
+  "target": "app"
+ },
+ {
+  "new": "Your 7-day CV is %.0f%% — above the 36%% stability threshold. High variability is linked to oxidative stress (Monnier et al. 2003, JAMA). Consider pairing carbs with protein/fat.",
+  "az": "7 günlük CV göstəricin %.0f%% — 36%% sabitlik həddindən yuxarıdır. Yüksək dəyişkənlik oksidləşdirici stresslə əlaqələndirilir (Monnier et al. 2003, JAMA). Karbohidratları zülal/yağla birləşdirməyi düşün.",
+  "target": "app"
+ },
+ {
+  "new": "%.0f%% of your readings are in the 70-180 mg/dL range (target ≥70%%, Battelino et al. 2019, Diabetes Care International Consensus).",
+  "az": "Ölçmələrinin %.0f%%-i 70-180 mg/dL aralığındadır (hədəf ≥70%%, Battelino et al. 2019, Diabetes Care Beynəlxalq Konsensusu).",
+  "target": "app"
+ },
+ {
+  "new": "\"%@\" causes your highest average glucose spike (+%.0f mg/dL, %lld meals). Zeevi et al. 2015 (Cell) showed individual glycemic responses vary dramatically — this is YOUR response.",
+  "az": "\"%@\" ən yüksək orta qlükoza sıçrayışına səbəb olur (+%.0f mg/dL, %lld yemək). Zeevi et al. 2015 (Cell) fərdi qlisemik reaksiyaların kəskin fərqləndiyini göstərdi — bu SƏNİN reaksiyandır.",
+  "target": "app"
+ },
+ {
+  "new": "\"%@\" produces your smallest glucose response (+%.0f mg/dL average). Consider this as a go-to for stable energy.",
+  "az": "\"%@\" ən kiçik qlükoza reaksiyası verir (orta +%.0f mg/dL). Sabit enerji üçün bunu əsas seçim kimi düşün.",
+  "target": "app"
+ },
+ {
+  "new": "Sessions with pre-workout glucose 70-120 mg/dL averaged %.0f kg volume vs %.0f kg otherwise. Cockcroft et al. 2020 (J Sports Sci): 60-120 mg/dL supports optimal fat oxidation.",
+  "az": "Məşqdən əvvəl qlükozası 70-120 mg/dL olan məşqlərdə orta həcm %.0f kq, digərlərində %.0f kq oldu. Cockcroft et al. 2020 (J Sports Sci): 60-120 mg/dL optimal yağ oksidləşməsini dəstəkləyir.",
+  "target": "app"
+ },
+ {
+  "new": "%lld min left",
+  "az": "%lld dəq qalıb",
+  "target": "app"
+ },
+ {
+  "new": "Swapped in for today · %@ resumes next session",
+  "az": "Bu gün üçün dəyişdirildi · %@ növbəti məşqdə davam edir",
+  "target": "app"
+ },
+ {
+  "new": "Glucose %lld mg/dL — have a snack before training (ADA: <100 mg/dL requires carbs before exercise)",
+  "az": "Qlükoza %lld mg/dL — məşqdən əvvəl qəlyanaltı ye (ADA: <100 mg/dL məşqdən əvvəl karbohidrat tələb edir)",
+  "target": "app"
+ },
+ {
+  "new": "Glucose %lld mg/dL — check for ketones before intense exercise (ADA: >250 mg/dL with ketones is a contraindication)",
+  "az": "Qlükoza %lld mg/dL — ağır məşqdən əvvəl ketonları yoxla (ADA: ketonlarla birlikdə >250 mg/dL əks-göstərişdir)",
+  "target": "app"
+ },
+ {
+  "new": "Glucose %lld mg/dL — good to train",
+  "az": "Qlükoza %lld mg/dL — məşq üçün yaxşıdır",
+  "target": "app"
+ },
+ {
+  "new": "%lld of %lld exercises",
+  "az": "%lld / %lld hərəkət",
+  "target": "app"
+ },
+ {
+  "new": "%lld exercises in %lld min. Check your trends to see how this session compares.",
+  "az": "%lld hərəkət, %lld dəq. Bu məşqin necə müqayisə olunduğunu görmək üçün trendlərə bax.",
+  "target": "app"
+ },
+ {
+  "new": "You asked for %lld×/week — that's outside the supported 2-5 day range, so this is built at %lld×/week instead.",
+  "az": "Həftədə %lld× istədin — bu, dəstəklənən 2-5 gün aralığından kənardır, buna görə əvəzində həftədə %lld× qurulub.",
+  "target": "app"
+ },
+ {
+  "new": "%@ gets one extra exercise every day it's not already the focus — hypertrophy is where prioritizing a muscle actually changes the plan.",
+  "az": "%@ fokus olmadığı hər gün bir əlavə hərəkət alır — əzələ prioritetləşdirmək planı həqiqətən dəyişdirən yer hipertrofiyadır.",
+  "target": "app"
+ },
+ {
+  "new": "Exercises are chosen to fit %@ directly, not swapped in after the fact.",
+  "az": "Hərəkətlər sonradan əvəz edilmir, birbaşa %@ şəraitinə uyğun seçilir.",
+  "target": "app"
+ },
+ {
+  "new": "Exercises that commonly stress your flagged areas (%@) are deprioritized in favor of a gentler pick when one exists.",
+  "az": "Qeyd etdiyin bölgələri (%@) adətən yükləyən hərəkətlər, daha yüngül seçim olduqda, geriyə atılır.",
+  "target": "app"
+ },
+ {
+  "new": "At %lld×/week, full-body sessions are the only way to hit every muscle group with enough weekly frequency to grow — split routines lose too much per muscle at this frequency.",
+  "az": "Həftədə %lld× tam bədən məşqləri hər əzələ qrupunu böyümək üçün kifayət həftəlik tezliklə işlətməyin yeganə yoludur — bu tezlikdə bölünmüş proqramlar hər əzələ üçün çox itirir.",
+  "target": "app"
+ },
+ {
+  "new": "At %lld×/week there's enough frequency to specialize by day (push/pull/legs-style) while still hitting everything twice a week.",
+  "az": "Həftədə %lld× günlərə görə ixtisaslaşmaq (itələ/çək/ayaq üslubu) üçün tezlik kifayətdir, üstəlik hər şeyi həftədə iki dəfə işlətmək olur.",
+  "target": "app"
+ },
+ {
+  "new": "%lld-day streak!",
+  "az": "%lld günlük seriya!",
+  "target": "app"
+ },
+ {
+  "new": "You've hit your calorie target %lld days in a row. Balance: %lld kcal.",
+  "az": "Kalori hədəfinə ardıcıl %lld gün çatdın. Balans: %lld kkal.",
+  "target": "app"
+ },
+ {
+  "new": "Calorie balance: %lld kcal — right where it should be for %@.",
+  "az": "Kalori balansı: %lld kkal — %@ üçün tam lazım olan yerdədir.",
+  "target": "app"
+ },
+ {
+  "new": "You're %lld kcal over your estimated expenditure. %@.",
+  "az": "Təxmini sərfiyyatından %lld kkal artıqsan. %@.",
+  "target": "app"
+ },
+ {
+  "new": "You are %lld kcal under your burn. %@.",
+  "az": "Yandırdığından %lld kkal azsan. %@.",
+  "target": "app"
+ },
+ {
+  "new": "%lld%% vs last week",
+  "az": "%lld%% keçən həftəyə nisbətən",
+  "target": "app"
+ },
+ {
+  "new": "Sign up failed (%lld)",
+  "az": "Qeydiyyat alınmadı (%lld)",
+  "target": "app"
+ },
+ {
+  "new": "Sign in failed (%lld)",
+  "az": "Giriş alınmadı (%lld)",
+  "target": "app"
+ },
+ {
+  "new": "Password reset failed (%lld)",
+  "az": "Parolun sıfırlanması alınmadı (%lld)",
+  "target": "app"
+ },
+ {
+  "new": "Password update failed (%lld)",
+  "az": "Parolun yenilənməsi alınmadı (%lld)",
+  "target": "app"
+ },
+ {
+  "new": "Account deletion failed (%lld). Please try again or contact support.",
+  "az": "Hesabın silinməsi alınmadı (%lld). Yenidən cəhd et və ya dəstəyə yaz.",
+  "target": "app"
+ },
+ {
+  "new": "Apple sign-in failed (%lld)",
+  "az": "Apple ilə giriş alınmadı (%lld)",
+  "target": "app"
+ },
+ {
+  "new": "Build your %@ session — pick exercises from the library or let the composer do it for you.",
+  "az": "%@ məşqini qur — kitabxanadan hərəkət seç və ya tərtibçi sənin üçün etsin.",
+  "target": "app"
+ },
+ {
+  "new": "About %lldmg of caffeine today. It may change how you sleep tonight.",
+  "az": "Bu gün təxminən %lldmg kofein. Bu gecə yuxuna təsir edə bilər.",
+  "target": "app"
+ },
+ {
+  "new": "%lld completed sessions (%.1f/week average), %lldkg total volume lifted.",
+  "az": "%lld tamamlanmış məşq (həftədə orta %.1f), cəmi %lldkq həcm qaldırılıb.",
+  "target": "app"
+ },
+ {
+  "new": "%@ (%@, %@): %lld/%lld doses logged — %lld%%",
+  "az": "%@ (%@, %@): %lld/%lld doza qeyd edilib — %lld%%",
+  "target": "app"
+ },
+ {
+  "new": "%@ (%@, as needed): %lld doses logged",
+  "az": "%@ (%@, lazım olduqda): %lld doza qeyd edilib",
+  "target": "app"
+ },
+ {
+  "new": "%lld morning check-ins logged in this period.",
+  "az": "%lld səhər yoxlaması bu dövrdə qeyd edilib.",
+  "target": "app"
+ },
+ {
+  "new": "Most frequent behaviors tagged: %@",
+  "az": "Ən çox qeyd olunan davranışlar: %@",
+  "target": "app"
+ },
+ {
+  "new": "Gemini request failed: %@",
+  "az": "Gemini sorğusu alınmadı: %@",
+  "target": "app"
+ },
+ {
+  "new": "Restored %lld missing records",
+  "az": "%lld çatışmayan qeyd bərpa edildi",
+  "target": "app"
+ },
+ {
+  "new": "Restored %lld; %lld tables could not be restored",
+  "az": "%lld bərpa edildi; %lld cədvəl bərpa edilə bilmədi",
+  "target": "app"
+ },
+ {
+  "new": "Apple Intelligence error: %@",
+  "az": "Apple Intelligence xətası: %@",
+  "target": "app"
+ },
+ {
+  "new": "Claude API returned an error (%lld).",
+  "az": "Claude API xəta qaytardı (%lld).",
+  "target": "app"
+ },
+ {
+  "new": "Network error: %@",
+  "az": "Şəbəkə xətası: %@",
+  "target": "app"
+ },
+ {
+  "new": "With %lld days of data, no two metrics showed a correlation above the r=0.35 threshold. That's a real result — it means the things you're tracking are varying independently, which is useful to know.",
+  "az": "%lld günlük məlumatla heç bir iki göstərici r=0.35 həddindən yuxarı korrelyasiya göstərmədi. Bu real nəticədir — izlədiyin şeylər bir-birindən asılı olmadan dəyişir, bunu bilmək faydalıdır.",
+  "target": "app"
+ },
+ {
+  "new": "Eat within %lld min to help recovery",
+  "az": "Bərpaya kömək üçün %lld dəq ərzində ye",
+  "target": "app"
+ },
+ {
+  "new": "Connecting to %@...",
+  "az": "%@ cihazına qoşulur...",
+  "target": "app"
+ },
+ {
+  "new": "%@ stress load, %@ over the last 2 weeks. %@",
+  "az": "%@ stress yükü, son 2 həftə ərzində %@. %@",
+  "target": "app"
+ },
+ {
+  "new": "Stress load is trending up, still %@ — worth watching before it compounds.",
+  "az": "Stress yükü artmaqdadır, hələ də %@ — daha da artmazdan əvvəl izləməyə dəyər.",
+  "target": "app"
+ },
+ {
+  "new": "%@ preceded a bad outcome %lld%% of the time (%lld occurrences tracked).",
+  "az": "%@ halların %lld%%-ində pis nəticədən əvvəl olub (%lld hal izlənib).",
+  "target": "app"
+ },
+ {
+  "new": "Today is %@ — routine (training, meals, sleep timing) commonly shifts on holidays.",
+  "az": "Bu gün %@ — bayramlarda rejim (məşq, yemək, yuxu vaxtı) tez-tez dəyişir.",
+  "target": "app"
+ },
+ {
+  "new": "Early estimate · %lld-week average",
+  "az": "İlkin təxmin · %lld həftəlik orta",
+  "target": "app"
+ },
+ {
+  "new": "Readiness at %lld/100. %@",
+  "az": "Hazırlıq %lld/100. %@",
+  "target": "app"
+ },
+ {
+  "new": "Consider a rest or light mobility day.",
+  "az": "İstirahət və ya yüngül çeviklik günü düşün.",
+  "target": "app"
+ },
+ {
+  "new": "Reduce volume ~20% from plan.",
+  "az": "Həcmi plandan ~20% azalt.",
+  "target": "app"
+ },
+ {
+  "new": "Calories: %lld%% of target. Protein: %lld%% of target. %@",
+  "az": "Kalori: hədəfin %lld%%-i. Zülal: hədəfin %lld%%-i. %@",
+  "target": "app"
+ },
+ {
+  "new": "A protein-rich snack before bed can help.",
+  "az": "Yatmazdan əvvəl zülallı qəlyanaltı kömək edə bilər.",
+  "target": "app"
+ },
+ {
+  "new": "Nutrition on track today.",
+  "az": "Bu gün qidalanma qaydasındadır.",
+  "target": "app"
+ },
+ {
+  "new": "higher",
+  "az": "yüksək",
+  "target": "app"
+ },
+ {
+  "new": "lower",
+  "az": "aşağı",
+  "target": "app"
+ },
+ {
+  "new": "Days after %@, your recovery averages %lld%% %@.",
+  "az": "%@ sonrakı günlərdə bərpan orta hesabla %lld%% %@ olur.",
+  "target": "app"
+ },
+ {
+  "new": "1 flare day logged in this period.",
+  "az": "Bu dövrdə 1 alovlanma günü qeyd edilib.",
+  "target": "app"
+ },
+ {
+  "new": "%lld flare days logged in this period.",
+  "az": "Bu dövrdə %lld alovlanma günü qeyd edilib.",
+  "target": "app"
+ },
+ {
+  "new": "%+.2f%% per week (smoothed over %lld weigh-ins)",
+  "az": "həftədə %+.2f%% (%lld çəkilişlə hamarlanıb)",
+  "target": "app"
+ },
+ {
+  "new": "Paya Health Summary",
+  "az": "Paya Sağlamlıq Xülasəsi",
+  "target": "app"
+ },
+ {
+  "new": "Flare Activity",
+  "az": "Alovlanma fəaliyyəti",
+  "target": "app"
+ },
+ {
+  "new": "Sleep & Recovery",
+  "az": "Yuxu və bərpa",
+  "target": "app"
+ },
+ {
+  "new": "Training Load",
+  "az": "Məşq yükü",
+  "target": "app"
+ },
+ {
+  "new": "Medication Adherence",
+  "az": "Dərmana əməl",
+  "target": "app"
+ },
+ {
+  "new": "Self-Reported Wellness",
+  "az": "Özünün bildirdiyi özünü hiss",
+  "target": "app"
+ },
+ {
+  "new": "Pattern findings",
+  "az": "Nümunə tapıntıları",
+  "target": "app"
+ },
+ {
+  "new": "%@ — %@ to %@ (%lld days)",
+  "az": "%@ — %@ – %@ (%lld gün)",
+  "target": "app"
+ },
+ {
+  "new": "Average sleep: %@ — trend: %@",
+  "az": "Orta yuxu: %@ — trend: %@",
+  "target": "app"
+ },
+ {
+  "new": "%.1fh/night",
+  "az": "gecədə %.1f saat",
+  "target": "app"
+ },
+ {
+  "new": "no data",
+  "az": "məlumat yoxdur",
+  "target": "app"
+ },
+ {
+  "new": "Average self-reported energy: %.1f/3",
+  "az": "Özünün bildirdiyi orta enerji: %.1f/3",
+  "target": "app"
+ },
+ {
+  "new": "Average soreness: %.1f/5",
+  "az": "Orta əzələ ağrısı: %.1f/5",
+  "target": "app"
+ },
+ {
+  "new": "improving",
+  "az": "yaxşılaşır",
+  "target": "app"
+ },
+ {
+  "new": "declining",
+  "az": "pisləşir",
+  "target": "app"
+ },
+ {
+  "new": "stable",
+  "az": "sabit",
+  "target": "app"
+ },
+ {
+  "new": "not enough data",
+  "az": "kifayət qədər məlumat yoxdur",
+  "target": "app"
+ }
+]

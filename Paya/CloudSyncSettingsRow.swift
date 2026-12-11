@@ -150,8 +150,8 @@ struct CloudSyncSettingsRow: View {
         let result = await CloudRestore.restore(context: modelContext)
         isRestoring = false
         restoreMessage = result.failedTables.isEmpty
-            ? "Restored \(result.inserted) missing records"
-            : "Restored \(result.inserted); \(result.failedTables.count) tables could not be restored"
+            ? Tr.f("Restored %lld missing records", result.inserted)
+            : Tr.f("Restored %lld; %lld tables could not be restored", result.inserted, result.failedTables.count)
     }
 
     private func performSync() async {

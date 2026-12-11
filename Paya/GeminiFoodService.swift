@@ -65,7 +65,7 @@ enum GeminiFoodService {
             switch self {
             case .noAPIKey: return Tr.t("Add a free Gemini API key in Settings to use this.")
             case .noConsent: return Tr.t("Enable \"Allow External AI\" in Settings before using cloud-based food estimation.")
-            case .requestFailed(let detail): return "Gemini request failed: \(detail)"
+            case .requestFailed(let detail): return Tr.f("Gemini request failed: %@", detail)
             case .unparseable: return Tr.t("Couldn't read a food estimate from the response — try rephrasing.")
             }
         }

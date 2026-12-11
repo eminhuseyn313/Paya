@@ -138,3 +138,9 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Still open: exercise names az, Intervals needs extended runtime, localisation audit (docs/design/14 not written), engine text built from English pieces, unused code removal.
 
 - [B4] Progress screen: "Share report" (More menu) makes an A4 PDF (ProgressReportPDF.swift, ProgressReportView.swift). Watch Intervals now records as a HIIT workout so haptics keep going with the wrist down (toggle "Record as workout"). Not compiled.
+
+- [B2] Health > Sleep: new "Sleep stages" card (hypnogram + past 30 nights, SleepStagesStore.swift, SleepHypnogramCard.swift) and Smart alarm card (SmartAlarmSettings.swift phone, watch SmartAlarmSession.swift + watch page "Smart alarm"). Not compiled, not tested on a watch.
+
+## B3 (added)
+- Inactivity nudge: InactivityNudge.swift, InactivityNudgePlanner.swift, InactivityNudgeCard.swift (Settings > Notifications). Off by default.
+- Nutrition CSV import: NutritionCSVImporter.swift, NutritionImportView.swift (Settings > Data > "Import food log from CSV").

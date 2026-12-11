@@ -979,7 +979,7 @@ struct PulseTrainView: View {
         PulseEmptyState(
             icon: "figure.strengthtraining.traditional",
             title: Tr.t("No exercises yet"),
-            message: "Build your \(vm.selectedDay.name) session — pick exercises from the library or let the composer do it for you.",
+            message: Tr.f("Build your %@ session — pick exercises from the library or let the composer do it for you.", DayText.name(vm.selectedDay.name)),
             ctaLabel: Tr.t("Compose session"),
             ctaIcon: "plus.circle.fill",
             accentColor: vm.selectedDay.color,

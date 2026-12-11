@@ -72,7 +72,7 @@ struct PersonalHRZoneCard: View {
                             Text("Max HR")
                                 .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textTertiary)
-                            Text(maxSource)
+                            Text(Tr.t(maxSource))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
@@ -87,7 +87,7 @@ struct PersonalHRZoneCard: View {
                             Text("Resting HR")
                                 .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textTertiary)
-                            Text(restingSource)
+                            Text(Tr.t(restingSource))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
@@ -116,7 +116,7 @@ struct PersonalHRZoneCard: View {
                     VStack(spacing: 4) {
                         ForEach(zones) { zone in
                             HStack(spacing: 6) {
-                                Text(zone.name)
+                                Text(Tr.t(zone.name))
                                     .font(.pulse(size: 13, weight: .bold))
                                     .foregroundColor(Pulse.text(on: zone.color))
                                     .frame(width: 48, alignment: .leading)
@@ -149,10 +149,10 @@ struct PersonalHRZoneCard: View {
                     HStack(spacing: 8) {
                         ForEach(zones.prefix(3)) { zone in
                             VStack(spacing: 1) {
-                                Text(zone.name)
+                                Text(Tr.t(zone.name))
                                     .font(.pulse(size: 13, weight: .bold))
                                     .foregroundColor(Pulse.text(on: zone.color))
-                                Text(zone.purpose)
+                                Text(Tr.t(zone.purpose))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textSecondary)
                                     .lineLimit(1)

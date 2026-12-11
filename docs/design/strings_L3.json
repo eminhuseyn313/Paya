@@ -1,0 +1,954 @@
+[
+ {
+  "new": "Learning your normal",
+  "az": "Sənin normalın öyrənilir"
+ },
+ {
+  "new": "Your body needs rest. Consider 25% lighter weights today.",
+  "az": "Bədənin istirahətə ehtiyac duyur. Bu gün çəkiləri 25% yüngül götür."
+ },
+ {
+  "new": "On track",
+  "az": "Yolundadır"
+ },
+ {
+  "new": "Almost there",
+  "az": "Az qalıb"
+ },
+ {
+  "new": "Needs attention",
+  "az": "Diqqət tələb edir"
+ },
+ {
+  "new": "%lld/%lld planned sessions",
+  "az": "%lld/%lld planlı məşq"
+ },
+ {
+  "new": " + %lldm wearable",
+  "az": " + %lld dəq geyilən cihazdan"
+ },
+ {
+  "new": "Building baseline — needs a few weeks of logged volume",
+  "az": "Baza qurulur — bir neçə həftəlik qeyd olunmuş həcm lazımdır"
+ },
+ {
+  "new": "%.0f kg vs %.0f kg avg",
+  "az": "%.0f kq, orta %.0f kq"
+ },
+ {
+  "new": "No RPE logged this week — add RPE after sessions",
+  "az": "Bu həftə RPE qeyd olunmayıb — məşqdən sonra RPE əlavə et"
+ },
+ {
+  "new": "%lld/%lld sessions at RPE 7-9",
+  "az": "%lld/%lld məşq RPE 7-9 aralığında"
+ },
+ {
+  "new": "%lld/%lld lifts improving",
+  "az": "%lld/%lld hərəkətdə irəliləyiş var"
+ },
+ {
+  "new": "TRIMP %lld / %lld target",
+  "az": "TRIMP %lld / hədəf %lld"
+ },
+ {
+  "new": "No heart-rate data this week",
+  "az": "Bu həftə ürək döyüntüsü məlumatı yoxdur"
+ },
+ {
+  "new": "%lld/%lld min in Z2+",
+  "az": "%lld/%lld dəq Z2+ zonasında"
+ },
+ {
+  "new": "%lld/%lld days near target",
+  "az": "%lld/%lld gün hədəfə yaxın"
+ },
+ {
+  "new": "Growth conditions met — keep this rhythm.",
+  "az": "Böyümə şərtləri təmindir — bu ritmi saxla."
+ },
+ {
+  "new": "Deficit and activity on point this week.",
+  "az": "Bu həftə kalori kəsiri və aktivlik yerindədir."
+ },
+ {
+  "new": "Strong week — the plan is working.",
+  "az": "Güclü həftə — plan işləyir."
+ },
+ {
+  "new": "Decent week. One more push gets you on track.",
+  "az": "Yaxşı həftə. Bir az da səy göstər, yoluna düşəcəksən."
+ },
+ {
+  "new": "The week slipped. Focus on the lowest bar below.",
+  "az": "Həftə alınmadı. Aşağıdakı ən aşağı göstəriciyə diqqət et."
+ },
+ {
+  "new": "Your recovery score is %lld. Consider less volume today, or mobility work. Rest is part of training.",
+  "az": "Bərpa balın %lld. Bu gün daha az həcm və ya hərəkətlilik işi et. İstirahət məşqin bir hissəsidir."
+ },
+ {
+  "new": "Based on your heart rate variability and sleep",
+  "az": "Ürək döyüntüsü dəyişkənliyin və yuxuna əsasən"
+ },
+ {
+  "new": "Recovery is good. A great time to train.",
+  "az": "Bərpa yaxşıdır. Məşq üçün əla vaxtdır."
+ },
+ {
+  "new": "Recovery is moderate. Go by how you feel.",
+  "az": "Bərpa orta səviyyədədir. Özünü necə hiss etdiyinə görə qərar ver."
+ },
+ {
+  "new": "Today's a scheduled training day. %@ Head to the Train tab when you are ready.",
+  "az": "Bu gün planlı məşq günüdür. %@ Hazır olanda Məşq bölməsinə keç."
+ },
+ {
+  "new": "It has been %lld days. A 20-minute session is a great restart.",
+  "az": "%lld gün keçib. 20 dəqiqəlik məşq yaxşı yenidən başlanğıcdır."
+ },
+ {
+  "new": "Habit momentum research (Lally 2010)",
+  "az": "Vərdiş sürəti tədqiqatı (Lally 2010)"
+ },
+ {
+  "new": "%lldg protein to go",
+  "az": "%lld q protein qalıb"
+ },
+ {
+  "new": "Add %lldg to reach your protein target. Quick options: Greek yogurt (20g), chicken breast (31g/100g), or a protein shake (25-30g).",
+  "az": "Protein hədəfinə çatmaq üçün %lld q əlavə et. Sürətli seçimlər: yunan qatığı (20 q), toyuq döşü (100 q-da 31 q) və ya protein kokteyli (25-30 q)."
+ },
+ {
+  "new": "Only %lldml logged so far. Aim for about 2L today. Being low on fluids can make training feel harder.",
+  "az": "İndiyə qədər cəmi %lld ml qeyd olunub. Bu gün təxminən 2 L hədəflə. Maye azlığı məşqi daha çətin edə bilər."
+ },
+ {
+  "new": "Cheuvront & Kenefick (2014), Comprehensive Physiology",
+  "az": "Cheuvront & Kenefick (2014), Comprehensive Physiology"
+ },
+ {
+  "new": "Your recovery is %lld on a rest day. Consider a 20-minute walk or mobility work.",
+  "az": "İstirahət günündə bərpan %lld-dir. 20 dəqiqə gəzinti və ya hərəkətlilik işi et."
+ },
+ {
+  "new": "Admin",
+  "az": "Admin"
+ },
+ {
+  "new": "Couldn't read that file.",
+  "az": "Bu faylı oxumaq alınmadı."
+ },
+ {
+  "new": "Restored %lld entries.",
+  "az": "%lld qeyd bərpa olundu."
+ },
+ {
+  "new": "That file doesn't look like a Paya backup — restore failed.",
+  "az": "Bu fayl Paya ehtiyat nüsxəsinə oxşamır — bərpa alınmadı."
+ },
+ {
+  "new": "Couldn't open that file.",
+  "az": "Bu faylı açmaq alınmadı."
+ },
+ {
+  "new": "Something went wrong.",
+  "az": "Nəsə səhv getdi."
+ },
+ {
+  "new": "Not set",
+  "az": "Təyin olunmayıb"
+ },
+ {
+  "new": "No days configured yet",
+  "az": "Hələ gün təyin olunmayıb"
+ },
+ {
+  "new": "Logged %lld g protein. You're at %lld of %lld g today.",
+  "az": "%lld q protein qeyd olundu. Bu gün %lld / %lld q-dasan."
+ },
+ {
+  "new": "Logged %.1fkg.",
+  "az": "%.1f kq qeyd olundu."
+ },
+ {
+  "new": "Titan",
+  "az": "Titan"
+ },
+ {
+  "new": "Neon",
+  "az": "Neon"
+ },
+ {
+  "new": "Wrapped",
+  "az": "Yekun"
+ },
+ {
+  "new": "Bold",
+  "az": "Qalın"
+ },
+ {
+  "new": "Receipt",
+  "az": "Çek"
+ },
+ {
+  "new": "Boarding",
+  "az": "Bilet"
+ },
+ {
+  "new": "News",
+  "az": "Xəbər"
+ },
+ {
+  "new": "Wonders",
+  "az": "Möcüzələr"
+ },
+ {
+  "new": "Level Up",
+  "az": "Səviyyə"
+ },
+ {
+  "new": "Scoreboard",
+  "az": "Tablo"
+ },
+ {
+  "new": "Vinyl",
+  "az": "Vinil"
+ },
+ {
+  "new": "Ticker",
+  "az": "Birja"
+ },
+ {
+  "new": "Facts",
+  "az": "Faktlar"
+ },
+ {
+  "new": "Passport",
+  "az": "Pasport"
+ },
+ {
+  "new": "Tarot",
+  "az": "Taro"
+ },
+ {
+  "new": "License",
+  "az": "Lisenziya"
+ },
+ {
+  "new": "Comic",
+  "az": "Komiks"
+ },
+ {
+  "new": "Polaroid",
+  "az": "Polaroid"
+ },
+ {
+  "new": "RECORD CROWD WITNESSES %@ MOVED.",
+  "az": "REKORD SAYDA İZDİHAM %@ QALDIRILDIĞINI GÖRDÜ."
+ },
+ {
+  "new": "%@ · %lld sets · %lld exercises",
+  "az": "%@ · %lld set · %lld hərəkət"
+ },
+ {
+  "new": "Today you moved",
+  "az": "Bu gün qaldırdın"
+ },
+ {
+  "new": "%@ · %@ · %lld sets",
+  "az": "%@ · %@ · %lld set"
+ },
+ {
+  "new": "+ %lld MORE ITEMS",
+  "az": "+ DAHA %lld HƏRƏKƏT"
+ },
+ {
+  "new": "TOTAL %@",
+  "az": "CƏMİ %@"
+ },
+ {
+  "new": "TIME %@ · %lld SETS",
+  "az": "VAXT %@ · %lld SET"
+ },
+ {
+  "new": "BOARDING PASS",
+  "az": "BİLET"
+ },
+ {
+  "new": "PAYA AIR",
+  "az": "PAYA HAVA YOLLARI"
+ },
+ {
+  "new": "REST",
+  "az": "İSTİRAHƏT"
+ },
+ {
+  "new": "PUMP",
+  "az": "GÜC"
+ },
+ {
+  "new": "%@ %@ carried",
+  "az": "%@ %@ daşındı"
+ },
+ {
+  "new": "HP %lld",
+  "az": "CAN %lld"
+ },
+ {
+  "new": "%@ · %lld moves",
+  "az": "%@ · %lld hərəkət"
+ },
+ {
+  "new": "THE DAILY REP",
+  "az": "GÜNLÜK TƏKRAR"
+ },
+ {
+  "new": "A %@ session of %@ ended with %@ %@ moved across %lld sets, witnesses said.",
+  "az": "Şahidlərin dediyinə görə, %@ davam edən %@ məşqi %lld setdə %@ %@ qaldırılmaqla bitdi."
+ },
+ {
+  "new": "EXHIBIT: %@ %@ · %@",
+  "az": "EKSPONAT: %@ %@ · %@"
+ },
+ {
+  "new": "LEVEL %lld",
+  "az": "SƏVİYYƏ %lld"
+ },
+ {
+  "new": "STR %@",
+  "az": "GÜC %@"
+ },
+ {
+  "new": "END %@",
+  "az": "DÖZ %@"
+ },
+ {
+  "new": "VOL %@",
+  "az": "HƏC %@"
+ },
+ {
+  "new": "Heavy sets · %lld%% chance of soreness",
+  "az": "Ağır setlər · əzələ ağrısı ehtimalı %lld%%"
+ },
+ {
+  "new": "%@ %lld%% last %lld sessions",
+  "az": "%@ %lld%% son %lld məşqdə"
+ },
+ {
+  "new": "Workout Facts",
+  "az": "Məşq faktları"
+ },
+ {
+  "new": "Serving size: 1 session (%@)",
+  "az": "Porsiya: 1 məşq (%@)"
+ },
+ {
+  "new": "Amount per session",
+  "az": "Hər məşqə düşən"
+ },
+ {
+  "new": "M,T,W,T,F,S,S",
+  "az": "B,Ç,Ç,C,C,Ş,B"
+ },
+ {
+  "new": "PASSPORT",
+  "az": "PASPORT"
+ },
+ {
+  "new": "Visited this week",
+  "az": "Bu həftə gəlinən günlər"
+ },
+ {
+  "new": "Today: %@ · %@ %@",
+  "az": "Bu gün: %@ · %@ %@"
+ },
+ {
+  "new": "THE HERMIT",
+  "az": "TƏKSƏNLİK"
+ },
+ {
+  "new": "THE TOWER",
+  "az": "QULLƏ"
+ },
+ {
+  "new": "THE SUN",
+  "az": "GÜNƏŞ"
+ },
+ {
+  "new": "THE CHARIOT",
+  "az": "DÖYÜŞ ARABASI"
+ },
+ {
+  "new": "STRENGTH",
+  "az": "GÜC"
+ },
+ {
+  "new": "%@ · %@ %@ · %@",
+  "az": "%@ · %@ %@ · %@"
+ },
+ {
+  "new": "LIFTING LICENSE",
+  "az": "QALDIRMA VƏSİQƏSİ"
+ },
+ {
+  "new": "LIFETIME %@",
+  "az": "ÜMUMİ %@"
+ },
+ {
+  "new": "🏋️ %lld moves",
+  "az": "🏋️ %lld hərəkət"
+ },
+ {
+  "new": "Setup: %@",
+  "az": "Hazırlıq: %@"
+ },
+ {
+  "new": "%lld SETS",
+  "az": "%lld SET"
+ },
+ {
+  "new": "The struggle: %@",
+  "az": "Mübarizə: %@"
+ },
+ {
+  "new": "POW! %@",
+  "az": "BUM! %@"
+ },
+ {
+  "new": "%lld this week",
+  "az": "bu həftə %lld"
+ },
+ {
+  "new": "LOCAL USER MOVES HEAVY THING; SOURCES CONFIRM IT WAS HEAVY.",
+  "az": "YERLİ İSTİFADƏÇİ AĞIR ŞEY QALDIRDI; MƏNBƏLƏR ONUN AĞIR OLDUĞUNU TƏSDİQLƏYİR."
+ },
+ {
+  "new": "Upper / Lower",
+  "az": "Üst / Alt"
+ },
+ {
+  "new": "Push / Pull / Legs",
+  "az": "İtmə / Çəkmə / Ayaqlar"
+ },
+ {
+  "new": "With %lld training days, full-body sessions are the only way to achieve the 2×/week frequency per muscle group that the literature consistently shows is superior for hypertrophy. Splitting by body part at this low frequency trains each muscle only once a week, which studies show gives less growth.",
+  "az": "%lld məşq günü ilə bütün bədən məşqləri hər əzələ qrupu üçün həftədə 2× tezliyə çatmağın yeganə yoludur; tədqiqatlar bunun əzələ böyüməsi üçün daha üstün olduğunu göstərir. Bu az gündə bədən hissələrinə bölmək hər əzələni həftədə cəmi bir dəfə işlədir və tədqiqatlara görə daha az böyümə verir."
+ },
+ {
+  "new": "Three full-body sessions spread across the week let each muscle group accumulate stimulus roughly twice per week. The Schoenfeld 2016 meta-analysis found significantly greater hypertrophy with 2×/week frequency vs. 1×. Full-body also distributes fatigue more evenly than concentrating all chest or leg work into one day.",
+  "az": "Həftəyə yayılmış üç bütün bədən məşqi hər əzələ qrupunun həftədə təxminən iki dəfə stimul almasına imkan verir. Schoenfeld 2016 meta-analizi həftədə 2× tezliklə 1×-ə nisbətən daha çox əzələ böyüməsi tapdı. Bütün bədən məşqi həm də yorğunluğu bütün sinə və ya ayaq işini bir günə yığmaqdan daha bərabər paylayır."
+ },
+ {
+  "new": "Four days enables an Upper/Lower split — each muscle group trained twice weekly at higher per-session volume than full-body allows. This hits each muscle twice a week, the pattern studies favour, with enough exercises per muscle.",
+  "az": "Dörd gün Üst/Alt bölgüsünə imkan verir — hər əzələ qrupu həftədə iki dəfə, bütün bədən məşqindən daha yüksək həcmlə işləyir. Bu, tədqiqatların üstün tutduğu modeldir: hər əzələ həftədə iki dəfə və kifayət qədər hərəkətlə işlənir."
+ },
+ {
+  "new": "At %lld days per week, a Push/Pull/Legs-style split maintains 2×/week frequency for every muscle group while allowing enough exercise variety and volume per session to drive continued adaptation. The additional days make space for direct arm, delt, and isolation work that lower frequencies must deprioritize.",
+  "az": "Həftədə %lld gün olduqda İtmə/Çəkmə/Ayaqlar tipli bölgü hər əzələ qrupu üçün həftədə 2× tezliyi saxlayır, eyni zamanda davamlı uyğunlaşma üçün hər məşqdə kifayət qədər hərəkət müxtəlifliyi və həcm verir. Əlavə günlər qol, çiyin və izolyasiya işi üçün yer açır; az gün olanda bunlar kənara qalır."
+ },
+ {
+  "new": "As a beginner, stay at RPE 6-7 (2-3 reps short of failure). The stimulus threshold for growth is lower when you're new — technique quality matters more than proximity to failure at this stage.",
+  "az": "Yeni başlayan kimi RPE 6-7-də qal (tükənməyə 2-3 təkrar qalmış). Yeni olanda böyümə üçün stimul həddi aşağıdır — bu mərhələdə texnikanın keyfiyyəti tükənməyə yaxınlıqdan daha vacibdir."
+ },
+ {
+  "new": "Train at RPE 7-8 on most sets (1-2 reps in reserve). Research shows most hypertrophy occurs in this range — going to true failure on every set adds disproportionate fatigue without proportionate growth.",
+  "az": "Setlərin çoxunda RPE 7-8-də işlə (ehtiyatda 1-2 təkrar). Tədqiqatlar əzələ böyüməsinin əsasən bu aralıqda baş verdiyini göstərir — hər setdə tam tükənməyə getmək böyümə ilə mütənasib olmayan yorğunluq əlavə edir."
+ },
+ {
+  "new": "Push the last 1-2 sets to RPE 9-10 (near or at failure). Advanced lifters need higher relative effort to trigger adaptation. Research supports failure training selectively, not on every set — use it on isolation and machine movements where failure is safest.",
+  "az": "Son 1-2 seti RPE 9-10-a qədər apar (tükənməyə yaxın və ya tükənmə). İrəli səviyyəli idmançılar uyğunlaşma üçün daha yüksək nisbi səy tələb edir. Tədqiqatlar tükənmə məşqini hər sette yox, seçici istifadə etməyi dəstəkləyir — onu tükənmənin ən təhlükəsiz olduğu izolyasiya və trenajor hərəkətlərində et."
+ },
+ {
+  "new": "%lldg/day",
+  "az": "gündə %lld q"
+ },
+ {
+  "new": "Set at %.1fg/kg body weight. Morton et al. 2018 meta-analysis found resistance-training muscle gains plateau around 1.6g/kg, with an upper bound of 2.2g/kg for those in a deficit or training hardest.",
+  "az": "Bədən çəkisinin hər kq-na %.1f q təyin olunub. Morton və b. 2018 meta-analizi göstərdi ki, güc məşqindən əzələ artımı təxminən 1,6 q/kq-da dayanır; kalori kəsirində olanlar və ya ən ağır məşq edənlər üçün yuxarı hədd 2,2 q/kq-dır."
+ },
+ {
+  "new": "~10% above maintenance (Mifflin-St Jeor × 1.55 PAL). Slater & Phillips lean-gain guidance shows larger surpluses add disproportionate fat without more muscle.",
+  "az": "Saxlama səviyyəsindən ~10% çox (Mifflin-St Jeor × 1,55 PAL). Slater & Phillips-in təmiz kütlə artımı tövsiyəsi göstərir ki, daha böyük artıq kalori əzələ artırmadan əlavə piy yığır."
+ },
+ {
+  "new": "~5% above maintenance. Strength gains are primarily neural — a modest surplus supports recovery without unnecessary fat gain.",
+  "az": "Saxlama səviyyəsindən ~5% çox. Güc artımı əsasən sinir sistemi ilə bağlıdır — kiçik artıq kalori lazımsız piy yığmadan bərpanı dəstəkləyir."
+ },
+ {
+  "new": "~15-22% below maintenance. Garthe et al. 2011 found slower deficit rates preserved more lean mass than aggressive cuts at the same total weight loss.",
+  "az": "Saxlama səviyyəsindən ~15-22% az. Garthe və b. 2011 eyni ümumi çəki itkisində yavaş kəsirin sərt kəsirdən daha çox əzələ kütləsini qoruduğunu tapdı."
+ },
+ {
+  "new": "At maintenance. No surplus or deficit needed for the maintenance goal.",
+  "az": "Saxlama səviyyəsində. Saxlama hədəfi üçün artıq və ya kəsir lazım deyil."
+ },
+ {
+  "new": "~5% above maintenance. Endurance training increases energy expenditure — a small surplus covers the additional cardio demand.",
+  "az": "Saxlama səviyyəsindən ~5% çox. Dözümlülük məşqi enerji sərfini artırır — kiçik artıq kalori əlavə kardio ehtiyacını ödəyir."
+ },
+ {
+  "new": "2 min easy pace",
+  "az": "2 dəq asan tempdə"
+ },
+ {
+  "new": "Easy pace, nasal breathing. Goal is warmth, not fatigue.",
+  "az": "Asan temp, burunla nəfəs al. Məqsəd qızınmaqdır, yorulmaq yox."
+ },
+ {
+  "new": "Raises core temperature and heart rate",
+  "az": "Bədən istiliyini və ürək döyüntüsünü qaldırır"
+ },
+ {
+  "new": "4 reps each side",
+  "az": "hər tərəfə 4 təkrar"
+ },
+ {
+  "new": "Deep lunge, hand inside front foot, rotate torso and reach up. Slow.",
+  "az": "Dərin irəli addım, əl ön ayağın içərisində, gövdəni çevir və yuxarı uzan. Yavaş."
+ },
+ {
+  "new": "Opens hips, hamstrings, and thoracic spine in one move",
+  "az": "Ombanı, arxa omba əzələsini və döş fəqərələrini bir hərəkətlə açır"
+ },
+ {
+  "new": "30s each direction",
+  "az": "hər istiqamətdə 30 san"
+ },
+ {
+  "new": "Start small, grow the circle. Never force range.",
+  "az": "Kiçik başla, dairəni böyüt. Amplitudu heç vaxt zorlama."
+ },
+ {
+  "new": "Blood flow to delts and rotator cuff",
+  "az": "Çiyin əzələlərinə və fırladıcı manjetə qan axını"
+ },
+ {
+  "new": "15 reps",
+  "az": "15 təkrar"
+ },
+ {
+  "new": "Arms straight at chest height, pull apart, squeeze shoulder blades.",
+  "az": "Qollar düz, sinə hündürlüyündə, aralı çək, kürək sümüklərini sıx."
+ },
+ {
+  "new": "Rear delt + scapular activation — AC joint protection",
+  "az": "Arxa çiyin + kürək aktivasiyası — AC oynağının qorunması"
+ },
+ {
+  "new": "12 reps each arm",
+  "az": "hər qola 12 təkrar"
+ },
+ {
+  "new": "Elbow pinned at side, rotate forearm outward against light band.",
+  "az": "Dirsək bədənə yapışıq, yüngül lentə qarşı qolu çöl tərəfə çevir."
+ },
+ {
+  "new": "Rotator cuff priming before any pressing",
+  "az": "İtmə hərəkətlərindən əvvəl fırladıcı manjetin hazırlığı"
+ },
+ {
+  "new": "10 reps",
+  "az": "10 təkrar"
+ },
+ {
+  "new": "Plank position, arms straight. Only shoulder blades move — pinch and spread.",
+  "az": "Planka vəziyyəti, qollar düz. Yalnız kürək sümükləri hərəkət edir — yığ və aç."
+ },
+ {
+  "new": "Wakes up serratus and scapular control for pressing",
+  "az": "İtmə üçün dişli əzələni və kürək nəzarətini oyadır"
+ },
+ {
+  "new": "Dead hang or band overhead. Depress and retract shoulder blades without bending elbows.",
+  "az": "Turnikdə sallan və ya lenti başın üstündə tut. Dirsəkləri bükmədən kürəkləri aşağı və geri çək."
+ },
+ {
+  "new": "Lat and scapular engagement before pulling",
+  "az": "Çəkmədən əvvəl kürək və arxa əzələ aktivasiyası"
+ },
+ {
+  "new": "8 slow reps",
+  "az": "8 yavaş təkrar"
+ },
+ {
+  "new": "On all fours, alternate arching and rounding the spine with breath.",
+  "az": "Dördayaq vəziyyətdə nəfəslə növbə ilə belini əy və yuvarlaqla."
+ },
+ {
+  "new": "Spinal mobility before rows and hinges",
+  "az": "Çəkmə və əyilmə hərəkətlərindən əvvəl onurğa hərəkətliliyi"
+ },
+ {
+  "new": "12 reps",
+  "az": "12 təkrar"
+ },
+ {
+  "new": "Full depth, slow tempo, arms forward for balance.",
+  "az": "Tam dərinlik, yavaş temp, tarazlıq üçün qollar önə."
+ },
+ {
+  "new": "Knee and hip prep for loaded squatting",
+  "az": "Yüklü çömelmə üçün diz və omba hazırlığı"
+ },
+ {
+  "new": "6 each side",
+  "az": "hər tərəfə 6"
+ },
+ {
+  "new": "Seated, both knees at 90°. Rotate knees side to side keeping torso tall.",
+  "az": "Oturmuş, hər iki diz 90°-də. Gövdəni dik saxlayaraq dizləri yana-yana çevir."
+ },
+ {
+  "new": "Hip internal/external rotation for squat depth",
+  "az": "Çömelmə dərinliyi üçün omba daxili/xarici fırlanması"
+ },
+ {
+  "new": "12 reps, 1s squeeze",
+  "az": "12 təkrar, 1 san sıxma"
+ },
+ {
+  "new": "On back, feet flat. Drive hips up, squeeze glutes hard at top.",
+  "az": "Arxası üstə, ayaqlar yerdə. Ombanı qaldır, yuxarıda omba əzələsini güclü sıx."
+ },
+ {
+  "new": "Glute activation before hinging",
+  "az": "Əyilmədən əvvəl omba əzələsinin aktivasiyası"
+ },
+ {
+  "new": "10 each leg",
+  "az": "hər ayağa 10"
+ },
+ {
+  "new": "Hold support, swing leg front-to-back with control. Growing range.",
+  "az": "Dayaqdan tut, ayağı nəzarətlə irəli-geri yellət. Amplitud artır."
+ },
+ {
+  "new": "Dynamic hamstring prep",
+  "az": "Arxa omba əzələsinin dinamik hazırlığı"
+ },
+ {
+  "new": "On back, opposite arm and leg extend slowly. Lower back stays glued down.",
+  "az": "Arxası üstə, əks qol və ayaq yavaşca uzanır. Bel yerdən ayrılmır."
+ },
+ {
+  "new": "Core bracing pattern",
+  "az": "Qarın əzələsini sıxma modeli"
+ },
+ {
+  "new": "10 each",
+  "az": "hər birinə 10"
+ },
+ {
+  "new": "Circles both directions, then slow bodyweight calf raises.",
+  "az": "Hər iki istiqamətdə dairə çək, sonra yavaş bədən çəkisi ilə baldır qaldır."
+ },
+ {
+  "new": "Ankle mobility and calf blood flow",
+  "az": "Ayaq biləyi hərəkətliliyi və baldıra qan axını"
+ },
+ {
+  "new": "%@ Warm-up",
+  "az": "%@ qızınma"
+ },
+ {
+  "new": "General preparation",
+  "az": "Ümumi hazırlıq"
+ },
+ {
+  "new": "Primes: %@",
+  "az": "Hazırlanan: %@"
+ },
+ {
+  "new": "%@s per set",
+  "az": "hər sette %@ san"
+ },
+ {
+  "new": "Bodyweight — hold for time",
+  "az": "Bədən çəkisi — vaxt üçün saxla"
+ },
+ {
+  "new": "Bodyweight — no added load",
+  "az": "Bədən çəkisi — əlavə yük yoxdur"
+ },
+ {
+  "new": "8 (2 reps left in tank)",
+  "az": "8 (2 təkrar ehtiyatda)"
+ },
+ {
+  "new": "shoulder joint",
+  "az": "çiyin oynağını"
+ },
+ {
+  "new": "shoulder and spine",
+  "az": "çiyin və fəqərə sütununu"
+ },
+ {
+  "new": "elbow joint",
+  "az": "dirsək oynağını"
+ },
+ {
+  "new": "knee and hip",
+  "az": "diz və omba oynaqlarını"
+ },
+ {
+  "new": "ankle joint",
+  "az": "ayaq biləyi oynağını"
+ },
+ {
+  "new": "joint",
+  "az": "oynaqları"
+ },
+ {
+  "new": "%lld session total",
+  "az": "cəmi %lld məşq"
+ },
+ {
+  "new": "%lld sessions total",
+  "az": "cəmi %lld məşq"
+ },
+ {
+  "new": "Notify when you move somewhere with bad air — works even with the app closed",
+  "az": "Havası pis olan yerə getdikdə bildiriş göndər — tətbiq bağlı olsa belə işləyir"
+ },
+ {
+  "new": "Paya is a fitness tracking tool, not a medical device. Recovery scores, sleep analysis, and recovery suggestions are for informational purposes only — not medical advice. Consult a healthcare professional before making changes to your routine.",
+  "az": "Paya idman izləmə vasitəsidir, tibbi cihaz deyil. Bərpa balları, yuxu analizi və bərpa tövsiyələri yalnız məlumat üçündür — tibbi məsləhət deyil. Rejimində dəyişiklik etməzdən əvvəl həkimlə məsləhətləş."
+ },
+ {
+  "new": "Log Protein",
+  "az": "Protein qeyd et"
+ },
+ {
+  "new": "Quick-add grams of protein to today's food log in Paya.",
+  "az": "Bu günün qida jurnalına tez protein (qram) əlavə et."
+ },
+ {
+  "new": "MEV",
+  "az": "MEV"
+ },
+ {
+  "new": "MAV",
+  "az": "MAV"
+ },
+ {
+  "new": "MRV",
+  "az": "MRV"
+ },
+ {
+  "new": "Training-day calories",
+  "az": "Məşq günü kalorisi"
+ },
+ {
+  "new": "Rest-day calories",
+  "az": "İstirahət günü kalorisi"
+ },
+ {
+  "new": "Rep Range",
+  "az": "Təkrar aralığı"
+ },
+ {
+  "new": "TIME",
+  "az": "VAXT"
+ },
+ {
+  "new": "MOVES",
+  "az": "HƏRƏKƏT"
+ },
+ {
+  "new": "GATE",
+  "az": "QAPI"
+ },
+ {
+  "new": "FLIGHT",
+  "az": "UÇUŞ"
+ },
+ {
+  "new": "SEAT",
+  "az": "YER"
+ },
+ {
+  "new": "CLASS",
+  "az": "SİNİF"
+ },
+ {
+  "new": "DAY",
+  "az": "GÜN"
+ },
+ {
+  "new": "SESSIONS",
+  "az": "MƏŞQLƏR"
+ },
+ {
+  "new": "DURATION",
+  "az": "MÜDDƏT"
+ },
+ {
+  "new": "COMMON",
+  "az": "ADİ"
+ },
+ {
+  "new": "UNCOMMON",
+  "az": "NADİR"
+ },
+ {
+  "new": "RARE",
+  "az": "QƏRİB"
+ },
+ {
+  "new": "EPIC",
+  "az": "EPİK"
+ },
+ {
+  "new": "LEGENDARY",
+  "az": "ƏFSANƏVİ"
+ },
+ {
+  "new": "COMPOUND",
+  "az": "ÇOXOYNAQLI"
+ },
+ {
+  "new": "ISOLATION",
+  "az": "İZOLYASİYA"
+ },
+ {
+  "new": "Total volume",
+  "az": "Ümumi həcm"
+ },
+ {
+  "new": "Excuses",
+  "az": "Bəhanələr"
+ },
+ {
+  "new": "Ambition",
+  "az": "Ambisiya"
+ },
+ {
+  "new": "Schoenfeld et al. (2016). \"Effects of Resistance Training Frequency on Measures of Muscle Hypertrophy.\" Sports Med. — 2×/week per muscle outperforms 1×/week for hypertrophy.",
+  "az": "Schoenfeld et al. (2016). \"Effects of Resistance Training Frequency on Measures of Muscle Hypertrophy.\" Sports Med. — hər əzələ üçün həftədə 2× məşq əzələ böyüməsində 1×-i üstələyir."
+ },
+ {
+  "new": "Schoenfeld et al. (2019). \"Resistance Training Volume Enhances Muscle Hypertrophy.\" Med Sci Sports Exerc. — dose-response relationship between weekly sets and growth, up to a point.",
+  "az": "Schoenfeld et al. (2019). \"Resistance Training Volume Enhances Muscle Hypertrophy.\" Med Sci Sports Exerc. — həftəlik set sayı ilə böyümə arasında müəyyən həddə qədər doza-cavab əlaqəsi var."
+ },
+ {
+  "new": "Minimum Effective Volume — the floor below which growth barely occurs",
+  "az": "Minimum effektiv həcm — bundan aşağıda böyümə demək olar ki, baş vermir"
+ },
+ {
+  "new": "Maximum Adaptive Volume — the range producing the best rate of growth",
+  "az": "Maksimum uyğunlaşma həcmi — ən yaxşı böyümə verən aralıq"
+ },
+ {
+  "new": "Maximum Recoverable Volume — the ceiling past which recovery cost exceeds benefit",
+  "az": "Maksimum bərpa edilə bilən həcm — bundan sonra bərpa xərci faydanı üstələyir"
+ },
+ {
+  "new": "Israetel, Hoffmann & Smith. \"Scientific Principles of Hypertrophy Training.\" RP. — Volume-landmark framework based on aggregated research and coaching data.",
+  "az": "Israetel, Hoffmann & Smith. \"Scientific Principles of Hypertrophy Training.\" RP. — Toplanmış tədqiqat və məşqçilik məlumatlarına əsaslanan həcm göstəriciləri çərçivəsi."
+ },
+ {
+  "new": "Below MAV",
+  "az": "MAV-dan aşağı"
+ },
+ {
+  "new": "In MAV",
+  "az": "MAV daxilində"
+ },
+ {
+  "new": "Near MRV",
+  "az": "MRV-yə yaxın"
+ },
+ {
+  "new": "Over MRV",
+  "az": "MRV-dən yuxarı"
+ },
+ {
+  "new": "Double Progression",
+  "az": "İkiqat irəliləyiş"
+ },
+ {
+  "new": "Add a rep each session until you hit the top of the rep range, then add weight and drop reps back to the bottom. This is the most well-supported progression model for intermediate-and-beyond lifters targeting hypertrophy.",
+  "az": "Təkrar aralığının yuxarı həddinə çatana qədər hər məşqdə bir təkrar əlavə et, sonra çəkini artır və təkrarı aşağı həddə qaytar. Bu, əzələ böyüməsi hədəfləyən orta və yuxarı səviyyəli idmançılar üçün ən yaxşı dəstəklənən irəliləyiş modelidir."
+ },
+ {
+  "new": "Mesocycle Structure",
+  "az": "Mezosikl quruluşu"
+ },
+ {
+  "new": "5 weeks of progressive overload followed by a 1-week deload (~35% volume reduction). Deload timing follows the SRA (Stimulus–Recovery–Adaptation) principle — fatigue accumulates across weeks and must be dissipated before the next training block.",
+  "az": "5 həftə tədricən artan yük, ardınca 1 həftəlik yüngülləşdirmə (həcm ~35% azalır). Yüngülləşdirmə vaxtı SRA (Stimul–Bərpa–Uyğunlaşma) prinsipinə əsaslanır — yorğunluq həftələr boyu yığılır və növbəti məşq blokundan əvvəl azalmalıdır."
+ },
+ {
+  "new": "RPE Guidance",
+  "az": "RPE bələdçisi"
+ },
+ {
+  "new": "Helms et al. (2016). \"Application of the Repetitions in Reserve-Based Rating of Perceived Exertion Scale for Resistance Training.\" Strength & Conditioning Journal. — RPE/RIR scale for autoregulating intensity.",
+  "az": "Helms et al. (2016). \"Application of the Repetitions in Reserve-Based Rating of Perceived Exertion Scale for Resistance Training.\" Strength & Conditioning Journal. — intensivliyi özünütənzimləmək üçün RPE/RIR şkalası."
+ },
+ {
+  "new": "Zourdos et al. (2016). \"Novel Resistance Training-Specific Rating of Perceived Exertion Scale.\" J Strength Cond Res. — Validated RPE scale for resistance training.",
+  "az": "Zourdos et al. (2016). \"Novel Resistance Training-Specific Rating of Perceived Exertion Scale.\" J Strength Cond Res. — Güc məşqi üçün təsdiqlənmiş RPE şkalası."
+ },
+ {
+  "new": "Morton et al. (2018). \"A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength.\" BJSM. — Gains plateau at ~1.6g/kg/day, upper CI 2.2g/kg.",
+  "az": "Morton et al. (2018). \"A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength.\" BJSM. — Artım ~1,6 q/kq/gün-də dayanır, yuxarı CI 2,2 q/kq."
+ },
+ {
+  "new": "Mifflin et al. (1990). \"A new predictive equation for resting energy expenditure.\" Am J Clin Nutr. — BMR equation used here; validated as more accurate than Harris-Benedict.",
+  "az": "Mifflin et al. (1990). \"A new predictive equation for resting energy expenditure.\" Am J Clin Nutr. — Burada BMR tənliyi istifadə olunur; Harris-Benedict-dən daha dəqiq olduğu təsdiqlənib."
+ },
+ {
+  "new": "PAYA GYM CO.",
+  "az": "PAYA İDMAN ZALI"
+ },
+ {
+  "new": "THANK YOU, COME AGAIN",
+  "az": "TƏŞƏKKÜR, YENƏ GƏLİN"
+ },
+ {
+  "new": "PRICE: ONE SET",
+  "az": "QİYMƏT: BİR SET"
+ },
+ {
+  "new": "PLAYER 1",
+  "az": "OYUNÇU 1"
+ },
+ {
+  "new": "★ ACHIEVEMENT UNLOCKED ★",
+  "az": "★ NAİLİYYƏT AÇILDI ★"
+ },
+ {
+  "new": "PAYA ARENA",
+  "az": "PAYA ARENA"
+ },
+ {
+  "new": "YOU",
+  "az": "SƏN"
+ },
+ {
+  "new": "PAST YOU",
+  "az": "KEÇMİŞ SƏN"
+ },
+ {
+  "new": "TODAY'S RIDE",
+  "az": "BU GÜNKÜ MƏŞQ"
+ },
+ {
+  "new": "Local person keeps their promise to themselves.",
+  "az": "Yerli sakin özünə verdiyi sözü tutur."
+ },
+ {
+  "new": "Posterior",
+  "az": "Arxa zəncir"
+ },
+ {
+  "new": "Claude API Key",
+  "az": "Claude API açarı"
+ },
+ {
+  "new": "Rest days use a lower activity multiplier — you're not burning the session itself.",
+  "az": "İstirahət günlərində aktivlik əmsalı daha aşağıdır — məşqin özünü yandırmırsan."
+ }
+]

@@ -141,8 +141,8 @@ struct PulseProgressView: View {
                             // Empty state for brand-new users
                             PulseEmptyState(
                                 icon: "chart.line.uptrend.xyaxis",
-                                title: "Your journey starts here",
-                                message: "Complete your first session to unlock strength tracking, personal records, and progress analytics.",
+                                title: Tr.t("Your journey starts here"),
+                                message: Tr.t("Complete your first session to unlock strength tracking, personal records, and progress analytics."),
                                 accentColor: Pulse.positive
                             )
                         } else {

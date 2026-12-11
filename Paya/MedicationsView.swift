@@ -98,7 +98,7 @@ struct MedicationsView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Nearest pharmacy")
                                         .foregroundColor(.primary)
-                                    Text(pharmacy.name + String(format: " — %.1f km away", pharmacy.distanceMeters / 1000))
+                                    Text(pharmacy.name + Tr.f(" — %.1f km away", pharmacy.distanceMeters / 1000))
                                         .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textSecondary)
                                 }
@@ -198,7 +198,7 @@ private struct MedicationRow: View {
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                 if let nextDue, medication.frequency != .asNeeded {
-                    Text(takenToday ? "Taken today" : (isDue ? "Due now" : "Next due \(nextDue.formatted(.relative(presentation: .named)))"))
+                    Text(takenToday ? Tr.t("Taken today") : (isDue ? Tr.t("Due now") : Tr.f("Next due %@", nextDue.formatted(.relative(presentation: .named)))))
                         .font(.pulse(.caption))
                         .foregroundColor(takenToday ? Pulse.positive : (isDue ? Pulse.warning : .secondary))
                 }
@@ -215,7 +215,7 @@ private struct MedicationRow: View {
                     .frame(width: 44, height: 44)
             }
             .disabled(takenToday)
-            .accessibilityLabel(takenToday ? "Already taken today" : "Mark \(medication.name) as taken")
+            .accessibilityLabel(takenToday ? Tr.t("Already taken today") : Tr.f("Mark %@ as taken", medication.name))
         }
         .padding(.vertical, 4)
         .id(refreshTrigger)

@@ -446,7 +446,7 @@ struct CorrelationDetailView: View {
                 .font(.pulse(.headline))
             Text(sampleDays < 8
                  ? Tr.t("Log training, nutrition, sleep, water, and check-ins across at least 8 days so the engine has enough overlapping data points to test every pair.")
-                 : "With \(sampleDays) days of data, no two metrics showed a correlation above the r=0.35 threshold. That's a real result — it means the things you're tracking are varying independently, which is useful to know.")
+                 : Tr.f("With %lld days of data, no two metrics showed a correlation above the r=0.35 threshold. That's a real result — it means the things you're tracking are varying independently, which is useful to know.", sampleDays))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .multilineTextAlignment(.center)

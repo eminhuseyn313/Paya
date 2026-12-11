@@ -82,7 +82,7 @@ struct ACWRCard: View {
                     }
 
                     if chronicWeeksUsed < 4 {
-                        Text("Early estimate · \(chronicWeeksUsed)-week average")
+                        Text(Tr.f("Early estimate · %lld-week average", chronicWeeksUsed))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
