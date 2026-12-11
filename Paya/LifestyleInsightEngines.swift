@@ -16,15 +16,15 @@ enum LifestyleKind: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .cravings:      return "Short-night cravings"
-        case .alcohol:       return "Alcohol and recovery"
-        case .sleepDebt:     return "Sleep debt and training"
-        case .lateTraining:  return "Late hard training and sleep"
-        case .daylight:      return "Morning daylight and sleep"
-        case .stress:        return "Stress days"
-        case .eveningIntake: return "Evening eating and the scale"
-        case .neat:          return "Steps while eating less"
-        case .habit:         return "Logging gaps"
+        case .cravings:      return Tr.t("Short-night cravings")
+        case .alcohol:       return Tr.t("Alcohol and recovery")
+        case .sleepDebt:     return Tr.t("Sleep debt and training")
+        case .lateTraining:  return Tr.t("Late hard training and sleep")
+        case .daylight:      return Tr.t("Morning daylight and sleep")
+        case .stress:        return Tr.t("Stress days")
+        case .eveningIntake: return Tr.t("Evening eating and the scale")
+        case .neat:          return Tr.t("Steps while eating less")
+        case .habit:         return Tr.t("Logging gaps")
         }
     }
 
@@ -200,7 +200,7 @@ enum LifestyleInsightsEngine {
     private static func outcome(_ id: String, _ label: String, _ test: LifestyleStats.Test?, sign: Int = 0,
                                 minExposed: Int = LifestyleStats.minPerArm,
                                 _ sentence: (LifestyleStats.Test) -> String) -> LifestyleOutcome {
-        LifestyleOutcome(id: id, label: label, sentence: test.map(sentence) ?? "", test: test,
+        LifestyleOutcome(id: id, label: Tr.t(label), sentence: test.map(sentence) ?? "", test: test,
                          expectedSign: sign, minExposed: minExposed)
     }
 
@@ -250,16 +250,16 @@ enum LifestyleInsightsEngine {
         if snackShort.count >= 5, snackNormal.count >= 5,
            let a = GymBrainMath.mean(snackShort), let b = GymBrainMath.mean(snackNormal) { extras["snackShort"] = a; extras["snackNormal"] = b }
         let plan = LifestyleAction(
-            title: "Protein-first snack plan",
+            title: Tr.t("Protein-first snack plan"),
             lines: [
                 Tr.f("Decide tonight: if you sleep under %@ h, your first snack tomorrow is protein - about 25 g (Greek yogurt, eggs, cottage cheese or a shake).", thrText),
                 Tr.t("Have it before anything sweet or starchy, and a glass of water with it."),
                 Tr.t("You do not need to eat less. The aim is only to put protein first.")
             ],
             experiment: LifestyleExperimentSpec(
-                title: "Protect the 7-hour night (7 days)",
+                title: Tr.t("Protect the 7-hour night (7 days)"),
                 metric: .sleepHours,
-                notes: "Aim for 7 hours asleep for 7 nights in a row, then compare next-day calories with your usual."))
+                notes: Tr.t("Aim for 7 hours asleep for 7 nights in a row, then compare next-day calories with your usual.")))
         return Draft(
             kind: .cravings,
             progress: (min(rawShort, rawNormal), LifestyleStats.minPerArm, rawShort < rawNormal ? Tr.t("short nights") : Tr.t("longer nights")),
@@ -346,12 +346,12 @@ enum LifestyleInsightsEngine {
                     headline: ordered.first?.sentence ?? surfaced[0].sentence,
                     details: details,
                     action: LifestyleAction(
-                        title: "Try a dry month",
+                        title: Tr.t("Try a dry month"),
                         lines: [Tr.t("Try 30 days without alcohol. Then see if your sleep and heart rate change.")],
                         experiment: LifestyleExperimentSpec(
-                            title: "30-day alcohol-free month",
+                            title: Tr.t("30-day alcohol-free month"),
                             metric: .sleepHours,
-                            notes: "No alcohol for 30 days. Then compare your sleep and heart rate with the month before.")))
+                            notes: Tr.t("No alcohol for 30 days. Then compare your sleep and heart rate with the month before."))))
             })
     }
 
@@ -435,7 +435,7 @@ enum LifestyleInsightsEngine {
                     details.append(Tr.f("Right now: about %lld%% of your normal performance expected.", pct))
                 }
                 return Composed(headline: surfaced[0].sentence, details: details,
-                                action: LifestyleAction(title: "Suggested load", lines: [loadAdvice(extras: extras)], experiment: nil))
+                                action: LifestyleAction(title: Tr.t("Suggested load"), lines: [loadAdvice(extras: extras)], experiment: nil))
             })
     }
 
@@ -509,7 +509,7 @@ enum LifestyleInsightsEngine {
             caveat: Tr.t("Log how hard each set felt. We use it to guess how workouts change your sleep."),
             compose: { surfaced in
                 Composed(headline: surfaced[0].sentence, details: surfaced.dropFirst().map(\.sentence),
-                         action: LifestyleAction(title: "Training time",
+                         action: LifestyleAction(title: Tr.t("Training time"),
                                                  lines: [Tr.t("Try to finish hard sessions at least an hour before bed. If you can only train late, keep it moderate.")],
                                                  experiment: nil))
             })
@@ -555,12 +555,12 @@ enum LifestyleInsightsEngine {
             compose: { surfaced in
                 Composed(headline: surfaced[0].sentence, details: surfaced.dropFirst().map(\.sentence),
                          action: LifestyleAction(
-                            title: "Morning light",
+                            title: Tr.t("Morning light"),
                             lines: [Tr.t("Get 10 minutes outside within an hour of waking, then log it.")],
                             experiment: LifestyleExperimentSpec(
-                                title: "10 min outside within an hour of waking (7 days)",
+                                title: Tr.t("10 min outside within an hour of waking (7 days)"),
                                 metric: .sleepHours,
-                                notes: "Go outside for at least 10 minutes within an hour of waking for 7 days, and log it. Compare deep sleep and time to fall asleep.")))
+                                notes: Tr.t("Go outside for at least 10 minutes within an hour of waking for 7 days, and log it. Compare deep sleep and time to fall asleep."))))
             })
     }
 
@@ -598,7 +598,7 @@ enum LifestyleInsightsEngine {
             compose: { surfaced in
                 Composed(headline: surfaced[0].sentence, details: surfaced.dropFirst().map(\.sentence),
                          action: LifestyleAction(
-                            title: "Stress-day basics",
+                            title: Tr.t("Stress-day basics"),
                             lines: [Tr.t("On days you tag as stressful: put a full bottle of water where you work, set a 2 pm caffeine cut-off, and plan one protein snack ahead of time.")],
                             experiment: nil))
             })
@@ -658,7 +658,7 @@ enum LifestyleInsightsEngine {
             compose: { surfaced in
                 Composed(headline: surfaced[0].sentence, details: surfaced.dropFirst().map(\.sentence),
                          action: LifestyleAction(
-                            title: "Reading the scale",
+                            title: Tr.t("Reading the scale"),
                             lines: [Tr.t("After a heavy evening, weigh again the next day or compare 7-day averages before reacting to the number.")],
                             experiment: nil))
             })
@@ -759,7 +759,7 @@ enum LifestyleInsightsEngine {
                 }
                 return Composed(headline: headline, details: details,
                                 action: LifestyleAction(
-                                    title: "Close the gap",
+                                    title: Tr.t("Close the gap"),
                                     lines: [stepsSurfaced != nil
                                             ? Tr.t("Put your daily steps back near your earlier level - a 10 minute walk after two meals is an easy start.")
                                             : Tr.t("Re-check portions on the meals where your logged intake crept up.")],
@@ -848,6 +848,6 @@ enum LifestyleInsightsEngine {
             Tr.t("One entry is a complete day. Keeping the chain beats a perfect day.")
         ]
         if let lead { lines.insert(Tr.f("Be ready on %@: pick your one entry in advance.", Tr.t(lead)), at: 1) }
-        return LifestyleAction(title: "Minimum viable day", lines: lines, experiment: nil)
+        return LifestyleAction(title: Tr.t("Minimum viable day"), lines: lines, experiment: nil)
     }
 }

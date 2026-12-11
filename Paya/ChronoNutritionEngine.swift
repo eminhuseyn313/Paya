@@ -222,9 +222,9 @@ enum ChronoNutritionEngine {
 
         return Insight(
             category: .caffeineTiming,
-            headline: "Afternoon caffeine is cutting into your sleep",
-            detail: "On days with a caffeinated drink at or after 2 PM, you average \(String(format: "%.1f", lateAvg))h of sleep that night vs. \(String(format: "%.1f", earlyAvg))h on days without — based on \(lateSleep.count) late-caffeine nights and \(earlySleep.count) early/no-caffeine nights.",
-            metric: String(format: "−%.1fh sleep", diffHours),
+            headline: Tr.t("Afternoon caffeine is cutting into your sleep"),
+            detail: Tr.f("On days with a caffeinated drink at or after 2 PM, you average %@h of sleep that night vs. %@h on days without — based on %lld late-caffeine nights and %lld early/no-caffeine nights.", String(format: "%.1f", lateAvg), String(format: "%.1f", earlyAvg), lateSleep.count, earlySleep.count),
+            metric: String(format: Tr.t("−%.1fh sleep"), diffHours),
             metricColor: .negative,
             sampleDays: totalDays,
             confidence: confidence
@@ -249,14 +249,14 @@ enum ChronoNutritionEngine {
         let totalDays = early.count + late.count
 
         let tone: Insight.MetricTone = diff < -0.2 ? .negative : diff > 0.2 ? .positive : .neutral
-        let metricStr = String(format: "%+.0f min", diff * 60)
+        let metricStr = String(format: Tr.t("%+.0f min"), diff * 60)
 
         return Insight(
             category: .lastMealTiming,
             headline: abs(pctDiff) > 5
-                ? "Late dinners affect your sleep"
-                : "Dinner timing has little effect on your sleep",
-            detail: String(format: "Nights after eating past 9 PM: avg %.1fh sleep. Early dinners (before 8 PM): avg %.1fh. Based on Crispim et al. 2011 — eating within 2h of bed extends sleep onset latency.", lateSleep, earlySleep),
+                ? Tr.t("Late dinners affect your sleep")
+                : Tr.t("Dinner timing has little effect on your sleep"),
+            detail: String(format: Tr.t("Nights after eating past 9 PM: avg %.1fh sleep. Early dinners (before 8 PM): avg %.1fh. Based on Crispim et al. 2011 — eating within 2h of bed extends sleep onset latency."), lateSleep, earlySleep),
             metric: metricStr,
             metricColor: tone,
             sampleDays: totalDays,
@@ -282,10 +282,10 @@ enum ChronoNutritionEngine {
         return Insight(
             category: .eatingWindow,
             headline: diff > 0.15
-                ? "Shorter eating windows improve your sleep"
-                : "Eating window length doesn't clearly affect your sleep",
-            detail: String(format: "Days with ≤10h eating window: avg %.1fh sleep. Days with >13h window: avg %.1fh. Wirth et al. 2020: time-restricted eating (≤12h) improves cardiometabolic markers including HRV.", restrictedSleep, extendedSleep),
-            metric: String(format: "%+.0f min", diff * 60),
+                ? Tr.t("Shorter eating windows improve your sleep")
+                : Tr.t("Eating window length doesn't clearly affect your sleep"),
+            detail: String(format: Tr.t("Days with ≤10h eating window: avg %.1fh sleep. Days with >13h window: avg %.1fh. Wirth et al. 2020: time-restricted eating (≤12h) improves cardiometabolic markers including HRV."), restrictedSleep, extendedSleep),
+            metric: String(format: Tr.t("%+.0f min"), diff * 60),
             metricColor: tone,
             sampleDays: totalDays,
             confidence: confidence(from: totalDays)
@@ -310,9 +310,9 @@ enum ChronoNutritionEngine {
         return Insight(
             category: .deepSleep,
             headline: abs(diff) > 3
-                ? "Late meals cut into your deep sleep"
-                : "Deep sleep isn't strongly affected by meal timing",
-            detail: String(format: "Deep sleep share: %.0f%% after early dinners vs. %.0f%% after late meals. St-Onge et al. 2016: meal composition and timing directly predict sleep architecture.", earlyDeepPct, lateDeepPct),
+                ? Tr.t("Late meals cut into your deep sleep")
+                : Tr.t("Deep sleep isn't strongly affected by meal timing"),
+            detail: String(format: Tr.t("Deep sleep share: %.0f%% after early dinners vs. %.0f%% after late meals. St-Onge et al. 2016: meal composition and timing directly predict sleep architecture."), earlyDeepPct, lateDeepPct),
             metric: String(format: "%+.0f%%", diff),
             metricColor: tone,
             sampleDays: totalDays,
@@ -339,9 +339,9 @@ enum ChronoNutritionEngine {
         return Insight(
             category: .hrvRecovery,
             headline: abs(pctDiff) > 5
-                ? "Early dinners boost your morning HRV"
-                : "Meal timing has a modest effect on your HRV",
-            detail: String(format: "Next-morning HRV after early dinner: %.0f ms. After late meal: %.0f ms (%+.0f%%). Iao et al. 2021: late eating consistently worsens recovery markers across 23 studies.", earlyHRV, lateHRV, pctDiff),
+                ? Tr.t("Early dinners boost your morning HRV")
+                : Tr.t("Meal timing has a modest effect on your HRV"),
+            detail: String(format: Tr.t("Next-morning HRV after early dinner: %.0f ms. After late meal: %.0f ms (%+.0f%%). Iao et al. 2021: late eating consistently worsens recovery markers across 23 studies."), earlyHRV, lateHRV, pctDiff),
             metric: String(format: "%+.0f ms", diff),
             metricColor: tone,
             sampleDays: totalDays,
@@ -365,14 +365,14 @@ enum ChronoNutritionEngine {
         guard abs(r) > 0.15 else { return nil }
 
         let tone: Insight.MetricTone = r < -0.15 ? .negative : r > 0.15 ? .positive : .neutral
-        let direction = r < 0 ? "Wider eating windows correlate with shorter sleep" : "Wider eating windows correlate with longer sleep"
+        let direction = r < 0 ? Tr.t("Wider eating windows correlate with shorter sleep") : Tr.t("Wider eating windows correlate with longer sleep")
 
         return Insight(
             category: .sleepOnset,
             headline: direction,
-            detail: String(format: "Correlation r=%.2f across %d days. %@", r, totalDays, abs(r) > 0.3
-                ? "A moderate-to-strong relationship exists for you."
-                : "A weak but consistent pattern."),
+            detail: String(format: Tr.t("Correlation r=%.2f across %lld days. %@"), r, totalDays, abs(r) > 0.3
+                ? Tr.t("A moderate-to-strong relationship exists for you.")
+                : Tr.t("A weak but consistent pattern.")),
             metric: String(format: "r=%.2f", r),
             metricColor: tone,
             sampleDays: totalDays,

@@ -471,7 +471,7 @@ struct SettingsView: View {
                 Section {
                     CloudSyncSettingsRow()
 
-                    ProGate(featureName: "Doctor Report (PDF)") {
+                    ProGate(featureName: Tr.t("Doctor Report (PDF)")) {
                         Button {
                             showDoctorReport = true
                         } label: {
@@ -483,7 +483,7 @@ struct SettingsView: View {
                         }
                     }
 
-                    ProGate(featureName: "Export Data as CSV") {
+                    ProGate(featureName: Tr.t("Export Data as CSV")) {
                         Button {
                             exportedCSV = exportCSV(context: modelContext)
                             showCSVSheet = true
@@ -793,20 +793,20 @@ struct SettingsView: View {
                     let accessed = url.startAccessingSecurityScopedResource()
                     defer { if accessed { url.stopAccessingSecurityScopedResource() } }
                     guard let data = try? Data(contentsOf: url) else {
-                        restoreResultMessage = "Couldn't read that file."
+                        restoreResultMessage = Tr.t("Couldn't read that file.")
                         showRestoreResult = true
                         return
                     }
                     do {
                         let count = try DataBackupManager.importBackup(data: data, context: modelContext)
-                        restoreResultMessage = "Restored \(count) entries."
+                        restoreResultMessage = Tr.f("Restored %lld entries.", count)
                         appState.dataRefreshTrigger = UUID()
                     } catch {
-                        restoreResultMessage = "That file doesn't look like a Paya backup — restore failed."
+                        restoreResultMessage = Tr.t("That file doesn't look like a Paya backup — restore failed.")
                     }
                     showRestoreResult = true
                 case .failure:
-                    restoreResultMessage = "Couldn't open that file."
+                    restoreResultMessage = Tr.t("Couldn't open that file.")
                     showRestoreResult = true
                 }
             }
@@ -869,7 +869,7 @@ struct SettingsView: View {
                         .alert("Account Error", isPresented: $showAccountError) {
                             Button("OK", role: .cancel) {}
                         } message: {
-                            Text(accountActionError ?? "Something went wrong.")
+                            Text(accountActionError ?? Tr.t("Something went wrong."))
                         }
                         .alert("Change Password", isPresented: $showChangePassword) {
                             SecureField("New password (min 6 chars)", text: $newPassword)
@@ -1242,7 +1242,7 @@ struct APIKeyRow: View {
 
     var maskedKey: String {
         let key = readKey()
-        guard key.count > 8 else { return key.isEmpty ? "Not set" : "••••••••" }
+        guard key.count > 8 else { return key.isEmpty ? Tr.t("Not set") : "••••••••" }
         return maskPrefix + "••••••••" + String(key.suffix(4))
     }
 
@@ -1255,7 +1255,7 @@ struct APIKeyRow: View {
                 HStack {
                     SettingsIcon(icon: "key.fill", color: iconColor)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(title)
+                        Text(Tr.t(title))
                             .foregroundColor(.primary)
                         Text(maskedKey)
                             .font(.pulse(.caption))
@@ -1290,7 +1290,7 @@ struct APIKeyRow: View {
                         .labelStyle(.titleAndIcon)
                         Spacer(minLength: 0)
                     }
-                    TextField(placeholder, text: $apiKeyInput)
+                    TextField(Tr.t(placeholder), text: $apiKeyInput)
                         .font(.pulse(size: 13, weight: .semibold, design: .monospaced))
                         .padding(10)
                         .background(Pulse.surfaceElevatedFallback)
@@ -1351,8 +1351,8 @@ struct NotificationRow: View {
         let names = TrainingDayStore.allSnapshots(context: modelContext)
             .filter { (1...7).contains($0.weekday) }
             .sorted { $0.weekday < $1.weekday }
-            .map { Self.weekdayAbbreviations[$0.weekday] }
-        return names.isEmpty ? "No days configured yet" : names.joined(separator: ", ")
+            .map { Tr.t(Self.weekdayAbbreviations[$0.weekday]) }
+        return names.isEmpty ? Tr.t("No days configured yet") : names.joined(separator: ", ")
     }
 
     var body: some View {

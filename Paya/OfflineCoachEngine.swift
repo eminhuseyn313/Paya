@@ -124,11 +124,11 @@ struct OfflineCoachCard: View {
             let hour = calendar.component(.hour, from: .now)
             if hour >= 6 && hour <= 11 {
                 suggestion = CoachSuggestion(
-                    title: "Start with a check-in",
-                    message: "A 10-second check-in shapes your recovery score. Tap to log how you feel.",
+                    title: Tr.t("Start with a check-in"),
+                    message: Tr.t("A 10-second check-in shapes your recovery score. Tap to log how you feel."),
                     icon: "sun.max.fill",
                     colorHex: "FFB547",
-                    category: "Morning",
+                    category: Tr.t("Morning"),
                     source: nil
                 )
                 return
@@ -139,12 +139,12 @@ struct OfflineCoachCard: View {
         if let readiness = readiness, readiness < 40 {
             if isTrainingDay {
                 suggestion = CoachSuggestion(
-                    title: "Recovery is low. Consider a lighter session.",
-                    message: "Your recovery score is \(readiness). Consider less volume today, or mobility work. Rest is part of training.",
+                    title: Tr.t("Recovery is low. Consider a lighter session."),
+                    message: Tr.f("Your recovery score is %lld. Consider less volume today, or mobility work. Rest is part of training.", readiness),
                     icon: "moon.zzz",
                     colorHex: "4A9BFF",
-                    category: "Recovery",
-                    source: "Based on your heart rate variability and sleep"
+                    category: Tr.t("Recovery"),
+                    source: Tr.t("Based on your heart rate variability and sleep")
                 )
                 return
             }
@@ -154,13 +154,13 @@ struct OfflineCoachCard: View {
         if isTrainingDay && !weekSessions.contains(where: { calendar.isDateInToday($0.date) }) {
             let hour = calendar.component(.hour, from: .now)
             if hour >= 8 {
-                let readinessNote = readiness.map { $0 >= 70 ? "Recovery is good. A great time to train." : "Recovery is moderate. Go by how you feel." } ?? ""
+                let readinessNote = readiness.map { $0 >= 70 ? Tr.t("Recovery is good. A great time to train.") : Tr.t("Recovery is moderate. Go by how you feel.") } ?? ""
                 suggestion = CoachSuggestion(
-                    title: "Training day",
-                    message: "Today's a scheduled training day. \(readinessNote) Head to the Train tab when you are ready.",
+                    title: Tr.t("Training day"),
+                    message: Tr.f("Today's a scheduled training day. %@ Head to the Train tab when you are ready.", readinessNote),
                     icon: "dumbbell.fill",
                     colorHex: "4AE68A",
-                    category: "Training",
+                    category: Tr.t("Training"),
                     source: nil
                 )
                 return
@@ -179,12 +179,12 @@ struct OfflineCoachCard: View {
 
             if daysSinceLast >= 5 {
                 suggestion = CoachSuggestion(
-                    title: "A fresh start",
-                    message: "It has been \(daysSinceLast) days. A 20-minute session is a great restart.",
+                    title: Tr.t("A fresh start"),
+                    message: Tr.f("It has been %lld days. A 20-minute session is a great restart.", daysSinceLast),
                     icon: "flame.fill",
                     colorHex: "FFB547",
-                    category: "Consistency",
-                    source: "Habit momentum research (Lally 2010)"
+                    category: Tr.t("Consistency"),
+                    source: Tr.t("Habit momentum research (Lally 2010)")
                 )
                 return
             }
@@ -197,11 +197,11 @@ struct OfflineCoachCard: View {
                 let hour = calendar.component(.hour, from: .now)
                 if hour >= 14 { // afternoon check
                     suggestion = CoachSuggestion(
-                        title: "\(Int(proteinGap))g protein to go",
-                        message: "Add \(Int(proteinGap))g to reach your protein target. Quick options: Greek yogurt (20g), chicken breast (31g/100g), or a protein shake (25-30g).",
+                        title: Tr.f("%lldg protein to go", Int(proteinGap)),
+                        message: Tr.f("Add %lldg to reach your protein target. Quick options: Greek yogurt (20g), chicken breast (31g/100g), or a protein shake (25-30g).", Int(proteinGap)),
                         icon: "target",
                         colorHex: "4A9BFF",
-                        category: "Nutrition",
+                        category: Tr.t("Nutrition"),
                         source: nil
                     )
                     return
@@ -214,12 +214,12 @@ struct OfflineCoachCard: View {
             let hour = calendar.component(.hour, from: .now)
             if hour >= 12 {
                 suggestion = CoachSuggestion(
-                    title: "Hydration check",
-                    message: "Only \(totalWaterMl)ml logged so far. Aim for about 2L today. Being low on fluids can make training feel harder.",
+                    title: Tr.t("Hydration check"),
+                    message: Tr.f("Only %lldml logged so far. Aim for about 2L today. Being low on fluids can make training feel harder.", totalWaterMl),
                     icon: "drop.fill",
                     colorHex: "4A9BFF",
-                    category: "Hydration",
-                    source: "Cheuvront & Kenefick (2014), Comprehensive Physiology"
+                    category: Tr.t("Hydration"),
+                    source: Tr.t("Cheuvront & Kenefick (2014), Comprehensive Physiology")
                 )
                 return
             }
@@ -228,11 +228,11 @@ struct OfflineCoachCard: View {
         // Rule: High readiness on rest day — suggest active recovery
         if let readiness = readiness, readiness >= 80 && !isTrainingDay {
             suggestion = CoachSuggestion(
-                title: "Recovery is high. A good day for light movement.",
-                message: "Your recovery is \(readiness) on a rest day. Consider a 20-minute walk or mobility work.",
+                title: Tr.t("Recovery is high. A good day for light movement."),
+                message: Tr.f("Your recovery is %lld on a rest day. Consider a 20-minute walk or mobility work.", readiness),
                 icon: "figure.walk",
                 colorHex: "4AE68A",
-                category: "Recovery",
+                category: Tr.t("Recovery"),
                 source: nil
             )
             return
@@ -245,11 +245,11 @@ struct OfflineCoachCard: View {
         }
         if trainedYesterday && !isTrainingDay {
             suggestion = CoachSuggestion(
-                title: "Rest day. Refuel and recover.",
-                message: "You trained yesterday. Today, focus on sleep (7-9h target), protein (spread across meals), and light movement. Your muscles grow during recovery, not during training.",
+                title: Tr.t("Rest day. Refuel and recover."),
+                message: Tr.t("You trained yesterday. Today, focus on sleep (7-9h target), protein (spread across meals), and light movement. Your muscles grow during recovery, not during training."),
                 icon: "bed.double.fill",
                 colorHex: "8B7BF7",
-                category: "Recovery",
+                category: Tr.t("Recovery"),
                 source: nil
             )
             return

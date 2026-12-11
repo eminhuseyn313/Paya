@@ -21,17 +21,17 @@ struct PaywallView: View {
     @State private var heroGlow: Bool = false
 
     private let features: [(icon: String, title: String, description: String, color: String)] = [
-        ("chart.xyaxis.line", "Advanced analytics",
-         "Correlations, trend analysis and recovery insights built from your own logs.",
+        ("chart.xyaxis.line", Tr.t("Advanced analytics"),
+         Tr.t("Correlations, trend analysis and recovery insights built from your own logs."),
          "2563EB"),
-        ("checklist.checked", "Daily routines",
-         "Context-aware reminders — sunscreen (UV-based), hydration, eye drops, and custom routines.",
+        ("checklist.checked", Tr.t("Daily routines"),
+         Tr.t("Context-aware reminders — sunscreen (UV-based), hydration, eye drops, and custom routines."),
          "F59E0B"),
-        ("camera.fill", "Progress photos",
-         "Track your physique changes with a private, on-device photo timeline.",
+        ("camera.fill", Tr.t("Progress photos"),
+         Tr.t("Track your physique changes with a private, on-device photo timeline."),
          "0891B2"),
-        ("square.and.arrow.up", "Export data",
-         "Export your logs as CSV for your coach, doctor, or personal records.",
+        ("square.and.arrow.up", Tr.t("Export data"),
+         Tr.t("Export your logs as CSV for your coach, doctor, or personal records."),
          "B45309"),
     ]
 

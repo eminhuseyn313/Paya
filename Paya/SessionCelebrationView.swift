@@ -384,7 +384,7 @@ struct SessionCelebrationView: View {
             withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { showMore.toggle() }
         } label: {
             HStack(spacing: 6) {
-                Text(showMore ? "Less" : "More details")
+                Text(showMore ? Tr.t("Less") : Tr.t("More details"))
                 Image(systemName: "chevron.down").rotationEffect(.degrees(showMore ? 180 : 0))
             }
             .font(.pulse(.caption))

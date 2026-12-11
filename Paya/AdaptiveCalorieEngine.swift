@@ -108,16 +108,16 @@ enum AdaptiveCalorieEngine {
         switch goal {
         case .fatLoss:
             detail = actual < expected
-                ? "You're losing faster than planned (\(actualStr)kg/wk) — a bit more room to protect muscle and energy."
-                : "Weight loss has slowed (\(actualStr)kg/wk) — trimming a little to get back on pace."
+                ? Tr.f("You're losing faster than planned (%@kg/wk) — a bit more room to protect muscle and energy.", actualStr)
+                : Tr.f("Weight loss has slowed (%@kg/wk) — trimming a little to get back on pace.", actualStr)
         case .hypertrophy, .strength:
             detail = actual < expected
-                ? "You're gaining slower than planned (\(actualStr)kg/wk) — adding calories to support growth."
-                : "Gaining faster than planned (\(actualStr)kg/wk) — easing back so it stays lean."
+                ? Tr.f("You're gaining slower than planned (%@kg/wk) — adding calories to support growth.", actualStr)
+                : Tr.f("Gaining faster than planned (%@kg/wk) — easing back so it stays lean.", actualStr)
         case .stayFit, .endurance:
             detail = actual < 0
-                ? "Trending down (\(actualStr)kg/wk) — adding calories to hold steady."
-                : "Trending up (\(actualStr)kg/wk) — trimming to hold steady."
+                ? Tr.f("Trending down (%@kg/wk) — adding calories to hold steady.", actualStr)
+                : Tr.f("Trending up (%@kg/wk) — trimming to hold steady.", actualStr)
         }
         return (headline, detail)
     }

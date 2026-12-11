@@ -33,22 +33,22 @@ struct NutritionStreakCard: View {
                     HStack(spacing: 12) {
                         streakStat(
                             value: "\(proteinStreak)",
-                            label: "Protein streak",
-                            sublabel: "days",
+                            label: Tr.t("Protein streak"),
+                            sublabel: Tr.t("days"),
                             color: Pulse.hydration,
                             icon: "p.circle.fill"
                         )
                         streakStat(
                             value: "\(calorieStreak)",
-                            label: "Calorie streak",
-                            sublabel: "days",
+                            label: Tr.t("Calorie streak"),
+                            sublabel: Tr.t("days"),
                             color: Pulse.nutrition,
                             icon: "c.circle.fill"
                         )
                         streakStat(
                             value: "\(proteinHitRate)%",
-                            label: "Protein hit",
-                            sublabel: "14d rate",
+                            label: Tr.t("Protein hit"),
+                            sublabel: Tr.t("14d rate"),
                             color: Pulse.positive,
                             icon: "target"
                         )
@@ -229,10 +229,10 @@ private struct DayDot: Identifiable {
 
     var accessibilitySummary: String {
         let dateLabel = date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
-        guard isLogged else { return "\(dateLabel): no nutrition logged" }
+        guard isLogged else { return Tr.f("%@: no nutrition logged", dateLabel) }
 
-        let proteinStatus = proteinHit == true ? "protein target met" : "protein target not met"
-        let calorieStatus = calorieHit == true ? "calorie target met" : "calorie target not met"
+        let proteinStatus = proteinHit == true ? Tr.t("protein target met") : Tr.t("protein target not met")
+        let calorieStatus = calorieHit == true ? Tr.t("calorie target met") : Tr.t("calorie target not met")
         return "\(dateLabel): \(proteinStatus), \(calorieStatus)"
     }
 }

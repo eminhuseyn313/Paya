@@ -195,7 +195,7 @@ struct TrainingInsightsEngine {
                 icon: "chart.line.uptrend.xyaxis",
                 colorHex: "059669",
                 title: Tr.f("%.1f→%.1f sessions/week", priorPerWeek, recentPerWeek),
-                detail: "Training frequency is up. Great consistency.",
+                detail: Tr.t("Training frequency is up. Great consistency."),
                 priority: 55
             )
         } else {
@@ -203,7 +203,7 @@ struct TrainingInsightsEngine {
                 icon: "chart.line.downtrend.xyaxis",
                 colorHex: "F59E0B",
                 title: Tr.f("%.1f→%.1f sessions/week", priorPerWeek, recentPerWeek),
-                detail: "Frequency dipped — life happens. One session beats zero.",
+                detail: Tr.t("Frequency dipped — life happens. One session beats zero."),
                 priority: 45
             )
         }
@@ -268,7 +268,7 @@ struct TrainingInsightsEngine {
         return TrainingInsight(
             icon: "moon.fill",
             colorHex: "8B5CF6",
-            title: "Consider a rest day",
+            title: Tr.t("Consider a rest day"),
             detail: Tr.f("You've trained %lld days in a row. Recovery is where gains happen.", consecutiveDays),
             priority: 60
         )

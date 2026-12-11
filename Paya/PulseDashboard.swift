@@ -125,8 +125,8 @@ struct PulseDashboardView: View {
     private var checkInCard: some View {
         HeroInsight(
             emoji: "☀️",
-            headline: "Start your day",
-            detail: "A quick check-in helps personalize your training intensity and recovery recommendations.",
+            headline: Tr.t("Start your day"),
+            detail: Tr.t("A quick check-in helps personalize your training intensity and recovery recommendations."),
             accentColor: Pulse.nutrition,
             action: { showCheckIn = true }
         )
@@ -288,7 +288,7 @@ struct PulseDashboardView: View {
                         score: score,
                         band: score >= 80 ? .primed : score >= 60 ? .steady : score >= 40 ? .caution : .recover,
                         drivers: [],
-                        recommendation: "Limited biometric history — check back tomorrow for a baseline-relative score.",
+                        recommendation: Tr.t("Limited biometric history — check back tomorrow for a baseline-relative score."),
                         journeyNotes: []
                     ))
                 } else {
@@ -459,7 +459,7 @@ struct PulseDashboardView: View {
                     }
                 }
             }
-            .accessibilityLabel(unreadNotificationCount > 0 ? "Notifications, \(unreadNotificationCount) unread" : "Notifications")
+            .accessibilityLabel(unreadNotificationCount > 0 ? Tr.f("Notifications, %lld unread", unreadNotificationCount) : Tr.t("Notifications"))
 
             // Settings
             Button { showSettings = true } label: {
@@ -940,8 +940,8 @@ struct PulseDashboardView: View {
                 let day = Calendar.current.startOfDay(for: Date()).timeIntervalSince1970
                 NotificationManager.shared.recordInInbox(
                     category: .training,
-                    title: "Training day",
-                    body: "Your planned session is ready when you are.",
+                    title: Tr.t("Training day"),
+                    body: Tr.t("Your planned session is ready when you are."),
                     destination: .train,
                     deduplicationKey: "training_day_\(Int(day))",
                     context: modelContext

@@ -215,11 +215,11 @@ enum DigestivePatternEngine {
         return Pattern(
             category: .fiber,
             headline: diff > 10
-                ? "High-fiber days lead to better digestion for you"
+                ? Tr.t("High-fiber days lead to better digestion for you")
                 : diff < -10
-                    ? "High fiber seems to upset your digestion"
-                    : "Fiber intake doesn't strongly affect your stool quality",
-            detail: String(format: "Days with ≥25g fiber: %.0f%% ideal Bristol (3-4). Days with <15g: %.0f%%. Lewis & Heaton 1997: Bristol 3-4 indicates optimal 18-36h transit time.", highIdealRate, lowIdealRate),
+                    ? Tr.t("High fiber seems to upset your digestion")
+                    : Tr.t("Fiber intake doesn't strongly affect your stool quality"),
+            detail: String(format: Tr.t("Days with ≥25g fiber: %.0f%% ideal Bristol (3-4). Days with <15g: %.0f%%. Lewis & Heaton 1997: Bristol 3-4 indicates optimal 18-36h transit time."), highIdealRate, lowIdealRate),
             metric: String(format: "%+.0f%%", diff),
             tone: tone,
             sampleDays: highFiber.count + lowFiber.count
@@ -243,10 +243,10 @@ enum DigestivePatternEngine {
         return Pattern(
             category: .sugar,
             headline: diff > 10
-                ? "High-sugar days predict digestive issues"
-                : "Sugar intake doesn't significantly affect your digestion",
-            detail: String(format: "Days with >50g sugar: %.0f%% bad outcomes (Bristol 1-2 or 6-7). Days ≤25g: %.0f%%.", highBadRate, lowBadRate),
-            metric: String(format: "%+.0f%% bad", diff),
+                ? Tr.t("High-sugar days predict digestive issues")
+                : Tr.t("Sugar intake doesn't significantly affect your digestion"),
+            detail: String(format: Tr.t("Days with >50g sugar: %.0f%% bad outcomes (Bristol 1-2 or 6-7). Days ≤25g: %.0f%%."), highBadRate, lowBadRate),
+            metric: String(format: Tr.t("%+.0f%% bad"), diff),
             tone: diff > 10 ? .negative : .neutral,
             sampleDays: highSugar.count + lowSugar.count
         )
@@ -268,10 +268,10 @@ enum DigestivePatternEngine {
         return Pattern(
             category: .fat,
             headline: diff > 10
-                ? "High-fat days upset your digestion"
-                : "Fat intake has modest digestive impact",
-            detail: String(format: "Days with >80g fat: %.0f%% bad outcomes. Days ≤40g: %.0f%%.", highBadRate, lowBadRate),
-            metric: String(format: "%+.0f%% bad", diff),
+                ? Tr.t("High-fat days upset your digestion")
+                : Tr.t("Fat intake has modest digestive impact"),
+            detail: String(format: Tr.t("Days with >80g fat: %.0f%% bad outcomes. Days ≤40g: %.0f%%."), highBadRate, lowBadRate),
+            metric: String(format: Tr.t("%+.0f%% bad"), diff),
             tone: diff > 10 ? .negative : .neutral,
             sampleDays: highFat.count + lowFat.count
         )
@@ -293,9 +293,9 @@ enum DigestivePatternEngine {
         return Pattern(
             category: .mealSize,
             headline: diff < -10
-                ? "Overeating days worsen your digestion"
-                : "Total calorie intake doesn't strongly affect stool quality",
-            detail: String(format: "Days >2500 kcal: %.0f%% ideal stool. Days 1500-2200 kcal: %.0f%%.", highIdeal, normalIdeal),
+                ? Tr.t("Overeating days worsen your digestion")
+                : Tr.t("Total calorie intake doesn't strongly affect stool quality"),
+            detail: String(format: Tr.t("Days >2500 kcal: %.0f%% ideal stool. Days 1500-2200 kcal: %.0f%%."), highIdeal, normalIdeal),
             metric: String(format: "%+.0f%%", diff),
             tone: diff < -10 ? .negative : .neutral,
             sampleDays: highCal.count + normalCal.count
@@ -334,11 +334,11 @@ enum DigestivePatternEngine {
 
         return Pattern(
             category: .symptom,
-            headline: "GI symptom days have \(biggest.diff > 0 ? "higher" : "lower") \(biggest.name) intake",
-            detail: String(format: "Days with GI symptoms avg %.0f%@ %@. Clean days: %.0f%@. Koloski 2019: individual trigger identification through personal pattern analysis is the gold standard.",
-                           biggest.diff > 0 ? sympFat : sympSugar, biggest.unit, biggest.name,
+            headline: Tr.f("GI symptom days have %@ %@ intake", Tr.t(biggest.diff > 0 ? "higher" : "lower"), Tr.t(biggest.name)),
+            detail: String(format: Tr.t("Days with GI symptoms avg %.0f%@ %@. Clean days: %.0f%@. Koloski 2019: individual trigger identification through personal pattern analysis is the gold standard."),
+                           biggest.diff > 0 ? sympFat : sympSugar, biggest.unit, Tr.t(biggest.name),
                            biggest.diff > 0 ? cleanFat : cleanSugar, biggest.unit),
-            metric: String(format: "%+.0f%@ %@", biggest.diff, biggest.unit, biggest.name),
+            metric: String(format: "%+.0f%@ %@", biggest.diff, biggest.unit, Tr.t(biggest.name)),
             tone: .negative,
             sampleDays: withSymptoms.count + withoutSymptoms.count
         )
@@ -354,7 +354,7 @@ enum DigestivePatternEngine {
         let highSugar = withBristol.filter { $0.sugar > 50 }
         if highSugar.count >= 3 {
             triggers.append(Trigger(
-                label: "High sugar (>50g)",
+                label: Tr.t("High sugar (>50g)"),
                 icon: "cube.fill",
                 occurrences: highSugar.count,
                 badOutcomeRate: badOutcomeRate(highSugar) / 100
@@ -365,7 +365,7 @@ enum DigestivePatternEngine {
         let highFat = withBristol.filter { $0.fat > 80 }
         if highFat.count >= 3 {
             triggers.append(Trigger(
-                label: "High fat (>80g)",
+                label: Tr.t("High fat (>80g)"),
                 icon: "drop.fill",
                 occurrences: highFat.count,
                 badOutcomeRate: badOutcomeRate(highFat) / 100
@@ -376,7 +376,7 @@ enum DigestivePatternEngine {
         let lowFiber = withBristol.filter { $0.fiber < 15 }
         if lowFiber.count >= 3 {
             triggers.append(Trigger(
-                label: "Low fiber (<15g)",
+                label: Tr.t("Low fiber (<15g)"),
                 icon: "leaf.fill",
                 occurrences: lowFiber.count,
                 badOutcomeRate: badOutcomeRate(lowFiber) / 100
@@ -387,7 +387,7 @@ enum DigestivePatternEngine {
         let overeat = withBristol.filter { $0.totalCalories > 2800 }
         if overeat.count >= 3 {
             triggers.append(Trigger(
-                label: "Overeating (>2800 kcal)",
+                label: Tr.t("Overeating (>2800 kcal)"),
                 icon: "fork.knife",
                 occurrences: overeat.count,
                 badOutcomeRate: badOutcomeRate(overeat) / 100

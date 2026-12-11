@@ -27,15 +27,15 @@ enum ChronicCondition: String, Codable, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .rheumatoidArthritis: return "Rheumatoid arthritis"
-        case .psoriaticArthritis: return "Psoriatic arthritis"
-        case .ankylosingSpondylitis: return "Ankylosing spondylitis"
-        case .lupus: return "Lupus"
-        case .fibromyalgia: return "Fibromyalgia"
-        case .mecfs: return "ME/CFS (chronic fatigue)"
-        case .longCovid: return "Long COVID fatigue"
-        case .hypothyroidism: return "Hypothyroidism"
-        case .other: return "Other condition"
+        case .rheumatoidArthritis: return Tr.t("Rheumatoid arthritis")
+        case .psoriaticArthritis: return Tr.t("Psoriatic arthritis")
+        case .ankylosingSpondylitis: return Tr.t("Ankylosing spondylitis")
+        case .lupus: return Tr.t("Lupus")
+        case .fibromyalgia: return Tr.t("Fibromyalgia")
+        case .mecfs: return Tr.t("ME/CFS (chronic fatigue)")
+        case .longCovid: return Tr.t("Long COVID fatigue")
+        case .hypothyroidism: return Tr.t("Hypothyroidism")
+        case .other: return Tr.t("Other condition")
         }
     }
 
@@ -66,10 +66,10 @@ enum FlareRiskLevel: String, Codable {
 
     var displayName: String {
         switch self {
-        case .low: return "Low"
-        case .moderate: return "Moderate"
-        case .elevated: return "Elevated"
-        case .high: return "High"
+        case .low: return Tr.t("Low")
+        case .moderate: return Tr.t("Moderate")
+        case .elevated: return Tr.t("Elevated")
+        case .high: return Tr.t("High")
         }
     }
 
@@ -102,19 +102,19 @@ enum ConfidenceLevel: String {
 
     var displayName: String {
         switch self {
-        case .learning:     return "Learning your normal"
-        case .building:     return "Building your model"
-        case .calibrated:   return "Calibrated"
-        case .personalized: return "Personalized"
+        case .learning:     return Tr.t("Learning your normal")
+        case .building:     return Tr.t("Building your model")
+        case .calibrated:   return Tr.t("Calibrated")
+        case .personalized: return Tr.t("Personalized")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .learning:     return "Log daily for accurate detection"
-        case .building:     return "Getting to know your normal ranges"
-        case .calibrated:   return "Based on your 30-day averages"
-        case .personalized: return "Trained on your flare patterns"
+        case .learning:     return Tr.t("Log daily for accurate detection")
+        case .building:     return Tr.t("Getting to know your normal ranges")
+        case .calibrated:   return Tr.t("Based on your 30-day averages")
+        case .personalized: return Tr.t("Trained on your flare patterns")
         }
     }
 }
@@ -201,7 +201,7 @@ class FlareDetectionEngine {
                 let sev = min(3, Int(rhrZ.rounded()))
                 score += sev * 15
                 factors.append(.init(
-                    name: "Resting HR",
+                    name: Tr.t("Resting HR"),
                     observation: Tr.f("%.1f std devs above normal", rhrZ),
                     severity: sev,
                     icon: "heart.fill"
@@ -215,7 +215,7 @@ class FlareDetectionEngine {
                 let sev = min(3, Int(abs(hrvZ).rounded()))
                 score += sev * 15
                 factors.append(.init(
-                    name: "HRV",
+                    name: Tr.t("HRV"),
                     observation: Tr.f("%.1f std devs below normal", hrvZ),
                     severity: sev,
                     icon: "waveform.path.ecg"
@@ -233,7 +233,7 @@ class FlareDetectionEngine {
                 let sev = sleep < (thresholds.minSleepHours - 1) ? 3 : 2
                 score += sev * 10
                 factors.append(.init(
-                    name: "Sleep",
+                    name: Tr.t("Sleep"),
                     observation: Tr.f("%.1fh (below your %.1fh threshold)", sleep, thresholds.minSleepHours),
                     severity: sev,
                     icon: "moon.zzz.fill"
@@ -253,7 +253,7 @@ class FlareDetectionEngine {
                 let sev = todaysPain >= 8 ? 3 : (todaysPain >= 6 ? 2 : 1)
                 score += sev * 15
                 factors.append(.init(
-                    name: "Joint Pain",
+                    name: Tr.t("Joint Pain"),
                     observation: Tr.f("%lld/10 reported today", todaysPain),
                     severity: sev,
                     icon: "figure.walk.motion"
@@ -268,7 +268,7 @@ class FlareDetectionEngine {
            yesterdayRHR > baseline.mean && todayRHR > baseline.mean {
             score += 10
             factors.append(.init(
-                name: "Trend",
+                name: Tr.t("Trend"),
                 observation: Tr.t("Elevated RHR two days running"),
                 severity: 2,
                 icon: "chart.line.uptrend.xyaxis"
@@ -281,7 +281,7 @@ class FlareDetectionEngine {
             let sev = min(3, Int(respZ.rounded()))
             score += sev * 10
             factors.append(.init(
-                name: "Respiratory Rate",
+                name: Tr.t("Respiratory Rate"),
                 observation: Tr.f("%.1f std devs above normal", respZ),
                 severity: sev,
                 icon: "lungs.fill"
@@ -300,7 +300,7 @@ class FlareDetectionEngine {
             let sev = min(3, Int(tempZ.rounded()))
             score += sev * 10
             factors.append(.init(
-                name: "Wrist Temperature",
+                name: Tr.t("Wrist Temperature"),
                 observation: Tr.f("%.1f std devs above your normal", tempZ),
                 severity: sev,
                 icon: "thermometer.medium"
@@ -322,7 +322,7 @@ class FlareDetectionEngine {
             let sev = min(3, Int(abs(steadinessZ).rounded()))
             score += sev * 10
             factors.append(.init(
-                name: "Walking Steadiness",
+                name: Tr.t("Walking Steadiness"),
                 observation: Tr.f("%.1f std devs below your normal", steadinessZ),
                 severity: sev,
                 icon: "figure.walk.motion"
@@ -338,7 +338,7 @@ class FlareDetectionEngine {
             let sev = drop >= 2.0 ? 3 : 2
             score += sev * 10
             factors.append(.init(
-                name: "Barometric Pressure",
+                name: Tr.t("Barometric Pressure"),
                 observation: Tr.f("↓ %.1f kPa vs yesterday", drop),
                 severity: sev,
                 icon: "barometer"
@@ -355,7 +355,7 @@ class FlareDetectionEngine {
             let sev = noise >= 80 ? 3 : 2
             score += sev * 8
             factors.append(.init(
-                name: "Ambient Noise",
+                name: Tr.t("Ambient Noise"),
                 observation: Tr.f("%.0f dB avg today", noise),
                 severity: sev,
                 icon: "waveform"
@@ -376,7 +376,7 @@ class FlareDetectionEngine {
             let sev = aqi >= 80 ? 3 : 2
             score += sev * 8
             factors.append(.init(
-                name: "Air Quality",
+                name: Tr.t("Air Quality"),
                 observation: Tr.f("AQI %.0f today", aqi),
                 severity: sev,
                 icon: "aqi.medium"
@@ -394,7 +394,7 @@ class FlareDetectionEngine {
             let sev = pm25 >= 35 ? 3 : 2 // WHO interim target 1: 35 µg/m³
             score += sev * 6
             factors.append(.init(
-                name: "Fine Particulates",
+                name: Tr.t("Fine Particulates"),
                 observation: Tr.f("PM2.5 %.0f µg/m³ today", pm25),
                 severity: sev,
                 icon: "aqi.high"
@@ -411,7 +411,7 @@ class FlareDetectionEngine {
             let sev = pollen >= 150 ? 2 : 1
             score += sev * 5
             factors.append(.init(
-                name: "Pollen",
+                name: Tr.t("Pollen"),
                 observation: Tr.f("%.0f grains/m³ today", pollen),
                 severity: sev,
                 icon: "leaf.fill"
@@ -451,7 +451,7 @@ class FlareDetectionEngine {
                     if acwr > 1.5 {
                         score += 15
                         factors.append(.init(
-                            name: "Training load",
+                            name: Tr.t("Training load"),
                             observation: Tr.f("Load spike — ACWR %.2f vs. your usual", acwr),
                             severity: 2,
                             icon: "figure.strengthtraining.traditional"
@@ -481,7 +481,7 @@ class FlareDetectionEngine {
             if overdueByDays >= 1 {
                 score += 12
                 factors.append(.init(
-                    name: "Medication",
+                    name: Tr.t("Medication"),
                     observation: Tr.f(overdueByDays == 1 ? "%@ — %lld day overdue" : "%@ — %lld days overdue", med.name, overdueByDays),
                     severity: overdueByDays >= 3 ? 3 : 2,
                     icon: "cross.vial.fill"
@@ -499,7 +499,7 @@ class FlareDetectionEngine {
             if matchScore > 0 {
                 score += matchScore
                 factors.append(.init(
-                    name: "Pattern match",
+                    name: Tr.t("Pattern match"),
                     observation: Tr.t("Similar to your last flare precursor"),
                     severity: matchScore > 15 ? 3 : 2,
                     icon: "brain.head.profile"

@@ -166,7 +166,7 @@ class BLEHeartRateManager: NSObject {
 
         self.peripheral = peripheral
                 peripheral.delegate = self
-                connectionState = .connecting(deviceName: peripheral.name ?? "Heart Rate Monitor")
+                connectionState = .connecting(deviceName: peripheral.name ?? Tr.t("Heart Rate Monitor"))
                 centralManager.connect(peripheral, options: [
                     CBConnectPeripheralOptionNotifyOnDisconnectionKey: true,
                     CBConnectPeripheralOptionNotifyOnConnectionKey: true,
@@ -183,13 +183,13 @@ class BLEHeartRateManager: NSObject {
             }
         case .poweredOff:
             connectionState = .bluetoothOff
-            errorMessage = "Bluetooth is off. Enable it in Settings."
+            errorMessage = Tr.t("Bluetooth is off. Enable it in Settings.")
         case .unauthorized:
             connectionState = .unauthorized
-            errorMessage = "Paya doesn't have Bluetooth permission. Enable in Settings."
+            errorMessage = Tr.t("Paya doesn't have Bluetooth permission. Enable in Settings.")
         case .unsupported:
             connectionState = .bluetoothOff
-            errorMessage = "Bluetooth Low Energy is not supported on this device."
+            errorMessage = Tr.t("Bluetooth Low Energy is not supported on this device.")
         default:
             break
         }
@@ -228,7 +228,7 @@ extension BLEHeartRateManager: CBCentralManagerDelegate {
     ) {
         let name = peripheral.name
             ?? (advertisementData[CBAdvertisementDataLocalNameKey] as? String)
-            ?? "Unknown HR Monitor"
+            ?? Tr.t("Unknown HR Monitor")
         let id = peripheral.identifier
         let rssiValue = RSSI.intValue
 
@@ -246,7 +246,7 @@ extension BLEHeartRateManager: CBCentralManagerDelegate {
         _ central: CBCentralManager,
         didConnect peripheral: CBPeripheral
     ) {
-        let name = peripheral.name ?? "Heart Rate Monitor"
+        let name = peripheral.name ?? Tr.t("Heart Rate Monitor")
         let id = peripheral.identifier
 
         Task { @MainActor in
@@ -285,7 +285,7 @@ extension BLEHeartRateManager: CBCentralManagerDelegate {
         let errorDesc = error?.localizedDescription
         Task { @MainActor in
             self.connectionState = .disconnected
-            self.errorMessage = "Could not connect: \(errorDesc ?? "unknown error")"
+            self.errorMessage = Tr.f("Could not connect: %@", errorDesc ?? Tr.t("unknown error"))
         }
     }
 }
@@ -359,7 +359,7 @@ extension BLEHeartRateManager: CBPeripheralDelegate {
                     self.peripheral = peripheral
                     peripheral.delegate = self
                     self.connectionState = .connecting(
-                        deviceName: peripheral.name ?? "Heart Rate Monitor"
+                        deviceName: peripheral.name ?? Tr.t("Heart Rate Monitor")
                     )
                 }
             }

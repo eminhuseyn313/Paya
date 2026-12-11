@@ -42,9 +42,9 @@ enum EffortEngine {
 
         var label: String {
             switch self {
-            case .onTrack:  return "On track"
-            case .close:    return "Almost there"
-            case .offTrack: return "Needs attention"
+            case .onTrack:  return Tr.t("On track")
+            case .close:    return Tr.t("Almost there")
+            case .offTrack: return Tr.t("Needs attention")
             }
         }
 
@@ -151,12 +151,12 @@ enum EffortEngine {
     private static func consistencyComponent(
         _ score: Int, planned: Int, done: Int, externalActiveMinutes: Int, weight: Double
     ) -> Component {
-        var detail = "\(done)/\(planned) planned sessions"
+        var detail = Tr.f("%lld/%lld planned sessions", done, planned)
         if externalActiveMinutes > 0 {
-            detail += " + \(externalActiveMinutes)m wearable"
+            detail += Tr.f(" + %lldm wearable", externalActiveMinutes)
         }
         return Component(
-            name: "Consistency",
+            name: Tr.t("Consistency"),
             detail: detail,
             score: score,
             weight: weight,
@@ -173,17 +173,17 @@ enum EffortEngine {
         var unmeasured = false
         if baselineWeekly < 100 {
             score = 0
-            detail = "Building baseline — needs a few weeks of logged volume"
+            detail = Tr.t("Building baseline — needs a few weeks of logged volume")
             unmeasured = true
         } else {
             let ratio = weekVolume / baselineWeekly
             // >= baseline is good; +5% or more is excellent
             score = min(100, max(0, Int(ratio * 90)))
-            detail = String(format: "%.0f kg vs %.0f kg avg", weekVolume, baselineWeekly)
+            detail = Tr.f("%.0f kg vs %.0f kg avg", weekVolume, baselineWeekly)
         }
 
         return Component(
-            name: "Volume trend",
+            name: Tr.t("Volume trend"),
             detail: detail,
             score: score,
             weight: weight,
@@ -198,14 +198,14 @@ enum EffortEngine {
         let detail: String
         if reflected.isEmpty {
             score = 0
-            detail = "No RPE logged this week — add RPE after sessions"
+            detail = Tr.t("No RPE logged this week — add RPE after sessions")
         } else {
             let inRange = reflected.filter { (7...9).contains($0) }.count
             score = Int(Double(inRange) / Double(reflected.count) * 100)
-            detail = "\(inRange)/\(reflected.count) sessions at RPE 7-9"
+            detail = Tr.f("%lld/%lld sessions at RPE 7-9", inRange, reflected.count)
         }
         return Component(
-            name: "Effort intensity",
+            name: Tr.t("Effort intensity"),
             detail: detail,
             score: score,
             weight: weight,
@@ -219,8 +219,8 @@ enum EffortEngine {
         let sorted = fourWeeks.sorted { $0.date < $1.date }
         guard sorted.count >= 4 else {
             return Component(
-                name: "Load trend",
-                detail: "Need ~4 sessions in 4 weeks to measure",
+                name: Tr.t("Load trend"),
+                detail: Tr.t("Need ~4 sessions in 4 weeks to measure"),
                 score: 0, weight: weight, icon: "arrow.up.right", measured: false
             )
         }
@@ -241,15 +241,15 @@ enum EffortEngine {
 
         guard compared > 0 else {
             return Component(
-                name: "Load trend",
-                detail: "Not enough overlapping lifts yet",
+                name: Tr.t("Load trend"),
+                detail: Tr.t("Not enough overlapping lifts yet"),
                 score: 0, weight: weight, icon: "arrow.up.right", measured: false
             )
         }
         let score = Int(Double(improved) / Double(compared) * 100)
         return Component(
-            name: "Load trend",
-            detail: "\(improved)/\(compared) lifts improving",
+            name: Tr.t("Load trend"),
+            detail: Tr.f("%lld/%lld lifts improving", improved, compared),
             score: score, weight: weight, icon: "arrow.up.right"
         )
     }
@@ -263,8 +263,8 @@ enum EffortEngine {
         let weekTrimp = thisWeek.compactMap { $0.sessionTrimpScore }.reduce(0, +)
         let score = min(100, Int(weekTrimp / target * 100))
         return Component(
-            name: "Training load",
-            detail: weekTrimp > 0 ? "TRIMP \(Int(weekTrimp)) / \(Int(target)) target" : "No heart-rate data this week",
+            name: Tr.t("Training load"),
+            detail: weekTrimp > 0 ? Tr.f("TRIMP %lld / %lld target", Int(weekTrimp), Int(target)) : Tr.t("No heart-rate data this week"),
             score: score, weight: weight, icon: "flame.fill", measured: weekTrimp > 0
         )
     }
@@ -285,8 +285,8 @@ enum EffortEngine {
         let minutes = seconds / 60
         let score = min(100, Int(Double(minutes) / Double(targetMinutes) * 100))
         return Component(
-            name: "Zone minutes",
-            detail: minutes > 0 ? "\(minutes)/\(targetMinutes) min in Z2+" : "No heart-rate data this week",
+            name: Tr.t("Zone minutes"),
+            detail: minutes > 0 ? Tr.f("%lld/%lld min in Z2+", minutes, targetMinutes) : Tr.t("No heart-rate data this week"),
             score: score, weight: weight, icon: "heart.fill", measured: minutes > 0
         )
     }
@@ -305,8 +305,8 @@ enum EffortEngine {
 
         guard !logs.isEmpty else {
             return Component(
-                name: "Calorie adherence",
-                detail: "No nutrition logs this week",
+                name: Tr.t("Calorie adherence"),
+                detail: Tr.t("No nutrition logs this week"),
                 score: 0, weight: weight, icon: "fork.knife", measured: false
             )
         }
@@ -319,8 +319,8 @@ enum EffortEngine {
         }
         let score = Int(Double(adherent) / Double(logs.count) * 100)
         return Component(
-            name: "Calorie adherence",
-            detail: "\(adherent)/\(logs.count) days near target",
+            name: Tr.t("Calorie adherence"),
+            detail: Tr.f("%lld/%lld days near target", adherent, logs.count),
             score: score, weight: weight, icon: "fork.knife"
         )
     }
@@ -355,11 +355,11 @@ enum EffortEngine {
 
     private static func headline(for score: Int, goal: TrainingGoal) -> String {
         switch (score, goal) {
-        case (80..., .hypertrophy): return "Growth conditions met — keep this rhythm."
-        case (80..., .fatLoss):     return "Deficit and activity on point this week."
-        case (80..., _):            return "Strong week — the plan is working."
-        case (55..<80, _):          return "Decent week. One more push gets you on track."
-        default:                    return "The week slipped. Focus on the lowest bar below."
+        case (80..., .hypertrophy): return Tr.t("Growth conditions met — keep this rhythm.")
+        case (80..., .fatLoss):     return Tr.t("Deficit and activity on point this week.")
+        case (80..., _):            return Tr.t("Strong week — the plan is working.")
+        case (55..<80, _):          return Tr.t("Decent week. One more push gets you on track.")
+        default:                    return Tr.t("The week slipped. Focus on the lowest bar below.")
         }
     }
 }//

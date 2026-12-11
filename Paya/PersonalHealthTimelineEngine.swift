@@ -31,7 +31,7 @@ struct HourBlock: Identifiable {
 
     var label: String {
         let h12 = hour % 12 == 0 ? 12 : hour % 12
-        let suffix = hour < 12 ? "AM" : "PM"
+        let suffix = hour < 12 ? Tr.t("AM") : Tr.t("PM")
         return "\(h12)\(suffix)"
     }
 }
@@ -119,17 +119,17 @@ enum PersonalHealthTimelineEngine {
         let symptomLogs = (try? context.fetch(symptomDescriptor)) ?? []
 
         let steps = await hourlySteps
-        progress?.step("Steps")
+        progress?.step(Tr.t("Steps"))
         let hr = await hrSamples
-        progress?.step("Heart rate")
+        progress?.step(Tr.t("Heart rate"))
         let sleep = await sleepPeriods
-        progress?.step("Sleep")
+        progress?.step(Tr.t("Sleep"))
         let weatherByHour = await weather
-        progress?.step("Weather")
+        progress?.step(Tr.t("Weather"))
         let noise = await hourlyNoise
-        progress?.step("Noise levels")
+        progress?.step(Tr.t("Noise levels"))
         let daylightMap = await daylightByDay
-        progress?.step("Daylight")
+        progress?.step(Tr.t("Daylight"))
         let timeInDaylightMin = Int(daylightMap[calendar.startOfDay(for: today)] ?? 0)
 
         var blocks: [HourBlock] = (0..<24).map { HourBlock(hour: $0) }
@@ -271,7 +271,7 @@ enum PersonalHealthTimelineEngine {
             let hiAvg = higherEnergyNights.reduce(0, +) / Double(higherEnergyNights.count)
             let loAvg = lowerEnergyNights.reduce(0, +) / Double(lowerEnergyNights.count)
             if hiAvg - loAvg >= 0.5 {
-                notes.append("On days you felt more energized, you'd slept \(String(format: "%.1f", hiAvg))h the night before, vs \(String(format: "%.1f", loAvg))h on low-energy days.")
+                notes.append(Tr.f("On days you felt more energized, you'd slept %.1fh the night before, vs %.1fh on low-energy days.", hiAvg, loAvg))
             }
         }
 
@@ -282,9 +282,9 @@ enum PersonalHealthTimelineEngine {
             let stdDevMinutes = sqrt(variance) * 60
             let clockLabel = clockLabel(forFractionalHour: mean)
             if stdDevMinutes >= 60 {
-                notes.append("Your bedtime swung by about \(Int(stdDevMinutes)) minutes night to night this week (averaging \(clockLabel)) — sleep-timing consistency, not just total hours, is its own predictor of recovery.")
+                notes.append(Tr.f("Your bedtime swung by about %lld minutes night to night this week (averaging %@) — sleep-timing consistency, not just total hours, is its own predictor of recovery.", Int(stdDevMinutes), clockLabel))
             } else if stdDevMinutes <= 30 {
-                notes.append("Your bedtime was consistent this week (around \(clockLabel), ±\(Int(stdDevMinutes))min) — that regularity itself supports recovery, independent of total sleep hours.")
+                notes.append(Tr.f("Your bedtime was consistent this week (around %@, ±%lldmin) — that regularity itself supports recovery, independent of total sleep hours.", clockLabel, Int(stdDevMinutes)))
             }
         }
 
@@ -294,7 +294,7 @@ enum PersonalHealthTimelineEngine {
             let sunnyAvgSteps = sunnyDays.map(\.totalSteps).reduce(0, +) / sunnyDays.count
             let overcastAvgSteps = overcastDays.map(\.totalSteps).reduce(0, +) / overcastDays.count
             if sunnyAvgSteps > overcastAvgSteps + 500 {
-                notes.append("You averaged \(sunnyAvgSteps) steps on sunnier days vs \(overcastAvgSteps) on overcast ones this week.")
+                notes.append(Tr.f("You averaged %lld steps on sunnier days vs %lld on overcast ones this week.", sunnyAvgSteps, overcastAvgSteps))
             }
         }
 
@@ -305,7 +305,7 @@ enum PersonalHealthTimelineEngine {
             if !quietDays.isEmpty {
                 let quietAvgSteps = quietDays.map(\.totalSteps).reduce(0, +) / quietDays.count
                 if quietAvgSteps > busyAvgSteps + 500 {
-                    notes.append("Meeting-heavy days (4+ events) averaged \(busyAvgSteps) steps vs \(quietAvgSteps) on lighter days — worth a walking break between calls.")
+                    notes.append(Tr.f("Meeting-heavy days (4+ events) averaged %lld steps vs %lld on lighter days — worth a walking break between calls.", busyAvgSteps, quietAvgSteps))
                 }
             }
         }
@@ -314,12 +314,12 @@ enum PersonalHealthTimelineEngine {
         if sleepValues.count >= 4 {
             let avg = sleepValues.reduce(0, +) / Double(sleepValues.count)
             if avg < 7.0 {
-                notes.append("You averaged \(String(format: "%.1f", avg))h of sleep this week — below the 7-9h range most adults need to recover (National Sleep Foundation).")
+                notes.append(Tr.f("You averaged %.1fh of sleep this week — below the 7-9h range most adults need to recover (National Sleep Foundation).", avg))
             }
         }
 
         if notes.isEmpty {
-            notes.append("Log a few more check-ins and this week's patterns will get clearer.")
+            notes.append(Tr.t("Log a few more check-ins and this week's patterns will get clearer."))
         }
         return notes
     }
@@ -330,7 +330,7 @@ enum PersonalHealthTimelineEngine {
         let wrapped = hour.truncatingRemainder(dividingBy: 24)
         let h24 = Int(wrapped)
         let minute = Int((wrapped - Double(h24)) * 60)
-        let period = h24 < 12 ? "AM" : "PM"
+        let period = h24 < 12 ? Tr.t("AM") : Tr.t("PM")
         let h12 = h24 % 12 == 0 ? 12 : h24 % 12
         return String(format: "%d:%02d%@", h12, minute, period)
     }
@@ -354,7 +354,7 @@ enum PersonalHealthTimelineEngine {
             block.events.isEmpty
         }
         guard let candidate else { return nil }
-        return "\(candidate.label) looks open and sunny — a good window for a walk if your calendar holds."
+        return Tr.f("%@ looks open and sunny — a good window for a walk if your calendar holds.", candidate.label)
     }
 
     /// Total time actually in meetings, merging overlapping/back-to-back
@@ -391,24 +391,24 @@ enum PersonalHealthTimelineEngine {
         let sunnyHours = blocks.filter { $0.weather?.isSunny ?? false }.count
         if sunnyHours > 0 {
             if sunnyWalked == 0 {
-                notes.append("It was sunny for \(sunnyHours)h today and you didn't walk much during any of them — an easy window to add a short walk.")
+                notes.append(Tr.f("It was sunny for %lldh today and you didn't walk much during any of them — an easy window to add a short walk.", sunnyHours))
             } else {
-                notes.append("You moved during \(sunnyWalked) of \(sunnyHours) sunny hours today.")
+                notes.append(Tr.f("You moved during %lld of %lld sunny hours today.", sunnyWalked, sunnyHours))
             }
         }
 
         let busiestCalendarHour = blocks.max { $0.events.count < $1.events.count }
         if let busiest = busiestCalendarHour, busiest.events.count >= 2, let hr = busiest.avgHR, hr > 90 {
-            notes.append("Your heart rate ran higher (~\(Int(hr))bpm) during your busiest calendar hour (\(busiest.label)) — worth noticing if back-to-back meetings are a stress pattern.")
+            notes.append(Tr.f("Your heart rate ran higher (~%lldbpm) during your busiest calendar hour (%@) — worth noticing if back-to-back meetings are a stress pattern.", Int(hr), busiest.label))
         }
 
         let mealHours = blocks.filter { !$0.meals.isEmpty }.map(\.hour).sorted()
         if let last = mealHours.last, last >= 21 {
-            notes.append("Your last meal was logged at \(blocks[last].label) — late eating can push sleep onset later.")
+            notes.append(Tr.f("Your last meal was logged at %@ — late eating can push sleep onset later.", blocks[last].label))
         }
 
         if let checkIn, checkIn.energy == 1, !checkIn.symptomTags.contains("headache") {
-            notes.append("You logged feeling drained this morning — cross-reference against last night's sleep and today's meal timing above.")
+            notes.append(Tr.t("You logged feeling drained this morning — cross-reference against last night's sleep and today's meal timing above."))
         }
 
         let loudHours = blocks.filter(\.isLoudHour)
@@ -416,14 +416,14 @@ enum PersonalHealthTimelineEngine {
             let sleepHour = blocks.first { $0.isAsleep }?.hour
             let loudNearSleep = sleepHour.map { sh in loudHours.contains { abs($0.hour - sh) <= 2 } } ?? false
             if loudNearSleep {
-                notes.append("\(loudHours.count)h of elevated ambient noise today (70dB+), including hours close to when you fell asleep — worth checking if that's affecting sleep onset.")
+                notes.append(Tr.f("%lldh of elevated ambient noise today (70dB+), including hours close to when you fell asleep — worth checking if that's affecting sleep onset.", loudHours.count))
             } else {
-                notes.append("\(loudHours.count)h of elevated ambient noise today (70dB+) — \(loudHours.map(\.label).prefix(3).joined(separator: ", ")).")
+                notes.append(Tr.f("%lldh of elevated ambient noise today (70dB+) — %@.", loudHours.count, loudHours.map(\.label).prefix(3).joined(separator: ", ")))
             }
         }
 
         if notes.isEmpty {
-            notes.append("Nothing stands out today — log a few more days to start seeing real patterns.")
+            notes.append(Tr.t("Nothing stands out today — log a few more days to start seeing real patterns."))
         }
         return notes
     }
@@ -438,7 +438,7 @@ enum PersonalHealthTimelineEngine {
 
     private static func buildSymptomInsights(tags: [String], blocks: [HourBlock], checkIn: DailyCheckIn, symptomLogs: [SymptomLog] = []) -> [String] {
         var notes: [String] = []
-        let tagNames = tags.compactMap { symptomLabels[$0] }
+        let tagNames = tags.compactMap { tag in symptomLabels[tag].map { Tr.t($0) } }
         let label = tagNames.isEmpty ? tags.joined(separator: ", ") : tagNames.joined(separator: ", ")
 
         let sleepBlocks = blocks.filter(\.isAsleep)
@@ -450,20 +450,20 @@ enum PersonalHealthTimelineEngine {
 
         if let onset = earliestOnset, let hour = onsetHour {
             let timeStr = onset.onsetDate.formatted(date: .omitted, time: .shortened)
-            let symptomName = symptomLabels[onset.tag] ?? onset.tag
-            notes.append("You logged \(symptomName.lowercased()) starting at \(timeStr) — scanning what happened in the hours before \(blocks[min(hour, 23)].label):")
+            let symptomName = symptomLabels[onset.tag].map { Tr.t($0) } ?? onset.tag
+            notes.append(Tr.f("You logged %@ starting at %@ — scanning what happened in the hours before %@:", symptomName.lowercased(), timeStr, blocks[min(hour, 23)].label))
         } else {
-            notes.append("You flagged \(label) today — here's what your data shows that could be related:")
+            notes.append(Tr.f("You flagged %@ today — here's what your data shows that could be related:", label))
         }
 
         if tags.contains("headache") || tags.contains("feeling_unwell") || tags.contains("nausea") || tags.contains("dizziness") || tags.contains("fatigue") || tags.contains("brain_fog") || tags.contains("anxiety") || tags.contains("eye_strain") {
             var triggers: [String] = []
             let scanEnd = onsetHour ?? min(Calendar.current.component(.hour, from: .now), 23)
-            let beforeOnset = onsetHour != nil ? " before onset" : ""
+            let beforeOnset = onsetHour != nil ? Tr.t(" before onset") : ""
 
             // -- Overnight / daily factors --
             if let sleep = sleepHours, sleep < 7 {
-                triggers.append("Short sleep (~\(Int(sleep))h) — under 7h raises headache risk (Boardman et al. 2020)")
+                triggers.append(Tr.f("Short sleep (~%lldh) — under 7h raises headache risk (Boardman et al. 2020)", Int(sleep)))
             }
 
             // -- Hour-by-hour timeline scan --
@@ -478,16 +478,16 @@ enum PersonalHealthTimelineEngine {
                 }
             }
             if longestWaterGap.hours >= 3 {
-                triggers.append("\(longestWaterGap.hours)h without water (\(blocks[longestWaterGap.startHour].label)–\(blocks[min(longestWaterGap.endHour, 23)].label))\(beforeOnset) — dehydration is the most common modifiable headache trigger (Blau et al. 2004)")
+                triggers.append(Tr.f("%lldh without water (%@–%@)%@ — dehydration is the most common modifiable headache trigger (Blau et al. 2004)", longestWaterGap.hours, blocks[longestWaterGap.startHour].label, blocks[min(longestWaterGap.endHour, 23)].label, beforeOnset))
             } else if totalWater < 500 {
-                triggers.append("Very low water intake so far (\(totalWater)ml)")
+                triggers.append(Tr.f("Very low water intake so far (%lldml)", totalWater))
             }
 
             // Meal gaps: find longest stretch without food, focused on pre-onset window
             let mealHourIndices = blocks.enumerated().filter { !$0.element.meals.isEmpty && $0.offset <= scanEnd }.map(\.offset)
             if mealHourIndices.isEmpty {
-                let mealNote = onsetHour != nil ? "No meals logged before symptom onset" : "No meals logged today"
-                triggers.append("\(mealNote) — fasting drops blood glucose, a direct headache trigger")
+                let mealNote = onsetHour != nil ? Tr.t("No meals logged before symptom onset") : Tr.t("No meals logged today")
+                triggers.append(Tr.f("%@ — fasting drops blood glucose, a direct headache trigger", mealNote))
             } else {
                 let wakeHour = sleepBlocks.last.map { $0.hour + 1 } ?? 7
                 let mealCheckpoints = [wakeHour] + mealHourIndices
@@ -503,7 +503,7 @@ enum PersonalHealthTimelineEngine {
                     longestMealGap = (mealHourIndices.last ?? wakeHour, scanEnd, trailingGap)
                 }
                 if longestMealGap.hours >= 4 {
-                    triggers.append("\(longestMealGap.hours)h gap between meals (\(blocks[longestMealGap.startHour].label)–\(blocks[min(longestMealGap.endHour, 23)].label))\(beforeOnset) — prolonged fasting triggers tension headaches via blood sugar dips")
+                    triggers.append(Tr.f("%lldh gap between meals (%@–%@)%@ — prolonged fasting triggers tension headaches via blood sugar dips", longestMealGap.hours, blocks[longestMealGap.startHour].label, blocks[min(longestMealGap.endHour, 23)].label, beforeOnset))
                 }
             }
 
@@ -513,8 +513,8 @@ enum PersonalHealthTimelineEngine {
                 let baseline = hrBlocks.compactMap(\.avgHR).reduce(0, +) / Double(hrBlocks.count)
                 let peakBlock = hrBlocks.max { ($0.avgHR ?? 0) < ($1.avgHR ?? 0) }
                 if let peak = peakBlock, let peakHR = peak.avgHR, peakHR - baseline >= 10 {
-                    let context = peak.events.isEmpty ? "" : " (during \(peak.events.first?.title ?? "an event"))"
-                    triggers.append("HR spiked to ~\(Int(peakHR))bpm at \(peak.label)\(context) — \(Int(peakHR - baseline))bpm above your day's average. Stress-driven HR elevation is a recognized tension headache pathway")
+                    let context = peak.events.isEmpty ? "" : Tr.f(" (during %@)", peak.events.first?.title ?? Tr.t("an event"))
+                    triggers.append(Tr.f("HR spiked to ~%lldbpm at %@%@ — %lldbpm above your day's average. Stress-driven HR elevation is a recognized tension headache pathway", Int(peakHR), peak.label, context, Int(peakHR - baseline)))
                 }
             }
 
@@ -522,14 +522,14 @@ enum PersonalHealthTimelineEngine {
             let preOnsetBlocks = onsetHour != nil ? Array(blocks.prefix(scanEnd + 1)) : blocks
             let busyStretch = findBusiestStretch(preOnsetBlocks)
             if let stretch = busyStretch, stretch.eventCount >= 3 {
-                triggers.append("\(stretch.eventCount) events packed into \(blocks[stretch.startHour].label)–\(blocks[stretch.endHour].label)\(beforeOnset) — sustained screen time and cognitive load compound headache risk")
+                triggers.append(Tr.f("%lld events packed into %@–%@%@ — sustained screen time and cognitive load compound headache risk", stretch.eventCount, blocks[stretch.startHour].label, blocks[stretch.endHour].label, beforeOnset))
             }
 
             // Noise: flag loud hours with timestamps
             let loudHours = blocks.filter(\.isLoudHour)
             if !loudHours.isEmpty {
                 let loudLabels = loudHours.prefix(3).map(\.label).joined(separator: ", ")
-                triggers.append("\(loudHours.count)h of elevated noise (70dB+) at \(loudLabels) — sustained noise raises cortisol and muscle tension")
+                triggers.append(Tr.f("%lldh of elevated noise (70dB+) at %@ — sustained noise raises cortisol and muscle tension", loudHours.count, loudLabels))
             }
 
             // Weather: check for pressure/temperature changes
@@ -538,12 +538,12 @@ enum PersonalHealthTimelineEngine {
                let afternoon = weatherBlocks.first(where: { $0.hour >= 12 && $0.hour <= 15 })?.weather {
                 let tempDelta = abs(afternoon.temperatureC - morning.temperatureC)
                 if tempDelta >= 8 {
-                    triggers.append("Temperature swung \(Int(tempDelta))°C between morning and afternoon — large thermal shifts are a known migraine trigger (Hoffmann et al. 2015)")
+                    triggers.append(Tr.f("Temperature swung %lld°C between morning and afternoon — large thermal shifts are a known migraine trigger (Hoffmann et al. 2015)", Int(tempDelta)))
                 }
             }
 
             if triggers.isEmpty {
-                notes.append("No obvious triggers found in today's data — could be cumulative factors from prior days, or something not tracked here (barometric pressure, caffeine withdrawal, screen brightness).")
+                notes.append(Tr.t("No obvious triggers found in today's data — could be cumulative factors from prior days, or something not tracked here (barometric pressure, caffeine withdrawal, screen brightness)."))
             } else {
                 for t in triggers { notes.append(t) }
             }
@@ -554,7 +554,7 @@ enum PersonalHealthTimelineEngine {
             if let first = mealHours.first, let last = mealHours.last, mealHours.count >= 2 {
                 let spread = last - first
                 if spread <= 4 {
-                    notes.append("Meals were clustered within \(spread)h (\(blocks[first].label)–\(blocks[last].label)) — spacing them more evenly can reduce GI load.")
+                    notes.append(Tr.f("Meals were clustered within %lldh (%@–%@) — spacing them more evenly can reduce GI load.", spread, blocks[first].label, blocks[last].label))
                 }
             }
             // Check for large meal followed by HR elevation
@@ -564,32 +564,32 @@ enum PersonalHealthTimelineEngine {
                 if let postAvg = postMealHR.isEmpty ? nil : postMealHR.reduce(0, +) / Double(postMealHR.count),
                    let preAvg = preMealHR.isEmpty ? nil : preMealHR.reduce(0, +) / Double(preMealHR.count),
                    postAvg - preAvg >= 8 {
-                    notes.append("HR rose ~\(Int(postAvg - preAvg))bpm in the 2h after your \(blocks[mealHour].label) meal — could indicate a food that's harder to digest (Westerterp 2004)")
+                    notes.append(Tr.f("HR rose ~%lldbpm in the 2h after your %@ meal — could indicate a food that's harder to digest (Westerterp 2004)", Int(postAvg - preAvg), blocks[mealHour].label))
                     break
                 }
             }
         }
 
         if tags.contains("dehydrated") {
-            notes.append("Water logged so far: \(totalWater)ml. Aim for at least 2L across the day, adjusted up for activity and heat.")
+            notes.append(Tr.f("Water logged so far: %lldml. Aim for at least 2L across the day, adjusted up for activity and heat.", totalWater))
         }
 
         if tags.contains("motivation_low") {
             if let sleep = sleepHours, sleep < 6 {
-                notes.append("Only ~\(Int(sleep))h of sleep — motivation tracks closely with sleep quality (Pilcher & Huffcutt 1996 meta-analysis).")
+                notes.append(Tr.f("Only ~%lldh of sleep — motivation tracks closely with sleep quality (Pilcher & Huffcutt 1996 meta-analysis).", Int(sleep)))
             }
             if checkIn.soreness >= 4 {
-                notes.append("High soreness (\(checkIn.soreness)/5) — accumulated fatigue can suppress motivation. Consider a lighter session or active recovery.")
+                notes.append(Tr.f("High soreness (%lld/5) — accumulated fatigue can suppress motivation. Consider a lighter session or active recovery.", checkIn.soreness))
             }
         }
 
         if tags.contains("shoulder_pain") || tags.contains("back_tight") || tags.contains("wrist_pain") || tags.contains("knee_pain") {
-            let painLabel = tags.compactMap { symptomLabels[$0] }.first ?? "pain"
+            let painLabel = tags.compactMap { tag in symptomLabels[tag].map { Tr.t($0) } }.first ?? Tr.t("pain")
             if checkIn.soreness >= 4 {
-                notes.append("Soreness at \(checkIn.soreness)/5 alongside \(painLabel.lowercased()) — could be DOMS from recent training or cumulative load.")
+                notes.append(Tr.f("Soreness at %lld/5 alongside %@ — could be DOMS from recent training or cumulative load.", checkIn.soreness, painLabel.lowercased()))
             }
             if let sleep = sleepHours, sleep < 6 {
-                notes.append("Short sleep (~\(Int(sleep))h) impairs tissue repair — recovery quality drops significantly below 7h (Dattilo et al. 2011)")
+                notes.append(Tr.f("Short sleep (~%lldh) impairs tissue repair — recovery quality drops significantly below 7h (Dattilo et al. 2011)", Int(sleep)))
             }
         }
 

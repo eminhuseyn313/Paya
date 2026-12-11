@@ -40,8 +40,8 @@ enum LifestyleReminderScheduler {
         apply(
             Reminder(
                 category: .supplement, idPrefix: "lifestyle_supp", hour: 20, minute: 0,
-                title: "Supplement check 💊",
-                body: "Some of today's stack is still unchecked — knock it out before the day ends.",
+                title: Tr.t("Supplement check 💊"),
+                body: Tr.t("Some of today's stack is still unchecked — knock it out before the day ends."),
                 destination: .nutrition
             ),
             condition: supplementsOutstanding, profile: profile, context: context
@@ -54,8 +54,8 @@ enum LifestyleReminderScheduler {
             Reminder(
                 category: .hydration, idPrefix: "lifestyle_water",
                 hour: LifestyleReminderSettings.hydrationCheckHour, minute: 0,
-                title: "Hydration check 💧",
-                body: "You're under 40% of your water target — a glass now keeps the afternoon on track.",
+                title: Tr.t("Hydration check 💧"),
+                body: Tr.t("You're under 40% of your water target — a glass now keeps the afternoon on track."),
                 destination: .health
             ),
             condition: waterBehind, profile: profile, context: context
@@ -78,8 +78,8 @@ enum LifestyleReminderScheduler {
         apply(
             Reminder(
                 category: .meal, idPrefix: "lifestyle_meal", hour: 18, minute: 30,
-                title: "Protein check 🍽️",
-                body: "You're under 60% of your protein target — dinner is the catch-up window.",
+                title: Tr.t("Protein check 🍽️"),
+                body: Tr.t("You're under 60% of your protein target — dinner is the catch-up window."),
                 destination: .nutrition
             ),
             condition: proteinBehind, profile: profile, context: context
@@ -97,8 +97,8 @@ enum LifestyleReminderScheduler {
         apply(
             Reminder(
                 category: .weighIn, idPrefix: "lifestyle_weigh", hour: 9, minute: 0,
-                title: "Weekly weigh-in ⚖️",
-                body: "It's been a week since your last weigh-in — morning is the most consistent time.",
+                title: Tr.t("Weekly weigh-in ⚖️"),
+                body: Tr.t("It's been a week since your last weigh-in — morning is the most consistent time."),
                 destination: .home
             ),
             condition: weighInDue, profile: profile, context: context
@@ -124,10 +124,10 @@ enum LifestyleReminderScheduler {
             return (hour, 0, i % 2 == 0)
         }
         for (index, slot) in eyeCareSlots.enumerated() {
-            let title = slot.isDropReminder ? "Eye drops 👁️" : "20-20-20 break 👁️"
+            let title = slot.isDropReminder ? Tr.t("Eye drops 👁️") : Tr.t("20-20-20 break 👁️")
             let body = slot.isDropReminder
-                ? "A good time for lubricating eye drops if you use them — especially on a long screen day."
-                : "Look at something 20 feet away for 20 seconds — the American Optometric Association's rule of thumb for reducing digital eye strain."
+                ? Tr.t("A good time for lubricating eye drops if you use them — especially on a long screen day.")
+                : Tr.t("Look at something 20 feet away for 20 seconds — the American Optometric Association's rule of thumb for reducing digital eye strain.")
             apply(
                 Reminder(
                     category: .eyeCare, idPrefix: "lifestyle_eyecare_\(index)", hour: slot.hour, minute: slot.minute,
@@ -152,8 +152,8 @@ enum LifestyleReminderScheduler {
                 category: .circadian, idPrefix: "lifestyle_circadian",
                 hour: LifestyleReminderSettings.morningLightHour,
                 minute: LifestyleReminderSettings.morningLightMinute,
-                title: "Morning light ☀️",
-                body: "A few minutes outside now does more for tonight's sleep than the same minutes later in the day — bright morning light is the strongest daily anchor for your circadian rhythm.",
+                title: Tr.t("Morning light ☀️"),
+                body: Tr.t("A few minutes outside now does more for tonight's sleep than the same minutes later in the day — bright morning light is the strongest daily anchor for your circadian rhythm."),
                 destination: .health
             ),
             condition: true, profile: profile, context: context
@@ -172,8 +172,8 @@ enum LifestyleReminderScheduler {
             apply(
                 Reminder(
                     category: .medication, idPrefix: "lifestyle_med_\(medication.id.uuidString)", hour: 9, minute: 30,
-                    title: "\(medication.name) is due 💊",
-                    body: "\(medication.dose) · \(medication.frequency.displayName) — mark it taken once you've had it.",
+                    title: Tr.f("%@ is due 💊", medication.name),
+                    body: Tr.f("%@ · %@ — mark it taken once you've had it.", medication.dose, Tr.t(medication.frequency.displayName)),
                     destination: .health
                 ),
                 condition: due, profile: profile, context: context
@@ -183,8 +183,8 @@ enum LifestyleReminderScheduler {
             apply(
                 Reminder(
                     category: .medication, idPrefix: "lifestyle_medfollow_\(medication.id.uuidString)", hour: 10, minute: 0,
-                    title: "Did you take \(medication.name)?",
-                    body: "Still not marked as taken — log it if you've had it.",
+                    title: Tr.f("Did you take %@?", medication.name),
+                    body: Tr.t("Still not marked as taken — log it if you've had it."),
                     destination: .health
                 ),
                 condition: due, profile: profile, context: context, quietInbox: true
@@ -197,8 +197,8 @@ enum LifestyleReminderScheduler {
                     apply(
                         Reminder(
                             category: .medication, idPrefix: "lifestyle_med_\(medication.id.uuidString)", hour: 9, minute: 30,
-                            title: "\(medication.name) is due 💊",
-                            body: "\(medication.dose) · \(medication.frequency.displayName) — mark it taken once you've had it.",
+                            title: Tr.f("%@ is due 💊", medication.name),
+                            body: Tr.f("%@ · %@ — mark it taken once you've had it.", medication.dose, Tr.t(medication.frequency.displayName)),
                             destination: .health
                         ),
                         condition: true, profile: profile, context: context,

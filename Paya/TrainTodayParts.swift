@@ -128,32 +128,24 @@ struct TodayMuscleMap: View {
     }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            BodyFigureView(isFront: true, regionColors: regions, fillOpacity: 0.65, height: 120)
-            BodyFigureView(isFront: false, regionColors: regions, fillOpacity: 0.65, height: 120)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(Tr.t("Muscles today"))
-                    .font(.pulse(size: 13, weight: .bold))
-                    .foregroundColor(Pulse.textSecondary)
-                ForEach(Array(muscleNames.prefix(5)), id: \.self) { name in
-                    HStack(alignment: .top, spacing: 6) {
-                        Circle().fill(color).frame(width: 8, height: 8).padding(.top, 5)
-                        Text(verbatim: name)
-                            .font(.pulse(size: 14, weight: .semibold))
-                            .foregroundColor(Pulse.textPrimary)
-                            .lineLimit(2)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                if muscleNames.count > 5 {
-                    Text("+\(muscleNames.count - 5)")
-                        .font(.pulse(size: 13, weight: .semibold))
-                        .foregroundColor(Pulse.textTertiary)
-                }
+        MuscleMapPro(intensity: proIntensity, mode: .today, sets: proCounts, figureHeight: 150)
+    }
+
+    private var proCounts: [String: Int] {
+        var out: [String: Int] = [:]
+        for ex in exercises {
+            for part in ex.muscleGroup.components(separatedBy: " · ") {
+                let g = part.trimmingCharacters(in: .whitespaces)
+                if !g.isEmpty { out[g, default: 0] += 1 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .accessibilityElement(children: .combine)
+        return out
+    }
+
+    private var proIntensity: [String: Double] {
+        let counts = proCounts
+        let top = Double(max(1, counts.values.max() ?? 1))
+        return counts.mapValues { max(0.45, Double($0) / top) }
     }
 }
 

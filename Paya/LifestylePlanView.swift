@@ -141,16 +141,16 @@ struct LifestylePlanView: View {
     private func statPill(value: String, unit: String, label: String) -> some View {
         VStack(spacing: 2) {
             HStack(spacing: 2) {
-                Text(value)
+                Text(Tr.t(value))
                     .font(.pulse(size: 16, weight: .bold, design: .rounded))
                     .foregroundColor(Pulse.textPrimary)
                 if !unit.isEmpty {
-                    Text(unit)
+                    Text(Tr.t(unit))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
-            Text(label)
+            Text(Tr.t(label))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
@@ -186,10 +186,10 @@ struct LifestylePlanView: View {
                     .frame(width: 20)
 
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Protein: \(Int(profile.proteinTargetG))g/day")
+                    Text(Tr.f("Protein: %lldg/day", Int(profile.proteinTargetG)))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textPrimary)
-                    Text("\(String(format: "%.1f", profile.proteinTargetG / max(1, profile.currentWeightKg)))g per kg body weight — Morton et al. 2018")
+                    Text(Tr.f("%@g per kg body weight — Morton et al. 2018", String(format: "%.1f", profile.proteinTargetG / max(1, profile.currentWeightKg))))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -211,7 +211,7 @@ struct LifestylePlanView: View {
             Text("\(calories)")
                 .font(.pulse(size: 20, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textPrimary)
-            Text(label)
+            Text(Tr.t(label))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
@@ -229,28 +229,28 @@ struct LifestylePlanView: View {
             switch profile.goal {
             case .fatLoss:
                 return [
-                    ("clock.fill", "Front-load protein at breakfast to reduce hunger"),
-                    ("figure.walk", "Aim for 10,000 steps a day to burn a little more")
+                    ("clock.fill", Tr.t("Front-load protein at breakfast to reduce hunger")),
+                    ("figure.walk", Tr.t("Aim for 10,000 steps a day to burn a little more"))
                 ]
             case .hypertrophy:
                 return [
-                    ("clock.fill", "Eat within 2h pre/post-training for MPS window"),
-                    ("moon.fill", "Casein-rich food before bed for overnight synthesis")
+                    ("clock.fill", Tr.t("Eat within 2h pre/post-training for MPS window")),
+                    ("moon.fill", Tr.t("Casein-rich food before bed for overnight synthesis"))
                 ]
             case .strength:
                 return [
-                    ("bolt.fill", "Carbs 60-90 min pre-training for glycogen stores"),
-                    ("clock.fill", "30-40g protein post-training within 60 min")
+                    ("bolt.fill", Tr.t("Carbs 60-90 min pre-training for glycogen stores")),
+                    ("clock.fill", Tr.t("30-40g protein post-training within 60 min"))
                 ]
             case .endurance:
                 return [
-                    ("bolt.fill", "Carb-load (7-10g/kg) before long sessions"),
-                    ("drop.fill", "Electrolytes during sessions > 60 min")
+                    ("bolt.fill", Tr.t("Carb-load (7-10g/kg) before long sessions")),
+                    ("drop.fill", Tr.t("Electrolytes during sessions > 60 min"))
                 ]
             case .stayFit:
                 return [
-                    ("clock.fill", "Consistent meal timing supports circadian rhythm"),
-                    ("leaf.fill", "Emphasize whole foods over supplements")
+                    ("clock.fill", Tr.t("Consistent meal timing supports circadian rhythm")),
+                    ("leaf.fill", Tr.t("Emphasize whole foods over supplements"))
                 ]
             }
         }()
@@ -262,7 +262,7 @@ struct LifestylePlanView: View {
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.nutrition)
                         .frame(width: 16)
-                    Text(tip.text)
+                    Text(Tr.t(tip.text))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                     Spacer()
@@ -277,7 +277,7 @@ struct LifestylePlanView: View {
         VStack(alignment: .leading, spacing: 10) {
             sectionHeader(icon: "flame.fill", title: "Your Protein Sources", color: Pulse.energy)
 
-            Text("Best options for \(profile.dietPreference.displayName.lowercased()) diet")
+            Text(Tr.f("Best options for %@ diet", Tr.t(profile.dietPreference.displayName).lowercased()))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
 
@@ -327,13 +327,13 @@ struct LifestylePlanView: View {
                         .font(.pulse(size: 18))
                         .frame(width: 28)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(supp.name)
+                        Text(Tr.t(supp.name))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
-                        Text(supp.dosage)
+                        Text(Tr.t(supp.dosage))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
-                        Text(supp.evidence)
+                        Text(Tr.t(supp.evidence))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
@@ -358,42 +358,42 @@ struct LifestylePlanView: View {
 
         // Creatine — universal recommendation (ISSN position stand, Kreider et al. 2017)
         supps.append(SupplementRec(
-            name: "Creatine Monohydrate",
+            name: Tr.t("Creatine Monohydrate"),
             emoji: "💊",
-            dosage: "3–5g daily, any time",
-            evidence: "ISSN: strongest evidence for strength & lean mass (Kreider 2017)"
+            dosage: Tr.t("3–5g daily, any time"),
+            evidence: Tr.t("ISSN: strongest evidence for strength & lean mass (Kreider 2017)")
         ))
 
         // Vitamin D — near-universal deficiency
         supps.append(SupplementRec(
-            name: "Vitamin D3",
+            name: Tr.t("Vitamin D3"),
             emoji: "☀️",
-            dosage: "1000–2000 IU daily",
-            evidence: "Widespread deficiency; supports immune & bone health (Holick 2007)"
+            dosage: Tr.t("1000–2000 IU daily"),
+            evidence: Tr.t("Widespread deficiency; supports immune & bone health (Holick 2007)")
         ))
 
         // Goal-specific
         switch profile.goal {
         case .fatLoss:
             supps.append(SupplementRec(
-                name: "Caffeine",
+                name: Tr.t("Caffeine"),
                 emoji: "☕",
-                dosage: "3–6 mg/kg pre-training",
-                evidence: "Improves performance & fat oxidation (ISSN position stand)"
+                dosage: Tr.t("3–6 mg/kg pre-training"),
+                evidence: Tr.t("Improves performance & fat oxidation (ISSN position stand)")
             ))
         case .hypertrophy, .strength:
             supps.append(SupplementRec(
-                name: "Whey Protein",
+                name: Tr.t("Whey Protein"),
                 emoji: "🥤",
-                dosage: "20–40g post-training",
-                evidence: "Convenient way to hit protein target (Morton 2018)"
+                dosage: Tr.t("20–40g post-training"),
+                evidence: Tr.t("Convenient way to hit protein target (Morton 2018)")
             ))
         case .endurance:
             supps.append(SupplementRec(
-                name: "Electrolyte Mix",
+                name: Tr.t("Electrolyte Mix"),
                 emoji: "💧",
-                dosage: "During sessions > 60 min",
-                evidence: "Maintains performance in prolonged exercise (ACSM)"
+                dosage: Tr.t("During sessions > 60 min"),
+                evidence: Tr.t("Maintains performance in prolonged exercise (ACSM)")
             ))
         case .stayFit:
             break
@@ -402,20 +402,20 @@ struct LifestylePlanView: View {
         // Omega-3 for inflammatory conditions
         if profile.hasInflammatoryCondition {
             supps.append(SupplementRec(
-                name: "Omega-3 (EPA/DHA)",
+                name: Tr.t("Omega-3 (EPA/DHA)"),
                 emoji: "🐟",
-                dosage: "2–3g EPA+DHA daily",
-                evidence: "Anti-inflammatory, joint health (Calder 2017)"
+                dosage: Tr.t("2–3g EPA+DHA daily"),
+                evidence: Tr.t("Anti-inflammatory, joint health (Calder 2017)")
             ))
         }
 
         // Vegan-specific
         if profile.dietPreference == .vegan {
             supps.append(SupplementRec(
-                name: "Vitamin B12",
+                name: Tr.t("Vitamin B12"),
                 emoji: "🔴",
-                dosage: "250–500 mcg daily",
-                evidence: "Essential — not available in plant foods (ISSN)"
+                dosage: Tr.t("250–500 mcg daily"),
+                evidence: Tr.t("Essential — not available in plant foods (ISSN)")
             ))
         }
 
@@ -431,7 +431,7 @@ struct LifestylePlanView: View {
             // Sleep
             recoveryRow(
                 emoji: "😴",
-                title: "Sleep Target: \(String(format: "%.0f", profile.sleepTargetHours))h/night",
+                title: Tr.f("Sleep Target: %@h/night", String(format: "%.0f", profile.sleepTargetHours)),
                 detail: sleepAdvice
             )
 
@@ -440,7 +440,7 @@ struct LifestylePlanView: View {
             // Stress
             recoveryRow(
                 emoji: "🧘",
-                title: "Stress Level: \(profile.stressLevel)/5",
+                title: Tr.f("Stress Level: %lld/5", Int(profile.stressLevel)),
                 detail: stressAdvice
             )
 
@@ -449,7 +449,7 @@ struct LifestylePlanView: View {
             // Training frequency
             recoveryRow(
                 emoji: "📅",
-                title: "\(profile.preferredTrainingDaysPerWeek) training days/week",
+                title: Tr.f("%lld training days/week", Int(profile.preferredTrainingDaysPerWeek)),
                 detail: recoveryFrequencyAdvice
             )
         }
@@ -476,37 +476,37 @@ struct LifestylePlanView: View {
 
     private var sleepAdvice: String {
         if profile.sleepTargetHours < 7 {
-            return "Below the 7–9h recommendation (Walker 2017). Prioritize extending sleep — it directly impacts recovery and muscle protein synthesis."
+            return Tr.t("Below the 7–9h recommendation (Walker 2017). Prioritize extending sleep — it directly impacts recovery and muscle protein synthesis.")
         } else if profile.sleepTargetHours >= 9 {
-            return "Excellent target. Consistent timing matters more than duration — keep wake time within ±30 min daily."
+            return Tr.t("Excellent target. Consistent timing matters more than duration — keep wake time within ±30 min daily.")
         } else {
-            return "Solid target. Cool room (65–68°F), no screens 30 min before bed, consistent schedule."
+            return Tr.t("Solid target. Cool room (65–68°F), no screens 30 min before bed, consistent schedule.")
         }
     }
 
     private var stressAdvice: String {
         switch profile.stressLevel {
         case 1...2:
-            return "Low stress — great for recovery. Maintain with regular movement breaks and social connection."
+            return Tr.t("Low stress — great for recovery. Maintain with regular movement breaks and social connection.")
         case 3:
-            return "Moderate stress. Consider 10 min daily meditation or breathing exercises — it may help your heart rate variability within 2 weeks."
+            return Tr.t("Moderate stress. Consider 10 min daily meditation or breathing exercises — it may help your heart rate variability within 2 weeks.")
         case 4...5:
-            return "A stressful week can slow recovery. Consider a lighter week. Walking and slow breathing can help."
+            return Tr.t("A stressful week can slow recovery. Consider a lighter week. Walking and slow breathing can help.")
         default:
-            return "Monitor how you feel — adjust training intensity based on daily energy and soreness."
+            return Tr.t("Monitor how you feel — adjust training intensity based on daily energy and soreness.")
         }
     }
 
     private var recoveryFrequencyAdvice: String {
         switch profile.preferredTrainingDaysPerWeek {
         case 1...2:
-            return "Focus on full-body sessions to maximize stimulus per workout. Active recovery on off days — walking, mobility work."
+            return Tr.t("Focus on full-body sessions to maximize stimulus per workout. Active recovery on off days — walking, mobility work.")
         case 3...4:
-            return "Good balance of stimulus and recovery. Ensure at least 48h between training the same muscle group."
+            return Tr.t("Good balance of stimulus and recovery. Ensure at least 48h between training the same muscle group.")
         case 5...6:
-            return "You train often. Sleep and food matter more. Consider an easier week every 4–6 weeks."
+            return Tr.t("You train often. Sleep and food matter more. Consider an easier week every 4–6 weeks.")
         default:
-            return "Adjust training to match your recovery capacity — quality over quantity."
+            return Tr.t("Adjust training to match your recovery capacity — quality over quantity.")
         }
     }
 
@@ -553,8 +553,8 @@ struct LifestylePlanView: View {
                         Image(systemName: "sparkles")
                     }
                     Text(profile.cachedLifestylePlan == nil
-                         ? "Get personalized AI coaching"
-                         : "Refresh AI coaching")
+                         ? Tr.t("Get personalized AI coaching")
+                         : Tr.t("Refresh AI coaching"))
                         .font(.pulse(.caption))
                 }
                 .foregroundColor(Pulse.aiText)
@@ -573,7 +573,7 @@ struct LifestylePlanView: View {
             .padding(.horizontal, 20)
 
             if let errorText {
-                Text(errorText)
+                Text(Tr.t(errorText))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.criticalText)
                     .padding(.horizontal, 20)
@@ -587,7 +587,7 @@ struct LifestylePlanView: View {
         HStack(spacing: 8) {
             Image(systemName: icon)
                 .foregroundColor(color)
-            Text(title)
+            Text(Tr.t(title))
                 .font(.pulse(size: 15, weight: .bold))
                 .foregroundColor(Pulse.textPrimary)
         }
@@ -601,7 +601,7 @@ struct LifestylePlanView: View {
             try? modelContext.save()
             showCoachNotes = true
         } else {
-            errorText = AIService.shared.lastError ?? "Couldn't generate coaching — check connection."
+            errorText = AIService.shared.lastError ?? Tr.t("Couldn't generate coaching — check connection.")
         }
         isGenerating = false
     }

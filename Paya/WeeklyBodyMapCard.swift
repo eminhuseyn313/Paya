@@ -35,6 +35,31 @@ struct WeeklyBodyMapCard: View {
         return result
     }
 
+    /// 0...1 per muscle group for MuscleMapPro: sets against the top of the growth range.
+    private var proIntensity: [String: Double] {
+        var out: [String: Double] = [:]
+        for mv in volumes {
+            out[mv.muscleGroup] = min(1, max(0.15, Double(mv.sets) / Double(max(1, mv.landmark.mavHigh))))
+        }
+        return out
+    }
+
+    private var proLastTrained: [String: Date] {
+        var out: [String: Date] = [:]
+        let weekAgo = Calendar.current.date(byAdding: .day, value: -7, to: .now) ?? .now
+        for session in sessions where session.isCompleted && session.date >= weekAgo {
+            let worked = Set(MuscleWork.sets(for: session).keys)
+            for mv in volumes {
+                let regions = Set(MuscleActivationEngine.regions(for: mv.muscleGroup))
+                if !regions.isDisjoint(with: worked) {
+                    if let d = out[mv.muscleGroup] { out[mv.muscleGroup] = max(d, session.date) }
+                    else { out[mv.muscleGroup] = session.date }
+                }
+            }
+        }
+        return out
+    }
+
     /// Regions to flag with a warning dot — a mobility score of 1 (tight)
     /// on shoulders/hips, or logged joint pain today. Deliberately narrow:
     /// this is a nudge to look closer, not a diagnosis.
@@ -61,36 +86,18 @@ struct WeeklyBodyMapCard: View {
                         .foregroundColor(Pulse.textPrimary)
                     CardInfoButton(
                         title: "Weekly Body Map",
-                        explanation: "Sets from the last 7 days: 1 for a movement's main muscles, half for helpers. Colours compare them with rule-of-thumb weekly ranges (Renaissance Periodization): gray = under, green = growing, orange = high, red = very high. Warning dots mark areas flagged by your mobility check-in or joint pain log, not a diagnosis."
+                        explanation: "Sets from the last 7 days: 1 for a movement's main muscles, half for helpers. Darker violet means more sets compared with a typical weekly range (Renaissance Periodization). Tap a muscle or a chip for details. Warning dots mark areas flagged by your mobility check-in or joint pain log, not a diagnosis."
                     )
                     Spacer()
                 }
 
-                HStack(spacing: 24) {
-                    Spacer()
-                    VStack(spacing: 4) {
-                        ZStack {
-                            BodyFigureView(isFront: true, regionColors: regionColors, height: 200)
-                            warningOverlay(isFront: true)
-                        }
-                        Text(Tr.t("Front")).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
-                    }
-                    VStack(spacing: 4) {
-                        ZStack {
-                            BodyFigureView(isFront: false, regionColors: regionColors, height: 200)
-                            warningOverlay(isFront: false)
-                        }
-                        Text(Tr.t("Back")).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
-                    }
-                    Spacer()
-                }
-
-                HStack(spacing: 8) {
-                    legendDot("9CA3AF", "Under")
-                    legendDot("059669", "Growing")
-                    legendDot("D97706", "High")
-                    legendDot("EA580C", "Above range")
-                }
+                MuscleMapPro(
+                    intensity: proIntensity,
+                    mode: .week,
+                    sets: Dictionary(uniqueKeysWithValues: volumes.map { ($0.muscleGroup, $0.sets) }),
+                    lastTrained: proLastTrained,
+                    figureOverlay: { isFront in AnyView(warningOverlay(isFront: isFront)) }
+                )
 
                 if !flaggedRegions.isEmpty {
                     HStack(spacing: 6) {

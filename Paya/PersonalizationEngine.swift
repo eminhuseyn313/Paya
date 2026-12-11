@@ -17,9 +17,9 @@ enum ExperienceLevel: String, CaseIterable, Codable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .beginner: return "New to training"
-        case .intermediate: return "1–3 years consistent"
-        case .advanced: return "3+ years consistent"
+        case .beginner: return Tr.t("New to training")
+        case .intermediate: return Tr.t("1–3 years consistent")
+        case .advanced: return Tr.t("3+ years consistent")
         }
     }
 
@@ -41,17 +41,17 @@ enum EquipmentAccess: String, CaseIterable, Codable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .fullGym: return "Full gym"
-        case .homeDumbbells: return "Dumbbells at home"
-        case .bodyweightOnly: return "Bodyweight only"
+        case .fullGym: return Tr.t("Full gym")
+        case .homeDumbbells: return Tr.t("Dumbbells at home")
+        case .bodyweightOnly: return Tr.t("Bodyweight only")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .fullGym: return "Machines, cables, barbells, everything"
-        case .homeDumbbells: return "Dumbbells (and maybe a bench), no machines"
-        case .bodyweightOnly: return "No equipment at all"
+        case .fullGym: return Tr.t("Machines, cables, barbells, everything")
+        case .homeDumbbells: return Tr.t("Dumbbells (and maybe a bench), no machines")
+        case .bodyweightOnly: return Tr.t("No equipment at all")
         }
     }
 
@@ -80,10 +80,10 @@ enum DietPreference: String, CaseIterable, Codable, Identifiable {
 
     var subtitle: String {
         switch self {
-        case .omnivore: return "Eats everything"
-        case .vegetarian: return "No meat or fish"
-        case .vegan: return "No animal products at all"
-        case .pescatarian: return "Fish, no other meat"
+        case .omnivore: return Tr.t("Eats everything")
+        case .vegetarian: return Tr.t("No meat or fish")
+        case .vegan: return Tr.t("No animal products at all")
+        case .pescatarian: return Tr.t("Fish, no other meat")
         }
     }
 }
@@ -95,12 +95,12 @@ enum MusclePriority: String, CaseIterable, Codable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .none: return "No particular focus"
-        case .chest: return "Chest"
-        case .back: return "Back"
-        case .shoulders: return "Shoulders"
-        case .legs: return "Legs"
-        case .arms: return "Arms"
+        case .none: return Tr.t("No particular focus")
+        case .chest: return Tr.t("Chest")
+        case .back: return Tr.t("Back")
+        case .shoulders: return Tr.t("Shoulders")
+        case .legs: return Tr.t("Legs")
+        case .arms: return Tr.t("Arms")
         }
     }
 
@@ -127,12 +127,12 @@ enum InjuryArea: String, CaseIterable, Codable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .shoulder: return "Shoulder"
-        case .lowerBack: return "Lower back"
-        case .knee: return "Knee"
-        case .wrist: return "Wrist"
-        case .elbow: return "Elbow"
-        case .hip: return "Hip"
+        case .shoulder: return Tr.t("Shoulder")
+        case .lowerBack: return Tr.t("Lower back")
+        case .knee: return Tr.t("Knee")
+        case .wrist: return Tr.t("Wrist")
+        case .elbow: return Tr.t("Elbow")
+        case .hip: return Tr.t("Hip")
         }
     }
 

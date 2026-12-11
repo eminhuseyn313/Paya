@@ -80,7 +80,7 @@ struct NutritionLabelScannerView: View {
                         Image(systemName: "camera.fill.badge.ellipsis")
                             .font(.pulse(size: 44))
                             .foregroundColor(.white)
-                        Text(cameraError ?? "Camera unavailable")
+                        Text(cameraError ?? Tr.t("Camera unavailable"))
                             .font(.pulse(.bodySm))
                             .foregroundColor(.white)
                             .multilineTextAlignment(.center)
@@ -237,7 +237,7 @@ class PhotoCaptureUIView: UIView {
                 if granted {
                     self?.configureSession()
                 } else {
-                    self?.onCameraError?("Camera permission denied. Enable in Settings.")
+                    self?.onCameraError?(Tr.t("Camera permission denied. Enable in Settings."))
                 }
             }
         }
@@ -247,7 +247,7 @@ class PhotoCaptureUIView: UIView {
         let session = AVCaptureSession()
         session.sessionPreset = .photo
         guard let device = AVCaptureDevice.default(for: .video) else {
-            onCameraError?("No camera available on this device")
+            onCameraError?(Tr.t("No camera available on this device"))
             return
         }
         self.device = device
@@ -255,14 +255,14 @@ class PhotoCaptureUIView: UIView {
         do {
             let input = try AVCaptureDeviceInput(device: device)
             guard session.canAddInput(input) else {
-                onCameraError?("Could not configure camera input")
+                onCameraError?(Tr.t("Could not configure camera input"))
                 return
             }
             session.addInput(input)
 
             let output = AVCapturePhotoOutput()
             guard session.canAddOutput(output) else {
-                onCameraError?("Could not configure photo output")
+                onCameraError?(Tr.t("Could not configure photo output"))
                 return
             }
             session.addOutput(output)
@@ -280,7 +280,7 @@ class PhotoCaptureUIView: UIView {
                 session.startRunning()
             }
         } catch {
-            onCameraError?("Camera setup failed: \(error.localizedDescription)")
+            onCameraError?(Tr.f("Camera setup failed: %@", error.localizedDescription))
         }
     }
 
@@ -327,7 +327,7 @@ struct LabelScanConfirmSheet: View {
     let label: ParsedNutritionLabel
     var onConfirm: (String, Double, Double) -> Void   // name, protein, calories
 
-    @State private var name: String = "Scanned food"
+    @State private var name: String = Tr.t("Scanned food")
     @State private var caloriesText: String
     @State private var proteinText: String
 

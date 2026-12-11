@@ -82,7 +82,7 @@ struct BarcodeScannerView: View {
                         Image(systemName: "camera.fill.badge.ellipsis")
                             .font(.pulse(size: 44))
                             .foregroundColor(.white)
-                        Text(cameraError ?? "Camera unavailable")
+                        Text(cameraError ?? Tr.t("Camera unavailable"))
                             .font(.pulse(.bodySm))
                             .foregroundColor(.white)
                             .multilineTextAlignment(.center)
@@ -201,7 +201,7 @@ class ScannerUIView: UIView {
                 if granted {
                     self?.configureSession()
                 } else {
-                    self?.onCameraError?("Camera permission denied. Enable in Settings.")
+                    self?.onCameraError?(Tr.t("Camera permission denied. Enable in Settings."))
                 }
             }
         }
@@ -210,7 +210,7 @@ class ScannerUIView: UIView {
     private func configureSession() {
         let session = AVCaptureSession()
         guard let device = AVCaptureDevice.default(for: .video) else {
-            onCameraError?("No camera available on this device")
+            onCameraError?(Tr.t("No camera available on this device"))
             return
         }
         self.device = device
@@ -218,14 +218,14 @@ class ScannerUIView: UIView {
         do {
             let input = try AVCaptureDeviceInput(device: device)
             guard session.canAddInput(input) else {
-                onCameraError?("Could not configure camera input")
+                onCameraError?(Tr.t("Could not configure camera input"))
                 return
             }
             session.addInput(input)
 
             let output = AVCaptureMetadataOutput()
             guard session.canAddOutput(output) else {
-                onCameraError?("Could not configure metadata output")
+                onCameraError?(Tr.t("Could not configure metadata output"))
                 return
             }
             session.addOutput(output)
@@ -251,7 +251,7 @@ class ScannerUIView: UIView {
                 session.startRunning()
             }
         } catch {
-            onCameraError?("Camera setup failed: \(error.localizedDescription)")
+            onCameraError?(Tr.f("Camera setup failed: %@", error.localizedDescription))
         }
     }
 

@@ -259,15 +259,15 @@ struct BiologicalAgeCard: View {
 
         let summaryText: String
         if delta <= -3 {
-            summaryText = "Your biomarkers suggest physiological fitness well ahead of your age. Keep it up."
+            summaryText = Tr.t("Your biomarkers suggest physiological fitness well ahead of your age. Keep it up.")
         } else if delta < 0 {
-            summaryText = "Slightly younger than your calendar age — your recovery and cardio metrics look healthy."
+            summaryText = Tr.t("Slightly younger than your calendar age — your recovery and cardio metrics look healthy.")
         } else if delta == 0 {
-            summaryText = "Right on track — your biological markers match your chronological age."
+            summaryText = Tr.t("Right on track — your biological markers match your chronological age.")
         } else if delta <= 3 {
-            summaryText = "Slightly above your calendar age. Focus on sleep quality and consistent training."
+            summaryText = Tr.t("Slightly above your calendar age. Focus on sleep quality and consistent training.")
         } else {
-            summaryText = "Your markers suggest room for improvement. Prioritize sleep, recovery, and aerobic fitness."
+            summaryText = Tr.t("Your markers suggest room for improvement. Prioritize sleep, recovery, and aerobic fitness.")
         }
 
         bioAge = BiologicalAgeEstimate(
@@ -296,7 +296,7 @@ private struct BiologicalAgeEstimate {
     var deltaText: String {
         if delta < 0 { return Tr.f("%lld years younger", abs(delta)) }
         if delta > 0 { return Tr.f("%lld years older", delta) }
-        return "Same as calendar age"
+        return Tr.t("Same as calendar age")
     }
 
     var deltaColor: Color {

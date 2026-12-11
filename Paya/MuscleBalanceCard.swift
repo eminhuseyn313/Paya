@@ -97,9 +97,9 @@ struct MuscleBalanceCard: View {
     }
 
     private func ratioLabel(_ ratio: Double) -> String {
-        if ratio >= 0.8 && ratio <= 1.2 { return "Balanced" }
-        if ratio < 0.8 { return "Push heavy" }
-        return "Pull heavy"
+        if ratio >= 0.8 && ratio <= 1.2 { return Tr.t("Balanced") }
+        if ratio < 0.8 { return Tr.t("Push heavy") }
+        return Tr.t("Pull heavy")
     }
 
     private func ratioColor(_ ratio: Double) -> Color {
@@ -138,8 +138,8 @@ struct MuscleBalanceCard: View {
 
         if pushSets > 0 || pullSets > 0 {
             result.append(BalancePair(
-                pushGroup: "Push (upper)",
-                pullGroup: "Pull (upper)",
+                pushGroup: Tr.t("Push (upper)"),
+                pullGroup: Tr.t("Pull (upper)"),
                 pushSets: pushSets,
                 pullSets: pullSets,
                 pushNorm: pushSets / maxSets,
@@ -150,8 +150,8 @@ struct MuscleBalanceCard: View {
 
         if legPushSets > 0 || legPullSets > 0 {
             result.append(BalancePair(
-                pushGroup: "Quads/Glutes",
-                pullGroup: "Hams/Calves",
+                pushGroup: Tr.t("Quads/Glutes"),
+                pullGroup: Tr.t("Hams/Calves"),
                 pushSets: legPushSets,
                 pullSets: legPullSets,
                 pushNorm: legPushSets / maxSets,

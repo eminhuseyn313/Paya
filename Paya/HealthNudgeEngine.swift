@@ -124,18 +124,18 @@ enum HealthNudgeEngine {
         if todayWaterMl < targetMl / 2 && hour >= 14 {
             nudges.append(Nudge(
                 icon: "drop.fill",
-                title: "You're behind on water",
-                detail: "Only \(todayWaterMl)ml so far — aim for \(targetMl)ml today (\(targetMl - todayWaterMl)ml to go).",
+                title: Tr.t("You're behind on water"),
+                detail: Tr.f("Only %lldml so far — aim for %lldml today (%lldml to go).", todayWaterMl, targetMl, targetMl - todayWaterMl),
                 category: .hydration, priority: .high,
-                actionLabel: "Log water", action: .openSheet(.water)
+                actionLabel: Tr.t("Log water"), action: .openSheet(.water)
             ))
         }
 
         if conditions.contains("kidney_disease") && todayWaterMl > 2500 {
             nudges.append(Nudge(
                 icon: "exclamationmark.triangle.fill",
-                title: "Watch fluid intake",
-                detail: "With kidney disease, excess fluid can strain your kidneys. Check with your nephrologist about your daily limit.",
+                title: Tr.t("Watch fluid intake"),
+                detail: Tr.t("With kidney disease, excess fluid can strain your kidneys. Check with your nephrologist about your daily limit."),
                 category: .hydration, priority: .urgent,
                 actionLabel: nil, action: .none
             ))
@@ -146,8 +146,8 @@ enum HealthNudgeEngine {
            (sleepDisorders.contains("insomnia") || mental.contains("anxiety") || mental.contains("panic_disorder")) {
             nudges.append(Nudge(
                 icon: "cup.and.saucer.fill",
-                title: "Caffeine cutoff time",
-                detail: "You've had \(Int(todayCaffeineMg))mg caffeine — with \(sleepDisorders.contains("insomnia") ? "insomnia" : "anxiety"), avoid caffeine after 2 PM for better sleep.",
+                title: Tr.t("Caffeine cutoff time"),
+                detail: Tr.f("You've had %lldmg caffeine — with %@, avoid caffeine after 2 PM for better sleep.", Int(todayCaffeineMg), sleepDisorders.contains("insomnia") ? Tr.t("insomnia") : Tr.t("anxiety")),
                 category: .sleep, priority: .medium,
                 actionLabel: nil, action: .none
             ))
@@ -163,10 +163,10 @@ enum HealthNudgeEngine {
             if protein < target * 0.4 && hour >= 15 {
                 nudges.append(Nudge(
                     icon: "fork.knife",
-                    title: "Protein is low today",
-                    detail: "Only \(Int(protein))g of \(Int(target))g so far. Try chicken, eggs, Greek yogurt, or a protein shake to catch up.",
+                    title: Tr.t("Protein is low today"),
+                    detail: Tr.f("Only %lldg of %lldg so far. Try chicken, eggs, Greek yogurt, or a protein shake to catch up.", Int(protein), Int(target)),
                     category: .nutrition, priority: .high,
-                    actionLabel: "Log food", action: .openSheet(.food)
+                    actionLabel: Tr.t("Log food"), action: .openSheet(.food)
                 ))
             }
 
@@ -178,10 +178,10 @@ enum HealthNudgeEngine {
                    Date().timeIntervalSince(session.date) > 900 {  // at least 15min after
                     nudges.append(Nudge(
                         icon: "figure.strengthtraining.traditional",
-                        title: "Post-workout protein window",
-                        detail: "You trained recently — aim for 25-40g protein within 2 hours for optimal recovery (ISSN, Jäger 2017).",
+                        title: Tr.t("Post-workout protein window"),
+                        detail: Tr.t("You trained recently — aim for 25-40g protein within 2 hours for optimal recovery (ISSN, Jäger 2017)."),
                         category: .nutrition, priority: .medium,
-                        actionLabel: "Log food", action: .openSheet(.food)
+                        actionLabel: Tr.t("Log food"), action: .openSheet(.food)
                     ))
                 }
             }
@@ -192,8 +192,8 @@ enum HealthNudgeEngine {
                 if todaySodium > 1500 {
                     nudges.append(Nudge(
                         icon: "heart.fill",
-                        title: "Sodium is high today",
-                        detail: "\(Int(todaySodium))mg sodium so far. With hypertension, aim under 1,500mg/day (DASH guidelines).",
+                        title: Tr.t("Sodium is high today"),
+                        detail: Tr.f("%lldmg sodium so far. With hypertension, aim under 1,500mg/day (DASH guidelines).", Int(todaySodium)),
                         category: .nutrition, priority: .high,
                         actionLabel: nil, action: .none
                     ))
@@ -207,18 +207,18 @@ enum HealthNudgeEngine {
                     // Sensitive — don't emphasize numbers
                     nudges.append(Nudge(
                         icon: "heart.fill",
-                        title: "Remember to nourish yourself",
-                        detail: "Your body needs fuel to recover and feel good. Try having a balanced meal this evening.",
+                        title: Tr.t("Remember to nourish yourself"),
+                        detail: Tr.t("Your body needs fuel to recover and feel good. Try having a balanced meal this evening."),
                         category: .nutrition, priority: .medium,
                         actionLabel: nil, action: .none
                     ))
                 } else {
                     nudges.append(Nudge(
                         icon: "fork.knife",
-                        title: "Eating very light today",
-                        detail: "Only \(Int(nutrition.totalCalories)) of \(Int(calorieTarget)) kcal by evening. Severe deficits impair recovery and performance.",
+                        title: Tr.t("Eating very light today"),
+                        detail: Tr.f("Only %lld of %lld kcal by evening. Severe deficits impair recovery and performance.", Int(nutrition.totalCalories), Int(calorieTarget)),
                         category: .nutrition, priority: .medium,
-                        actionLabel: "Log food", action: .openSheet(.food)
+                        actionLabel: Tr.t("Log food"), action: .openSheet(.food)
                     ))
                 }
             }
@@ -226,10 +226,10 @@ enum HealthNudgeEngine {
             // No nutrition logged by noon
             nudges.append(Nudge(
                 icon: "fork.knife",
-                title: "No food logged today",
-                detail: "Logging meals helps Paya give you better nutrition insights. Even rough estimates help.",
+                title: Tr.t("No food logged today"),
+                detail: Tr.t("Logging meals helps Paya give you better nutrition insights. Even rough estimates help."),
                 category: .nutrition, priority: .low,
-                actionLabel: "Log food", action: .openSheet(.food)
+                actionLabel: Tr.t("Log food"), action: .openSheet(.food)
             ))
         }
 
@@ -239,8 +239,8 @@ enum HealthNudgeEngine {
         if (conditions.contains("diabetes_t1") || conditions.contains("diabetes_t2")) && !trainedToday && hour < 18 {
             nudges.append(Nudge(
                 icon: "drop.triangle.fill",
-                title: "Check glucose before training",
-                detail: "If you plan to train today, check blood sugar first. Avoid intense exercise if >250mg/dL with ketones or <100mg/dL without a snack (ADA 2024).",
+                title: Tr.t("Check glucose before training"),
+                detail: Tr.t("If you plan to train today, check blood sugar first. Avoid intense exercise if >250mg/dL with ketones or <100mg/dL without a snack (ADA 2024)."),
                 category: .exercise, priority: .medium,
                 actionLabel: nil, action: .none
             ))
@@ -251,8 +251,8 @@ enum HealthNudgeEngine {
         if recentSoreness >= 4 && !trainedToday {
             nudges.append(Nudge(
                 icon: "figure.cooldown",
-                title: "High soreness — consider active recovery",
-                detail: "You reported \(recentSoreness)/5 soreness. A 20-min walk, stretching, or foam rolling can help more than complete rest.",
+                title: Tr.t("High soreness — consider active recovery"),
+                detail: Tr.f("You reported %lld/5 soreness. A 20-min walk, stretching, or foam rolling can help more than complete rest.", recentSoreness),
                 category: .recovery, priority: .medium,
                 actionLabel: nil, action: .none
             ))
@@ -264,16 +264,16 @@ enum HealthNudgeEngine {
             if trainedToday {
                 nudges.append(Nudge(
                     icon: "star.fill",
-                    title: "You showed up — that matters",
-                    detail: "Training when energy is low takes real effort. Even a short session helps regulate mood through endorphins and BDNF release.",
+                    title: Tr.t("You showed up — that matters"),
+                    detail: Tr.t("Training when energy is low takes real effort. Even a short session helps regulate mood through endorphins and BDNF release."),
                     category: .recovery, priority: .medium,
                     actionLabel: nil, action: .none
                 ))
             } else if hour < 18 {
                 nudges.append(Nudge(
                     icon: "figure.walk",
-                    title: "Even 10 minutes helps",
-                    detail: "A short walk or gentle movement can improve mood. You don't need a full workout — anything counts today.",
+                    title: Tr.t("Even 10 minutes helps"),
+                    detail: Tr.t("A short walk or gentle movement can improve mood. You don't need a full workout — anything counts today."),
                     category: .activity, priority: .low,
                     actionLabel: nil, action: .none
                 ))
@@ -284,10 +284,10 @@ enum HealthNudgeEngine {
         if mental.contains("adhd") && !trainedToday && hour >= 10 && hour <= 16 {
             nudges.append(Nudge(
                 icon: "brain.head.profile",
-                title: "Exercise boosts focus",
-                detail: "Physical activity raises dopamine and norepinephrine — the same pathways ADHD meds target. Even 20 minutes can sharpen focus for 2-3 hours.",
+                title: Tr.t("Exercise boosts focus"),
+                detail: Tr.t("Physical activity raises dopamine and norepinephrine — the same pathways ADHD meds target. Even 20 minutes can sharpen focus for 2-3 hours."),
                 category: .exercise, priority: .low,
-                actionLabel: "Start workout", action: .switchTab(1)
+                actionLabel: Tr.t("Start workout"), action: .switchTab(1)
             ))
         }
 
@@ -297,8 +297,8 @@ enum HealthNudgeEngine {
             if sleep < 6 {
                 nudges.append(Nudge(
                     icon: "moon.zzz.fill",
-                    title: "Short sleep last night",
-                    detail: "\(String(format: "%.1f", sleep))h logged. If training today, reduce intensity — recovery is compromised.",
+                    title: Tr.t("Short sleep last night"),
+                    detail: Tr.f("%.1fh logged. If training today, reduce intensity — recovery is compromised.", sleep),
                     category: .sleep, priority: .high,
                     actionLabel: nil, action: .none
                 ))
@@ -307,8 +307,8 @@ enum HealthNudgeEngine {
             if sleepDisorders.contains("sleep_apnea") && sleep < 7 {
                 nudges.append(Nudge(
                     icon: "lungs.fill",
-                    title: "Sleep quality matters more with apnea",
-                    detail: "Short sleep + apnea means less restorative rest. Consider weight management and sleep position — side sleeping can reduce events.",
+                    title: Tr.t("Sleep quality matters more with apnea"),
+                    detail: Tr.t("Short sleep + apnea means less restorative rest. Consider weight management and sleep position — side sleeping can reduce events."),
                     category: .sleep, priority: .medium,
                     actionLabel: nil, action: .none
                 ))
@@ -323,8 +323,8 @@ enum HealthNudgeEngine {
             if drop > 0.2 { // >20% HRV drop
                 nudges.append(Nudge(
                     icon: "heart.text.clipboard",
-                    title: "HRV dropped \(Int(drop * 100))% from yesterday",
-                    detail: "HRV \(Int(todayHRV))ms vs \(Int(yesterdayHRV))ms yesterday. This can signal stress, poor sleep, or overtraining. Consider lighter training today.",
+                    title: Tr.f("HRV dropped %lld%% from yesterday", Int(drop * 100)),
+                    detail: Tr.f("HRV %lldms vs %lldms yesterday. This can signal stress, poor sleep, or overtraining. Consider lighter training today.", Int(todayHRV), Int(yesterdayHRV)),
                     category: .recovery, priority: .high,
                     actionLabel: nil, action: .none
                 ))
@@ -342,8 +342,8 @@ enum HealthNudgeEngine {
             let daysSince = Int(Date().timeIntervalSince(lastPoop) / 86400)
             nudges.append(Nudge(
                 icon: "stomach",
-                title: "No bowel movement in \(daysSince) days",
-                detail: "Try increasing fiber (25-30g/day), water, and movement. If persistent, consider magnesium or consult your doctor.",
+                title: Tr.f("No bowel movement in %lld days", daysSince),
+                detail: Tr.t("Try increasing fiber (25-30g/day), water, and movement. If persistent, consider magnesium or consult your doctor."),
                 category: .digestive, priority: .medium,
                 actionLabel: nil, action: .none
             ))
@@ -352,15 +352,15 @@ enum HealthNudgeEngine {
         // Loose stools pattern
         let looseStools = recentPoop.filter { ($0.bristolScale ?? 4) >= 6 }
         if looseStools.count >= 3 {
-            var detail = "\(looseStools.count) loose stools in the last 3 days."
+            var detail = Tr.f("%lld loose stools in the last 3 days.", looseStools.count)
             if conditions.contains("crohns") || conditions.contains("ibs") {
-                detail += " With your condition, consider switching to low-FODMAP foods for a few days."
+                detail += Tr.t(" With your condition, consider switching to low-FODMAP foods for a few days.")
             } else {
-                detail += " Track what you ate before each — food triggers are often the cause."
+                detail += Tr.t(" Track what you ate before each — food triggers are often the cause.")
             }
             nudges.append(Nudge(
                 icon: "exclamationmark.triangle.fill",
-                title: "Loose stool pattern detected",
+                title: Tr.t("Loose stool pattern detected"),
                 detail: detail,
                 category: .digestive, priority: .high,
                 actionLabel: nil, action: .none
@@ -370,15 +370,15 @@ enum HealthNudgeEngine {
         // Frequent urination
         let todayPee = recentPee.filter { cal.isDateInToday($0.date) }.count
         if todayPee >= 10 {
-            var detail = "\(todayPee) times today is above average. "
+            var detail = Tr.f("%lld times today is above average. ", todayPee)
             if conditions.contains("diabetes_t1") || conditions.contains("diabetes_t2") {
-                detail += "With diabetes, frequent urination can signal high blood sugar — check your levels."
+                detail += Tr.t("With diabetes, frequent urination can signal high blood sugar — check your levels.")
             } else {
-                detail += "This could be from high caffeine, lots of water, or a UTI if accompanied by pain."
+                detail += Tr.t("This could be from high caffeine, lots of water, or a UTI if accompanied by pain.")
             }
             nudges.append(Nudge(
                 icon: "drop.halffull",
-                title: "Frequent urination today",
+                title: Tr.t("Frequent urination today"),
                 detail: detail,
                 category: .digestive, priority: .medium,
                 actionLabel: nil, action: .none
@@ -392,8 +392,8 @@ enum HealthNudgeEngine {
             if supps.contains(where: { $0.contains("iron") }) {
                 nudges.append(Nudge(
                     icon: "exclamationmark.octagon.fill",
-                    title: "Stop iron supplements",
-                    detail: "Iron supplementation is dangerous with \(genetics.contains("beta_thalassemia") ? "beta thalassemia (iron overload risk)" : "hemochromatosis"). Discuss with your hematologist immediately.",
+                    title: Tr.t("Stop iron supplements"),
+                    detail: Tr.f("Iron supplementation is dangerous with %@. Discuss with your hematologist immediately.", genetics.contains("beta_thalassemia") ? Tr.t("beta thalassemia (iron overload risk)") : Tr.t("hemochromatosis")),
                     category: .supplement, priority: .urgent,
                     actionLabel: nil, action: .none
                 ))
@@ -405,8 +405,8 @@ enum HealthNudgeEngine {
             if supps.contains(where: { $0.contains("vitamin k") }) {
                 nudges.append(Nudge(
                     icon: "pills.fill",
-                    title: "Vitamin K interacts with Warfarin",
-                    detail: "Vitamin K directly opposes warfarin's blood-thinning effect. Keep intake consistent and inform your doctor.",
+                    title: Tr.t("Vitamin K interacts with Warfarin"),
+                    detail: Tr.t("Vitamin K directly opposes warfarin's blood-thinning effect. Keep intake consistent and inform your doctor."),
                     category: .supplement, priority: .urgent,
                     actionLabel: nil, action: .none
                 ))
@@ -418,8 +418,8 @@ enum HealthNudgeEngine {
            !supps.contains(where: { $0.contains("b12") || $0.contains("b-12") }) {
             nudges.append(Nudge(
                 icon: "pills.fill",
-                title: "Consider B12 with Metformin",
-                detail: "Metformin can reduce B12 absorption over time. Ask your doctor about checking B12 levels and supplementing.",
+                title: Tr.t("Consider B12 with Metformin"),
+                detail: Tr.t("Metformin can reduce B12 absorption over time. Ask your doctor about checking B12 levels and supplementing."),
                 category: .supplement, priority: .low,
                 actionLabel: nil, action: .none
             ))
@@ -430,8 +430,8 @@ enum HealthNudgeEngine {
         if let steps = todaySummary?.steps, steps < 3000 && hour >= 16 {
             nudges.append(Nudge(
                 icon: "figure.walk",
-                title: "Only \(steps.formatted()) steps today",
-                detail: "A 15-20 minute walk after dinner improves digestion, blood sugar regulation, and sleep quality.",
+                title: Tr.f("Only %@ steps today", steps.formatted()),
+                detail: Tr.t("A 15-20 minute walk after dinner improves digestion, blood sugar regulation, and sleep quality."),
                 category: .activity, priority: .low,
                 actionLabel: nil, action: .none
             ))
@@ -441,8 +441,8 @@ enum HealthNudgeEngine {
         if profile.dailyScreenTimeHours > 10 && hour >= 20 {
             nudges.append(Nudge(
                 icon: "iphone",
-                title: "Wind down from screens",
-                detail: "Your \(Int(profile.dailyScreenTimeHours))h daily screen time is high. Blue light after 9 PM can suppress melatonin by 50% — try Night Shift or put the phone down.",
+                title: Tr.t("Wind down from screens"),
+                detail: Tr.f("Your %lldh daily screen time is high. Blue light after 9 PM can suppress melatonin by 50%% — try Night Shift or put the phone down.", Int(profile.dailyScreenTimeHours)),
                 category: .sleep, priority: .low,
                 actionLabel: nil, action: .none
             ))
@@ -454,10 +454,10 @@ enum HealthNudgeEngine {
         if recentFlares.count >= 3 {
             nudges.append(Nudge(
                 icon: "waveform.path.ecg",
-                title: "Symptom pattern detected",
-                detail: "\(recentFlares.count) moderate-severe symptoms in the last 7 days. Consider reviewing your diet and sleep — Paya's AI can generate a personalized plan.",
+                title: Tr.t("Symptom pattern detected"),
+                detail: Tr.f("%lld moderate-severe symptoms in the last 7 days. Consider reviewing your diet and sleep — Paya's AI can generate a personalized plan.", recentFlares.count),
                 category: .recovery, priority: .high,
-                actionLabel: "Get AI plan", action: .switchTab(3)
+                actionLabel: Tr.t("Get AI plan"), action: .switchTab(3)
             ))
         }
 
@@ -467,8 +467,8 @@ enum HealthNudgeEngine {
         if conditions.contains("gerd") && hour >= 20 {
             nudges.append(Nudge(
                 icon: "flame.fill",
-                title: "Avoid eating close to bedtime",
-                detail: "With GERD, stop eating 3 hours before bed and avoid lying flat. Elevate the head of your bed if reflux is frequent.",
+                title: Tr.t("Avoid eating close to bedtime"),
+                detail: Tr.t("With GERD, stop eating 3 hours before bed and avoid lying flat. Elevate the head of your bed if reflux is frequent."),
                 category: .digestive, priority: .low,
                 actionLabel: nil, action: .none
             ))
@@ -478,10 +478,10 @@ enum HealthNudgeEngine {
         if conditions.contains("celiac") && todayNutrition == nil && hour >= 12 {
             nudges.append(Nudge(
                 icon: "leaf.fill",
-                title: "Log meals to catch gluten",
-                detail: "Tracking meals helps identify accidental gluten exposure. Even small amounts cause intestinal damage with celiac disease.",
+                title: Tr.t("Log meals to catch gluten"),
+                detail: Tr.t("Tracking meals helps identify accidental gluten exposure. Even small amounts cause intestinal damage with celiac disease."),
                 category: .nutrition, priority: .medium,
-                actionLabel: "Log food", action: .openSheet(.food)
+                actionLabel: Tr.t("Log food"), action: .openSheet(.food)
             ))
         }
 

@@ -145,13 +145,13 @@ enum AllostasisEngine {
         // Normalize: a slope of -0.05/day over 14 days at mean 3.5 is significant
         let hrvStress = min(1, max(0, -hrvSlope * 14 / max(hrvMean * 0.1, 0.01)))
         drivers.append(Driver(
-            id: "hrv_trend", label: "HRV Trend", icon: "waveform.path.ecg",
+            id: "hrv_trend", label: Tr.t("HRV Trend"), icon: "waveform.path.ecg",
             score: hrvStress, weight: 0.25,
             detail: hrvSlope < -0.01
-                ? "Your HRV has been declining — sign of accumulated stress."
+                ? Tr.t("Your HRV has been declining — sign of accumulated stress.")
                 : hrvSlope > 0.01
-                    ? "Your HRV is trending up — good autonomic recovery."
-                    : "Your HRV is stable."
+                    ? Tr.t("Your HRV is trending up — good autonomic recovery.")
+                    : Tr.t("Your HRV is stable.")
         ))
 
         // ── 2. RHR Trajectory (20%) ──
@@ -163,20 +163,20 @@ enum AllostasisEngine {
             // Normalize: +0.5 bpm/day over 14 days is concerning
             rhrStress = min(1, max(0, rhrSlope * 14 / 7))
             drivers.append(Driver(
-                id: "rhr_trajectory", label: "Resting HR", icon: "heart.fill",
+                id: "rhr_trajectory", label: Tr.t("Resting HR"), icon: "heart.fill",
                 score: rhrStress, weight: 0.20,
                 detail: rhrSlope > 0.1
-                    ? "Your resting heart rate has been rising."
+                    ? Tr.t("Your resting heart rate has been rising.")
                     : rhrSlope < -0.1
-                        ? "Your resting HR is trending down — good recovery sign."
-                        : "Your resting heart rate is stable."
+                        ? Tr.t("Your resting HR is trending down — good recovery sign.")
+                        : Tr.t("Your resting heart rate is stable.")
             ))
         } else {
             rhrStress = 0.5 // Neutral when insufficient data
             drivers.append(Driver(
-                id: "rhr_trajectory", label: "Resting HR", icon: "heart.fill",
+                id: "rhr_trajectory", label: Tr.t("Resting HR"), icon: "heart.fill",
                 score: rhrStress, weight: 0.20,
-                detail: "Not enough resting HR data — keep wearing your watch overnight."
+                detail: Tr.t("Not enough resting HR data — keep wearing your watch overnight.")
             ))
         }
 
@@ -192,20 +192,20 @@ enum AllostasisEngine {
             let consistencyStress = min(1, max(0, (sleepCV - 10) / 20))
             sleepStress = durationStress * 0.6 + consistencyStress * 0.4
             drivers.append(Driver(
-                id: "sleep_quality", label: "Sleep Quality", icon: "moon.fill",
+                id: "sleep_quality", label: Tr.t("Sleep Quality"), icon: "moon.fill",
                 score: sleepStress, weight: 0.20,
                 detail: avgHours < 6.5
                     ? Tr.f("Averaging %.1fh — sleep debt is accumulating.", avgHours)
                     : sleepCV > 15
-                        ? "Your sleep timing is inconsistent — consider a fixed schedule."
+                        ? Tr.t("Your sleep timing is inconsistent — consider a fixed schedule.")
                         : Tr.f("Averaging %.1fh with consistent timing.", avgHours)
             ))
         } else {
             sleepStress = 0.5
             drivers.append(Driver(
-                id: "sleep_quality", label: "Sleep Quality", icon: "moon.fill",
+                id: "sleep_quality", label: Tr.t("Sleep Quality"), icon: "moon.fill",
                 score: sleepStress, weight: 0.20,
-                detail: "Not enough sleep data to analyze patterns."
+                detail: Tr.t("Not enough sleep data to analyze patterns.")
             ))
         }
 
@@ -216,11 +216,11 @@ enum AllostasisEngine {
         let hrvCV = coefficientOfVariation(recentHRV.map(\.v))
         let trainingStress = min(1, max(0, (hrvCV - 5) / 15))
         drivers.append(Driver(
-            id: "training_recovery", label: "Training Load", icon: "figure.strengthtraining.traditional",
+            id: "training_recovery", label: Tr.t("Training Load"), icon: "figure.strengthtraining.traditional",
             score: trainingStress, weight: 0.15,
             detail: hrvCV > 10
-                ? "High HRV variability suggests training is outpacing recovery."
-                : "Training and recovery appear well-balanced."
+                ? Tr.t("High HRV variability suggests training is outpacing recovery.")
+                : Tr.t("Training and recovery appear well-balanced.")
         ))
 
         // ── 5. Wrist Temperature Deviation (10%) ──
@@ -234,18 +234,18 @@ enum AllostasisEngine {
             // Wrist temp deviations are small — ±0.3°C is significant
             tempStress = min(1, max(0, recentMean / 0.5))
             drivers.append(Driver(
-                id: "wrist_temp", label: "Body Temperature", icon: "thermometer.medium",
+                id: "wrist_temp", label: Tr.t("Body Temperature"), icon: "thermometer.medium",
                 score: tempStress, weight: 0.10,
                 detail: recentMean > 0.2
                     ? Tr.f("Wrist temp elevated by +%.1f°C — possible immune or stress response.", recentMean)
-                    : "Body temperature within normal range."
+                    : Tr.t("Body temperature within normal range.")
             ))
         } else {
             tempStress = 0
             drivers.append(Driver(
-                id: "wrist_temp", label: "Body Temperature", icon: "thermometer.medium",
+                id: "wrist_temp", label: Tr.t("Body Temperature"), icon: "thermometer.medium",
                 score: tempStress, weight: 0.10,
-                detail: "No wrist temperature data available."
+                detail: Tr.t("No wrist temperature data available.")
             ))
         }
 
@@ -254,11 +254,11 @@ enum AllostasisEngine {
         // AND HRV falls simultaneously, recovery capacity is declining.
         let recoveryDeclineStress = min(1, max(0, (hrvStress + rhrStress) / 2))
         drivers.append(Driver(
-            id: "hr_recovery", label: "Recovery Capacity", icon: "arrow.down.heart.fill",
+            id: "hr_recovery", label: Tr.t("Recovery Capacity"), icon: "arrow.down.heart.fill",
             score: recoveryDeclineStress, weight: 0.10,
             detail: recoveryDeclineStress > 0.6
-                ? "Both HRV and resting HR trends suggest declining recovery capacity."
-                : "Recovery capacity appears adequate."
+                ? Tr.t("Both HRV and resting HR trends suggest declining recovery capacity.")
+                : Tr.t("Recovery capacity appears adequate.")
         ))
 
         // ── Composite Score ──
@@ -293,19 +293,19 @@ enum AllostasisEngine {
         let recommendation: String
         switch (band, trajectory) {
         case (.high, .rising):
-            recommendation = "Your stress load is high and still rising. Consider a full recovery week — reduce training volume by 50%, prioritize sleep, and avoid new stressors."
+            recommendation = Tr.t("Your stress load is high and still rising. Consider a full recovery week — reduce training volume by 50%, prioritize sleep, and avoid new stressors.")
         case (.high, _):
-            recommendation = "Your stress load is high. A recovery-focused week with lighter training would help your body reset."
+            recommendation = Tr.t("Your stress load is high. A recovery-focused week with lighter training would help your body reset.")
         case (.elevated, .rising):
-            recommendation = "Stress is building. Consider adding an extra rest day this week and moving bedtime earlier."
+            recommendation = Tr.t("Stress is building. Consider adding an extra rest day this week and moving bedtime earlier.")
         case (.elevated, .falling):
-            recommendation = "Your stress load was elevated but is improving. Keep the current recovery approach."
+            recommendation = Tr.t("Your stress load was elevated but is improving. Keep the current recovery approach.")
         case (.moderate, .rising):
-            recommendation = "Stress is creeping up. Keep an eye on sleep consistency and training volume."
+            recommendation = Tr.t("Stress is creeping up. Keep an eye on sleep consistency and training volume.")
         case (.low, _):
-            recommendation = "Your stress load is well-managed. Your current balance of training and recovery is working."
+            recommendation = Tr.t("Your stress load is well-managed. Your current balance of training and recovery is working.")
         default:
-            recommendation = "Your stress load is moderate. Maintain your current routines."
+            recommendation = Tr.t("Your stress load is moderate. Maintain your current routines.")
         }
 
         return AllostasisReport(
