@@ -163,3 +163,13 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Clear All Data now also wipes Medication, dose logs, BathroomLog, UserSupplement, custom sessions, day configs, meal templates, insights, experiments, narrative history (this device only; cloud = Delete Account) — DONE.
 - OPEN: Sign in with Apple token revocation on Delete Account. Cannot be done in the app alone: it needs Apple's authorization code plus the Apple private key inside the delete-account Edge Function. Owner/server task.
 - OPEN: coach Edge Function is NOT DEPLOYED (header of supabase/functions/coach/index.ts). AI cards fail until it is. The AI consent text says Gemini; Ask Paya text still goes through AIService (Claude/on-device) — check before turning externalAI on.
+
+## Business model / StoreKit (release_prep/03, items 1-8, 12, 13, 15)
+- Products: Yearly (7-day trial), Monthly, Lifetime; Family Sharing off; group "Paya Pro"; EN/AZ/TR names; scheme uses Products.storekit — DONE (needs your build + StoreKit test).
+- PurchaseManager: Transaction.updates listener starts first; subscribed / grace / billing retry = Pro; revoked/expired = free; intro offer only if eligible; Restore says "Nothing to restore"; cached Pro flag expires (3 days after renewal date) and is rechecked on foreground — DONE.
+- New PaywallView: store prices only, disclosure lines, Restore, Redeem code, Terms, Privacy, 44pt targets, 13pt+ text, one big button. AZ/TR copy marked needs_review in Localizable.xcstrings — DONE; ask a native speaker.
+- Settings > Paya Pro: plan, renewal date, payment-problem banner, Manage subscription, AI usage meter, Restore, Redeem code — DONE.
+- Paywall shows by itself only after a value moment (finished workout, AI limit hit), at most once every 7 days — DONE.
+- AI quota 5 free / 60 Pro per month shown on the device (Paya/AIQuota.swift); all 4 AI cards use it — DONE. OPEN: SupabaseClient.askCoach throws a generic error on HTTP 429, so the app cannot tell "limit reached" from "offline" until that function throws a quota error (see report).
+- OPEN: item 9 (server knows Pro), item 11 (remove .requiresPro from safety cards, free CSV, replace blur with sample), item 14 (win-back), item 16 (StoreKit tests), App Store Connect setup, Ask Paya quota.
+- App Store text, terms.html (auto-renew terms) updated — DONE.

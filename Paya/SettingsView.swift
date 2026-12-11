@@ -540,49 +540,7 @@ struct SettingsView: View {
                 // MARK: - Paya Pro
                 if inGroup(.account) {
                 Section {
-                    if PurchaseManager.shared.isPro {
-                        HStack {
-                            SettingsIcon(icon: "star.fill", color: Color(hex: "059669"))
-                            Text("Paya Pro")
-                            Spacer()
-                            Text(PurchaseManager.shared.role == .admin ? Tr.t("Admin") : Tr.t("Active"))
-                                .font(.pulse(size: 13, weight: .bold))
-                                .foregroundColor(Color(hex: "059669"))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(Color(hex: "059669").opacity(0.1))
-                                .clipShape(Capsule())
-                        }
-                    } else {
-                        Button {
-                            showPaywall = true
-                        } label: {
-                            HStack {
-                                SettingsIcon(icon: "star.fill", color: Color(hex: "8B5CF6"))
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Upgrade to Paya Pro")
-                                        .foregroundColor(.primary)
-                                    Text("Advanced analytics and deeper insights")
-                                        .font(.pulse(.caption))
-                                        .foregroundColor(Pulse.textSecondary)
-                                }
-                                Spacer()
-                                Text(PurchaseManager.shared.product?.displayPrice ?? "$14.99")
-                                    .font(.pulse(size: 15, weight: .bold))
-                                    .foregroundColor(Color(hex: "8B5CF6"))
-                            }
-                        }
-
-                        Button {
-                            Task { await PurchaseManager.shared.restore() }
-                        } label: {
-                            HStack {
-                                SettingsIcon(icon: "arrow.clockwise", color: .secondary)
-                                Text("Restore purchase")
-                                    .foregroundColor(.primary)
-                            }
-                        }
-                    }
+                    SubscriptionSettingsRows(showPaywall: $showPaywall)
                 } header: {
                     SectionHeader(title: "Paya Pro", icon: "star.fill")
                 }

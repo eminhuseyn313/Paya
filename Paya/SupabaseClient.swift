@@ -303,7 +303,9 @@ final class SupabaseClient {
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.httpBody = try JSONSerialization.data(withJSONObject: summary)
         let (data, response) = try await session.data(for: request)
-        guard let http = response as? HTTPURLResponse, http.statusCode < 400 else { throw SyncError.networkError }
+        guard let http = response as? HTTPURLResponse else { throw SyncError.networkError }
+        if http.statusCode == 429 { throw SyncError.download("quota reached") }
+        guard http.statusCode < 400 else { throw SyncError.networkError }
         let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         return (obj?["text"] as? String) ?? ""
     }

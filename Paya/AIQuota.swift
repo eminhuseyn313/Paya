@@ -104,7 +104,7 @@ final class AIQuota {
         if error is QuotaError { return true }
         if (error as NSError).code == 429 { return true }
         let text = error.localizedDescription.lowercased()
-        return text.contains("429") || text.contains("quota")
+        return text.contains("429") || text.contains("quota") || text.contains("limit reached")
     }
 
     // MARK: The one door for AI coach calls

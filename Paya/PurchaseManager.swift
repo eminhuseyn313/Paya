@@ -1,6 +1,7 @@
 import StoreKit
 import SwiftUI
 import CryptoKit
+import UIKit
 
 // MARK: - Paya Pro Purchase Manager
 //
@@ -23,10 +24,10 @@ final class PurchaseManager {
     static let shared = PurchaseManager()
 
     // Product IDs must match App Store Connect + Products.storekit
-    static let yearlyID = "com.paya.pro.yearly"
-    static let monthlyID = "com.paya.pro.monthly"
-    static let lifetimeID = "com.paya.pro.lifetime"
-    static let allProductIDs: [String] = [yearlyID, monthlyID, lifetimeID]
+    nonisolated static let yearlyID = "com.paya.pro.yearly"
+    nonisolated static let monthlyID = "com.paya.pro.monthly"
+    nonisolated static let lifetimeID = "com.paya.pro.lifetime"
+    nonisolated static let allProductIDs: [String] = [yearlyID, monthlyID, lifetimeID]
 
     enum Plan: String {
         case yearly, monthly, lifetime

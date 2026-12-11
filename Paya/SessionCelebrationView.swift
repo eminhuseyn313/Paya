@@ -42,6 +42,8 @@ struct SessionCelebrationView: View {
     @State private var showButton = false
     @State private var showMore = false
     @State private var showShare = false
+    @State private var showProOffer = false
+    @State private var showPaywall = false
     @State private var pulseScale: CGFloat = 1.0
     @State private var particlePhase: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -93,6 +95,7 @@ struct SessionCelebrationView: View {
         .safeAreaInset(edge: .bottom) { bottomButtons }
         .preferredColorScheme(.dark)
         .sheet(isPresented: $showShare) { SessionShareSheet(session: session, data: data) }
+        .sheet(isPresented: $showPaywall) { PaywallView() }
         .alert("Get a nudge for your next session?", isPresented: $showNotifPrompt) {
             Button("Turn on reminders") {
                 appState.profile.reminderEnabled = true
@@ -120,6 +123,11 @@ struct SessionCelebrationView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { showNotifPrompt = true }
                 }
                 Haptics.success()
+                // Value moment: first finished workout. A small quiet card, never a pop-up, at most weekly.
+                if PaywallTiming.canAutoShow() {
+                    PaywallTiming.markShown()
+                    showProOffer = true
+                }
             }
             load()
             withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) { showContent = true }
@@ -469,6 +477,14 @@ struct SessionCelebrationView: View {
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(heroColor)
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            }
+            if showProOffer {
+                Button { showPaywall = true } label: {
+                    Label(Tr.t("See what Paya Pro adds"), systemImage: "star.fill")
+                        .font(.pulse(size: 15, weight: .semibold))
+                        .foregroundColor(Pulse.positive)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
             }
             Button { showShare = true } label: {
                 Label(Tr.t("Share workout"), systemImage: "square.and.arrow.up")

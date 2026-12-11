@@ -14854,6 +14854,12 @@
             "state" : "translated",
             "value" : "Bağla"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kapat"
+          }
         }
       }
     },
@@ -16208,8 +16214,14 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Davam et"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Devam et"
           }
         }
       }
@@ -32667,8 +32679,14 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "translated",
+            "state" : "needs_review",
             "value" : "Aylıq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aylık"
           }
         }
       }
@@ -37277,6 +37295,12 @@
             "state" : "translated",
             "value" : "OK"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tamam"
+          }
         }
       }
     },
@@ -40141,6 +40165,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Məxfilik"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gizlilik"
           }
         }
       }
@@ -50767,6 +50797,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şərtlər"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kullanım Koşulları"
           }
         }
       }
@@ -78508,6 +78544,771 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Məşqçi cavab verə bilsin deyə sualınız və Paya məlumatlarınızın qısa xülasəsi (məşq, qidalanma, yuxu və bədən göstəriciləri) göndərilir. Ad və ya hesab məlumatı yoxdur."
+          }
+        }
+      }
+    },
+    "Yearly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İllik"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yıllık"
+          }
+        }
+      }
+    },
+    "Lifetime" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ömürlük"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ömür boyu"
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yenidən cəhd et"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tekrar dene"
+          }
+        }
+      }
+    },
+    "Couldn't load prices. Check your connection and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qiymətlər yüklənmədi. İnternet bağlantını yoxla və yenidən cəhd et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fiyatlar yüklenemedi. Bağlantını kontrol edip tekrar dene."
+          }
+        }
+      }
+    },
+    "This plan isn't available right now. Please try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu plan hazırda əlçatan deyil. Yenidən cəhd et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu plan şu anda kullanılamıyor. Lütfen tekrar dene."
+          }
+        }
+      }
+    },
+    "Purchase couldn't be verified" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alış təsdiqlənmədi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Satın alma doğrulanamadı"
+          }
+        }
+      }
+    },
+    "Train smarter with your own data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öz məlumatlarınla daha ağıllı məşq et"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kendi verilerinle daha akıllı antrenman yap"
+          }
+        }
+      }
+    },
+    "Ask your AI coach about training, sleep and food." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşq, yuxu və qida barədə AI məşqçidən soruş."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Antrenman, uyku ve beslenme için AI koça sor."
+          }
+        }
+      }
+    },
+    "See why recovery changes, not just the number." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa nə üçün dəyişir, onu gör."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Toparlanmanın neden değiştiğini gör."
+          }
+        }
+      }
+    },
+    "Full weekly report and Month Wrapped." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tam həftəlik hesabat və Aylıq Xülasə."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tam haftalık rapor ve Aylık Özet."
+          }
+        }
+      }
+    },
+    "Doctor Report PDF and progress photos." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həkim Hesabatı (PDF) və irəliləyiş şəkilləri."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Doktor Raporu (PDF) ve ilerleme fotoğrafları."
+          }
+        }
+      }
+    },
+    "Logging, Apple Watch and safety alerts stay free." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qeyd, Apple Watch və təhlükəsizlik xəbərdarlıqları pulsuz qalır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kayıt, Apple Watch ve güvenlik uyarıları ücretsiz kalır."
+          }
+        }
+      }
+    },
+    "%@ per month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ayda %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ayda %@"
+          }
+        }
+      }
+    },
+    "%@ per year · about %@ per month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ildə %@ · aylıq təxminən %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "yılda %@ · aylık yaklaşık %@"
+          }
+        }
+      }
+    },
+    "Save %lld%%" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld%% qənaət"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld%% tasarruf"
+          }
+        }
+      }
+    },
+    "Best value" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ən sərfəli"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En uygun fiyat"
+          }
+        }
+      }
+    },
+    "Or pay once: %@ for lifetime" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Və ya bir dəfə ödə: ömürlük %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Veya bir kez öde: ömür boyu %@"
+          }
+        }
+      }
+    },
+    "Start free trial" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pulsuz sınağı başlat"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ücretsiz denemeyi başlat"
+          }
+        }
+      }
+    },
+    "Cancel any time in Settings > Apple ID > Subscriptions. Payment is charged to your Apple ID and renews automatically unless cancelled at least 24 hours before the period ends." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İstənilən vaxt Parametrlər > Apple ID > Abunəliklər bölməsində ləğv edə bilərsən. Ödəniş Apple ID hesabından alınır; dövr bitməzdən ən azı 24 saat əvvəl ləğv edilməsə, avtomatik yenilənir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İstediğin zaman Ayarlar > Apple Kimliği > Abonelikler'den iptal edebilirsin. Ödeme Apple Kimliği hesabından alınır; dönem bitmeden en az 24 saat önce iptal edilmezse otomatik yenilenir."
+          }
+        }
+      }
+    },
+    "One payment. No renewal. Payment is charged to your Apple ID." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir dəfəlik ödəniş. Yenilənmir. Ödəniş Apple ID hesabından alınır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tek seferlik ödeme. Yenilenmez. Ödeme Apple Kimliği hesabından alınır."
+          }
+        }
+      }
+    },
+    "Your data is never sold." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məlumatların heç vaxt satılmır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Verilerin asla satılmaz."
+          }
+        }
+      }
+    },
+    "%lld days free, then %@ per year." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld gün pulsuz, sonra ildə %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld gün ücretsiz, sonra yılda %@."
+          }
+        }
+      }
+    },
+    "%@ per year." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İldə %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yılda %@."
+          }
+        }
+      }
+    },
+    "%@ per month." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ayda %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ayda %@."
+          }
+        }
+      }
+    },
+    "One payment of %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir dəfəlik ödəniş: %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tek seferlik ödeme: %@."
+          }
+        }
+      }
+    },
+    "Waiting for approval. Paya Pro turns on as soon as it is approved." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Təsdiq gözlənilir. Təsdiqlənən kimi Paya Pro açılacaq."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Onay bekleniyor. Onaylanır onaylanmaz Paya Pro açılır."
+          }
+        }
+      }
+    },
+    "Restore purchases" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Alışları bərpa et"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Satın alımları geri yükle"
+          }
+        }
+      }
+    },
+    "Redeem code" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kodu aktivləşdir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kodu kullan"
+          }
+        }
+      }
+    },
+    "Paya Pro is back on this device." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya Pro bu cihazda bərpa olundu."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya Pro bu cihaza geri yüklendi."
+          }
+        }
+      }
+    },
+    "Nothing to restore. We didn't find a Paya Pro purchase on this Apple ID." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa ediləcək bir şey yoxdur. Bu Apple ID-də Paya Pro alışı tapılmadı."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geri yüklenecek bir şey yok. Bu Apple Kimliği'nde Paya Pro satın alımı bulunamadı."
+          }
+        }
+      }
+    },
+    "Update your payment method" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ödəniş üsulunu yenilə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ödeme yöntemini güncelle"
+          }
+        }
+      }
+    },
+    "Apple couldn't take the last payment. Pro stays on while they try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple son ödənişi ala bilmədi. Yenidən cəhd edilərkən Pro açıq qalır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple son ödemeyi alamadı. Tekrar denenirken Pro açık kalır."
+          }
+        }
+      }
+    },
+    "Manage subscription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abunəliyi idarə et"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aboneliği yönet"
+          }
+        }
+      }
+    },
+    "Lifetime. No renewal." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ömürlük. Yenilənmir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ömür boyu. Yenilenmez."
+          }
+        }
+      }
+    },
+    "Free trial" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pulsuz sınaq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ücretsiz deneme"
+          }
+        }
+      }
+    },
+    "Renews %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yenilənir: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yenilenir: %@"
+          }
+        }
+      }
+    },
+    "Ends %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bitir: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Biter: %@"
+          }
+        }
+      }
+    },
+    "%lld days free, then %@ per year" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld gün pulsuz, sonra ildə %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld gün ücretsiz, sonra yılda %@"
+          }
+        }
+      }
+    },
+    "%@ per year" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ildə %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "yılda %@"
+          }
+        }
+      }
+    },
+    "AI coach, deep analytics and the full weekly report" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI məşqçi, dərin analitika və tam həftəlik hesabat"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI koç, derin analizler ve tam haftalık rapor"
+          }
+        }
+      }
+    },
+    "AI coach messages" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI məşqçi mesajları"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI koç mesajları"
+          }
+        }
+      }
+    },
+    "%lld of %lld used this month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu ay %lld / %lld istifadə olunub"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu ay %lld / %lld kullanıldı"
+          }
+        }
+      }
+    },
+    "You've used all %lld coach messages this month. They come back on the 1st." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu ayın %lld AI məşqçi mesajının hamısını istifadə etdin. Ayın 1-də yenilənir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu ayki %lld AI koç mesajının hepsini kullandın. Ayın 1'inde yenilenir."
+          }
+        }
+      }
+    },
+    "You've used your %lld free coach messages this month. Paya Pro gives you %lld a month." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu ayın %lld pulsuz AI məşqçi mesajını istifadə etdin. Paya Pro ayda %lld mesaj verir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu ayki %lld ücretsiz AI koç mesajını kullandın. Paya Pro ayda %lld mesaj verir."
+          }
+        }
+      }
+    },
+    "See what Paya Pro adds" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya Pro nə əlavə edir, bax"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya Pro neler katıyor, gör"
           }
         }
       }

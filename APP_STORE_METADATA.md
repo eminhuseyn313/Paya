@@ -21,7 +21,13 @@ Everything you need to fill in App Store Connect for submission.
 ## Pricing
 
 - **Price:** Free (Freemium)
-- **In-App Purchase:** "Paya Pro — Lifetime" — $14.99 (Non-Consumable)
+- **In-App Purchases (subscription group "Paya Pro"):**
+  - `com.paya.pro.yearly` — Paya Pro Yearly — auto-renewing, 1 year, 7-day free trial (intro offer). US base $29.99. Level 1.
+  - `com.paya.pro.monthly` — Paya Pro Monthly — auto-renewing, 1 month, no trial. US base $4.99. Level 2.
+  - `com.paya.pro.lifetime` — Paya Pro Lifetime — Non-Consumable. US base $79.99.
+  - Family Sharing OFF for all three. Billing Grace Period ON. Set regional prices by hand (Azerbaijan, Turkey, CIS cheaper). Verify every price in App Store Connect.
+  - Each product needs a review screenshot of the paywall showing the real price.
+  - Terms of Use (EULA) and Privacy Policy links must be in the app and in the metadata.
 - **Availability:** All territories
 
 ---
@@ -65,7 +71,12 @@ YOURS
 
 Paya is a wellness and fitness tool, not a medical device, and does not provide medical advice.
 
-Paya Pro is a one-time purchase that unlocks advanced analytics, unlimited history, progress photos and data export. No subscription.
+Paya Pro is optional. Logging, Apple Watch, HealthKit sync and safety alerts are free, with 5 AI coach messages a month. Paya Pro (yearly with a 7-day free trial, monthly, or one-time lifetime) adds the AI coach (60 messages a month), deep analytics, the full weekly report, Doctor Report PDF and progress photos.
+
+Subscriptions renew automatically unless cancelled at least 24 hours before the period ends. Payment is charged to your Apple ID. Manage or cancel any time in Settings > Apple ID > Subscriptions.
+
+Terms of Use: https://eminhuseyn313.github.io/Paya/terms
+Privacy Policy: https://eminhuseyn313.github.io/Paya/privacy
 
 ---
 
@@ -80,7 +91,7 @@ fitness,workout,tracker,nutrition,calories,protein,health,gym,training,weightlif
 **Promotional Text (170 chars, can be updated without review):**
 
 ```
-Train, eat and recover with one app. Log workouts fast, track macros, and see a readiness score built from your Apple Watch data. One-time Pro upgrade, no subscription.
+Train, eat and recover with one app. Log workouts fast, track macros, and see a readiness score built from your Apple Watch data. Free to start. Optional Paya Pro for the AI coach and deep analytics.
 ```
 
 ---
@@ -94,7 +105,7 @@ Welcome to Paya!
 • Nutrition logging with barcode scanner and macro targets
 • Apple Health + Apple Watch readiness and recovery insights
 • Sign in with Apple, cloud backup and restore
-• One-time Pro upgrade — no subscriptions
+• Optional Paya Pro: yearly with 7-day free trial, monthly, or lifetime
 ```
 
 ---
@@ -116,7 +127,7 @@ Paya is a fitness, nutrition and wellness tracker. It is not a medical device.
 
 2. HEALTHKIT: Reads sleep, steps, heart rate, HRV, resting HR, respiratory rate, blood oxygen, wrist temperature and weight to compute a readiness score and trends. Writes body weight and workouts. Background delivery is used only for step-milestone notifications. The app works without Health access (manual logging).
 
-3. IN-APP PURCHASE: One non-consumable, "Paya Pro — Lifetime". Free tier includes full workout and nutrition tracking. Use a sandbox account to test; "Restore Purchases" is in the paywall.
+3. IN-APP PURCHASES: Auto-renewing subscriptions Paya Pro Yearly (com.paya.pro.yearly, 7-day free trial) and Paya Pro Monthly (com.paya.pro.monthly) in the group "Paya Pro", plus a non-consumable Paya Pro Lifetime (com.paya.pro.lifetime). Free tier includes full workout and nutrition tracking and 5 AI coach messages a month. Paywall: Settings > Paya Pro > Upgrade to Paya Pro. "Restore purchases", Terms and Privacy are on the paywall; Restore and Manage subscription are also in Settings > Paya Pro. Use a sandbox account to test.
 
 4. BLUETOOTH: Optional, for BLE heart-rate straps during workouts (central role).
 
