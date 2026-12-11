@@ -34,9 +34,9 @@ struct SupplementsManagerView: View {
                         HStack {
                             Image(systemName: "plus.circle.fill")
                             Text("Add supplement")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                         }
-                        .foregroundColor(Pulse.hydration)
+                        .foregroundColor(Pulse.hydrationText)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(Pulse.hydration.opacity(0.1))
@@ -79,7 +79,7 @@ struct SupplementEditRow: View {
         VStack(spacing: 8) {
             HStack {
                 TextField("Name", text: $supplement.name)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                     .onChange(of: supplement.name) { _, _ in onChanged() }
 
                 Toggle("", isOn: $supplement.isActive)
@@ -89,7 +89,7 @@ struct SupplementEditRow: View {
 
                 Button(action: onDelete) {
                     Image(systemName: "trash")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(.red)
                         .frame(width: 30, height: 30)
                         .background(Color.red.opacity(0.08))
@@ -98,13 +98,13 @@ struct SupplementEditRow: View {
             }
             HStack(spacing: 8) {
                 TextField("Dose (e.g. 5g)", text: $supplement.dose)
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .padding(8)
                     .background(Pulse.surfaceElevatedFallback)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .onChange(of: supplement.dose) { _, _ in onChanged() }
                 TextField("Timing (e.g. Morning)", text: $supplement.timing)
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .padding(8)
                     .background(Pulse.surfaceElevatedFallback)
                     .clipShape(RoundedRectangle(cornerRadius: 8))

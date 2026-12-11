@@ -19,10 +19,10 @@ struct PayaSessionLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(context.attributes.sessionLabel)
-                            .font(.caption2.weight(.bold))
+                            .font(.system(size: 13, weight: .bold))
                             .foregroundColor(Color(hex: context.attributes.colorHex))
                         Text(context.state.exerciseName)
-                            .font(.caption.weight(.semibold))
+                            .font(.system(size: 13, weight: .semibold))
                             .lineLimit(1)
                     }
                 }
@@ -30,23 +30,23 @@ struct PayaSessionLiveActivity: Widget {
                     if let restEndDate = context.state.restEndDate {
                         VStack(alignment: .trailing, spacing: 2) {
                             Text("REST")
-                                .font(.system(size: 9, weight: .bold))
-                                .foregroundColor(.secondary)
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundColor(Color.white.opacity(0.78))
                             Text(timerInterval: Date.now...restEndDate, countsDown: true)
-                                .font(.caption.monospacedDigit())
-                                .frame(width: 40)
+                                .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                                .frame(width: 44)
                         }
                     } else {
                         VStack(alignment: .trailing, spacing: 2) {
                             Text(context.state.setLabel)
-                                .font(.caption2.weight(.semibold))
+                                .font(.system(size: 13, weight: .semibold))
                             // Show current weight × reps so the user sees
                             // what they entered without opening the app
                             if let w = context.state.weightKg,
                                context.state.measurementRaw != "bodyweightReps",
                                context.state.measurementRaw != "timed" {
                                 Text(setValueLabel(weight: w, reps: context.state.reps))
-                                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                                    .font(.system(size: 13, weight: .bold, design: .rounded))
                                     .foregroundColor(Color(hex: context.attributes.colorHex))
                             }
                         }
@@ -54,8 +54,8 @@ struct PayaSessionLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     Text(context.state.exerciseProgress)
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(Color.white.opacity(0.78))
                 }
             } compactLeading: {
                 Image(systemName: "dumbbell.fill")
@@ -63,11 +63,11 @@ struct PayaSessionLiveActivity: Widget {
             } compactTrailing: {
                 if let restEndDate = context.state.restEndDate {
                     Text(timerInterval: Date.now...restEndDate, countsDown: true)
-                        .font(.caption2.monospacedDigit())
-                        .frame(width: 34)
+                        .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                        .frame(width: 42)
                 } else {
                     Text(context.state.setLabel)
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                 }
             } minimal: {
                 Image(systemName: "dumbbell.fill")
@@ -94,14 +94,14 @@ private struct LockScreenSessionView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(attributes.sessionLabel)
-                    .font(.caption2.weight(.bold))
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundColor(Color(hex: attributes.colorHex))
                 Text(state.exerciseName)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                 Text(state.exerciseProgress)
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(Color.white.opacity(0.78))
             }
 
             Spacer()
@@ -109,8 +109,8 @@ private struct LockScreenSessionView: View {
             if let restEndDate = state.restEndDate {
                 VStack(spacing: 2) {
                     Text("REST")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundColor(.secondary)
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundColor(Color.white.opacity(0.78))
                     Text(timerInterval: Date.now...restEndDate, countsDown: true)
                         .font(.title3.monospacedDigit().weight(.bold))
                         .frame(width: 56)

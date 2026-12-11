@@ -32,21 +32,21 @@ struct TrophyCaseCard: View {
                     Image(systemName: "trophy.fill")
                         .foregroundColor(Pulse.nutrition)
                     Text("Achievements")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Text("See all")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(Pulse.hydration)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.hydrationText)
                     Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.hydration)
                 }
 
                 // Progress
                 VStack(alignment: .leading, spacing: 6) {
                     Text("\(achievements.count) of \(total) badges earned")
-                        .font(.footnote.weight(.medium))
+                        .font(.pulse(size: 13, weight: .semibold))
                         .foregroundColor(Pulse.textSecondary)
                     ProgressView(value: Double(achievements.count), total: Double(max(total, 1)))
                         .tint(Pulse.nutrition)
@@ -54,7 +54,7 @@ struct TrophyCaseCard: View {
 
                 if achievements.isEmpty {
                     Text("Complete sessions, hit targets, and stay consistent to earn badges.")
-                        .font(.footnote)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                 } else {
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -71,17 +71,17 @@ struct TrophyCaseCard: View {
                 if let next = nextUnearned {
                     HStack(spacing: 10) {
                         Image(systemName: "lock.fill")
-                            .font(.footnote)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .frame(width: 32, height: 32)
                             .background(Pulse.surfaceElevatedFallback)
                             .clipShape(Circle())
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Next: \(Tr.t(next.title))")
-                                .font(.footnote.weight(.semibold))
+                                .font(.pulse(size: 13, weight: .semibold))
                                 .foregroundColor(Pulse.textPrimary)
                             Text(next.subtitle)
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                         }
                         Spacer(minLength: 0)
@@ -118,7 +118,7 @@ private struct BadgeCell: View {
                     .foregroundColor(locked ? Pulse.textTertiary : Color(hex: colorHex))
             }
             Text(title)
-                .font(.caption2.weight(.semibold))
+                .font(.pulse(.caption))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .frame(width: 72)
@@ -145,13 +145,13 @@ private struct AchievementsSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     Text("\(earned.count) of \(AchievementEngine.allBadges.count) earned")
-                        .font(.subheadline)
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.textSecondary)
 
                     ForEach(categories, id: \.self) { cat in
                         VStack(alignment: .leading, spacing: 10) {
                             Text(cat.capitalized)
-                                .font(.headline)
+                                .font(.pulse(.headline))
                                 .foregroundColor(Pulse.textPrimary)
                             ForEach(AchievementEngine.allBadges.filter { $0.category == cat }, id: \.key) { badge in
                                 let got = earnedByKey[badge.key]
@@ -160,18 +160,18 @@ private struct AchievementsSheet: View {
                                         .frame(width: 56)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(badge.title)
-                                            .font(.subheadline.weight(.semibold))
+                                            .font(.pulse(size: 15, weight: .semibold))
                                             .foregroundColor(got == nil ? Pulse.textSecondary : Pulse.textPrimary)
                                         Text(badge.subtitle)
-                                            .font(.footnote)
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textSecondary)
                                         if let got {
                                             Text("Earned \(got.earnedAt.formatted(date: .abbreviated, time: .omitted))")
-                                                .font(.caption)
+                                                .font(.pulse(.caption))
                                                 .foregroundColor(Pulse.positive)
                                         } else {
                                             Text("Locked")
-                                                .font(.caption)
+                                                .font(.pulse(.caption))
                                                 .foregroundColor(Pulse.textTertiary)
                                         }
                                     }

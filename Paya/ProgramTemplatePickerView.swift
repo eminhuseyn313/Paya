@@ -66,7 +66,7 @@ struct ProgramTemplatePickerView: View {
 
                     HStack {
                         Text("Browse all programs")
-                            .font(.caption.weight(.bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textTertiary)
                         Spacer()
                     }
@@ -84,13 +84,14 @@ struct ProgramTemplatePickerView: View {
                                 } label: {
                                     VStack(spacing: 3) {
                                         Image(systemName: tier.icon)
-                                            .font(.caption)
+                                            .font(.pulse(.caption))
                                         Text(tier.displayName)
-                                            .font(.caption.weight(.semibold))
+                                            .font(.pulse(size: 13, weight: .semibold))
                                     }
-                                    .foregroundColor(selectedTier == tier ? .white : .primary)
+                                    .foregroundColor(selectedTier == tier ? Pulse.onFill : .primary)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 10)
+                                    .frame(minHeight: 44)
                                     .background(selectedTier == tier
                                         ? Pulse.hydration
                                         : Pulse.surfaceFallback)
@@ -99,7 +100,7 @@ struct ProgramTemplatePickerView: View {
                             }
                         }
                         Text(selectedTier.subtitle)
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -109,7 +110,7 @@ struct ProgramTemplatePickerView: View {
                             Image(systemName: appState.profile.goal.icon)
                                 .foregroundColor(appState.profile.goal.color)
                             Text("For your goal · \(appState.profile.goal.displayName)")
-                                .font(.caption.weight(.bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textTertiary)
                             Spacer()
                         }
@@ -121,7 +122,7 @@ struct ProgramTemplatePickerView: View {
                         }
                     } else {
                         Text("No \(selectedTier.displayName.lowercased()) template for \(appState.profile.goal.displayName) yet — check another tier.")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 20)
@@ -131,7 +132,7 @@ struct ProgramTemplatePickerView: View {
                     if !otherTemplates.isEmpty {
                         HStack {
                             Text("Other goals")
-                                .font(.caption.weight(.bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textTertiary)
                             Spacer()
                         }
@@ -190,12 +191,12 @@ struct RecommendedProgramCard: View {
                 Image(systemName: "sparkles")
                     .foregroundColor(Pulse.ai)
                 Text("Recommended for you")
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(Pulse.ai)
+                    .font(.pulse(size: 13, weight: .bold))
+                    .foregroundColor(Pulse.aiText)
                 Spacer()
                 if !recommendation.exactDayMatch {
                     Text("closest fit")
-                        .font(.caption2.weight(.bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
@@ -208,7 +209,7 @@ struct RecommendedProgramCard: View {
                 Text(recommendation.template.name)
                     .font(.headline.weight(.bold))
                 Text("\(recommendation.daysPerWeek)×/week · \(recommendation.template.goal.displayName)")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -219,8 +220,8 @@ struct RecommendedProgramCard: View {
                     Text(showWhy ? "Hide reasoning" : "Why this plan?")
                     Image(systemName: showWhy ? "chevron.up" : "chevron.down")
                 }
-                .font(.caption.weight(.semibold))
-                .foregroundColor(Pulse.ai)
+                .font(.pulse(size: 13, weight: .semibold))
+                .foregroundColor(Pulse.aiText)
             }
 
             if showWhy {
@@ -228,11 +229,11 @@ struct RecommendedProgramCard: View {
                     ForEach(recommendation.rationale, id: \.self) { line in
                         HStack(alignment: .top, spacing: 6) {
                             Image(systemName: "checkmark.circle.fill")
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.ai)
                                 .padding(.top, 2)
                             Text(line)
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -250,13 +251,14 @@ struct RecommendedProgramCard: View {
                     } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "brain.head.profile.fill")
-                                .font(.pulse(size: 11))
+                                .font(.pulse(.caption))
                             Text("The science")
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(size: 13, weight: .semibold))
                         }
-                        .foregroundColor(Pulse.ai)
+                        .foregroundColor(Pulse.aiText)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 10)
+                        .frame(minHeight: 44)
                         .background(Pulse.ai.opacity(0.1))
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
@@ -264,10 +266,11 @@ struct RecommendedProgramCard: View {
 
                 Button(action: onInstall) {
                     Text("Use this plan")
-                        .font(.subheadline.weight(.bold))
-                        .foregroundColor(.white)
+                        .font(.pulse(size: 15, weight: .bold))
+                        .foregroundColor(Pulse.onFill)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
+                        .frame(minHeight: 44)
                         .background(Pulse.ai)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
@@ -304,18 +307,18 @@ struct TemplateCardV2: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(template.name)
-                        .font(.subheadline.weight(.bold))
+                        .font(.pulse(size: 15, weight: .bold))
                     HStack(spacing: 6) {
                         Text("\(template.daysPerWeek)×/week")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         Text("·")
                             .foregroundColor(Pulse.textTertiary)
                         HStack(spacing: 3) {
                             Image(systemName: template.tier.icon)
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                             Text(template.tier.displayName)
-                                .font(.caption)
+                                .font(.pulse(.caption))
                         }
                         .foregroundColor(template.goal.color)
                     }
@@ -327,7 +330,7 @@ struct TemplateCardV2: View {
             HStack(spacing: 6) {
                 ForEach(template.days, id: \.code) { day in
                     Image(systemName: "figure.strengthtraining.traditional")
-                        .font(.caption2.weight(.bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Color(hex: day.colorHex))
                         .frame(width: 26, height: 26)
                         .background(Color(hex: day.colorHex).opacity(0.15))
@@ -335,21 +338,22 @@ struct TemplateCardV2: View {
                 }
                 Spacer()
                 Text("\(template.days.reduce(0) { $0 + $1.exercises.count }) exercises")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
             Text(template.summary)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Button(action: onApply) {
                 Text("Apply this program")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundColor(.white)
+                    .font(.pulse(size: 15, weight: .bold))
+                    .foregroundColor(Pulse.onFill)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 11)
+                    .frame(minHeight: 44)
                     .background(template.goal.color)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
             }

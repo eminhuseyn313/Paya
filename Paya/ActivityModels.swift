@@ -458,7 +458,7 @@ enum ActivityAnalyzer {
             case .light: return Pulse.recovery
             case .moderate: return Pulse.positive
             case .vigorous: return Pulse.warning
-            case .maximal: return Pulse.critical
+            case .maximal: return Pulse.energy
             }
         }
     }

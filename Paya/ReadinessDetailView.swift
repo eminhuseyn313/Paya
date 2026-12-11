@@ -5,7 +5,8 @@ struct ReadinessDetailView: View {
     @Environment(\.dismiss) private var dismiss
     let report: ReadinessEngine.Report
 
-    private var color: Color { Color(hex: report.band.colorHex) }
+    private var recoveryState: PulseState { Pulse.state(.recovery, Double(report.score)) }
+    private var color: Color { Pulse.scoreTint(.recovery, Double(report.score)) }
 
     @State private var hasAppeared = false
 
@@ -47,7 +48,7 @@ struct ReadinessDetailView: View {
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("Readiness")
+                    Text(Tr.t("Recovery"))
                         .font(.pulse(size: 17, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                 }
@@ -73,15 +74,18 @@ struct ReadinessDetailView: View {
                     .stroke(color, style: StrokeStyle(lineWidth: 10, lineCap: .round))
                     .frame(width: 72, height: 72)
                     .rotationEffect(.degrees(-90))
-                HeroNumberText(value: "\(report.score)", size: 28, color: color)
+                HeroNumberText(value: "\(report.score)", size: 28, color: Pulse.textPrimary)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(report.band.rawValue)
-                    .font(.title3.weight(.bold))
-                    .foregroundColor(color)
-                Text("Composite of all drivers below, weighted by how reliably each predicts recovery")
-                    .font(.caption)
-                    .foregroundColor(Pulse.textTertiary)
+                HStack(spacing: 6) {
+                    Image(systemName: recoveryState.icon)
+                    Text(verbatim: recoveryState.label)
+                }
+                .font(.pulse(size: 20, weight: .bold))
+                .foregroundColor(recoveryState.textColor)
+                Text("Your score is built from the five things below.")
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
@@ -96,12 +100,12 @@ struct ReadinessDetailView: View {
             HStack(spacing: 6) {
                 Image(systemName: bandIcon)
                     .foregroundColor(color)
-                Text("Today's recommendation")
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(Pulse.textTertiary)
+                Text("Today's suggestion")
+                    .font(.pulse(size: 13, weight: .bold))
+                    .foregroundColor(Pulse.textSecondary)
             }
             Text(report.recommendation)
-                .font(.subheadline.weight(.semibold))
+                .font(.pulse(size: 15, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(14)
@@ -110,22 +114,15 @@ struct ReadinessDetailView: View {
         .clipShape(RoundedRectangle(cornerRadius: PayaRadius.card))
     }
 
-    private var bandIcon: String {
-        switch report.band {
-        case .primed: return "bolt.fill"
-        case .steady: return "checkmark.circle.fill"
-        case .caution: return "exclamationmark.triangle.fill"
-        case .recover: return "bed.double.fill"
-        }
-    }
+    private var bandIcon: String { recoveryState.icon }
 
     // MARK: - Journey
 
     private var journeySection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("TODAY'S STORY")
-                .font(.caption.weight(.bold))
-                .foregroundColor(Pulse.textTertiary)
+                .font(.pulse(size: 13, weight: .bold))
+                .foregroundColor(Pulse.textSecondary)
                 .padding(.top, 4)
 
             VStack(alignment: .leading, spacing: 8) {
@@ -136,7 +133,7 @@ struct ReadinessDetailView: View {
                             .frame(width: 4, height: 4)
                             .padding(.top, 6)
                         Text(note)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -150,12 +147,17 @@ struct ReadinessDetailView: View {
     private var methodologyNote: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("HOW THIS WORKS")
-                .font(.caption.weight(.bold))
-                .foregroundColor(Pulse.textTertiary)
+                .font(.pulse(size: 13, weight: .bold))
+                .foregroundColor(Pulse.textSecondary)
 
-            Text("Each driver is scored against YOUR rolling 30-day baseline via z-score (standard deviations from your mean), not a population average — the same methodology WHOOP's Recovery and Oura's Readiness scores use. Weights: HRV 40%, Resting HR 25%, Sleep 25%, Training Load 10%, Check-in 15%. A flagged symptom caps the band regardless of biometrics.")
-                .font(.pulse(size: 10))
-                .foregroundColor(Pulse.textTertiary)
+            Text("Each part is compared with your own normal over the last 30 days, not with other people. Heart rate variability counts most, then resting heart rate, sleep, training load and how you feel. A symptom you flag can lower the score.")
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text(Tr.t("Estimate from your heart rate variability, resting heart rate, sleep and how you feel, compared with your own normal. Estimate, not medical."))
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(14)
@@ -170,13 +172,8 @@ struct DriverCard: View {
     let driver: ReadinessEngine.Driver
     let bandColor: Color
 
-    private var driverColor: Color {
-        switch driver.score {
-        case 70...: return Pulse.positive
-        case 50..<70: return Pulse.nutrition
-        default: return Pulse.critical
-        }
-    }
+    private var driverColor: Color { Pulse.scoreTint(.recovery, driver.score) }
+    private var driverTextColor: Color { Pulse.state(.recovery, driver.score).textColor }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -186,26 +183,26 @@ struct DriverCard: View {
                         .fill(driverColor.opacity(0.15))
                         .frame(width: 36, height: 36)
                     Image(systemName: icon)
-                        .font(.pulse(size: 14))
+                        .font(.pulse(.bodySm))
                         .foregroundColor(driverColor)
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     HStack {
-                        Text(driver.label)
-                            .font(.subheadline.weight(.semibold))
+                        Text(driver.id == "hrv" ? Tr.t("Heart rate variability") : driver.label)
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         HStack(spacing: 4) {
                             Text("\(Int(driver.score))")
-                                .font(.subheadline.weight(.bold))
-                                .foregroundColor(driverColor)
+                                .font(.pulse(size: 15, weight: .bold))
+                                .foregroundColor(Pulse.textPrimary)
                             Text("/100")
-                                .font(.caption2)
-                                .foregroundColor(Pulse.textTertiary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                         }
                     }
                     Text(driver.detail)
-                        .font(.caption)
-                        .foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
             }
 
@@ -223,18 +220,18 @@ struct DriverCard: View {
 
             // Context explanation
             Text(explanation)
-                .font(.pulse(size: 10))
-                .foregroundColor(Pulse.textTertiary)
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             // Actionable advice when score is low
             if driver.score < 60 {
                 HStack(spacing: 6) {
                     Image(systemName: "lightbulb.fill")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.nutrition)
                     Text(actionAdvice)
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -260,11 +257,11 @@ struct DriverCard: View {
 
     private var explanation: String {
         switch driver.id {
-        case "hrv": return "Heart-rate variability — the most sensitive marker of nervous system recovery. Weighted heaviest (40%) because it reflects parasympathetic reactivation faster than resting HR or sleep alone."
-        case "rhr": return "Resting heart rate — when elevated above your baseline, your body is still working to recover from training, stress, illness, or poor sleep."
-        case "sleep": return "Last night's sleep, scored against both the 7-9h adult range (National Sleep Foundation) and your own typical pattern."
-        case "load": return "Yesterday's training volume vs. your 7-day average — a much harder session than usual costs readiness today."
-        case "checkin": return "Your morning self-report — soreness and energy, the subjective signals biometrics alone can't see."
+        case "hrv": return "Heart rate variability shows how well your body has recovered. It counts most in your score."
+        case "rhr": return "Resting heart rate often runs higher when you are tired, stressed or unwell."
+        case "sleep": return "Last night's sleep, compared with the 7 to 9 hours most adults need and with your own pattern."
+        case "load": return "Yesterday's training compared with your 7-day average. A much harder day can lower today's score."
+        case "checkin": return "Your morning check-in. How sore and how energised you feel, which a watch cannot see."
         default: return ""
         }
     }
@@ -272,15 +269,15 @@ struct DriverCard: View {
     private var actionAdvice: String {
         switch driver.id {
         case "hrv":
-            return "Low HRV suggests your autonomic nervous system hasn't fully recovered. Consider lighter intensity today, prioritize sleep tonight, and limit alcohol/caffeine."
+            return "Your heart rate variability is low. Consider a lighter day and an earlier night."
         case "rhr":
-            return "Elevated resting HR above your norm. Common causes: poor sleep, stress, dehydration, or cumulative training fatigue. An easy day lets it settle."
+            return "Your resting heart rate is above your normal. Sleep, stress and hard training can all do this. An easy day helps."
         case "sleep":
-            return "Sleep was short or disrupted. If training today, keep volume moderate. Napping 20-30min this afternoon can partially compensate."
+            return "Sleep was short. Keep training moderate today. A 20 minute nap can help."
         case "load":
-            return "Yesterday's session was heavier than your recent average. Your muscles and nervous system need more recovery — active mobility or lighter work today."
+            return "Yesterday was heavier than your usual. Consider mobility or lighter work today."
         case "checkin":
-            return "You reported feeling below average. Trust that signal — subjective readiness predicts session quality better than any single biometric."
+            return "You said you feel below average. Trust that. Consider an easier session."
         default:
             return ""
         }

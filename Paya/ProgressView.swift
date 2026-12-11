@@ -158,15 +158,15 @@ struct ProgressTabView: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Body Tracking")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Text("Measurements & progress photos")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .payaCard(padding: 14)
@@ -304,7 +304,7 @@ struct ProgressCollapsible<Content: View>: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: icon)
-                        .font(.pulse(size: 11, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Color(hex: color))
                         .frame(width: 26, height: 26)
                         .background(Color(hex: color).opacity(0.1))
@@ -314,7 +314,7 @@ struct ProgressCollapsible<Content: View>: View {
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                        .font(.pulse(size: 10, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .padding(.horizontal, 14)
@@ -342,23 +342,23 @@ struct BodySignalsCard: View {
                 Image(systemName: "waveform.path.ecg.rectangle")
                     .foregroundColor(Pulse.recovery)
                 Text("Body signals today")
-                    .font(.subheadline.weight(.bold))
+                    .font(.pulse(size: 15, weight: .bold))
                 Spacer()
             }
             ForEach(insights) { insight in
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: insight.icon)
-                        .font(.pulse(size: 13))
+                        .font(.pulse(.caption))
                         .foregroundColor(Color(hex: insight.colorHex))
                         .padding(.top, 1)
                     Text(insight.text)
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Text("Based on today's heart rate against logged meals and water — patterns worth noticing, not a diagnosis.")
-                .font(.caption2)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .padding(.top, 2)
         }
@@ -417,7 +417,7 @@ struct ProgressStatChip: View {
         Button(action: action) {
             VStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(color)
                 Text(value)
                     .font(.pulse(size: 16, weight: .bold))
@@ -425,7 +425,7 @@ struct ProgressStatChip: View {
                     .lineLimit(1)
                     .foregroundColor(Pulse.textPrimary)
                 Text(label)
-                    .font(.pulse(size: 9, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .lineLimit(1)
             }
@@ -453,16 +453,16 @@ struct ProgressWeightChart: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Body Weight")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                     if !vm.weightLogs.isEmpty {
                         HStack(spacing: 8) {
                             Text(Tr.f("%.1f %@ now",
                                         convert(vm.weightLogs.last?.weightKg ?? 0), Tr.t(unit)))
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                             Text(Tr.f("%+.1f %@ total",
                                         convert(vm.totalWeightChange), Tr.t(unit)))
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(vm.totalWeightChange <= 0
                                     ? Pulse.positive
                                     : Pulse.warning)
@@ -471,7 +471,7 @@ struct ProgressWeightChart: View {
                 }
                 Spacer()
                 Text("Last 30 entries")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -516,7 +516,7 @@ struct ProgressWeightChart: View {
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .day, count: 7)) {
                         AxisValueLabel(format: .dateTime.day().month())
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                     }
                 }
                 .chartYScale(domain: .automatic(includesZero: false))
@@ -524,7 +524,7 @@ struct ProgressWeightChart: View {
                     AxisMarks(position: .trailing,
                               values: .automatic(desiredCount: 4)) {
                         AxisValueLabel()
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                     }
                 }
             }
@@ -537,10 +537,10 @@ struct ProgressWeightChart: View {
                         .foregroundColor(vm.weeklyWeightChange <= 0
                             ? Pulse.positive
                             : Pulse.warning)
-                        .font(.caption)
+                        .font(.pulse(.caption))
                     Text(Tr.f("%+.2f %@ this week",
                                 convert(vm.weeklyWeightChange), Tr.t(unit)))
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(vm.weeklyWeightChange <= 0
                             ? Pulse.positive
                             : Pulse.warning)
@@ -551,10 +551,10 @@ struct ProgressWeightChart: View {
             if let projection = ProjectionEngine.weightProjection(logs: vm.weightLogs), abs(projection.weeklyRateKg) >= 0.05 {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "arrow.up.right.circle")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     Text("If this pace continues: ~\(String(format: "%.1f", convert(projection.projectedIn4Weeks)))\(unit) in 4 weeks, ~\(String(format: "%.1f", convert(projection.projectedIn8Weeks)))\(unit) in 8. A straight-line estimate, not a guarantee.")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -577,7 +577,7 @@ struct WeeklyVolumeChart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Weekly Training Volume")
-                .font(.subheadline.weight(.semibold))
+                .font(.pulse(size: 15, weight: .semibold))
 
             if vm.weeklyVolumes.isEmpty {
                 EmptyChartPlaceholder(
@@ -605,14 +605,14 @@ struct WeeklyVolumeChart: View {
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .weekOfYear)) {
                         AxisValueLabel(format: .dateTime.month().day())
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                     }
                 }
                 .chartYAxis {
                     AxisMarks(position: .trailing,
                               values: .automatic(desiredCount: 3)) {
                         AxisValueLabel()
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                     }
                 }
 
@@ -620,12 +620,12 @@ struct WeeklyVolumeChart: View {
                     let vol = useLbs ? latest.volume * 2.20462 : latest.volume
                     HStack(spacing: 6) {
                         Image(systemName: "dumbbell.fill")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.hydration)
                         Text(Tr.f("%.0f %@ this week · %d sessions",
                                     vol, Tr.t(unit),
                                     latest.sessionCount))
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
@@ -642,7 +642,7 @@ struct ProgressSectionHeader: View {
 
     var body: some View {
         Text(title)
-            .font(.caption.weight(.bold))
+            .font(.pulse(size: 13, weight: .bold))
             .foregroundColor(Pulse.textTertiary)
             .textCase(.uppercase)
             .padding(.horizontal, 2)
@@ -662,7 +662,7 @@ struct EmptyChartPlaceholder: View {
                 .font(.pulse(size: 32))
                 .foregroundColor(.secondary.opacity(0.3))
             Text(message)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .multilineTextAlignment(.center)
         }

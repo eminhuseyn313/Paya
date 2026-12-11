@@ -31,7 +31,7 @@ struct NutritionTrendCard: View {
                 Image(systemName: "chart.line.uptrend.xyaxis")
                     .foregroundColor(Pulse.hydration)
                 Text("Nutrition Trend")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Picker("Metric", selection: $metric) {
                     ForEach(Metric.allCases, id: \.self) { m in
@@ -44,7 +44,7 @@ struct NutritionTrendCard: View {
 
             if dataPoints.isEmpty {
                 Text("Log meals to see your trend here.")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.vertical, 8)
             } else {
@@ -65,7 +65,7 @@ struct NutritionTrendCard: View {
                         .cornerRadius(4)
 
                         RuleMark(y: .value("Target", target))
-                            .foregroundStyle(Pulse.critical.opacity(0.5))
+                            .foregroundStyle(Pulse.textSecondary)
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
                     }
                 }
@@ -74,7 +74,7 @@ struct NutritionTrendCard: View {
                         AxisValueLabel {
                             if let v = value.as(Double.self) {
                                 Text(metric == .calories ? "\(Int(v))" : "\(Int(v))g")
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                             }
                         }
                         AxisGridLine()
@@ -85,7 +85,7 @@ struct NutritionTrendCard: View {
                         AxisValueLabel {
                             if let label = value.as(String.self) {
                                 Text(label)
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                             }
                         }
                     }
@@ -95,14 +95,14 @@ struct NutritionTrendCard: View {
                 HStack(spacing: 12) {
                     legendDot(color: Pulse.positive, label: "On target")
                     legendDot(color: Pulse.nutrition, label: "Below target")
-                    legendDot(color: Pulse.critical, label: "Target line", isDashed: true)
+                    legendDot(color: Pulse.textSecondary, label: "Target line", isDashed: true)
                 }
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
 
                 if let avg = averageValue {
                     Text("\(loggedDayCount < 7 ? "Early estimate · " : "")\(loggedDayCount)-day avg: \(metric == .calories ? "\(Int(avg)) kcal" : "\(Int(avg))g protein")")
-                        .font(.caption2.weight(.semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }

@@ -51,16 +51,16 @@ struct PersonalHRZoneCard: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Image(systemName: "heart.text.square.fill")
-                            .foregroundColor(Pulse.critical)
+                            .foregroundColor(Pulse.vitals)
                         Text("Your HR zones")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text(restingIsAssumed ? "Estimated" : "Personalized")
-                            .font(.pulse(size: 9, weight: .bold))
-                            .foregroundColor(restingIsAssumed ? Pulse.textTertiary : Pulse.critical)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(restingIsAssumed ? Pulse.textTertiary : Pulse.vitalsText)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
-                            .background((restingIsAssumed ? Pulse.textTertiary : Pulse.critical).opacity(0.1))
+                            .background((restingIsAssumed ? Pulse.textTertiary : Pulse.vitals).opacity(0.1))
                             .clipShape(Capsule())
                     }
 
@@ -70,25 +70,25 @@ struct PersonalHRZoneCard: View {
                             Text("\(estimatedMaxHR)")
                                 .font(.pulse(size: 22, weight: .bold, design: .rounded))
                             Text("Max HR")
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textTertiary)
                             Text(maxSource)
-                                .font(.pulse(size: 7))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(8)
-                        .background(Pulse.critical.opacity(0.06))
+                        .background(Pulse.vitals.opacity(0.06))
                         .clipShape(RoundedRectangle(cornerRadius: 10))
 
                         VStack(spacing: 2) {
                             Text("\(restingHR)")
                                 .font(.pulse(size: 22, weight: .bold, design: .rounded))
                             Text("Resting HR")
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textTertiary)
                             Text(restingSource)
-                                .font(.pulse(size: 7))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .frame(maxWidth: .infinity)
@@ -100,10 +100,10 @@ struct PersonalHRZoneCard: View {
                             Text("\(estimatedMaxHR - restingHR)")
                                 .font(.pulse(size: 22, weight: .bold, design: .rounded))
                             Text("HR Reserve")
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textTertiary)
                             Text("Karvonen")
-                                .font(.pulse(size: 7))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .frame(maxWidth: .infinity)
@@ -117,8 +117,8 @@ struct PersonalHRZoneCard: View {
                         ForEach(zones) { zone in
                             HStack(spacing: 6) {
                                 Text(zone.name)
-                                    .font(.pulse(size: 10, weight: .bold))
-                                    .foregroundColor(zone.color)
+                                    .font(.pulse(size: 13, weight: .bold))
+                                    .foregroundColor(Pulse.text(on: zone.color))
                                     .frame(width: 48, alignment: .leading)
 
                                 GeometryReader { geo in
@@ -137,7 +137,7 @@ struct PersonalHRZoneCard: View {
                                 .frame(height: 12)
 
                                 Text(zone.range)
-                                    .font(.pulse(size: 9, weight: .bold, design: .rounded))
+                                    .font(.pulse(size: 13, weight: .bold))
                                     .monospacedDigit()
                                     .foregroundColor(Pulse.textTertiary)
                                     .frame(width: 60, alignment: .trailing)
@@ -150,11 +150,11 @@ struct PersonalHRZoneCard: View {
                         ForEach(zones.prefix(3)) { zone in
                             VStack(spacing: 1) {
                                 Text(zone.name)
-                                    .font(.pulse(size: 7, weight: .bold))
-                                    .foregroundColor(zone.color)
+                                    .font(.pulse(size: 13, weight: .bold))
+                                    .foregroundColor(Pulse.text(on: zone.color))
                                 Text(zone.purpose)
-                                    .font(.pulse(size: 7))
-                                    .foregroundColor(Pulse.textTertiary)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.textSecondary)
                                     .lineLimit(1)
                             }
                         }
@@ -164,19 +164,19 @@ struct PersonalHRZoneCard: View {
                     if hrDifference != 0 {
                         HStack(alignment: .top, spacing: 6) {
                             Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.nutrition)
                                 .padding(.top, 1)
                             Text("Generic 220-age gives \(genericMaxHR) bpm — \(abs(hrDifference)) bpm \(hrDifference > 0 ? "lower" : "higher") than your actual data. Using generic zones would put you in the wrong zone \(abs(hrDifference) > 5 ? "significantly" : "slightly").")
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
 
                     Text("Tanaka et al. (2001): HRmax = 208 - 0.7×age. Karvonen (1957): target HR uses heart rate reserve. Robergs & Landwehr (2002): 220-age has ±10-12 bpm error.")
-                        .font(.pulse(size: 8))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
                 .payaCard(padding: 14)
             }
@@ -283,7 +283,7 @@ struct PersonalHRZoneCard: View {
                 name: "Zone 4",
                 range: "\(karvonen(0.8))–\(karvonen(0.9))",
                 purpose: "Threshold",
-                color: Pulse.critical,
+                color: Pulse.energy,
                 lowBPM: karvonen(0.8),
                 highBPM: karvonen(0.9)
             ),

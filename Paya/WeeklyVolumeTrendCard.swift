@@ -65,14 +65,14 @@ struct WeeklyVolumeTrendCard: View {
                 Image(systemName: "chart.bar.fill")
                     .foregroundColor(Pulse.hydration)
                 Text("Weekly Trends")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if let trend {
                     HStack(spacing: 3) {
                         Image(systemName: trend >= 0 ? "arrow.up.right" : "arrow.down.right")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(.caption))
                         Text(String(format: "%+.0f%%", trend))
-                            .font(.pulse(size: 11, weight: .bold))
+                            .font(.pulse(.caption))
                     }
                     .foregroundColor(trend >= 0 ? Pulse.positive : Pulse.critical)
                     .padding(.horizontal, 8)
@@ -106,7 +106,7 @@ struct WeeklyVolumeTrendCard: View {
                     AxisValueLabel {
                         if let v = value.as(Double.self) {
                             Text(formatAxisValue(v))
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -115,7 +115,7 @@ struct WeeklyVolumeTrendCard: View {
             .chartXAxis {
                 AxisMarks { value in
                     AxisValueLabel()
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                 }
             }
             .frame(height: 140)
@@ -123,11 +123,11 @@ struct WeeklyVolumeTrendCard: View {
             if metric == .volume {
                 HStack {
                     Text("Total: \(formatVolume(weeklyData.last?.value ?? 0))")
-                        .font(.pulse(size: 10, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     Spacer()
                     Text("8-week avg: \(formatVolume(weeklyData.map(\.value).reduce(0, +) / max(1, Double(weeklyData.filter { $0.value > 0 }.count))))")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }

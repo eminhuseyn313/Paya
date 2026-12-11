@@ -217,16 +217,16 @@ struct ThemedShareCard: View {
         HStack {
             Text("PAYA").font(.system(size: 14, weight: .black, design: .rounded)).tracking(3).foregroundColor(color)
             Spacer()
-            Text(c.dateText).font(.system(size: 12, weight: .medium)).foregroundColor(color.opacity(0.7))
+            Text(c.dateText).font(.system(size: 13, weight: .medium)).foregroundColor(color.opacity(0.7))
         }
     }
-    private func mono(_ s: String, _ size: CGFloat = 11, bold: Bool = false, _ color: Color = Color(hex: "1A1A1A")) -> some View {
-        Text(s).font(.system(size: size, weight: bold ? .bold : .regular, design: .monospaced)).foregroundColor(color)
+    private func mono(_ s: String, _ size: CGFloat = 13, bold: Bool = false, _ color: Color = Color(hex: "1A1A1A")) -> some View {
+        Text(s).font(.system(size: max(13, size), weight: bold ? .bold : .regular, design: .monospaced)).foregroundColor(color)
     }
     private func stat(_ v: String, _ l: String, _ ink: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(v).font(.system(size: 24, weight: .heavy, design: .rounded)).foregroundColor(ink).lineLimit(1).minimumScaleFactor(0.5)
-            Text(l).font(.system(size: 9, weight: .bold)).tracking(1).foregroundColor(ink.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.5)
+            Text(l).font(.system(size: 13, weight: .bold)).tracking(1).foregroundColor(ink.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.5)
         }
     }
 
@@ -300,7 +300,7 @@ struct ThemedShareCard: View {
                     Text(l.name.uppercased()).lineLimit(1).minimumScaleFactor(0.6)
                     Spacer(minLength: 6)
                     Text(l.detail).lineLimit(1)
-                }.font(.system(size: 11, design: .monospaced)).foregroundColor(Color(hex: "1A1A1A"))
+                }.font(.system(size: 13, design: .monospaced)).foregroundColor(Color(hex: "1A1A1A"))
             }
             if c.lines.count > 9 { mono("+ \(c.lines.count - 9) MORE ITEMS") }
             mono("- - - - - - - - - - - - - - - - -")
@@ -318,12 +318,12 @@ struct ThemedShareCard: View {
         VStack(spacing: 0) {
             Spacer(minLength: 30)
             VStack(alignment: .leading, spacing: 14) {
-                HStack { Text("BOARDING PASS").font(.system(size: 12, weight: .black)).tracking(2); Spacer(); Text("PAYA AIR").font(.system(size: 12, weight: .black)).tracking(2) }
+                HStack { Text("BOARDING PASS").font(.system(size: 13, weight: .black)).tracking(2); Spacer(); Text("PAYA AIR").font(.system(size: 13, weight: .black)).tracking(2) }
                 HStack(alignment: .bottom) {
-                    VStack(alignment: .leading) { Text("REST").font(.system(size: 11, weight: .bold)).opacity(0.6); Text("RST").font(.system(size: 40, weight: .black, design: .rounded)) }
+                    VStack(alignment: .leading) { Text("REST").font(.system(size: 13, weight: .bold)).opacity(0.6); Text("RST").font(.system(size: 40, weight: .black, design: .rounded)) }
                     Spacer(); Text("✈︎").font(.system(size: 28))
                     Spacer()
-                    VStack(alignment: .trailing) { Text("PUMP").font(.system(size: 11, weight: .bold)).opacity(0.6); Text("PMP").font(.system(size: 40, weight: .black, design: .rounded)) }
+                    VStack(alignment: .trailing) { Text("PUMP").font(.system(size: 13, weight: .bold)).opacity(0.6); Text("PMP").font(.system(size: 40, weight: .black, design: .rounded)) }
                 }
                 HStack { stat(c.timeText, "GATE", .black); Spacer(); stat(c.durationText, "FLIGHT", .black); Spacer(); stat("\(c.sets)", "SEAT", .black) }
                 HStack { stat(c.title, "CLASS", .black); Spacer(); stat(c.weekday.uppercased(), "DAY", .black) }
@@ -356,10 +356,10 @@ struct ThemedShareCard: View {
                 Text(c.emoji ?? "🏋️").font(.system(size: 100)).frame(maxWidth: .infinity).frame(height: 190)
                     .background(LinearGradient(colors: [rarity.color.opacity(0.5), rarity.color.opacity(0.15)], startPoint: .topLeading, endPoint: .bottomTrailing))
                     .clipShape(RoundedRectangle(cornerRadius: 10))
-                HStack { Text("★ \(rarity.name)").font(.system(size: 12, weight: .black)).foregroundColor(rarity.color); Spacer(); Text("\(c.durationText) · \(c.exercises) moves").font(.system(size: 11, weight: .medium)) }
+                HStack { Text("★ \(rarity.name)").font(.system(size: 13, weight: .black)).foregroundColor(rarity.color); Spacer(); Text("\(c.durationText) · \(c.exercises) moves").font(.system(size: 13, weight: .medium)) }
                 Divider().background(Color.white.opacity(0.3))
                 HStack { stat(c.volumeText, c.volumeUnit.uppercased(), .white); Spacer(); stat("\(c.sets)", "SETS", .white); Spacer(); stat("\(c.sessionCount)", "SESSIONS", .white) }
-                Text(c.hook(.tradingCard)).font(.system(size: 12, weight: .medium, design: .rounded)).italic().foregroundColor(.white.opacity(0.8)).frame(maxWidth: .infinity, alignment: .leading)
+                Text(c.hook(.tradingCard)).font(.system(size: 13, weight: .medium, design: .rounded)).italic().foregroundColor(.white.opacity(0.8)).frame(maxWidth: .infinity, alignment: .leading)
             }
             .foregroundColor(.white).padding(16)
             .background(RoundedRectangle(cornerRadius: 18).stroke(LinearGradient(colors: [rarity.color, .white.opacity(0.6), rarity.color], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 5))
@@ -381,7 +381,7 @@ struct ThemedShareCard: View {
                 .font(.system(size: 13, design: .serif)).foregroundColor(ink.opacity(0.85))
             Rectangle().fill(ink.opacity(0.4)).frame(height: 1)
             ForEach(Array(c.lines.prefix(6).enumerated()), id: \.offset) { _, l in
-                HStack { Text("• " + l.name).lineLimit(1); Spacer(); Text(l.detail) }.font(.system(size: 12, design: .serif)).foregroundColor(ink)
+                HStack { Text("• " + l.name).lineLimit(1); Spacer(); Text(l.detail) }.font(.system(size: 13, design: .serif)).foregroundColor(ink)
             }
             Spacer()
             brand(ink)
@@ -459,13 +459,13 @@ struct ThemedShareCard: View {
                 Circle().fill(Color.black).frame(width: 250, height: 250)
                 ForEach([100, 80, 60], id: \.self) { r in Circle().stroke(Color.white.opacity(0.08), lineWidth: 1).frame(width: CGFloat(r) * 2.2, height: CGFloat(r) * 2.2) }
                 Circle().fill(p.accent2).frame(width: 90, height: 90)
-                VStack(spacing: 0) { Text(c.title).font(.system(size: 9, weight: .black)).lineLimit(1); Text(c.dateText).font(.system(size: 8)) }.foregroundColor(.black).frame(width: 70)
+                VStack(spacing: 0) { Text(c.title).font(.system(size: 13, weight: .black)).lineLimit(1); Text(c.dateText).font(.system(size: 13)) }.foregroundColor(.black).frame(width: 70)
                 Circle().fill(Color.black).frame(width: 8, height: 8)
             }
             Text(c.hook(.vinyl)).font(.system(size: 16, weight: .heavy, design: .rounded)).foregroundColor(.white).multilineTextAlignment(.center)
             VStack(alignment: .leading, spacing: 3) {
                 ForEach(Array(c.lines.prefix(6).enumerated()), id: \.offset) { i, l in
-                    HStack { Text("\(i + 1). \(l.name)").lineLimit(1); Spacer(); Text(l.detail) }.font(.system(size: 11, design: .monospaced)).foregroundColor(.white.opacity(0.9))
+                    HStack { Text("\(i + 1). \(l.name)").lineLimit(1); Spacer(); Text(l.detail) }.font(.system(size: 13, design: .monospaced)).foregroundColor(.white.opacity(0.9))
                 }
             }
             Spacer()
@@ -524,9 +524,9 @@ struct ThemedShareCard: View {
         let ink = Color.black
         return VStack(alignment: .leading, spacing: 4) {
             Text("Workout Facts").font(.system(size: 38, weight: .black)).foregroundColor(ink)
-            Text("Serving size: 1 session (\(c.title))").font(.system(size: 12)).foregroundColor(ink)
+            Text("Serving size: 1 session (\(c.title))").font(.system(size: 13)).foregroundColor(ink)
             Rectangle().fill(ink).frame(height: 10)
-            Text("Amount per session").font(.system(size: 11, weight: .bold)).foregroundColor(ink)
+            Text("Amount per session").font(.system(size: 13, weight: .bold)).foregroundColor(ink)
             Group {
                 row("Total volume", "\(c.volumeText) \(c.volumeUnit)", ink)
                 row("Sets", "\(c.sets)", ink)
@@ -536,7 +536,7 @@ struct ThemedShareCard: View {
                 row("Ambition", "100%", ink)
             }
             Rectangle().fill(ink).frame(height: 6)
-            Text(c.hook(.label)).font(.system(size: 11)).foregroundColor(ink)
+            Text(c.hook(.label)).font(.system(size: 13)).foregroundColor(ink)
             Spacer()
             brand(ink)
         }
@@ -558,7 +558,7 @@ struct ThemedShareCard: View {
                 ForEach(0..<7, id: \.self) { i in
                     ZStack {
                         Circle().stroke(c.weekDays[i] ? Color(hex: "B3261E") : ink.opacity(0.25), lineWidth: 3).frame(width: 60, height: 60)
-                        Text(c.weekDays[i] ? "✓ \(days[i])" : days[i]).font(.system(size: 14, weight: .black)).foregroundColor(c.weekDays[i] ? Color(hex: "B3261E") : ink.opacity(0.4))
+                        Text(c.weekDays[i] ? "✓ \(days[i])" : days[i]).font(.system(size: 14, weight: .black)).foregroundColor(c.weekDays[i] ? Color(hex: "B3261E") : ink.opacity(0.65))
                     }.rotationEffect(.degrees(Double(i * 7 % 15) - 7))
                 }
             }
@@ -587,7 +587,7 @@ struct ThemedShareCard: View {
             Text(card.1).font(.system(size: 26, weight: .black, design: .serif)).tracking(3).foregroundColor(gold)
             Text(c.hook(.tarot)).font(.system(size: 14, design: .serif)).italic().foregroundColor(.white.opacity(0.85)).multilineTextAlignment(.center)
             Spacer()
-            Text("\(c.title) · \(c.volumeText) \(c.volumeUnit) · \(c.durationText)").font(.system(size: 11, weight: .medium)).foregroundColor(gold.opacity(0.8))
+            Text("\(c.title) · \(c.volumeText) \(c.volumeUnit) · \(c.durationText)").font(.system(size: 13, weight: .medium)).foregroundColor(gold.opacity(0.8))
             brand(gold)
         }
         .padding(8).overlay(RoundedRectangle(cornerRadius: 12).stroke(gold, lineWidth: 3).padding(2))
@@ -598,7 +598,7 @@ struct ThemedShareCard: View {
     private var license: some View {
         let ink = Color(hex: "14304D")
         return VStack(alignment: .leading, spacing: 12) {
-            HStack { Text("LIFTING LICENSE").font(.system(size: 18, weight: .black)).foregroundColor(ink); Spacer(); Text("PAYA").font(.system(size: 12, weight: .black)).foregroundColor(ink.opacity(0.6)) }
+            HStack { Text("LIFTING LICENSE").font(.system(size: 18, weight: .black)).foregroundColor(ink); Spacer(); Text("PAYA").font(.system(size: 13, weight: .black)).foregroundColor(ink.opacity(0.6)) }
             Rectangle().fill(ink).frame(height: 3)
             HStack(spacing: 14) {
                 ZStack { Circle().fill(ink); Text(c.initials).font(.system(size: 30, weight: .black, design: .rounded)).foregroundColor(.white) }.frame(width: 90, height: 90)
@@ -623,7 +623,7 @@ struct ThemedShareCard: View {
         func panel(_ big: String, _ small: String, _ fill: Color) -> some View {
             VStack(spacing: 4) {
                 Text(big).font(.system(size: 34, weight: .black, design: .rounded)).foregroundColor(ink).minimumScaleFactor(0.5).lineLimit(1)
-                Text(small).font(.system(size: 12, weight: .bold)).foregroundColor(ink)
+                Text(small).font(.system(size: 13, weight: .bold)).foregroundColor(ink)
             }.frame(maxWidth: .infinity).frame(height: 140).background(fill).overlay(Rectangle().stroke(ink, lineWidth: 4))
         }
         return VStack(spacing: 8) {
@@ -646,12 +646,12 @@ struct ThemedShareCard: View {
                     VStack(spacing: 4) {
                         Text(c.weekDays[i] ? (i % 2 == 0 ? "💪" : "🔥") : "·").font(.system(size: 34)).frame(maxWidth: .infinity).frame(height: 70)
                             .background(c.weekDays[i] ? p.accent.opacity(0.5) : Color.black.opacity(0.2))
-                        Text(names[i]).font(.system(size: 11, weight: .bold, design: .rounded)).foregroundColor(.black)
+                        Text(names[i]).font(.system(size: 13, weight: .bold, design: .rounded)).foregroundColor(.black)
                     }.padding(6).background(Color.white).rotationEffect(.degrees(Double(i * 5 % 9) - 4)).shadow(radius: 3)
                 }
             }
             Text(c.hook(.polaroid)).font(.system(size: 18, weight: .heavy, design: .rounded)).foregroundColor(.white).multilineTextAlignment(.center)
-            Text("\(c.title) · \(c.volumeText) \(c.volumeUnit)").font(.system(size: 12, weight: .medium)).foregroundColor(.white.opacity(0.85))
+            Text("\(c.title) · \(c.volumeText) \(c.volumeUnit)").font(.system(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.85))
             Spacer()
             brand(.white)
         }

@@ -41,17 +41,17 @@ struct FoodQuickPickerSheet: View {
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(title)
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                                     .foregroundColor(Pulse.textPrimary)
                                 Text(subtitle)
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
 
                             Spacer()
 
                             Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .padding(.horizontal, 14)

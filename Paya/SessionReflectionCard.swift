@@ -28,7 +28,7 @@ struct SessionReflectionCard: View {
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Image(systemName: hasReflection ? "pencil" : "chevron.right")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
 
@@ -47,11 +47,11 @@ struct SessionReflectionCard: View {
                         FlowLayout(spacing: 4) {
                             ForEach(Array(Set(session.reflectionTags)).sorted(), id: \.self) { tagId in
                                 Text(Tr.t(displayLabel(for: tagId)))
-                                    .font(.caption2.weight(.semibold))
+                                    .font(.pulse(.caption))
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
                                     .background(Pulse.ai.opacity(0.12))
-                                    .foregroundColor(Pulse.ai)
+                                    .foregroundColor(Pulse.aiText)
                                     .clipShape(Capsule())
                             }
                         }
@@ -59,14 +59,14 @@ struct SessionReflectionCard: View {
 
                     if let notes = session.reflectionNotes, !notes.isEmpty {
                         Text(notes)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 } else {
                     Text("How did this session feel? Tap to add.")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -121,7 +121,7 @@ struct RPEBadge: View {
         case 1...3:  return Pulse.positive
         case 4...6:  return Pulse.warning
         case 7...8:  return Color(hex: "C2410C")
-        default:     return Pulse.critical
+        default:     return Pulse.energy
         }
     }
 
@@ -140,11 +140,11 @@ struct RPEBadge: View {
     var body: some View {
         HStack(spacing: 5) {
             Text("RPE \(rpe)")
-                .font(.caption.weight(.bold))
+                .font(.pulse(.caption))
             Text(Tr.t(label))
-                .font(.caption)
+                .font(.pulse(.caption))
         }
-        .foregroundColor(.white)
+        .foregroundColor(Pulse.onFill)
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .background(color)
@@ -175,7 +175,7 @@ struct EnergyBadge: View {
 
     var color: Color {
         switch energy {
-        case 1: return Pulse.critical
+        case 1: return Pulse.hydration
         case 2: return Pulse.warning
         default: return Pulse.positive
         }
@@ -184,9 +184,9 @@ struct EnergyBadge: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: icon)
-                .font(.caption)
+                .font(.pulse(.caption))
             Text(Tr.t(label))
-                .font(.caption.weight(.semibold))
+                .font(.pulse(.caption))
         }
         .foregroundColor(color)
         .padding(.horizontal, 8)

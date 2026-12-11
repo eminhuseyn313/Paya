@@ -1,7 +1,8 @@
 import SwiftUI
 import SwiftData
 
-// MARK: - Strain + today's call (Train hard / Train light / Rest)
+// MARK: - Effort + today's plan (Steady day / Easy day / Rest day)
+// (Code names keep "Strain"; every visible word says "Effort".)
 
 enum StrainEngine {
 
@@ -9,15 +10,19 @@ enum StrainEngine {
 
     struct Result {
         let score: Int            // 0...100 effort so far today
-        let low: Int              // suggested range for today
+        let low: Int              // suggested range for today (top is never above 70)
         let high: Int
         let decision: Decision
         let reason: String
+        let planWord: String      // "steady" / "easy" / "light" (already translated)
+        let building: Bool        // fewer than 7 days of activity data: no range, no chip
     }
 
-    /// HEURISTIC (this app's own, not a published metric):
-    /// effort = completed sets today (up to 60) + active energy vs your 14-day average (up to 40).
-    /// The suggested range and the call come from readiness (higher readiness = room to push).
+    /// Paya's own estimate (not a published metric):
+    /// effort = completed sets today (up to 60) + active energy vs your usual (up to 40).
+    /// "Your usual" = average active energy of the last 28 days that have data, never below 300 kcal.
+    /// With fewer than 7 days of data we show "Building your baseline" and no range.
+    /// The plan words and range come from `Pulse.effortPlan` (keyed to your recovery score).
     @MainActor
     static func today(sessions: [TrainingSession], readiness: Int?) -> Result {
         let cal = Calendar.current
@@ -25,29 +30,34 @@ enum StrainEngine {
         let sets = todays.reduce(0) { $0 + $1.exercises.reduce(0) { $0 + $1.sets.filter { $0.isCompleted }.count } }
         let store = BiometricStore.shared
         let active = store.today?.activeEnergy ?? 0
-        let past = store.history.filter { !cal.isDateInToday($0.date) }.compactMap { $0.activeEnergy }.filter { $0 > 50 }
-        let base = past.isEmpty ? 600 : past.reduce(0, +) / Double(past.count)
-        let score = Int(min(100, (min(60, Double(sets) * 3) + min(40, active / base * 25)).rounded()))
-
-        let r = readiness
-        let range: (Int, Int)
-        let decision: Decision
-        let reason: String
-        switch r {
-        case .some(let v) where v >= 70:
-            range = (55, 85); decision = .hard
-            reason = Tr.t("Recovery is good. A good day to push.")
-        case .some(let v) where v >= 45:
-            range = (35, 65); decision = .light
-            reason = Tr.t("Recovery is okay. Train, but keep some effort in reserve.")
-        case .some:
-            range = (10, 35); decision = .rest
-            reason = Tr.t("Your body is asking for recovery. Walk, stretch, sleep well.")
-        case .none:
-            range = (30, 65); decision = .light
-            reason = Tr.t("No recovery data yet. Go by how you feel.")
+        let cutoff = cal.date(byAdding: .day, value: -28, to: Date()) ?? Date()
+        let past = store.history
+            .filter { !cal.isDateInToday($0.date) && $0.date >= cutoff }
+            .compactMap { $0.activeEnergy }
+            .filter { $0 > 50 }
+        let building = past.count < 7
+        var energyPts = 0.0
+        if !building {
+            let base = max(300, past.reduce(0, +) / Double(past.count))
+            energyPts = min(40, active / base * 25)
         }
-        return Result(score: score, low: range.0, high: range.1, decision: decision, reason: reason)
+        let score = Int(min(100, (min(60, Double(sets) * 3) + energyPts).rounded()))
+
+        let plan = Pulse.effortPlan(recovery: Double(readiness ?? 50), acwr: nil)
+        let decision: Decision = plan.low >= 40 ? .hard : (plan.low >= 25 ? .light : .rest)
+        let reason: String
+        switch readiness {
+        case .none:
+            reason = Tr.t("No recovery data yet. Go by how you feel.")
+        case .some:
+            switch decision {
+            case .hard:  reason = Tr.t("Recovery is good. A steady day is suggested.")
+            case .light: reason = Tr.t("Recovery is okay. Train, but keep some effort in reserve.")
+            case .rest:  reason = Tr.t("Easy day suggested. A walk and good sleep help.")
+            }
+        }
+        return Result(score: score, low: plan.low, high: plan.high, decision: decision,
+                      reason: reason, planWord: plan.word, building: building)
     }
 }
 
@@ -56,11 +66,8 @@ struct StrainCard: View {
     @Environment(\.modelContext) private var modelContext
     @State private var result: StrainEngine.Result?
 
-    private func tint(_ d: StrainEngine.Decision) -> Color {
-        switch d { case .hard: return Pulse.positive; case .light: return Pulse.nutrition; case .rest: return Pulse.hydration }
-    }
     private func title(_ d: StrainEngine.Decision) -> String {
-        switch d { case .hard: return Tr.t("Train hard"); case .light: return Tr.t("Train light"); case .rest: return Tr.t("Rest day") }
+        switch d { case .hard: return Tr.t("Steady day"); case .light: return Tr.t("Easy day"); case .rest: return Tr.t("Rest day") }
     }
     private func icon(_ d: StrainEngine.Decision) -> String {
         switch d { case .hard: return "flame.fill"; case .light: return "figure.walk"; case .rest: return "moon.zzz.fill" }
@@ -69,52 +76,23 @@ struct StrainCard: View {
     var body: some View {
         Group {
             if let r = result {
-                let c = tint(r.decision)
                 VStack(alignment: .leading, spacing: 14) {
-                    Label(Tr.t("Strain"), systemImage: "bolt.fill")
-                        .font(.pulse(size: 13, weight: .bold))
+                    Label(Tr.t("Effort (estimate)"), systemImage: "bolt.fill")
+                        .font(.pulse(.label))
                         .foregroundColor(Pulse.textSecondary)
                         .textCase(.uppercase)
                     HStack(spacing: 18) {
-                        ZStack {
-                            Circle().stroke(c.opacity(0.18), lineWidth: 12)
-                            Circle()
-                                .trim(from: 0, to: CGFloat(r.score) / 100)
-                                .stroke(c, style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                                .rotationEffect(.degrees(-90))
-                            VStack(spacing: 0) {
-                                Text("\(r.score)")
-                                    .font(.pulse(size: 30, weight: .bold, design: .rounded))
-                                    .foregroundColor(Pulse.textPrimary)
-                                Text(Tr.t("so far"))
-                                    .font(.pulse(size: 13))
-                                    .foregroundColor(Pulse.textSecondary)
-                            }
-                        }
-                        .frame(width: 110, height: 110)
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack(spacing: 6) {
-                                Image(systemName: icon(r.decision))
-                                Text(title(r.decision))
-                            }
-                            .font(.pulse(size: 18, weight: .bold, design: .rounded))
-                            .foregroundColor(c)
-                            Text(Tr.f("Aim for %lld–%lld today", r.low, r.high))
-                                .font(.pulse(size: 14, weight: .semibold))
-                                .foregroundColor(Pulse.textPrimary)
-                            Text(verbatim: r.reason)
-                                .font(.pulse(size: 14))
-                                .foregroundColor(Pulse.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                        ring(r)
+                        details(r)
                     }
-                    Text(Tr.t("An estimate from your sets and activity, not a medical measure."))
-                        .font(.pulse(size: 13))
-                        .foregroundColor(Pulse.textTertiary)
+                    Text(Tr.t("Paya's own estimate from sets and activity. Estimate, not medical."))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .pulseCard(tint: c, radius: 24, padding: 16)
+                .pulseCard(tint: Pulse.energy, radius: 24, padding: 16)
             } else {
-                MetricEmptyCard(title: Tr.t("Strain"), icon: "bolt.fill", tint: Pulse.energy,
+                MetricEmptyCard(title: Tr.t("Effort"), icon: "bolt.fill", tint: Pulse.energy,
                                 message: Tr.t("Log a workout and your effort for today shows up here."))
             }
         }
@@ -123,6 +101,59 @@ struct StrainCard: View {
             let sessions = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
                 predicate: #Predicate { $0.date >= since }))) ?? []
             result = StrainEngine.today(sessions: sessions, readiness: readiness)
+        }
+    }
+
+    /// Effort ring is always energy orange. High effort is not bad, low is not good.
+    private func ring(_ r: StrainEngine.Result) -> some View {
+        ZStack {
+            Circle().stroke(Pulse.energy.opacity(0.18), lineWidth: 12)
+            Circle()
+                .trim(from: 0, to: CGFloat(r.score) / 100)
+                .stroke(Pulse.energy, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            VStack(spacing: 0) {
+                Text("\(r.score)")
+                    .font(.pulse(.title))
+                    .foregroundColor(Pulse.textPrimary)
+                Text(Tr.t("so far"))
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
+            }
+        }
+        .frame(width: 110, height: 110)
+    }
+
+    private func details(_ r: StrainEngine.Result) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: icon(r.decision))
+                Text(title(r.decision))
+            }
+            .font(.pulse(size: 18, weight: .bold, design: .rounded))
+            .foregroundColor(Pulse.energyText)
+            if r.building {
+                Text(Tr.t("Building your baseline"))
+                    .font(.pulse(size: 15, weight: .semibold))
+                    .foregroundColor(Pulse.textPrimary)
+            } else {
+                HStack(spacing: 8) {
+                    Text(Tr.f("Aim for %@", r.planWord))
+                        .font(.pulse(size: 15, weight: .semibold))
+                        .foregroundColor(Pulse.textPrimary)
+                    Text(verbatim: "\(r.low)–\(r.high)")
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
+                }
+            }
+            Text(verbatim: r.reason)
+                .font(.pulse(.bodySm))
+                .foregroundColor(Pulse.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if !r.building {
+                PulseStateChip(state: Pulse.effortChip(effort: Double(r.score),
+                                                       plan: (word: r.planWord, low: r.low, high: r.high)))
+            }
         }
     }
 }
@@ -188,7 +219,7 @@ struct HabitGridCard: View {
                 Label(Tr.f("Best: %lld", sb.best), systemImage: "trophy.fill")
                     .foregroundColor(Pulse.warning)
             }
-            .font(.pulse(size: 14, weight: .semibold))
+            .font(.pulse(size: 15, weight: .semibold))
             grid
             HStack(spacing: 6) {
                 Text(Tr.t("Not met")).foregroundColor(Pulse.textTertiary)
@@ -197,9 +228,9 @@ struct HabitGridCard: View {
                 Text(Tr.t("Met")).foregroundColor(Pulse.textTertiary)
                 Spacer()
             }
-            .font(.pulse(size: 13))
+            .font(.pulse(.caption))
             Text(Tr.t("Rest days are fine. A gap does not undo your progress."))
-                .font(.pulse(size: 13))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -245,25 +276,23 @@ struct HabitGridCard: View {
     }
 }
 
-// MARK: - Sleep score (Health tab)
+// MARK: - Sleep score (Health tab). The formula lives in Pulse.sleepScore (PulseSemantics.swift).
 
 struct SleepScoreCard: View {
     @State private var summary: DailySummary?
 
-    private let goalHours = 8.0
-
     private var total: Double { summary?.sleepHours ?? 0 }
 
-    private var score: Int {
-        guard total > 0 else { return 0 }
-        let duration = min(1, total / goalHours)
-        if let deep = summary?.sleepDeep, let rem = summary?.sleepREM {
-            let d = min(1, (deep / total) / 0.15)
-            let r = min(1, (rem / total) / 0.22)
-            return Int((60 * duration + 20 * d + 20 * r).rounded())
-        }
-        return Int((100 * duration).rounded())
+    private var deepPct: Double? {
+        guard total > 0, let d = summary?.sleepDeep else { return nil }
+        return d / total * 100
     }
+    private var remPct: Double? {
+        guard total > 0, let r = summary?.sleepREM else { return nil }
+        return r / total * 100
+    }
+
+    private var score: Int { Pulse.sleepScore(hours: total, deepPct: deepPct, remPct: remPct) }
 
     private func hm(_ h: Double) -> String {
         let m = Int((h * 60).rounded())
@@ -273,149 +302,226 @@ struct SleepScoreCard: View {
     var body: some View {
         Group {
             if total <= 0 {
-                MetricEmptyCard(title: Tr.t("Sleep"), icon: "bed.double.fill", tint: Pulse.hydration,
+                MetricEmptyCard(title: Tr.t("Sleep score"), icon: "bed.double.fill", tint: Pulse.ai,
                                 message: Tr.t("Wear your Apple Watch to bed and last night's sleep score shows up here."))
             } else {
-                let c: Color = score >= 80 ? Pulse.positive : (score >= 60 ? Pulse.nutrition : Pulse.hydration)
+                let st = Pulse.state(.sleep, Double(score))
                 VStack(alignment: .leading, spacing: 14) {
-                    Label(Tr.t("Sleep"), systemImage: "bed.double.fill")
-                        .font(.pulse(size: 13, weight: .bold))
+                    Label(Tr.t("Sleep score"), systemImage: "bed.double.fill")
+                        .font(.pulse(.label))
                         .foregroundColor(Pulse.textSecondary)
                         .textCase(.uppercase)
                     HStack(spacing: 18) {
-                        ZStack {
-                            Circle().stroke(c.opacity(0.18), lineWidth: 12)
-                            Circle().trim(from: 0, to: CGFloat(score) / 100)
-                                .stroke(c, style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                                .rotationEffect(.degrees(-90))
-                            Text("\(score)%")
-                                .font(.pulse(size: 26, weight: .bold, design: .rounded))
-                                .foregroundColor(Pulse.textPrimary)
-                        }
-                        .frame(width: 100, height: 100)
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(hm(total))
-                                .font(.pulse(size: 26, weight: .bold, design: .rounded))
-                                .foregroundColor(Pulse.textPrimary)
-                            if let deep = summary?.sleepDeep {
-                                row(Tr.t("Deep"), hm(deep), Pulse.ai)
-                            }
-                            if let rem = summary?.sleepREM {
-                                row(Tr.t("REM"), hm(rem), Pulse.hydration)
-                            }
-                        }
+                        scoreRing(st)
+                        stageColumn
                     }
                     HStack(alignment: .top, spacing: 8) {
                         Image(systemName: "lightbulb.fill").foregroundColor(Pulse.nutrition)
-                        Text(tip)
-                            .font(.pulse(size: 14))
+                        Text(verbatim: st.sentence ?? "")
+                            .font(.pulse(.bodySm))
                             .foregroundColor(Pulse.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(c.opacity(0.10))
+                    .background(Pulse.ai.opacity(0.10))
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    footnote
                 }
-                .pulseCard(tint: c, radius: 24, padding: 16)
+                .pulseCard(tint: Pulse.ai, radius: 24, padding: 16)
             }
         }
         .onAppear { summary = BiometricStore.shared.today }
     }
 
-    private var tip: String {
-        if score >= 85 { return Tr.t("Great sleep. Your body is ready for a hard session today.") }
-        if score >= 65 { return Tr.t("Decent night. An earlier wind-down tonight will help deep sleep.") }
-        return Tr.t("Short night. Keep today's training lighter and aim for an earlier bedtime.")
+    /// Ring = violet (sleep identity). The state word and icon carry the judgement.
+    private func scoreRing(_ st: PulseState) -> some View {
+        ZStack {
+            Circle().stroke(Pulse.ai.opacity(0.18), lineWidth: 12)
+            Circle().trim(from: 0, to: CGFloat(score) / 100)
+                .stroke(Pulse.ai, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            VStack(spacing: 2) {
+                Text("\(score)")
+                    .font(.pulse(.title))
+                    .foregroundColor(Pulse.textPrimary)
+                PulseStateChip(state: st)
+            }
+        }
+        .frame(width: 110, height: 110)
+    }
+
+    private var stageColumn: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(hm(total))
+                .font(.pulse(.title))
+                .foregroundColor(Pulse.textPrimary)
+            if let deep = summary?.sleepDeep {
+                row(Tr.t("Deep"), hm(deep), Pulse.ai)
+            }
+            if let rem = summary?.sleepREM {
+                row(Tr.t("REM"), hm(rem), Pulse.hydration)
+            }
+        }
+    }
+
+    private var footnote: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if Pulse.sleepScoreIsDurationOnly(hours: total, deepPct: deepPct, remPct: remPct) {
+                Text(Tr.t("Based on sleep time only"))
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
+            }
+            Text(Tr.t("Estimate from Apple Watch sleep stages. Stages are approximate. Estimate, not medical."))
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private func row(_ name: String, _ value: String, _ color: Color) -> some View {
         HStack(spacing: 8) {
             Circle().fill(color).frame(width: 10, height: 10)
-            Text(verbatim: name).font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+            Text(verbatim: name).font(.pulse(.bodySm)).foregroundColor(Pulse.textSecondary)
             Spacer(minLength: 4)
-            Text(verbatim: value).font(.pulse(size: 14, weight: .bold)).foregroundColor(Pulse.textPrimary)
+            Text(verbatim: value).font(.pulse(size: 15, weight: .bold)).foregroundColor(Pulse.textPrimary)
         }
     }
 }
 
-// MARK: - Stress (from your own HRV + resting heart rate vs your 14-day baseline)
+// MARK: - Body stress (estimate): your heart rate variability + resting heart rate vs your own recent normal
 
-/// HEURISTIC, not a medical measure: lower HRV and higher resting HR than YOUR normal read as higher body stress.
+/// An estimate, not a medical measure. Needs 7 valid HRV days in the last 14 before it shows a number.
+/// Baseline = mean and spread of the last 7 valid days. Shown value = mean of today and the 2 days before.
 enum StressEngine {
+    static let minDays = 7
+
     static func index(zHRV: Double?, zRHR: Double?) -> Int? {
         guard zHRV != nil || zRHR != nil else { return nil }
-        let v = 40 - 18 * (zHRV ?? 0) + 12 * (zRHR ?? 0)
+        let zh = max(-2.5, min(2.5, zHRV ?? 0))
+        let zr = max(-2.5, min(2.5, zRHR ?? 0))
+        let v = 40 - 18 * zh + 12 * zr
         return Int(max(0, min(100, v)).rounded())
     }
-    static func label(_ v: Int) -> String {
-        v < 35 ? Tr.t("Low stress") : (v < 65 ? Tr.t("Medium stress") : Tr.t("High stress"))
+    static func label(_ v: Int) -> String { Pulse.state(.bodyStress, Double(v)).label }
+    static func color(_ v: Int) -> Color { Pulse.scoreTint(.bodyStress, Double(v)) }
+
+    private static func meanSD(_ v: [Double]) -> (mean: Double, sd: Double) {
+        guard !v.isEmpty else { return (0, 0) }
+        let m = v.reduce(0, +) / Double(v.count)
+        let variance = v.reduce(0.0) { $0 + ($1 - m) * ($1 - m) } / Double(v.count)
+        return (m, variance.squareRoot())
     }
-    static func color(_ v: Int) -> Color {
-        v < 35 ? Pulse.positive : (v < 65 ? Pulse.nutrition : Pulse.energy)
+
+    struct Reading {
+        let validDays: Int                       // valid HRV days in the last 14
+        let value: Int?                          // smoothed score, nil while locked
+        let week: [(date: Date, value: Int)]     // daily scores, oldest first
+    }
+
+    @MainActor
+    static func read() -> Reading {
+        let cal = Calendar.current
+        let cutoff = cal.date(byAdding: .day, value: -14, to: Date()) ?? Date()
+        let days = BiometricStore.shared.history
+            .filter { $0.date >= cutoff }
+            .sorted { $0.date < $1.date }
+        let valid = days.filter { $0.hrv != nil }
+        guard valid.count >= minDays else { return Reading(validDays: valid.count, value: nil, week: []) }
+
+        let base = Array(valid.suffix(minDays))
+        let hrvStats = meanSD(base.compactMap { $0.hrv })
+        let sdH = max(hrvStats.sd, 0.05 * hrvStats.mean)
+        let rhrVals = base.compactMap { $0.restingHR }
+        let rhrStats = meanSD(rhrVals)
+        let sdR = max(rhrStats.sd, 2)
+
+        var daily: [(date: Date, value: Int)] = []
+        for d in valid {
+            guard let h = d.hrv, sdH > 0 else { continue }
+            let zh = (h - hrvStats.mean) / sdH
+            let zr: Double? = (rhrVals.count >= 3) ? d.restingHR.map { ($0 - rhrStats.mean) / sdR } : nil
+            if let v = index(zHRV: zh, zRHR: zr) { daily.append((date: d.date, value: v)) }
+        }
+        guard let last = daily.last,
+              cal.isDateInToday(last.date) || cal.isDateInYesterday(last.date) else {
+            return Reading(validDays: valid.count, value: nil, week: [])
+        }
+        let recent = daily.suffix(3).map { Double($0.value) }
+        let smooth = Int((recent.reduce(0, +) / Double(recent.count)).rounded())
+        return Reading(validDays: valid.count, value: smooth, week: Array(daily.suffix(7)))
     }
 }
 
 struct StressCard: View {
     @State private var today: Int?
+    @State private var validDays = 0
     @State private var week: [(date: Date, value: Int)] = []
 
     var body: some View {
         Group {
-            if today == nil {
-                MetricEmptyCard(title: Tr.t("Stress"), icon: "brain.head.profile", tint: Pulse.nutrition,
-                                message: Tr.t("Needs a few days of heart rate variability from Apple Health. Wear your watch."))
-            } else if let v = today {
-                let c = StressEngine.color(v)
+            if let v = today {
+                let st = Pulse.state(.bodyStress, Double(v))
                 VStack(alignment: .leading, spacing: 14) {
-                    Label(Tr.t("Stress"), systemImage: "brain.head.profile")
-                        .font(.pulse(size: 13, weight: .bold))
+                    Label(Tr.t("Body stress (estimate)"), systemImage: "brain.head.profile")
+                        .font(.pulse(.label))
                         .foregroundColor(Pulse.textSecondary)
                         .textCase(.uppercase)
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Text("\(v)")
-                            .font(.pulse(size: 40, weight: .bold, design: .rounded))
-                            .foregroundColor(c)
-                        Text(StressEngine.label(v))
-                            .font(.pulse(size: 17, weight: .semibold))
+                            .font(.pulse(.value))
                             .foregroundColor(Pulse.textPrimary)
+                        PulseStateChip(state: st)
                     }
-                    if week.count > 1 {
-                        HStack(alignment: .bottom, spacing: 8) {
-                            ForEach(Array(week.enumerated()), id: \.offset) { _, p in
-                                VStack(spacing: 4) {
-                                    RoundedRectangle(cornerRadius: 4)
-                                        .fill(StressEngine.color(p.value))
-                                        .frame(height: max(6, CGFloat(p.value) / 100 * 60))
-                                    Text(verbatim: String(p.date.formatted(.dateTime.weekday(.narrow))))
-                                        .font(.pulse(size: 13))
-                                        .foregroundColor(Pulse.textTertiary)
-                                }
-                                .frame(maxWidth: .infinity)
-                            }
-                        }
-                        .frame(height: 84, alignment: .bottom)
+                    if let advice = st.sentence {
+                        Text(verbatim: advice)
+                            .font(.pulse(.bodySm))
+                            .foregroundColor(Pulse.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(Tr.t("Based on your HRV and resting heart rate compared with your own normal. It is an estimate, not a medical measure."))
-                        .font(.pulse(size: 13))
-                        .foregroundColor(Pulse.textTertiary)
+                    weekBars
+                    Text(Tr.t("Compares today's heart rate variability and resting heart rate with your own recent normal. Sleep, illness, alcohol and hard training also change it. An estimate, not a medical measure."))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .pulseCard(tint: c, radius: 24, padding: 16)
+                .pulseCard(tint: st.color, radius: 24, padding: 16)
+            } else if validDays < StressEngine.minDays {
+                MetricEmptyCard(title: Tr.t("Body stress (estimate)"), icon: "brain.head.profile", tint: Pulse.nutrition,
+                                message: Tr.f("Needs 7 days of watch data (%lld so far)", validDays))
+            } else {
+                MetricEmptyCard(title: Tr.t("Body stress (estimate)"), icon: "brain.head.profile", tint: Pulse.nutrition,
+                                message: Tr.t("No data yet. Wear your watch."))
             }
         }
         .onAppear(perform: load)
     }
 
-    private func load() {
-        let s = BiometricStore.shared
-        today = StressEngine.index(zHRV: s.zScoreToday(for: .hrv), zRHR: s.zScoreToday(for: .restingHR))
-        let hrv = Dictionary(s.recentZScores(for: .hrv, days: 7).map { (Calendar.current.startOfDay(for: $0.date), $0.z) }, uniquingKeysWith: { _, new in new })
-        let rhr = Dictionary(s.recentZScores(for: .restingHR, days: 7).map { (Calendar.current.startOfDay(for: $0.date), $0.z) }, uniquingKeysWith: { _, new in new })
-        let keys = Set(hrv.keys).union(rhr.keys).sorted()
-        week = keys.compactMap { d in
-            StressEngine.index(zHRV: hrv[d], zRHR: rhr[d]).map { (date: d, value: $0) }
+    @ViewBuilder
+    private var weekBars: some View {
+        if week.count > 1 {
+            HStack(alignment: .bottom, spacing: 8) {
+                ForEach(Array(week.enumerated()), id: \.offset) { _, p in
+                    VStack(spacing: 4) {
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(StressEngine.color(p.value))
+                            .frame(height: max(6, CGFloat(p.value) / 100 * 60))
+                        Text(verbatim: String(p.date.formatted(.dateTime.weekday(.narrow))))
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textTertiary)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(height: 84, alignment: .bottom)
         }
+    }
+
+    private func load() {
+        let r = StressEngine.read()
+        validDays = r.validDays
+        today = r.value
+        week = r.week
     }
 }
 
@@ -462,7 +568,7 @@ struct MetricEmptyCard: View {
                     .frame(width: 56, height: 56)
                     .overlay(Image(systemName: icon).foregroundColor(tint.opacity(0.7)))
                 Text(verbatim: message)
-                    .font(.pulse(size: 14))
+                    .font(.pulse(.bodySm))
                     .foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

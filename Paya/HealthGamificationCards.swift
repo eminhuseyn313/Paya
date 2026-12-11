@@ -16,7 +16,7 @@ struct WeeklyHealthGoalsCard: View {
                 Image(systemName: "target")
                     .foregroundColor(Pulse.positive)
                 Text("Weekly Goals")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
             }
 
@@ -44,7 +44,7 @@ struct WeeklyHealthGoalsCard: View {
                 )
             } else {
                 Text("Log your health daily to track weekly goals.")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
         }
@@ -76,15 +76,15 @@ struct GoalRow: View {
         VStack(spacing: 5) {
             HStack {
                 Image(systemName: icon)
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(color)
                     .frame(width: 20)
                 Text(label)
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                 Spacer()
                 Text(value)
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(color)
+                    .font(.pulse(size: 13, weight: .bold))
+                    .foregroundColor(Pulse.text(on: color))
                     .monospacedDigit()
             }
             GeometryReader { geo in

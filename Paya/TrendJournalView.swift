@@ -36,7 +36,7 @@ struct TrendJournalView: View {
                             ForEach(groupedByWeek, id: \.weekStart) { group in
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text(weekLabel(group.weekStart))
-                                        .font(.caption.weight(.bold))
+                                        .font(.pulse(size: 13, weight: .bold))
                                         .foregroundColor(Pulse.textTertiary)
                                         .textCase(.uppercase)
                                         .padding(.horizontal, 2)
@@ -79,9 +79,9 @@ struct TrendJournalView: View {
                 .font(.pulse(size: 40))
                 .foregroundColor(Pulse.textTertiary)
             Text("No entries yet")
-                .font(.headline)
+                .font(.pulse(size: 17, weight: .semibold))
             Text("Each day's top story gets logged here automatically — check back after a few days to see the pattern.")
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
@@ -97,20 +97,20 @@ struct TrendJournalView: View {
                     .fill(Color(hex: entry.colorHex).opacity(0.15))
                     .frame(width: 28, height: 28)
                 Image(systemName: entry.icon)
-                    .font(.pulse(size: 11, weight: .semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Color(hex: entry.colorHex))
             }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(entry.date.formatted(.dateTime.weekday(.abbreviated).day()))
-                        .font(.pulse(size: 10, weight: .bold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     Text(entry.source)
-                        .font(.pulse(size: 9, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Color(hex: entry.colorHex))
                 }
                 Text(entry.headline)
-                    .font(.pulse(size: 12.5))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }

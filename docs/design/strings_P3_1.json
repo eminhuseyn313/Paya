@@ -1,0 +1,202 @@
+[
+ {
+  "old": "Text(\"Stress Load\")",
+  "new": "Text(\"Body stress (estimate)\")",
+  "file": "AllostasisCard.swift"
+ },
+ {
+  "old": ".navigationTitle(\"Stress Load\")",
+  "new": ".navigationTitle(\"Body stress\")",
+  "file": "AllostasisCard.swift"
+ },
+ {
+  "old": "\"Uses 30-day baseline with 14-day trend analysis (Johns Hopkins 2025, Davy et al. 2024)\"",
+  "new": "\"Compares you with your own 30-day normal and a 14-day trend (Johns Hopkins 2025, Davy et al. 2024)\"",
+  "file": "AllostasisCard.swift"
+ },
+ {
+  "old": "\"All thresholds are relative to YOUR baseline, not population averages\"",
+  "new": "\"Everything is compared with your own normal, not population averages\"",
+  "file": "AllostasisCard.swift"
+ },
+ {
+  "old": "\"This is not a medical diagnosis — it tracks stress accumulation from wearable signals\"",
+  "new": "\"Estimate, not medical. It follows stress build-up from your watch signals.\"",
+  "file": "AllostasisCard.swift"
+ },
+ {
+  "old": "\"All thresholds are relative to YOUR baseline, not population averages\"",
+  "new": "\"Everything is compared with your own normal, not population averages\"",
+  "file": "ChronoNutritionCard.swift"
+ },
+ {
+  "old": "Not a diagnosis.",
+  "new": "Estimate, not medical.",
+  "file": "BiologicalAgeCard.swift"
+ },
+ {
+  "old": "This app is not a diagnostic device",
+  "new": "This app is not a medical device",
+  "file": "BloodPressureCard.swift"
+ },
+ {
+  "old": "Consider increasing protein intake and reducing calorie deficit to preserve muscle.",
+  "new": "Consider more protein and a little more food to protect muscle.",
+  "file": "BodyRecompCard.swift"
+ },
+ {
+  "old": "\"Target: 300-700 kcal deficit\"",
+  "new": "\"Target: 300-700 kcal under your burn\"",
+  "file": "CalorieDeficitCard.swift"
+ },
+ {
+  "old": "title = \"Deficit check\"",
+  "new": "title = \"Calorie check\"",
+  "file": "CalorieDeficitCard.swift"
+ },
+ {
+  "old": "\"Running a \\(Int(abs(balance))) kcal deficit. \\(report.today.targetDescription).\"",
+  "new": "\"You are \\(Int(abs(balance))) kcal under your burn. \\(report.today.targetDescription).\"",
+  "file": "CalorieDeficitCard.swift"
+ },
+ {
+  "old": "(bal >= 0 ? \"surplus\" : \"deficit\")",
+  "new": "(bal >= 0 ? \"surplus\" : \"under\")",
+  "file": "CalorieDeficitCard.swift"
+ },
+ {
+  "old": "A deficit of 300-700 kcal/day",
+  "new": "Eating 300-700 kcal/day under your burn",
+  "file": "CalorieDeficitCard.swift"
+ },
+ {
+  "old": "\"≥2h before bed for optimal sleep quality\"",
+  "new": "\"At least 2h before bed for better sleep\"",
+  "file": "CircadianEngine.swift"
+ },
+ {
+  "old": "\"Ovulatory ACL injury risk 2-3×\"",
+  "new": "\"ACL injuries are more common around ovulation\"",
+  "file": "CycleAwareCard.swift"
+ },
+ {
+  "old": "\"%.1fh of sleep is above optimal. Your recovery is primed for a high-intensity session.\"",
+  "new": "\"%.1fh of sleep. Your body is ready for a hard session.\"",
+  "file": "DailyActionCard.swift"
+ },
+ {
+  "old": "\"You missed %.0fg protein yesterday. Start with a high-protein breakfast (eggs + Greek yogurt = ~40g) to stay on track today.\"",
+  "new": "\"You were %.0fg short on protein yesterday. Try a high-protein breakfast (eggs + Greek yogurt = ~40g).\"",
+  "file": "DailyActionCard.swift"
+ },
+ {
+  "old": "cut 1-2 sets per exercise to avoid overtraining. Consider a rest day tomorrow.",
+  "new": "cut 1-2 sets per exercise. Consider a rest day tomorrow.",
+  "file": "DailyActionCard.swift"
+ },
+ {
+  "old": "(2, \"😩\", \"Poor\")",
+  "new": "(2, \"😩\", \"Rough\")",
+  "file": "DailyCheckInView.swift"
+ },
+ {
+  "old": "\"FDA considers 400mg/day a safe upper bound for most healthy adults. Consider cutting back, especially after 2pm.\"",
+  "new": "\"The FDA suggests up to 400mg/day for most healthy adults. Consider cutting back, especially after 2pm.\"",
+  "file": "DrinkManagementView.swift"
+ },
+ {
+  "old": "return \"Learning your baseline\"",
+  "new": "return \"Learning your normal\"",
+  "file": "FlareDetectionEngine.swift"
+ },
+ {
+  "old": "\"Strong signal of stress. Reduce weight 25%, prioritize recovery.\"",
+  "new": "\"Your body needs rest. Consider 25% lighter weights today.\"",
+  "file": "FlareDetectionEngine.swift"
+ },
+ {
+  "old": "this is pattern-spotting from your own data, not a diagnosis.",
+  "new": "this is pattern-spotting from your own data. Estimate, not medical.",
+  "file": "FlareRiskDetailView.swift"
+ },
+ {
+  "old": "Training load ratio · —",
+  "new": "Training load",
+  "file": "ACWRCard/EffortBudgetBar/BloodPressureCard"
+ },
+ {
+  "old": "Training load ratio",
+  "new": "Training load",
+  "file": "ACWRCard/EffortBudgetBar/BloodPressureCard"
+ },
+ {
+  "old": "Needs ~3 weeks of logged sessions to compare this week against your baseline.",
+  "new": "Needs about 3 weeks of logged sessions to compare this week with your normal.",
+  "file": "ACWRCard/EffortBudgetBar/BloodPressureCard"
+ },
+ {
+  "old": "Early estimate · \\(chronicWeeksUsed)-week baseline",
+  "new": "Early estimate · \\(chronicWeeksUsed)-week average",
+  "file": "ACWRCard/EffortBudgetBar/BloodPressureCard"
+ },
+ {
+  "old": "0.8–1.3 sweet spot",
+  "new": "0.8–1.3 steady",
+  "file": "ACWRCard/EffortBudgetBar/BloodPressureCard"
+ },
+ {
+  "old": ">1.3 spike risk",
+  "new": ">1.3 building fast",
+  "file": "ACWRCard/EffortBudgetBar/BloodPressureCard"
+ },
+ {
+  "old": ">1.5 danger",
+  "new": ">1.5 big jump",
+  "file": "ACWRCard/EffortBudgetBar/BloodPressureCard"
+ },
+ {
+  "old": "Gabbett (2016) ACWR framework. Uncoupled variant per Windt & Gabbett (2019). Sweet spot 0.8–1.3 minimizes injury risk while maintaining fitness gains.",
+  "new": "Your last 7 days compared with your 4-week average. About 0.8 to 1.3 is a steady build for most people. Big jumps are linked to more injuries in studies of team sports. It is not a prediction for you. Estimate, not medical.",
+  "file": "ACWRCard/EffortBudgetBar/BloodPressureCard"
+ },
+ {
+  "old": "Sweet spot",
+  "new": "Steady",
+  "file": "ACWRCard/EffortBudgetBar/BloodPressureCard"
+ },
+ {
+  "old": "Spike risk",
+  "new": "Building fast",
+  "file": "ACWRCard/EffortBudgetBar/BloodPressureCard"
+ },
+ {
+  "old": "Danger zone",
+  "new": "Big jump",
+  "file": "ACWRCard/EffortBudgetBar/BloodPressureCard"
+ },
+ {
+  "old": "Undertrained",
+  "new": "Light",
+  "file": "ACWRCard/EffortBudgetBar/BloodPressureCard"
+ },
+ {
+  "old": "Sleep was %.1fh — your effective recovery capacity is reduced. The ACWR number may understate actual fatigue.",
+  "new": "Sleep was %.1fh. Your body may need more rest. The ratio may understate tiredness.",
+  "file": "ACWRCard/EffortBudgetBar/BloodPressureCard"
+ },
+ {
+  "old": "Sleep was %.1fh — strong recovery support. Your body is better positioned to handle the current load.",
+  "new": "Sleep was %.1fh. Good support for your current load.",
+  "file": "ACWRCard/EffortBudgetBar/BloodPressureCard"
+ },
+ {
+  "old": "You're well past your usual load — extra sets now cost more recovery than they build.",
+  "new": "You're past your usual effort today. Consider wrapping up soon.",
+  "file": "ACWRCard/EffortBudgetBar/BloodPressureCard"
+ },
+ {
+  "old": "(seek care immediately)",
+  "new": "(seek care right away)",
+  "file": "ACWRCard/EffortBudgetBar/BloodPressureCard"
+ }
+]

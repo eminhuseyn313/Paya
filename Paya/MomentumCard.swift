@@ -18,15 +18,15 @@ struct MomentumCard: View {
             HStack {
                 Image(systemName: "flame.fill")
                     .foregroundColor(Pulse.nutrition)
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                 Text("Momentum")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
 
                 let activeCount = streaks.filter { $0.currentStreak > 0 }.count
                 if activeCount > 0 {
                     Text("\(activeCount) active")
-                        .font(.pulse(size: 9, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.positive)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)
@@ -48,9 +48,9 @@ struct MomentumCard: View {
 
             HStack(spacing: 4) {
                 Image(systemName: "book.closed.fill")
-                    .font(.pulse(size: 8))
+                    .font(.pulse(.caption))
                 Text("66-day threshold from Lally et al. (2010), European Journal of Social Psychology")
-                    .font(.pulse(size: 9))
+                    .font(.pulse(.caption))
             }
             .foregroundColor(Pulse.textTertiary)
         }
@@ -76,7 +76,7 @@ struct MomentumCard: View {
                 }
                 if streak.todayDone {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.pulse(size: 11))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.positive)
                         .background(Circle().fill(.background).frame(width: 13, height: 13))
                         .offset(x: 2, y: 2)
@@ -86,14 +86,14 @@ struct MomentumCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
                     Text(streak.habit.label)
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(.caption))
                     if streak.hasPermanentBadge {
                         Image(systemName: "star.circle.fill")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.ai)
                     } else if streak.hasFormedHabit {
                         Image(systemName: "checkmark.seal.fill")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.nutrition)
                     }
                 }
@@ -101,11 +101,11 @@ struct MomentumCard: View {
                 // Streak text
                 if streak.currentStreak > 0 {
                     Text("\(streak.currentStreak)-day streak")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Color(hex: streak.habit.colorHex))
                 } else {
                     Text(streak.todayDone ? "Started today" : "Not active")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -130,10 +130,10 @@ struct MomentumCard: View {
                         .frame(width: 28, height: 28)
                         .rotationEffect(.degrees(-90))
                     Text("\(streak.currentStreak)")
-                        .font(.pulse(size: 9, weight: .bold, design: .rounded))
+                        .font(.pulse(size: 13, weight: .bold, design: .rounded))
                 }
                 Text("/\(target)d")
-                    .font(.pulse(size: 8))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
         }
@@ -144,10 +144,10 @@ struct MomentumCard: View {
     private func legendItem(icon: String, label: String, color: String) -> some View {
         HStack(spacing: 3) {
             Image(systemName: icon)
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Color(hex: color))
             Text(label)
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }

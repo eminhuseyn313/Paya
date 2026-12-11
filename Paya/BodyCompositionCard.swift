@@ -44,11 +44,11 @@ struct BodyCompositionCard: View {
                         Image(systemName: "figure.stand")
                             .foregroundColor(Pulse.recovery)
                         Text("Body composition")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         if let cat = category {
                             Text(cat)
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(.white)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
@@ -74,12 +74,12 @@ struct BodyCompositionCard: View {
                                         Text(String(format: "%.1f", bf))
                                             .font(.pulse(size: 18, weight: .bold, design: .rounded))
                                         Text("%")
-                                            .font(.pulse(size: 9))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
                                 }
                                 Text("Body fat")
-                                    .font(.pulse(size: 9, weight: .bold))
+                                    .font(.pulse(size: 13, weight: .bold))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
@@ -138,20 +138,20 @@ struct BodyCompositionCard: View {
                         .chartXAxis {
                             AxisMarks(values: .stride(by: .month)) {
                                 AxisValueLabel(format: .dateTime.month(.abbreviated))
-                                    .font(.pulse(size: 8))
+                                    .font(.pulse(.caption))
                             }
                         }
                         .chartYAxis {
                             AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) {
                                 AxisValueLabel()
-                                    .font(.pulse(size: 8))
+                                    .font(.pulse(.caption))
                             }
                         }
                     }
 
                     Text("Hodgdon & Beckett (1984) Navy circumference method — ±3-4% vs hydrostatic weighing. Log neck + waist measurements regularly for best tracking.")
-                        .font(.pulse(size: 8))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
                 .payaCard(padding: 14)
             }
@@ -169,11 +169,11 @@ struct BodyCompositionCard: View {
                 .fill(color)
                 .frame(width: 8, height: 8)
             Text(label)
-                .font(.pulse(size: 10, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
             Spacer()
             Text(String(format: "%.1f %@", display, unit))
-                .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                .font(.pulse(size: 13, weight: .bold))
         }
     }
 
@@ -241,19 +241,19 @@ struct BodyCompositionCard: View {
     private func classify(bf: Double, isMale: Bool) -> (String, Color) {
         if isMale {
             switch bf {
-            case ..<6:  return ("Essential", Pulse.critical)
+            case ..<6:  return ("Essential", Pulse.warning)
             case ..<14: return ("Athletic", Pulse.positive)
             case ..<18: return ("Fit", Pulse.hydration)
             case ..<25: return ("Average", Pulse.nutrition)
-            default:    return ("Above avg", Pulse.critical)
+            default:    return ("Above avg", Pulse.warning)
             }
         } else {
             switch bf {
-            case ..<14: return ("Essential", Pulse.critical)
+            case ..<14: return ("Essential", Pulse.warning)
             case ..<21: return ("Athletic", Pulse.positive)
             case ..<25: return ("Fit", Pulse.hydration)
             case ..<32: return ("Average", Pulse.nutrition)
-            default:    return ("Above avg", Pulse.critical)
+            default:    return ("Above avg", Pulse.warning)
             }
         }
     }

@@ -38,14 +38,14 @@ struct TrainingCalendarV2: View {
 
             HStack {
                 Text("Training Calendar")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Button {
                     monthOffset -= 1
                     selectedDate = nil
                 } label: {
                     Image(systemName: "chevron.left")
-                        .font(.caption.weight(.bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
                         .frame(width: 44, height: 44)
                         .background(Pulse.surfaceElevatedFallback, in: Circle())
@@ -53,7 +53,7 @@ struct TrainingCalendarV2: View {
                 }
                 .accessibilityLabel("Previous month")
                 Text(monthTitle)
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                     .lineLimit(1)
                     .frame(minWidth: 54)
                 Button {
@@ -63,7 +63,7 @@ struct TrainingCalendarV2: View {
                     }
                 } label: {
                     Image(systemName: "chevron.right")
-                        .font(.caption.weight(.bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(monthOffset < 0 ? .secondary : .secondary.opacity(0.3))
                         .frame(width: 44, height: 44)
                         .background(Pulse.surfaceElevatedFallback, in: Circle())
@@ -85,7 +85,7 @@ struct TrainingCalendarV2: View {
                     (abbreviation: "Su", name: "Sunday")
                 ], id: \.abbreviation) { day in
                     Text(day.abbreviation)
-                        .font(.pulse(size: 10, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .frame(maxWidth: .infinity)
                         .accessibilityLabel(Tr.t(day.name))
@@ -135,13 +135,13 @@ struct TrainingCalendarV2: View {
                                 .fill(Color(hex: dayColors[session.sessionType] ?? "6B7280"))
                                 .frame(width: 8, height: 8)
                             Text(session.sessionType)
-                                .font(.caption.weight(.bold))
+                                .font(.pulse(size: 13, weight: .bold))
                             Text(historyDurationLabel(session.durationMinutes))
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                             Spacer()
                             Text(selected.formatted(.dateTime.day().month()))
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -152,10 +152,10 @@ struct TrainingCalendarV2: View {
             HStack {
                 let count = sessionsInDisplayedMonth()
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.positive)
                 Text("\(count) session\(count == 1 ? "" : "s") this month")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                 Spacer()
             }
@@ -249,7 +249,7 @@ struct CalendarDayCell: View {
                       ? Pulse.surfaceElevatedFallback
                       : cellColor.opacity(isSelected ? 1.0 : 0.85))
             Text(dayNumber)
-                .font(.pulse(size: 12, weight: sessions.isEmpty ? .regular : .bold))
+                .font(.pulse(size: 13, weight: sessions.isEmpty ? .regular : .bold))
                 .foregroundColor(
                     sessions.isEmpty
                         ? (isFuture ? .secondary.opacity(0.35) : .secondary)
@@ -283,10 +283,10 @@ struct SessionHistoryCardV2: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("Session History")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text("Tap for summary")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -295,10 +295,10 @@ struct SessionHistoryCardV2: View {
                     Spacer()
                     VStack(spacing: 6) {
                         Image(systemName: "clock.arrow.circlepath")
-                            .font(.title2)
+                            .font(.pulse(size: 22))
                             .foregroundColor(Pulse.textTertiary)
                         Text("No sessions completed yet")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     Spacer()
@@ -436,7 +436,7 @@ struct HistoryRowV2: View {
                         .foregroundColor(color)
                 } else {
                     Text(session.sessionType)
-                        .font(.caption.weight(.bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(color)
                 }
             }
@@ -444,11 +444,11 @@ struct HistoryRowV2: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(displayName)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     if session.sourceRaw == "appleFitness" {
                         Text("Apple Fitness")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
@@ -457,7 +457,7 @@ struct HistoryRowV2: View {
                     }
                 }
                 Text(session.date.formatted(.dateTime.weekday(.abbreviated).day().month()))
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -465,17 +465,17 @@ struct HistoryRowV2: View {
 
             VStack(alignment: .trailing, spacing: 2) {
                 Text(String(format: "%.0f kg", totalVolume))
-                    .font(.caption.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(color)
                     .monospacedDigit()
                 HStack(spacing: 4) {
                     if session.isFlareDay {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.warning)
                     }
                     Text(historyDurationLabel(session.durationMinutes))
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .fixedSize(horizontal: false, vertical: true)
                         .foregroundColor(Pulse.textTertiary)
                         .monospacedDigit()
@@ -483,7 +483,7 @@ struct HistoryRowV2: View {
             }
 
             Image(systemName: "chevron.right")
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(.secondary.opacity(0.5))
         }
         .padding(.vertical, 4)

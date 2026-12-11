@@ -61,7 +61,7 @@ struct NumberPadSheet: View {
                     }
                     Spacer()
                     Text("Set \(setNumber) of \(totalSets)")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(size: 13, weight: .semibold))
                         .foregroundColor(Pulse.textTertiary)
                     Spacer()
                     if measurement.showsWeightField {
@@ -81,7 +81,7 @@ struct NumberPadSheet: View {
                 .padding(.top, 12)
 
                 Text(exerciseName)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                     .lineLimit(1)
                     .padding(.bottom, 8)
             }
@@ -208,13 +208,14 @@ struct NumberPadSheet: View {
                     } label: {
                         HStack {
                             Text("Next: Reps")
-                                .font(.headline)
+                                .font(.pulse(.headline))
                             Image(systemName: "arrow.right")
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
+                        .frame(minHeight: 44)
                         .background(sessionColor)
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.onFill)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
                 } else {
@@ -224,9 +225,10 @@ struct NumberPadSheet: View {
                             Haptics.light()
                         } label: {
                             Image(systemName: "arrow.left")
-                                .font(.headline)
+                                .font(.pulse(.headline))
                                 .frame(width: 60)
                                 .padding(.vertical, 16)
+                                .frame(minHeight: 44)
                                 .background(Pulse.surfaceElevatedFallback)
                                 .foregroundColor(Pulse.textPrimary)
                                 .clipShape(RoundedRectangle(cornerRadius: 14))
@@ -239,12 +241,13 @@ struct NumberPadSheet: View {
                         HStack {
                             Image(systemName: "checkmark.circle.fill")
                             Text("Log Set")
-                                .font(.headline)
+                                .font(.pulse(.headline))
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
+                        .frame(minHeight: 44)
                         .background(Pulse.positive)
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.onFill)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
                 }
@@ -347,8 +350,8 @@ struct ValueDisplay: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text(label)
-                        .font(.pulse(size: 10, weight: .bold))
-                        .foregroundColor(isActive ? sessionColor : .secondary)
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(isActive ? sessionColor : Pulse.textSecondary)
                     Spacer()
                     if isActive {
                         Circle()
@@ -364,12 +367,12 @@ struct ValueDisplay: View {
                         .minimumScaleFactor(0.6)
                     if !unit.isEmpty {
                         Text(unit)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
                 Text(previousText ?? " ")
-                    .font(.pulse(size: 10))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -431,11 +434,11 @@ struct KeypadButton: View {
                 if let img = systemImage {
                     Image(systemName: img)
                         .font(.pulse(size: 22, weight: .medium))
-                        .foregroundColor(isPrimary ? .white : .primary)
+                        .foregroundColor(isPrimary ? Pulse.onFill : .primary)
                 } else {
                     Text(text)
                         .font(.pulse(size: 26, weight: .medium))
-                        .foregroundColor(isPrimary ? .white : .primary)
+                        .foregroundColor(isPrimary ? Pulse.onFill : .primary)
                 }
             }
         }

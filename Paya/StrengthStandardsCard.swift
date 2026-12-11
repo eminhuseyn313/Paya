@@ -148,7 +148,7 @@ struct StrengthStandardsCard: View {
 
             if standards.isEmpty {
                 Text("Log compound lifts (bench, squat, deadlift, OHP, rows) to see your strength level")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
@@ -158,7 +158,7 @@ struct StrengthStandardsCard: View {
                 }
 
                 Text("Based on your best estimated 1-rep max vs bodyweight (popular strength-standards ratios).")
-                    .font(.pulse(size: 11))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
         }

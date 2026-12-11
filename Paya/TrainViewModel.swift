@@ -531,7 +531,7 @@ class TrainViewModel {
             guard r.of >= 3, r.skipped >= 3 else { continue }
             out.append(SuggestedRemoval(
                 exerciseId: ex.id, name: ex.name, skippedSessions: r.skipped, ofSessions: r.of,
-                reason: Tr.f("You skipped this in %lld of your last %lld sessions of this day.", r.skipped, r.of)))
+                reason: Tr.f("You left this out in %lld of your last %lld sessions of this day.", r.skipped, r.of)))
         }
         return out
     }

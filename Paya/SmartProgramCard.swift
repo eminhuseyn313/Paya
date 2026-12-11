@@ -27,10 +27,10 @@ struct SmartProgramCard: View {
                         Image(systemName: "brain.head.profile")
                             .foregroundColor(Pulse.ai)
                         Text("Smart program")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text("AI-free, on-device")
-                            .font(.pulse(size: 8, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
@@ -54,10 +54,10 @@ struct SmartProgramCard: View {
                                 Text(isExpanded
                                     ? "Show less"
                                     : "\(recommendations.count - 1) more recommendation\(recommendations.count - 1 > 1 ? "s" : "")")
-                                    .font(.pulse(size: 11, weight: .semibold))
-                                    .foregroundColor(Pulse.ai)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.aiText)
                                 Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                                    .font(.pulse(size: 9, weight: .bold))
+                                    .font(.pulse(size: 13, weight: .bold))
                                     .foregroundColor(Pulse.ai)
                             }
                         }
@@ -71,7 +71,7 @@ struct SmartProgramCard: View {
                     }
 
                     Text("Based on your last 4 weeks of training data. Grounded in Helms et al. (2015) and Schoenfeld & Grgic (2018) evidence-based programming recommendations.")
-                        .font(.pulse(size: 8))
+                        .font(.pulse(.caption))
                         .foregroundColor(.secondary.opacity(0.7))
                 }
                 .payaCard(padding: 14)
@@ -80,7 +80,7 @@ struct SmartProgramCard: View {
                     ProgressView()
                         .scaleEffect(0.7)
                     Text("Analyzing training data…")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
@@ -99,11 +99,11 @@ struct SmartProgramCard: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(rec.title)
-                    .font(.pulse(size: isTop ? 13 : 12, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
                 Text(rec.detail)
-                    .font(.pulse(size: isTop ? 11 : 10))
-                    .foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

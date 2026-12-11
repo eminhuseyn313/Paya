@@ -15,18 +15,18 @@ struct RPETrendCard: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Image(systemName: "flame.fill")
-                            .foregroundColor(Pulse.critical)
+                            .foregroundColor(Pulse.energy)
                         Text("RPE Trend")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         if let t = trend {
                             HStack(spacing: 3) {
                                 Image(systemName: t >= 0 ? "arrow.up.right" : "arrow.down.right")
-                                    .font(.pulse(size: 9, weight: .bold))
-                                Text(String(format: "%+.1f", t))
-                                    .font(.pulse(size: 10, weight: .bold))
+                                    .font(.pulse(size: 13, weight: .bold))
+                                Text(String(format: "%.1f", abs(t)))
+                                    .font(.pulse(size: 13, weight: .bold))
                             }
-                            .foregroundColor(t > 0.5 ? Pulse.critical : Pulse.positive)
+                            .foregroundColor(t > 0.5 ? Pulse.warning : Pulse.positive)
                         }
                     }
 
@@ -36,7 +36,7 @@ struct RPETrendCard: View {
                             y: .value("RPE", point.rpe)
                         )
                         .foregroundStyle(
-                            point.rpe >= 9 ? Pulse.critical :
+                            point.rpe >= 9 ? Pulse.energy :
                             point.rpe >= 7 ? Pulse.nutrition :
                             Pulse.positive
                         )
@@ -51,33 +51,33 @@ struct RPETrendCard: View {
                     .chartXAxis {
                         AxisMarks(values: .stride(by: .day, count: 7)) {
                             AxisValueLabel(format: .dateTime.day().month())
-                                .font(.pulse(size: 8))
+                                .font(.pulse(.caption))
                         }
                     }
                     .chartYAxis {
                         AxisMarks(values: [4, 6, 8, 10]) {
                             AxisValueLabel()
-                                .font(.pulse(size: 8))
+                                .font(.pulse(.caption))
                         }
                     }
 
                     HStack(spacing: 16) {
                         HStack(spacing: 4) {
-                            Circle().fill(Pulse.critical).frame(width: 5, height: 5)
+                            Circle().fill(Pulse.textSecondary).frame(width: 8, height: 8)
                             Text(Tr.f("Avg: %.1f RPE", avgRPE))
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         HStack(spacing: 4) {
                             Circle().fill(Pulse.positive).frame(width: 5, height: 5)
                             Text("\(data.count) rated sessions")
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
 
                     Text("Session RPE from your post-workout reflection. Sustained RPE > 9 increases injury risk.")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)

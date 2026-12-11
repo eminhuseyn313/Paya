@@ -19,7 +19,7 @@ struct MuscleRecoveryInsightCard: View {
                     Image(systemName: "pills.circle.fill")
                         .foregroundColor(Pulse.ai)
                     Text("Recovery Focus")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     CardInfoButton(
                         title: "Recovery Focus",
@@ -28,7 +28,7 @@ struct MuscleRecoveryInsightCard: View {
                     Spacer()
                 }
                 Text(insight.text)
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

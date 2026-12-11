@@ -50,7 +50,7 @@ struct WaterQuickSheet: View {
                                 .font(.pulse(size: 18, weight: .bold, design: .rounded))
                                 .foregroundColor(Pulse.textPrimary)
                             Text("L")
-                                .font(.pulse(size: 10, weight: .medium))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -62,18 +62,18 @@ struct WaterQuickSheet: View {
                             HStack(spacing: 4) {
                                 Image(systemName: "checkmark.circle.fill")
                                     .foregroundColor(Pulse.positive)
-                                    .font(.pulse(size: 14))
+                                    .font(.pulse(.bodySm))
                                 Text("Target reached!")
-                                    .font(.pulse(size: 14, weight: .semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                                     .foregroundColor(Pulse.positive)
                             }
                         } else {
                             Text("\(remaining)ml to go")
-                                .font(.pulse(size: 14, weight: .medium))
+                                .font(.pulse(size: 15, weight: .medium))
                                 .foregroundColor(Pulse.textSecondary)
                         }
                         Text("of \(String(format: "%.1fL", Double(WaterStore.dailyTargetMl) / 1000.0)) target")
-                            .font(.pulse(size: 12))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -91,7 +91,7 @@ struct WaterQuickSheet: View {
                 // MARK: Drink type selector
                 VStack(alignment: .leading, spacing: 8) {
                     Text("OTHER DRINKS")
-                        .font(.pulse(size: 9, weight: .bold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .tracking(1)
 
@@ -110,7 +110,7 @@ struct WaterQuickSheet: View {
                             ForEach(amounts, id: \.self) { amount in
                                 Button { add(amount, drinkType: selectedDrink) } label: {
                                     Text("+\(amount)ml")
-                                        .font(.pulse(size: 12, weight: .bold))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(drinkColor)
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 10)
@@ -133,11 +133,11 @@ struct WaterQuickSheet: View {
                 } label: {
                     HStack {
                         Image(systemName: "list.bullet.below.rectangle")
-                            .font(.pulse(size: 13))
+                            .font(.pulse(.caption))
                         Text("All drinks & details")
-                            .font(.pulse(size: 13, weight: .medium))
+                            .font(.pulse(.caption))
                         Image(systemName: "chevron.right")
-                            .font(.pulse(size: 10, weight: .semibold))
+                            .font(.pulse(.caption))
                     }
                     .foregroundColor(Pulse.textSecondary)
                     .frame(maxWidth: .infinity)
@@ -175,9 +175,9 @@ struct WaterQuickSheet: View {
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: "plus")
-                    .font(.pulse(size: 11, weight: .bold))
+                    .font(.pulse(.caption))
                 Text("\(ml)ml")
-                    .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
             }
             .foregroundColor(.white)
             .frame(maxWidth: .infinity)
@@ -201,9 +201,9 @@ struct WaterQuickSheet: View {
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: type.icon)
-                    .font(.pulse(size: 10))
+                    .font(.pulse(.caption))
                 Text(type.displayName)
-                    .font(.pulse(size: 11, weight: isSelected ? .bold : .medium))
+                    .font(.pulse(size: 13, weight: isSelected ? .bold : .medium))
             }
             .foregroundColor(isSelected ? .white : color)
             .padding(.horizontal, 12)

@@ -33,12 +33,12 @@ struct GoalInsightCard: View {
             HStack(spacing: 8) {
                 Image(systemName: insight.goal.icon).foregroundColor(insight.goal.color)
                 Text("What this means for your goal")
-                    .font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                 Spacer()
             }
             HStack(spacing: 6) {
                 Text(insight.goal.displayName)
-                    .font(.pulse(size: 10, weight: .bold)).foregroundColor(insight.goal.color)
+                    .font(.pulse(size: 13, weight: .bold)).foregroundColor(insight.goal.color)
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(insight.goal.color.opacity(0.14)).clipShape(Capsule())
                 Text(insight.headline)
@@ -48,9 +48,9 @@ struct GoalInsightCard: View {
             if let minutes = insight.weekMinutes, let target = insight.weekTarget {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text("Last 7 days of cardio").font(.pulse(size: 11)).foregroundColor(Pulse.textTertiary)
+                        Text("Last 7 days of cardio").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         Spacer()
-                        Text("\(minutes) / \(target) min").font(.pulse(size: 11, weight: .semibold)).foregroundColor(Pulse.textSecondary).monospacedDigit()
+                        Text("\(minutes) / \(target) min").font(.pulse(.caption)).foregroundColor(Pulse.textSecondary).monospacedDigit()
                     }
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
@@ -61,7 +61,7 @@ struct GoalInsightCard: View {
                     }
                     .frame(height: 6)
                     Text("Moderate-equivalent minutes (WHO: hard minutes count double)")
-                        .font(.pulse(size: 9)).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
             }
 
@@ -69,18 +69,18 @@ struct GoalInsightCard: View {
                 ForEach(insight.recommendations) { r in
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: r.icon)
-                            .font(.pulse(size: 13, weight: .semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(r.tone == .caution ? Pulse.warning : (r.tone == .good ? Pulse.positive : Pulse.textSecondary))
                             .frame(width: 20)
                         Text(r.text)
-                            .font(.pulse(size: 13)).foregroundColor(Pulse.textPrimary)
+                            .font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
 
             Text("Sources: \(insight.sources) General wellness guidance based on associations in research, not medical advice.")
-                .font(.pulse(size: 9)).foregroundColor(Pulse.textTertiary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -102,16 +102,16 @@ struct ActivityRecordsCard: View {
 
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Your \(kind.plural)").font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                Text("Your \(kind.plural)").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                 Spacer()
                 if streak >= 2 {
                     Label("\(streak)-day streak", systemImage: "flame.fill")
-                        .font(.pulse(size: 11, weight: .bold)).foregroundColor(Pulse.energy)
+                        .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.energyText)
                 }
             }
 
             if hasBars {
-                Text("Weekly distance, last 8 weeks").font(.pulse(size: 11)).foregroundColor(Pulse.textTertiary)
+                Text("Weekly distance, last 8 weeks").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 Chart(bars) { b in
                     BarMark(x: .value("Week", b.weekStart, unit: .weekOfYear),
                             y: .value("Distance", b.distanceMeters / ActivityUnits.unitLength))
@@ -128,25 +128,25 @@ struct ActivityRecordsCard: View {
 
             if records.isEmpty {
                 Text("Personal bests appear once Paya has read a few of your \(kind.plural) with a route. Past activities from the last 4 months are added automatically.")
-                    .font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
             } else {
                 VStack(spacing: 8) {
                     ForEach(records) { r in
                         HStack {
-                            Text(r.label).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                            Text(r.label).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                             Spacer()
                             if r.isCurrent {
                                 Text("THIS ONE")
-                                    .font(.pulse(size: 9, weight: .black)).foregroundColor(.black)
+                                    .font(.pulse(size: 13, weight: .black)).foregroundColor(.black)
                                     .padding(.horizontal, 6).padding(.vertical, 2)
                                     .background(Capsule().fill(Pulse.nutrition))
                             }
-                            Text(r.value).font(.pulse(size: 14, weight: .bold, design: .rounded)).monospacedDigit().foregroundColor(Pulse.textPrimary)
+                            Text(r.value).font(.pulse(size: 15, weight: .bold)).monospacedDigit().foregroundColor(Pulse.textPrimary)
                         }
                     }
                 }
                 Text("Best efforts are the fastest stretch of the route, found by sliding a window along your GPS track. Only activities Paya has read are compared.")
-                    .font(.pulse(size: 9)).foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -181,17 +181,17 @@ struct ActivityShareCard: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.system(size: 20, weight: .bold)).foregroundColor(.white)
-                    Text(dateText).font(.system(size: 12)).foregroundColor(.white.opacity(0.55))
+                    Text(dateText).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(distance).font(.system(size: 54, weight: .heavy, design: .rounded)).foregroundColor(.white)
-                    Text(distanceUnit).font(.system(size: 18, weight: .semibold)).foregroundColor(.white.opacity(0.6))
+                    Text(distanceUnit).font(.system(size: 18, weight: .semibold)).foregroundColor(.white.opacity(0.78))
                 }
                 HStack(spacing: 20) {
                     ForEach(Array(stats.enumerated()), id: \.offset) { _, s in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(s.1).font(.system(size: 18, weight: .bold, design: .rounded)).foregroundColor(.white)
-                            Text(s.0).font(.system(size: 11)).foregroundColor(.white.opacity(0.55))
+                            Text(s.0).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         }
                     }
                 }

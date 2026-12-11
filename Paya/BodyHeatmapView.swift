@@ -13,9 +13,9 @@ struct BodyHeatmapCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 6) {
                     Image(systemName: "figure.arms.open")
-                        .foregroundColor(Pulse.critical)
+                        .foregroundColor(Pulse.energy)
                     Text("Muscle Map")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                     CardInfoButton(
                         title: "Muscle Map",
                         explanation: "Each finished set counts 1 for the main muscles of the movement and half for helper muscles. Colours compare muscles within this session. It is a guide based on typical movement patterns, not a measurement."
@@ -29,11 +29,11 @@ struct BodyHeatmapCard: View {
                     Spacer(minLength: 0)
                     VStack(spacing: 4) {
                         BodyFigureView(isFront: true, regionColors: regionColors, fillOpacity: 0.6, height: 300)
-                        Text("Front view").font(.caption2).foregroundColor(Pulse.textTertiary)
+                        Text("Front view").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }
                     VStack(spacing: 4) {
                         BodyFigureView(isFront: false, regionColors: regionColors, fillOpacity: 0.6, height: 300)
-                        Text("Back view").font(.caption2).foregroundColor(Pulse.textTertiary)
+                        Text("Back view").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }
                     Spacer(minLength: 0)
                 }
@@ -44,13 +44,13 @@ struct BodyHeatmapCard: View {
                         HStack(spacing: 4) {
                             Circle().fill(regionColors[region] ?? .gray).frame(width: 8, height: 8)
                             Text(verbatim: "\(Tr.t(region == .back ? "Back muscles" : region.displayName)) \(value == value.rounded() ? String(Int(value)) : String(format: "%.1f", value))")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                         }
                     }
                 }
                 Text("Numbers are sets; helper muscles count half.")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

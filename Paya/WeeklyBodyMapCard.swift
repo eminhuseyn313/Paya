@@ -57,7 +57,7 @@ struct WeeklyBodyMapCard: View {
                     Image(systemName: "figure.strengthtraining.traditional")
                         .foregroundColor(Pulse.hydration)
                     Text("Weekly Body Map")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     CardInfoButton(
                         title: "Weekly Body Map",
@@ -74,7 +74,7 @@ struct WeeklyBodyMapCard: View {
                                 .frame(maxWidth: 140)
                             warningOverlay(isFront: true)
                         }
-                        Text("Front").font(.caption2).foregroundColor(Pulse.textTertiary)
+                        Text("Front").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }
                     VStack(spacing: 4) {
                         ZStack {
@@ -82,7 +82,7 @@ struct WeeklyBodyMapCard: View {
                                 .frame(maxWidth: 140)
                             warningOverlay(isFront: false)
                         }
-                        Text("Back").font(.caption2).foregroundColor(Pulse.textTertiary)
+                        Text("Back").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }
                     Spacer()
                 }
@@ -97,10 +97,10 @@ struct WeeklyBodyMapCard: View {
                 if !flaggedRegions.isEmpty {
                     HStack(spacing: 6) {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.warning)
                         Text("Flagged by your mobility check-in or today's joint pain log — worth an easier day for that area.")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -136,7 +136,7 @@ struct WeeklyBodyMapCard: View {
     private func legendDot(_ hex: String, _ label: String) -> some View {
         HStack(spacing: 4) {
             Circle().fill(Color(hex: hex)).frame(width: 6, height: 6)
-            Text(Tr.t(label)).font(.pulse(size: 9)).foregroundColor(Pulse.textTertiary)
+            Text(Tr.t(label)).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
         }
     }
 

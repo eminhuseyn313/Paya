@@ -55,15 +55,15 @@ struct HRTimelineChart: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Image(systemName: "waveform.path.ecg")
-                    .foregroundColor(Pulse.critical)
+                    .foregroundColor(Pulse.vitals)
                 Text("HR Timeline")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
             }
 
             if dataPoints.isEmpty {
                 Text("No HR data recorded this session")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, 40)
@@ -74,7 +74,7 @@ struct HRTimelineChart: View {
                         ZoneBand(from: 0.6, to: 0.7, color: Pulse.positive),
                         ZoneBand(from: 0.7, to: 0.8, color: Pulse.warning),
                         ZoneBand(from: 0.8, to: 0.9, color: Color(hex: "C2410C")),
-                        ZoneBand(from: 0.9, to: 1.0, color: Pulse.critical)
+                        ZoneBand(from: 0.9, to: 1.0, color: Pulse.vitals)
                     ]) { band in
                         RectangleMark(
                             xStart: .value("start", 0.0),
@@ -93,7 +93,7 @@ struct HRTimelineChart: View {
 
                     ForEach(singlePoints) { p in
                         PointMark(x: .value("Minute", p.minute), y: .value("BPM", p.bpm))
-                            .foregroundStyle(Pulse.critical)
+                            .foregroundStyle(Pulse.vitals)
                             .symbolSize(14)
                     }
 
@@ -103,7 +103,7 @@ struct HRTimelineChart: View {
                             y: .value("BPM", point.bpm),
                             series: .value("Run", point.segment)
                         )
-                        .foregroundStyle(Pulse.critical)
+                        .foregroundStyle(Pulse.vitals)
                         .lineStyle(StrokeStyle(lineWidth: 2))
                         .interpolationMethod(.catmullRom)
                     }
@@ -119,7 +119,7 @@ struct HRTimelineChart: View {
                         AxisValueLabel {
                             if let mins = value.as(Double.self) {
                                 Text("\(Int(mins))m")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                             }
                         }
                     }
@@ -130,19 +130,19 @@ struct HRTimelineChart: View {
                         AxisValueLabel {
                             if let bpm = value.as(Int.self) {
                                 Text("\(bpm)")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                             }
                         }
                     }
                 }
                 if hasGaps || (coverage ?? 1) < 0.9 {
                     Text("Blank stretches mean no heart-rate reading was available (watch off or out of range).")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 if !setMarkers.isEmpty {
                     Text("Dotted lines = a set was logged")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }

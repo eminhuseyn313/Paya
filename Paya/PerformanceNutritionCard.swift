@@ -30,10 +30,10 @@ struct PerformanceNutritionCard: View {
                         Image(systemName: "link.circle.fill")
                             .foregroundColor(Pulse.ai)
                         Text("What's driving your gains?")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text("\(pairs.count) sessions analyzed")
-                            .font(.pulse(size: 8))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -69,19 +69,19 @@ struct PerformanceNutritionCard: View {
                     if let best = bestDriver {
                         HStack(alignment: .top, spacing: 6) {
                             Image(systemName: "lightbulb.fill")
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.nutrition)
                                 .padding(.top, 1)
                             Text(best)
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
 
                     Text("Based on pairing your nutrition/sleep the day before each training session with that session's total volume. Requires 5+ paired data points.")
-                        .font(.pulse(size: 8))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
             }
@@ -98,13 +98,13 @@ struct PerformanceNutritionCard: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
-                    .font(.pulse(size: 11, weight: .semibold))
+                    .font(.pulse(.caption))
                 HStack(spacing: 4) {
                     Text(correlation.direction)
-                        .font(.pulse(size: 10, weight: .bold))
-                        .foregroundColor(correlation.directionColor)
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.text(on: correlation.directionColor))
                     Text(String(format: "%.0f%% more volume on good days", correlation.percentDiff))
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -237,7 +237,7 @@ struct PerformanceNutritionCard: View {
         return CorrelationResult(
             percentDiff: abs(diff),
             direction: diff > 3 ? "Positive" : diff < -3 ? "Negative" : "Neutral",
-            directionColor: diff > 3 ? Pulse.positive : diff < -3 ? Pulse.critical : .secondary
+            directionColor: diff > 3 ? Pulse.positive : diff < -3 ? Pulse.textSecondary : .secondary
         )
     }
 }

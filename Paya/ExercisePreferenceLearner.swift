@@ -64,14 +64,14 @@ struct ExercisePreferenceCard: View {
                             Image(systemName: "brain.head.profile.fill")
                                 .foregroundColor(Pulse.ai)
                             Text("Your exercise preferences")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                                 .foregroundColor(Pulse.textPrimary)
                             Spacer()
                             Text("Learned from \(suggestions.reduce(0) { $0 + $1.sessionCount }) sessions")
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textTertiary)
                             Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -81,7 +81,7 @@ struct ExercisePreferenceCard: View {
                         ForEach(suggestions) { day in
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(day.dayName)
-                                    .font(.pulse(size: 12, weight: .bold))
+                                    .font(.pulse(size: 13, weight: .bold))
                                     .foregroundColor(Pulse.positive)
 
                                 if !day.alwaysDo.isEmpty {
@@ -91,7 +91,7 @@ struct ExercisePreferenceCard: View {
                                     exerciseRow(label: "Usually", exercises: day.usuallyDo, color: Pulse.hydration)
                                 }
                                 if !day.rarelyDo.isEmpty {
-                                    exerciseRow(label: "Rarely", exercises: day.rarelyDo, color: Pulse.critical)
+                                    exerciseRow(label: "Rarely", exercises: day.rarelyDo, color: Pulse.textSecondary)
                                 }
                             }
                             .padding(10)
@@ -101,17 +101,17 @@ struct ExercisePreferenceCard: View {
 
                         HStack(spacing: 6) {
                             Image(systemName: "lightbulb.fill")
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.nutrition)
                             Text("Exercises you rarely do might be worth swapping. Go to Manage → Customize Today's Exercises to update your program.")
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
 
                         Text("Steele et al. (2017): exercise preference is one of the strongest predictors of long-term training adherence.")
-                            .font(.pulse(size: 8))
-                            .foregroundColor(.secondary.opacity(0.7))
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textTertiary)
                     }
                 }
                 .payaCard(padding: 14)
@@ -123,16 +123,16 @@ struct ExercisePreferenceCard: View {
     private func exerciseRow(label: String, exercises: [ExerciseFrequency], color: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label.uppercased())
-                .font(.pulse(size: 8, weight: .black))
+                .font(.pulse(size: 13, weight: .black))
                 .foregroundColor(color)
 
             FlowLayout(spacing: 4) {
                 ForEach(exercises) { ex in
                     HStack(spacing: 3) {
                         Text(ex.exerciseName)
-                            .font(.pulse(size: 10, weight: .semibold))
+                            .font(.pulse(.caption))
                         Text(ex.frequencyLabel)
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(color)
                     }
                     .padding(.horizontal, 7)

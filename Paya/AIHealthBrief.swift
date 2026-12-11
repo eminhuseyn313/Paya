@@ -99,23 +99,23 @@ struct AIHealthBriefCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: "sparkles").foregroundColor(Pulse.ai)
-                Text("Your week, connected").font(.subheadline.weight(.bold))
+                Text("Your week, connected").font(.pulse(size: 15, weight: .bold))
             }
             if let text, !text.isEmpty {
-                Text(verbatim: text).font(.pulse(size: 13)).fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: text).font(.pulse(.caption)).fixedSize(horizontal: false, vertical: true)
                 Button { confirming = true } label: {
-                    Label("Refresh", systemImage: "arrow.clockwise").font(.pulse(size: 12, weight: .semibold))
+                    Label("Refresh", systemImage: "arrow.clockwise").font(.pulse(.caption))
                 }
                 .disabled(loading)
             } else if loading {
-                HStack(spacing: 8) { ProgressView().scaleEffect(0.8); Text("Connecting your training, sleep, food and body data…").font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary) }
+                HStack(spacing: 8) { ProgressView().scaleEffect(0.8); Text("Connecting your training, sleep, food and body data…").font(.pulse(.caption)).foregroundColor(Pulse.textSecondary) }
             } else {
                 Text("AI connects training, sleep, protein, weight, heart and blood pressure into 3 insights.")
-                    .font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
-                if failed { Text("AI coach is not available right now.").font(.pulse(size: 11)).foregroundColor(Pulse.textTertiary) }
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                if failed { Text("AI coach is not available right now.").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary) }
                 Button { confirming = true } label: {
                     Label("Get my insights", systemImage: "sparkles")
-                        .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.ai).frame(minHeight: 36)
+                        .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.aiText).frame(minHeight: 44)
                 }
             }
         }

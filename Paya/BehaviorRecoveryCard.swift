@@ -22,24 +22,24 @@ struct BehaviorTagPicker: View {
             HStack(spacing: 6) {
                 Image(systemName: "tag.fill")
                     .foregroundColor(Pulse.ai)
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                 Text("Today's behaviors")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text("\(activeTags.count) tagged")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
             Text("Tag what you did today — Paya correlates these with your recovery.")
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
 
             ForEach(BehaviorCategory.allCases) { category in
                 let tags = BehaviorTags.all.filter { $0.category == category }
                 VStack(alignment: .leading, spacing: 6) {
                     Text(category.displayName.uppercased())
-                        .font(.pulse(size: 9, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
 
                     FlowLayout(spacing: 6) {
@@ -58,9 +58,9 @@ struct BehaviorTagPicker: View {
                             } label: {
                                 HStack(spacing: 4) {
                                     Image(systemName: tag.icon)
-                                        .font(.pulse(size: 10))
+                                        .font(.pulse(.caption))
                                     Text(tag.label)
-                                        .font(.pulse(size: 11, weight: .medium))
+                                        .font(.pulse(.caption))
                                 }
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 7)
@@ -115,14 +115,14 @@ struct BehaviorRecoveryCard: View {
             HStack {
                 Image(systemName: "arrow.triangle.branch")
                     .foregroundColor(Pulse.ai)
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                 Text("Behavior ↔ Recovery")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if !insights.isEmpty {
                     Text("\(insights.count) patterns")
-                        .font(.caption2)
-                        .foregroundColor(Pulse.ai)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.aiText)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)
                         .background(Pulse.ai.opacity(0.1))
@@ -135,7 +135,7 @@ struct BehaviorRecoveryCard: View {
                     ProgressView()
                         .scaleEffect(0.7)
                     Text("Analyzing patterns…")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .frame(maxWidth: .infinity, alignment: .center)
@@ -143,12 +143,12 @@ struct BehaviorRecoveryCard: View {
             } else if insights.isEmpty {
                 VStack(spacing: 6) {
                     Image(systemName: "chart.line.text.clipboard")
-                        .font(.title3)
+                        .font(.pulse(size: 20))
                         .foregroundColor(Pulse.textTertiary)
                     Text("Not enough data yet")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(size: 13, weight: .semibold))
                     Text("Tag your daily behaviors for 2+ weeks to see how they affect your recovery.")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
                 }
@@ -165,8 +165,8 @@ struct BehaviorRecoveryCard: View {
                         withAnimation { showAllInsights.toggle() }
                     } label: {
                         Text(showAllInsights ? "Show less" : "See all \(insights.count) patterns")
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(Pulse.ai)
+                            .font(.pulse(size: 13, weight: .semibold))
+                            .foregroundColor(Pulse.aiText)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 6)
                     }
@@ -176,9 +176,9 @@ struct BehaviorRecoveryCard: View {
             // Footer
             HStack(spacing: 4) {
                 Image(systemName: "info.circle")
-                    .font(.pulse(size: 8))
+                    .font(.pulse(.caption))
                 Text("Correlation, not causation. Based on your data only.")
-                    .font(.pulse(size: 9))
+                    .font(.pulse(.caption))
             }
             .foregroundColor(Pulse.textTertiary)
         }
@@ -198,15 +198,15 @@ struct BehaviorRecoveryCard: View {
                     .fill(Color(hex: insight.tag.colorHex).opacity(0.15))
                     .frame(width: 32, height: 32)
                 Image(systemName: insight.tag.icon)
-                    .font(.pulse(size: 13))
+                    .font(.pulse(.caption))
                     .foregroundColor(Color(hex: insight.tag.colorHex))
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(insight.tag.label)
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(size: 13, weight: .semibold))
                 Text(insight.text)
-                    .font(.pulse(size: 10))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -216,15 +216,15 @@ struct BehaviorRecoveryCard: View {
             // Delta badge
             VStack(spacing: 1) {
                 Image(systemName: insight.isPositive ? "arrow.up.right" : "arrow.down.right")
-                    .font(.pulse(size: 10, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                 Text("\(Int(abs(insight.delta)))%")
-                    .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 13, weight: .bold))
             }
-            .foregroundColor(insight.isPositive ? Pulse.positive : Pulse.critical)
+            .foregroundColor(insight.isPositive ? Pulse.positive : Pulse.warning)
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
             .background(
-                (insight.isPositive ? Pulse.positive : Pulse.critical).opacity(0.1)
+                (insight.isPositive ? Pulse.positive : Pulse.warning).opacity(0.1)
             )
             .clipShape(RoundedRectangle(cornerRadius: 8))
         }

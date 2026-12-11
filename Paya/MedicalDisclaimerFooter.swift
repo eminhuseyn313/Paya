@@ -25,9 +25,9 @@ struct MedicalDisclaimerFooter: View {
     var body: some View {
         HStack(alignment: .top, spacing: 6) {
             Image(systemName: "info.circle")
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
             Text(kind.text)
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
                 .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundColor(Pulse.textTertiary)

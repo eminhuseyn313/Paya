@@ -34,7 +34,7 @@ struct SessionScoreCard: View {
                     Text("Session Score")
                         .font(.subheadline.weight(.semibold))
                     Text(score.grade)
-                        .font(.pulse(size: 11, weight: .bold))
+                        .font(.pulse(.caption))
                         .foregroundColor(score.color)
                 }
 
@@ -42,14 +42,14 @@ struct SessionScoreCard: View {
 
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(session.sessionType)
-                        .font(.pulse(size: 10, weight: .bold))
-                        .foregroundColor(.white)
+                        .font(.pulse(.micro))
+                        .foregroundColor(Pulse.onFill)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
                         .background(score.color)
                         .clipShape(Capsule())
                     Text(dateLabel)
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -63,7 +63,7 @@ struct SessionScoreCard: View {
             }
 
             Text("Composite score from volume (30%), intensity (25%), duration (20%), effort (15%), and cardio (10%). Higher = harder session.")
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .payaCard(padding: 14)
@@ -89,10 +89,10 @@ struct SessionScoreCard: View {
                     .frame(width: 16, height: 28 * CGFloat(value) / CGFloat(max))
             }
             Text("\(value)")
-                .font(.pulse(size: 8, weight: .bold, design: .rounded))
+                .font(.pulse(.micro))
                 .foregroundColor(score.color)
             Text(label)
-                .font(.pulse(size: 6, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)

@@ -278,7 +278,7 @@ struct PulseProgressView: View {
                 .font(.pulse(size: 15, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textPrimary)
             Text(Tr.t(takeaway))
-                .font(.pulse(size: 13))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -366,14 +366,14 @@ struct PulseProgressView: View {
                     .clipShape(Circle())
                 VStack(alignment: .leading, spacing: 3) {
                     Text(Tr.t("New personal record"))
-                        .font(.pulse(size: 13, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.warning)
                     Text(pr.exerciseName)
                         .font(.pulse(size: 18, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                         .lineLimit(2)
                     Text(String(format: "%.1f kg", pr.value) + (pr.reps.map { " × \($0)" } ?? ""))
-                        .font(.pulse(size: 14, weight: .medium))
+                        .font(.pulse(size: 15, weight: .medium))
                         .foregroundColor(Pulse.textSecondary)
                 }
                 Spacer(minLength: 0)
@@ -418,11 +418,11 @@ struct PulseProgressView: View {
                     .foregroundColor(Pulse.textPrimary)
                 if let next, done < goal {
                     Text(Tr.f("Next up: %@", DayText.name(next.name)))
-                        .font(.pulse(size: 14))
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.textSecondary)
                 } else {
                     Text(Tr.f("%lld sessions done", done))
-                        .font(.pulse(size: 14))
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.textSecondary)
                 }
             }
@@ -441,7 +441,7 @@ struct PulseProgressView: View {
             if let h {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: h.icon)
-                        .font(.pulse(size: 14, weight: .bold))
+                        .font(.pulse(size: 15, weight: .bold))
                         .foregroundColor(h.tone)
                         .frame(width: 32, height: 32)
                         .background(h.tone.opacity(0.14))
@@ -480,12 +480,12 @@ struct PulseProgressView: View {
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.recovery)
                     Text(Tr.f("%+.1f kg total", viewModel.totalWeightChange))
-                        .font(.pulse(size: 13, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                     if viewModel.weeklyWeightChange != 0 {
                         Text("·").foregroundColor(Pulse.textTertiary)
                         Text(Tr.f("%+.1f kg/week", viewModel.weeklyWeightChange))
-                            .font(.pulse(size: 13, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
@@ -498,7 +498,7 @@ struct PulseProgressView: View {
 
             // Lifetime totals kept (previously the hero numbers).
             Text(Tr.f("Lifetime: %d sessions · %@ kg", viewModel.totalSessionCount, compactVolume(lifetimeVolume)))
-                .font(.pulse(size: 13, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .frame(maxWidth: .infinity)
         }
@@ -518,13 +518,13 @@ struct PulseProgressView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(label)
-                .font(.pulse(size: 13, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             if let delta {
                 Text(delta)
-                    .font(.pulse(size: 13, weight: .semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -636,7 +636,7 @@ struct PulseProgressView: View {
         let hasRepeat = headline?.hasTrend ?? false
         return VStack(alignment: .leading, spacing: 10) {
             Text(Tr.t("Unlock more insights"))
-                .font(.pulse(size: 14, weight: .bold))
+                .font(.pulse(size: 15, weight: .bold))
                 .foregroundColor(Pulse.textPrimary)
             unlockRow(done: hasRepeat, text: Tr.t("Log the same lift in two periods to see your strength trend"))
             unlockRow(done: viewModel.weightLogs.count >= 2, text: Tr.t("Log your body weight twice to see your body trend"))
@@ -649,10 +649,10 @@ struct PulseProgressView: View {
     private func unlockRow(done: Bool, text: String) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                .font(.pulse(size: 14))
+                .font(.pulse(.bodySm))
                 .foregroundColor(done ? Pulse.positive : Pulse.textTertiary)
             Text(text)
-                .font(.pulse(size: 13))
+                .font(.pulse(.caption))
                 .foregroundColor(done ? Pulse.textTertiary : Pulse.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -670,17 +670,17 @@ struct PulseProgressView: View {
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: s.icon)
-                            .font(.pulse(size: 13))
+                            .font(.pulse(.caption))
                             .foregroundColor(s.color)
                             .frame(width: 30, height: 30)
                             .background(s.color.opacity(0.12))
                             .clipShape(Circle())
                         VStack(alignment: .leading, spacing: 2) {
                             Text(s.title)
-                                .font(.pulse(size: 14, weight: .semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                                 .foregroundColor(Pulse.textPrimary)
                             Text(s.blurb)
-                                .font(.pulse(size: 13))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -796,10 +796,10 @@ struct PulseProgressView: View {
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(Tr.t("Body Tracking"))
-                                .font(.pulse(size: 14, weight: .semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                                 .foregroundColor(Pulse.textPrimary)
                             Text(Tr.t("Measurements & progress photos"))
-                                .font(.pulse(size: 13))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }

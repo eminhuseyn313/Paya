@@ -20,18 +20,24 @@ struct LiveStatusRow: View {
             HStack(spacing: 6) {
                 Image(systemName: "heart.fill")
                     .font(.pulse(size: 16))
-                    .foregroundColor(hr.currentBPM == nil ? Pulse.textTertiary : .red)
+                    .foregroundColor(hr.currentBPM == nil ? Pulse.textTertiary : Pulse.vitals)
                 if let bpm = hr.currentBPM {
                     Text(verbatim: "\(bpm)")
                         .font(.pulse(size: 24, weight: .bold, design: .rounded))
                         .monospacedDigit()
-                        .foregroundColor(hr.currentZone?.color ?? Pulse.textPrimary)
+                        .foregroundColor(Pulse.textPrimary)
                     Text(verbatim: Tr.t("bpm"))
-                        .font(.pulse(size: 11, weight: .semibold))
-                        .foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
+                    if let zone = hr.currentZone {
+                        Circle().fill(zone.color).frame(width: 8, height: 8)
+                        Text(verbatim: zone.shortName)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
+                    }
                 } else {
                     Text("No heart rate")
-                        .font(.pulse(size: 12))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer(minLength: 8)
@@ -40,7 +46,7 @@ struct LiveStatusRow: View {
                         Text(verbatim: Tr.f("Exercise %d of %d", index, visible.count))
                             .font(.pulse(size: 14, weight: .semibold))
                             .monospacedDigit()
-                        Image(systemName: "list.bullet").font(.pulse(size: 12, weight: .semibold))
+                        Image(systemName: "list.bullet").font(.pulse(.caption))
                     }
                     .foregroundColor(Pulse.textPrimary)
                     .frame(minHeight: 44)
@@ -52,7 +58,7 @@ struct LiveStatusRow: View {
             .lineLimit(1)
             if let next {
                 Text(verbatim: Tr.f("Then: %@", next.name))
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                     .lineLimit(1)
             }

@@ -32,12 +32,12 @@ struct TrainingConsistencyBanner: View {
                                     .font(.pulse(size: 18))
                                     .foregroundColor(streakColor)
                                 Text("\(currentStreak)")
-                                    .font(.pulse(size: 10, weight: .black, design: .rounded))
+                                    .font(.pulse(.micro))
                                     .foregroundColor(streakColor)
                             }
                         }
                         Text("week streak")
-                            .font(.pulse(size: 7, weight: .semibold))
+                            .font(.pulse(.micro))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -47,7 +47,7 @@ struct TrainingConsistencyBanner: View {
                             Text("\(adherenceRate)%")
                                 .font(.pulse(size: 14, weight: .bold, design: .rounded))
                             Text("adherence · 8 weeks")
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
 
@@ -55,14 +55,14 @@ struct TrainingConsistencyBanner: View {
                         HStack(spacing: 3) {
                             ForEach(0..<weekDots.count, id: \.self) { i in
                                 Circle()
-                                    .fill(weekDots[i] ? Pulse.positive : Pulse.critical.opacity(0.3))
+                                    .fill(weekDots[i] ? Pulse.positive : Color.white.opacity(0.16))
                                     .frame(width: 8, height: 8)
                             }
                         }
 
                         if longestStreak > currentStreak {
                             Text("Best: \(longestStreak) weeks")
-                                .font(.pulse(size: 8, weight: .semibold))
+                                .font(.pulse(.micro))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -78,7 +78,7 @@ struct TrainingConsistencyBanner: View {
     private var streakColor: Color {
         if currentStreak >= 8 { return Pulse.positive }
         if currentStreak >= 4 { return Pulse.nutrition }
-        return Pulse.critical
+        return Pulse.hydration
     }
 
     private func compute() {

@@ -1,0 +1,74 @@
+[
+ {
+  "old": "Pain that lingers, recurs or wakes you at night is worth discussing with your clinician or coach.",
+  "new": "Pain that lingers or wakes you at night is worth a chat with your doctor or coach."
+ },
+ {
+  "old": "Suggested readiness weighting for you",
+  "new": "Suggested recovery weighting for you"
+ },
+ {
+  "old": "Suggestion only - your readiness score is not changed.",
+  "new": "Suggestion only. Your recovery score is not changed."
+ },
+ {
+  "old": "Building your baseline",
+  "new": "Getting to know your normal"
+ },
+ {
+  "old": "Eat within \\(windowMinutes) min for optimal recovery",
+  "new": "Eat within \\(windowMinutes) min to help recovery"
+ },
+ {
+  "old": "Excellent — within the optimal post-workout window for glycogen replenishment.",
+  "new": "Great timing. Your body is ready to refuel now."
+ },
+ {
+  "old": "Protein target hit. Focus on whole foods for remaining calories and you're set for optimal recovery.",
+  "new": "Protein target reached. Whole foods for the rest of your calories will help recovery."
+ },
+ {
+  "old": "case .optimal: return \"Optimal",
+  "new": "case .optimal: return \"In range"
+ },
+ {
+  "old": "Pre-workout glucose 60-120 mg/dL for optimal performance",
+  "new": "Pre-workout glucose of 60-120 mg/dL suits most people"
+ },
+ {
+  "old": "Text(\"RPE \\(rpe)\")",
+  "new": "Text(\"Felt \\(rpe)/10\")"
+ },
+ {
+  "old": "protein target missed",
+  "new": "protein target not met"
+ },
+ {
+  "old": "calorie target missed",
+  "new": "calorie target not met"
+ },
+ {
+  "old": "Factored into today's flare risk — check Home for the updated assessment.",
+  "new": "A flare may be more likely today. Check Home for the update."
+ },
+ {
+  "old": "~\\(Int(caffeineMg))mg caffeine today from logged coffee/tea — worth noting if sleep or HRV looks off tonight.",
+  "new": "About \\(Int(caffeineMg))mg of caffeine today. It may change how you sleep tonight."
+ },
+ {
+  "old": "Enable Apple Health to see your sleep, HR, HRV, and steps here.",
+  "new": "Turn on Apple Health to see your sleep, heart rate and steps here."
+ },
+ {
+  "old": "what's safe and effective for you.",
+  "new": "what works well for you."
+ },
+ {
+  "old": "This shapes exercise safety limits, nutrition guidance, and supplement warnings.",
+  "new": "This shapes your exercise limits, food tips and supplement notes."
+ },
+ {
+  "old": "safety rules ·",
+  "new": "safety checks ·"
+ }
+]

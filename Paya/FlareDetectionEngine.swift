@@ -78,7 +78,7 @@ enum FlareRiskLevel: String, Codable {
         case .low:      return Pulse.positive
         case .moderate: return Pulse.warning
         case .elevated: return Color(hex: "EA580C")
-        case .high:     return Pulse.critical
+        case .high:     return Pulse.hydration
         }
     }
 
@@ -102,7 +102,7 @@ enum ConfidenceLevel: String {
 
     var displayName: String {
         switch self {
-        case .learning:     return "Learning your baseline"
+        case .learning:     return "Learning your normal"
         case .building:     return "Building your model"
         case .calibrated:   return "Calibrated"
         case .personalized: return "Personalized"
@@ -523,7 +523,7 @@ class FlareDetectionEngine {
             switch level {
             case .low:      return Tr.t("All systems normal. Train as planned.")
             case .moderate: return Tr.t("Consider lighter loads today. Avoid pushing to failure.")
-            case .elevated: return Tr.t("Strong signal of stress. Reduce weight 25%, prioritize recovery.")
+            case .elevated: return Tr.t("Your body needs rest. Consider 25% lighter weights today.")
             case .high:     return Tr.t("Skip heavy training. Focus on gentle mobility, sleep, and hydration.")
             }
         }()

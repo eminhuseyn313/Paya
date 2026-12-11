@@ -41,26 +41,26 @@ struct FloatingSessionBar: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 4) {
                             Text(appState.isSessionPaused ? "Paused" : "In progress")
-                                .font(.pulse(size: 12, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textPrimary)
                             Text("·")
                                 .foregroundColor(Pulse.textTertiary)
                             Text(appState.activeSessionLabel)
-                                .font(.pulse(size: 12, weight: .semibold))
-                                .foregroundColor(appState.activeSessionColor)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.text(on: appState.activeSessionColor))
                                 .lineLimit(1)
                         }
                         .lineLimit(1)
                         HStack(spacing: 6) {
                             Image(systemName: "timer")
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                             Text(appState.sessionDurationDisplay)
                                 .monospacedDigit()
                             Text("·")
                             Text("\(appState.completedSetsInSession)/\(appState.totalSetsInSession) sets")
                                 .monospacedDigit()
                         }
-                        .font(.pulse(size: 10, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .lineLimit(1)
                     }
@@ -69,11 +69,11 @@ struct FloatingSessionBar: View {
 
                     HStack(spacing: 4) {
                         Text("Resume")
-                            .font(.pulse(size: 12, weight: .bold))
-                            .foregroundColor(appState.activeSessionColor)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(Pulse.text(on: appState.activeSessionColor))
                         Image(systemName: "arrow.right")
-                            .font(.pulse(size: 10, weight: .bold))
-                            .foregroundColor(appState.activeSessionColor)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(Pulse.text(on: appState.activeSessionColor))
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)

@@ -73,7 +73,7 @@ struct WhatsNewView: View {
 
             Text("What's new")
                 .font(.pulse(size: 13, weight: .bold))
-                .foregroundColor(Pulse.ai)
+                .foregroundColor(Pulse.aiText)
                 .textCase(.uppercase)
 
             TabView(selection: $index) {
@@ -93,8 +93,8 @@ struct WhatsNewView: View {
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                         Label(Tr.t(page.whereText), systemImage: "mappin.and.ellipse")
-                            .font(.pulse(size: 13, weight: .semibold))
-                            .foregroundColor(Pulse.ai)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.aiText)
                             .multilineTextAlignment(.center)
                         if let tab = page.tab {
                             Button {
@@ -107,7 +107,7 @@ struct WhatsNewView: View {
                                     .padding(.horizontal, 18).frame(minHeight: 44)
                                     .overlay(Capsule().stroke(Pulse.ai, lineWidth: 1.5))
                             }
-                            .foregroundColor(Pulse.ai)
+                            .foregroundColor(Pulse.aiText)
                         }
                         Spacer()
                     }
@@ -125,7 +125,7 @@ struct WhatsNewView: View {
             } label: {
                 Text(LocalizedStringKey(isLast ? "Got it" : "Next"))
                     .font(.pulse(size: 17, weight: .bold))
-                    .foregroundColor(.white)
+                    .foregroundColor(Pulse.onFill)
                     .frame(maxWidth: .infinity, minHeight: 54)
                     .background(Pulse.ai)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))

@@ -71,7 +71,7 @@ private func kindTint(for kind: WorkoutManager.Kind) -> Color {
     case .run: return WatchPulse.positive
     case .walk: return WatchPulse.hydration
     case .cycle: return WatchPulse.energy
-    case .hiit: return WatchPulse.critical
+    case .hiit: return WatchPulse.vitals
     case .other: return WatchPulse.recovery
     }
 }
@@ -80,8 +80,8 @@ private func kindTint(for kind: WorkoutManager.Kind) -> Color {
 private func hrZone(_ bpm: Int?, maxHR: Int?) -> (n: Int, color: Color)? {
     guard let bpm, let maxHR, maxHR > 0 else { return nil }
     switch Double(bpm) / Double(maxHR) {
-    case 0.90...: return (5, WatchPulse.critical)
-    case 0.80..<0.90: return (4, Color(hex: "F97316"))
+    case 0.90...: return (5, WatchPulse.vitals)
+    case 0.80..<0.90: return (4, WatchPulse.energy)
     case 0.70..<0.80: return (3, WatchPulse.warning)
     case 0.60..<0.70: return (2, WatchPulse.positive)
     case 0.50..<0.60: return (1, WatchPulse.hydration)
@@ -95,8 +95,8 @@ private func flareColor(_ level: String) -> Color {
     switch level {
     case "low": return WatchPulse.positive
     case "moderate": return WatchPulse.warning
-    case "elevated": return Color(hex: "F97316")
-    case "high": return WatchPulse.critical
+    case "elevated": return WatchPulse.warning
+    case "high": return WatchPulse.energy
     default: return WatchPulse.textTertiary
     }
 }
@@ -110,7 +110,7 @@ struct TodayView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 Text("TODAY")
-                    .font(.pulse(size: 10, weight: .black, design: .rounded))
+                    .font(.pulse(size: 13, weight: .black, design: .rounded))
                     .foregroundColor(WatchPulse.textTertiary)
                     .tracking(1)
 
@@ -125,19 +125,20 @@ struct TodayView: View {
                             .font(.pulse(size: 22, weight: .semibold))
                             .foregroundColor(WatchPulse.recovery)
                         Text("Your daily briefing appears here once Paya has today's data.")
-                            .font(.pulse(size: 12))
+                            .font(.pulse(size: 13))
                             .foregroundColor(WatchPulse.textSecondary)
                         Text("Open Paya on your iPhone to sync.")
-                            .font(.pulse(size: 11, weight: .semibold))
-                            .foregroundColor(WatchPulse.textPrimary.opacity(0.8))
+                            .font(.pulse(size: 13, weight: .semibold))
+                            .foregroundColor(WatchPulse.textPrimary)
                     }
                 }
 
                 if let score = wc.phoneReadinessScore {
-                    chip("bolt.heart.fill", "Readiness \(score)\(wc.phoneReadinessBand.map { " · \($0)" } ?? "")\(readinessAgeSuffix)", WatchPulse.recovery)
-                    if let verdict = verdict(for: wc.phoneReadinessBand) {
-                        Text(verdict)
-                            .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                    let st = WatchState.recovery(Double(score))
+                    chip(st.icon, "\(String(localized: "Recovery")) \(score) · \(st.label)\(readinessAgeSuffix)", st.color)
+                    if let sentence = st.sentence {
+                        Text(sentence)
+                            .font(.pulse(size: 15, weight: .bold, design: .rounded))
                             .foregroundColor(WatchPulse.textPrimary)
                     }
                 }
@@ -170,7 +171,6 @@ struct TodayView: View {
         }
     }
 
-    /// A plain-language read of the readiness band — wording only, no new calculation.
     /// " · 9h ago" once the score pushed from the iPhone is more than 6 hours old,
     /// so an old number is never presented as today's.
     private var readinessAgeSuffix: String {
@@ -179,21 +179,11 @@ struct TodayView: View {
         return hours >= 6 ? " · \(hours)h ago" : ""
     }
 
-    private func verdict(for band: String?) -> String? {
-        switch band?.lowercased() {
-        case "primed": return "Good day to push"
-        case "steady": return "Train as planned"
-        case "caution": return "Go a bit lighter"
-        case "recover": return "Prioritise rest today"
-        default: return nil
-        }
-    }
-
     private func vital(_ symbol: String, _ value: String, _ label: String, _ color: Color) -> some View {
         VStack(spacing: 1) {
-            Image(systemName: symbol).font(.system(size: 11)).foregroundColor(color)
+            Image(systemName: symbol).font(.pulse(size: 13)).foregroundColor(color)
             Text(value).font(.pulse(size: 15, weight: .bold, design: .rounded)).monospacedDigit()
-            Text(label).font(.pulse(size: 9)).foregroundColor(WatchPulse.textSecondary)
+            Text(label).font(.pulse(size: 13)).foregroundColor(WatchPulse.textSecondary)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
@@ -201,11 +191,10 @@ struct TodayView: View {
 
     private func chip(_ symbol: String, _ text: String, _ color: Color) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: symbol).font(.pulse(size: 11, weight: .semibold))
-            Text(text).font(.pulse(size: 12, weight: .semibold, design: .rounded)).lineLimit(2)
+            Image(systemName: symbol).font(.pulse(size: 13, weight: .semibold)).foregroundColor(color)
+            Text(text).font(.pulse(size: 13, weight: .semibold, design: .rounded)).foregroundColor(WatchPulse.text(on: color)).lineLimit(2)
             Spacer(minLength: 0)
         }
-        .foregroundColor(color)
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
         .background(RoundedRectangle(cornerRadius: 12).fill(color.opacity(0.16)))
@@ -219,15 +208,15 @@ private struct PreWorkoutCheckView: View {
     let onStart: () -> Void
 
     private var headline: String {
-        guard let score = wc.phoneReadinessScore else { return "No readiness score yet" }
-        return "Readiness \(score)\(wc.phoneReadinessBand.map { " · \($0)" } ?? "")"
+        guard let score = wc.phoneReadinessScore else { return String(localized: "No recovery score yet") }
+        return "\(String(localized: "Recovery")) \(score) · \(WatchState.recovery(Double(score)).label)"
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 8) {
                 Text("BEFORE YOU START")
-                    .font(.pulse(size: 10, weight: .black, design: .rounded))
+                    .font(.pulse(size: 13, weight: .black, design: .rounded))
                     .foregroundColor(WatchPulse.textTertiary)
                     .tracking(1)
                 Text(headline)
@@ -236,12 +225,12 @@ private struct PreWorkoutCheckView: View {
 
                 if let rec = wc.phoneReadinessRecommendation, !rec.isEmpty {
                     Text(rec)
-                        .font(.pulse(size: 12))
+                        .font(.pulse(size: 13))
                         .foregroundColor(WatchPulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if wc.phoneReadinessScore == nil {
                     Text("Wear your watch overnight so Paya can score your recovery.")
-                        .font(.pulse(size: 12))
+                        .font(.pulse(size: 13))
                         .foregroundColor(WatchPulse.textSecondary)
                 }
 
@@ -249,7 +238,7 @@ private struct PreWorkoutCheckView: View {
                     HStack(spacing: 6) {
                         Circle().fill(flareColor(wc.flareLevel)).frame(width: 8, height: 8)
                         Text("Flare risk \(wc.flareLevel)\(wc.flareWorsening ? " · rising" : "")")
-                            .font(.pulse(size: 12, weight: .semibold))
+                            .font(.pulse(size: 13, weight: .semibold))
                             .foregroundColor(WatchPulse.textPrimary)
                     }
                 }
@@ -282,7 +271,7 @@ private struct FlareAlertView: View {
                 Text("Flare risk rising")
                     .font(.pulse(size: 15, weight: .bold, design: .rounded))
                 Text(message)
-                    .font(.pulse(size: 11))
+                    .font(.pulse(size: 13))
                     .foregroundColor(WatchPulse.textSecondary)
                     .multilineTextAlignment(.center)
                 Button("Log a symptom") { wc.logSymptomFromAlert() }
@@ -311,7 +300,7 @@ struct QuickLogView: View {
         ScrollView {
             VStack(spacing: 8) {
                 Text("QUICK LOG")
-                    .font(.pulse(size: 10, weight: .black, design: .rounded))
+                    .font(.pulse(size: 13, weight: .black, design: .rounded))
                     .foregroundColor(WatchPulse.textTertiary)
                     .tracking(1)
 
@@ -321,7 +310,7 @@ struct QuickLogView: View {
                         Text(String(format: "%.1f", weight))
                             .font(.pulse(size: 26, weight: .bold, design: .rounded))
                             .monospacedDigit()
-                        Text(lbs ? "lb" : "kg").font(.pulse(size: 11)).foregroundColor(WatchPulse.textSecondary)
+                        Text(lbs ? "lb" : "kg").font(.pulse(size: 13)).foregroundColor(WatchPulse.textSecondary)
                     }
                     Button {
                         WKInterfaceDevice.current().play(.success)
@@ -348,7 +337,7 @@ struct QuickLogView: View {
 
                 if wc.quickMeals.isEmpty {
                     Text("Save meals in Paya → Nutrition → Quick meals to log them here in one tap.")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(size: 13))
                         .foregroundColor(WatchPulse.textSecondary)
                         .multilineTextAlignment(.center)
                 } else {
@@ -363,7 +352,7 @@ struct QuickLogView: View {
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(meal.name).font(.pulse(size: 13, weight: .semibold, design: .rounded)).lineLimit(1)
                                     Text("\(meal.kcal) kcal · \(meal.protein) g protein")
-                                        .font(.pulse(size: 10)).foregroundColor(WatchPulse.textSecondary)
+                                        .font(.pulse(size: 13)).foregroundColor(WatchPulse.textSecondary)
                                 }
                                 Spacer(minLength: 0)
                                 Image(systemName: loggedMeal == meal.id ? "checkmark.circle.fill" : "plus.circle.fill")
@@ -391,7 +380,7 @@ struct MedsView: View {
         ScrollView {
             VStack(spacing: 8) {
                 Text("MEDICATIONS")
-                    .font(.pulse(size: 10, weight: .black, design: .rounded))
+                    .font(.pulse(size: 13, weight: .black, design: .rounded))
                     .foregroundColor(WatchPulse.textTertiary)
                     .tracking(1)
                 ForEach(wc.meds) { med in
@@ -401,7 +390,7 @@ struct MedsView: View {
                                 .font(.pulse(size: 13, weight: .semibold, design: .rounded))
                                 .lineLimit(1)
                             if !med.dose.isEmpty {
-                                Text(med.dose).font(.pulse(size: 10)).foregroundColor(WatchPulse.textSecondary).lineLimit(1)
+                                Text(med.dose).font(.pulse(size: 13)).foregroundColor(WatchPulse.textSecondary).lineLimit(1)
                             }
                         }
                         Spacer(minLength: 0)
@@ -412,7 +401,7 @@ struct MedsView: View {
                                 WKInterfaceDevice.current().play(.success)
                                 wc.markMedTaken(med.id)
                             }
-                            .font(.pulse(size: 12, weight: .bold, design: .rounded))
+                            .font(.pulse(size: 13, weight: .bold, design: .rounded))
                             .buttonStyle(.borderedProminent)
                             .tint(WatchPulse.hydration)
                             .frame(width: 74)
@@ -422,7 +411,7 @@ struct MedsView: View {
                     .background(RoundedRectangle(cornerRadius: 12).fill(WatchPulse.surface))
                 }
                 Text("Logs to Paya. Follow your prescriber's instructions.")
-                    .font(.pulse(size: 9))
+                    .font(.pulse(size: 13))
                     .foregroundColor(WatchPulse.textTertiary)
                     .multilineTextAlignment(.center)
             }
@@ -445,7 +434,7 @@ struct StartWorkoutView: View {
         ScrollView {
             VStack(spacing: 8) {
                 Text("WORKOUT")
-                    .font(.pulse(size: 10, weight: .black, design: .rounded))
+                    .font(.pulse(size: 13, weight: .black, design: .rounded))
                     .foregroundColor(WatchPulse.textTertiary)
                     .tracking(1)
 
@@ -487,7 +476,7 @@ struct StartWorkoutView: View {
 
                 if let err = workout.errorMessage {
                     Text(err)
-                        .font(.pulse(size: 10, weight: .medium))
+                        .font(.pulse(size: 13, weight: .medium))
                         .foregroundColor(WatchPulse.warning)
                         .multilineTextAlignment(.center)
                 }
@@ -537,7 +526,7 @@ private struct StartRow: View {
                         .foregroundColor(WatchPulse.textPrimary)
                     if let subtitle {
                         Text(subtitle)
-                            .font(.pulse(size: 10))
+                            .font(.pulse(size: 13))
                             .foregroundColor(WatchPulse.textSecondary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
@@ -602,7 +591,7 @@ private struct ControlsPage: View {
                 }
             }
             Text(workout.kind.title + (workout.linkedToPhone ? " · synced with iPhone" : (OfflineSessionManager.shared.isActive ? " · saves to iPhone later" : "")))
-                .font(.pulse(size: 10, weight: .medium))
+                .font(.pulse(size: 13, weight: .medium))
                 .foregroundColor(WatchPulse.textSecondary)
 
             if workout.linkedToPhone || OfflineSessionManager.shared.isActive {
@@ -648,7 +637,7 @@ private struct ControlsPage: View {
                     motionSamples.setEnabled(!motionSamples.isEnabled)
                 }
                 Text("Confirmed rhythmic sets save compact features labeled with the selected exercise, on this Watch only. Correct the exercise before logging if needed. No raw movement or heart rate is saved.")
-                    .font(.pulse(size: 9))
+                    .font(.pulse(size: 13))
                     .foregroundColor(WatchPulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
                 if motionSamples.sampleCount > 0 {
@@ -663,7 +652,7 @@ private struct ControlsPage: View {
         .sheet(isPresented: $showNote) {
             VStack(spacing: 8) {
                 Text("Note for \(wc.exerciseName)")
-                    .font(.pulse(size: 12, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 13, weight: .bold, design: .rounded))
                     .lineLimit(1)
                 TextField("Dictate or write…", text: $noteText)
                 Button("Save note") {
@@ -707,7 +696,7 @@ private struct ControlsPage: View {
             .buttonStyle(.plain)
             .accessibilityLabel(label)
             Text(label)
-                .font(.pulse(size: 11, weight: .semibold))
+                .font(.pulse(size: 13, weight: .semibold))
                 .foregroundColor(WatchPulse.textPrimary)
         }
         .accessibilityElement(children: .combine)
@@ -723,13 +712,12 @@ private struct PillButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: symbol).font(.pulse(size: 12, weight: .semibold))
-                Text(title).font(.pulse(size: 12, weight: .semibold, design: .rounded)).lineLimit(1)
+                Image(systemName: symbol).font(.pulse(size: 13, weight: .semibold)).foregroundColor(tint)
+                Text(title).font(.pulse(size: 13, weight: .semibold, design: .rounded)).foregroundColor(WatchPulse.text(on: tint)).lineLimit(1)
                 Spacer(minLength: 0)
             }
-            .foregroundColor(tint)
             .padding(.horizontal, 10)
-            .frame(maxWidth: .infinity, minHeight: 36)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .background(RoundedRectangle(cornerRadius: 12).fill(tint.opacity(0.18)))
         }
         .buttonStyle(.plain)
@@ -746,13 +734,13 @@ private struct PillToggle: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: symbol).font(.pulse(size: 12, weight: .semibold))
-                Text(title).font(.pulse(size: 12, weight: .semibold, design: .rounded)).lineLimit(1)
+                Image(systemName: symbol).font(.pulse(size: 13, weight: .semibold))
+                Text(title).font(.pulse(size: 13, weight: .semibold, design: .rounded)).lineLimit(1)
                 Spacer(minLength: 0)
                 Text(isOn ? String(localized: "ON") : String(localized: "OFF"))
-                    .font(.pulse(size: 10, weight: .black, design: .rounded))
+                    .font(.pulse(size: 13, weight: .black, design: .rounded))
             }
-            .foregroundColor(isOn ? tint : WatchPulse.textSecondary)
+            .foregroundColor(isOn ? WatchPulse.text(on: tint) : WatchPulse.textSecondary)
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, minHeight: 36)
             .background(RoundedRectangle(cornerRadius: 12).fill(isOn ? tint.opacity(0.2) : WatchPulse.surface))
@@ -772,9 +760,9 @@ private struct MetricsPage: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 4) {
                     Image(systemName: workout.kind.symbol)
-                        .font(.pulse(size: 10, weight: .semibold))
+                        .font(.pulse(size: 13, weight: .semibold))
                     Text(workout.isPaused ? String(localized: "PAUSED") : workout.kind.title.uppercased())
-                        .font(.pulse(size: 10, weight: .black, design: .rounded))
+                        .font(.pulse(size: 13, weight: .black, design: .rounded))
                         .tracking(0.8)
                 }
                 .foregroundColor(workout.isPaused ? WatchPulse.warning : WatchPulse.textTertiary)
@@ -789,14 +777,14 @@ private struct MetricsPage: View {
                         .font(.pulse(size: 30, weight: .semibold, design: .rounded))
                         .monospacedDigit()
                     Text("BPM")
-                        .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                        .font(.pulse(size: 13, weight: .bold, design: .rounded))
                         .foregroundColor(WatchPulse.textSecondary)
                     Image(systemName: "heart.fill")
-                        .font(.pulse(size: 12))
+                        .font(.pulse(size: 13))
                         .foregroundColor(WatchPulse.vitals)
                     if let z = hrZone(workout.heartRate, maxHR: wc.maxHR) {
                         Text("Z\(z.n)")
-                            .font(.pulse(size: 11, weight: .black, design: .rounded))
+                            .font(.pulse(size: 13, weight: .black, design: .rounded))
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
                             .background(Capsule().fill(z.color.opacity(0.25)))
@@ -820,7 +808,7 @@ private struct MetricsPage: View {
                 .monospacedDigit()
                 .foregroundColor(WatchPulse.textPrimary)
             Text(label)
-                .font(.pulse(size: 10, weight: .bold, design: .rounded))
+                .font(.pulse(size: 13, weight: .bold, design: .rounded))
                 .foregroundColor(WatchPulse.energy)
         }
     }
@@ -898,7 +886,7 @@ private struct LogSetPage: View {
                     if let hint = recognitionHint {
                         HStack(spacing: 6) {
                             Text(String(format: String(localized: "Looked like %@"), hint.name.isEmpty ? String(localized: "another exercise") : hint.name))
-                                .font(.caption2).lineLimit(2)
+                                .font(.pulse(size: 13, weight: .semibold)).lineLimit(2)
                             Button(String(localized: "Switch")) {
                                 if let fp = pendingFingerprint {
                                     ExerciseRecognizer.learn(exerciseId: hint.exerciseId, name: hint.name, vector: fp)
@@ -906,7 +894,7 @@ private struct LogSetPage: View {
                                 wc.selectExercise(hint.exerciseId)
                                 recognitionHint = nil; pendingFingerprint = nil
                             }
-                            .font(.caption2).buttonStyle(.bordered).tint(.orange)
+                            .font(.pulse(size: 13, weight: .semibold)).buttonStyle(.bordered).tint(WatchPulse.warning)
                         }
                     }
                     RestingView(wc: wc, now: now, heartRate: workout.heartRate,
@@ -1028,7 +1016,7 @@ private struct LogSetPage: View {
     private var logHeader: some View {
         if let cue = detector.liveCue {
             Text(LiveSetCoach.text(for: cue))
-                .font(.pulse(size: 12, weight: .bold, design: .rounded))
+                .font(.pulse(size: 13, weight: .bold, design: .rounded))
                 .foregroundColor((cue == .tooFast || cue == .rangeShrinking || cue == .uneven) ? WatchPulse.warning : WatchPulse.positive)
         } else if detector.isInSet, detector.liveRepCount > 0 {
             Text("Rep \(detector.liveRepCount)")
@@ -1042,17 +1030,26 @@ private struct LogSetPage: View {
                 WKInterfaceDevice.current().play(.click)
             } label: {
                 Text("Watch saw \(n) · tap to use")
-                    .font(.pulse(size: 12, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 13, weight: .bold, design: .rounded))
                     .foregroundColor(WatchPulse.positive)
             }
             .buttonStyle(.plain)
+        } else if !wc.isTimed, !detector.isInSet, detector.detectedReps != nil,
+                  let r = detector.completedResult, r.confidence < 0.5 {
+            // Low confidence: say so in words (icon + text), the +/- stepper below is the one-tap fix.
+            HStack(spacing: 4) {
+                Image(systemName: "questionmark.circle")
+                Text("Not sure of the count · check reps")
+            }
+            .font(.pulse(size: 13, weight: .bold, design: .rounded))
+            .foregroundColor(WatchPulse.warning)
         } else {
             HStack(spacing: 4) {
                 Text("Set \(shortSetLabel)")
-                    .font(.pulse(size: 12, weight: .black, design: .rounded))
+                    .font(.pulse(size: 13, weight: .black, design: .rounded))
                     .foregroundColor(color)
                 Image(systemName: "heart.fill")
-                    .font(.pulse(size: 10))
+                    .font(.pulse(size: 13))
                     .foregroundColor(hrZone(workout.heartRate, maxHR: wc.maxHR)?.color ?? WatchPulse.vitals)
                 Text(workout.heartRate.map(String.init) ?? "--")
                     .font(.pulse(size: 13, weight: .bold, design: .rounded))
@@ -1077,7 +1074,7 @@ private struct LogSetPage: View {
                         .minimumScaleFactor(0.7)
                     if wc.exerciseList.count > 1 {
                         Image(systemName: "chevron.down.circle.fill")
-                            .font(.system(size: 11))
+                            .font(.pulse(size: 13))
                             .foregroundColor(WatchPulse.textTertiary)
                     }
                 }
@@ -1094,7 +1091,7 @@ private struct LogSetPage: View {
                             Text(item.name).lineLimit(2)
                             Spacer()
                             if item.id == wc.exerciseId { Image(systemName: "checkmark") }
-                            else { Text("\(item.done)/\(item.total)").font(.caption2).foregroundColor(.secondary) }
+                            else { Text("\(item.done)/\(item.total)").font(.pulse(size: 13, weight: .semibold)).foregroundColor(WatchPulse.textSecondary) }
                         }
                     }
                 }
@@ -1102,14 +1099,14 @@ private struct LogSetPage: View {
 
             if let why = wc.suggestionReason, !why.isEmpty {
                 Text(why)
-                    .font(.pulse(size: 10, weight: .medium, design: .rounded))
+                    .font(.pulse(size: 13, weight: .medium, design: .rounded))
                     .foregroundColor(WatchPulse.textTertiary)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
             }
             if let note = wc.supersetNote {
                 Text(note)
-                    .font(.pulse(size: 10, weight: .semibold, design: .rounded))
+                    .font(.pulse(size: 13, weight: .semibold, design: .rounded))
                     .foregroundColor(WatchPulse.textTertiary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -1258,7 +1255,7 @@ private struct StepperRow: View {
                         .foregroundColor(isActive ? tint : WatchPulse.textPrimary)
                         .minimumScaleFactor(0.6)
                     Text(unit)
-                        .font(.pulse(size: 10, weight: .medium))
+                        .font(.pulse(size: 13, weight: .medium))
                         .foregroundColor(WatchPulse.textTertiary)
                 }
                 .frame(maxWidth: .infinity, minHeight: 36)
@@ -1366,7 +1363,7 @@ struct RestingView: View {
 
             HStack(spacing: 5) {
                 Image(systemName: "heart.fill")
-                    .font(.pulse(size: 12))
+                    .font(.pulse(size: 13))
                     .foregroundColor(WatchPulse.vitals)
                 Text(heartRate.map(String.init) ?? "--")
                     .font(.pulse(size: 20, weight: .bold, design: .rounded))
@@ -1386,7 +1383,7 @@ struct RestingView: View {
                 .minimumScaleFactor(0.8)
 
             Text(wc.exerciseName)
-                .font(.pulse(size: 12, weight: .semibold, design: .rounded))
+                .font(.pulse(size: 13, weight: .semibold, design: .rounded))
                 .foregroundColor(WatchPulse.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -1452,19 +1449,19 @@ private struct SummaryView: View {
                 row("\(summary.activeKcal)", String(localized: "ACTIVE CAL"), WatchPulse.energy)
                 row("\(summary.totalKcal)", String(localized: "TOTAL CAL"), WatchPulse.energy)
                 Text("Saved to Apple Health")
-                    .font(.pulse(size: 10))
+                    .font(.pulse(size: 13))
                     .foregroundColor(WatchPulse.textTertiary)
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text("RECOVERY")
-                        .font(.pulse(size: 10, weight: .black, design: .rounded))
+                        .font(.pulse(size: 13, weight: .black, design: .rounded))
                         .foregroundColor(WatchPulse.textTertiary)
                         .tracking(1)
                     if wc.postWorkoutProteinG > 0 {
                         Text("≈\(wc.postWorkoutProteinG) g protein in your next meal")
-                            .font(.pulse(size: 12, weight: .semibold, design: .rounded))
+                            .font(.pulse(size: 13, weight: .semibold, design: .rounded))
                         Text("About 0.3 g per kg of body weight, within the 0.25–0.4 range studies support.")
-                            .font(.pulse(size: 9))
+                            .font(.pulse(size: 13))
                             .foregroundColor(WatchPulse.textTertiary)
                     }
                     Button {
@@ -1494,8 +1491,8 @@ private struct SummaryView: View {
                 .font(.pulse(size: 24, weight: .semibold, design: .rounded))
                 .monospacedDigit()
             Text(label)
-                .font(.pulse(size: 10, weight: .bold, design: .rounded))
-                .foregroundColor(color)
+                .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                .foregroundColor(WatchPulse.text(on: color))
         }
     }
 }
@@ -1534,7 +1531,7 @@ struct WaterView: View {
                         .monospacedDigit()
                         .foregroundColor(WatchPulse.textPrimary)
                     Text("of \(wc.waterTargetMl)ml")
-                        .font(.pulse(size: 9, weight: .medium))
+                        .font(.pulse(size: 13, weight: .medium))
                         .foregroundColor(WatchPulse.textSecondary)
                 }
             }

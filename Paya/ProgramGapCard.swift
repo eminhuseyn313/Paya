@@ -48,7 +48,7 @@ struct ProgramGapCard: View {
                 Image(systemName: "chart.bar.doc.horizontal.fill")
                     .foregroundColor(Pulse.ai)
                 Text("Program gap")
-                    .font(.subheadline.weight(.bold))
+                    .font(.pulse(size: 15, weight: .bold))
                 Spacer()
             }
 
@@ -62,13 +62,13 @@ struct ProgramGapCard: View {
                     withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
                 } label: {
                     Text(expanded ? "Show less" : "+\(rest.count) more gap\(rest.count == 1 ? "" : "s")")
-                        .font(.pulse(size: 11, weight: .semibold))
-                        .foregroundColor(Pulse.ai)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.aiText)
                 }
             }
 
             Text("Based on Renaissance Periodization's published hypertrophy volume guidance, weighed against your equipment, experience, and any joint areas you've flagged — not a diagnosis, a starting point.")
-                .font(.pulse(size: 9.5))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .payaCard(padding: 14)
@@ -78,7 +78,7 @@ struct ProgramGapCard: View {
     private func gapRow(_ gap: ProgramGapEngine.Gap) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(gap.reason)
-                .font(.pulse(size: 12))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -93,9 +93,9 @@ struct ProgramGapCard: View {
                 }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(gap.recommendedExercise.name)
-                        .font(.pulse(size: 13, weight: .semibold))
+                        .font(.pulse(.caption))
                     Text("Add to \(gap.targetDayName)")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
@@ -106,10 +106,11 @@ struct ProgramGapCard: View {
                     onAdded()
                 } label: {
                     Text("Add")
-                        .font(.pulse(size: 12, weight: .bold))
-                        .foregroundColor(.white)
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.onFill)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 7)
+                        .frame(minHeight: 44)
                         .background(Pulse.ai)
                         .clipShape(Capsule())
                 }

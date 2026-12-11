@@ -299,7 +299,7 @@ struct TidyDaysView: View {
                 .font(.pulse(size: 16, weight: .bold)).foregroundColor(Pulse.textPrimary)
 
             if !d.removals.isEmpty || !d.candidates.isEmpty {
-                Text("Will be removed").font(.pulse(size: 12, weight: .semibold)).foregroundColor(Pulse.critical)
+                Text("Will be removed").font(.pulse(.caption)).foregroundColor(Pulse.criticalText)
                 ForEach(d.candidates) { r in
                     Toggle(isOn: Binding(
                         get: { dupOverrides[TidyDaysEngine.choiceKey(day: d.code, rowId: r.row.rowId)] ?? (r.usage <= 1) },
@@ -308,7 +308,7 @@ struct TidyDaysView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(r.row.name).font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                             Text(Tr.f("Duplicate of %@ · %@", r.detail, usageText(r.usage)))
-                                .font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
+                                .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                         }
                     }
                     .tint(Pulse.critical)
@@ -319,9 +319,9 @@ struct TidyDaysView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(r.row.name).font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                             Text(r.kind == .skipped
-                                 ? Tr.f("Keeps getting skipped (%@) · %@", r.detail, usageText(r.usage))
+                                 ? Tr.f("Often left out (%@) · %@", r.detail, usageText(r.usage))
                                  : Tr.f("Picked by you · %@", usageText(r.usage)))
-                                .font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
+                                .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                         }
                     }
                 }
@@ -329,24 +329,24 @@ struct TidyDaysView: View {
 
             if !d.keptDuplicates.isEmpty {
                 Text(Tr.f("Kept as is because both copies have history: %@", d.keptDuplicates.joined(separator: ", ")))
-                    .font(.pulse(size: 12)).foregroundColor(Pulse.warning)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.warning)
             }
 
             if d.orderChanged {
-                Text("New order (most used first)").font(.pulse(size: 12, weight: .semibold)).foregroundColor(Pulse.energy)
+                Text("New order (most used first)").font(.pulse(.caption)).foregroundColor(Pulse.energyText)
                 let beforeIdx = Dictionary(uniqueKeysWithValues: d.before.enumerated().map { ($1.rowId, $0 + 1) })
                 ForEach(Array(d.after.enumerated()), id: \.element.rowId) { i, r in
                     let was = beforeIdx[r.rowId] ?? (i + 1)
                     HStack(spacing: 8) {
-                        Text("\(i + 1)").font(.pulse(size: 12, weight: .bold)).foregroundColor(Pulse.textTertiary).frame(width: 18)
+                        Text("\(i + 1)").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary).frame(width: 18)
                         Text(r.name).font(.pulse(size: 14)).foregroundColor(Pulse.textPrimary).lineLimit(1)
                         if r.supersetGroup != nil {
-                            Image(systemName: "link").font(.pulse(size: 10)).foregroundColor(Pulse.textTertiary)
+                            Image(systemName: "link").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         }
                         Spacer(minLength: 4)
-                        Text(usageText(d.usage[r.rowId] ?? 0)).font(.pulse(size: 11)).foregroundColor(Pulse.textTertiary)
+                        Text(usageText(d.usage[r.rowId] ?? 0)).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         if was != i + 1 {
-                            Text("\(was) → \(i + 1)").font(.pulse(size: 11, weight: .semibold)).foregroundColor(Pulse.energy)
+                            Text("\(was) → \(i + 1)").font(.pulse(.caption)).foregroundColor(Pulse.energyText)
                         }
                     }
                 }
@@ -381,9 +381,9 @@ struct TidyDaysView: View {
             Text(Tr.f("Review all %lld exercises", d.before.count))
                 .font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
             Text(Tr.f("Day %@ · %@", d.code, d.name))
-                .font(.pulse(size: 12, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             Text("Tick the exercises you want to remove from this day. Your logged workouts are never touched.")
-                .font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             ForEach(ordered, id: \.rowId) { row in
                 reviewRow(row, day: d)
             }
@@ -405,7 +405,7 @@ struct TidyDaysView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.name).font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     Text(reviewDetail(row, usage: d.usage[row.rowId] ?? 0))
-                        .font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                 }
                 Spacer(minLength: 0)
             }
@@ -418,13 +418,13 @@ struct TidyDaysView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Also remove exercises you keep skipping").font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
             Text(Tr.f("Suggestions for %@ only. Off by default.", DayText.name(vm.selectedDay.name)))
-                .font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             ForEach(suggestions) { s in
                 Toggle(isOn: Binding(get: { chosenSkips.contains(s.exerciseId) },
                                      set: { on in if on { chosenSkips.insert(s.exerciseId) } else { chosenSkips.remove(s.exerciseId) } })) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(s.name).font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                        Text(s.reason).font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
+                        Text(s.reason).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     }
                 }
                 .tint(Pulse.energy)
@@ -437,7 +437,7 @@ struct TidyDaysView: View {
     private func flagsCard(_ flags: [TidyFlag]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Same exercise, same settings in several days").font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-            Text("For your information. Nothing here is changed.").font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
+            Text("For your information. Nothing here is changed.").font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             ForEach(flags) { f in
                 Text(Tr.f("%@ · days %@", f.name, f.days.joined(separator: ", ")))
                     .font(.pulse(size: 13)).foregroundColor(Pulse.textPrimary)
@@ -454,7 +454,7 @@ struct TidyDaysView: View {
         return VStack(spacing: 8) {
             if p.hasChanges {
                 Text(Tr.f("Remove %lld, keep %lld", removedCount, keptCount))
-                    .font(.pulse(size: 12, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             }
             HStack(spacing: 12) {
             Button { dismiss() } label: {
@@ -470,7 +470,7 @@ struct TidyDaysView: View {
                     dismiss()
                 }
             } label: {
-                Text("Apply").font(.pulse(size: 15, weight: .bold)).foregroundColor(.white)
+                Text("Apply").font(.pulse(size: 15, weight: .bold)).foregroundColor(Pulse.onFill)
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .background(p.hasChanges && !vm.isSessionActive ? Pulse.energy : Pulse.energy.opacity(0.3)).clipShape(Capsule())
             }
@@ -498,17 +498,18 @@ struct TidyDaysBanner: View {
                     Image(systemName: "sparkles").foregroundColor(Pulse.energy)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Tidy your days?").font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                        Text(summary).font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
+                        Text(summary).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     }
                     Spacer(minLength: 4)
                     Button("Review") { onOpen() }
-                        .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.energy)
+                        .frame(minHeight: 44)
+                        .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.energyText)
                     Button {
                         TidyDaysStore.dismissBanner(signature: sig)
                         withAnimation { signature = nil }
                     } label: {
-                        Image(systemName: "xmark").font(.pulse(size: 12, weight: .semibold)).foregroundColor(Pulse.textTertiary)
-                            .frame(width: 32, height: 32)
+                        Image(systemName: "xmark").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                            .frame(width: 44, height: 44)
                     }
                     .accessibilityLabel("Dismiss")
                 }
@@ -546,7 +547,7 @@ struct TidyUndoToast: View {
             Image(systemName: "checkmark.circle.fill").foregroundColor(Pulse.positive)
             Text("Days tidied").font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
             Button("Undo tidy") { onUndo() }
-                .font(.pulse(size: 14, weight: .bold)).foregroundColor(Pulse.energy)
+                .font(.pulse(size: 14, weight: .bold)).foregroundColor(Pulse.energyText)
         }
         .padding(.horizontal, 18).padding(.vertical, 12)
         .background(Pulse.surfaceElevatedFallback)

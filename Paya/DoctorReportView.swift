@@ -20,9 +20,9 @@ struct DoctorReportView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("Generates a one-page summary — flare frequency, sleep/HRV trends, training load, medication adherence, and any strong patterns your data shows — formatted for a rheumatology or GP visit, not a spreadsheet.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                    Text("Generates a one-page summary — flare frequency, sleep and heart rate variability trends, training load, medication adherence, and any strong patterns your data shows — formatted for a rheumatology or GP visit, not a spreadsheet.")
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
 
                 Section("Period") {

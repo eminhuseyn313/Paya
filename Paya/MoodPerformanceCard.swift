@@ -73,10 +73,10 @@ struct PreSessionMoodCheck: View {
                 Image(systemName: "brain.head.profile.fill")
                     .foregroundColor(Pulse.ai)
                 Text("Quick check-in")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text("3 taps")
-                    .font(.pulse(size: 9, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -84,7 +84,7 @@ struct PreSessionMoodCheck: View {
                 (1, "Low", "face.smiling"),
                 (2, "Moderate", "face.dashed"),
                 (3, "High", "exclamationmark.triangle"),
-            ], color: Pulse.critical)
+            ], color: Pulse.vitals)
 
             moodRow(label: "Motivation", value: $motivation, options: [
                 (1, "Low", "arrow.down"),
@@ -109,8 +109,8 @@ struct PreSessionMoodCheck: View {
                 onComplete()
             } label: {
                 Text("Start session")
-                    .font(.pulse(size: 12, weight: .bold))
-                    .foregroundColor(.white)
+                    .font(.pulse(size: 13, weight: .bold))
+                    .foregroundColor(Pulse.onFill)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
                     .background(Pulse.ai)
@@ -123,7 +123,7 @@ struct PreSessionMoodCheck: View {
     private func moodRow(label: String, value: Binding<Int>, options: [(Int, String, String)], color: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.pulse(size: 10, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
             HStack(spacing: 6) {
                 ForEach(options, id: \.0) { option in
@@ -132,13 +132,14 @@ struct PreSessionMoodCheck: View {
                     } label: {
                         HStack(spacing: 4) {
                             Image(systemName: option.2)
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                             Text(option.1)
-                                .font(.pulse(size: 10, weight: .semibold))
+                                .font(.pulse(.caption))
                         }
-                        .foregroundColor(value.wrappedValue == option.0 ? .white : color)
+                        .foregroundColor(value.wrappedValue == option.0 ? Pulse.onFill : Pulse.text(on: color))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 6)
+                        .frame(minHeight: 44)
                         .background(value.wrappedValue == option.0 ? color : color.opacity(0.1))
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                     }
@@ -180,10 +181,10 @@ struct MoodPerformanceCard: View {
                         Image(systemName: "brain.head.profile.fill")
                             .foregroundColor(Pulse.ai)
                         Text("Mood → performance")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text("\(MoodDataStore.loadAll().count) sessions")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -195,19 +196,19 @@ struct MoodPerformanceCard: View {
                     if !bestState.isEmpty {
                         HStack(alignment: .top, spacing: 6) {
                             Image(systemName: "lightbulb.fill")
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.nutrition)
                                 .padding(.top, 1)
                             Text(bestState)
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
 
                     Text("Hackford et al. (2019): pre-exercise mood explains 15-20% of performance variance. Correlations from your own data — not population averages.")
-                        .font(.pulse(size: 8))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
             }
@@ -218,19 +219,19 @@ struct MoodPerformanceCard: View {
     private func correlationRow(_ corr: MoodCorrelation) -> some View {
         HStack(spacing: 8) {
             Image(systemName: corr.icon)
-                .font(.pulse(size: 11))
+                .font(.pulse(.caption))
                 .foregroundColor(corr.color)
                 .frame(width: 16)
 
             Text(corr.dimension)
-                .font(.pulse(size: 11, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .frame(width: 70, alignment: .leading)
 
             // Bar comparison
             VStack(spacing: 3) {
                 HStack(spacing: 4) {
                     Text(corr.lowLabel)
-                        .font(.pulse(size: 8))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .frame(width: 30, alignment: .trailing)
                     GeometryReader { geo in
@@ -243,7 +244,7 @@ struct MoodPerformanceCard: View {
                 }
                 HStack(spacing: 4) {
                     Text(corr.highLabel)
-                        .font(.pulse(size: 8))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .frame(width: 30, alignment: .trailing)
                     GeometryReader { geo in
@@ -259,8 +260,8 @@ struct MoodPerformanceCard: View {
             Spacer()
 
             Text(String(format: "%+.0f%%", corr.percentDiff))
-                .font(.pulse(size: 11, weight: .bold, design: .rounded))
-                .foregroundColor(corr.percentDiff > 0 ? Pulse.positive : Pulse.critical)
+                .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                .foregroundColor(corr.percentDiff > 0 ? Pulse.positive : Pulse.textSecondary)
         }
     }
 
@@ -316,7 +317,7 @@ struct MoodPerformanceCard: View {
             results.append(MoodCorrelation(
                 dimension: "Stress",
                 icon: "brain.fill",
-                color: Pulse.critical,
+                color: Pulse.vitals,
                 lowLabel: "Low",
                 highLabel: "High",
                 lowAvgVolume: lowAvg,

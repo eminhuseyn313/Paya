@@ -13,12 +13,12 @@ struct HRZoneDistributionCard: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Image(systemName: "heart.circle.fill")
-                            .foregroundColor(.red)
+                            .foregroundColor(Pulse.vitals)
                         Text("HR Zone Distribution")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text("Last 10 sessions")
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -26,8 +26,8 @@ struct HRZoneDistributionCard: View {
                         ForEach(zones) { zone in
                             HStack(spacing: 8) {
                                 Text(zone.name)
-                                    .font(.pulse(size: 10, weight: .semibold))
-                                    .foregroundColor(zone.color)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.text(on: zone.color))
                                     .frame(width: 50, alignment: .leading)
 
                                 GeometryReader { geo in
@@ -38,7 +38,7 @@ struct HRZoneDistributionCard: View {
                                 .frame(height: 14)
 
                                 Text(String(format: "%.0f%%", zone.percent))
-                                    .font(.pulse(size: 10, weight: .bold, design: .rounded))
+                                    .font(.pulse(size: 13, weight: .bold, design: .rounded))
                                     .monospacedDigit()
                                     .foregroundColor(Pulse.textTertiary)
                                     .frame(width: 34, alignment: .trailing)
@@ -51,14 +51,14 @@ struct HRZoneDistributionCard: View {
                             HStack(spacing: 3) {
                                 Circle().fill(zone.color).frame(width: 5, height: 5)
                                 Text("\(zone.bpmRange)")
-                                    .font(.pulse(size: 8))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
                     }
 
                     Text("Based on standard HR zones (% of est. max HR). Higher Zone 3-4 time indicates effective hypertrophy stimulus.")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
@@ -100,7 +100,7 @@ struct HRZoneDistributionCard: View {
             ZoneData(name: "Zone 1", bpmRange: "<\(z1Max)", percent: Double(z1) / total * 100, color: Pulse.recovery),
             ZoneData(name: "Zone 2", bpmRange: "\(z1Max)-\(z2Max)", percent: Double(z2) / total * 100, color: Pulse.positive),
             ZoneData(name: "Zone 3", bpmRange: "\(z2Max)-\(z3Max)", percent: Double(z3) / total * 100, color: Pulse.nutrition),
-            ZoneData(name: "Zone 4", bpmRange: "\(z3Max)-\(z4Max)", percent: Double(z4) / total * 100, color: Pulse.critical),
+            ZoneData(name: "Zone 4", bpmRange: "\(z3Max)-\(z4Max)", percent: Double(z4) / total * 100, color: Pulse.energy),
             ZoneData(name: "Zone 5", bpmRange: ">\(z4Max)", percent: Double(z5) / total * 100, color: Pulse.ai),
         ]
     }

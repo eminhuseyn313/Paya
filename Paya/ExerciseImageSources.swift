@@ -96,15 +96,15 @@ struct PhotoCreditsView: View {
                     ForEach(ExerciseImageSources.all) { item in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(item.displayName)
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                             Text("By \(item.author) via \(item.sourceName)")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                             HStack(spacing: 12) {
                                 Link(item.licenseName, destination: item.licenseURL)
                                 Link("Source", destination: item.sourcePageURL)
                             }
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(size: 13, weight: .semibold))
                         }
                         .padding(.vertical, 2)
                     }

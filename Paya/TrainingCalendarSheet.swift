@@ -97,7 +97,7 @@ struct TrainingCalendarSheet: View {
                 .font(.pulse(size: 20, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textPrimary)
             Text(label)
-                .font(.pulse(size: 11, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -112,7 +112,7 @@ struct TrainingCalendarSheet: View {
         HStack(spacing: 0) {
             ForEach(Array(orderedWeekdaySymbols.enumerated()), id: \.offset) { _, s in
                 Text(s)
-                    .font(.pulse(size: 11, weight: .bold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .frame(maxWidth: .infinity)
             }
@@ -161,14 +161,14 @@ struct TrainingCalendarSheet: View {
                     .foregroundColor(isFuture ? Pulse.textTertiary : Pulse.textPrimary)
                 if trained {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.pulse(size: 12))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.positive)
                 } else if let planned {
                     Text(String(DayText.name(planned.name).prefix(1)))
-                        .font(.pulse(size: 10, weight: .bold))
-                        .foregroundColor(planned.color.opacity(isFuture ? 0.9 : 0.4))
+                        .font(.pulse(.micro))
+                        .foregroundColor(isFuture ? planned.color : Pulse.textTertiary)
                 } else {
-                    Text("·").font(.pulse(size: 10)).foregroundColor(Pulse.textTertiary.opacity(0.5))
+                    Text("·").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 48)
@@ -217,12 +217,12 @@ struct TrainingCalendarSheet: View {
                                         .font(.pulse(size: 14, weight: .semibold))
                                         .foregroundColor(Pulse.textPrimary)
                                     Text("\(s.durationMinutes) min · \(s.exercises.count) exercises")
-                                        .font(.pulse(size: 12))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                                 Spacer()
                                 Image(systemName: "chevron.right")
-                                    .font(.pulse(size: 12, weight: .semibold))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                             .frame(minHeight: 44)

@@ -37,8 +37,8 @@ struct NotificationCenterView: View {
                                 .font(.pulse(size: 18, weight: .bold, design: .rounded))
                                 .foregroundColor(Pulse.textPrimary)
                             Text("Paya will keep your training, nutrition, recovery, and progress updates here.")
-                                .font(.pulse(size: 13))
-                                .foregroundColor(Pulse.textTertiary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, 40)
                         }
@@ -67,8 +67,8 @@ struct NotificationCenterView: View {
                     Button("Mark all read") {
                         try? NotificationCenterStore.markAllRead(profileId: profileId, context: modelContext)
                     }
-                    .font(.pulse(size: 13, weight: .semibold))
-                    .foregroundColor(Pulse.hydration)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.hydrationText)
                     .disabled(records.allSatisfy { $0.readAt != nil })
                 }
             }
@@ -79,7 +79,7 @@ struct NotificationCenterView: View {
     private func notificationSection(_ title: String, records: [NotificationRecord]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title.uppercased())
-                .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
                 .padding(.leading, 4)
 
@@ -107,16 +107,16 @@ struct NotificationBellButton: View {
                 Image(systemName: unreadCount > 0 ? "bell.badge.fill" : "bell.fill")
                     .font(.title3)
                     .foregroundColor(Pulse.textTertiary)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 44, height: 44)
                     .background(Pulse.surfaceFallback)
                     .clipShape(Circle())
                 if unreadCount > 0 {
                     Text(unreadCount > 99 ? "99+" : "\(unreadCount)")
-                        .font(.caption2.bold())
-                        .foregroundColor(.white)
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.onFill)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
-                        .background(.red)
+                        .background(Pulse.hydration)
                         .clipShape(Capsule())
                         .offset(x: 6, y: -4)
                 }
@@ -141,15 +141,15 @@ private struct NotificationCard: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(record.title)
-                    .font(.pulse(size: 14, weight: record.readAt == nil ? .bold : .regular))
+                    .font(.pulse(size: 15, weight: record.readAt == nil ? .bold : .regular))
                     .foregroundColor(Pulse.textPrimary)
                 Text(record.message)
-                    .font(.pulse(size: 12))
-                    .foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
                     .lineLimit(2)
                 Text(record.createdAt, style: .relative)
-                    .font(.pulse(size: 10))
-                    .foregroundColor(Pulse.textTertiary.opacity(0.6))
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textTertiary)
             }
             Spacer(minLength: 0)
             if record.readAt == nil {
@@ -192,7 +192,7 @@ private extension NotificationCategory {
         case .recovery: return .indigo
         case .weighIn: return .teal
         case .milestone: return Pulse.warning
-        case .flareRisk: return .red
+        case .flareRisk: return Pulse.hydration
         case .restTimer: return .green
         case .medication: return Pulse.critical
         case .eyeCare: return Color(hex: "0EA5E9")

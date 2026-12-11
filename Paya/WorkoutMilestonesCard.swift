@@ -33,10 +33,10 @@ struct WorkoutMilestonesCard: View {
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(ms.title)
-                                    .font(.pulse(size: 12, weight: .semibold))
-                                    .foregroundColor(ms.isAchieved ? .primary : .secondary)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(ms.isAchieved ? Pulse.textPrimary : Pulse.textSecondary)
                                 Text(ms.subtitle)
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
 
@@ -48,7 +48,7 @@ struct WorkoutMilestonesCard: View {
                                     .font(.pulse(size: 16))
                             } else {
                                 Text(ms.progressLabel)
-                                    .font(.pulse(size: 10, weight: .bold, design: .rounded))
+                                    .font(.pulse(.micro))
                                     .foregroundColor(Pulse.nutrition)
                             }
                         }
@@ -68,7 +68,7 @@ struct WorkoutMilestonesCard: View {
                             }
                             .frame(height: 6)
                             Text(String(format: "%.0f%%", next.progress * 100))
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(.micro))
                                 .foregroundColor(Pulse.nutrition)
                                 .frame(width: 30)
                         }

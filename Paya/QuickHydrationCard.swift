@@ -45,15 +45,15 @@ struct QuickHydrationCard: View {
                         .rotationEffect(.degrees(-90))
                         .animation(.spring(response: 0.4), value: progress)
                     Image(systemName: "drop.fill")
-                        .font(.pulse(size: 14))
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.recovery)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Hydration")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                     Text("\(liters) / \(targetLiters)")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
 
@@ -70,7 +70,7 @@ struct QuickHydrationCard: View {
                     withAnimation(.spring(response: 0.3)) { expanded.toggle() }
                 } label: {
                     Image(systemName: expanded ? "chevron.up" : "ellipsis")
-                        .font(.pulse(size: 12, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .frame(width: 28, height: 28)
                         .background(Pulse.surfaceElevatedFallback)
@@ -89,9 +89,9 @@ struct QuickHydrationCard: View {
                                 } label: {
                                     HStack(spacing: 4) {
                                         Image(systemName: type.icon)
-                                            .font(.pulse(size: 10))
+                                            .font(.pulse(.caption))
                                         Text(type.displayName)
-                                            .font(.pulse(size: 11, weight: selectedDrink == type ? .bold : .medium))
+                                            .font(.pulse(size: 13, weight: selectedDrink == type ? .bold : .medium))
                                     }
                                     .foregroundColor(selectedDrink == type ? .white : Color(hex: type.colorHex))
                                     .padding(.horizontal, 10)
@@ -114,9 +114,9 @@ struct QuickHydrationCard: View {
                             Button { add(amount) } label: {
                                 HStack(spacing: 3) {
                                     Image(systemName: "plus.circle.fill")
-                                        .font(.pulse(size: 10))
+                                        .font(.pulse(.caption))
                                     Text("\(amount)ml")
-                                        .font(.pulse(size: 12, weight: .semibold))
+                                        .font(.pulse(.caption))
                                 }
                                 .foregroundColor(btnColor)
                                 .frame(maxWidth: .infinity)
@@ -130,7 +130,7 @@ struct QuickHydrationCard: View {
                             DrinkManagementView()
                         } label: {
                             Image(systemName: "list.bullet")
-                                .font(.pulse(size: 12, weight: .semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .frame(width: 36, height: 30)
                                 .background(Pulse.surfaceElevatedFallback)
@@ -148,7 +148,7 @@ struct QuickHydrationCard: View {
     private func quickAddButton(ml: Int, label: String) -> some View {
         Button { add(ml) } label: {
             Text(label)
-                .font(.pulse(size: 11, weight: .bold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.recovery)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)

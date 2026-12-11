@@ -72,8 +72,8 @@ struct PaywallView: View {
                             .foregroundColor(Pulse.textPrimary)
 
                         Text("Unlock everything. Once, forever.")
-                            .font(.subheadline)
-                            .foregroundColor(Pulse.textTertiary)
+                            .font(.pulse(.bodySm))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                     .padding(.bottom, 28)
 
@@ -92,8 +92,8 @@ struct PaywallView: View {
                                     Text(feature.title)
                                         .font(.pulse(size: 15, weight: .semibold))
                                     Text(feature.description)
-                                        .font(.pulse(size: 12))
-                                        .foregroundColor(Pulse.textTertiary)
+                                        .font(.pulse(.caption))
+                                        .foregroundColor(Pulse.textSecondary)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
 
@@ -119,20 +119,20 @@ struct PaywallView: View {
                     VStack(spacing: 8) {
                         HStack(spacing: 6) {
                             Image(systemName: "shield.checkered")
-                                .font(.pulse(size: 12))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.positive)
                             Text("No subscription. No recurring charges.")
-                                .font(.pulse(size: 13, weight: .medium))
-                                .foregroundColor(Pulse.textTertiary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                         }
 
                         HStack(spacing: 6) {
                             Image(systemName: "lock.shield.fill")
-                                .font(.pulse(size: 12))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.positive)
                             Text("Your data is never sold or shared. Optional cloud backup is encrypted.")
-                                .font(.pulse(size: 13, weight: .medium))
-                                .foregroundColor(Pulse.textTertiary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                         }
                     }
                     .padding(.top, 20)
@@ -143,14 +143,14 @@ struct PaywallView: View {
                             Text(product.displayPrice)
                                 .font(.pulse(size: 36, weight: .bold))
                             Text("one-time purchase")
-                                .font(.pulse(size: 14))
+                                .font(.pulse(.bodySm))
                                 .foregroundColor(Pulse.textTertiary)
                                 .offset(y: -6)
                         } else {
                             Text("$14.99")
                                 .font(.pulse(size: 36, weight: .bold))
                             Text("one-time purchase")
-                                .font(.pulse(size: 14))
+                                .font(.pulse(.bodySm))
                                 .foregroundColor(Pulse.textTertiary)
                                 .offset(y: -6)
                         }
@@ -161,7 +161,7 @@ struct PaywallView: View {
                             Group {
                                 if purchaseManager.purchaseState == .purchasing {
                                     ProgressView()
-                                        .tint(.white)
+                                        .tint(Pulse.onFill)
                                 } else {
                                     Text("Upgrade to Pro")
                                         .font(.pulse(size: 17, weight: .bold))
@@ -169,7 +169,7 @@ struct PaywallView: View {
                             }
                             .frame(maxWidth: .infinity)
                             .frame(height: 54)
-                            .foregroundColor(.white)
+                            .foregroundColor(Pulse.onFill)
                             .background(
                                 LinearGradient(
                                     colors: [Pulse.positive, Pulse.recovery],
@@ -185,8 +185,8 @@ struct PaywallView: View {
                         // Error state
                         if case .failed(let message) = purchaseManager.purchaseState {
                             Text(message)
-                                .font(.pulse(size: 12))
-                                .foregroundColor(Pulse.critical)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.criticalText)
                                 .multilineTextAlignment(.center)
                         }
 
@@ -197,7 +197,7 @@ struct PaywallView: View {
                                     TextField("Enter promo code", text: $promoCode)
                                         .textInputAutocapitalization(.characters)
                                         .autocorrectionDisabled()
-                                        .font(.pulse(size: 14, weight: .medium, design: .monospaced))
+                                        .font(.pulse(.bodySm))
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 10)
                                         .background(Pulse.surfaceElevatedFallback)
@@ -213,7 +213,7 @@ struct PaywallView: View {
                                     } label: {
                                         Text("Redeem")
                                             .font(.pulse(size: 13, weight: .bold))
-                                            .foregroundColor(.white)
+                                            .foregroundColor(Pulse.onFill)
                                             .padding(.horizontal, 14)
                                             .padding(.vertical, 10)
                                             .background(Pulse.ai)
@@ -225,8 +225,8 @@ struct PaywallView: View {
 
                                 if promoError {
                                     Text("Invalid promo code")
-                                        .font(.pulse(size: 12))
-                                        .foregroundColor(Pulse.critical)
+                                        .font(.pulse(.caption))
+                                        .foregroundColor(Pulse.criticalText)
                                 }
                             }
                             .padding(.top, 8)
@@ -237,32 +237,32 @@ struct PaywallView: View {
                             Button("Restore purchase") {
                                 Task { await purchaseManager.restore() }
                             }
-                            .font(.pulse(size: 13))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
 
                             #if DEBUG
                             Text("·")
-                                .foregroundColor(.secondary.opacity(0.5))
+                                .foregroundColor(Pulse.textTertiary)
 
                             Button("Promo code") {
                                 withAnimation { showPromoField.toggle() }
                             }
-                            .font(.pulse(size: 13))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             #endif
 
                             Text("·")
-                                .foregroundColor(.secondary.opacity(0.5))
+                                .foregroundColor(Pulse.textTertiary)
 
                             Link("Privacy", destination: URL(string: "https://eminhuseyn313.github.io/Paya/privacy")!)
-                                .font(.pulse(size: 13))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
 
                             Text("·")
-                                .foregroundColor(.secondary.opacity(0.5))
+                                .foregroundColor(Pulse.textTertiary)
 
                             Link("Terms", destination: URL(string: "https://eminhuseyn313.github.io/Paya/terms")!)
-                                .font(.pulse(size: 13))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .padding(.top, 4)
@@ -280,7 +280,7 @@ struct PaywallView: View {
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.pulse(size: 24))
-                            .foregroundColor(.secondary.opacity(0.5))
+                            .foregroundColor(Pulse.textTertiary)
                     }
                 }
             }

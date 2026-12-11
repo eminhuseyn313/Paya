@@ -10,9 +10,9 @@ struct GlossaryTerm: Identifiable {
     let forYou: String
 
     static let all: [GlossaryTerm] = [
-        .init(id: "readiness", term: "Readiness",
+        .init(id: "readiness", term: "Recovery",
               plain: "A 0–100 estimate of how rested your body looks today, from sleep, heart rate and recent training.",
-              forYou: "Low readiness means Paya suggests lighter weights today."),
+              forYou: "A low score means Paya suggests lighter weights today."),
         .init(id: "hrv", term: "HRV",
               plain: "The small variation in time between heartbeats. Higher than your own normal usually means you are well recovered.",
               forYou: "Compare it to your own average, not to other people."),
@@ -23,7 +23,7 @@ struct GlossaryTerm: Identifiable {
               plain: "A score for how hard a workout was, based on how long and how intense your heart rate was.",
               forYou: "A high score yesterday means your body may still be recovering."),
         .init(id: "acwr", term: "Heavier than usual",
-              plain: "How this week's training compares to your recent average. Big jumps raise the chance of injury.",
+              plain: "How this week's training compares to your recent average. Big jumps are linked to more injuries in studies of team sports.",
               forYou: "If you jumped a lot, a lighter day helps you adapt."),
         .init(id: "deload", term: "Deload",
               plain: "A planned easier day or week so your body can catch up and get stronger.",
@@ -31,7 +31,7 @@ struct GlossaryTerm: Identifiable {
         .init(id: "rpe", term: "RPE",
               plain: "How hard a set felt, from 1 to 10. A 10 means you could not do another rep.",
               forYou: "Most working sets should feel like 7–9."),
-        .init(id: "primed", term: "Primed",
+        .init(id: "primed", term: "Ready",
               plain: "Your recovery looks great today.",
               forYou: "Paya suggests a small increase in weight."),
         .init(id: "flare", term: "Flare day",
@@ -54,11 +54,11 @@ struct GlossarySheet: View {
                                 .font(.pulse(size: 15, weight: .bold))
                                 .foregroundColor(Pulse.textPrimary)
                             Text(Tr.t(t.plain))
-                                .font(.pulse(size: 13))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                             Text(Tr.t(t.forYou))
-                                .font(.pulse(size: 12, weight: .medium))
-                                .foregroundColor(Pulse.ai)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.aiText)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(14)
@@ -85,7 +85,7 @@ struct GlossarySheet: View {
 struct GlossaryLabel: View {
     let text: String
     let termId: String
-    var font: Font = .pulse(size: 12, weight: .medium)
+    var font: Font = .pulse(.caption)
     var color: Color = Pulse.textTertiary
     @State private var show = false
 
@@ -93,10 +93,10 @@ struct GlossaryLabel: View {
         Button { show = true } label: {
             HStack(spacing: 4) {
                 Text(text).font(font)
-                Image(systemName: "questionmark.circle").font(.pulse(size: 11))
+                Image(systemName: "questionmark.circle").font(.pulse(.caption))
             }
             .foregroundColor(color)
-            .frame(minHeight: 28)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

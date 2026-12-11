@@ -26,7 +26,7 @@ struct SessionExercisesCard: View {
                         SetRowsView(sets: log.sets, useLbs: useLbs)
                         if !log.note.isEmpty {
                             Text(verbatim: log.note)
-                                .font(.pulse(size: 11))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }

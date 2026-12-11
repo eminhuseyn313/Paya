@@ -6,45 +6,38 @@ struct ReadyToTrainCard: View {
     let freshMuscles: [String]
     let sorenessLevel: Int?
 
+    /// One shared meaning of the number: word, colour and icon all come from Pulse.state.
+    private var recoveryState: PulseState? {
+        readinessScore.map { Pulse.state(.recovery, Double($0)) }
+    }
+
     private var readinessColor: Color {
         guard let score = readinessScore else { return .secondary }
-        if score >= 70 { return Pulse.positive }
-        if score >= 40 { return Pulse.nutrition }
-        return Pulse.critical
+        return Pulse.scoreTint(.recovery, Double(score))
     }
 
-    private var readinessLabel: String {
-        guard let score = readinessScore else { return "Unknown" }
-        if score >= 80 { return "Primed" }
-        if score >= 60 { return "Good to go" }
-        if score >= 40 { return "Moderate" }
-        return "Take it easy"
-    }
+    private var readinessTextColor: Color { recoveryState?.textColor ?? Pulse.textSecondary }
 
-    private var emoji: String {
-        guard let score = readinessScore else { return "figure.walk" }
-        if score >= 80 { return "bolt.fill" }
-        if score >= 60 { return "flame.fill" }
-        if score >= 40 { return "figure.walk" }
-        return "moon.zzz.fill"
-    }
+    private var readinessLabel: String { recoveryState?.label ?? Tr.t("No data yet") }
+
+    private var emoji: String { recoveryState?.icon ?? "figure.walk" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Image(systemName: emoji)
                     .foregroundColor(readinessColor)
-                Text("Training Readiness")
-                    .font(.subheadline.weight(.semibold))
+                Text(Tr.t("Training recovery"))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if let score = readinessScore {
                     HStack(spacing: 4) {
                         Text("\(score)")
                             .font(.pulse(size: 20, weight: .bold, design: .rounded))
-                            .foregroundColor(readinessColor)
+                            .foregroundColor(Pulse.textPrimary)
                         Text("/100")
-                            .font(.pulse(size: 11))
-                            .foregroundColor(Pulse.textTertiary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                 }
             }
@@ -52,10 +45,10 @@ struct ReadyToTrainCard: View {
             if readinessScore != nil {
                 HStack(spacing: 8) {
                     Text(readinessLabel)
-                        .font(.pulse(size: 12, weight: .semibold))
-                        .foregroundColor(readinessColor)
+                        .font(.pulse(.caption))
+                        .foregroundColor(readinessTextColor)
                         .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
+                        .padding(.vertical, 6)
                         .background(readinessColor.opacity(0.1))
                         .clipShape(Capsule())
 
@@ -67,7 +60,7 @@ struct ReadyToTrainCard: View {
                                     .frame(width: 6, height: 6)
                             }
                             Text("soreness")
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -76,13 +69,14 @@ struct ReadyToTrainCard: View {
 
             if !freshMuscles.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("FULLY RECOVERED")
-                        .font(.pulse(size: 9, weight: .bold))
+                    Text(Tr.t("Fully recovered"))
+                        .textCase(.uppercase)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     HStack(spacing: 6) {
                         ForEach(freshMuscles.prefix(5), id: \.self) { muscle in
                             Text(muscle)
-                                .font(.pulse(size: 10, weight: .semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.positive)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
@@ -91,7 +85,7 @@ struct ReadyToTrainCard: View {
                         }
                         if freshMuscles.count > 5 {
                             Text("+\(freshMuscles.count - 5)")
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }

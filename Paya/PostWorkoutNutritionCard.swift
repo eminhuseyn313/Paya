@@ -58,15 +58,15 @@ struct PostWorkoutNutritionCard: View {
                 }
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Post-Workout Nutrition")
-                        .font(.subheadline.weight(.semibold))
-                    Text("Eat within \(windowMinutes) min for optimal recovery")
-                        .font(.caption2)
+                        .font(.pulse(size: 15, weight: .semibold))
+                    Text("Eat within \(windowMinutes) min to help recovery")
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
                 Text(intensity.label)
-                    .font(.pulse(size: 9, weight: .bold))
-                    .foregroundColor(.white)
+                    .font(.pulse(size: 13, weight: .bold))
+                    .foregroundColor(Pulse.onFill)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
                     .background(intensity.color)
@@ -76,12 +76,12 @@ struct PostWorkoutNutritionCard: View {
             HStack(spacing: 12) {
                 macroBlock(value: "\(proteinTarget)g", label: "Protein", color: Pulse.hydration, icon: "p.circle.fill")
                 macroBlock(value: "\(carbTarget)g", label: "Carbs", color: Pulse.nutrition, icon: "c.circle.fill")
-                macroBlock(value: "Low", label: "Fat", color: Pulse.critical, icon: "f.circle.fill")
+                macroBlock(value: "Low", label: "Fat", color: Pulse.vitals, icon: "f.circle.fill")
             }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("Suggested meals")
-                    .font(.pulse(size: 10, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
 
                 ForEach(mealSuggestions, id: \.self) { meal in
@@ -90,7 +90,7 @@ struct PostWorkoutNutritionCard: View {
                             .fill(Pulse.positive)
                             .frame(width: 4, height: 4)
                         Text(meal)
-                            .font(.pulse(size: 11))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                     }
                 }
@@ -98,7 +98,7 @@ struct PostWorkoutNutritionCard: View {
             .padding(.top, 2)
 
             Text("Prioritize fast-digesting protein + carbs. Delay fat to avoid slowing absorption.")
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .payaCard(padding: 14)
@@ -112,7 +112,7 @@ struct PostWorkoutNutritionCard: View {
             Text(value)
                 .font(.pulse(size: 14, weight: .bold, design: .rounded))
             Text(label)
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -160,7 +160,7 @@ private enum SessionIntensity {
         switch self {
         case .light: return Pulse.positive
         case .moderate: return Pulse.nutrition
-        case .high: return Pulse.critical
+        case .high: return Pulse.warning
         }
     }
 }

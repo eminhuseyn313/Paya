@@ -109,15 +109,15 @@ struct PulseHealthView: View {
         if wellnessScore >= 75 { return Pulse.positive }
         if wellnessScore >= 50 { return Pulse.recovery }
         if wellnessScore >= 30 { return Pulse.warning }
-        return Pulse.critical
+        return Pulse.hydration
     }
 
     private var wellnessLabel: String {
         if !hasAnyWellnessInput { return "No data yet" }
         if wellnessScore >= 75 { return "Thriving" }
         if wellnessScore >= 50 { return "Balanced" }
-        if wellnessScore >= 30 { return "Taxed" }
-        return "Stressed"
+        if wellnessScore >= 30 { return "Take it easier" }
+        return "Low"
     }
 
     var body: some View {
@@ -322,7 +322,7 @@ struct PulseHealthView: View {
                 if let report = readinessReport {
                     Button { showReadinessDetail = true } label: {
                         Text(verbatim: Tr.t(report.recommendation))
-                            .font(.pulse(size: 13, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
@@ -330,7 +330,7 @@ struct PulseHealthView: View {
                     .buttonStyle(.plain)
                 } else if !hasAnyWellnessInput {
                     Text("Wear your watch or log a check-in to get a score.")
-                        .font(.pulse(size: 13, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -339,8 +339,8 @@ struct PulseHealthView: View {
                     Haptics.light()
                 } label: {
                     Text("How this score is made")
-                        .font(.pulse(size: 13, weight: .semibold))
-                        .foregroundColor(Pulse.hydration)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.hydrationText)
                         .frame(minHeight: 44)
                 }
                 dataSourceChip
@@ -357,7 +357,7 @@ struct PulseHealthView: View {
     private func scoreWhy() -> WhyItem {
         var rows: [(label: String, text: String)] = []
         if let recovery = readinessReport?.score ?? vm.recoveryScore {
-            rows.append((Tr.t("Recovery"), Tr.f("%lld / 100 from HRV, resting heart rate and sleep", recovery)))
+            rows.append((Tr.t("Recovery"), Tr.f("%lld / 100 from heart rate variability, resting heart rate and sleep", recovery)))
         }
         if let sleep = vm.applHealthSleepHours {
             rows.append((Tr.t("Sleep"), Tr.f("%@ h last night", String(format: "%.1f", sleep))))
@@ -438,9 +438,9 @@ struct PulseHealthView: View {
                     Circle().fill(s.color).frame(width: 7, height: 7)
                 }
                 Image(systemName: s.icon)
-                    .font(.pulse(size: 13, weight: .semibold))
+                    .font(.pulse(.caption))
                 Text(s.label)
-                    .font(.pulse(size: 13, weight: .semibold))
+                    .font(.pulse(.caption))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
@@ -496,7 +496,7 @@ struct PulseHealthView: View {
                 } label: {
                     HStack(spacing: 3) {
                         Text(actionLabel)
-                            .font(.pulse(size: 13, weight: .medium))
+                            .font(.pulse(.caption))
                         Image(systemName: "chevron.right")
                             .font(.pulse(size: 13, weight: .bold))
                     }
@@ -742,14 +742,14 @@ struct PulseHealthView: View {
                 Button { showSymptomDiet = true } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "leaf.fill")
-                            .font(.pulse(size: 14))
+                            .font(.pulse(.bodySm))
                             .foregroundColor(Pulse.nutrition)
                         Text("Your diet plan")
-                            .font(.pulse(size: 14, weight: .semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                         Spacer()
                         Image(systemName: "chevron.right")
-                            .font(.pulse(size: 13, weight: .semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     .padding(.horizontal, 14)
@@ -803,12 +803,12 @@ struct PulseHealthView: View {
     private func moreLink(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: icon).font(.pulse(size: 13, weight: .semibold))
-                Text(verbatim: Tr.t(title)).font(.pulse(size: 13, weight: .semibold))
+                Image(systemName: icon).font(.pulse(.caption))
+                Text(verbatim: Tr.t(title)).font(.pulse(.caption))
                 Spacer()
                 Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold))
             }
-            .foregroundColor(Pulse.hydration)
+            .foregroundColor(Pulse.hydrationText)
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
@@ -876,7 +876,7 @@ struct PulseCollapsible<Content: View>: View {
             } label: {
                 HStack(spacing: 10) {
                     Image(systemName: icon)
-                        .font(.pulse(size: 13))
+                        .font(.pulse(.caption))
                         .foregroundColor(color)
                         .frame(width: 28, height: 28)
                         .background(color.opacity(0.12))

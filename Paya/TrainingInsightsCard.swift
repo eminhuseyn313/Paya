@@ -23,8 +23,8 @@ struct TrainingInsightsCard: View {
                             .font(.subheadline.weight(.semibold))
                         Spacer()
                         Text("\(insights.count)")
-                            .font(.caption.weight(.bold))
-                            .foregroundColor(Pulse.ai)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.aiText)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 2)
                             .background(Pulse.ai.opacity(0.12))
@@ -44,10 +44,10 @@ struct TrainingInsightsCard: View {
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(insight.title)
-                                    .font(.caption.weight(.semibold))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textPrimary)
                                 Text(insight.detail)
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -60,11 +60,11 @@ struct TrainingInsightsCard: View {
                         } label: {
                             HStack {
                                 Text(showAll ? "Show less" : "Show \(insights.count - 3) more")
-                                    .font(.caption.weight(.medium))
+                                    .font(.pulse(.caption))
                                 Image(systemName: showAll ? "chevron.up" : "chevron.down")
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                             }
-                            .foregroundColor(Pulse.ai)
+                            .foregroundColor(Pulse.aiText)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 4)
                         }

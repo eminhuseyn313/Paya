@@ -32,12 +32,12 @@ struct HRRecoveryCard: View {
                 Image(systemName: "arrow.down.heart.fill")
                     .foregroundColor(Pulse.critical)
                 Text("HR Recovery")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if let latest {
                     let interp = interpretation(latest)
                     Text("\(latest) bpm · \(Tr.t(interp.label))")
-                        .font(.caption.weight(.bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Color(hex: interp.colorHex))
                 }
             }
@@ -52,7 +52,7 @@ struct HRRecoveryCard: View {
                                 .fill(Color(hex: interpretation(point.hrr).colorHex).opacity(0.75))
                                 .frame(height: max(6, CGFloat(point.hrr) * 1.6))
                             Text(point.date.formatted(.dateTime.day()))
-                                .font(.pulse(size: 8))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .frame(maxWidth: .infinity)
@@ -61,7 +61,7 @@ struct HRRecoveryCard: View {
                 .frame(height: 72, alignment: .bottom)
 
                 Text("How fast your heart rate falls in the minute after your last effort — a direct read on cardiovascular fitness. Higher is better.")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -94,14 +94,14 @@ struct TrimpTimelineCard: View {
                 Image(systemName: "chart.line.uptrend.xyaxis")
                     .foregroundColor(Pulse.ai)
                 Text("30-day Load")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: "30-day Load",
                     explanation: "TRIMP (Training Impulse) scores each session's cardiovascular cost from heart-rate zones and duration — a way to compare a short intense session against a long easy one on the same scale. Color = your session type (A/B/C)."
                 )
                 Spacer()
                 Text("\(points.count) sessions")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -127,7 +127,7 @@ struct TrimpTimelineCard: View {
                         AxisValueLabel {
                             if let date = value.as(Date.self) {
                                 Text(date.formatted(.dateTime.day().month(.abbreviated)))
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                             }
                         }
                     }
@@ -138,7 +138,7 @@ struct TrimpTimelineCard: View {
                         AxisValueLabel {
                             if let trimp = value.as(Double.self) {
                                 Text("\(Int(trimp))")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                             }
                         }
                     }
@@ -192,7 +192,7 @@ struct WeeklyLoadCard: View {
                 Image(systemName: "calendar.day.timeline.left")
                     .foregroundColor(Pulse.positive)
                 Text("Weekly Rhythm")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: "Weekly Rhythm",
                     explanation: "Total training load (TRIMP) per week over the last 6 weeks — steady week-to-week load without big spikes tends to build fitness with less injury risk than boom-and-bust weeks (the acute:chronic workload literature)."
@@ -201,9 +201,9 @@ struct WeeklyLoadCard: View {
                 if let trend = trendPercent {
                     HStack(spacing: 3) {
                         Image(systemName: trend >= 0 ? "arrow.up.right" : "arrow.down.right")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(.caption))
                         Text("\(abs(trend))% vs last week")
-                            .font(.caption.weight(.bold))
+                            .font(.pulse(size: 13, weight: .bold))
                     }
                     .foregroundColor(trend >= 0 ? Pulse.positive : Pulse.warning)
                     .padding(.horizontal, 8)
@@ -233,7 +233,7 @@ struct WeeklyLoadCard: View {
                         .annotation(position: .top) {
                             if week.sessionCount > 0 {
                                 Text("\(week.sessionCount)x")
-                                    .font(.pulse(size: 9, weight: .bold))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
@@ -247,7 +247,7 @@ struct WeeklyLoadCard: View {
                         AxisValueLabel {
                             if let label = value.as(String.self) {
                                 Text(label)
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                             }
                         }
                     }
@@ -304,7 +304,7 @@ struct SessionBaselinesCard: View {
                 Image(systemName: "gauge.medium")
                     .foregroundColor(Pulse.hydration)
                 Text("Session Baselines")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: "Session Baselines",
                     explanation: "Your typical training load (TRIMP) and duration for each session type, built from your own history. \"Last\" compares your most recent session of that type against your average — a big jump up or down is worth noticing."
@@ -320,28 +320,28 @@ struct SessionBaselinesCard: View {
                                 .fill(color(for: baseline.sessionType).opacity(0.15))
                                 .frame(width: 32, height: 32)
                             Text(baseline.sessionType)
-                                .font(.subheadline.bold())
+                                .font(.pulse(size: 15, weight: .bold))
                                 .foregroundColor(color(for: baseline.sessionType))
                         }
                         VStack(alignment: .leading, spacing: 1) {
                             Text(focus(for: baseline.sessionType))
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(.caption))
                             if baseline.count == 0 {
                                 Text("No data yet")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             } else {
                                 HStack(spacing: 6) {
                                     Text("Avg TRIMP \(Int(baseline.avgTrimp))")
-                                        .font(.caption2)
+                                        .font(.pulse(.caption))
                                     Text("·")
                                         .foregroundColor(Pulse.textTertiary)
                                     Text("\(Int(baseline.avgDurationMin))m")
-                                        .font(.caption2)
+                                        .font(.pulse(.caption))
                                     Text("·")
                                         .foregroundColor(Pulse.textTertiary)
                                     Text("\(baseline.count)x")
-                                        .font(.caption2)
+                                        .font(.pulse(.caption))
                                 }
                                 .foregroundColor(Pulse.textTertiary)
                             }
@@ -351,13 +351,13 @@ struct SessionBaselinesCard: View {
                             let delta = last - baseline.avgTrimp
                             VStack(alignment: .trailing, spacing: 1) {
                                 Text("Last")
-                                    .font(.pulse(size: 8, weight: .bold))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                 Text("\(Int(last))")
-                                    .font(.caption.weight(.bold))
+                                    .font(.pulse(size: 13, weight: .bold))
                                 if abs(delta) >= 5 {
                                     Text(delta > 0 ? "+\(Int(delta))" : "\(Int(delta))")
-                                        .font(.pulse(size: 9, weight: .bold))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(delta > 0
                                             ? Pulse.warning
                                             : Pulse.positive)
@@ -405,7 +405,7 @@ struct FeltVsMeasuredCard: View {
                 Image(systemName: report.calibrationHint.icon)
                     .foregroundColor(Color(hex: report.calibrationHint.color))
                 Text("Felt vs Measured")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: "Felt vs Measured",
                     explanation: "Compares your self-rated effort (RPE) against what your heart rate actually measured. Consistently rating sessions harder than your HR suggests can mean under-recovery or a mismatch between perceived and actual intensity — either is worth noticing."
@@ -413,7 +413,7 @@ struct FeltVsMeasuredCard: View {
                 Spacer()
                 if report.sessionCount >= 3 {
                     Text("\(report.sessionCount) sessions")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -423,14 +423,14 @@ struct FeltVsMeasuredCard: View {
                 HStack(spacing: 10) {
                     VStack(spacing: 2) {
                         Text(String(format: "%.1f", subj))
-                            .font(.title3.bold())
-                            .foregroundColor(Pulse.ai)
+                            .font(.pulse(size: 20, weight: .bold))
+                            .foregroundColor(Pulse.aiText)
                             .monospacedDigit()
                         Text("Felt")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         Text("Your RPE")
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     .frame(maxWidth: .infinity)
@@ -440,14 +440,14 @@ struct FeltVsMeasuredCard: View {
 
                     VStack(spacing: 2) {
                         Text(String(format: "%.1f", obj))
-                            .font(.title3.bold())
-                            .foregroundColor(Pulse.critical)
+                            .font(.pulse(size: 20, weight: .bold))
+                            .foregroundColor(Pulse.criticalText)
                             .monospacedDigit()
                         Text("Measured")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         Text("HR-derived")
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     .frame(maxWidth: .infinity)
@@ -458,7 +458,7 @@ struct FeltVsMeasuredCard: View {
             }
 
             Text(report.calibrationHint.message)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -468,21 +468,21 @@ struct FeltVsMeasuredCard: View {
                     ForEach(perSession) { comparison in
                         HStack(spacing: 8) {
                             Text(comparison.sessionType)
-                                .font(.caption2.weight(.bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(color(for: comparison.sessionType))
                                 .frame(width: 16)
                             Text(comparison.date.formatted(.dateTime.day().month(.abbreviated)))
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                             Spacer()
                             Text("Felt \(comparison.subjectiveRPE)")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundColor(Pulse.ai)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.aiText)
                             Text("·")
                                 .foregroundColor(Pulse.textTertiary)
                             Text(Tr.f("Measured %.1f", comparison.objectiveIntensity))
-                                .font(.caption2.weight(.semibold))
-                                .foregroundColor(Pulse.critical)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.criticalText)
                         }
                     }
                 }
@@ -504,7 +504,7 @@ struct LegendDot: View {
                 .fill(color)
                 .frame(width: 7, height: 7)
             Text(label)
-                .font(.pulse(size: 10, weight: .bold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }
@@ -518,7 +518,7 @@ struct EmptyChartHint: View {
             Image(systemName: "info.circle")
                 .foregroundColor(Pulse.textTertiary)
             Text(message)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()

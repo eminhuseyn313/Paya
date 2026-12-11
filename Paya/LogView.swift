@@ -247,8 +247,8 @@ struct LogView: View {
             HStack {
                 ProgressView()
                 Text("Looking up product…")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
             }
             .frame(maxWidth: .infinity)
             .padding()
@@ -258,7 +258,7 @@ struct LogView: View {
 
         if let error = nutritionVM.lookupError {
             Text(error)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(PayaColor.warning)
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -311,21 +311,22 @@ struct LogView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: "scalemass.fill")
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                     .foregroundColor(PayaColor.positive)
                 Text("Body weight")
-                    .font(.pulse(size: 14, weight: .semibold))
+                    .font(.pulse(.bodySm))
                 Spacer()
                 Button { showWeightEntry = true } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "plus")
-                            .font(.pulse(size: 10, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                         Text("Log")
-                            .font(.pulse(size: 12, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                     }
                     .foregroundColor(.white)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
+                    .frame(minHeight: 44)
                     .background(PayaColor.positive)
                     .clipShape(Capsule())
                 }
@@ -348,16 +349,16 @@ struct LogView: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Measurements & Photos")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(.primary)
                     Text("Track body measurements and progress photos")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
             }
             .payaCard(padding: 14)
         }

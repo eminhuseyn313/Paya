@@ -38,7 +38,7 @@ struct BarcodeScannerView: View {
                         onCancel()
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.title3.weight(.semibold))
+                            .font(.pulse(size: 20, weight: .semibold))
                             .foregroundColor(.white)
                             .frame(width: 44, height: 44)
                             .background(.ultraThinMaterial)
@@ -48,7 +48,7 @@ struct BarcodeScannerView: View {
                     Spacer()
 
                     Text("Scan Barcode")
-                        .font(.headline)
+                        .font(.pulse(.headline))
                         .foregroundColor(.white)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
@@ -62,7 +62,7 @@ struct BarcodeScannerView: View {
                         Haptics.light()
                     } label: {
                         Image(systemName: flashOn ? "bolt.fill" : "bolt.slash.fill")
-                            .font(.title3.weight(.semibold))
+                            .font(.pulse(size: 20, weight: .semibold))
                             .foregroundColor(flashOn ? .yellow : .white)
                             .frame(width: 44, height: 44)
                             .background(.ultraThinMaterial)
@@ -83,7 +83,7 @@ struct BarcodeScannerView: View {
                             .font(.pulse(size: 44))
                             .foregroundColor(.white)
                         Text(cameraError ?? "Camera unavailable")
-                            .font(.subheadline)
+                            .font(.pulse(.bodySm))
                             .foregroundColor(.white)
                             .multilineTextAlignment(.center)
                         Button("Close") {
@@ -104,7 +104,7 @@ struct BarcodeScannerView: View {
                         ProgressView()
                             .tint(.white)
                         Text("Looking up product...")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(.white)
                     }
                     .padding(.horizontal, 20)
@@ -114,10 +114,10 @@ struct BarcodeScannerView: View {
                 } else {
                     VStack(spacing: 8) {
                         Text("Point at a barcode")
-                            .font(.headline)
+                            .font(.pulse(.headline))
                             .foregroundColor(.white)
                         Text("Most food packages have a barcode on the back or side")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(.white.opacity(0.85))
                             .multilineTextAlignment(.center)
                     }

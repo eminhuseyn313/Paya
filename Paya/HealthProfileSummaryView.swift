@@ -36,7 +36,7 @@ struct HealthProfileSummaryView: View {
                             icon: "heart.text.clipboard",
                             title: "Chronic Conditions",
                             items: profile.chronicConditionsRaw,
-                            color: Pulse.critical
+                            color: Pulse.vitals
                         )
                     }
 
@@ -92,7 +92,7 @@ struct HealthProfileSummaryView: View {
                             Text("Update Health Profile")
                                 .font(.pulse(size: 13, weight: .semibold))
                         }
-                        .foregroundColor(Pulse.ai)
+                        .foregroundColor(Pulse.aiText)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                         .background(
@@ -108,7 +108,7 @@ struct HealthProfileSummaryView: View {
 
                     if let date = profile.healthJourneyCompletedAt {
                         Text("Completed \(date.formatted(date: .abbreviated, time: .omitted))")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -144,8 +144,8 @@ struct HealthProfileSummaryView: View {
                 .font(.pulse(size: 14, weight: .bold))
                 .foregroundColor(Pulse.textPrimary)
 
-            Text("\(report.totalCount) safety rules · \(recommendations.count) personalized insights")
-                .font(.pulse(size: 12))
+            Text("\(report.totalCount) safety checks · \(recommendations.count) personalized insights")
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .multilineTextAlignment(.center)
         }
@@ -161,15 +161,15 @@ struct HealthProfileSummaryView: View {
                 Image(systemName: icon)
                     .foregroundColor(color)
                 Text(title)
-                    .font(.subheadline.weight(.bold))
+                    .font(.pulse(size: 15, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
             }
 
             FlowLayout(spacing: 6) {
                 ForEach(items, id: \.self) { item in
                     Text(item)
-                        .font(.pulse(size: 11, weight: .medium))
-                        .foregroundColor(color)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.text(on: color))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
                         .background(color.opacity(0.1))
@@ -189,26 +189,26 @@ struct HealthProfileSummaryView: View {
                 Image(systemName: "shield.checkered")
                     .foregroundColor(Pulse.warning)
                 Text("Active Safety Rules")
-                    .font(.subheadline.weight(.bold))
+                    .font(.pulse(size: 15, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
             }
 
             ForEach(report.allWarnings.sorted(by: { $0.severity > $1.severity }).prefix(8)) { warning in
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: severityIcon(warning.severity))
-                        .font(.pulse(size: 11))
+                        .font(.pulse(.caption))
                         .foregroundColor(severityColor(warning.severity))
                         .frame(width: 16, alignment: .center)
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(warning.title)
-                            .font(.pulse(size: 12, weight: .semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                         Text(warning.detail)
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                         Text(warning.source)
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     Spacer()
@@ -246,7 +246,7 @@ struct HealthProfileSummaryView: View {
                 Image(systemName: "sparkles")
                     .foregroundColor(Pulse.positive)
                 Text("Personalized for You")
-                    .font(.subheadline.weight(.bold))
+                    .font(.pulse(size: 15, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
             }
 
@@ -257,30 +257,30 @@ struct HealthProfileSummaryView: View {
                             .fill(domainColor(rec.domain).opacity(0.12))
                             .frame(width: 28, height: 28)
                         Image(systemName: rec.icon)
-                            .font(.pulse(size: 12, weight: .semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(domainColor(rec.domain))
                     }
 
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
                             Text(rec.title)
-                                .font(.pulse(size: 12, weight: .semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
                             Spacer()
                             Text(rec.domain)
-                                .font(.pulse(size: 8, weight: .bold))
-                                .foregroundColor(domainColor(rec.domain))
+                                .font(.pulse(size: 13, weight: .bold))
+                                .foregroundColor(Pulse.text(on: domainColor(rec.domain)))
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
                                 .background(domainColor(rec.domain).opacity(0.1))
                                 .clipShape(Capsule())
                         }
                         Text(rec.detail)
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                             .lineSpacing(2)
                         Text(rec.source)
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .padding(.top, 1)
                     }
@@ -314,7 +314,7 @@ struct HealthProfileSummaryView: View {
                 Image(systemName: "person.fill")
                     .foregroundColor(Pulse.recovery)
                 Text("Lifestyle")
-                    .font(.subheadline.weight(.bold))
+                    .font(.pulse(size: 15, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
             }
 
@@ -335,10 +335,10 @@ struct HealthProfileSummaryView: View {
                 .font(.pulse(size: 14))
             VStack(alignment: .leading, spacing: 1) {
                 Text(label)
-                    .font(.pulse(size: 9, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                 Text(value)
-                    .font(.pulse(size: 11, weight: .semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textPrimary)
             }
             Spacer()

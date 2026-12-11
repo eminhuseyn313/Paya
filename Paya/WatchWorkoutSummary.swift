@@ -80,8 +80,8 @@ struct WatchRecordedCard: View {
                 stat("\(summary.totalKcal)", "Total cal", Pulse.energy)
             }
             Text("Calories and heart rate are Apple Watch estimates and are saved to Apple Health.")
-                .font(.pulse(size: 11))
-                .foregroundColor(Pulse.textTertiary)
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(16)
@@ -92,7 +92,7 @@ struct WatchRecordedCard: View {
     private func stat(_ value: String, _ label: String, _ color: Color) -> some View {
         VStack(spacing: 3) {
             Text(value).font(.pulse(size: 20, weight: .bold, design: .rounded)).foregroundColor(color).monospacedDigit()
-            Text(Tr.t(label)).font(.pulse(size: 11)).foregroundColor(Pulse.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
+            Text(Tr.t(label)).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)

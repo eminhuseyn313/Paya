@@ -46,11 +46,11 @@ struct DailyActionCard: View {
                         Image(systemName: "checklist")
                             .foregroundColor(Pulse.hydration)
                         Text("Today's game plan")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text("\(actions.count) actions")
-                            .font(.pulse(size: 9, weight: .bold))
-                            .foregroundColor(Pulse.hydration)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(Pulse.hydrationText)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
                             .background(Pulse.hydration.opacity(0.1))
@@ -68,9 +68,9 @@ struct DailyActionCard: View {
                         } label: {
                             HStack(spacing: 4) {
                                 Text(expanded ? "Show less" : "\(actions.count - 3) more")
-                                    .font(.pulse(size: 10, weight: .semibold))
+                                    .font(.pulse(.caption))
                                 Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                                    .font(.pulse(size: 8, weight: .bold))
+                                    .font(.pulse(size: 13, weight: .bold))
                             }
                             .foregroundColor(Pulse.hydration)
                             .frame(maxWidth: .infinity)
@@ -78,8 +78,8 @@ struct DailyActionCard: View {
                     }
 
                     Text("Personalized from your sleep, nutrition, training, and recovery data. On-device, no cloud.")
-                        .font(.pulse(size: 8))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
                 .payaCard(padding: 14)
             }
@@ -94,16 +94,16 @@ struct DailyActionCard: View {
                     .fill(action.color.opacity(0.12))
                     .frame(width: 30, height: 30)
                 Image(systemName: action.icon)
-                    .font(.pulse(size: 13))
+                    .font(.pulse(.caption))
                     .foregroundColor(action.color)
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(action.title)
-                    .font(.pulse(size: 12, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
                 Text(action.detail)
-                    .font(.pulse(size: 10))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -112,7 +112,7 @@ struct DailyActionCard: View {
 
             // Domain pill
             Text(action.domain)
-                .font(.pulse(size: 8, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(action.color)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
@@ -146,7 +146,7 @@ struct DailyActionCard: View {
                     icon: "moon.fill",
                     title: "Low sleep — adjust intensity",
                     detail: Tr.f("You logged %.1fh sleep. Drop training volume ~20%% or switch to light cardio. Knowles et al. (2018): <6h sleep reduces strength output 10-15%%.", sleep),
-                    color: Pulse.critical,
+                    color: Pulse.hydration,
                     priority: 1,
                     domain: "recovery"
                 ))
@@ -154,7 +154,7 @@ struct DailyActionCard: View {
                 result.append(DailyAction(
                     icon: "moon.stars.fill",
                     title: "Great sleep — push harder today",
-                    detail: Tr.f("%.1fh of sleep is above optimal. Your recovery is primed for a high-intensity session.", sleep),
+                    detail: Tr.f("%.1fh of sleep. Your body is ready for a hard session.", sleep),
                     color: Pulse.positive,
                     priority: 5,
                     domain: "recovery"
@@ -174,7 +174,7 @@ struct DailyActionCard: View {
                 result.append(DailyAction(
                     icon: "fork.knife",
                     title: "Front-load protein today",
-                    detail: Tr.f("You missed %.0fg protein yesterday. Start with a high-protein breakfast (eggs + Greek yogurt = ~40g) to stay on track today.", deficit),
+                    detail: Tr.f("You were %.0fg short on protein yesterday. Try a high-protein breakfast (eggs + Greek yogurt = ~40g).", deficit),
                     color: Pulse.hydration,
                     priority: 2,
                     domain: "nutrition"
@@ -230,7 +230,7 @@ struct DailyActionCard: View {
             result.append(DailyAction(
                 icon: "exclamationmark.triangle.fill",
                 title: "Watch for overreaching",
-                detail: Tr.f("%lld consecutive training days. If RPE feels >8 today, cut 1-2 sets per exercise to avoid overtraining. Consider a rest day tomorrow.", consecutiveDays),
+                detail: Tr.f("%lld consecutive training days. If RPE feels >8 today, cut 1-2 sets per exercise. Consider a rest day tomorrow.", consecutiveDays),
                 color: Pulse.nutrition,
                 priority: 2,
                 domain: "training"
@@ -251,7 +251,7 @@ struct DailyActionCard: View {
                 icon: "battery.25percent",
                 title: "Consider a deload",
                 detail: Tr.f("Your fatigue index is %lld/100. A deload week (50-60%% of normal volume) would help recovery without losing progress.", fatigueEstimate),
-                color: Pulse.critical,
+                color: Pulse.warning,
                 priority: 1,
                 domain: "training"
             ))

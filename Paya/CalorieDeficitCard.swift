@@ -122,7 +122,7 @@ enum CalorieDeficitEngine {
         switch goal {
         case .fatLoss:
             let isOn = balance < -200 && balance > -800
-            return (isOn, "Target: 300-700 kcal deficit")
+            return (isOn, "Target: 300-700 kcal under your burn")
         case .hypertrophy:
             let isOn = balance > 100 && balance < 600
             return (isOn, "Target: 200-500 kcal surplus")
@@ -157,8 +157,8 @@ enum CalorieDeficitEngine {
                 title = "Over target today"
                 body = "You're \(Int(balance)) kcal over your estimated expenditure. \(report.today.targetDescription)."
             } else {
-                title = "Deficit check"
-                body = "Running a \(Int(abs(balance))) kcal deficit. \(report.today.targetDescription)."
+                title = "Calorie check"
+                body = "You are \(Int(abs(balance))) kcal under your burn. \(report.today.targetDescription)."
             }
         }
 
@@ -189,16 +189,16 @@ struct CalorieDeficitCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text("Calorie Balance")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
                     if let report, report.streakDays > 0 {
                         HStack(spacing: 3) {
                             Image(systemName: "flame.fill")
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(.orange)
                             Text("\(report.streakDays)d streak")
-                                .font(.caption2.weight(.bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(.orange)
                         }
                         .padding(.horizontal, 8)
@@ -207,7 +207,7 @@ struct CalorieDeficitCard: View {
                         .clipShape(Capsule())
                     }
                     Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(size: 13, weight: .semibold))
                         .foregroundColor(Pulse.textTertiary)
                 }
 
@@ -216,7 +216,7 @@ struct CalorieDeficitCard: View {
                     weekBarChart(report)
                 } else {
                     Text("Log food to see your balance")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -245,7 +245,7 @@ struct CalorieDeficitCard: View {
                         .font(.pulse(size: 20, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.positive)
                     Text("eaten")
-                        .font(.pulse(size: 9, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
@@ -257,9 +257,9 @@ struct CalorieDeficitCard: View {
                 VStack(spacing: 2) {
                     Text("\(outVal)")
                         .font(.pulse(size: 20, weight: .bold, design: .rounded))
-                        .foregroundColor(Pulse.critical)
+                        .foregroundColor(Pulse.energyText)
                     Text("burned (est.)")
-                        .font(.pulse(size: 9, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
@@ -274,8 +274,8 @@ struct CalorieDeficitCard: View {
                     Text(inVal == 0 ? "—" : (bal >= 0 ? "+\(bal)" : "\(bal)"))
                         .font(.pulse(size: 20, weight: .bold, design: .rounded))
                         .foregroundColor(balanceColor(day))
-                    Text(inVal == 0 ? "log food" : (bal >= 0 ? "surplus" : "deficit"))
-                        .font(.pulse(size: 9, weight: .medium))
+                    Text(inVal == 0 ? "log food" : (bal >= 0 ? "surplus" : "under"))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
@@ -297,11 +297,11 @@ struct CalorieDeficitCard: View {
 
                 HStack {
                     Text(balanceInsight(day))
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     Spacer()
                     Text(day.targetDescription)
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -340,7 +340,7 @@ struct CalorieDeficitCard: View {
 
                     if day.caloriesIn > 0 {
                         Text(day.balance >= 0 ? "+\(Int(day.balance))" : "\(Int(day.balance))")
-                            .font(.pulse(size: 7, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(barFill(day))
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
@@ -351,7 +351,7 @@ struct CalorieDeficitCard: View {
                         .frame(height: barHeight)
 
                     Text(day.date.formatted(.dateTime.weekday(.narrow)))
-                        .font(.pulse(size: 9, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Calendar.current.isDateInToday(day.date) ? .primary : .secondary)
                 }
                 .frame(maxWidth: .infinity)
@@ -415,30 +415,30 @@ struct CalorieDeficitDetailView: View {
                             .font(.pulse(size: 18, weight: .bold, design: .rounded))
                             .foregroundColor(balanceColor(today))
                         Text("kcal")
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text(today.isOnTarget ? "On Target" : (today.caloriesIn > 0 ? "Off Target" : "No Food Logged"))
-                        .font(.headline)
+                        .font(.pulse(.headline))
 
                     HStack(spacing: 16) {
                         VStack(alignment: .leading, spacing: 1) {
                             Text("\(Int(today.caloriesIn))")
-                                .font(.subheadline.weight(.bold))
+                                .font(.pulse(size: 15, weight: .bold))
                                 .foregroundColor(Pulse.positive)
                             Text("Calories in")
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         VStack(alignment: .leading, spacing: 1) {
                             Text("\(Int(today.caloriesOut))")
-                                .font(.subheadline.weight(.bold))
-                                .foregroundColor(Pulse.critical)
+                                .font(.pulse(size: 15, weight: .bold))
+                                .foregroundColor(Pulse.energyText)
                             Text("Calories out")
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -448,7 +448,7 @@ struct CalorieDeficitDetailView: View {
 
             if today.caloriesIn > 0 {
                 Text(today.targetDescription)
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -468,10 +468,10 @@ struct CalorieDeficitDetailView: View {
                     Image(systemName: "flame.fill")
                         .foregroundColor(.orange)
                     Text("\(report.streakDays)")
-                        .font(.title2.weight(.bold))
+                        .font(.pulse(size: 22, weight: .bold, design: .rounded))
                 }
                 Text("Day streak")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .frame(maxWidth: .infinity)
@@ -480,10 +480,10 @@ struct CalorieDeficitDetailView: View {
             VStack(spacing: 4) {
                 let onTarget = report.last7Days.filter { $0.isOnTarget }.count
                 Text("\(onTarget)/7")
-                    .font(.title2.weight(.bold))
+                    .font(.pulse(size: 22, weight: .bold, design: .rounded))
                     .foregroundColor(onTarget >= 5 ? Pulse.positive : .primary)
                 Text("Days on target")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .frame(maxWidth: .infinity)
@@ -496,13 +496,13 @@ struct CalorieDeficitDetailView: View {
     private var weekBreakdown: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("LAST 7 DAYS")
-                .font(.caption.weight(.bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             ForEach(report.last7Days.reversed(), id: \.date) { day in
                 HStack(spacing: 10) {
                     Text(day.date.formatted(.dateTime.weekday(.abbreviated)))
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(size: 13, weight: .semibold))
                         .frame(width: 32, alignment: .leading)
 
                     GeometryReader { geo in
@@ -522,13 +522,13 @@ struct CalorieDeficitDetailView: View {
                     .frame(height: 16)
 
                     Text(day.caloriesIn > 0 ? "\(Int(day.balance))" : "—")
-                        .font(.pulse(size: 10, weight: .semibold, design: .monospaced))
+                        .font(.pulse(.caption))
                         .foregroundColor(barFill(day))
                         .frame(width: 44, alignment: .trailing)
 
                     if day.isOnTarget && day.caloriesIn > 0 {
                         Image(systemName: "checkmark.circle.fill")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.positive)
                     } else {
                         Color.clear.frame(width: 10)
@@ -545,13 +545,13 @@ struct CalorieDeficitDetailView: View {
     private var goalExplanation: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("WHY THIS TARGET")
-                .font(.caption.weight(.bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             let explanation: String = {
                 switch profile.goal {
                 case .fatLoss:
-                    return "Your goal is fat loss. A deficit of 300-700 kcal/day targets ~0.5-1% bodyweight loss per week — the evidence-based range that preserves lean mass while losing fat (Helms ER, et al. JISSN 2014)."
+                    return "Your goal is fat loss. Eating 300-700 kcal/day under your burn targets ~0.5-1% bodyweight loss per week — the evidence-based range that preserves lean mass while losing fat (Helms ER, et al. JISSN 2014)."
                 case .hypertrophy:
                     return "Your goal is muscle growth. A moderate surplus of 200-500 kcal/day provides the energy for new tissue synthesis without excessive fat gain (Iraki J, et al. JISSN 2019)."
                 case .strength:
@@ -562,7 +562,7 @@ struct CalorieDeficitDetailView: View {
             }()
 
             Text(explanation)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }

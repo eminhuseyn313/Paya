@@ -244,12 +244,12 @@ struct PulseNutritionView: View {
                             .contentTransition(.numericText())
                             .animation(Pulse.Motion.standard, value: Int(protein))
                         Text("/ \(Int(proteinTarget))g")
-                            .font(.pulse(size: 13, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
                 Text("Protein")
-                    .font(.pulse(size: 13, weight: .semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.nutrition)
             }
 
@@ -271,13 +271,13 @@ struct PulseNutritionView: View {
                             .contentTransition(.numericText())
                             .animation(Pulse.Motion.standard, value: Int(calories))
                         Text("/ \(Int(calorieTarget))")
-                            .font(.pulse(size: 13, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
                 Text("Calories")
-                    .font(.pulse(size: 13, weight: .semibold))
-                    .foregroundColor(Pulse.energy)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.energyText)
             }
         }
         .frame(maxWidth: .infinity)
@@ -315,7 +315,7 @@ struct PulseNutritionView: View {
                             .font(.pulse(size: 15, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
                         Text(FeatureFlags.externalAI ? "Speak or type what you ate" : "Search the food library")
-                            .font(.pulse(size: 13, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -372,7 +372,7 @@ struct PulseNutritionView: View {
                     Image(systemName: "plus")
                         .font(.pulse(size: 17, weight: .bold))
                     Text("More")
-                        .font(.pulse(size: 13, weight: .semibold))
+                        .font(.pulse(.caption))
                 }
                 .foregroundColor(Pulse.nutrition)
                 .frame(width: 64, height: 64)
@@ -464,11 +464,11 @@ struct PulseNutritionView: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: meal.food)
-                                    .font(.pulse(size: 13, weight: .semibold))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textPrimary)
                                     .lineLimit(1)
                                 Text(verbatim: Tr.f("%lld g protein · %lld kcal", Int(meal.protein), Int(meal.calories)))
-                                    .font(.pulse(size: 13, weight: .medium))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textSecondary)
                                     .lineLimit(1)
                             }
@@ -559,10 +559,10 @@ struct PulseNutritionView: View {
                     .tint(Pulse.nutrition)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Looking up product…")
-                        .font(.pulse(size: 13, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textPrimary)
                     Text("Scanning database")
-                        .font(.pulse(size: 13, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
@@ -573,10 +573,10 @@ struct PulseNutritionView: View {
         if let error = vm.lookupError {
             HStack(spacing: 10) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.pulse(size: 14))
+                    .font(.pulse(.bodySm))
                     .foregroundColor(Pulse.warning)
                 Text(error)
-                    .font(.pulse(size: 13, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.warning)
             }
             .padding(12)

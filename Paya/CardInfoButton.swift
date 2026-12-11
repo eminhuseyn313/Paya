@@ -19,16 +19,16 @@ struct CardInfoButton: View {
             showing = true
         } label: {
             Image(systemName: "info.circle")
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .buttonStyle(PulsePress())
         .popover(isPresented: $showing) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(title)
-                    .font(.subheadline.weight(.bold))
+                    .font(.pulse(size: 15, weight: .bold))
                 Text(explanation)
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }

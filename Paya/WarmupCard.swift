@@ -54,7 +54,7 @@ struct WarmupCard: View {
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundColor(Pulse.textPrimary)
                             Text("· \(routine.totalMinutes) min")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         Text(isComplete
@@ -62,7 +62,7 @@ struct WarmupCard: View {
                              : (completedMoves.isEmpty
                                 ? routine.subtitle
                                 : "\(completedMoves.count) of \(routine.moves.count) done"))
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .lineLimit(1)
                     }
@@ -76,7 +76,7 @@ struct WarmupCard: View {
                     }
 
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .padding(14)
@@ -132,7 +132,7 @@ struct WarmupCard: View {
                             Haptics.medium()
                         } label: {
                             Label("Reset", systemImage: "arrow.uturn.backward")
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(.caption))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 10)
                                 .background(Pulse.surfaceElevatedFallback)
@@ -147,7 +147,7 @@ struct WarmupCard: View {
                             Haptics.success()
                         } label: {
                             Label("Skip all", systemImage: "forward.fill")
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(.caption))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 10)
                                 .background(sessionColor.opacity(0.1))
@@ -193,10 +193,10 @@ struct WarmupMoveRow: View {
                             .fill(isCompleted
                                 ? sessionColor
                                 : Pulse.surfaceElevatedFallback)
-                            .frame(width: 32, height: 32)
+                            .frame(width: 44, height: 44)
                         Image(systemName: isCompleted ? "checkmark" : "circle")
-                            .font(.caption.weight(.bold))
-                            .foregroundColor(isCompleted ? .white : .secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(isCompleted ? Pulse.onFill : Pulse.textSecondary)
                     }
                 }
                 .buttonStyle(PulsePress())
@@ -213,17 +213,17 @@ struct WarmupMoveRow: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
                             Image(systemName: move.icon)
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(sessionColor)
                             Text(move.name)
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundColor(isCompleted ? .secondary : .primary)
+                                .foregroundColor(isCompleted ? Pulse.textSecondary : Pulse.textPrimary)
                                 .strikethrough(isCompleted)
                                 .multilineTextAlignment(.leading)
                                 .lineLimit(2)
                         }
                         Text(move.duration)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -231,7 +231,7 @@ struct WarmupMoveRow: View {
                 .buttonStyle(PulsePress())
 
                 Image(systemName: showDetail ? "chevron.up" : "info.circle")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -241,22 +241,22 @@ struct WarmupMoveRow: View {
 
                     HStack(alignment: .top, spacing: 8) {
                         Image(systemName: "text.alignleft")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .frame(width: 16)
                         Text(move.instructions)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
                     HStack(alignment: .top, spacing: 8) {
                         Image(systemName: "target")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(sessionColor)
                             .frame(width: 16)
                         Text(move.purpose)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(sessionColor)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -264,11 +264,11 @@ struct WarmupMoveRow: View {
                     if move.isJointSensitive {
                         HStack(spacing: 8) {
                             Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.warning)
                                 .frame(width: 16)
                             Text("Move slowly through pain-free range only")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.warning)
                         }
                     }

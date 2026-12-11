@@ -27,16 +27,16 @@ struct CircadianCard: View {
             HStack {
                 Image(systemName: "clock.fill")
                     .foregroundColor(Pulse.nutrition)
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                 Text("Circadian profile")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if let p = profile {
                     HStack(spacing: 3) {
                         Text(p.chronotype.emoji)
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                         Text(p.chronotype.label)
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                     }
                     .foregroundColor(Color(hex: p.chronotype.colorHex))
                     .padding(.horizontal, 7)
@@ -50,7 +50,7 @@ struct CircadianCard: View {
                 HStack(spacing: 6) {
                     ProgressView().scaleEffect(0.7)
                     Text("Analyzing sleep patterns…")
-                        .font(.caption).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 .frame(maxWidth: .infinity).padding(.vertical, 8)
             } else if let p = profile {
@@ -65,7 +65,7 @@ struct CircadianCard: View {
                     // Optimal windows
                     VStack(alignment: .leading, spacing: 6) {
                         Text("YOUR OPTIMAL WINDOWS")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textTertiary)
 
                         windowRow(icon: "dumbbell.fill", color: "059669",
@@ -73,7 +73,7 @@ struct CircadianCard: View {
                                   note: "Body temperature and reaction time peak here")
                         windowRow(icon: "fork.knife", color: "F59E0B",
                                   label: "Last meal", time: p.lastMealBy,
-                                  note: "≥2h before bed for optimal sleep quality")
+                                  note: "At least 2h before bed for better sleep")
                         windowRow(icon: "moon.zzz.fill", color: "2563EB",
                                   label: "Wind-down", time: p.windDownTime,
                                   note: "Dim lights, no screens — melatonin onset")
@@ -86,32 +86,32 @@ struct CircadianCard: View {
                 // Consistency score
                 HStack(spacing: 8) {
                     Image(systemName: "chart.bar.fill")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(p.consistencyColor)
                     Text("Sleep consistency: \(p.consistencyLabel)")
-                        .font(.pulse(size: 10, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(p.consistencyColor)
                     Spacer()
                     Text("±\(p.stdDevMinutes) min")
-                        .font(.pulse(size: 10, design: .rounded))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
 
                 HStack(spacing: 4) {
                     Image(systemName: "book.closed.fill")
-                        .font(.pulse(size: 8))
+                        .font(.pulse(.caption))
                     Text("Chronotype from sleep midpoint (Roenneberg 2003). Windows adjusted ±1h for your pattern.")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                 }
                 .foregroundColor(Pulse.textTertiary)
             } else {
                 VStack(spacing: 6) {
                     Image(systemName: "clock.badge.questionmark")
-                        .font(.title3).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(size: 20)).foregroundColor(Pulse.textTertiary)
                     Text("Need 30+ days of sleep data")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(size: 13, weight: .semibold))
                     Text("Wear your Apple Watch to sleep for a month to unlock your circadian profile.")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
                 }
@@ -126,12 +126,12 @@ struct CircadianCard: View {
     private func chronoMetric(label: String, value: String, icon: String, color: String) -> some View {
         VStack(spacing: 3) {
             Image(systemName: icon)
-                .font(.pulse(size: 12))
+                .font(.pulse(.caption))
                 .foregroundColor(Color(hex: color))
             Text(value)
-                .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                .font(.pulse(size: 13, weight: .bold))
             Text(label)
-                .font(.pulse(size: 8, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -144,14 +144,14 @@ struct CircadianCard: View {
     private func windowRow(icon: String, color: String, label: String, time: String, note: String) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon)
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
                 .foregroundColor(Color(hex: color))
                 .frame(width: 16)
             Text(label)
-                .font(.pulse(size: 11))
+                .font(.pulse(.caption))
             Spacer()
             Text(time)
-                .font(.pulse(size: 11, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Color(hex: color))
         }
     }
@@ -309,7 +309,7 @@ private struct ChronotypeProfile {
         switch consistencyScore {
         case .excellent: return Pulse.positive
         case .good: return Pulse.nutrition
-        case .poor: return Pulse.critical
+        case .poor: return Pulse.warning
         }
     }
 }

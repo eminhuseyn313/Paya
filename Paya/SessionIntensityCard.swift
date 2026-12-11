@@ -17,7 +17,7 @@ struct SessionIntensityCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: "chart.bar.fill")
-                    .foregroundColor(Pulse.critical)
+                    .foregroundColor(Pulse.energy)
                 Text("Effort Map")
                     .font(.subheadline.weight(.semibold))
                 CardInfoButton(
@@ -56,16 +56,16 @@ struct SessionIntensityCard: View {
                             .foregroundColor(Pulse.textTertiary)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("No heart rate data for this session")
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
                             Text("Connect a Bluetooth heart rate monitor before your next session to see which exercises actually pushed you.")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer()
                         Image(systemName: "chevron.right")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     .padding(10)
@@ -88,7 +88,7 @@ struct SessionIntensityCard: View {
                 .fill(Color(hex: zone.colorHex))
                 .frame(width: 6, height: 6)
             Text(zone.label)
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }
@@ -100,7 +100,7 @@ private struct IntensityRow: View {
     var body: some View {
         HStack(spacing: 10) {
             Text(intensity.exerciseName)
-                .font(.caption.weight(.semibold))
+                .font(.pulse(.caption))
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .frame(width: 108, alignment: .leading)
@@ -119,7 +119,7 @@ private struct IntensityRow: View {
             .frame(height: 18)
 
             Text(intensity.avgHR.map { "\(Int($0))" } ?? "—")
-                .font(.caption.weight(.bold))
+                .font(.pulse(.caption))
                 .foregroundColor(Color(hex: intensity.zone.colorHex))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)

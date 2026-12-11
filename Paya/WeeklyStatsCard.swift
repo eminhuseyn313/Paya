@@ -64,7 +64,7 @@ struct WeeklyStatsCard: View {
         VStack(spacing: 4) {
             HStack(spacing: 4) {
                 Image(systemName: icon)
-                    .font(.pulse(size: 10))
+                    .font(.pulse(.caption))
                     .foregroundColor(color)
                 Text(value)
                     .font(.pulse(size: 17, weight: .bold, design: .rounded))
@@ -72,7 +72,7 @@ struct WeeklyStatsCard: View {
                     .foregroundColor(color)
             }
             Text(label)
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)

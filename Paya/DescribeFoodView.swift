@@ -11,6 +11,7 @@ struct DescribeFoodCard: View {
     var onOpen: () -> Void
 
     @State private var pulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: onOpen) {
@@ -28,16 +29,16 @@ struct DescribeFoodCard: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Describe your meal")
-                        .font(.subheadline.weight(.bold))
+                        .font(.pulse(size: 15, weight: .bold))
                         .foregroundColor(Pulse.textPrimary)
                     Text("Type or speak what you ate — AI estimates calories & macros")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .lineLimit(2)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(size: 13, weight: .semibold))
                     .foregroundColor(Pulse.ai.opacity(0.6))
             }
             .padding(14)
@@ -52,6 +53,7 @@ struct DescribeFoodCard: View {
         }
         .buttonStyle(PulsePress())
         .onAppear {
+            guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true)) {
                 pulse = true
             }
@@ -74,6 +76,7 @@ struct DescribeFoodView: View {
     @State private var recorder = AudioRecorderService()
     @State private var isTranscribing = false
     @State private var micPulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationStack {
@@ -84,11 +87,11 @@ struct DescribeFoodView: View {
                             .font(.pulse(size: 32))
                             .foregroundColor(Pulse.textTertiary)
                         Text("Add a free Gemini API key in Settings to use this.")
-                            .font(.subheadline)
+                            .font(.pulse(.bodySm))
                             .foregroundColor(Pulse.textTertiary)
                             .multilineTextAlignment(.center)
                         Text("Google AI Studio gives free API keys with a generous daily limit — no card required.")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .multilineTextAlignment(.center)
                     }
@@ -98,7 +101,7 @@ struct DescribeFoodView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text("What did you eat?")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                             Spacer()
                             Button {
                                 if recorder.isRecording {
@@ -108,8 +111,10 @@ struct DescribeFoodView: View {
                                     isFocused = false
                                     Task {
                                         await recorder.start()
-                                        withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) {
-                                            micPulse = true
+                                        if !reduceMotion {
+                                            withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) {
+                                                micPulse = true
+                                            }
                                         }
                                     }
                                 }
@@ -122,7 +127,7 @@ struct DescribeFoodView: View {
                                     }
                                     Text(isTranscribing ? "Processing…" : (recorder.isRecording ? "Tap to stop" : "Speak"))
                                 }
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(size: 13, weight: .semibold))
                                 .foregroundColor(recorder.isRecording ? .white : Pulse.ai)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
@@ -142,12 +147,12 @@ struct DescribeFoodView: View {
                             )
                             .focused($isFocused)
                         Text("Tap Speak and talk in any language, or type directly.")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         if let recorderError = recorder.errorText {
                             Text(recorderError)
-                                .font(.caption2)
-                                .foregroundColor(Pulse.critical)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.criticalText)
                         }
                     }
                     .padding(.horizontal, 16)
@@ -162,7 +167,7 @@ struct DescribeFoodView: View {
                                 .padding(.vertical, 14)
                         } else {
                             Text("Estimate")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
@@ -175,8 +180,8 @@ struct DescribeFoodView: View {
 
                     if let errorText {
                         Text(errorText)
-                            .font(.caption)
-                            .foregroundColor(Pulse.critical)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.criticalText)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 16)
                     }
@@ -184,22 +189,22 @@ struct DescribeFoodView: View {
                     if let estimate {
                         VStack(alignment: .leading, spacing: 10) {
                             Text(estimate.foodName)
-                                .font(.headline)
+                                .font(.pulse(.headline))
                             HStack(spacing: 16) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("\(Int(estimate.proteinG))g")
-                                        .font(.title3.bold())
-                                        .foregroundColor(Pulse.hydration)
+                                        .font(.pulse(size: 20, weight: .bold))
+                                        .foregroundColor(Pulse.hydrationText)
                                     Text("protein")
-                                        .font(.caption2)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("\(Int(estimate.calories))")
-                                        .font(.title3.bold())
+                                        .font(.pulse(size: 20, weight: .bold))
                                         .foregroundColor(Pulse.warning)
                                     Text("kcal")
-                                        .font(.caption2)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                             }
@@ -207,7 +212,7 @@ struct DescribeFoodView: View {
 
                             if !estimate.confidence.isEmpty {
                                 Text(estimate.confidence)
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -224,7 +229,7 @@ struct DescribeFoodView: View {
                                 dismiss()
                             } label: {
                                 Text("Log this")
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                                     .foregroundColor(.white)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)

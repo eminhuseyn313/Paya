@@ -33,11 +33,11 @@ struct ConditionInsightsCard: View {
                 HStack(spacing: 8) {
                     Image(systemName: "stethoscope").foregroundColor(Pulse.vitals)
                     Text("Condition insights")
-                        .font(.caption.weight(.bold)).foregroundColor(Pulse.vitals)
+                        .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.vitalsText)
                         .textCase(.uppercase)
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold)).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 content
             }
@@ -59,43 +59,43 @@ struct ConditionInsightsCard: View {
         if let s = store.snapshot {
             if let h = s.headline {
                 HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: h.kind.icon).foregroundColor(tint(h.tone)).font(.subheadline)
+                    Image(systemName: h.kind.icon).foregroundColor(tint(h.tone)).font(.pulse(.bodySm))
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: h.headline)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         if let c = h.confidence {
                             Text(verbatim: c + (h.stat.map { " - " + $0 } ?? ""))
-                                .font(.caption2).foregroundColor(Pulse.textTertiary)
+                                .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                                 .multilineTextAlignment(.leading)
                         }
                         if h.discuss {
                             Text(verbatim: CIFmt.discussLine)
-                                .font(.caption2.weight(.semibold)).foregroundColor(Pulse.warning)
+                                .font(.pulse(.caption)).foregroundColor(Pulse.warning)
                         }
                     }
                 }
             } else if let c = s.closestToReady, case .collecting(let have, let need, _) = c.status {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(verbatim: c.kind.title)
-                        .font(.subheadline.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                        .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     Text(verbatim: c.headline)
-                        .font(.footnote).foregroundColor(Pulse.textSecondary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     ProgressView(value: Double(min(have, need)), total: Double(max(need, 1))).tint(Pulse.vitals)
                     Text("Paya checks 10 flare and treatment patterns once there is enough of your own data.")
-                        .font(.caption2).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
             } else {
                 Text("No clear patterns yet. Keep logging - Paya looks for links between sleep, medication timing, weather, food, load and your flares.")
-                    .font(.footnote).foregroundColor(Pulse.textSecondary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } else {
             Text("Looking for patterns in your flare data...")
-                .font(.footnote).foregroundColor(Pulse.textSecondary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
         }
     }
 }
@@ -123,7 +123,7 @@ struct ConditionInsightsSheet: View {
                         ProgressView().padding(.top, 40)
                     }
                     Text("These are patterns in your own data. They show association, not proof of cause, and they are not a diagnosis. Wearable and self-reported numbers are approximate. Never change a medication or dose because of this page.")
-                        .font(.caption2).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 8)
                 }
@@ -148,7 +148,7 @@ struct ConditionInsightsSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: kind.icon).foregroundColor(Pulse.vitals)
-                Text(verbatim: kind.title).font(.subheadline.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                Text(verbatim: kind.title).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                 Spacer()
             }
             ForEach(items) { item in row(item) }
@@ -162,48 +162,48 @@ struct ConditionInsightsSheet: View {
     private func row(_ item: CIItem) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if case .collecting(let have, let need, _) = item.status {
-                Text(verbatim: item.headline).font(.footnote.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                Text(verbatim: item.headline).font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
                 ProgressView(value: Double(min(have, need)), total: Double(max(need, 1))).tint(Pulse.vitals)
                 if let d = item.detail {
-                    Text(verbatim: d).font(.caption2).foregroundColor(Pulse.textTertiary)
+                    Text(verbatim: d).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
             } else {
                 Text(verbatim: item.headline)
-                    .font(.footnote.weight(.semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(item.tone == .caution ? Pulse.warning : (item.tone == .positive ? Pulse.positive : Pulse.textPrimary))
                     .fixedSize(horizontal: false, vertical: true)
                 if let d = item.detail {
-                    Text(verbatim: d).font(.caption).foregroundColor(Pulse.textSecondary)
+                    Text(verbatim: d).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let spark = item.spark, spark.count >= 3 { sparkline(spark) }
                 if let a = item.advice {
-                    Text(verbatim: a).font(.caption).foregroundColor(Pulse.positive)
+                    Text(verbatim: a).font(.pulse(.caption)).foregroundColor(Pulse.positive)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if item.discuss {
                     Text(verbatim: CIFmt.discussLine)
-                        .font(.caption.weight(.semibold)).foregroundColor(Pulse.warning)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.warning)
                 }
                 if let e = item.experiment { experimentButton(item, e) }
                 HStack(spacing: 6) {
                     if let c = item.confidence {
                         Text(verbatim: c)
-                            .font(.caption2.weight(.bold)).foregroundColor(Pulse.ai)
+                            .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.aiText)
                             .padding(.horizontal, 8).padding(.vertical, 3)
                             .background(Pulse.ai.opacity(0.14)).clipShape(Capsule())
                     }
                     if let s = item.stat {
-                        Text(verbatim: s).font(.caption2).foregroundColor(Pulse.textTertiary)
+                        Text(verbatim: s).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if let c = item.caveat {
-                    Text(verbatim: c).font(.caption2).foregroundColor(Pulse.textTertiary)
+                    Text(verbatim: c).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let c = item.citation {
-                    Text(verbatim: c).font(.caption2.italic()).foregroundColor(Pulse.textTertiary)
+                    Text(verbatim: c).font(.pulse(.caption).italic()).foregroundColor(Pulse.textTertiary)
                 }
             }
         }
@@ -233,7 +233,7 @@ struct ConditionInsightsSheet: View {
             HStack(spacing: 6) {
                 Image(systemName: started ? "checkmark.circle.fill" : "flask.fill")
                 Text(verbatim: started ? Tr.t("Experiment started") : e.title)
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
             }
             .foregroundColor(started ? Pulse.positive : Pulse.textPrimary)
             .padding(.horizontal, 12)
@@ -250,7 +250,7 @@ struct ConditionInsightsSheet: View {
     private var illnessControls: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Have a cold, flu or other infection? Mark it so those days are left out of Paya's other pattern checks.")
-                .font(.caption2).foregroundColor(Pulse.textTertiary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 illnessButton(Tr.t("Unwell today"), icon: "thermometer.medium") { mark(true, 1) }
@@ -261,7 +261,7 @@ struct ConditionInsightsSheet: View {
             }
             if illnessCount > 0 {
                 Text(verbatim: Tr.f("%lld days marked as illness", illnessCount))
-                    .font(.caption2).foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
             }
         }
     }
@@ -272,8 +272,8 @@ struct ConditionInsightsSheet: View {
             action()
         } label: {
             HStack(spacing: 4) {
-                Image(systemName: icon).font(.caption)
-                Text(verbatim: title).font(.caption.weight(.semibold))
+                Image(systemName: icon).font(.pulse(.caption))
+                Text(verbatim: title).font(.pulse(.caption))
             }
             .foregroundColor(Pulse.textPrimary)
             .padding(.horizontal, 10)

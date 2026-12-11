@@ -33,7 +33,7 @@ struct AskPayaView: View {
                                     HStack(spacing: 8) {
                                         ProgressView().tint(Pulse.ai)
                                         Text("Thinking…")
-                                            .font(.caption)
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
                                     .padding(.leading, 4)
@@ -81,9 +81,9 @@ struct AskPayaView: View {
                 .font(.pulse(size: 40))
                 .foregroundColor(Pulse.ai)
             Text("Ask about your own data")
-                .font(.headline)
+                .font(.pulse(.headline))
             Text("\"Why do I feel worse on Mondays?\" · \"Is my sleep actually improving?\" · \"Should I train today?\"")
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
@@ -96,7 +96,7 @@ struct AskPayaView: View {
         HStack {
             if message.isUser { Spacer(minLength: 40) }
             Text(message.text)
-                .font(.subheadline)
+                .font(.pulse(.bodySm))
                 .foregroundColor(message.isUser ? .white : Pulse.textPrimary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
@@ -113,8 +113,8 @@ struct AskPayaView: View {
             } label: {
                 Image(systemName: speech.isRecording ? "mic.fill" : "mic")
                     .font(.pulse(size: 16, weight: .semibold))
-                    .foregroundColor(speech.isRecording ? .white : Pulse.ai)
-                    .frame(width: 36, height: 36)
+                    .foregroundColor(speech.isRecording ? Pulse.onFill : Pulse.ai)
+                    .frame(width: 44, height: 44)
                     .background(speech.isRecording ? Pulse.ai : Pulse.ai.opacity(0.12))
                     .clipShape(Circle())
             }

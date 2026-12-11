@@ -252,8 +252,8 @@ enum SessionVerdictEngine {
     private static func headline(kind: Kind, highEffort: Bool, hasData: Bool) -> String {
         guard hasData else { return Tr.t("Not enough completed sets to read this session yet.") }
         switch (kind, highEffort) {
-        case (.baseline, true):  return Tr.t("Session logged — a demanding one, and it becomes your baseline.")
-        case (.baseline, false): return Tr.t("Session logged — this becomes your baseline for next time.")
+        case (.baseline, true):  return Tr.t("Session logged. A demanding one. It is now your starting point.")
+        case (.baseline, false): return Tr.t("Session logged. It is now your starting point for next time.")
         case (.moreWork, true):  return Tr.t("A demanding session: more work than last time at a high effort.")
         case (.moreWork, false): return Tr.t("A step forward: you did more total work than last time.")
         case (.similar, true):   return Tr.t("A hard session at about the same volume as last time.")

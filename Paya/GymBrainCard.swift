@@ -34,11 +34,11 @@ struct GymBrainSummaryCard: View {
                 HStack(spacing: 8) {
                     Image(systemName: "brain.head.profile").foregroundColor(Pulse.ai)
                     Text("Gym brain")
-                        .font(.caption.weight(.bold)).foregroundColor(Pulse.ai)
+                        .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.aiText)
                         .textCase(.uppercase)
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold)).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 content
             }
@@ -60,39 +60,39 @@ struct GymBrainSummaryCard: View {
         if let s = store.snapshot {
             if let h = store.headline {
                 HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: h.icon).foregroundColor(tint(h.tone)).font(.subheadline)
+                    Image(systemName: h.icon).foregroundColor(tint(h.tone)).font(.pulse(.bodySm))
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: h.text)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(verbatim: h.detail)
-                            .font(.caption2).foregroundColor(Pulse.textTertiary)
+                            .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }
                 }
             } else if case .collecting(let have, let need) = s.pi.state {
                 collectingRow(have: have, need: need)
             } else {
                 Text("No clear patterns yet. Keep logging - Gym brain looks for links between recovery, food, pain and your lifts.")
-                    .font(.footnote).foregroundColor(Pulse.textSecondary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } else {
             Text("Looking for patterns in your training...")
-                .font(.footnote).foregroundColor(Pulse.textSecondary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
         }
     }
 
     private func collectingRow(have: Int, need: Int) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: Tr.f("Collecting data (%lld of %lld sessions)", have, need))
-                .font(.subheadline.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
             ProgressView(value: Double(min(have, need)), total: Double(need))
                 .tint(Pulse.ai)
             Text("Needs about 4 weeks of training to learn what moves your lifts.")
-                .font(.caption2).foregroundColor(Pulse.textTertiary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
         }
     }
 }
@@ -116,7 +116,7 @@ struct GymBrainDetailSheet: View {
                         ProgressView().padding(.top, 40)
                     }
                     Text("These are patterns in your own data. They show association, not proof of cause.")
-                        .font(.caption2).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 8)
                 }
@@ -139,25 +139,25 @@ struct GymBrainDetailSheet: View {
     private func header(_ icon: String, _ color: Color, _ title: LocalizedStringKey, n: Int? = nil) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon).foregroundColor(color)
-            Text(title).font(.subheadline.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+            Text(title).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
             Spacer()
-            if let n { Text(verbatim: Tr.f("n = %lld", n)).font(.caption2).foregroundColor(Pulse.textTertiary) }
+            if let n { Text(verbatim: Tr.f("n = %lld", n)).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary) }
         }
     }
 
     private func collecting(_ have: Int, _ need: Int) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: Tr.f("Collecting data (%lld of %lld sessions)", have, need))
-                .font(.footnote.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
             ProgressView(value: Double(min(have, need)), total: Double(max(need, 1))).tint(Pulse.ai)
         }
     }
 
     private func insightRow(_ text: String, detail: String, color: Color = Pulse.textPrimary) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(verbatim: text).font(.footnote).foregroundColor(color)
+            Text(verbatim: text).font(.pulse(.caption)).foregroundColor(Pulse.text(on: color))
                 .fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: detail).font(.caption2).foregroundColor(Pulse.textTertiary)
+            Text(verbatim: detail).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -169,7 +169,7 @@ struct GymBrainDetailSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             header("gauge.with.dots.needle.67percent", Pulse.positive, "Performance Index", n: s.pi.n)
             Text("How each session compares with your own recent norm (100 = typical for you), from estimated one-rep max adjusted for effort.")
-                .font(.caption2).foregroundColor(Pulse.textTertiary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
             switch s.pi.state {
             case .collecting(let have, let need):
                 collecting(have, need)
@@ -177,7 +177,7 @@ struct GymBrainDetailSheet: View {
                 if let last = s.pi.sessions.last {
                     let pct = Int(last.percent.rounded())
                     Text(verbatim: pct >= 0 ? Tr.f("Last session: +%lld%% vs your norm", pct) : Tr.f("Last session: %lld%% vs your norm", pct))
-                        .font(.footnote.weight(.semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(pct >= 0 ? Pulse.positive : Pulse.warning)
                 }
                 Chart(s.pi.sessions.suffix(30)) { p in
@@ -207,11 +207,11 @@ struct GymBrainDetailSheet: View {
                 collecting(have, need)
             case .needsMoreRecoveryData(let have):
                 Text(verbatim: Tr.f("Collecting data (%lld of %lld sessions with recovery data)", have, RecoveryPerformanceEngine.minPerArm * 2))
-                    .font(.footnote).foregroundColor(Pulse.textSecondary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             case .ready:
                 if r.surfaced.isEmpty {
                     Text("No recovery signal predicts your lifting reliably yet. That is common - it often means your performance is steady across normal recovery swings.")
-                        .font(.footnote).foregroundColor(Pulse.textSecondary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                 }
                 ForEach(r.surfaced) { f in
                     insightRow(f.message,
@@ -224,7 +224,7 @@ struct GymBrainDetailSheet: View {
                 let nulls = r.noEffect.map { $0.context.label }
                 if !nulls.isEmpty {
                     Text(verbatim: Tr.f("No reliable link found for: %@.", nulls.joined(separator: ", ")))
-                        .font(.caption2).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 if !r.weightSuggestions.isEmpty { weightsBlock(r.weightSuggestions) }
             }
@@ -234,20 +234,20 @@ struct GymBrainDetailSheet: View {
 
     private func weightsBlock(_ w: [RecoveryPerformanceEngine.WeightSuggestion]) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Suggested readiness weighting for you")
-                .font(.caption.weight(.semibold)).foregroundColor(Pulse.textSecondary)
+            Text("Suggested recovery weighting for you")
+                .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             ForEach(w) { row in
                 HStack {
-                    Text(verbatim: Tr.t(row.component)).font(.caption).foregroundColor(Pulse.textPrimary)
+                    Text(verbatim: Tr.t(row.component)).font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Text(verbatim: "\(row.currentPct)% > \(row.suggestedPct)%")
-                        .font(.caption.monospacedDigit())
+                        .font(.pulse(.caption).monospacedDigit())
                         .foregroundColor(row.suggestedPct > row.currentPct ? Pulse.positive
                                          : (row.suggestedPct < row.currentPct ? Pulse.warning : Pulse.textTertiary))
                 }
             }
-            Text("Suggestion only - your readiness score is not changed.")
-                .font(.caption2).foregroundColor(Pulse.textTertiary)
+            Text("Suggestion only. Your recovery score is not changed.")
+                .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
         }
         .padding(10)
         .background(Pulse.surfaceElevatedFallback)
@@ -262,29 +262,29 @@ struct GymBrainDetailSheet: View {
             header("arrow.trianglehead.2.clockwise", Pulse.warning, "Why a lift stalled")
             if s.plateau.isEmpty {
                 Text("No stalled lifts right now. If one stalls for 3 sessions, the most likely causes appear here with a fix.")
-                    .font(.footnote).foregroundColor(Pulse.textSecondary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             }
             ForEach(s.plateau) { d in
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(verbatim: d.exerciseName).font(.footnote.weight(.bold)).foregroundColor(Pulse.textPrimary)
+                    Text(verbatim: d.exerciseName).font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textPrimary)
                     if d.causes.isEmpty {
                         Text("Nothing obvious in your food, volume, recovery or effort data. A variation of the same movement for a few weeks is the usual next step.")
-                            .font(.caption).foregroundColor(Pulse.textSecondary)
+                            .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     } else {
                         Text("Most likely causes, in order")
-                            .font(.caption2.weight(.semibold)).foregroundColor(Pulse.textTertiary)
+                            .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                             .textCase(.uppercase)
                     }
                     ForEach(Array(d.causes.enumerated()), id: \.element.id) { idx, c in
                         VStack(alignment: .leading, spacing: 3) {
                             Text(verbatim: "\(idx + 1). \(c.title)")
-                                .font(.caption.weight(.semibold)).foregroundColor(Pulse.warning)
-                            Text(verbatim: c.evidence).font(.caption).foregroundColor(Pulse.textSecondary)
+                                .font(.pulse(.caption)).foregroundColor(Pulse.warning)
+                            Text(verbatim: c.evidence).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text(verbatim: Tr.f("Try: %@", c.fix)).font(.caption).foregroundColor(Pulse.positive)
+                            Text(verbatim: Tr.f("Try: %@", c.fix)).font(.pulse(.caption)).foregroundColor(Pulse.positive)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(verbatim: Tr.f("%lld %@ · %@", c.n, Tr.t(c.nUnit), d.confidence))
-                                .font(.caption2).foregroundColor(Pulse.textTertiary)
+                                .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         }
                     }
                 }
@@ -307,24 +307,24 @@ struct GymBrainDetailSheet: View {
             switch p.state {
             case .noPainLogged:
                 Text("No joint pain logged. If you log pain after training, Gym brain checks which exercise it tends to follow.")
-                    .font(.footnote).foregroundColor(Pulse.textSecondary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             case .collecting(let best):
                 Text(verbatim: Tr.f("Collecting data (%lld of %lld sessions of the same exercise)", best, PainAttributionEngine.minExposures))
-                    .font(.footnote).foregroundColor(Pulse.textSecondary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             case .ready:
                 ForEach(p.findings.prefix(3)) { f in
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(verbatim: f.message).font(.footnote).foregroundColor(Pulse.textPrimary)
+                        Text(verbatim: f.message).font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                         if let sub = f.substitute {
                             Text(verbatim: Tr.f("Consider swapping for: %@ - it loads the %@ differently.", sub, f.region.label))
-                                .font(.caption).foregroundColor(Pulse.positive)
+                                .font(.pulse(.caption)).foregroundColor(Pulse.positive)
                         } else {
                             Text("Consider a lower-load variation of this movement.")
-                                .font(.caption).foregroundColor(Pulse.positive)
+                                .font(.pulse(.caption)).foregroundColor(Pulse.positive)
                         }
                         Text(verbatim: Tr.f("%lld sessions · %@", f.exposures, f.confidence))
-                            .font(.caption2).foregroundColor(Pulse.textTertiary)
+                            .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -332,12 +332,12 @@ struct GymBrainDetailSheet: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
                 Text("Rule of thumb: mild pain during training is only acceptable if it has settled by the next morning. If it has not, back off that movement.")
-                    .font(.caption).foregroundColor(Pulse.textSecondary)
-                Text("Pain that lingers, recurs or wakes you at night is worth discussing with your clinician or coach.")
-                    .font(.caption).foregroundColor(Pulse.warning)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                Text("Pain that lingers or wakes you at night is worth a chat with your doctor or coach.")
+                    .font(.pulse(.caption)).foregroundColor(Pulse.warning)
             }
             Text("Based on your joint-pain and symptom logs (soreness from training is ignored). Left and right sides are not recorded, so the match is by timing only.")
-                .font(.caption2).foregroundColor(Pulse.textTertiary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
         }
         .payaCard(padding: 14)
     }

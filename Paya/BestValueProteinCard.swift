@@ -13,20 +13,20 @@ struct BestValueProteinCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 6) {
                         Image(systemName: "banknote.fill").foregroundColor(Pulse.nutrition)
-                        Text("Best-value protein").font(.subheadline.weight(.bold))
+                        Text("Best-value protein").font(.pulse(size: 15, weight: .bold))
                     }
                     ForEach(Array(rows.prefix(5).enumerated()), id: \.offset) { i, r in
                         HStack {
-                            Text("\(i + 1). \(r.name)").font(.pulse(size: 13, weight: .semibold)).lineLimit(1)
+                            Text("\(i + 1). \(r.name)").font(.pulse(.caption)).lineLimit(1)
                             Spacer()
                             VStack(alignment: .trailing, spacing: 1) {
-                                Text(String(format: "%.1f g per 1.00", r.gPerUnit)).font(.pulse(size: 12, weight: .semibold))
-                                Text(String(format: "%.0f kcal per g protein", r.kcalPerG)).font(.pulse(size: 10)).foregroundColor(Pulse.textTertiary)
+                                Text(String(format: "%.1f g per 1.00", r.gPerUnit)).font(.pulse(.caption))
+                                Text(String(format: "%.0f kcal per g protein", r.kcalPerG)).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                             }
                         }
                     }
                     Text("From the prices you entered on saved meals. Prices vary by place and time.")
-                        .font(.pulse(size: 10)).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
             } else {

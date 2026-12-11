@@ -226,7 +226,7 @@ enum SmartProgramEngine {
                     exerciseId: nil,
                     exerciseName: nil,
                     title: Tr.f("Add volume: %@", Tr.t(muscle)),
-                    detail: Tr.f("Averaging %@ sets/week — below the 10-set minimum for hypertrophy (Schoenfeld & Grgic 2018). Add 2-3 sets next week.", String(format: "%.0f", avgSets)),
+                    detail: Tr.f("You average %@ sets a week. About 10 helps muscle grow. Consider adding 2-3 sets next week.", String(format: "%.0f", avgSets)),
                     icon: "chart.bar.fill",
                     color: Pulse.nutrition,
                     priority: 3
@@ -237,9 +237,9 @@ enum SmartProgramEngine {
                     exerciseId: nil,
                     exerciseName: nil,
                     title: Tr.f("Reduce volume: %@", Tr.t(muscle)),
-                    detail: Tr.f("Averaging %@ sets/week — beyond MRV for most lifters. Cut 3-4 sets to improve recovery.", String(format: "%.0f", avgSets)),
+                    detail: Tr.f("You average %@ sets a week. That is a lot. Consider 3-4 fewer sets to recover better.", String(format: "%.0f", avgSets)),
                     icon: "chart.bar.fill",
-                    color: Pulse.critical,
+                    color: Pulse.warning,
                     priority: 2
                 ))
             }
@@ -253,8 +253,8 @@ enum SmartProgramEngine {
                     type: .volumeAdjust,
                     exerciseId: nil,
                     exerciseName: nil,
-                    title: "Volume spike detected",
-                    detail: Tr.f("%.0f%% more volume than last week. Acute:chronic ratio is elevated — keep RPE moderate to manage fatigue.", change),
+                    title: "Big jump in volume",
+                    detail: Tr.f("%.0f%% more volume than last week. Consider keeping sets moderate this week.", change),
                     icon: "exclamationmark.triangle.fill",
                     color: Pulse.nutrition,
                     priority: 2
@@ -310,9 +310,9 @@ enum SmartProgramEngine {
                         exerciseId: exercise.id,
                         exerciseName: exercise.name,
                         title: Tr.f("Plateau: %@", exercise.name),
-                        detail: Tr.f("Weight hasn't moved in 4 sessions (%@ %@). Try swapping to %@ for 3-4 weeks, or add a technique intensifier (pause reps, tempo sets).", String(format: "%.0f", convert(avgWeight)), Tr.t(unit), suggestion),
+                        detail: Tr.f("Weight has stayed at %@ %@ for 4 sessions. Try %@ for 3-4 weeks, or slow your reps down.", String(format: "%.0f", convert(avgWeight)), Tr.t(unit), suggestion),
                         icon: "arrow.triangle.2.circlepath",
-                        color: Pulse.critical,
+                        color: Pulse.warning,
                         priority: 1
                     ))
                 } else {
@@ -321,7 +321,7 @@ enum SmartProgramEngine {
                         exerciseId: exercise.id,
                         exerciseName: exercise.name,
                         title: Tr.f("Plateau: %@", exercise.name),
-                        detail: Tr.f("Weight stuck at %@ %@ for 4 sessions. Try a different rep range (drop to 4-6 for a strength block, or increase to 12-15 for metabolite stress).", String(format: "%.0f", convert(avgWeight)), Tr.t(unit)),
+                        detail: Tr.f("Weight has stayed at %@ %@ for 4 sessions. Try a different rep range, like 4-6 for strength or 12-15 for a pump.", String(format: "%.0f", convert(avgWeight)), Tr.t(unit)),
                         icon: "arrow.triangle.2.circlepath",
                         color: Pulse.nutrition,
                         priority: 2
@@ -374,8 +374,8 @@ enum SmartProgramEngine {
                     exerciseName: exercise.name,
                     title: isAssisted ? Tr.f("Reduce assistance: %@", exercise.name) : Tr.f("Increase: %@", exercise.name),
                     detail: isAssisted
-                        ? Tr.f("Hit top of rep range on all sets. Drop assistance to %@ %@ (%@) next session.", String(format: "%.1f", convert(newWeight)), Tr.t(unit), String(format: "%.1f", convert(delta)))
-                        : Tr.f("Hit top of rep range on all sets. Move to %@ %@ (+%@) next session.", String(format: "%.1f", convert(newWeight)), Tr.t(unit), String(format: "%.1f", convert(delta))),
+                        ? Tr.f("You hit the top of your rep range on every set. Try less assistance next time: %@ %@ (%@).", String(format: "%.1f", convert(newWeight)), Tr.t(unit), String(format: "%.1f", convert(delta)))
+                        : Tr.f("You hit the top of your rep range on every set. Try %@ %@ (+%@) next time.", String(format: "%.1f", convert(newWeight)), Tr.t(unit), String(format: "%.1f", convert(delta))),
                     icon: isAssisted ? "arrow.down.circle.fill" : "arrow.up.circle.fill",
                     color: Pulse.positive,
                     priority: 2,
@@ -402,10 +402,10 @@ enum SmartProgramEngine {
                 type: .deloadSuggestion,
                 exerciseId: nil,
                 exerciseName: nil,
-                title: "Average RPE is high",
-                detail: Tr.f("Running at RPE %.1f average across 4 weeks. Consider a deload week (reduce volume 40-50%%, keep intensity) to dissipate fatigue before pushing again.", all.avgRPE),
+                title: "Sets are feeling hard",
+                detail: Tr.f("Your sets have felt hard for 4 weeks (average %.1f out of 10). Consider an easier week with fewer sets, then build again.", all.avgRPE),
                 icon: "battery.25percent",
-                color: Pulse.critical,
+                color: Pulse.warning,
                 priority: 1
             ))
         }
@@ -425,10 +425,10 @@ enum SmartProgramEngine {
                 type: .deloadSuggestion,
                 exerciseId: nil,
                 exerciseName: nil,
-                title: "Take a rest day",
-                detail: Tr.f("%lld consecutive training days. Recovery quality drops after 4-5 straight days (Kreher & Schwartz 2012). Schedule a rest day tomorrow.", consecutiveDays),
+                title: "Consider a rest day",
+                detail: Tr.f("%lld training days in a row. Consider a rest day tomorrow.", consecutiveDays),
                 icon: "bed.double.fill",
-                color: Pulse.critical,
+                color: Pulse.warning,
                 priority: 1
             ))
         }
@@ -469,7 +469,7 @@ enum SmartProgramEngine {
                 exerciseId: nil,
                 exerciseName: nil,
                 title: "Add heavy work",
-                detail: Tr.f("Only %.0f%% of sets in the 1-5 rep range. Including 2-3 heavy compound sets per session builds strength that supports hypertrophy long-term.", strPct),
+                detail: Tr.f("Only %.0f%% of your sets are heavy (1-5 reps). Consider adding 2-3 heavy sets to each session.", strPct),
                 icon: "scalemass.fill",
                 color: Pulse.hydration,
                 priority: 4
@@ -482,7 +482,7 @@ enum SmartProgramEngine {
                 exerciseId: nil,
                 exerciseName: nil,
                 title: "Shift to moderate reps",
-                detail: Tr.f("%.0f%% of sets are 13+ reps. For muscle growth, Schoenfeld (2021) shows 6-12 reps are most efficient. Reserve high-rep work for finishers.", endPct),
+                detail: Tr.f("%.0f%% of your sets are 13+ reps. For muscle growth, 6-12 reps work well. Keep high reps for the end.", endPct),
                 icon: "chart.pie.fill",
                 color: Pulse.ai,
                 priority: 4
@@ -519,7 +519,7 @@ enum SmartProgramEngine {
                         exerciseId: nil,
                         exerciseName: nil,
                         title: Tr.f("Split %@ across 2 days", Tr.t(muscle)),
-                        detail: Tr.f("Doing %@ sets/week in ~1 session. Splitting across 2 sessions improves recovery and per-set quality (Schoenfeld 2016 meta-analysis).", String(format: "%.0f", setsPerWeek)),
+                        detail: Tr.f("You do %@ sets a week in about 1 session. Consider splitting them over 2 sessions.", String(format: "%.0f", setsPerWeek)),
                         icon: "calendar.badge.plus",
                         color: Pulse.hydration,
                         priority: 5

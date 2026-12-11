@@ -19,23 +19,23 @@ struct ReadinessTrendCard: View {
                 Image(systemName: "heart.text.clipboard")
                     .foregroundColor(Pulse.ai)
                 Text("Recovery Trend")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if let avg = averageScore {
                     HStack(spacing: 4) {
                         Text("avg")
-                            .font(.pulse(size: 9))
-                            .foregroundColor(Pulse.textTertiary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                         Text("\(avg)")
-                            .font(.pulse(size: 14, weight: .bold, design: .rounded))
-                            .foregroundColor(scoreColor(avg))
+                            .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                            .foregroundColor(Pulse.state(.recovery, Double(avg)).textColor)
                     }
                 }
             }
 
             if scores.allSatisfy({ $0.score == nil }) {
                 Text("Check in daily and wear your device to build recovery trends")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
@@ -53,7 +53,7 @@ struct ReadinessTrendCard: View {
                                     .frame(height: 6)
                             }
                             Text(day.label)
-                                .font(.pulse(size: 8))
+                                .font(.pulse(.caption))
                                 .foregroundColor(day.isToday ? .primary : .secondary)
                                 .fontWeight(day.isToday ? .bold : .regular)
                         }
@@ -62,12 +62,17 @@ struct ReadinessTrendCard: View {
                 }
                 .frame(height: 60)
 
-                HStack(spacing: 16) {
-                    legendDot(color: Pulse.positive, label: "70+ Great")
-                    legendDot(color: Pulse.nutrition, label: "40-69 OK")
-                    legendDot(color: Pulse.critical, label: "<40 Low")
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 16) {
+                        legendDot(color: Pulse.scoreTint(.recovery, 90), label: Tr.t("80+ Ready"))
+                        legendDot(color: Pulse.scoreTint(.recovery, 70), label: Tr.t("60-79 Good"))
+                    }
+                    HStack(spacing: 16) {
+                        legendDot(color: Pulse.scoreTint(.recovery, 50), label: Tr.t("40-59 Take it easier"))
+                        legendDot(color: Pulse.scoreTint(.recovery, 20), label: Tr.t("Under 40 Low"))
+                    }
                 }
-                .font(.pulse(size: 8))
+                .font(.pulse(.caption))
             }
         }
         .payaCard(padding: 14)
@@ -76,15 +81,13 @@ struct ReadinessTrendCard: View {
 
     private func legendDot(color: Color, label: String) -> some View {
         HStack(spacing: 3) {
-            Circle().fill(color).frame(width: 5, height: 5)
-            Text(label).foregroundColor(Pulse.textTertiary)
+            Circle().fill(color).frame(width: 8, height: 8)
+            Text(label).foregroundColor(Pulse.textSecondary)
         }
     }
 
     private func scoreColor(_ score: Int) -> Color {
-        if score >= 70 { return Pulse.positive }
-        if score >= 40 { return Pulse.nutrition }
-        return Pulse.critical
+        Pulse.scoreTint(.recovery, Double(score))
     }
 
     private func loadScores() {

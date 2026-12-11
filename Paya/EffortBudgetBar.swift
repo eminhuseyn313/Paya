@@ -37,8 +37,7 @@ struct EffortBudgetBar: View {
         guard let fraction else { return Pulse.hydration }
         switch fraction {
         case ..<0.8: return Pulse.positive
-        case 0.8..<1.1: return Pulse.warning
-        default: return Pulse.critical
+        default: return Pulse.warning
         }
     }
 
@@ -48,31 +47,32 @@ struct EffortBudgetBar: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Image(systemName: "gauge.with.needle")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(barColor)
                     Text("Effort budget")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Text("\(Int(fraction * 100))% of your typical \(vm.selectedDay.name)")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
 
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(barColor.opacity(0.15))
+                        Capsule().fill(Color.white.opacity(0.16))
                         Capsule()
                             .fill(barColor)
                             .frame(width: geo.size.width * min(1.0, fraction))
                             .animation(.spring(response: 0.5), value: fraction)
                     }
                 }
-                .frame(height: 6)
+                .frame(height: 8)
 
                 if fraction > 1.15 {
-                    Text("You're well past your usual load — extra sets now cost more recovery than they build.")
-                        .font(.caption2)
-                        .foregroundColor(Pulse.critical)
+                    Text("You're past your usual effort today. Consider wrapping up soon.")
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.warning)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

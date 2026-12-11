@@ -26,11 +26,11 @@ struct GymExtrasCard: View {
                 HStack(spacing: 8) {
                     Image(systemName: "sparkle.magnifyingglass").foregroundColor(Pulse.ai)
                     Text("Gym extras")
-                        .font(.caption.weight(.bold)).foregroundColor(Pulse.ai)
+                        .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.aiText)
                         .textCase(.uppercase)
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold)).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textTertiary)
                 }
                 content
             }
@@ -52,33 +52,33 @@ struct GymExtrasCard: View {
         if let s = store.snapshot {
             if let top = store.topFinding {
                 HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: top.kind.icon).foregroundColor(Pulse.warning).font(.subheadline)
+                    Image(systemName: top.kind.icon).foregroundColor(Pulse.warning).font(.pulse(.bodySm))
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: top.headline)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(verbatim: Tr.f("%lld %@ · %@", top.n, top.nUnit, top.confidence))
-                            .font(.caption2).foregroundColor(Pulse.textTertiary)
+                            .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         if store.findingCount > 1 {
                             Text(verbatim: Tr.f("+%lld more in the details", store.findingCount - 1))
-                                .font(.caption2).foregroundColor(Pulse.ai)
+                                .font(.pulse(.caption)).foregroundColor(Pulse.aiText)
                         }
                     }
                 }
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: Tr.f("%lld of %lld insights are still collecting data", store.collectingCount, s.insights.count))
-                        .font(.subheadline.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                        .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     Text("Deficit, protein, fatigue, caffeine, soreness, rest and time of day - each switches on when your own data is enough to say something reliable.")
-                        .font(.caption2).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
         } else {
             Text("Looking for patterns in your training...")
-                .font(.footnote).foregroundColor(Pulse.textSecondary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
         }
     }
 }
@@ -103,7 +103,7 @@ struct GymExtrasDetailSheet: View {
                         ProgressView().padding(.top, 40)
                     }
                     Text("These are patterns in your own data. They show association, not proof of cause, and only appear when the sample is large enough and the pattern repeats.")
-                        .font(.caption2).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 8)
                 }
@@ -137,10 +137,10 @@ struct GymExtrasDetailSheet: View {
             HStack(spacing: 8) {
                 Image(systemName: i.kind.icon).foregroundColor(tint(i))
                 Text(verbatim: i.kind.title)
-                    .font(.subheadline.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                    .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                 Spacer()
                 if i.n > 0 {
-                    Text(verbatim: Tr.f("n = %lld", i.n)).font(.caption2).foregroundColor(Pulse.textTertiary)
+                    Text(verbatim: Tr.f("n = %lld", i.n)).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
             }
 
@@ -148,45 +148,45 @@ struct GymExtrasDetailSheet: View {
             case .collecting(let have, let need, _):
                 VStack(alignment: .leading, spacing: 6) {
                     Text(verbatim: i.headline)
-                        .font(.footnote.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     ProgressView(value: Double(min(have, need)), total: Double(max(need, 1))).tint(Pulse.ai)
                 }
             case .notTracked:
                 Label("Not tracked yet", systemImage: "clock.badge.questionmark")
-                    .font(.caption.weight(.semibold)).foregroundColor(Pulse.textSecondary)
+                    .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
                 Text(verbatim: i.headline)
-                    .font(.footnote).foregroundColor(Pulse.textSecondary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             case .noEffect:
                 Text(verbatim: i.headline)
-                    .font(.footnote).foregroundColor(Pulse.textSecondary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let d = i.detail { detailLine(d) }
                 Text(verbatim: Tr.f("Tested, no reliable link - %lld %@", i.n, i.nUnit))
-                    .font(.caption2).foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
             case .finding:
                 Text(verbatim: i.headline)
-                    .font(.footnote.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                    .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let d = i.detail { detailLine(d) }
                 ForEach(i.lines, id: \.self) { line in
-                    Text(verbatim: line).font(.caption).foregroundColor(Pulse.textSecondary)
+                    Text(verbatim: line).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let s = i.suggestion {
                     Text(verbatim: Tr.f("Try: %@", s))
-                        .font(.caption).foregroundColor(Pulse.positive)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.positive)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text(verbatim: Tr.f("%lld %@ · %@", i.n, i.nUnit, i.confidence))
-                    .font(.caption2).foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 if let exp = i.experiment { experimentButton(i, exp) }
             }
 
             if !i.evidence.isEmpty {
                 Text(verbatim: i.evidence)
-                    .font(.caption2).foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -195,7 +195,7 @@ struct GymExtrasDetailSheet: View {
     }
 
     private func detailLine(_ text: String) -> some View {
-        Text(verbatim: text).font(.caption).foregroundColor(Pulse.textSecondary)
+        Text(verbatim: text).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -211,7 +211,7 @@ struct GymExtrasDetailSheet: View {
         } label: {
             Label(started ? "Experiment started" : "Try it for a week",
                   systemImage: started ? "checkmark.circle.fill" : "flask.fill")
-                .font(.caption.weight(.semibold))
+                .font(.pulse(size: 13, weight: .semibold))
                 .foregroundColor(started ? Pulse.positive : Pulse.ai)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 44)

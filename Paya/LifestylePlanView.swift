@@ -29,16 +29,16 @@ struct LifestylePlanCard: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Lifestyle Plan")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Text("Nutrition strategy, supplements & recovery for your goals")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .lineLimit(2)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .payaCard(padding: 14)
@@ -83,7 +83,7 @@ struct LifestylePlanView: View {
 
                     // Disclaimer
                     Text("Based on ACSM/NSCA position stands & ISSN nutrition guidance. Not medical advice.")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 30)
@@ -110,9 +110,9 @@ struct LifestylePlanView: View {
             // Goal badge
             HStack(spacing: 6) {
                 Image(systemName: profile.goal.icon)
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                 Text(profile.goal.displayName)
-                    .font(.pulse(size: 12, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .textCase(.uppercase)
                     .tracking(0.8)
             }
@@ -146,12 +146,12 @@ struct LifestylePlanView: View {
                     .foregroundColor(Pulse.textPrimary)
                 if !unit.isEmpty {
                     Text(unit)
-                        .font(.pulse(size: 10, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
             Text(label)
-                .font(.pulse(size: 9, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }
@@ -181,16 +181,16 @@ struct LifestylePlanView: View {
             // Protein target
             HStack(spacing: 10) {
                 Image(systemName: "flame.fill")
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.energy)
                     .frame(width: 20)
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Protein: \(Int(profile.proteinTargetG))g/day")
-                        .font(.pulse(size: 13, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textPrimary)
                     Text("\(String(format: "%.1f", profile.proteinTargetG / max(1, profile.currentWeightKg)))g per kg body weight — Morton et al. 2018")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
@@ -206,13 +206,13 @@ struct LifestylePlanView: View {
     private func calorieCard(label: String, calories: Int, icon: String, color: Color) -> some View {
         VStack(spacing: 4) {
             Image(systemName: icon)
-                .font(.pulse(size: 14))
+                .font(.pulse(.bodySm))
                 .foregroundColor(color)
             Text("\(calories)")
                 .font(.pulse(size: 20, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textPrimary)
             Text(label)
-                .font(.pulse(size: 10, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -230,7 +230,7 @@ struct LifestylePlanView: View {
             case .fatLoss:
                 return [
                     ("clock.fill", "Front-load protein at breakfast to reduce hunger"),
-                    ("figure.walk", "Target 10,000 steps/day for NEAT-driven deficit")
+                    ("figure.walk", "Aim for 10,000 steps a day to burn a little more")
                 ]
             case .hypertrophy:
                 return [
@@ -259,11 +259,11 @@ struct LifestylePlanView: View {
             ForEach(tips, id: \.text) { tip in
                 HStack(spacing: 8) {
                     Image(systemName: tip.icon)
-                        .font(.pulse(size: 10))
-                        .foregroundColor(Pulse.nutrition.opacity(0.6))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.nutrition)
                         .frame(width: 16)
                     Text(tip.text)
-                        .font(.pulse(size: 11))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                     Spacer()
                 }
@@ -278,7 +278,7 @@ struct LifestylePlanView: View {
             sectionHeader(icon: "flame.fill", title: "Your Protein Sources", color: Pulse.energy)
 
             Text("Best options for \(profile.dietPreference.displayName.lowercased()) diet")
-                .font(.pulse(size: 11))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
 
             let proteins = FoodDatabase.highProteinFoods(for: profile.dietPreference)
@@ -289,19 +289,19 @@ struct LifestylePlanView: View {
                         .frame(width: 28)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(Tr.t(food.name))
-                            .font(.pulse(size: 13, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                         Text(Tr.t(food.servingSize))
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 1) {
                         Text("\(Int(food.proteinG))g")
                             .font(.pulse(size: 13, weight: .bold, design: .rounded))
-                            .foregroundColor(Pulse.energy)
+                            .foregroundColor(Pulse.energyText)
                         Text("\(food.calories) kcal")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
@@ -328,13 +328,13 @@ struct LifestylePlanView: View {
                         .frame(width: 28)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(supp.name)
-                            .font(.pulse(size: 13, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                         Text(supp.dosage)
-                            .font(.pulse(size: 11))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                         Text(supp.evidence)
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     Spacer()
@@ -464,10 +464,10 @@ struct LifestylePlanView: View {
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.pulse(size: 13, weight: .semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textPrimary)
                 Text(detail)
-                    .font(.pulse(size: 11))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
             }
             Spacer()
@@ -489,9 +489,9 @@ struct LifestylePlanView: View {
         case 1...2:
             return "Low stress — great for recovery. Maintain with regular movement breaks and social connection."
         case 3:
-            return "Moderate stress. Consider 10 min daily meditation or breathing exercises — research shows HRV improvement within 2 weeks."
+            return "Moderate stress. Consider 10 min daily meditation or breathing exercises — it may help your heart rate variability within 2 weeks."
         case 4...5:
-            return "High stress impacts cortisol and recovery. Reduce training volume on high-stress weeks. Walking and breathing exercises are your best tools."
+            return "A stressful week can slow recovery. Consider a lighter week. Walking and slow breathing can help."
         default:
             return "Monitor how you feel — adjust training intensity based on daily energy and soreness."
         }
@@ -504,7 +504,7 @@ struct LifestylePlanView: View {
         case 3...4:
             return "Good balance of stimulus and recovery. Ensure at least 48h between training the same muscle group."
         case 5...6:
-            return "High frequency — sleep and nutrition become critical. Deload every 4–6 weeks to prevent overreaching (Halson 2014)."
+            return "You train often. Sleep and food matter more. Consider an easier week every 4–6 weeks."
         default:
             return "Adjust training to match your recovery capacity — quality over quantity."
         }
@@ -517,7 +517,7 @@ struct LifestylePlanView: View {
             if let plan = profile.cachedLifestylePlan, !plan.isEmpty {
                 DisclosureGroup(isExpanded: $showCoachNotes) {
                     Text(plan)
-                        .font(.pulse(size: 12))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 8)
@@ -526,12 +526,12 @@ struct LifestylePlanView: View {
                         Image(systemName: "sparkles")
                             .foregroundColor(Pulse.ai)
                         Text("AI Coach Notes")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                         if let date = profile.lifestylePlanGeneratedAt {
                             Spacer()
                             Text(date.formatted(date: .abbreviated, time: .omitted))
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -555,9 +555,9 @@ struct LifestylePlanView: View {
                     Text(profile.cachedLifestylePlan == nil
                          ? "Get personalized AI coaching"
                          : "Refresh AI coaching")
-                        .font(.pulse(size: 13, weight: .semibold))
+                        .font(.pulse(.caption))
                 }
-                .foregroundColor(Pulse.ai)
+                .foregroundColor(Pulse.aiText)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .background(
@@ -574,8 +574,8 @@ struct LifestylePlanView: View {
 
             if let errorText {
                 Text(errorText)
-                    .font(.caption2)
-                    .foregroundColor(Pulse.critical)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.criticalText)
                     .padding(.horizontal, 20)
             }
         }
@@ -588,7 +588,7 @@ struct LifestylePlanView: View {
             Image(systemName: icon)
                 .foregroundColor(color)
             Text(title)
-                .font(.subheadline.weight(.bold))
+                .font(.pulse(size: 15, weight: .bold))
                 .foregroundColor(Pulse.textPrimary)
         }
     }

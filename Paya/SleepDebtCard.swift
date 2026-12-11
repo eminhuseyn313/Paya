@@ -39,14 +39,14 @@ struct SleepDebtCard: View {
     private var emptyView: some View {
         HStack(spacing: 8) {
             Image(systemName: "moon.zzz.fill")
-                .font(.pulse(size: 12))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
             VStack(alignment: .leading, spacing: 2) {
                 Text("SLEEP DEBT · —")
-                    .font(.pulse(size: 8, weight: .bold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                 Text("Needs ~3 nights of sleep data (wear your Apple Watch to bed)")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -63,15 +63,15 @@ struct SleepDebtCard: View {
                         .fill(debtColor.opacity(0.15))
                         .frame(width: 28, height: 28)
                     Image(systemName: "moon.zzz.fill")
-                        .font(.pulse(size: 12))
+                        .font(.pulse(.caption))
                         .foregroundColor(debtColor)
                 }
                 VStack(alignment: .leading, spacing: 1) {
                     Text("SLEEP DEBT")
-                        .font(.pulse(size: 8, weight: .bold))
+                        .font(.pulse(.caption))
                         .foregroundColor(debtColor)
                     Text(debtLabel)
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(.caption))
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 0) {
@@ -79,7 +79,7 @@ struct SleepDebtCard: View {
                         .font(.pulse(size: 20, weight: .bold, design: .rounded))
                         .foregroundColor(debtColor)
                     Text(sleepDebt <= 0 ? "surplus" : "debt")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -93,7 +93,7 @@ struct SleepDebtCard: View {
                             .frame(width: 18, height: max(4, CGFloat(entry.hours / 12.0) * 40))
 
                         Text(entry.day)
-                            .font(.pulse(size: 7))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
@@ -106,18 +106,18 @@ struct SleepDebtCard: View {
                     .fill(Pulse.positive.opacity(0.4))
                     .frame(width: 12, height: 1)
                 Text("8h target")
-                    .font(.pulse(size: 8))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
             if recentSleep.count < 7 {
                 Text("Early estimate · \(recentSleep.count) nights of data")
-                    .font(.pulse(size: 10, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
             Text(recommendation)
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
                 .lineSpacing(1)

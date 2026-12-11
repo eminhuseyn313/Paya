@@ -23,8 +23,8 @@ struct VolumePRCard: View {
                         let recentCount = volumePRs.filter(\.isRecent).count
                         if recentCount > 0 {
                             Text("\(recentCount) NEW")
-                                .font(.pulse(size: 8, weight: .heavy))
-                                .foregroundColor(.white)
+                                .font(.pulse(.micro))
+                                .foregroundColor(Pulse.onFill)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
                                 .background(Pulse.ai)
@@ -33,7 +33,7 @@ struct VolumePRCard: View {
                     }
 
                     Text("Highest single-session volume per exercise — total weight × reps across all sets.")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
 
                     let visible = expanded ? volumePRs : Array(volumePRs.prefix(5))
@@ -46,19 +46,19 @@ struct VolumePRCard: View {
                                         : Pulse.surfaceElevatedFallback)
                                     .frame(width: 28, height: 28)
                                 Image(systemName: pr.isRecent ? "star.fill" : "checkmark")
-                                    .font(.pulse(size: 11, weight: .bold))
-                                    .foregroundColor(pr.isRecent ? Pulse.ai : .secondary)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(pr.isRecent ? Pulse.aiText : Pulse.textSecondary)
                             }
 
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack(spacing: 4) {
                                     Text(pr.exerciseName)
-                                        .font(.pulse(size: 12, weight: .semibold))
+                                        .font(.pulse(.caption))
                                         .lineLimit(1)
                                     if pr.isRecent {
                                         Text("NEW")
-                                            .font(.pulse(size: 7, weight: .heavy))
-                                            .foregroundColor(.white)
+                                            .font(.pulse(.micro))
+                                            .foregroundColor(Pulse.onFill)
                                             .padding(.horizontal, 4)
                                             .padding(.vertical, 1)
                                             .background(Pulse.ai)
@@ -66,7 +66,7 @@ struct VolumePRCard: View {
                                     }
                                 }
                                 Text(pr.dateLabel)
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
 
@@ -76,8 +76,8 @@ struct VolumePRCard: View {
                             Text(vol >= 1000
                                 ? String(format: "%.1f%@", vol / 1000, useLbs ? "klbs" : "t")
                                 : String(format: "%.0f %@", vol, useLbs ? "lbs" : "kg"))
-                                .font(.pulse(size: 12, weight: .bold, design: .rounded))
-                                .foregroundColor(Pulse.ai)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.aiText)
                         }
                         .padding(.vertical, 2)
                     }
@@ -87,8 +87,8 @@ struct VolumePRCard: View {
                             withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
                         } label: {
                             Text(expanded ? "Show less" : "Show all \(volumePRs.count)")
-                                .font(.pulse(size: 10, weight: .semibold))
-                                .foregroundColor(Pulse.ai)
+                                .font(.pulse(.micro))
+                                .foregroundColor(Pulse.aiText)
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(PulsePress())

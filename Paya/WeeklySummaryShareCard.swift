@@ -35,11 +35,11 @@ struct WeeklySummaryShareCard: View {
                         Image(systemName: "person.2.fill")
                             .foregroundColor(Pulse.ai)
                         Text("Share your week")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text("Accountability")
-                            .font(.pulse(size: 9, weight: .bold))
-                            .foregroundColor(Pulse.ai)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.aiText)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
                             .background(Pulse.ai.opacity(0.1))
@@ -55,7 +55,7 @@ struct WeeklySummaryShareCard: View {
                     }
 
                     Text("Send your training buddy a summary card to keep each other accountable. 40% better adherence with a training partner.")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
 
                     Button {
@@ -64,9 +64,9 @@ struct WeeklySummaryShareCard: View {
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "square.and.arrow.up")
-                                .font(.pulse(size: 11, weight: .bold))
+                                .font(.pulse(.caption))
                             Text("Share weekly summary")
-                                .font(.pulse(size: 11, weight: .bold))
+                                .font(.pulse(.caption))
                         }
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
@@ -89,12 +89,12 @@ struct WeeklySummaryShareCard: View {
     private func miniStat(value: String, label: String, icon: String, color: Color) -> some View {
         VStack(spacing: 4) {
             Image(systemName: icon)
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
                 .foregroundColor(color)
             Text(value)
-                .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                .font(.pulse(size: 15, weight: .bold, design: .rounded))
             Text(label)
-                .font(.pulse(size: 7, weight: .semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -188,11 +188,11 @@ struct WeeklySummaryShareCard: View {
             VStack(spacing: 6) {
                 HStack {
                     Text("Paya")
-                        .font(.pulse(size: 14, weight: .black))
+                        .font(.pulse(size: 15, weight: .black))
                         .foregroundColor(.white.opacity(0.6))
                     Spacer()
                     Text("Weekly Report")
-                        .font(.pulse(size: 11, weight: .bold))
+                        .font(.pulse(.caption))
                         .foregroundColor(.white.opacity(0.6))
                 }
                 HStack(alignment: .firstTextBaseline) {
@@ -203,9 +203,9 @@ struct WeeklySummaryShareCard: View {
                     if currentStreak > 0 {
                         HStack(spacing: 3) {
                             Image(systemName: "flame.fill")
-                                .font(.pulse(size: 12))
+                                .font(.pulse(.caption))
                             Text("\(currentStreak)w streak")
-                                .font(.pulse(size: 12, weight: .bold))
+                                .font(.pulse(.caption))
                         }
                         .foregroundColor(Pulse.nutrition)
                     }
@@ -265,11 +265,11 @@ struct WeeklySummaryShareCard: View {
             // Footer
             HStack {
                 Text("Tracked with Paya — 100% on-device")
-                    .font(.pulse(size: 9, weight: .semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(.white.opacity(0.5))
                 Spacer()
                 Image(systemName: "lock.shield.fill")
-                    .font(.pulse(size: 9))
+                    .font(.pulse(.caption))
                     .foregroundColor(.white.opacity(0.3))
             }
             .padding(.horizontal, 20)
@@ -287,14 +287,14 @@ struct WeeklySummaryShareCard: View {
     private func shareStatBox(value: String, label: String, icon: String, color: Color) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon)
-                .font(.pulse(size: 14))
+                .font(.pulse(.bodySm))
                 .foregroundColor(color)
                 .frame(width: 20)
             VStack(alignment: .leading, spacing: 1) {
                 Text(value)
                     .font(.pulse(size: 16, weight: .bold, design: .rounded))
                 Text(label)
-                    .font(.pulse(size: 9, weight: .semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             Spacer()

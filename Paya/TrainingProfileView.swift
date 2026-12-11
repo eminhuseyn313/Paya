@@ -50,7 +50,7 @@ struct TrainingProfileView: View {
                                     Text(level.displayName.capitalized)
                                         .foregroundColor(Pulse.textPrimary)
                                     Text(level == .beginner ? "0–1 year" : level == .intermediate ? "1–3 years" : "3+ years")
-                                        .font(.caption)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                                 Spacer()
@@ -92,7 +92,7 @@ struct TrainingProfileView: View {
                                     Text(access.displayName)
                                         .foregroundColor(Pulse.textPrimary)
                                     Text(access.subtitle)
-                                        .font(.caption)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                                 Spacer()
@@ -132,7 +132,7 @@ struct TrainingProfileView: View {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(pref.displayName).foregroundColor(Pulse.textPrimary)
-                                    Text(pref.subtitle).font(.caption).foregroundColor(Pulse.textTertiary)
+                                    Text(pref.subtitle).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                                 }
                                 Spacer()
                                 if dietPreference == pref {

@@ -16,7 +16,7 @@ struct PRWallCard: View {
                 Image(systemName: "medal.fill")
                     .foregroundColor(Pulse.nutrition)
                 Text("Personal Records")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                     .foregroundColor(Pulse.textPrimary)
                 Spacer()
                 if prs.count > 3 {
@@ -26,11 +26,11 @@ struct PRWallCard: View {
                     } label: {
                         HStack(spacing: 4) {
                             Text("See all \(prs.count)")
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(size: 13, weight: .semibold))
                             Image(systemName: "chevron.right")
-                                .font(.caption2.weight(.bold))
+                                .font(.pulse(size: 13, weight: .bold))
                         }
-                        .foregroundColor(Pulse.hydration)
+                        .foregroundColor(Pulse.hydrationText)
                         .frame(minHeight: 44)
                     }
                 }
@@ -38,7 +38,7 @@ struct PRWallCard: View {
 
             if prs.isEmpty {
                 Text("Log weighted sets to build your PR wall")
-                    .font(.footnote)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
@@ -47,7 +47,7 @@ struct PRWallCard: View {
                     PRRow(pr: pr, rank: idx + 1, prominent: idx == 0)
                 }
                 Text("Ranked by estimated one-rep max — the heaviest single you could likely lift, calculated from your best set.")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
         }
@@ -112,8 +112,8 @@ private struct PRRow: View {
         HStack(spacing: 12) {
             if let rank {
                 Text("\(rank)")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundColor(prominent ? .white : Pulse.textSecondary)
+                    .font(.pulse(size: 15, weight: .bold))
+                    .foregroundColor(prominent ? Pulse.onFill : Pulse.textSecondary)
                     .frame(width: 30, height: 30)
                     .background(prominent ? Pulse.nutrition : Pulse.surfaceElevatedFallback)
                     .clipShape(Circle())
@@ -122,13 +122,13 @@ private struct PRRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(pr.name)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                         .lineLimit(2)
                     if isRecent {
                         Text("NEW")
-                            .font(.caption2.weight(.black))
-                            .foregroundColor(.white)
+                            .font(.pulse(size: 13, weight: .black))
+                            .foregroundColor(Pulse.onFill)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(Pulse.positive)
@@ -136,7 +136,7 @@ private struct PRRow: View {
                     }
                 }
                 Text(pr.date.formatted(.dateTime.day().month(.abbreviated).year()))
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
             }
 
@@ -148,8 +148,8 @@ private struct PRRow: View {
                     .monospacedDigit()
                     .foregroundColor(Pulse.textPrimary)
                 Text("≈ \(String(format: "%.0f", e)) \(unit) 1RM")
-                    .font(.caption.weight(.medium))
-                    .foregroundColor(Pulse.hydration)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
             }
         }
         .accessibilityElement(children: .combine)

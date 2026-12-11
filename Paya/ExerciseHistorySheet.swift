@@ -24,7 +24,7 @@ struct ExerciseHistorySheet: View {
                 VStack(spacing: 10) {
                     if let entries, entries.isEmpty {
                         Text("No earlier sessions for this exercise yet.")
-                            .font(.pulse(size: 14))
+                            .font(.pulse(.bodySm))
                             .foregroundColor(Pulse.textSecondary)
                             .padding(.top, 40)
                     }
@@ -36,7 +36,7 @@ struct ExerciseHistorySheet: View {
                             SetRowsView(sets: e.sets, useLbs: useLbs)
                             if !e.note.isEmpty {
                                 Text(verbatim: e.note)
-                                    .font(.pulse(size: 11))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }

@@ -5,25 +5,28 @@ struct LiveHRPill: View {
     var hr: LiveHRManager = .shared
 
     @State private var pulse: Bool = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if let bpm = hr.currentBPM {
             HStack(spacing: 5) {
                 Image(systemName: "heart.fill")
-                    .font(.pulse(size: 10))
-                    .foregroundColor(.red)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.vitals)
                     .scaleEffect(pulse ? 1.2 : 1.0)
                     .animation(
-                        .easeInOut(duration: 0.6).repeatForever(autoreverses: true),
+                        reduceMotion ? nil : Animation.easeInOut(duration: 1.0).repeatForever(autoreverses: true),
                         value: pulse
                     )
                 Text("\(bpm)")
-                    .font(.pulse(size: 12, weight: .bold))
+                    .font(.pulse(size: 15, weight: .bold))
                     .monospacedDigit()
+                    .foregroundColor(Pulse.textPrimary)
                 if let zone = hr.currentZone {
+                    Circle().fill(zone.color).frame(width: 8, height: 8)
                     Text(zone.shortName)
-                        .font(.pulse(size: 9, weight: .bold))
-                        .foregroundColor(zone.color)
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.textSecondary)
                 }
             }
             .padding(.horizontal, 8)
@@ -36,7 +39,7 @@ struct LiveHRPill: View {
                     lineWidth: 1
                 )
             )
-            .onAppear { pulse = true }
+            .onAppear { pulse = !reduceMotion }
         }
     }
 }
@@ -48,6 +51,7 @@ struct LiveHRPanel: View {
     var restStartBPM: Int?
 
     @State private var pulse: Bool = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var currentBPM: Int? { hr.currentBPM }
 
@@ -64,31 +68,35 @@ struct LiveHRPanel: View {
                 HStack(spacing: 6) {
                     Image(systemName: "heart.fill")
                         .font(.title2)
-                        .foregroundColor(.red)
+                        .foregroundColor(Pulse.vitals)
                         .scaleEffect(pulse ? 1.15 : 1.0)
                         .animation(
-                            .easeInOut(duration: 0.6).repeatForever(autoreverses: true),
+                            reduceMotion ? nil : Animation.easeInOut(duration: 1.0).repeatForever(autoreverses: true),
                             value: pulse
                         )
 
                     Text("\(bpm)")
                         .font(.pulse(size: 42, weight: .bold, design: .rounded))
                         .monospacedDigit()
+                        .foregroundColor(Pulse.textPrimary)
 
                     VStack(alignment: .leading, spacing: 0) {
                         Text("BPM")
-                            .font(.pulse(size: 10, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textTertiary)
-                        Text(zone.shortName)
-                            .font(.pulse(size: 12, weight: .bold))
-                            .foregroundColor(zone.color)
+                        HStack(spacing: 4) {
+                            Circle().fill(zone.color).frame(width: 8, height: 8)
+                            Text(zone.shortName)
+                                .font(.pulse(size: 13, weight: .bold))
+                                .foregroundColor(Pulse.textSecondary)
+                        }
                     }
                 }
-                .onAppear { pulse = true }
+                .onAppear { pulse = !reduceMotion }
 
                 Text(zone.displayName)
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(zone.color)
+                    .font(.pulse(size: 13, weight: .semibold))
+                    .foregroundColor(Pulse.textPrimary)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 3)
                     .background(zone.color.opacity(0.12))
@@ -98,32 +106,34 @@ struct LiveHRPanel: View {
                     HStack(spacing: 8) {
                         VStack(alignment: .leading, spacing: 1) {
                             Text("PEAK")
-                                .font(.pulse(size: 8, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textTertiary)
                             Text("\(peak)")
-                                .font(.subheadline.weight(.bold))
+                                .font(.pulse(size: 15, weight: .bold))
                                 .monospacedDigit()
+                                .foregroundColor(Pulse.textPrimary)
                         }
 
                         Image(systemName: "arrow.right")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
 
                         VStack(alignment: .leading, spacing: 1) {
                             Text("NOW")
-                                .font(.pulse(size: 8, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textTertiary)
                             Text("\(bpm)")
-                                .font(.subheadline.weight(.bold))
+                                .font(.pulse(size: 15, weight: .bold))
                                 .monospacedDigit()
+                                .foregroundColor(Pulse.textPrimary)
                         }
 
                         Image(systemName: "arrow.down")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.positive)
 
                         Text("\(drop)")
-                            .font(.subheadline.weight(.bold))
+                            .font(.pulse(size: 15, weight: .bold))
                             .foregroundColor(Pulse.positive)
                             .monospacedDigit()
                     }
@@ -138,7 +148,7 @@ struct LiveHRPanel: View {
                     Image(systemName: "heart.slash")
                         .foregroundColor(Pulse.textTertiary)
                     Text("No HR monitor connected")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }

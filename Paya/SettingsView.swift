@@ -122,7 +122,7 @@ struct SettingsView: View {
                         SettingsIcon(icon: g.icon, color: g.color)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(g.title).font(.body.weight(.semibold))
-                            Text(g.subtitle).font(.caption).foregroundColor(.secondary)
+                            Text(g.subtitle).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                         }
                     }
                     .padding(.vertical, 4)
@@ -153,13 +153,13 @@ struct SettingsView: View {
                                                 Text("Training Goal")
                                                     .foregroundColor(.primary)
                                                 Text(appState.profile.goal.displayName)
-                                                    .font(.caption)
+                                                    .font(.pulse(.caption))
                                                     .foregroundColor(appState.profile.goal.color)
                                             }
                                             Spacer()
                                             Image(systemName: "chevron.right")
-                                                .font(.caption)
-                                                .foregroundColor(.secondary)
+                                                .font(.pulse(.caption))
+                                                .foregroundColor(Pulse.textSecondary)
                                         }
                                     }
                                 } header: {
@@ -207,18 +207,18 @@ struct SettingsView: View {
                                 if let profile = ProfileStore.current(context: modelContext),
                                    profile.healthJourneyCompleted {
                                     Text("Completed — tap to update")
-                                        .font(.caption)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.positive)
                                 } else {
                                     Text("Set up your health profile")
-                                        .font(.caption)
-                                        .foregroundColor(Pulse.ai)
+                                        .font(.pulse(.caption))
+                                        .foregroundColor(Pulse.aiText)
                                 }
                             }
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                         }
                     }
                 } header: {
@@ -240,8 +240,8 @@ struct SettingsView: View {
                                 .foregroundColor(.primary)
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                         }
                     }
                     .sheet(isPresented: $showTrainingProfile) {
@@ -265,18 +265,18 @@ struct SettingsView: View {
                                                 Text("Connect Wearable")
                                                     .foregroundColor(.primary)
                                                 Text(WatchSessionManager.shared.connectionLabel)
-                                                    .font(.caption)
+                                                    .font(.pulse(.caption))
                                                     .foregroundColor(WatchSessionManager.shared.isConnected ? Color(hex: "059669") : .secondary)
                                             }
                                             Spacer()
                                             if WatchSessionManager.shared.isConnected {
                                                 Image(systemName: "checkmark.circle.fill")
-                                                    .font(.caption)
+                                                    .font(.pulse(.caption))
                                                     .foregroundColor(Color(hex: "059669"))
                                             }
                                             Image(systemName: "chevron.right")
-                                                .font(.caption)
-                                                .foregroundColor(.secondary)
+                                                .font(.pulse(.caption))
+                                                .foregroundColor(Pulse.textSecondary)
                                         }
                                     }
 
@@ -291,19 +291,19 @@ struct SettingsView: View {
                                                 if case .connected = BLEHeartRateManager.shared.connectionState,
                                                    let name = BLEHeartRateManager.shared.connectedDeviceName {
                                                     Text(name)
-                                                        .font(.caption)
+                                                        .font(.pulse(.caption))
                                                         .foregroundColor(Color(hex: "059669"))
                                                 }
                                             }
                                             Spacer()
                                             if let bpm = LiveHRManager.shared.currentBPM {
                                                 Text("\(bpm) BPM")
-                                                    .font(.caption.weight(.semibold))
+                                                    .font(.pulse(.caption))
                                                     .foregroundColor(.red)
                                             }
                                             Image(systemName: "chevron.right")
-                                                .font(.caption)
-                                                .foregroundColor(.secondary)
+                                                .font(.pulse(.caption))
+                                                .foregroundColor(Pulse.textSecondary)
                                         }
                                     }
                                     SetEffortSettingToggle()
@@ -312,7 +312,7 @@ struct SettingsView: View {
                                     SectionHeader(title: "Wearables", icon: "applewatch")
                                 } footer: {
                                     Text("Wearable data uses Apple Health. Heart Rate Monitor pairs directly via Bluetooth.")
-                                        .font(.caption)
+                                        .font(.pulse(.caption))
                                 }
                                 .listRowBackground(Pulse.surfaceFallback)
                                 }
@@ -358,8 +358,8 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Label("Allow External AI", systemImage: "arrow.up.right.square")
                             Text("Send data to Claude/Gemini APIs for coaching. On-device AI works without this.")
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                         }
                     }
                     .tint(Color(hex: "059669"))
@@ -396,7 +396,7 @@ struct SettingsView: View {
                     SectionHeader(title: "AI & Privacy", icon: "sparkles")
                 } footer: {
                     Text("API keys stored in iOS Keychain. Claude: console.anthropic.com · Gemini (free): aistudio.google.com · USDA (free, adds government-verified whole-food data to search): api.data.gov/signup")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                 }
                 .listRowBackground(Pulse.surfaceFallback)
                 }
@@ -427,8 +427,8 @@ struct SettingsView: View {
                                 Text("Block Distractions")
                                     .foregroundColor(.primary)
                                 Text("Block apps during training sessions")
-                                    .font(.caption2)
-                                    .foregroundColor(.secondary)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.textSecondary)
                             }
                         }
                     }
@@ -438,8 +438,8 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Air Quality Alerts")
                             Text("Notify when you move somewhere with poor air quality — works even with the app closed")
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer()
@@ -457,7 +457,7 @@ struct SettingsView: View {
                     }
                     if airQualityMonitor.isMonitoring && airQualityMonitor.authorizationStatus != .authorizedAlways && airQualityMonitor.authorizationStatus != .notDetermined {
                         Text("Location access is set to less than \"Always\" — open Settings app → Paya → Location to allow alerts while the app is closed.")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.warning)
                     }
                                 } header: {
@@ -543,7 +543,7 @@ struct SettingsView: View {
                             Text("Paya Pro")
                             Spacer()
                             Text(PurchaseManager.shared.role == .admin ? "Admin" : "Active")
-                                .font(.caption.weight(.bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Color(hex: "059669"))
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
@@ -560,12 +560,12 @@ struct SettingsView: View {
                                     Text("Upgrade to Paya Pro")
                                         .foregroundColor(.primary)
                                     Text("Advanced analytics and deeper insights")
-                                        .font(.caption2)
-                                        .foregroundColor(.secondary)
+                                        .font(.pulse(.caption))
+                                        .foregroundColor(Pulse.textSecondary)
                                 }
                                 Spacer()
                                 Text(PurchaseManager.shared.product?.displayPrice ?? "$14.99")
-                                    .font(.subheadline.weight(.bold))
+                                    .font(.pulse(size: 15, weight: .bold))
                                     .foregroundColor(Color(hex: "8B5CF6"))
                             }
                         }
@@ -595,10 +595,10 @@ struct SettingsView: View {
                             SettingsIcon(icon: "person.crop.circle.badge.questionmark", color: Color(hex: "F59E0B"))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Local-only mode")
-                                    .font(.subheadline.weight(.medium))
+                                    .font(.pulse(size: 15, weight: .medium))
                                 Text("Your data is only on this device. Create an account to enable cloud backup.")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.textSecondary)
                             }
                         }
 
@@ -608,7 +608,7 @@ struct SettingsView: View {
                             HStack {
                                 SettingsIcon(icon: "person.crop.circle.badge.plus", color: Pulse.hydration)
                                 Text("Create Account")
-                                    .foregroundColor(Pulse.hydration)
+                                    .foregroundColor(Pulse.hydrationText)
                                     .fontWeight(.semibold)
                             }
                         }
@@ -619,10 +619,10 @@ struct SettingsView: View {
                                 SettingsIcon(icon: "person.crop.circle.fill", color: Color(hex: "2563EB"))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Signed in as")
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
+                                        .font(.pulse(.caption))
+                                        .foregroundColor(Pulse.textSecondary)
                                     Text(email)
-                                        .font(.subheadline)
+                                        .font(.pulse(.bodySm))
                                 }
                             }
                         }
@@ -674,8 +674,8 @@ struct SettingsView: View {
                             .foregroundColor(.primary)
                         Spacer()
                         Text("v1.0.0")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
 
                     Button {
@@ -686,8 +686,8 @@ struct SettingsView: View {
                                 .foregroundColor(.primary)
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                         }
                     }
 
@@ -699,8 +699,8 @@ struct SettingsView: View {
                                 .foregroundColor(.primary)
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                         }
                     }
 
@@ -708,7 +708,7 @@ struct SettingsView: View {
                         Text("App version")
                         Spacer()
                         Text(verbatim: "\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"))")
-                            .foregroundColor(.secondary)
+                            .foregroundColor(Pulse.textSecondary)
                     }
 
                     Button {
@@ -719,8 +719,8 @@ struct SettingsView: View {
                                 .foregroundColor(.primary)
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                         }
                     }
 
@@ -732,8 +732,8 @@ struct SettingsView: View {
                                 .foregroundColor(.primary)
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                         }
                     }
 
@@ -745,8 +745,8 @@ struct SettingsView: View {
                                 .foregroundColor(.primary)
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                         }
                     }
                 } header: {
@@ -754,7 +754,7 @@ struct SettingsView: View {
                 } footer: {
                     // Health disclaimer — Apple Review Guideline 5.3.3
                     Text("Paya is a fitness tracking tool, not a medical device. Readiness scores, sleep analysis, and recovery suggestions are for informational purposes only — not medical advice. Consult a healthcare professional before making changes to your routine.")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                 }
                 .listRowBackground(Pulse.surfaceFallback)
                 }
@@ -1094,10 +1094,10 @@ struct ProfileWeightRow: View {
             .keyboardType(.decimalPad)
             .multilineTextAlignment(.trailing)
             .frame(width: 60)
-            .foregroundColor(.secondary)
+            .foregroundColor(Pulse.textSecondary)
             Text("kg")
-                .foregroundColor(.secondary)
-                .font(.subheadline)
+                .foregroundColor(Pulse.textSecondary)
+                .font(.pulse(.bodySm))
         }
     }
 }
@@ -1121,10 +1121,10 @@ struct ProfileProteinRow: View {
             .keyboardType(.decimalPad)
             .multilineTextAlignment(.trailing)
             .frame(width: 60)
-            .foregroundColor(.secondary)
+            .foregroundColor(Pulse.textSecondary)
             Text("g")
-                .foregroundColor(.secondary)
-                .font(.subheadline)
+                .foregroundColor(Pulse.textSecondary)
+                .font(.pulse(.bodySm))
         }
     }
 }
@@ -1148,7 +1148,7 @@ struct ProfileCalorieRows: View {
             .keyboardType(.decimalPad)
             .multilineTextAlignment(.trailing)
             .frame(width: 70)
-            .foregroundColor(.secondary)
+            .foregroundColor(Pulse.textSecondary)
         }
 
         HStack {
@@ -1165,7 +1165,7 @@ struct ProfileCalorieRows: View {
             .keyboardType(.decimalPad)
             .multilineTextAlignment(.trailing)
             .frame(width: 70)
-            .foregroundColor(.secondary)
+            .foregroundColor(Pulse.textSecondary)
         }
     }
 }
@@ -1196,10 +1196,10 @@ struct TrainingDaysRow: View {
                     let isTraining = appState.profile.trainingDays.contains(weekday)
                     VStack(spacing: 3) {
                         Text(label)
-                            .font(.pulse(size: 9, weight: .semibold))
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                         Text(session)
-                            .font(.pulse(size: 10, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .frame(width: 32, height: 32)
                             .background(isTraining
                                 ? Color(hex: "2563EB")
@@ -1258,13 +1258,13 @@ struct APIKeyRow: View {
                         Text(title)
                             .foregroundColor(.primary)
                         Text(maskedKey)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                     Spacer()
                     Image(systemName: showAPIKeyField ? "chevron.up" : "chevron.down")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
             }
 
@@ -1277,7 +1277,7 @@ struct APIKeyRow: View {
                                 openURL(getKeyURL)
                             } label: {
                                 Label("Get a key", systemImage: "arrow.up.right.square")
-                                    .font(.caption.weight(.semibold))
+                                    .font(.pulse(.caption))
                             }
                             .buttonStyle(.bordered)
                         }
@@ -1291,7 +1291,7 @@ struct APIKeyRow: View {
                         Spacer(minLength: 0)
                     }
                     TextField(placeholder, text: $apiKeyInput)
-                        .font(.system(.caption, design: .monospaced))
+                        .font(.pulse(size: 13, weight: .semibold, design: .monospaced))
                         .padding(10)
                         .background(Pulse.surfaceElevatedFallback)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -1314,7 +1314,7 @@ struct APIKeyRow: View {
                         }
                     } label: {
                         Text(saved ? "Saved ✓" : "Save API Key")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
                             .background(saved
@@ -1327,8 +1327,8 @@ struct APIKeyRow: View {
 
                     if trimmedInput.isEmpty {
                         Text("Paste your key into the field above first.")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                 }
             }
@@ -1365,8 +1365,8 @@ struct NotificationRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Training Reminders")
                     Text(scheduledDaysLabel)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
                 Spacer()
                 Toggle("", isOn: Binding(
@@ -1381,8 +1381,8 @@ struct NotificationRow: View {
                 HStack {
                     SettingsIcon(icon: "clock.fill", color: .secondary)
                     Text("Remind me at")
-                        .foregroundColor(.secondary)
-                        .font(.subheadline)
+                        .foregroundColor(Pulse.textSecondary)
+                        .font(.pulse(.bodySm))
                     Spacer()
                     DatePicker(
                         "",
@@ -1410,8 +1410,8 @@ struct NotificationRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Pre-flare Alerts")
                     Text("Notified at 9 AM on elevated-risk days")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
@@ -1435,8 +1435,8 @@ struct NotificationRow: View {
                         .foregroundColor(.primary)
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
             }
             .sheet(isPresented: $showPreferences) {
@@ -1567,7 +1567,7 @@ struct CSVExportSheet: View {
         NavigationStack {
             ScrollView {
                 Text(csv)
-                    .font(.system(.caption, design: .monospaced))
+                    .font(.pulse(size: 13, weight: .semibold, design: .monospaced))
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -1598,7 +1598,7 @@ struct SectionHeader: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.caption)
+                .font(.pulse(.caption))
             Text(title)
         }
     }
@@ -1616,7 +1616,7 @@ struct SettingsIcon: View {
                 .fill(color)
                 .frame(width: 28, height: 28)
             Image(systemName: icon)
-                .font(.pulse(size: 13, weight: .semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(.white)
         }
     }
@@ -1633,8 +1633,8 @@ struct LiveSetCueSettingToggle: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Live set cues")
                 Text("During a set, your watch taps and your phone shows a short note when you reach your target reps, your reps slow down, or they get too fast. These are rough suggestions from wrist motion, not a form check.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
             }
         }
         .onChange(of: isOn) { _, v in
@@ -1654,8 +1654,8 @@ struct SetEffortSettingToggle: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Set effort check")
                 Text("Checks rep count, rhythm and effort from your Apple Watch. It does not check form.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
             }
         }
         .onChange(of: isOn) { _, v in SetEffortSettings.isEnabled = v }

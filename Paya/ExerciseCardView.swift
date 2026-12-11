@@ -107,11 +107,11 @@ struct ExerciseInfoSheet: View {
                             HStack(spacing: 16) {
                                 VStack(spacing: 4) {
                                     AnimatedBodyFigure(isFront: true, regionColors: regionColors)
-                                    Text("Front").font(.pulse(size: 9)).foregroundColor(Pulse.textTertiary)
+                                    Text("Front").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                                 }
                                 VStack(spacing: 4) {
                                     AnimatedBodyFigure(isFront: false, regionColors: regionColors)
-                                    Text("Back").font(.pulse(size: 9)).foregroundColor(Pulse.textTertiary)
+                                    Text("Back").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                                 }
                             }
                             .frame(maxWidth: .infinity)
@@ -141,17 +141,17 @@ struct ExerciseInfoSheet: View {
                                         .monospacedDigit()
                                     HStack(spacing: 4) {
                                         Text("Personal best")
-                                            .font(.pulse(size: 11, weight: .semibold))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.warning)
                                         Text("·")
                                             .foregroundColor(Pulse.textTertiary)
                                         Text(prD.formatted(.dateTime.month(.abbreviated).day()))
-                                            .font(.pulse(size: 11))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                         Text("·")
                                             .foregroundColor(Pulse.textTertiary)
                                         Text("\(sessionCount) session\(sessionCount == 1 ? "" : "s") total")
-                                            .font(.pulse(size: 11))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
                                 }
@@ -169,7 +169,7 @@ struct ExerciseInfoSheet: View {
                                 .foregroundColor(sessionColor)
                                 .font(.title3)
                             Text(exercise.progressionNote)
-                                .font(.subheadline)
+                                .font(.pulse(.bodySm))
                                 .foregroundColor(Pulse.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer()
@@ -190,7 +190,7 @@ struct ExerciseInfoSheet: View {
                                         : Pulse.hydration)
                                     .font(.title3)
                                 Text(rule)
-                                    .font(.subheadline)
+                                    .font(.pulse(.bodySm))
                                     .foregroundColor(Pulse.textTertiary)
                                     .fixedSize(horizontal: false, vertical: true)
                                 Spacer()
@@ -212,7 +212,7 @@ struct ExerciseInfoSheet: View {
                                     .foregroundColor(Pulse.warning)
                                     .font(.title3)
                                 Text("This exercise loads the \(Self.jointRegion(for: exercise.muscleGroup)). Never chase heavy weight — technique and pain-free range of motion first.")
-                                    .font(.subheadline)
+                                    .font(.pulse(.bodySm))
                                     .foregroundColor(Pulse.textTertiary)
                                     .fixedSize(horizontal: false, vertical: true)
                                 Spacer()
@@ -229,10 +229,10 @@ struct ExerciseInfoSheet: View {
                                 ForEach(exercise.alternatives, id: \.self) { alt in
                                     HStack(spacing: 10) {
                                         Image(systemName: "arrow.triangle.2.circlepath")
-                                            .font(.caption)
+                                            .font(.pulse(.caption))
                                             .foregroundColor(sessionColor)
                                         Text(alt)
-                                            .font(.subheadline.weight(.semibold))
+                                            .font(.pulse(size: 15, weight: .semibold))
                                         Spacer()
                                     }
                                     .padding(10)
@@ -240,7 +240,7 @@ struct ExerciseInfoSheet: View {
                                     .clipShape(RoundedRectangle(cornerRadius: 10))
                                 }
                                 Text("Same muscle group, same movement pattern — swap when equipment is busy or to vary stimulus across weeks.")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                     .padding(.top, 2)
                             }
@@ -255,9 +255,9 @@ struct ExerciseInfoSheet: View {
                                         .font(.title3)
                                     VStack(alignment: .leading, spacing: 3) {
                                         Text(alt)
-                                            .font(.subheadline.weight(.semibold))
+                                            .font(.pulse(size: 15, weight: .semibold))
                                         Text("Use if equipment is busy or to vary stimulus")
-                                            .font(.caption)
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
                                     Spacer()
@@ -370,7 +370,7 @@ struct InfoSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title.uppercased())
-                .font(.pulse(size: 11, weight: .semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .padding(.horizontal)
             content()
@@ -386,11 +386,11 @@ struct InfoRow: View {
     var body: some View {
         HStack {
             Text(label)
-                .font(.subheadline)
+                .font(.pulse(.bodySm))
                 .foregroundColor(Pulse.textTertiary)
             Spacer()
             Text(value)
-                .font(.subheadline.weight(.semibold))
+                .font(.pulse(size: 15, weight: .semibold))
         }
         .padding(.vertical, 4)
     }
@@ -402,7 +402,7 @@ struct TagBadge: View {
 
     var body: some View {
         Text(text)
-            .font(.pulse(size: 11, weight: .bold))
+            .font(.pulse(size: 13, weight: .bold))
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(color.opacity(0.12))
@@ -456,8 +456,8 @@ struct ExerciseCardView: View {
 
                 if exerciseNumber > 0 {
                     Text("\(exerciseNumber)")
-                        .font(.pulse(size: 9, weight: .black))
-                        .foregroundColor(.white)
+                        .font(.pulse(size: 13, weight: .black))
+                        .foregroundColor(Pulse.onFill)
                         .frame(width: 16, height: 16)
                         .background(state.allSetsCompleted ? Pulse.positive : vm.selectedDayColor)
                         .clipShape(Circle())
@@ -467,19 +467,19 @@ struct ExerciseCardView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(exercise.name)
-                    .font(.subheadline.weight(.bold))
-                    .foregroundColor(state.allSetsCompleted ? .secondary : .primary)
+                    .font(.pulse(size: 15, weight: .bold))
+                    .foregroundColor(state.allSetsCompleted ? Pulse.textSecondary : .primary)
                     .strikethrough(state.allSetsCompleted)
                 HStack(spacing: 6) {
                     Text(verbatim: MuscleNames.display(exercise.muscleGroup))
-                        .font(.pulse(size: 10, weight: .semibold))
-                        .foregroundColor(Pulse.ai)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.aiText)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(Pulse.ai.opacity(0.1))
                         .clipShape(Capsule())
                     Text("\(exercise.sets) sets")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
 
                     // Progressive overload in simple mode too
@@ -505,7 +505,7 @@ struct ExerciseCardView: View {
                         .frame(width: 56, height: 48)
                     Image(systemName: state.allSetsCompleted ? "checkmark" : "circle")
                         .font(.pulse(size: 22, weight: .bold))
-                        .foregroundColor(state.allSetsCompleted ? .white : .secondary)
+                        .foregroundColor(state.allSetsCompleted ? Pulse.onFill : Pulse.textSecondary)
                 }
             }
             .buttonStyle(PulsePress())
@@ -650,9 +650,9 @@ struct ExerciseCardView: View {
                         HStack(spacing: 8) {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .foregroundColor(Pulse.warning)
-                                .font(.caption)
+                                .font(.pulse(.caption))
                             Text("Joint sensitive — load reduced for flare day")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.warning)
                             Spacer(minLength: 0)
                         }
@@ -733,8 +733,8 @@ struct ExerciseCardView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if exercise.supersetGroup != nil {
                         Text("SS")
-                            .font(.pulse(size: 11, weight: .black))
-                            .foregroundColor(Pulse.ai)
+                            .font(.pulse(size: 13, weight: .black))
+                            .foregroundColor(Pulse.aiText)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 2)
                             .background(Pulse.ai.opacity(0.12))
@@ -749,7 +749,7 @@ struct ExerciseCardView: View {
                         .monospacedDigit()
                     Text("·").foregroundColor(Pulse.textTertiary)
                     Text(verbatim: MuscleNames.display(exercise.muscleGroup))
-                        .font(.pulse(size: 13, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                         .lineLimit(1)
                 }
@@ -761,7 +761,7 @@ struct ExerciseCardView: View {
 
             if !vm.isSessionActive {
                 Image(systemName: state.isExpanded ? "chevron.up" : "chevron.down")
-                    .font(.pulse(size: 11, weight: .semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .frame(width: 20)
                     .accessibilityHidden(true)
@@ -857,7 +857,7 @@ struct ExerciseCardView: View {
         } else {
             VStack(alignment: .leading, spacing: 4) {
                 Text(vm.isSessionActive ? LocalizedStringKey("TODAY'S TARGET") : LocalizedStringKey("TARGET"))
-                    .font(.pulse(size: 11, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .tracking(0.6)
                     .foregroundColor(Pulse.textTertiary)
                 HStack(spacing: 6) {
@@ -877,7 +877,7 @@ struct ExerciseCardView: View {
                 if let reason = targetReason {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(verbatim: reason)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                         if showsUseLastWeight {
@@ -885,7 +885,7 @@ struct ExerciseCardView: View {
                                 useLastWeight()
                             } label: {
                                 Text(Tr.t("Use last weight"))
-                                    .font(.caption.weight(.semibold))
+                                    .font(.pulse(size: 13, weight: .semibold))
                                     .foregroundColor(vm.selectedDayColor)
                             }
                             .buttonStyle(.plain)
@@ -932,7 +932,7 @@ struct ExerciseCardView: View {
             HStack(spacing: SetTableLayout.gap) {
                 Text(Tr.t("SET")).frame(width: SetTableLayout.setCol)
                 if showsPrevColumn {
-                    Text(Tr.t("PREVIOUS")).frame(width: SetTableLayout.prev)
+                    Text(Tr.t("PREV")).frame(width: SetTableLayout.prev)
                 }
                 if showsWeight {
                     // Plain String ternaries bypass localisation: translate explicitly.
@@ -945,10 +945,10 @@ struct ExerciseCardView: View {
                     .frame(maxWidth: .infinity)
                 Color.clear.frame(width: SetTableLayout.check, height: 1)
             }
-            .font(.pulse(size: 11, weight: .bold))
+            .font(.pulse(size: 13, weight: .bold))
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .foregroundColor(Pulse.textTertiary)
+            .minimumScaleFactor(0.85)
+            .foregroundColor(Pulse.textSecondary)
             .padding(.bottom, 2)
             .accessibilityHidden(true)
 
@@ -981,10 +981,10 @@ struct ExerciseCardView: View {
                 Haptics.light()
             } label: {
                 HStack(spacing: 5) {
-                    Image(systemName: "plus").font(.pulse(size: 12, weight: .bold))
-                    Text("Set").font(.pulse(size: 13, weight: .semibold))
+                    Image(systemName: "plus").font(.pulse(size: 13, weight: .bold))
+                    Text("Set").font(.pulse(.caption))
                 }
-                .foregroundColor(vm.selectedDayColor)
+                .foregroundColor(Pulse.text(on: vm.selectedDayColor))
                 .padding(.horizontal, 12)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -1001,8 +1001,8 @@ struct ExerciseCardView: View {
                     Haptics.light()
                 } label: {
                     HStack(spacing: 5) {
-                        Image(systemName: "minus").font(.pulse(size: 12, weight: .bold))
-                        Text("Set").font(.pulse(size: 13, weight: .semibold))
+                        Image(systemName: "minus").font(.pulse(size: 13, weight: .bold))
+                        Text("Set").font(.pulse(.caption))
                     }
                     .foregroundColor(Pulse.textSecondary)
                     .padding(.horizontal, 12)
@@ -1021,9 +1021,9 @@ struct ExerciseCardView: View {
             } label: {
                 // Opens a sheet, not an inline expansion: no chevron, a tools icon instead.
                 HStack(spacing: 6) {
-                    Image(systemName: "wrench.and.screwdriver").font(.pulse(size: 12, weight: .semibold))
+                    Image(systemName: "wrench.and.screwdriver").font(.pulse(.caption))
                     Text(verbatim: moreSummary)
-                        .font(.pulse(size: 13, weight: .semibold))
+                        .font(.pulse(.caption))
                         .lineLimit(1)
                 }
                 .foregroundColor(Pulse.textSecondary)
@@ -1052,24 +1052,24 @@ struct ExerciseCardView: View {
 
         HStack(spacing: 4) {
             Image(systemName: hasProgression ? "arrow.up.right" : "arrow.right")
-                .font(.pulse(size: 7, weight: .black))
+                .font(.pulse(size: 13, weight: .black))
                 .foregroundColor(hasProgression ? Pulse.positive : Pulse.textTertiary)
 
             if prev.rawWeightKg > 0 {
                 Text("\(formatWeight(displayWeight))\(weightUnit) × \(prev.reps)")
-                    .font(.pulse(size: 9, weight: .semibold, design: .rounded))
+                    .font(.pulse(size: 13, weight: .semibold, design: .rounded))
                     .foregroundColor(hasProgression ? Pulse.positive : Pulse.textSecondary)
                     .monospacedDigit()
             } else {
                 // Bodyweight / timed exercises — show reps only
                 Text("\(prev.reps) reps")
-                    .font(.pulse(size: 9, weight: .semibold, design: .rounded))
+                    .font(.pulse(size: 13, weight: .semibold, design: .rounded))
                     .foregroundColor(hasProgression ? Pulse.positive : Pulse.textSecondary)
             }
 
             if hasProgression {
                 Text("↑")
-                    .font(.pulse(size: 8, weight: .black))
+                    .font(.pulse(size: 13, weight: .black))
                     .foregroundColor(Pulse.positive)
             }
         }
@@ -1102,7 +1102,7 @@ enum SetTableLayout {
     static let check: CGFloat = 44
     static let gap: CGFloat = 6
     static let sidePadding: CGFloat = 10
-    static let fieldHeight: CGFloat = 40
+    static let fieldHeight: CGFloat = 44
     /// Width taken by the SET + PREV columns and the gap between them.
     static var leadingSlot: CGFloat { setCol + gap + prev }
 }
@@ -1158,7 +1158,7 @@ struct SetRowView: View {
         switch setState.setType {
         case .working: return setState.isCompleted ? sessionColor : (isNextSetToLog ? Pulse.textPrimary : Pulse.textSecondary)
         case .warmup: return Pulse.nutrition
-        case .dropSet: return Pulse.critical
+        case .dropSet: return Pulse.vitals
         case .amrap: return Pulse.ai
         }
     }
@@ -1245,13 +1245,13 @@ struct SetRowView: View {
                 Text(verbatim: text)
                     .font(.pulse(size: 17, weight: isFocused ? .bold : .semibold))
                     .monospacedDigit()
-                    .foregroundColor(setState.isCompleted ? Pulse.textSecondary : Pulse.textPrimary)
+                    .foregroundColor(Pulse.textPrimary)
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
                 if let badge {
                     Text(verbatim: badge)
-                        .font(.pulse(size: 11, weight: .bold, design: .rounded))
-                        .foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                        .foregroundColor(Pulse.textSecondary)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: SetTableLayout.fieldHeight)
@@ -1307,7 +1307,7 @@ struct SetRowView: View {
                 Haptics.light()
             } label: {
                 Text(setTypeLabel)
-                    .font(.pulse(size: setState.setType == .working ? 16 : 12, weight: .bold))
+                    .font(.pulse(size: setState.setType == .working ? 16 : 13, weight: .bold))
                     .monospacedDigit()
                     .foregroundColor(setTypeColor)
                     .minimumScaleFactor(0.7)
@@ -1328,10 +1328,10 @@ struct SetRowView: View {
                         Haptics.light()
                     } label: {
                         Text(verbatim: prevText)
-                            .font(.pulse(size: 12))
+                            .font(.pulse(.caption))
                             .monospacedDigit()
-                            .foregroundColor(Pulse.textTertiary)
-                            .minimumScaleFactor(0.7)
+                            .foregroundColor(Pulse.textSecondary)
+                            .minimumScaleFactor(0.85)
                             .lineLimit(1)
                             .frame(width: SetTableLayout.prev, height: SetTableLayout.fieldHeight)
                             .contentShape(Rectangle())
@@ -1340,8 +1340,8 @@ struct SetRowView: View {
                     .accessibilityLabel(Tr.f("Last time %@. Double tap to use it", prevText))
                 } else {
                     Text("—")
-                        .font(.pulse(size: 12))
-                        .foregroundColor(Pulse.textTertiary.opacity(0.5))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .frame(width: SetTableLayout.prev, height: SetTableLayout.fieldHeight)
                         .accessibilityHidden(true)
                 }
@@ -1363,15 +1363,15 @@ struct SetRowView: View {
             // Done check — the ONLY trailing control, so every row has equal width.
             Button(action: toggleCheck) {
                 Image(systemName: setState.isCompleted ? "checkmark.circle.fill" : "circle")
-                    .font(.pulse(size: 26, weight: .medium))
-                    .foregroundColor(setState.isCompleted ? sessionColor : (isFocused ? sessionColor.opacity(0.8) : Pulse.textTertiary.opacity(0.6)))
+                    .font(.pulse(size: 24, weight: .medium))
+                    .foregroundColor(setState.isCompleted ? sessionColor : (isFocused ? sessionColor : Pulse.textTertiary))
                     .frame(width: SetTableLayout.check, height: SetTableLayout.check)
                     .contentShape(Rectangle())
             }
             .buttonStyle(PulsePress())
             .accessibilityLabel(setState.isCompleted ? Tr.f("Undo set %d", setState.setNumber) : Tr.f("Mark set %d done", setState.setNumber))
         }
-        .opacity(isUpcoming ? 0.7 : 1)
+        .opacity(1)
     }
 
     /// Compact −/+ pairs sitting directly under the focused row's own columns
@@ -1395,11 +1395,11 @@ struct SetRowView: View {
                         vm.pushWatchSnapshot()
                     } label: {
                         Text("Same ✓")
-                            .font(.pulse(size: 12, weight: .bold))
-                            .foregroundColor(sessionColor)
+                            .font(.pulse(size: 17, weight: .bold))
+                            .foregroundColor(Pulse.text(on: sessionColor))
                             .minimumScaleFactor(0.7)
                             .lineLimit(1)
-                            .frame(width: showsPrev ? SetTableLayout.leadingSlot : SetTableLayout.setCol, height: 40)
+                            .frame(width: showsPrev ? SetTableLayout.leadingSlot : SetTableLayout.setCol, height: 48)
                             .background(sessionColor.opacity(0.10))
                             .clipShape(Capsule())
                             .contentShape(Capsule())
@@ -1440,12 +1440,12 @@ struct SetRowView: View {
     private func stepButton(_ title: String, a11y: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(verbatim: title)
-                .font(.pulse(size: 13, weight: .semibold))
+                .font(.pulse(size: 17, weight: .semibold))
                 .monospacedDigit()
-                .foregroundColor(sessionColor)
+                .foregroundColor(Pulse.text(on: sessionColor))
                 .minimumScaleFactor(0.7)
                 .lineLimit(1)
-                .frame(maxWidth: .infinity, minHeight: 40)
+                .frame(maxWidth: .infinity, minHeight: 48)
                 .contentShape(Rectangle())
         }
         .buttonStyle(PulsePress())
@@ -1457,7 +1457,7 @@ struct SetRowView: View {
         if isFocused { return sessionColor.opacity(0.07) }
         switch setState.setType {
         case .warmup: return Pulse.nutrition.opacity(0.05)
-        case .dropSet: return Pulse.critical.opacity(0.05)
+        case .dropSet: return Pulse.vitals.opacity(0.05)
         case .amrap: return Pulse.ai.opacity(0.05)
         case .working: return Color.clear
         }
@@ -1477,8 +1477,8 @@ struct SetRowView: View {
                 HStack(spacing: 8) {
                     if isPR {
                         Text("PR")
-                            .font(.pulse(size: 11, weight: .black))
-                            .foregroundColor(.white)
+                            .font(.pulse(size: 13, weight: .black))
+                            .foregroundColor(Pulse.onFill)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(Pulse.positive)
@@ -1486,12 +1486,12 @@ struct SetRowView: View {
                     }
                     if let est = SetStatText.estimatedOneRM(weightKg: setState.weightKg, reps: setState.reps, showsWeight: showsWeight, useLbs: useLbs) {
                         Text(verbatim: est)
-                            .font(.pulse(size: 11, weight: .semibold))
-                            .foregroundColor(Pulse.hydration)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                     if let hr = SetStatText.heartRateLine(peak: setState.peakHR, avg: setState.avgHR) {
                         Text(verbatim: hr)
-                            .font(.pulse(size: 11, weight: .semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -1532,9 +1532,9 @@ struct SetRowView: View {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.pulse(size: 14, weight: .bold))
                         Text("Done")
-                            .font(.pulse(size: 12, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                     }
-                    .foregroundColor(.white)
+                    .foregroundColor(Pulse.onFill)
                     .padding(.leading, 12)
                 }
 
@@ -1827,7 +1827,7 @@ struct LiveSetView: View {
                         HStack(spacing: 6) {
                             if let tag = setTag {
                                 Text(verbatim: tag)
-                                    .font(.pulse(size: 10, weight: .bold))
+                                    .font(.pulse(size: 13, weight: .bold))
                                     .foregroundColor(Pulse.textSecondary)
                             }
                             Text(verbatim: valueText)
@@ -1838,28 +1838,28 @@ struct LiveSetView: View {
                                 .minimumScaleFactor(0.8)
                             if isPR {
                                 Text("PR")
-                                    .font(.pulse(size: 10, weight: .black))
-                                    .foregroundColor(.white)
+                                    .font(.pulse(size: 13, weight: .black))
+                                    .foregroundColor(Pulse.onFill)
                                     .padding(.horizontal, 6).padding(.vertical, 2)
                                     .background(Pulse.positive)
                                     .clipShape(Capsule())
                             }
                             if let label = rpeLabel {
                                 Text(verbatim: label)
-                                    .font(.pulse(size: 11, weight: .medium))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                             Spacer(minLength: 4)
                             if let est = SetStatText.estimatedOneRM(weightKg: setState.weightKg, reps: setState.reps, showsWeight: showsWeight, useLbs: useLbs) {
                                 Text(verbatim: est)
-                                    .font(.pulse(size: 11, weight: .medium))
-                                    .foregroundColor(Pulse.hydration)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.textSecondary)
                                     .lineLimit(1)
                             }
                         }
                         if let hr = SetStatText.heartRateLine(peak: setState.peakHR, avg: setState.avgHR) {
                             Text(verbatim: hr)
-                                .font(.pulse(size: 11, weight: .medium))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
@@ -1905,16 +1905,16 @@ struct LiveSetView: View {
             HStack(spacing: 10) {
                 Text(verbatim: setTag ?? "\(setState.setNumber)")
                     .font(.pulse(size: 13, weight: .bold))
-                    .foregroundColor(Pulse.textTertiary)
+                    .foregroundColor(Pulse.textSecondary)
                     .frame(width: 28)
                 Text(verbatim: valueText)
-                    .font(.pulse(size: 14, weight: .medium, design: .rounded))
+                    .font(.pulse(size: 15, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundColor(Pulse.textSecondary)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 8)
-            .frame(minHeight: 40)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -1965,7 +1965,7 @@ struct LiveSetView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     Text(verbatim: caption)
-                        .font(.pulse(size: 11, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .lineLimit(1)
                 }
@@ -1982,7 +1982,7 @@ struct LiveSetView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text(verbatim: Tr.f(exercise.measurement == .timed ? "Aim %@ s" : "Aim %@ reps", exercise.repRange.display))
-                    .font(.pulse(size: 12, weight: .semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                 Spacer(minLength: 4)
                 if canRepeat {
@@ -2027,7 +2027,7 @@ struct LiveSetView: View {
                 HStack(spacing: 4) {
                     if (previous?.incrementKg ?? 0) > 0 {
                         Image(systemName: "arrow.up.right")
-                            .font(.pulse(size: 11, weight: .black))
+                            .font(.pulse(size: 13, weight: .black))
                             .foregroundColor(Pulse.positive)
                             .accessibilityHidden(true)
                     }
@@ -2037,9 +2037,9 @@ struct LiveSetView: View {
                                 .multilineTextAlignment(.leading)
                                 .lineLimit(2)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Image(systemName: "chevron.right").font(.pulse(size: 10, weight: .bold))
+                            Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold))
                         }
-                        .font(.pulse(size: 12, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -2049,7 +2049,7 @@ struct LiveSetView: View {
                     if reason != nil {
                         Button { showWhy = true; Haptics.light() } label: {
                             Image(systemName: "info.circle")
-                                .font(.pulse(size: 14))
+                                .font(.pulse(.bodySm))
                                 .foregroundColor(Pulse.textTertiary)
                                 .frame(width: 44, height: 44)
                                 .contentShape(Rectangle())
@@ -2057,7 +2057,7 @@ struct LiveSetView: View {
                         .accessibilityLabel("Why this weight?")
                         .popover(isPresented: $showWhy) {
                             Text(verbatim: reason ?? "")
-                                .font(.pulse(size: 14))
+                                .font(.pulse(.bodySm))
                                 .padding(16)
                                 .frame(width: 280, alignment: .leading)
                                 .presentationCompactAdaptation(.popover)
@@ -2113,7 +2113,7 @@ struct ExerciseMoreSheet: View {
     private func card<C: View>(_ title: LocalizedStringKey, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
-                .font(.pulse(size: 11, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .tracking(0.6)
                 .foregroundColor(Pulse.textTertiary)
             content()
@@ -2134,7 +2134,7 @@ struct ExerciseMoreSheet: View {
                     .font(.pulse(size: 14, weight: .semibold))
                     .frame(width: 24)
                 Text(title)
-                    .font(.pulse(size: 15, weight: .medium))
+                    .font(.pulse(.bodySm))
                 Spacer(minLength: 0)
             }
             .foregroundColor(tint ?? Pulse.textPrimary)
@@ -2160,7 +2160,7 @@ struct ExerciseMoreSheet: View {
         return Button { setNextSetType(type) } label: {
             Text(title)
                 .font(.pulse(size: 13, weight: selected ? .bold : .semibold))
-                .foregroundColor(selected ? .white : color)
+                .foregroundColor(selected ? Pulse.onFill : Pulse.text(on: color))
                 .minimumScaleFactor(0.7)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, minHeight: 44)
@@ -2180,7 +2180,7 @@ struct ExerciseMoreSheet: View {
                     card("NOTE") {
                         if let prev = vm.previousData(for: exercise), !prev.note.isEmpty {
                             Text(verbatim: Tr.f("Last time: %@", prev.note))
-                                .font(.pulse(size: 12))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         HStack(spacing: 8) {
@@ -2189,7 +2189,7 @@ struct ExerciseMoreSheet: View {
                                 get: { state?.note ?? "" },
                                 set: { vm.updateNote(exerciseId: exercise.id, note: $0) }
                             ))
-                            .font(.pulse(size: 15))
+                            .font(.pulse(.bodySm))
                             .foregroundColor(Pulse.textPrimary)
                             .frame(minHeight: 44)
                         }
@@ -2205,7 +2205,7 @@ struct ExerciseMoreSheet: View {
                                     prev.cablePosition.map { "\($0.displayName) cable" }
                                 ].compactMap { $0 }
                                 Text(verbatim: Tr.f("Last time: %@", parts.joined(separator: " · ")))
-                                    .font(.pulse(size: 12))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                             CableVariantPicker(
@@ -2223,12 +2223,12 @@ struct ExerciseMoreSheet: View {
                     card("SETS") {
                         if nextIndex != nil {
                             Text("Type of your next set")
-                                .font(.pulse(size: 12))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                             HStack(spacing: 8) {
                                 typeChip("Working", .working, color: sessionColor)
                                 typeChip("Warm-up", .warmup, color: Pulse.nutrition)
-                                typeChip("Drop", .dropSet, color: Pulse.critical)
+                                typeChip("Drop", .dropSet, color: Pulse.vitals)
                                 typeChip("AMRAP", .amrap, color: Pulse.ai)
                             }
                         }
@@ -2291,11 +2291,11 @@ struct ExerciseMoreSheet: View {
                                 } label: {
                                     HStack(spacing: 10) {
                                         Image(systemName: "arrow.triangle.2.circlepath")
-                                            .font(.pulse(size: 13))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(sessionColor)
                                             .frame(width: 24)
                                         Text(verbatim: alt)
-                                            .font(.pulse(size: 15, weight: .medium))
+                                            .font(.pulse(.bodySm))
                                             .foregroundColor(Pulse.textPrimary)
                                         Spacer(minLength: 0)
                                     }
@@ -2319,9 +2319,9 @@ struct ExerciseMoreSheet: View {
                                     .font(.pulse(size: 15, weight: .semibold))
                                 Spacer()
                                 Image(systemName: showGuide ? "chevron.up" : "chevron.down")
-                                    .font(.pulse(size: 12, weight: .bold))
+                                    .font(.pulse(size: 13, weight: .bold))
                             }
-                            .foregroundColor(Pulse.hydration)
+                            .foregroundColor(Pulse.hydrationText)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                         }
@@ -2343,7 +2343,7 @@ struct ExerciseMoreSheet: View {
                                 }
                                 if !exercise.progressionNote.isEmpty {
                                     Text(verbatim: exercise.progressionNote)
-                                        .font(.footnote)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textSecondary)
                                 }
                             }
@@ -2353,8 +2353,8 @@ struct ExerciseMoreSheet: View {
                             FormGuideButton(exerciseName: exercise.name, tint: sessionColor)
                             Button { showInfo = true } label: {
                                 Text("Full details & muscles")
-                                    .font(.pulse(size: 13, weight: .semibold))
-                                    .foregroundColor(Pulse.hydration)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.aiText)
                                     .frame(minHeight: 44)
                             }
                             Spacer(minLength: 0)
@@ -2389,8 +2389,8 @@ struct RPEChipSelector: View {
     private let options: [Option] = [
         Option(label: "Easy", value: 7, color: Pulse.positive),
         Option(label: "Solid", value: 8, color: Pulse.nutrition),
-        Option(label: "Hard", value: 9, color: Pulse.critical),
-        Option(label: "Max", value: 10, color: Pulse.critical)
+        Option(label: "Hard", value: 9, color: Pulse.energy),
+        Option(label: "Max", value: 10, color: Pulse.vitals)
     ]
 
     private func isSelected(_ o: Option) -> Bool {
@@ -2401,13 +2401,13 @@ struct RPEChipSelector: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 2) {
                 Text(verbatim: Tr.t("Effort (RPE)"))
-                    .font(.pulse(size: 11, weight: .semibold))
-                    .foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
                 Button { showWhy = true } label: {
                     Image(systemName: "info.circle")
-                        .font(.pulse(size: 12))
-                        .foregroundColor(Pulse.textTertiary)
-                        .frame(width: 44, height: 28)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
+                        .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel("What is effort?")
@@ -2430,7 +2430,7 @@ struct RPEChipSelector: View {
                     } label: {
                         Text(verbatim: Tr.t(o.label))
                             .font(.pulse(size: 13, weight: isSelected(o) ? .bold : .semibold))
-                            .foregroundColor(isSelected(o) ? .white : o.color)
+                            .foregroundColor(isSelected(o) ? Pulse.onFill : Pulse.text(on: o.color))
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .background(isSelected(o) ? o.color : o.color.opacity(0.12))
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -2461,10 +2461,10 @@ struct CableVariantPicker: View {
             // Attachment row
             HStack(spacing: 6) {
                 Image(systemName: "wrench.and.screwdriver")
-                    .font(.pulse(size: 9))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                 Text("ATTACH")
-                    .font(.pulse(size: 9, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
                     .tracking(0.5)
 
@@ -2488,10 +2488,10 @@ struct CableVariantPicker: View {
             // Position row
             HStack(spacing: 6) {
                 Image(systemName: "slider.vertical.3")
-                    .font(.pulse(size: 9))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                 Text("HEIGHT")
-                    .font(.pulse(size: 9, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
                     .tracking(0.5)
 
@@ -2519,13 +2519,14 @@ struct CableVariantPicker: View {
         Button(action: action) {
             HStack(spacing: 3) {
                 Image(systemName: icon)
-                    .font(.pulse(size: 8))
+                    .font(.pulse(.caption))
                 Text(label)
-                    .font(.pulse(size: 10, weight: isSelected ? .bold : .medium))
+                    .font(.pulse(size: 13, weight: isSelected ? .bold : .medium))
             }
-            .foregroundColor(isSelected ? .white : Pulse.textSecondary)
+            .foregroundColor(isSelected ? Pulse.onFill : Pulse.textSecondary)
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
+            .frame(minHeight: 44)
             .background(isSelected ? color : Pulse.surfaceFallback)
             .clipShape(Capsule())
             .contentShape(Capsule())

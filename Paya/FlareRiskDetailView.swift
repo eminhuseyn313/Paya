@@ -30,21 +30,21 @@ struct FlareRiskDetailView: View {
                                 .fill(assessment.level.color.opacity(0.15))
                                 .frame(width: 56, height: 56)
                             Image(systemName: assessment.level.icon)
-                                .font(.title2)
+                                .font(.pulse(size: 22, weight: .semibold))
                                 .foregroundColor(assessment.level.color)
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Flare Risk · \(Tr.t(assessment.level.displayName))")
-                                .font(.headline)
+                                .font(.pulse(.headline))
                             Text("Score \(assessment.score)/100 — \(Tr.t(assessment.confidence.displayName))")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         Spacer()
                     }
 
                     Text(assessment.recommendation)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .padding(14)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(assessment.level.color.opacity(0.1))
@@ -56,30 +56,30 @@ struct FlareRiskDetailView: View {
 
                     if assessment.factors.isEmpty {
                         Text("Nothing stands out today — this score reflects normal ranges across the board.")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     } else {
                         Text("WHY")
-                            .font(.caption.weight(.bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textTertiary)
 
                         VStack(spacing: 10) {
                             ForEach(assessment.factors) { factor in
                                 HStack(spacing: 12) {
                                     Image(systemName: factor.icon)
-                                        .font(.subheadline)
+                                        .font(.pulse(.bodySm))
                                         .foregroundColor(severityColor(factor.severity))
                                         .frame(width: 28)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(factor.name)
-                                            .font(.subheadline.weight(.semibold))
+                                            .font(.pulse(size: 15, weight: .semibold))
                                         Text(factor.observation)
-                                            .font(.caption)
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                         if let locationLabel, factor.name == "Air Quality" || factor.name == "Barometric Pressure" || factor.name == "Fine Particulates" {
                                             Text("Near \(locationLabel)")
-                                                .font(.caption2)
-                                                .foregroundColor(Pulse.textTertiary.opacity(0.7))
+                                                .font(.pulse(.caption))
+                                                .foregroundColor(Pulse.textTertiary)
                                         }
                                     }
                                     Spacer()
@@ -89,8 +89,8 @@ struct FlareRiskDetailView: View {
                         }
                     }
 
-                    Text("\(assessment.confidence.subtitle) — this is pattern-spotting from your own data, not a diagnosis.")
-                        .font(.caption2)
+                    Text("\(assessment.confidence.subtitle) — this is pattern-spotting from your own data. Estimate, not medical.")
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .padding(16)
@@ -122,19 +122,19 @@ struct FlareRiskDetailView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: "chart.line.uptrend.xyaxis")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.ai)
                 Text("NEXT 24-48H")
-                    .font(.caption.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
                 Spacer()
                 Text(forecast.trajectory.rawValue)
-                    .font(.caption.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(trajectoryColor(forecast.trajectory))
             }
 
             Text(forecast.summary)
-                .font(.subheadline)
+                .font(.pulse(.bodySm))
                 .fixedSize(horizontal: false, vertical: true)
 
             if !forecast.drivers.isEmpty {
@@ -142,14 +142,14 @@ struct FlareRiskDetailView: View {
                     ForEach(forecast.drivers) { driver in
                         HStack(spacing: 8) {
                             Image(systemName: driver.icon)
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.warning)
                                 .frame(width: 18)
                             Text(driver.label)
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(size: 13, weight: .semibold))
                             Spacer()
                             Text(driver.detail)
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -158,7 +158,7 @@ struct FlareRiskDetailView: View {
             }
 
             Text(forecast.confidence.subtitle)
-                .font(.caption2)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .payaCard(padding: 14)
@@ -166,7 +166,7 @@ struct FlareRiskDetailView: View {
 
     private func trajectoryColor(_ trajectory: FlareForecastEngine.Trajectory) -> Color {
         switch trajectory {
-        case .worsening: return Pulse.critical
+        case .worsening: return Pulse.warning
         case .stable: return Pulse.textTertiary
         case .improving: return Pulse.positive
         }
@@ -176,7 +176,7 @@ struct FlareRiskDetailView: View {
         switch severity {
         case 0...1: return Pulse.warning
         case 2: return Color(hex: "EA580C")
-        default: return Pulse.critical
+        default: return Pulse.warning
         }
     }
 }

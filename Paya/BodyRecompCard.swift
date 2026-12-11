@@ -32,10 +32,10 @@ struct BodyRecompCard: View {
                         Image(systemName: "arrow.up.and.down.circle.fill")
                             .foregroundColor(Pulse.ai)
                         Text("Body Recomposition")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text(a.statusLabel)
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(.white)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
@@ -52,12 +52,12 @@ struct BodyRecompCard: View {
                         recompMetric(
                             title: "Strength Δ",
                             value: String(format: "%+.1f%%", a.strengthChange),
-                            color: a.strengthChange > 0 ? Pulse.positive : Pulse.critical
+                            color: a.strengthChange > 0 ? Pulse.positive : Pulse.warning
                         )
                         recompMetric(
                             title: "Est. Lean Δ",
                             value: String(format: "%+.1f %@", useLbs ? a.estimatedLeanChange * 2.20462 : a.estimatedLeanChange, unit),
-                            color: a.estimatedLeanChange > 0 ? Pulse.hydration : Pulse.critical
+                            color: a.estimatedLeanChange > 0 ? Pulse.hydration : Pulse.warning
                         )
                     }
 
@@ -89,36 +89,36 @@ struct BodyRecompCard: View {
                         .chartXAxis {
                             AxisMarks {
                                 AxisValueLabel()
-                                    .font(.pulse(size: 8))
+                                    .font(.pulse(.caption))
                             }
                         }
                         .chartYAxis {
                             AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) {
                                 AxisValueLabel()
-                                    .font(.pulse(size: 8))
+                                    .font(.pulse(.caption))
                             }
                         }
 
                         HStack(spacing: 12) {
                             HStack(spacing: 3) {
                                 Circle().fill(Pulse.nutrition).frame(width: 5, height: 5)
-                                Text("Weight").font(.pulse(size: 8)).foregroundColor(Pulse.textTertiary)
+                                Text("Weight").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                             }
                             HStack(spacing: 3) {
                                 Circle().fill(Pulse.hydration).frame(width: 5, height: 5)
-                                Text("Est. Lean Mass").font(.pulse(size: 8)).foregroundColor(Pulse.textTertiary)
+                                Text("Est. Lean Mass").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                             }
                         }
                     }
 
                     Text(a.insight)
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Text("Estimate based on Katch-McArdle proxy: strength gains with stable weight suggest lean tissue accretion (Schoenfeld 2010). Not a DEXA replacement.")
-                        .font(.pulse(size: 8))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
                 .payaCard(padding: 14)
             }
@@ -129,10 +129,10 @@ struct BodyRecompCard: View {
     private func recompMetric(title: String, value: String, color: Color) -> some View {
         VStack(spacing: 3) {
             Text(value)
-                .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                .font(.pulse(size: 15, weight: .bold))
                 .foregroundColor(color)
             Text(title)
-                .font(.pulse(size: 8, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -236,7 +236,7 @@ struct BodyRecompCard: View {
             insight = "Losing weight while maintaining or gaining strength — ideal cut. Muscle preservation looks good."
         } else if weightChange < -1 && strengthChange <= 0 {
             status = .caution
-            insight = "Weight and strength both declining. Consider increasing protein intake and reducing calorie deficit to preserve muscle."
+            insight = "Weight and strength both declining. Consider more protein and a little more food to protect muscle."
         } else {
             status = .maintaining
             insight = "Maintaining current body composition. To drive change, adjust calorie intake or training volume."
@@ -280,7 +280,7 @@ private struct RecompAnalysis {
         case .recomping: return Pulse.ai
         case .bulking: return Pulse.hydration
         case .cutting: return Pulse.positive
-        case .caution: return Pulse.critical
+        case .caution: return Pulse.warning
         case .maintaining: return Pulse.nutrition
         }
     }

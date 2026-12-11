@@ -48,10 +48,10 @@ struct LastSessionCard: View {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundColor(Pulse.positive)
                 Text("Last Session")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text(daysAgo)
-                    .font(.caption2.weight(.semibold))
+                    .font(.pulse(size: 13, weight: .semibold))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -79,7 +79,7 @@ struct LastSessionCard: View {
                 HStack(spacing: 6) {
                     ForEach(topExercises, id: \.self) { name in
                         Text(name)
-                            .font(.pulse(size: 9, weight: .semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
@@ -97,14 +97,14 @@ struct LastSessionCard: View {
         VStack(spacing: 2) {
             HStack(spacing: 3) {
                 Image(systemName: icon)
-                    .font(.pulse(size: 8))
+                    .font(.pulse(.caption))
                     .foregroundColor(Color(hex: color))
                 Text(value)
                     .font(.pulse(size: 15, weight: .bold, design: .rounded))
                     .monospacedDigit()
             }
             Text(unit)
-                .font(.pulse(size: 8))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }

@@ -37,14 +37,14 @@ struct SessionShareSheet: View {
                     HStack(spacing: 8) {
                         Button { shuffle() } label: {
                             Label("Surprise me", systemImage: "shuffle")
-                                .font(.footnote.weight(.bold))
+                                .font(.pulse(.caption))
                                 .padding(.horizontal, 14).padding(.vertical, 8)
-                                .background(Pulse.ai).foregroundColor(.white).clipShape(Capsule())
+                                .background(Pulse.ai).foregroundColor(Pulse.onFill).clipShape(Capsule())
                         }
                         Spacer()
                         ForEach(ShareTone.allCases) { t in
                             Button { changeTone(t) } label: {
-                                Text(t.title).font(.caption.weight(.semibold))
+                                Text(t.title).font(.pulse(.caption))
                                     .padding(.horizontal, 10).padding(.vertical, 6)
                                     .background(tone == t ? Pulse.hydration : Pulse.surfaceFallback)
                                     .foregroundColor(tone == t ? .white : Pulse.textSecondary).clipShape(Capsule())
@@ -59,7 +59,7 @@ struct SessionShareSheet: View {
                                     renderTheme()
                                 } label: {
                                     Text(t.title)
-                                        .font(.footnote.weight(.semibold))
+                                        .font(.pulse(.caption))
                                         .padding(.horizontal, 14).padding(.vertical, 8)
                                         .background(theme == t ? Pulse.hydration : Pulse.surfaceFallback)
                                         .foregroundColor(theme == t ? .white : Pulse.textSecondary)
@@ -81,7 +81,7 @@ struct SessionShareSheet: View {
                         ) {
                             Label("Share workout", systemImage: "square.and.arrow.up")
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundColor(.white)
+                                .foregroundColor(Pulse.onFill)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
                                 .background(Pulse.hydration)

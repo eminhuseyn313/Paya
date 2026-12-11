@@ -59,22 +59,19 @@ struct PulseDashboardView: View {
 
     /// True only when a real readiness/recovery value exists. `readinessScore`
     /// coerces nil to 0, so every "is it low/high" check MUST gate on this
-    /// first — otherwise a user with no data reads as "Recovery day / 0".
+    /// first — otherwise a user with no data reads as a score of 0.
     private var hasReadiness: Bool {
         viewModel.readiness != nil || viewModel.recoveryScore != nil
     }
 
 
     private var readinessBand: String {
-        Tr.t(viewModel.readiness?.band.rawValue ?? (readinessScore >= 80 ? "Primed" : readinessScore >= 60 ? "Steady" : readinessScore >= 40 ? "Caution" : "Recover"))
+        hasReadiness ? Pulse.state(.recovery, Double(readinessScore)).label : Tr.t("No data yet")
     }
 
     private var stateColor: Color {
         if !hasReadiness { return Pulse.textTertiary }
-        if readinessScore >= 80 { return Pulse.positive }
-        if readinessScore >= 60 { return Pulse.recovery }
-        if readinessScore >= 40 { return Pulse.warning }
-        return Pulse.critical
+        return Pulse.scoreTint(.recovery, Double(readinessScore))
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -419,12 +416,12 @@ struct PulseDashboardView: View {
                             .frame(width: 44, height: 44)
                         Text(profileInitials)
                             .font(.pulse(size: 16, weight: .bold, design: .rounded))
-                            .foregroundColor(Pulse.ai)
+                            .foregroundColor(Pulse.aiText)
                     }
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(greetingText)
-                            .font(.pulse(size: 14, weight: .medium))
+                            .font(.pulse(size: 15, weight: .medium))
                             .foregroundColor(Pulse.textTertiary)
                         HStack(spacing: 8) {
                             Text(appState.profile.name.isEmpty ? "Athlete" : appState.profile.name.components(separatedBy: " ").first ?? "Athlete")
@@ -453,10 +450,10 @@ struct PulseDashboardView: View {
                     if unreadNotificationCount > 0 {
                         Text("\(min(unreadNotificationCount, 99))")
                             .font(.pulse(size: 13, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(Pulse.onFill)
                             .padding(.horizontal, 4)
                             .padding(.vertical, 1)
-                            .background(Pulse.critical)
+                            .background(Pulse.hydration)
                             .clipShape(Capsule())
                             .offset(x: 4, y: -2)
                     }
@@ -562,7 +559,7 @@ struct PulseDashboardView: View {
         // is more urgent, not just today's snapshot, or the leading-
         // indicator case would show as a bland "low risk" card.
         let isForecastLed = assessment.level == .low && forecast?.trajectory == .worsening
-        let color = assessment.level == .high ? Pulse.critical
+        let color = assessment.level == .high ? Pulse.hydration
             : (assessment.level == .low && isForecastLed) ? Pulse.warning
             : Pulse.warning
 
@@ -573,14 +570,14 @@ struct PulseDashboardView: View {
                     .foregroundColor(color)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text((isForecastLed ? Tr.t("Flare risk rising") : Tr.f("Flare risk: %@", Tr.t(assessment.level.displayName)))
+                    Text((isForecastLed ? Tr.t("A flare may be more likely soon") : Tr.t("A flare may be more likely today"))
                          + (assessment.confidence == .learning ? " · " + Tr.t("early estimate") : ""))
                         .font(.pulse(size: 15, weight: .bold))
                         .foregroundColor(Pulse.textPrimary)
                     Text(isForecastLed
                          ? (forecast?.summary ?? "")
                          : (assessment.recommendation.components(separatedBy: ".").first ?? ""))
-                        .font(.pulse(size: 13))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                         .lineLimit(2)
                 }
@@ -671,7 +668,7 @@ struct PulseDashboardView: View {
                                     .font(.pulse(size: 15, weight: .bold))
                                     .foregroundColor(Pulse.textPrimary)
                                 Text(topWarning.map { $0.title } ?? Tr.f("%lld personalized rules active", report.totalCount))
-                                    .font(.pulse(size: 13))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textSecondary)
                                     .lineLimit(2)
                             }
@@ -699,8 +696,8 @@ struct PulseDashboardView: View {
                                 } label: {
                                     HStack {
                                         Text("+\(extraCount) more insight\(extraCount == 1 ? "" : "s")")
-                                            .font(.pulse(size: 13, weight: .semibold))
-                                            .foregroundColor(Pulse.ai)
+                                            .font(.pulse(.caption))
+                                            .foregroundColor(Pulse.aiText)
                                         Spacer()
                                     }
                                     .frame(minHeight: 44)
@@ -720,7 +717,7 @@ struct PulseDashboardView: View {
 
         return HStack(alignment: .top, spacing: 12) {
             Image(systemName: nudge.icon)
-                .font(.pulse(size: 14, weight: .semibold))
+                .font(.pulse(size: 15, weight: .semibold))
                 .foregroundColor(accentColor)
                 .frame(width: 32, height: 32)
                 .background(accentColor.opacity(0.12))
@@ -728,11 +725,11 @@ struct PulseDashboardView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(nudge.title)
-                    .font(.pulse(size: 14, weight: .bold))
+                    .font(.pulse(size: 15, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
 
                 Text(nudge.detail)
-                    .font(.pulse(size: 13))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 

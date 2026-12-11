@@ -23,20 +23,20 @@ struct DigestivePatternCard: View {
                                 .fill(Pulse.hydration.opacity(0.15))
                                 .frame(width: 36, height: 36)
                             Image(systemName: "stomach")
-                                .font(.pulse(size: 14, weight: .semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                                 .foregroundColor(Pulse.hydration)
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Digestive Patterns")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                                 .foregroundColor(Pulse.textPrimary)
                             if isLoading {
                                 Text("Analyzing food × gut data…")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             } else if let r = report {
                                 Text("\(r.patterns.count) pattern\(r.patterns.count == 1 ? "" : "s") · \(r.topTriggers.count) trigger\(r.topTriggers.count == 1 ? "" : "s")")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
@@ -50,13 +50,13 @@ struct DigestivePatternCard: View {
                                     .font(.pulse(size: 18, weight: .black, design: .rounded))
                                     .foregroundColor(scoreColor(r.digestiveScore))
                                 Text("gut score")
-                                    .font(.pulse(size: 7, weight: .bold))
+                                    .font(.pulse(size: 13, weight: .bold))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
 
                         Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(size: 13, weight: .semibold))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -66,9 +66,9 @@ struct DigestivePatternCard: View {
                             ForEach(r.topTriggers.prefix(3)) { trigger in
                                 HStack(spacing: 3) {
                                     Image(systemName: trigger.icon)
-                                        .font(.pulse(size: 7))
+                                        .font(.pulse(.caption))
                                     Text(trigger.label)
-                                        .font(.pulse(size: 8, weight: .medium))
+                                        .font(.pulse(.caption))
                                 }
                                 .foregroundColor(triggerColor(trigger.badOutcomeRate))
                                 .padding(.horizontal, 6)
@@ -99,13 +99,13 @@ struct DigestivePatternCard: View {
         switch score {
         case 80...: return Pulse.positive
         case 50..<80: return Pulse.nutrition
-        default: return Pulse.critical
+        default: return Pulse.warning
         }
     }
 
     private func triggerColor(_ rate: Double) -> Color {
         switch rate {
-        case 0.5...: return Pulse.critical
+        case 0.5...: return Pulse.warning
         case 0.3..<0.5: return Pulse.warning
         default: return Pulse.textTertiary
         }
@@ -160,7 +160,7 @@ struct DigestivePatternDetailView: View {
                         .font(.pulse(size: 28, weight: .black, design: .rounded))
                         .foregroundColor(scoreColor(report.digestiveScore))
                     Text("GUT")
-                        .font(.pulse(size: 8, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -171,7 +171,7 @@ struct DigestivePatternDetailView: View {
                         .font(.pulse(size: 16, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.positive)
                     Text("Ideal days")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Divider().frame(height: 24)
@@ -179,13 +179,13 @@ struct DigestivePatternDetailView: View {
                     Text("\(report.totalTrackedDays)")
                         .font(.pulse(size: 16, weight: .bold, design: .rounded))
                     Text("Tracked days")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
 
             Text("Score = % of days with ideal stool (Bristol 3-4)")
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -195,7 +195,7 @@ struct DigestivePatternDetailView: View {
     private var triggersSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("YOUR TRIGGERS")
-                .font(.caption.weight(.bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             ForEach(report.topTriggers) { trigger in
@@ -205,13 +205,13 @@ struct DigestivePatternDetailView: View {
                             .fill(triggerColor(trigger.badOutcomeRate).opacity(0.12))
                             .frame(width: 32, height: 32)
                         Image(systemName: trigger.icon)
-                            .font(.pulse(size: 13))
+                            .font(.pulse(.caption))
                             .foregroundColor(triggerColor(trigger.badOutcomeRate))
                     }
 
                     VStack(alignment: .leading, spacing: 3) {
                         Text(trigger.label)
-                            .font(.caption.weight(.bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textPrimary)
 
                         GeometryReader { geo in
@@ -226,7 +226,7 @@ struct DigestivePatternDetailView: View {
                         .frame(height: 6)
 
                         Text("\(Int(trigger.badOutcomeRate * 100))% bad outcome rate · \(trigger.occurrences) days")
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
@@ -240,22 +240,22 @@ struct DigestivePatternDetailView: View {
     private var patternsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("PATTERNS")
-                .font(.caption.weight(.bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             ForEach(report.patterns) { pattern in
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 6) {
                         Image(systemName: categoryIcon(pattern.category))
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(toneColor(pattern.tone))
                         Text(pattern.category.rawValue)
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textTertiary)
                             .textCase(.uppercase)
                         Spacer()
                         Text("\(pattern.sampleDays)d")
-                            .font(.pulse(size: 9, design: .monospaced))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -264,13 +264,13 @@ struct DigestivePatternDetailView: View {
                             .font(.pulse(size: 16, weight: .black, design: .rounded))
                             .foregroundColor(toneColor(pattern.tone))
                         Text(pattern.headline)
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(size: 13, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Text(pattern.detail)
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -284,7 +284,7 @@ struct DigestivePatternDetailView: View {
     private var methodologySection: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("HOW THIS WORKS")
-                .font(.caption.weight(.bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             VStack(alignment: .leading, spacing: 5) {
@@ -302,12 +302,12 @@ struct DigestivePatternDetailView: View {
     private func methodRow(_ icon: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: icon)
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .frame(width: 14)
                 .padding(.top, 2)
             Text(text)
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -328,7 +328,7 @@ struct DigestivePatternDetailView: View {
     private func toneColor(_ tone: DigestivePatternEngine.Pattern.Tone) -> Color {
         switch tone {
         case .positive: return Pulse.positive
-        case .negative: return Pulse.critical
+        case .negative: return Pulse.warning
         case .neutral:  return Pulse.textTertiary
         }
     }
@@ -337,13 +337,13 @@ struct DigestivePatternDetailView: View {
         switch score {
         case 80...: return Pulse.positive
         case 50..<80: return Pulse.nutrition
-        default: return Pulse.critical
+        default: return Pulse.warning
         }
     }
 
     private func triggerColor(_ rate: Double) -> Color {
         switch rate {
-        case 0.5...: return Pulse.critical
+        case 0.5...: return Pulse.warning
         case 0.3..<0.5: return Pulse.warning
         default: return Pulse.nutrition
         }

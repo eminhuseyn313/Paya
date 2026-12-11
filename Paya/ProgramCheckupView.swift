@@ -165,7 +165,7 @@ struct ProgramCheckupView: View {
                             addedGapIds.insert(gap.id + gap.targetDayCode)
                             Haptics.success()
                         } label: {
-                            Text(Tr.t("Add")).font(.system(size: 15, weight: .semibold)).foregroundColor(.white)
+                            Text(Tr.t("Add")).font(.system(size: 15, weight: .semibold)).foregroundColor(Pulse.onFill)
                                 .frame(minWidth: 64, minHeight: 44).padding(.horizontal, 6)
                                 .background(Pulse.ai, in: Capsule())
                         }

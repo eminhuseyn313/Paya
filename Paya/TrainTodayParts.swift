@@ -83,11 +83,11 @@ struct TrainWeekStrip: View {
                     if done {
                         Image(systemName: "checkmark")
                             .font(.pulse(size: 13, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(Pulse.onFill)
                     } else {
                         Text("\(cal.component(.day, from: date))")
                             .font(.pulse(size: 13, weight: isToday || isSelected ? .bold : .medium))
-                            .foregroundColor(isSelected ? .white : (isToday ? Pulse.textPrimary : Pulse.textSecondary))
+                            .foregroundColor(isSelected ? Pulse.onFill : (isToday ? Pulse.textPrimary : Pulse.textSecondary))
                     }
                 }
                 .frame(width: 34, height: 34)

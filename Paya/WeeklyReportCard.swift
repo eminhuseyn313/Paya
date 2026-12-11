@@ -22,7 +22,7 @@ struct WeeklyReportCard: View {
                         Image(systemName: "doc.text.fill")
                             .foregroundColor(Pulse.hydration)
                         Text("Weekly Report")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         overallGradeBadge(report.overallGrade)
                     }
@@ -39,11 +39,11 @@ struct WeeklyReportCard: View {
                             ForEach(report.highlights, id: \.self) { highlight in
                                 HStack(alignment: .top, spacing: 6) {
                                     Image(systemName: "checkmark.circle.fill")
-                                        .font(.pulse(size: 10))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.positive)
                                         .padding(.top, 1)
                                     Text(highlight)
-                                        .font(.pulse(size: 10))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textPrimary)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
@@ -53,11 +53,11 @@ struct WeeklyReportCard: View {
                                 ForEach(report.improvements, id: \.self) { improvement in
                                     HStack(alignment: .top, spacing: 6) {
                                         Image(systemName: "arrow.up.circle")
-                                            .font(.pulse(size: 10))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.nutrition)
                                             .padding(.top, 1)
                                         Text(improvement)
-                                            .font(.pulse(size: 10))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textPrimary)
                                             .fixedSize(horizontal: false, vertical: true)
                                     }
@@ -70,8 +70,8 @@ struct WeeklyReportCard: View {
                         withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
                     } label: {
                         Text(expanded ? "Show less" : "See details")
-                            .font(.pulse(size: 10, weight: .semibold))
-                            .foregroundColor(Pulse.hydration)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.hydrationText)
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(PulsePress())
@@ -84,7 +84,7 @@ struct WeeklyReportCard: View {
 
     private func overallGradeBadge(_ grade: String) -> some View {
         Text(grade)
-            .font(.pulse(size: 14, weight: .heavy, design: .rounded))
+            .font(.pulse(size: 15, weight: .heavy, design: .rounded))
             .foregroundColor(.white)
             .frame(width: 32, height: 32)
             .background(colorForGrade(grade))
@@ -94,13 +94,13 @@ struct WeeklyReportCard: View {
     private func gradeColumn(title: String, grade: String, icon: String, color: String) -> some View {
         VStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.pulse(size: 12))
+                .font(.pulse(.caption))
                 .foregroundColor(Color(hex: color))
             Text(grade)
                 .font(.pulse(size: 18, weight: .heavy, design: .rounded))
                 .foregroundColor(colorForGrade(grade))
             Text(title)
-                .font(.pulse(size: 8, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)

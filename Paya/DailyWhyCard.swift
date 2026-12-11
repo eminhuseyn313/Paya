@@ -35,21 +35,21 @@ struct DailyWhyCard: View {
                         HStack(spacing: 8) {
                             Image(systemName: "sparkles").foregroundColor(Pulse.ai)
                             Text("Why today")
-                                .font(.caption.weight(.bold)).foregroundColor(Pulse.ai)
+                                .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.aiText)
                                 .textCase(.uppercase)
                             Spacer()
                             Text(verbatim: "\(top.sampleSize) days")
-                                .font(.caption2).foregroundColor(Pulse.textTertiary)
+                                .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                             Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold)).foregroundColor(Pulse.textTertiary)
+                                .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textTertiary)
                         }
                         Text(advice.headline)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(advice.actionTip)
-                            .font(.footnote)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.positive)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
@@ -58,9 +58,9 @@ struct DailyWhyCard: View {
                             // confirmed in the user's own history (see RecoveryPerformanceEngine).
                             HStack(alignment: .top, spacing: 6) {
                                 Image(systemName: "brain.head.profile")
-                                    .font(.caption).foregroundColor(Pulse.ai)
+                                    .font(.pulse(.caption)).foregroundColor(Pulse.ai)
                                 Text(verbatim: gymNote)
-                                    .font(.caption).foregroundColor(Pulse.textSecondary)
+                                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                                     .multilineTextAlignment(.leading)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -86,7 +86,7 @@ struct DailyWhyCard: View {
                     } label: {
                         Label(started ? "Experiment started" : "Try it for a week",
                               systemImage: started ? "checkmark.circle.fill" : "flask.fill")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(size: 13, weight: .semibold))
                             .foregroundColor(started ? Pulse.positive : Pulse.ai)
                             .padding(.horizontal, 12)
                             .frame(minHeight: 44)

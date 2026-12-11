@@ -30,7 +30,7 @@ struct SleepStagesCard: View {
                 Image(systemName: "bed.double.fill")
                     .foregroundColor(Color(hex: "6366F1"))
                 Text("Sleep Stages")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
             }
 
@@ -39,7 +39,7 @@ struct SleepStagesCard: View {
                     .padding(.vertical, 8)
             } else if deepHours == nil && remHours == nil {
                 Text("No sleep-stage data yet — the Apple Watch tracks this automatically once you sleep with it on.")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(.secondary)
             } else {
                 HStack(spacing: 20) {
@@ -47,13 +47,13 @@ struct SleepStagesCard: View {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(alignment: .lastTextBaseline, spacing: 3) {
                                 Text(String(format: "%.1fh", deepHours))
-                                    .font(.title3.bold())
+                                    .font(.pulse(size: 20, weight: .bold))
                                 Text("(\(deepPercent)%)")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(.secondary)
                             }
                             Text("Deep sleep")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(.secondary)
                         }
                     }
@@ -61,19 +61,19 @@ struct SleepStagesCard: View {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(alignment: .lastTextBaseline, spacing: 3) {
                                 Text(String(format: "%.1fh", remHours))
-                                    .font(.title3.bold())
+                                    .font(.pulse(size: 20, weight: .bold))
                                 Text("(\(remPercent)%)")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(.secondary)
                             }
                             Text("REM sleep")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(.secondary)
                         }
                     }
                 }
                 Text("Deep sleep is when the body concentrates most of its tissue and immune repair — a useful recovery signal beyond raw hours slept.")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

@@ -38,7 +38,7 @@ struct SessionAdvisorCard: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: s.title).font(.pulse(size: 13, weight: .semibold))
                             Text(verbatim: s.reason)
-                                .font(.pulse(size: 11))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -47,19 +47,19 @@ struct SessionAdvisorCard: View {
 
                 if let aiText, !aiText.isEmpty {
                     Text(verbatim: aiText)
-                        .font(.pulse(size: 12))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if aiFailed {
                     Text("AI coach is not available right now.")
-                        .font(.pulse(size: 11))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Button { confirming = true } label: {
                     Label(Tr.t(loading ? "Thinking…" : "Ask AI coach"), systemImage: "sparkles")
                         .font(.pulse(size: 13, weight: .bold))
-                        .foregroundColor(Pulse.ai)
-                        .frame(minHeight: 36)
+                        .foregroundColor(Pulse.aiText)
+                        .frame(minHeight: 44)
                 }
                 .disabled(loading)
             }

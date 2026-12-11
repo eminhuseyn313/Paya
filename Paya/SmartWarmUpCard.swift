@@ -22,20 +22,20 @@ struct SmartWarmUpCard: View {
                             .fill(Pulse.nutrition.opacity(0.12))
                             .frame(width: 32, height: 32)
                         Image(systemName: "figure.flexibility")
-                            .font(.pulse(size: 14))
+                            .font(.pulse(.bodySm))
                             .foregroundColor(Pulse.nutrition)
                     }
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Smart Warm-Up")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                         Text("\(warmupSets.count) sets · ~\(estimatedMinutes) min")
-                            .font(.caption2)
-                            .foregroundColor(Pulse.textTertiary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                     Spacer()
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -46,28 +46,28 @@ struct SmartWarmUpCard: View {
                     ForEach(warmupSets) { set in
                         HStack(spacing: 10) {
                             Text(set.label)
-                                .font(.pulse(size: 10, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.nutrition)
                                 .frame(width: 52, alignment: .leading)
 
                             Text(set.exercise)
-                                .font(.pulse(size: 12, weight: .medium))
+                                .font(.pulse(.caption))
                                 .lineLimit(1)
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
                             if set.weightKg > 0 {
                                 let w = useLbs ? set.weightKg * 2.20462 : set.weightKg
                                 Text(String(format: "%.0f %@", w, useLbs ? "lbs" : "kg"))
-                                    .font(.pulse(size: 11, weight: .semibold, design: .rounded))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textPrimary)
                             } else {
                                 Text("BW")
-                                    .font(.pulse(size: 11, weight: .semibold))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
 
                             Text("×\(set.reps)")
-                                .font(.pulse(size: 11, weight: .semibold, design: .rounded))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .padding(.vertical, 6)
@@ -82,8 +82,8 @@ struct SmartWarmUpCard: View {
                 .clipShape(RoundedRectangle(cornerRadius: 10))
 
                 Text("Based on your working weights. Lighter sets prime the nervous system without fatiguing muscles.")
-                    .font(.pulse(size: 9))
-                    .foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
                     .padding(.top, 2)
             }
         }

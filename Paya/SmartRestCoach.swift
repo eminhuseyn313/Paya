@@ -215,10 +215,10 @@ struct SmartRestHintView: View {
                 HStack(spacing: 6) {
                     Image(systemName: advice.state == .ready ? "checkmark.circle.fill"
                           : (advice.state == .overdue ? "hourglass" : "waveform.path.ecg"))
-                        .font(.pulse(size: 12, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(tint)
                     Text(verbatim: compactLine(advice))
-                        .font(.pulse(size: 12, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(advice.state == .keepResting ? Pulse.textSecondary : tint)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -244,11 +244,11 @@ struct SmartRestHintView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     if advice.state != .keepResting {
                         Text(verbatim: advice.state == .ready ? (advice.isEarly ? Tr.t("Ready: HR recovered") : Tr.t("Ready")) : Tr.t("Overdue"))
-                            .font(.pulse(size: 12, weight: .bold))
+                            .font(.pulse(.caption))
                             .foregroundColor(tint)
                     }
                     Text(verbatim: advice.reason)
-                        .font(.pulse(size: 12, weight: .regular))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -257,10 +257,10 @@ struct SmartRestHintView: View {
                 if advice.state != .keepResting {
                     Button { coach.userStartedNextSet() } label: {
                         Text("Start next set")
-                            .font(.pulse(size: 12, weight: .bold))
-                            .foregroundColor(.white)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.onFill)
                             .padding(.horizontal, 10)
-                            .frame(minHeight: 32)
+                            .frame(minHeight: 44)
                             .background(tint)
                             .clipShape(Capsule())
                     }

@@ -59,7 +59,7 @@ struct WearableHeaderCard: View {
             Text("Connect through Apple Health")
                 .font(.title3.bold())
             Text("Paya can read supported metrics after a device or companion app writes them to Apple Health. Available metrics and sync timing vary by device.")
-                .font(.subheadline)
+                .font(.pulse(.bodySm))
                 .foregroundColor(Pulse.textTertiary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -84,7 +84,7 @@ struct DetectedSourcesCard: View {
                 Image(systemName: "checkmark.seal.fill")
                     .foregroundColor(Color(hex: "059669"))
                 Text("Detected in Apple Health")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
             }
 
@@ -93,7 +93,7 @@ struct DetectedSourcesCard: View {
                     Image(systemName: "info.circle")
                         .foregroundColor(Pulse.textTertiary)
                     Text("No wearable data yet. Follow the walkthrough below to connect your device.")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -108,10 +108,10 @@ struct DetectedSourcesCard: View {
                                 .foregroundColor(Color(hex: "2563EB"))
                                 .frame(width: 24)
                             Text(source.displayName)
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                             Spacer()
                             Image(systemName: "checkmark")
-                                .font(.caption.weight(.bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Color(hex: "059669"))
                         }
                         .padding(10)
@@ -131,11 +131,11 @@ struct LiveWorkoutCapabilityCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("Live workout coaching", systemImage: "applewatch.watchface")
-                .font(.subheadline.weight(.semibold))
+                .font(.pulse(size: 15, weight: .semibold))
                 .foregroundColor(Color(hex: "2563EB"))
 
             Text("Live session tracking and wrist-motion coaching are available while a Paya workout is running on Apple Watch. Data imported from other wearables through Apple Health does not provide live exercise tracking.")
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -153,10 +153,10 @@ struct AmazfitWalkthroughCard: View {
                 Image(systemName: "watch.analog")
                     .foregroundColor(Color(hex: "B45309"))
                 Text("Amazfit / Zepp")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text("3 steps")
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -178,7 +178,7 @@ struct AmazfitWalkthroughCard: View {
                 WalkthroughStep(
                     number: 3,
                     title: "Choose what to share",
-                    detail: "Paya can use sleep, heart rate, HRV, and steps. Enable only what you’re comfortable sharing; change access anytime in Apple Health settings."
+                    detail: "Paya can use sleep, heart rate, heart rate variability, and steps. Enable only what you’re comfortable sharing; change access anytime in Apple Health settings."
                 )
             }
 
@@ -196,7 +196,7 @@ struct AmazfitWalkthroughCard: View {
                 HStack {
                     Image(systemName: "arrow.up.right.square.fill")
                     Text("Open Zepp app")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                 }
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
@@ -221,14 +221,14 @@ struct WalkthroughStep: View {
                     .fill(Color(hex: "B45309").opacity(0.15))
                     .frame(width: 28, height: 28)
                 Text("\(number)")
-                    .font(.caption.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Color(hex: "B45309"))
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Text(detail)
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -256,7 +256,7 @@ struct OtherWearablesCard: View {
                 Image(systemName: "figure.walk")
                     .foregroundColor(Color(hex: "059669"))
                 Text("Other wearables")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
             }
 
@@ -268,9 +268,9 @@ struct OtherWearablesCard: View {
                             .frame(width: 24)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(pair.0.displayName)
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                             Text(pair.1)
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .lineLimit(2)
                         }
@@ -295,14 +295,14 @@ struct HowItWorksCard: View {
                 Image(systemName: "lock.shield.fill")
                     .foregroundColor(Color(hex: "059669"))
                 Text("How Paya uses your data")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
             }
 
             VStack(alignment: .leading, spacing: 10) {
                 InfoBullet(
                     icon: "brain.head.profile",
-                    text: "Paya learns your personal baseline over 14 days, then detects deviations that may signal an approaching flare."
+                    text: "Paya learns what is normal for you over 14 days. Then it can spot changes that may point to a flare."
                 )
                 InfoBullet(
                     icon: "iphone.and.arrow.forward",
@@ -325,11 +325,11 @@ struct InfoBullet: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: icon)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Color(hex: "2563EB"))
                 .frame(width: 20)
             Text(text)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }

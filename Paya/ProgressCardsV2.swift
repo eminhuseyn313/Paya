@@ -47,7 +47,7 @@ struct ExerciseProgressionCard: View {
                 Image(systemName: "chart.xyaxis.line")
                     .foregroundColor(Pulse.hydration)
                 Text("Strength Progression")
-                    .font(.subheadline.weight(.bold))
+                    .font(.pulse(size: 15, weight: .bold))
                 CardInfoButton(
                     title: "Strength Progression",
                     explanation: "Tracks estimated 1-rep max (e1RM) per exercise over time, using the Epley formula: weight × (1 + reps/30) — so a heavier set of 5 and a lighter set of 12 can be compared on the same scale even though neither is an actual 1-rep attempt."
@@ -57,7 +57,7 @@ struct ExerciseProgressionCard: View {
 
             if loggedExercises.isEmpty {
                 Text("Complete sessions to see per-exercise strength trends.")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.vertical, 10)
             } else {
@@ -77,7 +77,7 @@ struct ExerciseProgressionCard: View {
                                 Haptics.light()
                             } label: {
                                 Text(ex.name)
-                                    .font(.caption.weight(.semibold))
+                                    .font(.pulse(.caption))
                                     .lineLimit(1)
                                     .foregroundColor(isSelected ? .white : .primary)
                                     .padding(.horizontal, 14)
@@ -97,7 +97,7 @@ struct ExerciseProgressionCard: View {
                 if let pr {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(selectedExercise?.name.uppercased() ?? "")
-                            .font(.pulse(size: 10, weight: .bold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .tracking(0.5)
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -106,15 +106,15 @@ struct ExerciseProgressionCard: View {
                                 .foregroundColor(Pulse.textPrimary)
                                 .contentTransition(.numericText())
                             Text("kg e1RM")
-                                .font(.subheadline)
+                                .font(.pulse(.bodySm))
                                 .foregroundColor(Pulse.textTertiary)
                             Spacer()
                             if let delta = trendDelta {
                                 HStack(spacing: 3) {
                                     Image(systemName: delta >= 0 ? "arrow.up.right" : "arrow.down.right")
-                                        .font(.caption.weight(.bold))
+                                        .font(.pulse(size: 13, weight: .bold))
                                     Text(String(format: "%+.1fkg", delta))
-                                        .font(.subheadline.weight(.bold))
+                                        .font(.pulse(size: 15, weight: .bold))
                                 }
                                 .foregroundColor(delta >= 0 ? Pulse.positive : Pulse.critical)
                                 .padding(.horizontal, 10)
@@ -168,7 +168,7 @@ struct ExerciseProgressionCard: View {
                             AxisValueLabel {
                                 if let v = value.as(Double.self) {
                                     Text("\(Int(v))")
-                                        .font(.caption2)
+                                        .font(.pulse(.caption))
                                 }
                             }
                         }
@@ -178,14 +178,14 @@ struct ExerciseProgressionCard: View {
                             AxisValueLabel {
                                 if let date = value.as(Date.self) {
                                     Text(date.formatted(.dateTime.day().month(.abbreviated)))
-                                        .font(.caption2)
+                                        .font(.pulse(.caption))
                                 }
                             }
                         }
                     }
                 } else {
                     Text("Log this exercise in at least 2 sessions to see the trend.")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .padding(.vertical, 10)
                 }
@@ -217,10 +217,10 @@ struct ExerciseProgressionCard: View {
                 if let projection, abs(projection.weeklyRateKg) >= 0.1 {
                     HStack(alignment: .top, spacing: 6) {
                         Image(systemName: "arrow.up.right.circle")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         Text("If this pace continues: ~\(String(format: "%.0f", projection.projectedIn4Weeks))kg e1RM in 4 weeks, ~\(String(format: "%.0f", projection.projectedIn8Weeks))kg in 8. A straight-line estimate, not a guarantee.")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -241,16 +241,16 @@ struct PRStat: View {
     var body: some View {
         VStack(spacing: 5) {
             Image(systemName: icon)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(color)
             Text(value)
-                .font(.subheadline.weight(.bold))
+                .font(.pulse(size: 15, weight: .bold))
                 .foregroundColor(Pulse.textPrimary)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)
-                .font(.pulse(size: 9, weight: .semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -276,20 +276,20 @@ struct RecentPRsCard: View {
                 Image(systemName: "trophy.fill")
                     .foregroundColor(Pulse.warning)
                 Text("Recent Records")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: "Recent Records",
                     explanation: "New personal bests from the last 30 days — heaviest weight, best estimated 1-rep max (Epley formula: weight × (1 + reps/30)), or most reps at a given weight for each exercise."
                 )
                 Spacer()
                 Text("Last 30 days")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
             if events.isEmpty {
                 Text("Beat a previous best to land a record here. 🏆")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.vertical, 6)
             } else {
@@ -301,30 +301,30 @@ struct RecentPRsCard: View {
                                     .fill(Color(hex: event.kind.colorHex).opacity(0.15))
                                     .frame(width: 28, height: 28)
                                 Image(systemName: event.kind.icon)
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Color(hex: event.kind.colorHex))
                             }
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(event.exerciseName)
-                                    .font(.caption.weight(.semibold))
+                                    .font(.pulse(.caption))
                                     .lineLimit(1)
                                 Text(event.kind.label)
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                             Spacer()
                             VStack(alignment: .trailing, spacing: 1) {
                                 if let reps = event.reps {
                                     Text(Tr.f("%.1fkg × %d", event.value, reps))
-                                        .font(.caption.weight(.bold))
+                                        .font(.pulse(size: 13, weight: .bold))
                                         .monospacedDigit()
                                 } else {
                                     Text(String(format: "%.1fkg", event.value))
-                                        .font(.caption.weight(.bold))
+                                        .font(.pulse(size: 13, weight: .bold))
                                         .monospacedDigit()
                                 }
                                 Text(event.date.formatted(.dateTime.day().month(.abbreviated)))
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
@@ -351,20 +351,20 @@ struct VolumeLandmarkCard: View {
                 Image(systemName: "chart.bar.doc.horizontal")
                     .foregroundColor(Pulse.hydration)
                 Text("Weekly Volume vs. Landmarks")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: "Weekly Volume vs. Landmarks",
                     explanation: "Hard sets per muscle this week, plotted against published volume landmarks (MEV = minimum effective volume, MAV = maximum adaptive volume, MRV = maximum recoverable volume — from Schoenfeld's volume-response meta-analyses and Israetel/RP's landmark framework). Under MEV won't grow the muscle much; past MRV adds fatigue without more gain."
                 )
                 Spacer()
                 Text("Last 7 days")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
             if volumes.isEmpty {
                 Text("Log a week of training and this fills in — hard sets per muscle against published volume landmarks (MEV/MAV/MRV).")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.vertical, 6)
             } else {
@@ -389,7 +389,7 @@ struct VolumeLandmarkCard: View {
     private func legendDot(color: String, label: String) -> some View {
         HStack(spacing: 3) {
             Circle().fill(Color(hex: color)).frame(width: 6, height: 6)
-            Text(label).font(.pulse(size: 8)).foregroundColor(Pulse.textTertiary)
+            Text(label).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
         }
     }
 }
@@ -401,10 +401,10 @@ private struct VolumeLandmarkRow: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack {
                 Text(mv.muscleGroup)
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                 Spacer()
                 Text("\(mv.sets) sets · \(Tr.t(mv.zone.rawValue))")
-                    .font(.pulse(size: 10, weight: .semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Color(hex: mv.zone.colorHex))
             }
             GeometryReader { geo in
@@ -446,7 +446,7 @@ struct PlateauCard: View {
                     Image(systemName: "arrow.trianglehead.2.clockwise")
                         .foregroundColor(Pulse.warning)
                     Text("Stalled Lifts")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                     Spacer()
                 }
 
@@ -455,9 +455,9 @@ struct PlateauCard: View {
                         HStack(alignment: .top, spacing: 8) {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(flag.exerciseName)
-                                    .font(.caption.weight(.semibold))
+                                    .font(.pulse(.caption))
                                 Text(flag.suggestion)
-                                    .font(.pulse(size: 10))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }

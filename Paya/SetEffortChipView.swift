@@ -44,10 +44,10 @@ struct SetEffortChip: View {
     var body: some View {
         Button { showing = true } label: {
             HStack(spacing: 5) {
-                Image(systemName: icon).font(.pulse(size: 10, weight: .bold))
-                Text(result.chip).font(.pulse(size: 11, weight: .semibold))
+                Image(systemName: icon).font(.pulse(.micro))
+                Text(result.chip).font(.pulse(.caption))
                 confidenceDots
-                Image(systemName: "chevron.right").font(.pulse(size: 8, weight: .bold)).opacity(0.6)
+                Image(systemName: "chevron.right").font(.pulse(.micro)).opacity(0.6)
             }
             .foregroundColor(tint)
             .padding(.horizontal, 8)
@@ -71,7 +71,7 @@ struct SetEffortDetailSheet: View {
         if points.count >= 2 {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Your rep speed over recent sessions")
-                    .font(.pulse(size: 12, weight: .bold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textPrimary)
                 Chart {
                     ForEach(Array(points.enumerated()), id: \.offset) { _, p in
@@ -82,7 +82,7 @@ struct SetEffortDetailSheet: View {
                 .chartYScale(domain: .automatic(includesZero: false))
                 .frame(height: 90)
                 Text("Seconds per rep, averaged per session. A steady or slower number at the same weight is not a problem; it only shows your rhythm.")
-                    .font(.pulse(size: 10))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
         }
@@ -97,7 +97,7 @@ struct SetEffortDetailSheet: View {
                         .foregroundColor(Pulse.textPrimary)
                     Text(result.confidence == .high ? "Confidence: high"
                          : (result.confidence == .medium ? "Confidence: medium" : "Confidence: low"))
-                        .font(.pulse(size: 12, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     if let nudge = result.nudge {
                         Text(nudge)
@@ -117,10 +117,10 @@ struct SetEffortDetailSheet: View {
                     trend
                     VStack(alignment: .leading, spacing: 6) {
                         Text("How is this measured?")
-                            .font(.pulse(size: 12, weight: .bold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                         Text(SetEffortCheck.howItIsMeasured)
-                            .font(.pulse(size: 12))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }

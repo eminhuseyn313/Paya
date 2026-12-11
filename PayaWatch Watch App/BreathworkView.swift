@@ -29,6 +29,7 @@ struct BreathworkView: View {
     @State private var preHRV: Double?
     @State private var postHRV: Double?
     @State private var timer: Timer?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let inhaleSeconds: Double = 4
     private let exhaleSeconds: Double = 6  // longer exhale = parasympathetic activation
@@ -72,8 +73,8 @@ struct BreathworkView: View {
                 .font(.pulse(size: 15, weight: .bold, design: .rounded))
                 .foregroundColor(WatchPulse.textPrimary)
 
-            Text("4s in, 6s out\nOptimal for HRV recovery")
-                .font(.pulse(size: 11))
+            Text("4s in, 6s out\nSlow breathing helps you unwind")
+                .font(.pulse(size: 13))
                 .foregroundColor(WatchPulse.textSecondary)
                 .multilineTextAlignment(.center)
 
@@ -106,11 +107,11 @@ struct BreathworkView: View {
                 .tint(breathColor)
 
             Text(phase == .measuring ? String(localized: "Measuring baseline HRV…") : "Measuring post HRV…")
-                .font(.pulse(size: 12, weight: .bold, design: .rounded))
+                .font(.pulse(size: 13, weight: .bold, design: .rounded))
                 .foregroundColor(WatchPulse.textPrimary)
 
             Text("Stay still for 15 seconds")
-                .font(.pulse(size: 10))
+                .font(.pulse(size: 13))
                 .foregroundColor(WatchPulse.textSecondary)
         }
         .padding(.top, 20)
@@ -121,8 +122,8 @@ struct BreathworkView: View {
     private var breathingView: some View {
         VStack(spacing: 6) {
             Text(isInhaling ? String(localized: "BREATHE IN") : String(localized: "BREATHE OUT"))
-                .font(.pulse(size: 10, weight: .black, design: .rounded))
-                .foregroundColor(breathColor)
+                .font(.pulse(size: 13, weight: .black, design: .rounded))
+                .foregroundColor(WatchPulse.hydrationText)
                 .tracking(0.5)
 
             ZStack {
@@ -137,23 +138,23 @@ struct BreathworkView: View {
 
                 Circle()
                     .fill(breathColor.opacity(isInhaling ? 0.15 : 0.05))
-                    .scaleEffect(isInhaling ? 1.0 : 0.6)
-                    .animation(.easeInOut(duration: isInhaling ? inhaleSeconds : exhaleSeconds), value: isInhaling)
+                    .scaleEffect(reduceMotion ? 1.0 : (isInhaling ? 1.0 : 0.6))
+                    .animation(reduceMotion ? nil : .easeInOut(duration: isInhaling ? inhaleSeconds : exhaleSeconds), value: isInhaling)
 
                 VStack(spacing: 0) {
                     Text("\(breathCount)")
                         .font(.pulse(size: 28, weight: .bold, design: .rounded))
                         .foregroundColor(WatchPulse.textPrimary)
                     Text("of \(totalBreaths)")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(size: 13))
                         .foregroundColor(WatchPulse.textSecondary)
                 }
             }
             .frame(width: 100, height: 100)
 
             if let pre = preHRV {
-                Text(String(format: "Baseline: %.0fms", pre))
-                    .font(.pulse(size: 9, weight: .medium))
+                Text(String(format: String(localized: "Your usual: %.0fms"), pre))
+                    .font(.pulse(size: 13, weight: .medium))
                     .foregroundColor(WatchPulse.textTertiary)
             }
 
@@ -162,10 +163,11 @@ struct BreathworkView: View {
                 phase = .ready
             } label: {
                 Text("Stop")
-                    .font(.caption2)
+                    .font(.pulse(size: 15, weight: .semibold))
+                    .frame(minWidth: 44, minHeight: 44)
             }
             .buttonStyle(.plain)
-            .foregroundColor(WatchPulse.textTertiary)
+            .foregroundColor(WatchPulse.textSecondary)
         }
     }
 
@@ -190,20 +192,20 @@ struct BreathworkView: View {
                 VStack(spacing: 4) {
                     HStack {
                         Text("Before:")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(size: 13))
                             .foregroundColor(WatchPulse.textSecondary)
                         Spacer()
                         Text(String(format: "%.0f ms", pre))
-                            .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                            .font(.pulse(size: 13, weight: .bold, design: .rounded))
                             .foregroundColor(WatchPulse.textPrimary)
                     }
                     HStack {
                         Text("After:")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(size: 13))
                             .foregroundColor(WatchPulse.textSecondary)
                         Spacer()
                         Text(String(format: "%.0f ms", post))
-                            .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                            .font(.pulse(size: 13, weight: .bold, design: .rounded))
                             .foregroundColor(post > pre ? WatchPulse.positive : WatchPulse.textPrimary)
                     }
 
@@ -211,9 +213,9 @@ struct BreathworkView: View {
                     let pct = pre > 0 ? abs(delta) / pre * 100 : 0
                     HStack(spacing: 4) {
                         Image(systemName: delta >= 0 ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
-                            .font(.pulse(size: 12))
+                            .font(.pulse(size: 13))
                         Text(String(format: "%+.0f ms (%.0f%%)", delta, pct))
-                            .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                            .font(.pulse(size: 13, weight: .bold, design: .rounded))
                     }
                     .foregroundColor(delta >= 0 ? WatchPulse.positive : WatchPulse.warning)
                     .padding(.top, 2)
@@ -223,8 +225,8 @@ struct BreathworkView: View {
                 .background(WatchPulse.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
             } else {
-                Text("HRV data unavailable — wear watch snugly for accurate readings.")
-                    .font(.pulse(size: 10))
+                Text("No heart rate variability reading. Wear your watch snugly.")
+                    .font(.pulse(size: 13))
                     .foregroundColor(WatchPulse.textSecondary)
                     .multilineTextAlignment(.center)
             }

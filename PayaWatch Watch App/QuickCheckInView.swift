@@ -28,13 +28,13 @@ struct QuickCheckInView: View {
                 // Energy
                 VStack(spacing: 4) {
                     Text("ENERGY")
-                        .font(.pulse(size: 9, weight: .black, design: .rounded))
+                        .font(.pulse(size: 13, weight: .black, design: .rounded))
                         .foregroundColor(WatchPulse.textTertiary)
                         .tracking(0.5)
 
                     HStack(spacing: 8) {
                         energyButton(level: 1, label: String(localized: "Low"), icon: "battery.25percent")
-                        energyButton(level: 2, label: "OK", icon: "battery.50percent")
+                        energyButton(level: 2, label: String(localized: "OK"), icon: "battery.50percent")
                         energyButton(level: 3, label: String(localized: "High"), icon: "battery.100percent")
                     }
                 }
@@ -42,7 +42,7 @@ struct QuickCheckInView: View {
                 // Soreness
                 VStack(spacing: 4) {
                     Text("SORENESS")
-                        .font(.pulse(size: 9, weight: .black, design: .rounded))
+                        .font(.pulse(size: 13, weight: .black, design: .rounded))
                         .foregroundColor(WatchPulse.textTertiary)
                         .tracking(0.5)
 
@@ -54,17 +54,18 @@ struct QuickCheckInView: View {
                             } label: {
                                 Text("\(level)")
                                     .font(.pulse(size: 14, weight: .bold, design: .rounded))
-                                    .frame(width: 28, height: 28)
+                                    .frame(maxWidth: .infinity, minHeight: 44)
                                     .background(soreness == level ? sorenessColor(level).opacity(0.2) : WatchPulse.surface)
-                                    .foregroundColor(soreness == level ? sorenessColor(level) : WatchPulse.textTertiary)
-                                    .clipShape(Circle())
+                                    .foregroundColor(soreness == level ? WatchPulse.text(on: sorenessColor(level)) : WatchPulse.textSecondary)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(soreness == level ? sorenessColor(level) : .clear, lineWidth: 2))
                             }
                             .buttonStyle(.plain)
                         }
                     }
 
                     Text(sorenessLabel)
-                        .font(.pulse(size: 9, weight: .medium))
+                        .font(.pulse(size: 13, weight: .medium))
                         .foregroundColor(WatchPulse.textSecondary)
                 }
 
@@ -75,13 +76,13 @@ struct QuickCheckInView: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: hasSymptom ? "checkmark.circle.fill" : "circle")
-                            .font(.pulse(size: 12))
+                            .font(.pulse(size: 13))
                         Text("Feeling unwell")
-                            .font(.pulse(size: 11, weight: .medium))
+                            .font(.pulse(size: 13, weight: .medium))
                     }
-                    .foregroundColor(hasSymptom ? WatchPulse.critical : WatchPulse.textTertiary)
+                    .foregroundColor(hasSymptom ? WatchPulse.criticalText : WatchPulse.textSecondary)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 5)
+                    .padding(.vertical, 12)
                     .background(hasSymptom ? WatchPulse.critical.opacity(0.1) : WatchPulse.surface)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
@@ -119,7 +120,7 @@ struct QuickCheckInView: View {
                 .font(.pulse(size: 15, weight: .bold, design: .rounded))
                 .foregroundColor(WatchPulse.textPrimary)
             Text("Energy \(energyLabel) · Soreness \(soreness)/5")
-                .font(.pulse(size: 10, weight: .medium))
+                .font(.pulse(size: 13, weight: .medium))
                 .foregroundColor(WatchPulse.textSecondary)
         }
         .padding(.top, 16)
@@ -137,12 +138,12 @@ struct QuickCheckInView: View {
                 Image(systemName: icon)
                     .font(.pulse(size: 14))
                 Text(label)
-                    .font(.pulse(size: 9, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 13, weight: .bold, design: .rounded))
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
+            .padding(.vertical, 8)
             .background(energy == level ? energyColor.opacity(0.2) : WatchPulse.surface)
-            .foregroundColor(energy == level ? energyColor : WatchPulse.textTertiary)
+            .foregroundColor(energy == level ? WatchPulse.text(on: energyColor) : WatchPulse.textSecondary)
             .clipShape(RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
@@ -150,7 +151,7 @@ struct QuickCheckInView: View {
 
     private var energyColor: Color {
         switch energy {
-        case 1: return WatchPulse.critical
+        case 1: return WatchPulse.hydration
         case 3: return WatchPulse.positive
         default: return WatchPulse.warning
         }
@@ -160,7 +161,7 @@ struct QuickCheckInView: View {
         switch energy {
         case 1: return String(localized: "low")
         case 3: return String(localized: "high")
-        default: return "ok"
+        default: return String(localized: "ok")
         }
     }
 
@@ -177,10 +178,10 @@ struct QuickCheckInView: View {
     private func sorenessColor(_ level: Int) -> Color {
         switch level {
         case 1: return WatchPulse.positive
-        case 2: return Color(hex: "84CC16")
+        case 2: return WatchPulse.recovery
         case 3: return WatchPulse.warning
-        case 4: return Color(hex: "EA580C")
-        default: return WatchPulse.critical
+        case 4: return WatchPulse.energy
+        default: return WatchPulse.energy
         }
     }
 

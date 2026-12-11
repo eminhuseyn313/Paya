@@ -18,7 +18,7 @@ struct MuscleVolumeChart: View {
                         Image(systemName: "figure.strengthtraining.traditional")
                             .foregroundColor(Pulse.ai)
                         Text("Volume by Muscle (4 wk)")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                     }
 
@@ -39,13 +39,13 @@ struct MuscleVolumeChart: View {
                     .chartXAxis {
                         AxisMarks(values: .automatic(desiredCount: 4)) {
                             AxisValueLabel()
-                                .font(.pulse(size: 8))
+                                .font(.pulse(.caption))
                         }
                     }
                     .chartYAxis {
                         AxisMarks {
                             AxisValueLabel()
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                         }
                     }
 
@@ -68,9 +68,9 @@ struct MuscleVolumeChart: View {
     private func miniStat(label: String, value: String) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                .font(.pulse(size: 13, weight: .bold, design: .rounded))
             Text(label)
-                .font(.pulse(size: 8))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }

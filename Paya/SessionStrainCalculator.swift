@@ -27,7 +27,7 @@ enum SessionStrainCalculator {
             case 30..<60:   return "10B981"
             case 60..<90:   return "FBBF24"
             case 90..<120:  return "F97316"
-            default:        return "DC2626"
+            default:        return "FF6B3D"
             }
         }
     }

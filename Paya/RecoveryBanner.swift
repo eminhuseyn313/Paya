@@ -24,28 +24,28 @@ struct RecoveryBanner: View {
                             .fill(adjustment.severity.color.opacity(0.15))
                             .frame(width: 40, height: 40)
                         Image(systemName: adjustment.severity.icon)
-                            .font(.headline)
+                            .font(.pulse(.headline))
                             .foregroundColor(adjustment.severity.color)
                     }
 
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
                             Text(adjustment.multiplier > 1.0 ? "Primed" : adjustment.severity.label)
-                                .font(.subheadline.weight(.bold))
+                                .font(.pulse(size: 15, weight: .bold))
                                 .foregroundColor(Pulse.textPrimary)
                             Text("· \(adjustment.signedPercentLabel)")
-                                .font(.subheadline.weight(.bold))
+                                .font(.pulse(size: 15, weight: .bold))
                                 .foregroundColor(adjustment.severity.color)
                         }
                         Text("\(adjustment.reasons.count) signal\(adjustment.reasons.count == 1 ? "" : "s") · tap to see why")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
                     Spacer()
 
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .padding(14)
@@ -59,11 +59,11 @@ struct RecoveryBanner: View {
                     ForEach(adjustment.reasons) { reason in
                         HStack(spacing: 10) {
                             Image(systemName: reason.icon)
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(adjustment.severity.color)
                                 .frame(width: 22)
                             Text(reason.text)
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
                             Spacer()
                         }
@@ -73,10 +73,10 @@ struct RecoveryBanner: View {
 
                     HStack(spacing: 6) {
                         Image(systemName: "info.circle")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         Text("You can still override any weight manually.")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         Spacer()
                     }
@@ -110,21 +110,21 @@ struct QuickSessionBanner: View {
                     .fill(Pulse.ai.opacity(0.15))
                     .frame(width: 36, height: 36)
                 Image(systemName: "bolt.fill")
-                    .font(.subheadline)
+                    .font(.pulse(.bodySm))
                     .foregroundColor(Pulse.ai)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text("Shorter workout available")
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(size: 13, weight: .semibold))
                 Text("Your recovery is low — switch to a 20-min session with only the key compound lifts, 2 sets each. Still counts toward your weekly volume.")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             Button("Switch", action: onAccept)
-                .font(.caption.weight(.bold))
-                .foregroundColor(.white)
+                .font(.pulse(size: 13, weight: .bold))
+                .foregroundColor(Pulse.onFill)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
                 .background(Pulse.ai)

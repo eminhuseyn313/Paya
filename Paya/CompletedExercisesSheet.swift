@@ -62,13 +62,13 @@ struct LiveExercisesSheet: View {
                         WaveProgressBar(progress: progress, color: vm.selectedDayColor, height: 6)
                         HStack {
                             Text(verbatim: Tr.f("%d of %d exercises done", visible.filter(isDone).count, visible.count))
-                                .font(.pulse(size: 12, weight: .medium))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                                 .monospacedDigit()
                             Spacer()
                             if let eta = vm.estimatedTimeRemaining {
                                 Text(verbatim: Tr.f("~%@ remaining", eta))
-                                    .font(.pulse(size: 12, weight: .medium))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
@@ -106,7 +106,7 @@ struct LiveExercisesSheet: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { onAdd() }
                     } label: {
                         Label("Add exercise", systemImage: "plus.circle.fill")
-                            .foregroundColor(Pulse.energy)
+                            .foregroundColor(Pulse.energyText)
                             .frame(minHeight: 44)
                     }
                 }
@@ -158,11 +158,11 @@ struct LiveExercisesSheet: View {
                         .fill(kind == .done ? Pulse.positive : (kind == .current ? color : Pulse.surfaceElevatedFallback))
                         .frame(width: 28, height: 28)
                     if kind == .done {
-                        Image(systemName: "checkmark").font(.pulse(size: 12, weight: .bold)).foregroundColor(.white)
+                        Image(systemName: "checkmark").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.onFill)
                     } else {
                         Text("\(index)")
-                            .font(.pulse(size: 12, weight: .bold))
-                            .foregroundColor(kind == .current ? .white : Pulse.textSecondary)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(kind == .current ? Pulse.onFill : Pulse.textSecondary)
                     }
                 }
                 VStack(alignment: .leading, spacing: 2) {
@@ -172,12 +172,12 @@ struct LiveExercisesSheet: View {
                         .lineLimit(1)
                     if kind == .done, CoachSettings.isEnabled, let verdict = vm.coachSummaries[ex.id]?.verdict {
                         Text(verbatim: verdict)
-                            .font(.pulse(size: 12))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.positive)
                             .lineLimit(1)
                     } else {
                         Text(verbatim: MuscleNames.display(ex.muscleGroup))
-                            .font(.pulse(size: 12))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .lineLimit(1)
                     }

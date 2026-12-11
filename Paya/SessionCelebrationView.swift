@@ -144,7 +144,7 @@ struct SessionCelebrationView: View {
             if !isCelebration, let onEdit {
                 Button(action: onEdit) {
                     Label("Edit", systemImage: "pencil")
-                        .font(.pulse(size: 14, weight: .semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textSecondary)
                         .padding(.horizontal, 12).padding(.vertical, 8)
                         .background(Capsule().fill(Color.white.opacity(0.1)))
@@ -221,13 +221,13 @@ struct SessionCelebrationView: View {
                             .font(.pulse(size: 16, weight: .bold))
                             .foregroundColor(Pulse.textPrimary)
                         Text(Tr.f("Estimated max %@, was %@", weightText(pr.e1rmKg), weightText(pr.previousKg)))
-                            .font(.pulse(size: 13, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                     }
                 }
                 if d.prs.count > 3 {
                     Text(Tr.f("+%lld more personal bests", d.prs.count - 3))
-                        .font(.pulse(size: 13, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -255,7 +255,7 @@ struct SessionCelebrationView: View {
                     .font(.pulse(size: 30, weight: .heavy, design: .rounded))
                     .foregroundColor(.white)
                 Text(Tr.t("Pure bodyweight work. Nice."))
-                    .font(.pulse(size: 14, weight: .medium))
+                    .font(.pulse(.bodySm))
                     .foregroundColor(Pulse.textSecondary)
             } else if let pct, let prev, pct >= 5 {
                 HStack(spacing: 6) {
@@ -269,7 +269,7 @@ struct SessionCelebrationView: View {
                     .font(.pulse(size: 15, weight: .semibold))
                     .foregroundColor(Pulse.textPrimary)
                 Text(Tr.f("Last time: %@", weightText(prev)))
-                    .font(.pulse(size: 14, weight: .medium))
+                    .font(.pulse(.bodySm))
                     .foregroundColor(Pulse.textSecondary)
             } else if let prev {
                 Text(Tr.f("Total lifted: %@", weightText(d.volumeKg)))
@@ -277,7 +277,7 @@ struct SessionCelebrationView: View {
                     .foregroundColor(.white)
                     .minimumScaleFactor(0.7).lineLimit(1)
                 Text(Tr.f("Last time: %@", weightText(prev)))
-                    .font(.pulse(size: 15, weight: .medium))
+                    .font(.pulse(.bodySm))
                     .foregroundColor(Pulse.textSecondary)
             } else {
                 Text(Tr.f("Total lifted: %@", weightText(d.volumeKg)))
@@ -285,7 +285,7 @@ struct SessionCelebrationView: View {
                     .foregroundColor(.white)
                     .minimumScaleFactor(0.7).lineLimit(1)
                 Text(Tr.t("First time with this workout. Next time you will see how it compares."))
-                    .font(.pulse(size: 14, weight: .medium))
+                    .font(.pulse(.bodySm))
                     .foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -308,13 +308,13 @@ struct SessionCelebrationView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(Array(names.prefix(5)), id: \.self) { name in
                             Text(verbatim: name)
-                                .font(.pulse(size: 14, weight: .semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                                 .foregroundColor(Pulse.textPrimary)
                                 .lineLimit(1)
                         }
                         if names.count > 5 {
                             Text(verbatim: "+\(names.count - 5)")
-                                .font(.pulse(size: 13, weight: .semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -339,7 +339,7 @@ struct SessionCelebrationView: View {
     private func chip(_ icon: String, _ text: String, _ color: Color) -> some View {
         HStack(spacing: 5) {
             Image(systemName: icon).font(.pulse(size: 13, weight: .bold))
-            Text(text).font(.pulse(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            Text(text).font(.pulse(.caption)).lineLimit(1).minimumScaleFactor(0.7)
         }
         .foregroundColor(color)
         .padding(.horizontal, 10).padding(.vertical, 6)
@@ -351,20 +351,20 @@ struct SessionCelebrationView: View {
         VStack(alignment: .leading, spacing: 10) {
             sectionTitle("What's next", "arrow.forward.circle.fill", Pulse.ai)
             if let step = d.verdict?.nextStep, !step.isEmpty {
-                Text(step).font(.pulse(size: 13, weight: .medium)).foregroundColor(Pulse.textPrimary)
+                Text(step).font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let day = d.nextDayText {
                 Label(Tr.f("Next planned session: %@", day), systemImage: "calendar")
-                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             }
             if let tip = d.mealTip {
                 Label(tip, systemImage: "fork.knife")
-                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text("Rule-of-thumb suggestions based on your plan, not medical advice.")
-                .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .payaCard(padding: 14)
@@ -372,8 +372,8 @@ struct SessionCelebrationView: View {
 
     private func sectionTitle(_ text: LocalizedStringKey, _ icon: String, _ color: Color) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: icon).foregroundColor(color).font(.pulse(size: 14))
-            Text(text).font(.pulse(size: 14, weight: .bold)).foregroundColor(Pulse.textPrimary)
+            Image(systemName: icon).foregroundColor(color).font(.pulse(.bodySm))
+            Text(text).font(.pulse(size: 15, weight: .bold)).foregroundColor(Pulse.textPrimary)
         }
     }
 
@@ -387,7 +387,7 @@ struct SessionCelebrationView: View {
                 Text(showMore ? "Less" : "More details")
                 Image(systemName: "chevron.down").rotationEffect(.degrees(showMore ? 180 : 0))
             }
-            .font(.pulse(size: 13, weight: .semibold))
+            .font(.pulse(.caption))
             .foregroundColor(Pulse.textSecondary)
             .frame(maxWidth: .infinity)
             .frame(minHeight: 44)
@@ -413,11 +413,11 @@ struct SessionCelebrationView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             sectionTitle("How it went", "text.alignleft", Pulse.hydration)
                             ForEach(extra) { b in
-                                Text(b.text).font(.pulse(size: 13)).foregroundColor(Pulse.textPrimary)
+                                Text(b.text).font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             if let n = v.dataNote {
-                                Text(n).font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
+                                Text(n).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -508,7 +508,7 @@ private struct StatPill: View {
                 .foregroundColor(.white)
                 .monospacedDigit()
             Text(Tr.t(label))
-                .font(.pulse(size: 13, weight: .semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

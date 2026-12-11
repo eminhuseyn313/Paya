@@ -126,9 +126,9 @@ struct VolumeAlertCard: View {
         case .spike(let current, let avg, let pct):
             volumeCard(
                 icon: "arrow.up.right.circle.fill",
-                colorHex: "DC2626",
-                title: "Volume spike detected",
-                message: String(format: "This week's volume is %.0f%% above your 4-week average (%.0f kg vs %.0f kg). Rapid jumps increase injury risk. Consider distributing the increase across 2-3 weeks.", pct, current, avg),
+                colorHex: "FFB547",
+                title: "Big volume jump",
+                message: String(format: "This week's volume is %.0f%% above your 4-week average (%.0f kg vs %.0f kg). Big jumps are linked to more injuries. Consider spreading the increase over 2-3 weeks.", pct, current, avg),
                 source: "Kreher & Schwartz (2012) — acute:chronic workload ratio"
             )
         }
@@ -142,27 +142,27 @@ struct VolumeAlertCard: View {
                         .fill(Color(hex: colorHex).opacity(0.15))
                         .frame(width: 28, height: 28)
                     Image(systemName: icon)
-                        .font(.pulse(size: 12))
+                        .font(.pulse(.caption))
                         .foregroundColor(Color(hex: colorHex))
                 }
                 Text(title)
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                 Spacer()
                 Text("VOLUME")
-                    .font(.pulse(size: 8, weight: .bold))
+                    .font(.pulse(.micro))
                     .foregroundColor(Color(hex: colorHex))
             }
 
             Text(message)
-                .font(.pulse(size: 11))
+                .font(.pulse(.caption))
                 .fixedSize(horizontal: false, vertical: true)
                 .lineSpacing(1.5)
 
             HStack(spacing: 3) {
                 Image(systemName: "lightbulb.fill")
-                    .font(.pulse(size: 8))
+                    .font(.pulse(.caption))
                 Text(source)
-                    .font(.pulse(size: 9))
+                    .font(.pulse(.caption))
             }
             .foregroundColor(.secondary)
         }

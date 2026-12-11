@@ -30,7 +30,7 @@ struct EyeCareDetailView: View {
                             Image(systemName: "eye.fill")
                                 .foregroundColor(accent)
                             Text("Today's Schedule")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                         }
 
                         if isOn {
@@ -38,20 +38,20 @@ struct EyeCareDetailView: View {
                                 HStack(spacing: 10) {
                                     Image(systemName: slot.isPast ? "checkmark.circle.fill" : "circle")
                                         .foregroundColor(slot.isPast ? Pulse.positive : .secondary.opacity(0.4))
-                                        .font(.body)
+                                        .font(.pulse(.body))
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(slot.label)
-                                            .font(.subheadline.weight(.medium))
+                                            .font(.pulse(size: 15, weight: .medium))
                                             .foregroundColor(slot.isPast ? .secondary : .primary)
                                         Text(slot.isDropSlot ? "Lubricating drops" : "20-20-20 break")
-                                            .font(.caption2)
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
                                     Spacer()
                                     if slot.isNext {
                                         Text("Next")
-                                            .font(.caption2.weight(.bold))
-                                            .foregroundColor(accent)
+                                            .font(.pulse(size: 13, weight: .bold))
+                                            .foregroundColor(Pulse.text(on: accent))
                                             .padding(.horizontal, 8)
                                             .padding(.vertical, 3)
                                             .background(accent.opacity(0.12))
@@ -63,9 +63,9 @@ struct EyeCareDetailView: View {
                             HStack(spacing: 8) {
                                 Image(systemName: "exclamationmark.triangle.fill")
                                     .foregroundColor(Color(hex: "D97706"))
-                                    .font(.caption)
+                                    .font(.pulse(.caption))
                                 Text("Reminders are off — turn them on below.")
-                                    .font(.caption)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
@@ -75,7 +75,7 @@ struct EyeCareDetailView: View {
                     // MARK: - Quick Guide
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Quick Guide")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
 
                         guideRow(icon: "drop.fill", color: "0891B2",
                                  title: "Eye Drops",
@@ -96,20 +96,20 @@ struct EyeCareDetailView: View {
                         get: { isOn },
                         set: { state.profile.notificationCategoryEnabled[NotificationCategory.eyeCare.rawValue] = $0 }
                     )) {
-                        Text("Enable eye care reminders").font(.subheadline.weight(.semibold))
+                        Text("Enable eye care reminders").font(.pulse(size: 15, weight: .semibold))
                     }
                     .payaCard(padding: 14)
                     .tint(accent)
 
                     // MARK: - Schedule
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("ACTIVE WINDOW").font(.caption2.weight(.bold)).foregroundColor(Pulse.textTertiary)
+                        Text("ACTIVE WINDOW").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
 
                         VStack(spacing: 6) {
                             HStack {
-                                Text("Starts").font(.subheadline)
+                                Text("Starts").font(.pulse(.bodySm))
                                 Spacer()
-                                Text(hourLabel(startHour)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                                Text(hourLabel(startHour)).font(.pulse(size: 15, weight: .semibold)).monospacedDigit()
                             }
                             Slider(value: $startHour, in: 5...14, step: 1)
                                 .tint(accent)
@@ -120,9 +120,9 @@ struct EyeCareDetailView: View {
                         }
                         VStack(spacing: 6) {
                             HStack {
-                                Text("Ends").font(.subheadline)
+                                Text("Ends").font(.pulse(.bodySm))
                                 Spacer()
-                                Text(hourLabel(endHour)).font(.subheadline.weight(.semibold)).monospacedDigit()
+                                Text(hourLabel(endHour)).font(.pulse(size: 15, weight: .semibold)).monospacedDigit()
                             }
                             Slider(value: $endHour, in: 15...23, step: 1)
                                 .tint(accent)
@@ -181,13 +181,13 @@ struct EyeCareDetailView: View {
     private func guideRow(icon: String, color: String, title: String, detail: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: icon)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Color(hex: color))
                 .frame(width: 20, alignment: .center)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.caption.weight(.semibold))
-                Text(detail).font(.caption2).foregroundColor(Pulse.textTertiary)
+                Text(title).font(.pulse(.caption))
+                Text(detail).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
             }
         }
     }
@@ -223,7 +223,7 @@ struct MorningLightDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text("Bright light soon after waking is the strongest daily anchor for your circadian rhythm (Czeisler et al. on light's role in resetting the human circadian pacemaker). A single well-timed reminder beats a vague intention.")
-                        .font(.subheadline)
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.textTertiary)
                         .payaCard(padding: 14)
 
@@ -239,14 +239,14 @@ struct MorningLightDetailView: View {
                                     .foregroundColor(Color(hex: "D97706"))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Today's sunrise: \(sunrise.formatted(date: .omitted, time: .shortened))")
-                                        .font(.pulse(size: 12, weight: .semibold))
+                                        .font(.pulse(.caption))
                                     Text("Tap to set your reminder for 30 min after sunrise")
-                                        .font(.pulse(size: 10))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                                 Spacer()
                                 Image(systemName: "chevron.right")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
@@ -258,13 +258,13 @@ struct MorningLightDetailView: View {
                         get: { state.profile.notificationCategoryEnabled[NotificationCategory.circadian.rawValue] ?? false },
                         set: { state.profile.notificationCategoryEnabled[NotificationCategory.circadian.rawValue] = $0 }
                     )) {
-                        Text("Enable morning light reminder").font(.subheadline.weight(.semibold))
+                        Text("Enable morning light reminder").font(.pulse(size: 15, weight: .semibold))
                     }
                     .payaCard(padding: 14)
                     .tint(Color(hex: "D97706"))
 
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("REMINDER TIME").font(.caption2.weight(.bold)).foregroundColor(Pulse.textTertiary)
+                        Text("REMINDER TIME").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
                         DatePicker("", selection: $reminderTime, displayedComponents: .hourAndMinute)
                             .labelsHidden()
                             .datePickerStyle(.wheel)
@@ -310,7 +310,7 @@ struct HydrationDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text("A nudge fires once, if you're still under 40% of your daily target by the check time you set below.")
-                        .font(.subheadline)
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.textTertiary)
                         .payaCard(padding: 14)
 
@@ -318,13 +318,13 @@ struct HydrationDetailView: View {
                         get: { state.profile.notificationCategoryEnabled[NotificationCategory.hydration.rawValue] ?? false },
                         set: { state.profile.notificationCategoryEnabled[NotificationCategory.hydration.rawValue] = $0 }
                     )) {
-                        Text("Enable hydration reminder").font(.subheadline.weight(.semibold))
+                        Text("Enable hydration reminder").font(.pulse(size: 15, weight: .semibold))
                     }
                     .payaCard(padding: 14)
                     .tint(Pulse.recovery)
 
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("DAILY TARGET").font(.caption2.weight(.bold)).foregroundColor(Pulse.textTertiary)
+                        Text("DAILY TARGET").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
                         HStack {
                             Text(String(format: "%.1f L", targetMl / 1000))
                                 .font(.title3.bold())
@@ -340,7 +340,7 @@ struct HydrationDetailView: View {
                     .payaCard(padding: 14)
 
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("CHECK TIME").font(.caption2.weight(.bold)).foregroundColor(Pulse.textTertiary)
+                        Text("CHECK TIME").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
                         DatePicker("", selection: $checkTime, displayedComponents: .hourAndMinute)
                             .labelsHidden()
                             .datePickerStyle(.wheel)

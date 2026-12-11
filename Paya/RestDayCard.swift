@@ -56,10 +56,10 @@ struct RestDayCard: View {
                 Image(systemName: "leaf.fill")
                     .foregroundColor(Pulse.positive)
                 Text("Recovery Day")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text("Active rest")
-                    .font(.caption2.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.positive)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -70,14 +70,14 @@ struct RestDayCard: View {
             ForEach(activities.prefix(3), id: \.title) { activity in
                 HStack(spacing: 10) {
                     Image(systemName: activity.icon)
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Color(hex: activity.colorHex))
                         .frame(width: 24)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(activity.title)
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(size: 13, weight: .semibold))
                         Text(activity.detail)
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }

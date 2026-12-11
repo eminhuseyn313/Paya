@@ -246,13 +246,13 @@ struct ContentView: View {
                     .font(.system(size: 17, weight: .semibold, design: .rounded))
                     .foregroundColor(Pulse.textPrimary)
                 Text("Bringing back your workouts, meals and settings from your account backup.")
-                    .font(.footnote)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
                 if restoreIsSlow {
-                    Text("This is taking longer than usual. Check your connection — or continue and set up fresh. Your cloud backup stays safe.")
-                        .font(.footnote)
+                    Text("This is taking longer than usual. Check your connection — or continue and set up fresh. Your cloud backup is still there.")
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 36)
@@ -261,7 +261,7 @@ struct ContentView: View {
                         restoreIsSlow = false
                     }
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(Pulse.hydration)
+                    .foregroundColor(Pulse.hydrationText)
                     .frame(minHeight: 44)
                 }
             }

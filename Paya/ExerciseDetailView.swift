@@ -45,7 +45,7 @@ struct ExerciseDetailView: View {
                     if let credit = exercise.photoCredit {
                         Link(destination: credit.sourcePageURL) {
                             Text(credit.creditLine)
-                                .font(.pulse(size: 10, weight: .medium))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -61,16 +61,16 @@ struct ExerciseDetailView: View {
                             LevelBadge(level: exercise.level)
                             if let category = exercise.category as String? {
                                 Text(category.capitalized)
-                                    .font(.pulse(size: 10, weight: .semibold))
+                                    .font(.pulse(.caption))
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
                                     .background(Pulse.hydration.opacity(0.12))
-                                    .foregroundColor(Pulse.hydration)
+                                    .foregroundColor(Pulse.hydrationText)
                                     .clipShape(Capsule())
                             }
                             if let mechanic = exercise.mechanic {
                                 Text(mechanic.capitalized)
-                                    .font(.pulse(size: 10, weight: .semibold))
+                                    .font(.pulse(.caption))
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
                                     .background(Pulse.positive.opacity(0.12))
@@ -79,7 +79,7 @@ struct ExerciseDetailView: View {
                             }
                             if let force = exercise.force {
                                 Text(force.capitalized)
-                                    .font(.pulse(size: 10, weight: .semibold))
+                                    .font(.pulse(.caption))
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
                                     .background(Pulse.warning.opacity(0.12))
@@ -94,22 +94,22 @@ struct ExerciseDetailView: View {
                     // Muscles
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Muscles worked")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .padding(.horizontal, 16)
 
                         VStack(alignment: .leading, spacing: 6) {
                             if !exercise.primaryMuscles.isEmpty {
                                 HStack(alignment: .top, spacing: 6) {
                                     Text("PRIMARY")
-                                        .font(.pulse(size: 9, weight: .bold))
+                                        .font(.pulse(size: 13, weight: .bold))
                                         .foregroundColor(Pulse.textTertiary)
                                         .frame(width: 62, alignment: .leading)
                                     ForEach(Array(Set(exercise.primaryMuscles)).sorted(), id: \.self) { m in                                        Text(m.capitalized)
-                                            .font(.caption.weight(.bold))
+                                            .font(.pulse(size: 13, weight: .bold))
                                             .padding(.horizontal, 8)
                                             .padding(.vertical, 3)
-                                            .background(Pulse.critical.opacity(0.15))
-                                            .foregroundColor(Pulse.critical)
+                                            .background(Pulse.energy.opacity(0.15))
+                                            .foregroundColor(Pulse.energyText)
                                             .clipShape(Capsule())
                                     }
                                     Spacer()
@@ -118,12 +118,12 @@ struct ExerciseDetailView: View {
                             if !exercise.secondaryMuscles.isEmpty {
                                 HStack(alignment: .top, spacing: 6) {
                                     Text("SECONDARY")
-                                        .font(.pulse(size: 9, weight: .bold))
+                                        .font(.pulse(size: 13, weight: .bold))
                                         .foregroundColor(Pulse.textTertiary)
                                         .frame(width: 62, alignment: .leading)
                                     ForEach(exercise.secondaryMuscles, id: \.self) { m in
                                         Text(m.capitalized)
-                                            .font(.caption.weight(.semibold))
+                                            .font(.pulse(size: 13, weight: .semibold))
                                             .padding(.horizontal, 8)
                                             .padding(.vertical, 3)
                                             .background(Pulse.surfaceElevatedFallback)
@@ -136,19 +136,19 @@ struct ExerciseDetailView: View {
                             if let equipment = exercise.equipment {
                                 HStack(alignment: .top, spacing: 6) {
                                     Text("EQUIPMENT")
-                                        .font(.pulse(size: 9, weight: .bold))
+                                        .font(.pulse(size: 13, weight: .bold))
                                         .foregroundColor(Pulse.textTertiary)
                                         .frame(width: 62, alignment: .leading)
                                     HStack(spacing: 4) {
                                         Image(systemName: "dumbbell")
-                                            .font(.caption)
+                                            .font(.pulse(.caption))
                                         Text(equipment.capitalized)
-                                            .font(.caption.weight(.semibold))
+                                            .font(.pulse(size: 13, weight: .semibold))
                                     }
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
                                     .background(Pulse.hydration.opacity(0.12))
-                                    .foregroundColor(Pulse.hydration)
+                                    .foregroundColor(Pulse.hydrationText)
                                     .clipShape(Capsule())
                                     Spacer()
                                 }
@@ -165,7 +165,7 @@ struct ExerciseDetailView: View {
                     // Instructions
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Instructions")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .padding(.horizontal, 16)
 
                         VStack(alignment: .leading, spacing: 10) {
@@ -211,14 +211,14 @@ struct ExerciseDetailView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Image(systemName: "chart.line.uptrend.xyaxis")
-                    .font(.pulse(size: 13))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.positive)
                 Text("Your history")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                     .foregroundColor(Pulse.textPrimary)
                 Spacer()
                 Text("\(exerciseHistory.count) session\(exerciseHistory.count == 1 ? "" : "s")")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .padding(.horizontal, 16)
@@ -227,11 +227,11 @@ struct ExerciseDetailView: View {
             if let pr = exerciseHistory.first(where: { $0.isPersonalBest }) ?? exerciseHistory.max(by: { $0.bestWeight < $1.bestWeight }) {
                 HStack(spacing: 10) {
                     Image(systemName: "trophy.fill")
-                        .font(.pulse(size: 14))
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.warning)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Personal best")
-                            .font(.pulse(size: 10, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.warning)
                         Text("\(formatWeight(pr.bestWeight))kg × \(pr.bestReps) reps")
                             .font(.pulse(size: 14, weight: .bold, design: .rounded))
@@ -240,7 +240,7 @@ struct ExerciseDetailView: View {
                     }
                     Spacer()
                     Text(pr.date.formatted(.dateTime.month(.abbreviated).day()))
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .padding(12)
@@ -258,18 +258,18 @@ struct ExerciseDetailView: View {
                 ForEach(exerciseHistory.prefix(6)) { entry in
                     HStack(spacing: 10) {
                         Text(entry.date.formatted(.dateTime.month(.abbreviated).day()))
-                            .font(.pulse(size: 11, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .frame(width: 50, alignment: .leading)
 
                         Text("\(formatWeight(entry.bestWeight))kg")
-                            .font(.pulse(size: 12, weight: .bold, design: .rounded))
+                            .font(.pulse(size: 13, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
                             .monospacedDigit()
                             .frame(width: 55, alignment: .trailing)
 
                         Text("×\(entry.bestReps)")
-                            .font(.pulse(size: 11, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                             .frame(width: 30, alignment: .leading)
 
@@ -284,7 +284,7 @@ struct ExerciseDetailView: View {
 
                         if entry.isPersonalBest {
                             Image(systemName: "trophy.fill")
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.warning)
                         }
                     }
@@ -350,7 +350,7 @@ struct ExerciseImageCarousel: View {
                 }
                 .padding(.horizontal, 16)
                 Text("Original illustration — this exercise predates the photo library")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             } else if urls.isEmpty {
                 ZStack {
@@ -382,7 +382,7 @@ struct ExerciseImageCarousel: View {
 
                 if urls.count > 1 {
                     Text(currentIndex == 0 ? "Start position" : "End position")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(size: 13, weight: .semibold))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -403,11 +403,11 @@ struct InstructionStep: View {
                     .fill(Pulse.hydration.opacity(0.15))
                     .frame(width: 24, height: 24)
                 Text("\(number)")
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(Pulse.hydration)
+                    .font(.pulse(size: 13, weight: .bold))
+                    .foregroundColor(Pulse.hydrationText)
             }
             Text(text)
-                .font(.subheadline)
+                .font(.pulse(.bodySm))
                 .foregroundColor(Pulse.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()

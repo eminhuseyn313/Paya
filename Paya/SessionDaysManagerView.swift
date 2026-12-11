@@ -40,7 +40,7 @@ struct SessionDaysManagerView: View {
                             Text("Add training day")
                                 .font(.subheadline.weight(.semibold))
                         }
-                        .foregroundColor(Pulse.hydration)
+                        .foregroundColor(Pulse.hydrationText)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(Pulse.hydration.opacity(0.1))
@@ -64,12 +64,12 @@ struct SessionDaysManagerView: View {
                     .disabled(fixing)
 
                     Text("Removes doubles and brings back your exercises from your cloud backup.")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
 
                     Text("New days start empty — use the composer (sliders icon on the Train tab) to add exercises from the library.")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 12)
@@ -173,7 +173,7 @@ struct DayConfigCard: View {
                         .font(.subheadline.weight(.semibold))
                         .onChange(of: day.name) { _, _ in onChanged() }
                     TextField("Focus (subtitle)", text: $day.focus)
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .onChange(of: day.focus) { _, _ in onChanged() }
                 }
@@ -181,9 +181,9 @@ struct DayConfigCard: View {
                 if canDelete {
                     Button(action: onDelete) {
                         Image(systemName: "trash")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(.red)
-                            .frame(width: 32, height: 32)
+                            .frame(width: 44, height: 44)
                             .background(Color.red.opacity(0.08))
                             .clipShape(Circle())
                     }
@@ -202,11 +202,11 @@ struct DayConfigCard: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "calendar")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                         Text(day.weekdayName)
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
                         Image(systemName: "chevron.down")
-                            .font(.pulse(size: 8, weight: .bold))
+                            .font(.pulse(.micro))
                     }
                     .foregroundColor(Pulse.textPrimary)
                     .padding(.horizontal, 10)

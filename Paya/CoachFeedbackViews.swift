@@ -37,7 +37,7 @@ struct CoachLineView: View {
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(cue.tint)
                     Text(verbatim: cue.text)
-                        .font(.pulse(size: 13, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
@@ -57,12 +57,12 @@ struct CoachLineView: View {
                         .padding(.top, 1)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: c.text)
-                            .font(.pulse(size: 13, weight: .semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                         if let d = c.detail {
                             Text(verbatim: d)
-                                .font(.pulse(size: 11))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -78,10 +78,10 @@ struct CoachLineView: View {
             } else if let tip, CoachSettings.isEnabled {
                 HStack(spacing: 6) {
                     Image(systemName: "lightbulb.fill")
-                        .font(.pulse(size: 11))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     Text(verbatim: tip)
-                        .font(.pulse(size: 12))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -110,7 +110,7 @@ struct CoachSummaryCard: View {
                 Spacer(minLength: 4)
                 Button(action: onDismiss) {
                     Image(systemName: "xmark")
-                        .font(.pulse(size: 12, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -130,12 +130,12 @@ struct CoachSummaryCard: View {
                 if let v = summary.volumeLine { Text(verbatim: v) }
                 if let b = summary.bestLine { Text(verbatim: b) }
             }
-            .font(.pulse(size: 12))
+            .font(.pulse(.caption))
             .foregroundColor(Pulse.textSecondary)
 
             if let n = summary.nextTime {
                 Text(verbatim: n)
-                    .font(.pulse(size: 13, weight: .semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(8)
@@ -164,7 +164,7 @@ struct CoachNotesSection: View {
             if !notes.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 6) {
-                        Image(systemName: "text.bubble.fill").foregroundColor(Pulse.positive).font(.pulse(size: 14))
+                        Image(systemName: "text.bubble.fill").foregroundColor(Pulse.positive).font(.pulse(.bodySm))
                         Text("Coach notes").font(.pulse(size: 14, weight: .bold)).foregroundColor(Pulse.textPrimary)
                     }
                     ForEach(Array(notes.enumerated()), id: \.offset) { _, ex in
@@ -179,7 +179,7 @@ struct CoachNotesSection: View {
                                         .frame(width: 6, height: 6)
                                         .padding(.top, 6)
                                     Text(verbatim: line.text)
-                                        .font(.pulse(size: 12))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textSecondary)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
@@ -187,7 +187,7 @@ struct CoachNotesSection: View {
                         }
                     }
                     Text("Based only on what you logged. Not medical advice.")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -207,8 +207,8 @@ struct CoachSettingsRows: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Coaching comments")
                 Text("A short comment after each set and a recap after each exercise, from what you log. No watch needed. Not medical advice.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
             }
         }
         .onChange(of: isOn) { _, v in CoachSettings.isEnabled = v }
@@ -220,8 +220,8 @@ struct CoachSettingsRows: View {
             }
             .onChange(of: level) { _, v in CoachSettings.level = v }
             Text("Beginner and Simple mode keep it plain. Detailed adds the method behind each comment.")
-                .font(.caption)
-                .foregroundColor(.secondary)
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textSecondary)
         }
     }
 }

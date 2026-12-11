@@ -28,7 +28,7 @@ struct TrainingBlockCard: View {
                             .font(.subheadline.weight(.semibold))
                         Spacer()
                         Text("Week \(status.weeksInBlock)")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -45,7 +45,7 @@ struct TrainingBlockCard: View {
                     .frame(height: 6)
 
                     Text(status.rationale)
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
 
@@ -59,8 +59,8 @@ struct TrainingBlockCard: View {
                                     .padding(.vertical, 8)
                             } else {
                                 Text("Switch to a \(status.suggestedNextGoal.displayName) block")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundColor(.white)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.onFill)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 8)
                                     .background(Pulse.warning)

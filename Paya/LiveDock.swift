@@ -166,7 +166,7 @@ struct LiveDock: View {
                         .opacity(0.9)
                 }
             }
-            .foregroundColor(.white)
+            .foregroundColor(Pulse.onFill)
             .frame(maxWidth: .infinity, minHeight: 60)
             .background(tint)
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -190,12 +190,12 @@ struct LiveDock: View {
             HStack(spacing: 8) {
                 Image(systemName: "checkmark.circle.fill").foregroundColor(Pulse.positive)
                 Text("Logged")
-                    .font(.pulse(size: 13, weight: .semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                     .foregroundColor(Pulse.textSecondary)
                 Spacer(minLength: 4)
                 Button("Undo") { vm.undoLastLoggedSet() }
-                    .font(.pulse(size: 14, weight: .bold))
-                    .foregroundColor(color)
+                    .font(.pulse(size: 15, weight: .bold))
+                    .foregroundColor(Pulse.text(on: color))
                     .frame(minWidth: 52, minHeight: 44)
             }
         }
@@ -254,17 +254,24 @@ struct LiveDock: View {
         let ready = advice?.state == .ready
         let overdue = advice?.state == .overdue
         let tint: Color = ready ? Pulse.positive : color
-        let skipTint: Color = (advice != nil && !ready && !overdue) ? Color.white.opacity(0.14) : tint
+        let skipIsQuiet = (advice != nil && !ready && !overdue)
+        let stateIcon = ready ? "checkmark.circle.fill" : (overdue ? "clock.badge.exclamationmark" : "clock")
+        let stateColor: Color = ready ? Pulse.positive : (overdue ? Pulse.warning : Pulse.textPrimary)
         return VStack(spacing: 8) {
             HStack(alignment: .center, spacing: 10) {
                 Text(String(format: "%d:%02d", mins, secs))
-                    .font(.pulse(size: 36, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundColor(tint)
+                    .font(.pulse(.timer))
+                    .foregroundColor(ready ? Pulse.positive : Pulse.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: ready ? Tr.t("Ready") : (overdue ? Tr.t("Overdue") : Tr.t("Resting")))
-                        .font(.pulse(size: 15, weight: .bold))
-                        .foregroundColor(ready ? Pulse.positive : (overdue ? Pulse.warning : Pulse.textPrimary))
+                    HStack(spacing: 6) {
+                        Image(systemName: stateIcon)
+                            .font(.pulse(size: 17, weight: .bold))
+                        Text(verbatim: ready ? Tr.t("Ready") : (overdue ? Tr.t("Overdue") : Tr.t("Resting")))
+                            .font(.pulse(size: 17, weight: .bold))
+                    }
+                    .foregroundColor(stateColor)
                 }
                 Spacer(minLength: 0)
             }
@@ -272,19 +279,19 @@ struct LiveDock: View {
             if rest.totalSeconds > 0 {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.08))
+                        Capsule().fill(Color.white.opacity(0.16))
                         Capsule().fill(tint.opacity(0.85))
                             .frame(width: geo.size.width * CGFloat(max(0, min(1, Double(rest.secondsRemaining) / Double(rest.totalSeconds)))))
                             .animation(.linear(duration: 1), value: rest.secondsRemaining)
                     }
                 }
-                .frame(height: 4)
+                .frame(height: 8)
             }
 
             HStack(spacing: 8) {
                 if let preview = nextPreview {
                     Text(verbatim: preview)
-                        .font(.pulse(size: 15, weight: .semibold))
+                        .font(.pulse(.headline))
                         .foregroundColor(Pulse.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -292,13 +299,13 @@ struct LiveDock: View {
                 Spacer(minLength: 4)
                 if vm.undoTarget != nil {
                     Button("Undo") { vm.undoLastLoggedSet() }
-                        .font(.pulse(size: 14, weight: .bold))
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.textSecondary)
                         .frame(minWidth: 52, minHeight: 44)
                 }
             }
 
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 restAdjustButton("−15", -15, "Subtract 15 seconds")
                 restAdjustButton("+15", 15, "Add 15 seconds")
                 Button {
@@ -307,11 +314,15 @@ struct LiveDock: View {
                     Haptics.light()
                 } label: {
                     Text(ready ? "Start set" : "Skip rest")
-                        .font(.pulse(size: 16, weight: .bold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(skipTint)
+                        .font(.pulse(size: 17, weight: .bold))
+                        .foregroundColor(skipIsQuiet ? Pulse.textPrimary : Pulse.onFill)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .background(skipIsQuiet ? Pulse.surfaceFallback : tint)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .stroke(Color.white.opacity(skipIsQuiet ? 0.30 : 0), lineWidth: 1)
+                        )
                 }
                 .buttonStyle(PulsePress())
             }
@@ -321,10 +332,10 @@ struct LiveDock: View {
     private func restAdjustButton(_ title: String, _ seconds: Int, _ a11y: LocalizedStringKey) -> some View {
         Button { rest.add(seconds); Haptics.light() } label: {
             Text(verbatim: title)
-                .font(.pulse(size: 15, weight: .bold))
+                .font(.pulse(size: 17, weight: .bold))
                 .monospacedDigit()
                 .foregroundColor(Pulse.textPrimary)
-                .frame(width: 64, height: 48)
+                .frame(width: 72, height: 52)
                 .background(Color.white.opacity(0.08))
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
@@ -346,10 +357,10 @@ struct LiveDock: View {
         if vm.undoTarget != nil {
             HStack {
                 Image(systemName: "checkmark.circle.fill").foregroundColor(Pulse.positive)
-                Text("Logged").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                Text("Logged").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textSecondary)
                 Spacer()
                 Button("Undo") { vm.undoLastLoggedSet() }
-                    .font(.pulse(size: 14, weight: .bold)).foregroundColor(color)
+                    .font(.pulse(size: 15, weight: .bold)).foregroundColor(Pulse.text(on: color))
                     .frame(minWidth: 52, minHeight: 44)
             }
         }
@@ -464,19 +475,25 @@ struct LiveHeartRateLabel: View {
     var body: some View {
         HStack(spacing: 3) {
             Image(systemName: "heart.fill")
-                .font(.pulse(size: 13))
-                .foregroundColor(hr.currentBPM == nil ? Pulse.textTertiary : .red)
+                .font(.pulse(.caption))
+                .foregroundColor(hr.currentBPM == nil ? Pulse.textTertiary : Pulse.vitals)
             if let bpm = hr.currentBPM {
                 Text(verbatim: "\(bpm)")
-                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 17, weight: .bold, design: .rounded))
                     .monospacedDigit()
-                    .foregroundColor(hr.currentZone?.color ?? Pulse.textPrimary)
+                    .foregroundColor(Pulse.textPrimary)
                 Text(verbatim: Tr.t("bpm"))
-                    .font(.pulse(size: 13, weight: .semibold))
-                    .foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
+                if let zone = hr.currentZone {
+                    Circle().fill(zone.color).frame(width: 8, height: 8)
+                    Text(verbatim: zone.shortName)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
+                }
             } else {
                 Text(verbatim: "--")
-                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 17, weight: .bold, design: .rounded))
                     .foregroundColor(Pulse.textTertiary)
             }
         }
@@ -505,23 +522,23 @@ struct PulseSlimExerciseRow: View {
                     .clipShape(Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: exercise.name)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(.white)
+                        .font(.pulse(size: 15, weight: .semibold))
+                        .foregroundColor(Pulse.textPrimary)
                         .lineLimit(1)
                     Text(verbatim: "\(exercise.sets) × \(exercise.repRange.display) · \(MuscleNames.display(exercise.muscleGroup))")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                         .lineLimit(1)
                     if let lastText {
                         Text(verbatim: lastText)
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(size: 13, weight: .semibold))
                             .foregroundColor(Pulse.textTertiary)
                             .lineLimit(1)
                     }
                 }
                 Spacer()
                 Image(systemName: "chevron.down")
-                    .font(.caption.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
             }
             .padding(.horizontal, 14)

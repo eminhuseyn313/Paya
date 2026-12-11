@@ -56,7 +56,7 @@ class BLEHeartRateManager: NSObject {
                 case .excellent: return Pulse.positive
                 case .good:      return Color(hex: "4D7C0F")
                 case .fair:      return Pulse.warning
-                case .poor:      return Pulse.critical
+                case .poor:      return Pulse.warning
                 }
             }
             var displayName: String {
@@ -285,7 +285,7 @@ extension BLEHeartRateManager: CBCentralManagerDelegate {
         let errorDesc = error?.localizedDescription
         Task { @MainActor in
             self.connectionState = .disconnected
-            self.errorMessage = "Failed to connect: \(errorDesc ?? "unknown error")"
+            self.errorMessage = "Could not connect: \(errorDesc ?? "unknown error")"
         }
     }
 }

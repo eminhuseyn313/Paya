@@ -24,7 +24,7 @@ struct TrainingFrequencyCard: View {
 
             if totalSessions < 3 {
                 Text("Complete a few more sessions to see your training patterns.")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
@@ -32,7 +32,7 @@ struct TrainingFrequencyCard: View {
                 // Day of week distribution
                 VStack(alignment: .leading, spacing: 4) {
                     Text("BY DAY")
-                        .font(.pulse(size: 9, weight: .bold))
+                        .font(.pulse(.micro))
                         .foregroundColor(Pulse.textTertiary)
 
                     HStack(spacing: 4) {
@@ -44,8 +44,8 @@ struct TrainingFrequencyCard: View {
                                     .fill(Pulse.hydration.opacity(max(0.08, intensity)))
                                     .frame(height: max(4, 30 * intensity))
                                 Text(dayNames[i])
-                                    .font(.pulse(size: 8, weight: dayOfWeekCounts[i] == dayOfWeekCounts.max() ? .bold : .regular))
-                                    .foregroundColor(dayOfWeekCounts[i] == dayOfWeekCounts.max() ? .primary : .secondary)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(dayOfWeekCounts[i] == dayOfWeekCounts.max() ? Pulse.textPrimary : Pulse.textSecondary)
                             }
                             .frame(maxWidth: .infinity)
                         }
@@ -56,7 +56,7 @@ struct TrainingFrequencyCard: View {
                 // Time of day distribution
                 VStack(alignment: .leading, spacing: 4) {
                     Text("BY TIME")
-                        .font(.pulse(size: 9, weight: .bold))
+                        .font(.pulse(.micro))
                         .foregroundColor(Pulse.textTertiary)
 
                     let timeBlocks = groupedHours
@@ -69,7 +69,7 @@ struct TrainingFrequencyCard: View {
                                     .fill(Pulse.ai.opacity(max(0.08, intensity)))
                                     .frame(height: max(4, 24 * intensity))
                                 Text(block.label)
-                                    .font(.pulse(size: 7))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                             .frame(maxWidth: .infinity)
@@ -81,17 +81,17 @@ struct TrainingFrequencyCard: View {
                 HStack(spacing: 16) {
                     HStack(spacing: 4) {
                         Image(systemName: "calendar")
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.hydration)
                         Text("Favorite: \(favoriteDay)")
-                            .font(.pulse(size: 10, weight: .semibold))
+                            .font(.pulse(.micro))
                     }
                     HStack(spacing: 4) {
                         Image(systemName: "clock")
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.ai)
                         Text("Peak: \(favoriteTime)")
-                            .font(.pulse(size: 10, weight: .semibold))
+                            .font(.pulse(.micro))
                     }
                     Spacer()
                 }

@@ -46,11 +46,11 @@ struct SupplementTimingCard: View {
                         Image(systemName: "pills.fill")
                             .foregroundColor(Pulse.recovery)
                         Text("Supplement timing")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         if appState.isTrainingDay {
                             Text("Training day")
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.positive)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
@@ -58,7 +58,7 @@ struct SupplementTimingCard: View {
                                 .clipShape(Capsule())
                         } else {
                             Text("Rest day")
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
@@ -89,26 +89,26 @@ struct SupplementTimingCard: View {
                                 VStack(alignment: .leading, spacing: 3) {
                                     HStack(spacing: 6) {
                                         Text(entry.timeLabel)
-                                            .font(.pulse(size: 10, weight: .bold, design: .rounded))
+                                            .font(.pulse(size: 13, weight: .bold, design: .rounded))
                                             .foregroundColor(entry.isPassed ? .secondary : entry.color)
                                             .frame(width: 50, alignment: .leading)
 
                                         Image(systemName: entry.icon)
-                                            .font(.pulse(size: 10))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(entry.color)
 
                                         Text(entry.name)
-                                            .font(.pulse(size: 11, weight: .bold))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(entry.isPassed ? .secondary : .primary)
                                             .strikethrough(entry.isPassed)
 
                                         Text(entry.dose)
-                                            .font(.pulse(size: 10))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
 
                                     Text(entry.rationale)
-                                        .font(.pulse(size: 9))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(.secondary.opacity(0.8))
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
@@ -120,7 +120,7 @@ struct SupplementTimingCard: View {
                     }
 
                     Text("Timing from ISSN position stands. Creatine: Kreider et al. 2017. Caffeine: Goldstein et al. 2010. Protein: Schoenfeld & Aragon 2018.")
-                        .font(.pulse(size: 8))
+                        .font(.pulse(.caption))
                         .foregroundColor(.secondary.opacity(0.7))
                 }
                 .payaCard(padding: 14)

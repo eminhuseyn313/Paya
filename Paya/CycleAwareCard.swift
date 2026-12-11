@@ -23,20 +23,20 @@ struct CycleAwareCard: View {
                                 .fill(phaseColor.opacity(0.15))
                                 .frame(width: 36, height: 36)
                             Image(systemName: overview?.currentPhase.icon ?? "moon.stars.fill")
-                                .font(.pulse(size: 14, weight: .semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                                 .foregroundColor(phaseColor)
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Cycle Phase")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                                 .foregroundColor(Pulse.textPrimary)
                             if isLoading {
                                 Text("Reading cycle data…")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             } else if let day = overview?.currentDay {
                                 Text("\(day.phase.rawValue) • Day \(day.dayOfCycle) of \(day.cycleLength)")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
@@ -46,7 +46,7 @@ struct CycleAwareCard: View {
                             ProgressView()
                         } else {
                             Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(size: 13, weight: .semibold))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -60,10 +60,10 @@ struct CycleAwareCard: View {
                     if !isLoading, let rec = overview?.recommendations.first {
                         HStack(spacing: 8) {
                             Image(systemName: rec.icon)
-                                .font(.pulse(size: 10, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(phaseColor)
                             Text(rec.title)
-                                .font(.pulse(size: 10, weight: .semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                                 .lineLimit(1)
                         }
@@ -168,16 +168,16 @@ struct CycleAwareDetailView: View {
                         .fill(phaseColor.opacity(0.15))
                         .frame(width: 48, height: 48)
                     Image(systemName: overview.currentPhase.icon)
-                        .font(.title2.weight(.bold))
+                        .font(.pulse(size: 22, weight: .bold, design: .rounded))
                         .foregroundColor(phaseColor)
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(overview.currentPhase.rawValue)
-                        .font(.title3.weight(.bold))
+                        .font(.pulse(size: 20, weight: .bold))
                         .foregroundColor(Pulse.textPrimary)
                     if let day = overview.currentDay {
                         Text("Day \(day.dayOfCycle) of \(day.cycleLength)-day cycle")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
@@ -205,7 +205,7 @@ struct CycleAwareDetailView: View {
         }()
 
         return Text(description)
-            .font(.pulse(size: 12, weight: .medium))
+            .font(.pulse(.caption))
             .foregroundColor(Pulse.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
             .padding(12)
@@ -234,24 +234,24 @@ struct CycleAwareDetailView: View {
                     .fill(categoryColor(rec.category).opacity(0.12))
                     .frame(width: 32, height: 32)
                 Image(systemName: rec.icon)
-                    .font(.pulse(size: 12, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(categoryColor(rec.category))
             }
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack {
                     Text(rec.category.rawValue)
-                        .font(.pulse(size: 8, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(categoryColor(rec.category))
                         .textCase(.uppercase)
                         .tracking(0.5)
                     Spacer()
                 }
                 Text(rec.title)
-                    .font(.pulse(size: 12, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
                 Text(rec.detail)
-                    .font(.pulse(size: 10, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -291,7 +291,7 @@ struct CycleAwareDetailView: View {
             Text(trend.hasShift
                  ? "Biphasic pattern detected — consistent with ovulatory cycles (Barron & Fehring 2005). The \(String(format: "%.2f", trend.shift))°C rise confirms the luteal progesterone surge."
                  : "No clear biphasic shift yet. This may indicate anovulatory cycle or insufficient data. More nights with Apple Watch will clarify.")
-                .font(.pulse(size: 10, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .padding(14)
@@ -302,10 +302,10 @@ struct CycleAwareDetailView: View {
     private func tempStat(label: String, value: String) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.pulse(size: 14, weight: .black, design: .rounded))
+                .font(.pulse(size: 15, weight: .black))
                 .foregroundColor(Pulse.textPrimary)
             Text(label)
-                .font(.pulse(size: 8, weight: .semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }
@@ -320,17 +320,17 @@ struct CycleAwareDetailView: View {
 
             if overview.recentCycles.isEmpty {
                 Text("Not enough data to show cycle history yet.")
-                    .font(.pulse(size: 11, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             } else {
                 ForEach(overview.recentCycles) { cycle in
                     HStack {
                         Text(cycle.startDate, style: .date)
-                            .font(.pulse(size: 11, weight: .semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                         Spacer()
                         Text("\(cycle.length) days")
-                            .font(.pulse(size: 12, weight: .bold, design: .rounded))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(cycle.length >= 24 && cycle.length <= 35 ? Pulse.positive : Pulse.warning)
                     }
                     .padding(.vertical, 6)
@@ -347,13 +347,13 @@ struct CycleAwareDetailView: View {
     private var methodologySection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Research")
-                .font(.pulse(size: 11, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textSecondary)
 
             VStack(alignment: .leading, spacing: 6) {
                 methodLine("Follicular phase strength advantage", source: "McNulty et al. 2020, Sports Med")
                 methodLine("Luteal phase substrate shifts (↑ fat oxidation)", source: "Oosthuyse & Bosch 2010, Sports Med")
-                methodLine("Ovulatory ACL injury risk 2-3×", source: "Hewett et al. 2007, Am J Sports Med")
+                methodLine("ACL injuries are more common around ovulation", source: "Hewett et al. 2007, Am J Sports Med")
                 methodLine("Luteal BMR increase +100-300 kcal/day", source: "Barr et al. 1995, Med Sci Sports Exerc")
                 methodLine("Individual variation > population trends", source: "De Jonge 2003, Sports Med")
             }
@@ -366,10 +366,10 @@ struct CycleAwareDetailView: View {
     private func methodLine(_ text: String, source: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(text)
-                .font(.pulse(size: 10, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textSecondary)
             Text(source)
-                .font(.pulse(size: 8, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .italic()
         }

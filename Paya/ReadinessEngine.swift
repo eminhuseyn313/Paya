@@ -176,7 +176,7 @@ enum ReadinessEngine {
         var earlyNote: String? = nil
         if isThin {
             earlyNote = Tr.f(weighted.count == 1 ? "Early estimate · %lld signal" : "Early estimate · %lld signals", weighted.count)
-                + (minBaseline.map { Tr.f(" · %lld-day baseline", $0) } ?? "")
+                + (minBaseline.map { Tr.f(" · %lld-day normal", $0) } ?? "")
         }
         return Report(
             score: score,
@@ -233,16 +233,16 @@ enum ReadinessEngine {
 
         if let hrv = drivers.first(where: { $0.id == "hrv" }), let checkIn {
             if hrv.score < 55 && checkIn.soreness >= 4 {
-                notes.append(Tr.t("Your HRV is below your norm and you're reporting real soreness — both signals agree, this is a genuine recovery day."))
+                notes.append(Tr.t("You feel sore and your body agrees. Today is a good rest day."))
             } else if hrv.score >= 70 && checkIn.soreness >= 4 {
                 notes.append(Tr.t("Your HRV looks normal but you're feeling sore — how you feel matters as much as the numbers, so this still counts."))
             } else if hrv.score < 55 && checkIn.soreness <= 2 {
-                notes.append(Tr.t("Your HRV is suppressed even though you feel fine — worth going easier today; subjective feel can lag objective recovery."))
+                notes.append(Tr.t("You feel fine, but your body is still catching up. Go a little easier."))
             }
         }
 
         if let load = drivers.first(where: { $0.id == "load" }), load.score < 50 {
-            notes.append(Tr.t("Yesterday's session was harder than your typical week — today's readiness reflects that carry-over fatigue."))
+            notes.append(Tr.t("Yesterday's session was harder than your typical week — today's recovery score reflects that carry-over fatigue."))
         }
 
         if notes.isEmpty {
@@ -316,7 +316,7 @@ enum ReadinessEngine {
             if let weakest {
                 return Tr.f("%@ is dragging today — keep the session, drop intensity a notch (RPE −1).", Tr.t(weakest.label))
             }
-            return Tr.t("Slightly suppressed — keep the session, drop intensity a notch.")
+            return Tr.t("A little below your usual. Keep the session and go slightly easier.")
         case .recover:
             if let weakest {
                 return Tr.f("%@ is well below your norm. Light movement beats a hard session today.", Tr.t(weakest.label))

@@ -54,10 +54,10 @@ struct BathroomTrackingCard: View {
             // Header
             HStack {
                 Image(systemName: "drop.halffull")
-                    .font(.pulse(size: 13))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.hydration)
                 Text("Bathroom")
-                    .font(.pulse(size: 14, weight: .semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                     .foregroundColor(Pulse.textPrimary)
                 Spacer()
             }
@@ -78,20 +78,20 @@ struct BathroomTrackingCard: View {
             if !todaysLogs.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("TODAY")
-                        .font(.pulse(size: 9, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
                         .tracking(1)
 
                     ForEach(todaysLogs.prefix(5)) { log in
                         HStack(spacing: 8) {
                             Text(log.type == "poop" ? "💩" : "💧")
-                                .font(.pulse(size: 12))
+                                .font(.pulse(.caption))
                             Text(log.date, style: .time)
-                                .font(.pulse(size: 12, weight: .medium, design: .monospaced))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                             if let bs = log.bristolScale {
                                 Text("Bristol \(bs)")
-                                    .font(.pulse(size: 10, weight: .medium))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(bristolColor(bs))
                                     .padding(.horizontal, 6)
                                     .padding(.vertical, 2)
@@ -100,7 +100,7 @@ struct BathroomTrackingCard: View {
                             }
                             if let note = log.note, !note.isEmpty {
                                 Text(note)
-                                    .font(.pulse(size: 11))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                     .lineLimit(1)
                             }
@@ -129,7 +129,7 @@ struct BathroomTrackingCard: View {
                         .foregroundColor(Pulse.textPrimary)
                 }
                 Text(label)
-                    .font(.pulse(size: 11, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .frame(maxWidth: .infinity)
@@ -146,7 +146,7 @@ struct BathroomTrackingCard: View {
         case 1, 2: return Pulse.warning      // constipated
         case 3, 4: return Pulse.positive      // ideal
         case 5: return Pulse.recovery         // soft
-        case 6, 7: return Pulse.critical      // loose/diarrhea
+        case 6, 7: return Pulse.warning      // loose/diarrhea
         default: return Pulse.textSecondary
         }
     }
@@ -185,13 +185,13 @@ struct BathroomLogSheet: View {
                         VStack(alignment: .leading, spacing: 10) {
                             HStack {
                                 Text("Bristol Stool Scale")
-                                    .font(.pulse(size: 14, weight: .semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                                     .foregroundColor(Pulse.textPrimary)
                                 Button {
                                     showBristolInfo.toggle()
                                 } label: {
                                     Image(systemName: "info.circle")
-                                        .font(.pulse(size: 13))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                             }
@@ -203,8 +203,8 @@ struct BathroomLogSheet: View {
                                     bristolDesc(3, "Sausage with cracks", Pulse.positive)
                                     bristolDesc(4, "Smooth soft sausage ✓", Pulse.positive)
                                     bristolDesc(5, "Soft blobs with clear edges", Pulse.recovery)
-                                    bristolDesc(6, "Mushy, fluffy pieces", Pulse.critical)
-                                    bristolDesc(7, "Watery, no solid pieces", Pulse.critical)
+                                    bristolDesc(6, "Mushy, fluffy pieces", Pulse.warning)
+                                    bristolDesc(7, "Watery, no solid pieces", Pulse.warning)
                                 }
                                 .padding(12)
                                 .background(Pulse.surfaceFallback)
@@ -219,8 +219,8 @@ struct BathroomLogSheet: View {
                                         Haptics.light()
                                     } label: {
                                         Text("\(scale)")
-                                            .font(.pulse(size: 14, weight: .bold, design: .rounded))
-                                            .frame(width: 40, height: 40)
+                                            .font(.pulse(size: 15, weight: .bold))
+                                            .frame(width: 44, height: 44)
                                             .background(bristolScale == scale ? bristolColor(scale) : Pulse.surfaceFallback)
                                             .foregroundColor(bristolScale == scale ? .white : Pulse.textSecondary)
                                             .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -233,7 +233,7 @@ struct BathroomLogSheet: View {
                     // Note
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Note (optional)")
-                            .font(.pulse(size: 14, weight: .semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                         TextField("Any observations...", text: $note)
                             .textFieldStyle(.plain)
@@ -287,13 +287,13 @@ struct BathroomLogSheet: View {
     private func bristolDesc(_ scale: Int, _ desc: String, _ color: Color) -> some View {
         HStack(spacing: 8) {
             Text("\(scale)")
-                .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                .font(.pulse(size: 13, weight: .bold))
                 .frame(width: 20, height: 20)
                 .background(color.opacity(0.2))
                 .foregroundColor(color)
                 .clipShape(Circle())
             Text(desc)
-                .font(.pulse(size: 12))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textSecondary)
         }
     }
@@ -303,7 +303,7 @@ struct BathroomLogSheet: View {
         case 1, 2: return Pulse.warning
         case 3, 4: return Pulse.positive
         case 5: return Pulse.recovery
-        case 6, 7: return Pulse.critical
+        case 6, 7: return Pulse.warning
         default: return Pulse.textSecondary
         }
     }

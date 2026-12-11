@@ -65,7 +65,7 @@ enum ActivityMapBuilder {
         var f = min(1, max(0, (value - low) / (high - low)))
         if reversed { f = 1 - f }
         // low -> coral, mid -> amber, high -> green
-        if f < 0.5 { return blend(Pulse.critical, Pulse.warning, f * 2) }
+        if f < 0.5 { return blend(Pulse.energy, Pulse.warning, f * 2) }
         return blend(Pulse.warning, Pulse.positive, (f - 0.5) * 2)
     }
 
@@ -136,7 +136,7 @@ struct ActivityMapView: View {
             ForEach(splitMarkers, id: \.0) { m in
                 Annotation("", coordinate: m.1, anchor: .center) {
                     Text("\(m.0)")
-                        .font(.pulse(size: 9, weight: .bold, design: .rounded))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(.white)
                         .frame(width: 16, height: 16)
                         .background(Circle().fill(Color.black.opacity(0.65)))
@@ -152,10 +152,10 @@ struct ActivityMapView: View {
             if let e = detail.track.last?.coord {
                 Annotation("", coordinate: e, anchor: .center) {
                     Image(systemName: "flag.checkered")
-                        .font(.pulse(size: 10, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(.white)
                         .frame(width: 22, height: 22)
-                        .background(Circle().fill(Pulse.critical))
+                        .background(Circle().fill(Pulse.energy))
                         .overlay(Circle().stroke(.white, lineWidth: 2))
                 }
             }
@@ -208,7 +208,7 @@ enum ActivityMapSnapshot {
             }
             if let e = detail.track.last {
                 let pt = snap.point(for: e.coord)
-                UIColor(Pulse.critical).setFill()
+                UIColor(Pulse.energy).setFill()
                 ctx.cgContext.fillEllipse(in: CGRect(x: pt.x - 6, y: pt.y - 6, width: 12, height: 12))
             }
         }

@@ -21,9 +21,9 @@ struct NutritionWeekCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("This week").font(.subheadline.weight(.bold))
+                Text("This week").font(.pulse(size: 15, weight: .bold))
                 Spacer()
-                Text("avg \(avg) g · \(hit)/7 days near target").font(.caption.weight(.semibold)).foregroundColor(Pulse.textSecondary)
+                Text("avg \(avg) g · \(hit)/7 days near target").font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             }
             HStack(alignment: .bottom, spacing: 8) {
                 ForEach(Array(days.enumerated()), id: \.offset) { _, d in
@@ -33,7 +33,7 @@ struct NutritionWeekCard: View {
                             RoundedRectangle(cornerRadius: 4).fill(Pulse.nutrition)
                                 .frame(height: d.target > 0 ? CGFloat(min(1, d.protein / d.target)) * 56 : 0)
                         }
-                        Text(d.label).font(.pulse(size: 10, weight: .medium)).foregroundColor(Pulse.textTertiary)
+                        Text(d.label).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }.frame(maxWidth: .infinity)
                 }
             }
@@ -47,10 +47,10 @@ struct NutritionWeekCard: View {
                     Haptics.success()
                 } label: {
                     Label("Copy yesterday's \(yesterdayMeals.count) meals", systemImage: "doc.on.doc")
-                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.nutrition).frame(minHeight: 36)
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.nutrition).frame(minHeight: 44)
                 }
             }
-            if let hint = mealHint { Text(hint).font(.pulse(size: 11)).foregroundColor(Pulse.textSecondary) }
+            if let hint = mealHint { Text(hint).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary) }
         }
         .payaCard(padding: 14)
         .task { load() }
@@ -111,21 +111,21 @@ struct MicronutrientWeekCard: View {
     var body: some View {
         if coverageDays > 0 {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Micronutrients this week").font(.subheadline.weight(.bold))
+                Text("Micronutrients this week").font(.pulse(size: 15, weight: .bold))
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
                     HStack {
-                        Text(r.0).font(.pulse(size: 12, weight: .medium)).frame(width: 84, alignment: .leading)
+                        Text(r.0).font(.pulse(.caption)).frame(width: 84, alignment: .leading)
                         GeometryReader { g in
                             ZStack(alignment: .leading) {
                                 Capsule().fill(Pulse.nutrition.opacity(0.12))
                                 Capsule().fill(r.1 >= 0.9 ? Pulse.positive : Pulse.nutrition).frame(width: g.size.width * CGFloat(min(1, r.1)))
                             }
                         }.frame(height: 8)
-                        Text("\(Int(r.1 * 100))%").font(.pulse(size: 11)).foregroundColor(Pulse.textTertiary).frame(width: 40, alignment: .trailing)
+                        Text("\(Int(r.1 * 100))%").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary).frame(width: 40, alignment: .trailing)
                     }
                 }
                 Text("Average of the \(coverageDays) day\(coverageDays == 1 ? "" : "s") with micronutrient data, vs FDA Daily Values. Food databases often miss micronutrients, so low bars may just mean missing data. Not medical advice.")
-                    .font(.pulse(size: 10)).foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
             }
             .payaCard(padding: 14)
         } else {
@@ -167,14 +167,14 @@ struct WeightTrendCard: View {
             if let trendKg, let rate = ratePctPerWeek, count >= 4 {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text("Weight trend").font(.subheadline.weight(.bold))
+                        Text("Weight trend").font(.pulse(size: 15, weight: .bold))
                         Spacer()
-                        Text(String(format: "%.1f kg", trendKg)).font(.subheadline.weight(.semibold))
+                        Text(String(format: "%.1f kg", trendKg)).font(.pulse(size: 15, weight: .semibold))
                     }
-                    Text(String(format: "%+.2f%% per week (smoothed over %d weigh-ins)", rate, count)).font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
-                    Text(advice(rate)).font(.pulse(size: 12)).fixedSize(horizontal: false, vertical: true)
+                    Text(String(format: "%+.2f%% per week (smoothed over %d weigh-ins)", rate, count)).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                    Text(advice(rate)).font(.pulse(.caption)).fixedSize(horizontal: false, vertical: true)
                     Text("Daily weight is noisy; the smoothed trend is what counts. Ranges are common coaching conventions, not rules.")
-                        .font(.pulse(size: 10)).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
             } else {
@@ -232,11 +232,11 @@ struct EnergyFoodCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 6) {
                         Image(systemName: "bolt.heart.fill").foregroundColor(Pulse.nutrition)
-                        Text(Tr.t("Energy and your habits")).font(.subheadline.weight(.bold))
+                        Text(Tr.t("Energy and your habits")).font(.pulse(size: 15, weight: .bold))
                     }
                     ForEach(lines, id: \.self) { Text($0).font(.pulse(size: 13)) }
                     Text(Tr.t("Patterns in your own check-ins. Not a cause, just something to watch."))
-                        .font(.pulse(size: 10)).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
             } else { Color.clear.frame(height: 0) }

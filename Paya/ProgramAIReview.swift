@@ -83,7 +83,7 @@ struct ProgramAIReviewCard: View {
     @ViewBuilder private var content: some View {
         if let text, !text.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Label(Tr.t("AI review"), systemImage: "sparkles").font(.system(size: 17, weight: .semibold)).foregroundColor(Pulse.ai)
+                Label(Tr.t("AI review"), systemImage: "sparkles").font(.system(size: 17, weight: .semibold)).foregroundColor(Pulse.aiText)
                 Text(verbatim: text).font(.system(size: 15)).fixedSize(horizontal: false, vertical: true)
             }
         } else if loading {
@@ -93,13 +93,13 @@ struct ProgramAIReviewCard: View {
                 Image(systemName: "sparkles").foregroundColor(Pulse.textTertiary)
                 Text(Tr.t("AI review unavailable right now")).font(.system(size: 15)).foregroundColor(Pulse.textSecondary)
                 Spacer()
-                Button(Tr.t("Retry")) { confirming = true }.font(.system(size: 15, weight: .semibold)).foregroundColor(Pulse.ai).frame(minHeight: 44)
+                Button(Tr.t("Retry")) { confirming = true }.font(.system(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText).frame(minHeight: 44)
             }
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 Button { confirming = true } label: {
                     Label(Tr.t("Analyze with AI"), systemImage: "sparkles")
-                        .font(.system(size: 17, weight: .semibold)).foregroundColor(.white)
+                        .font(.system(size: 17, weight: .semibold)).foregroundColor(Pulse.onFill)
                         .frame(maxWidth: .infinity, minHeight: 48).background(Pulse.ai, in: Capsule())
                 }
                 Text(Tr.t("Optional. Adds ideas for your last 4 weeks.")).font(.system(size: 13)).foregroundColor(Pulse.textSecondary)
@@ -130,12 +130,12 @@ struct FourWeekReviewPrompt: View {
             Image(systemName: "sparkles").font(.pulse(size: 38)).foregroundColor(Pulse.ai)
             Text("Your 4-week check is ready").font(.title3.weight(.bold)).multilineTextAlignment(.center)
             Text("AI will look at your last 4 weeks and tell you what to change, without making your sessions longer.")
-                .font(.subheadline).foregroundColor(Pulse.textSecondary).multilineTextAlignment(.center)
+                .font(.pulse(.bodySm)).foregroundColor(Pulse.textSecondary).multilineTextAlignment(.center)
             Text("Only totals are sent: goal, exercises per day, sets per muscle, stalled lifts. No names, dates or raw logs.")
-                .font(.footnote).foregroundColor(Pulse.textTertiary).multilineTextAlignment(.center)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary).multilineTextAlignment(.center)
             Button(action: onAnalyze) {
-                Text("Analyze with AI").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 14)
-                    .background(Pulse.ai).foregroundColor(.white).clipShape(Capsule())
+                Text("Analyze with AI").font(.pulse(.headline)).frame(maxWidth: .infinity).padding(.vertical, 14)
+                    .background(Pulse.ai).foregroundColor(Pulse.onFill).clipShape(Capsule())
             }
             Button("Later", action: onLater).foregroundColor(Pulse.textSecondary)
         }

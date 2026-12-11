@@ -36,15 +36,15 @@ struct NutritionSupplementsCard: View {
                         .rotationEffect(.degrees(-90))
                         .animation(PayaAnimation.dataChange, value: completion)
                     Image(systemName: "pills.fill")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.ai)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Supplements")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                     Text("\(takenToday.count)/\(supplements.count) today")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
 
@@ -53,10 +53,10 @@ struct NutritionSupplementsCard: View {
                 if streakDays > 0 {
                     HStack(spacing: 3) {
                         Image(systemName: "flame.fill")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.warning)
                         Text("\(streakDays)d")
-                            .font(.caption.weight(.bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.warning)
                     }
                     .padding(.horizontal, 8)
@@ -69,17 +69,19 @@ struct NutritionSupplementsCard: View {
                     showManager = true
                 } label: {
                     Image(systemName: "slider.horizontal.3")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .frame(width: 30, height: 30)
                         .background(Pulse.surfaceElevatedFallback)
                         .clipShape(Circle())
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
             }
 
             if supplements.isEmpty {
                 Text("No supplements configured — tap the sliders to add.")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             } else {
                 VStack(spacing: 6) {
@@ -90,18 +92,18 @@ struct NutritionSupplementsCard: View {
                         } label: {
                             HStack(spacing: 10) {
                                 Image(systemName: taken ? "checkmark.circle.fill" : "circle")
-                                    .font(.subheadline)
+                                    .font(.pulse(.bodySm))
                                     .foregroundColor(taken ? Pulse.positive : .secondary.opacity(0.5))
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(supplement.name)
-                                        .font(.subheadline.weight(.semibold))
+                                        .font(.pulse(size: 15, weight: .semibold))
                                         .foregroundColor(Pulse.textPrimary)
                                         .strikethrough(taken)
                                     if !supplement.dose.isEmpty || !supplement.timing.isEmpty {
                                         Text([supplement.dose, supplement.timing]
                                             .filter { !$0.isEmpty }
                                             .joined(separator: " · "))
-                                            .font(.caption2)
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
                                 }

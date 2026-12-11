@@ -96,7 +96,7 @@ struct FlareRiskFactorsCard: View {
                 Image(systemName: "exclamationmark.triangle")
                     .foregroundColor(Pulse.warning)
                 Text("Today's Flare Risk Factors")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: "Flare Risk Factors",
                     explanation: "Environmental factors read against published thresholds, shown today rather than waiting for a correlation to prove itself over weeks. Not a diagnosis — a heads-up worth weighing against how you actually feel."
@@ -108,18 +108,18 @@ struct FlareRiskFactorsCard: View {
                 ForEach(factors) { factor in
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: factor.icon)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(factor.elevated ? Pulse.warning : Pulse.positive)
                             .frame(width: 18)
                         VStack(alignment: .leading, spacing: 2) {
                             HStack {
-                                Text(factor.label).font(.caption.weight(.semibold))
+                                Text(factor.label).font(.pulse(size: 13, weight: .semibold))
                                 Spacer()
-                                Text(factor.value).font(.caption.weight(.bold)).monospacedDigit()
+                                Text(factor.value).font(.pulse(size: 13, weight: .bold)).monospacedDigit()
                                     .foregroundColor(factor.elevated ? Pulse.warning : .primary)
                             }
                             Text(factor.note)
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }

@@ -117,19 +117,19 @@ struct BloodPressureCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: "waveform.path.ecg.rectangle")
-                    .foregroundColor(Pulse.critical)
+                    .foregroundColor(Pulse.vitals)
                 Text("Blood Pressure")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: "Blood Pressure",
-                    explanation: "Categories follow the AHA's 2017 guideline: Normal <120/<80, Elevated 120-129/<80, Stage 1 130-139 or 80-89, Stage 2 ≥140 or ≥90, Crisis >180 or >120 (seek care immediately). This app is not a diagnostic device — log readings from your own cuff, or connect one that syncs to Apple Health."
+                    explanation: "Categories follow the AHA's 2017 guideline: Normal <120/<80, Elevated 120-129/<80, Stage 1 130-139 or 80-89, Stage 2 ≥140 or ≥90, Crisis >180 or >120 (seek care right away). This app is not a medical device — log readings from your own cuff, or connect one that syncs to Apple Health."
                 )
                 Spacer()
                 Button {
                     showEntry = true
                 } label: {
                     Image(systemName: "plus.circle.fill")
-                        .foregroundColor(Pulse.critical)
+                        .foregroundColor(Pulse.vitals)
                 }
             }
 
@@ -137,13 +137,13 @@ struct BloodPressureCard: View {
                 let category = BloodPressureCategory.classify(systolic: latest.systolic, diastolic: latest.diastolic)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text("\(latest.systolic)/\(latest.diastolic)")
-                        .font(.title2.bold())
+                        .font(.pulse(size: 22, weight: .bold, design: .rounded))
                     Text("mmHg")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     Spacer()
                     Text(category.rawValue)
-                        .font(.caption.weight(.bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Color(hex: category.colorHex))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
@@ -151,11 +151,11 @@ struct BloodPressureCard: View {
                         .clipShape(Capsule())
                 }
                 Text(latest.date.formatted(.relative(presentation: .named)))
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                 if category == .crisis {
                     Text("A reading this high warrants medical attention, not just app tracking.")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Color(hex: "991B1B"))
                 }
                 if history.count >= 2 {
@@ -163,7 +163,7 @@ struct BloodPressureCard: View {
                 }
             } else {
                 Text("No readings yet — log one from your own cuff, or connect one that syncs to Apple Health.")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
         }
@@ -186,7 +186,7 @@ struct BloodPressureCard: View {
     /// Stage 1 number is a one-off or a real pattern; a trend can.
     private var trendChart: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("LAST 30 DAYS").font(.pulse(size: 9, weight: .bold)).foregroundColor(Pulse.textTertiary)
+            Text("LAST 30 DAYS").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
             GeometryReader { geo in
                 let systolics = history.map { Double($0.systolic) }
                 let diastolics = history.map { Double($0.diastolic) }
@@ -196,18 +196,18 @@ struct BloodPressureCard: View {
 
                 ZStack {
                     linePath(sparklinePoints(systolics, minV: minV, range: range, size: geo.size))
-                        .stroke(Pulse.critical, lineWidth: 2)
+                        .stroke(Pulse.vitals, lineWidth: 2)
                     linePath(sparklinePoints(diastolics, minV: minV, range: range, size: geo.size))
-                        .stroke(Pulse.critical.opacity(0.45), lineWidth: 1.5)
+                        .stroke(Pulse.vitals.opacity(0.45), lineWidth: 1.5)
                 }
             }
             .frame(height: 40)
             HStack {
-                Text("Systolic").font(.pulse(size: 9)).foregroundColor(Pulse.critical)
-                Text("Diastolic").font(.pulse(size: 9)).foregroundColor(Pulse.critical.opacity(0.6))
+                Text("Systolic").font(.pulse(.caption)).foregroundColor(Pulse.vitalsText)
+                Text("Diastolic").font(.pulse(.caption)).foregroundColor(Pulse.vitalsText)
                 Spacer()
                 Text("\(history.count) readings")
-                    .font(.pulse(size: 9))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
         }

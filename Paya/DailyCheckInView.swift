@@ -43,7 +43,7 @@ struct DailyCheckInView: View {
                             .font(.pulse(size: 22, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
                         Text("Takes 10 seconds · shapes your readiness score")
-                            .font(.pulse(size: 12, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     .padding(.top, 16)
@@ -86,7 +86,7 @@ struct DailyCheckInView: View {
                         value: $sleep,
                         options: [
                             (1, "💀", "Awful"),
-                            (2, "😩", "Poor"),
+                            (2, "😩", "Rough"),
                             (3, "😶", "OK"),
                             (4, "😊", "Good"),
                             (5, "😴", "Great")
@@ -115,17 +115,17 @@ struct DailyCheckInView: View {
                         HStack(spacing: 6) {
                             Image(systemName: "tag.fill")
                                 .foregroundColor(Pulse.ai)
-                                .font(.pulse(size: 12))
+                                .font(.pulse(.caption))
                             Text("Yesterday's behaviors")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                             Spacer()
                             Text("\(selectedBehaviors.count) tagged")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
 
                         Text("What did you do yesterday? This helps Paya learn what helps your recovery.")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
 
                         FlowLayout(spacing: 6) {
@@ -138,9 +138,9 @@ struct DailyCheckInView: View {
                                 } label: {
                                     HStack(spacing: 4) {
                                         Image(systemName: tag.icon)
-                                            .font(.pulse(size: 10))
+                                            .font(.pulse(.caption))
                                         Text(tag.label)
-                                            .font(.pulse(size: 11, weight: .medium))
+                                            .font(.pulse(.caption))
                                     }
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 7)
@@ -161,7 +161,7 @@ struct DailyCheckInView: View {
                     // MARK: - Flags
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Anything to flag?")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
 
                         FlowLayout(spacing: 6) {
                             ForEach(flagOptions, id: \.id) { flag in
@@ -173,9 +173,9 @@ struct DailyCheckInView: View {
                                 } label: {
                                     HStack(spacing: 5) {
                                         Text(flag.emoji)
-                                            .font(.pulse(size: 13))
+                                            .font(.pulse(.caption))
                                         Text(flag.label)
-                                            .font(.caption.weight(.semibold))
+                                            .font(.pulse(size: 13, weight: .semibold))
                                     }
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 7)
@@ -232,7 +232,7 @@ struct DailyCheckInView: View {
                             dismiss()
                         } label: {
                             Text("Skip today")
-                                .font(.pulse(size: 13, weight: .medium))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 8)
@@ -350,10 +350,10 @@ struct MoodRow: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 15, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
                 Text(subtitle)
-                    .font(.pulse(size: 11, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -372,7 +372,7 @@ struct MoodRow: View {
                                 .scaleEffect(isSelected ? 1.15 : 1.0)
                                 .shadow(color: isSelected ? accentColor.opacity(0.4) : .clear, radius: 8)
                             Text(opt.label)
-                                .font(.pulse(size: 9, weight: isSelected ? .bold : .medium))
+                                .font(.pulse(size: 13, weight: isSelected ? .bold : .medium))
                                 .foregroundColor(isSelected ? Pulse.textPrimary : Pulse.textTertiary)
                         }
                         .frame(maxWidth: .infinity)
@@ -414,10 +414,10 @@ struct StiffnessRow: View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Morning stiffness")
-                    .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 15, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
                 Text("How long were your joints stiff after waking?")
-                    .font(.pulse(size: 11, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             FlowLayout(spacing: 6) {
@@ -430,7 +430,7 @@ struct StiffnessRow: View {
                         Haptics.light()
                     } label: {
                         Text(LocalizedStringKey(opt.label))
-                            .font(.pulse(size: 12, weight: isOn ? .bold : .medium))
+                            .font(.pulse(size: 13, weight: isOn ? .bold : .medium))
                             .foregroundColor(isOn ? Pulse.textPrimary : Pulse.textSecondary)
                             .padding(.horizontal, 12)
                             .frame(minHeight: 44)
@@ -459,11 +459,11 @@ struct SorenessSection: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("Muscle soreness")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if let s = soreness {
                     Text(labels[s])
-                        .font(.caption.weight(.bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Color(hex: colors[s]))
                 }
             }
@@ -474,7 +474,7 @@ struct SorenessSection: View {
                         Haptics.light()
                     } label: {
                         Text("\(value)")
-                            .font(.subheadline.weight(.bold))
+                            .font(.pulse(size: 15, weight: .bold))
                             .foregroundColor(soreness == value ? .white : .primary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)

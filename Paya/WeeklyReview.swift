@@ -201,10 +201,10 @@ struct WeeklyReviewView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("YOUR WEEK")
-                            .font(.pulse(size: 12, weight: .black, design: .rounded))
+                            .font(.pulse(size: 13, weight: .black, design: .rounded))
                             .foregroundColor(Pulse.textSecondary)
                         Text(review?.rangeText ?? "")
-                            .font(.pulse(size: 13))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     Spacer()
@@ -232,12 +232,12 @@ struct WeeklyReviewView: View {
                                         .frame(width: 34, height: 34)
                                         .background(Circle().fill(row.color.opacity(0.15)))
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(row.title).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                                        Text(row.title).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                                         Text(row.value).font(.pulse(size: 17, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
                                     }
                                     Spacer()
                                     if let d = row.detail, !d.isEmpty {
-                                        Text(d).font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary).multilineTextAlignment(.trailing)
+                                        Text(d).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary).multilineTextAlignment(.trailing)
                                     }
                                 }
                                 .padding(12)
@@ -249,7 +249,7 @@ struct WeeklyReviewView: View {
 
                     if !r.notes.isEmpty {
                         Text("WORTH A LOOK")
-                            .font(.pulse(size: 12, weight: .black, design: .rounded))
+                            .font(.pulse(size: 13, weight: .black, design: .rounded))
                             .foregroundColor(Pulse.textSecondary)
                             .padding(.top, 4)
                         ForEach(r.notes) { n in
@@ -262,7 +262,7 @@ struct WeeklyReviewView: View {
                     }
 
                     Text("Built only from what you logged and what your Apple Watch measured. Metrics with too little data are left out, not guessed. This is a wellness summary, not medical advice.")
-                        .font(.pulse(size: 12))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .padding(.top, 6)
                 } else {
@@ -298,7 +298,7 @@ struct WeeklyReviewCard: View {
                         .font(.pulse(size: 17, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                     Text("Training, nutrition, sleep and more vs last week")
-                        .font(.pulse(size: 13))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                 }
                 Spacer()

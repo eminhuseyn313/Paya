@@ -62,7 +62,7 @@ struct AIFoodImportView: View {
                     Picker("", selection: $mode) { ForEach(Mode.allCases, id: \.self) { Text(Tr.t($0.rawValue)).tag($0) } }
                         .pickerStyle(.segmented)
                     Text(Tr.t(mode == .recipe ? "Paste a recipe or an https link. You get per-serving numbers as a range." : "Type the dish, e.g. “chicken caesar wrap with fries”."))
-                        .font(.caption).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     TextField(Tr.t(mode == .recipe ? "Recipe text or link" : "Dish name"), text: $input, axis: .vertical)
                         .lineLimit(3...10)
                         .padding(12).background(Pulse.surfaceElevatedFallback, in: RoundedRectangle(cornerRadius: 12))
@@ -74,7 +74,7 @@ struct AIFoodImportView: View {
                     }
                     .buttonStyle(.borderedProminent).tint(Pulse.nutrition)
                     .disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).count < 3 || loading)
-                    if let error { Text(error).font(.caption).foregroundColor(.orange) }
+                    if let error { Text(error).font(.pulse(.caption)).foregroundColor(.orange) }
                     if let e = est { review(e) }
                 }
                 .padding(16)
@@ -93,15 +93,15 @@ struct AIFoodImportView: View {
 
     @ViewBuilder private func review(_ e: AIFoodEstimate) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(e.name).font(.headline)
+            Text(e.name).font(.pulse(.headline))
             Text(String(format: Tr.t("Likely %d kcal (range %d–%d)"), Int(adjusted.calories), Int(e.low.calories), Int(e.high.calories + (extraOil ? 120 : 0) + (sauce ? 100 : 0))))
-                .font(.subheadline.weight(.semibold))
+                .font(.pulse(size: 15, weight: .semibold))
             Text(String(format: Tr.t("Protein about %d g (range %d–%d)"), Int(adjusted.proteinG), Int(e.low.proteinG), Int(e.high.proteinG)))
-                .font(.subheadline).foregroundColor(Pulse.hydration)
+                .font(.pulse(.bodySm)).foregroundColor(Pulse.hydrationText)
             Text(String(format: Tr.t("Fat %d g · Carbs %d g"), Int(adjusted.fatG), Int(adjusted.carbsG)))
-                .font(.caption).foregroundColor(Pulse.textTertiary)
-            ForEach(e.assumptions, id: \.self) { Text("• " + $0).font(.caption).foregroundColor(Pulse.textTertiary) }
-            Text(Tr.t("Quick fixes")).font(.caption.weight(.bold))
+                .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+            ForEach(e.assumptions, id: \.self) { Text("• " + $0).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary) }
+            Text(Tr.t("Quick fixes")).font(.pulse(size: 13, weight: .bold))
             HStack {
                 chip(Tr.t("+ cooking oil"), on: extraOil) { extraOil.toggle() }
                 chip(Tr.t("+ sauce"), on: sauce) { sauce.toggle() }
@@ -113,14 +113,14 @@ struct AIFoodImportView: View {
                 Haptics.success(); dismiss()
             } label: { Text(Tr.t("Log this meal")).bold().frame(maxWidth: .infinity, minHeight: 46) }
             .buttonStyle(.borderedProminent).tint(Pulse.positive)
-            Text(Tr.t("AI estimates are approximate. Adjust to match what you ate.")).font(.caption2).foregroundColor(Pulse.textTertiary)
+            Text(Tr.t("AI estimates are approximate. Adjust to match what you ate.")).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
         }
         .payaCard(padding: 14)
     }
 
     private func chip(_ t: String, on: Bool, _ a: @escaping () -> Void) -> some View {
         Button(action: a) {
-            Text(t).font(.caption.weight(.semibold)).padding(.horizontal, 10).padding(.vertical, 7)
+            Text(t).font(.pulse(size: 13, weight: .semibold)).padding(.horizontal, 10).padding(.vertical, 7)
                 .background(on ? Pulse.nutrition : Pulse.nutrition.opacity(0.12), in: Capsule())
                 .foregroundColor(on ? .white : Pulse.nutrition)
         }

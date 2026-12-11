@@ -39,13 +39,13 @@ struct PrivacyBadgeCard: View {
                 Image(systemName: "lock.shield.fill")
                     .foregroundColor(Pulse.positive)
                 Text("Your data, your device")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 HStack(spacing: 3) {
                     Image(systemName: "checkmark.shield.fill")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                     Text("100% local")
-                        .font(.pulse(size: 9, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                 }
                 .foregroundColor(Pulse.positive)
                 .padding(.horizontal, 7)
@@ -86,9 +86,9 @@ struct PrivacyBadgeCard: View {
             } label: {
                 HStack(spacing: 4) {
                     Text(showFullDashboard ? "Less detail" : "Full data breakdown")
-                        .font(.pulse(size: 10, weight: .medium))
+                        .font(.pulse(.caption))
                     Image(systemName: showFullDashboard ? "chevron.up" : "chevron.down")
-                        .font(.pulse(size: 8))
+                        .font(.pulse(.caption))
                 }
                 .foregroundColor(Pulse.positive)
             }
@@ -98,22 +98,22 @@ struct PrivacyBadgeCard: View {
                 let days = Calendar.current.dateComponents([.day], from: oldest, to: Date()).day ?? 0
                 HStack(spacing: 4) {
                     Image(systemName: "calendar")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     Text("\(totalDataPoints) data points across \(days) days — all stored locally on this device.")
-                        .font(.pulse(size: 10))
-                        .foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
             }
 
             // Differentiator callout
             HStack(alignment: .top, spacing: 6) {
                 Image(systemName: "info.circle.fill")
-                    .font(.pulse(size: 10))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.hydration)
                     .padding(.top, 1)
                 Text("No account, no cloud sync, no subscription wall. Your training, nutrition, and health data never leaves your iPhone. Export anytime — it's yours.")
-                    .font(.pulse(size: 10))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -125,9 +125,9 @@ struct PrivacyBadgeCard: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "square.and.arrow.up")
-                        .font(.pulse(size: 11, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                     Text("Export all my data")
-                        .font(.pulse(size: 11, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                 }
                 .foregroundColor(Pulse.positive)
                 .frame(maxWidth: .infinity)
@@ -148,7 +148,7 @@ struct PrivacyBadgeCard: View {
             Text(value)
                 .font(.pulse(size: 16, weight: .bold, design: .rounded))
             Text(label)
-                .font(.pulse(size: 8, weight: .semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -342,15 +342,15 @@ struct DataExportSheet: View {
                         Image(systemName: "lock.shield.fill")
                             .foregroundColor(Pulse.positive)
                         Text("Your data export")
-                            .font(.headline)
+                            .font(.pulse(.headline))
                     }
 
                     Text("Everything Paya knows about you, in standard JSON format. Copy, save, import into any tool — it's yours.")
-                        .font(.caption)
-                        .foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
 
                     Text(String(json.prefix(5000)))
-                        .font(.pulse(size: 9, design: .monospaced))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .padding(10)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -359,8 +359,8 @@ struct DataExportSheet: View {
 
                     if json.count > 5000 {
                         Text("… \(json.count - 5000) more characters (full data in shared file)")
-                            .font(.pulse(size: 9))
-                            .foregroundColor(Pulse.textTertiary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                 }
                 .padding()

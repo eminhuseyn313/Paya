@@ -332,14 +332,14 @@ struct ProGateModifier: ViewModifier {
                             .font(.pulse(size: 16, weight: .semibold))
                             .foregroundColor(Pulse.ai)
                         Text("Pro feature")
-                            .font(.pulse(size: 12, weight: .bold))
-                            .foregroundColor(Pulse.ai)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(Pulse.aiText)
                         Button {
                             showPaywall = true
                         } label: {
                             Text("Unlock")
-                                .font(.pulse(size: 11, weight: .bold))
-                                .foregroundColor(.white)
+                                .font(.pulse(size: 13, weight: .bold))
+                                .foregroundColor(Pulse.onFill)
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 5)
                                 .background(Pulse.ai)
@@ -381,14 +381,14 @@ struct ProGate<Content: View>: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "lock.fill")
-                        .font(.pulse(size: 12))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.ai)
                     Text(featureName)
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Text("PRO")
-                        .font(.pulse(size: 9, weight: .black))
-                        .foregroundColor(.white)
+                        .font(.pulse(size: 13, weight: .black))
+                        .foregroundColor(Pulse.onFill)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(Pulse.ai)

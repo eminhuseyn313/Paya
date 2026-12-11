@@ -59,10 +59,10 @@ struct MuscleRecoveryStatusCard: View {
                 Image(systemName: "figure.strengthtraining.traditional")
                     .foregroundColor(Pulse.ai)
                 Text("Muscle Recovery")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text("\(muscleStatuses.filter { $0.recoveryPercent >= 1.0 }.count)/\(muscleStatuses.count) ready")
-                    .font(.pulse(size: 10, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.positive)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -72,7 +72,7 @@ struct MuscleRecoveryStatusCard: View {
 
             if muscleStatuses.isEmpty {
                 Text("Complete a session to see recovery status")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, 8)
@@ -97,7 +97,7 @@ private struct MuscleRecoveryRow: View {
     private var statusColor: Color {
         if status.recoveryPercent >= 1.0 { return Pulse.positive }
         if status.recoveryPercent >= 0.7 { return Pulse.nutrition }
-        return Pulse.critical
+        return Pulse.energy
     }
 
     private var statusLabel: String {
@@ -114,10 +114,10 @@ private struct MuscleRecoveryRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(status.name)
-                    .font(.pulse(size: 11, weight: .semibold))
+                    .font(.pulse(.caption))
                     .lineLimit(1)
                 Text(statusLabel)
-                    .font(.pulse(size: 9, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(statusColor)
             }
 
@@ -146,7 +146,7 @@ private struct CircularRecoveryGauge: View {
                 .stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Text("\(Int(percent * 100))")
-                .font(.pulse(size: 8, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .monospacedDigit()
         }
     }

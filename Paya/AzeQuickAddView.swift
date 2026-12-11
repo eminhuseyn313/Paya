@@ -30,9 +30,9 @@ struct AzeQuickAddView: View {
                             } label: {
                                 HStack(spacing: 5) {
                                     Image(systemName: cat.icon)
-                                        .font(.caption)
+                                        .font(.pulse(.caption))
                                     Text(cat.rawValue)
-                                        .font(.caption.weight(.semibold))
+                                        .font(.pulse(size: 13, weight: .semibold))
                                 }
                                 .foregroundColor(selectedCategory == cat ? .white : .primary)
                                 .padding(.horizontal, 12)
@@ -49,7 +49,7 @@ struct AzeQuickAddView: View {
                 .padding(.vertical, 10)
 
                 Text("Tap the star to pin a food as a quick-add shortcut in search.")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 6)
@@ -115,21 +115,21 @@ struct AzeFoodRow: View {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(food.name)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                             .multilineTextAlignment(.leading)
                         Text("\(food.nameAz) · \(food.portionLabel) (\(Int(food.typicalPortionG))g)")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 2) {
                         Text(String(format: "%.0fg protein", portionNutrition.protein))
-                            .font(.caption.weight(.bold))
-                            .foregroundColor(Pulse.hydration)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(Pulse.hydrationText)
                             .monospacedDigit()
                         Text(String(format: "%.0f kcal", portionNutrition.calories))
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .monospacedDigit()
                     }
@@ -142,7 +142,7 @@ struct AzeFoodRow: View {
             if let onToggleFavorite {
                 Button(action: onToggleFavorite) {
                     Image(systemName: isFavorite ? "star.fill" : "star")
-                        .font(.subheadline)
+                        .font(.pulse(.bodySm))
                         .foregroundColor(isFavorite ? Pulse.warning : .secondary.opacity(0.5))
                 }
                 .buttonStyle(PulsePress())
@@ -173,9 +173,9 @@ struct PortionSheet: View {
 
                 VStack(spacing: 3) {
                     Text(food.name)
-                        .font(.headline)
+                        .font(.pulse(.headline))
                     Text(food.nameAz)
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .padding(.top, 14)
@@ -211,7 +211,7 @@ struct PortionSheet: View {
                     dismiss()
                 } label: {
                     Text(String(format: "Add %.0fg protein · %.0f kcal", nutrition.protein, nutrition.calories))
-                        .font(.headline.weight(.bold))
+                        .font(.pulse(size: 20, weight: .bold))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
@@ -244,11 +244,11 @@ struct MacroPill: View {
     var body: some View {
         VStack(spacing: 3) {
             Text(String(format: "%.0f%@", value, unit))
-                .font(.subheadline.weight(.bold))
+                .font(.pulse(size: 15, weight: .bold))
                 .foregroundColor(Color(hex: colorHex))
                 .monospacedDigit()
             Text(label)
-                .font(.pulse(size: 8, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -271,7 +271,7 @@ struct PortionPresetButton: View {
             Haptics.light()
         } label: {
             Text(label)
-                .font(.caption.weight(.semibold))
+                .font(.pulse(size: 13, weight: .semibold))
                 .foregroundColor(abs(current - grams) < 1 ? .white : .primary)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)

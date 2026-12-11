@@ -19,7 +19,7 @@ struct EstimatedOneRMCard: View {
                         Image(systemName: "trophy.fill")
                             .foregroundColor(Pulse.nutrition)
                         Text("Estimated 1RM Tracker")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                     }
 
@@ -30,15 +30,16 @@ struct EstimatedOneRMCard: View {
                                     withAnimation(.easeInOut(duration: 0.2)) { selectedIndex = i }
                                 } label: {
                                     Text(exercises[i].name)
-                                        .font(.pulse(size: 10, weight: .semibold))
+                                        .font(.pulse(.caption))
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 5)
+                                        .frame(minHeight: 44)
                                         .background(selectedIndex == i
                                             ? Pulse.nutrition.opacity(0.2)
                                             : Pulse.surfaceElevatedFallback)
                                         .foregroundColor(selectedIndex == i
                                             ? Pulse.nutrition
-                                            : .secondary)
+                                            : Pulse.textSecondary)
                                         .clipShape(Capsule())
                                 }
                                 .buttonStyle(PulsePress())
@@ -55,21 +56,28 @@ struct EstimatedOneRMCard: View {
                                 Text(String(format: "%.0f", current))
                                     .font(.pulse(size: 22, weight: .bold, design: .rounded))
                                 Text(useLbs ? "lbs" : "kg")
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
 
                             if let change = ex.changePercent {
                                 VStack(spacing: 2) {
                                     HStack(spacing: 2) {
-                                        Image(systemName: change >= 0 ? "arrow.up.right" : "arrow.down.right")
-                                            .font(.pulse(size: 9, weight: .bold))
-                                        Text(String(format: "%+.1f%%", change))
-                                            .font(.pulse(size: 12, weight: .bold, design: .rounded))
+                                        if let up = Pulse.positiveDelta(change) {
+                                            Image(systemName: "arrow.up.right")
+                                                .font(.pulse(size: 13, weight: .bold))
+                                            Text(up)
+                                                .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                                        } else {
+                                            Image(systemName: "equal.circle")
+                                                .font(.pulse(size: 13, weight: .bold))
+                                            Text("Steady")
+                                                .font(.pulse(size: 13, weight: .bold))
+                                        }
                                     }
-                                    .foregroundColor(change >= 0 ? Pulse.positive : Pulse.critical)
+                                    .foregroundColor(change > 0 ? Pulse.positive : Pulse.textSecondary)
                                     Text("trend")
-                                        .font(.pulse(size: 9))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                             }
@@ -78,13 +86,13 @@ struct EstimatedOneRMCard: View {
 
                             VStack(alignment: .trailing, spacing: 2) {
                                 Text("\(ex.dataPoints.count) sessions")
-                                    .font(.pulse(size: 10))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                 if let best = ex.allTimeBest {
                                     let bestDisplay = useLbs ? best * 2.20462 : best
                                     Text(Tr.f("Best: %.0f %@", bestDisplay, Tr.t(useLbs ? "lbs" : "kg")))
-                                        .font(.pulse(size: 10, weight: .semibold))
-                                        .foregroundColor(Pulse.nutrition)
+                                        .font(.pulse(.caption))
+                                        .foregroundColor(Pulse.textSecondary)
                                 }
                             }
                         }
@@ -122,20 +130,20 @@ struct EstimatedOneRMCard: View {
                             .chartXAxis {
                                 AxisMarks(values: .stride(by: .day, count: 14)) {
                                     AxisValueLabel(format: .dateTime.day().month())
-                                        .font(.pulse(size: 8))
+                                        .font(.pulse(.caption))
                                 }
                             }
                             .chartYAxis {
                                 AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) {
                                     AxisValueLabel()
-                                        .font(.pulse(size: 8))
+                                        .font(.pulse(.caption))
                                 }
                             }
                         }
                     }
 
                     Text("Epley formula: weight × (1 + reps ÷ 30). Tracks your strength ceiling over time.")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)

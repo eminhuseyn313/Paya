@@ -41,10 +41,10 @@ struct WhySheet: View {
                 ForEach(Array(item.rows.enumerated()), id: \.offset) { _, row in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(row.label)
-                            .font(.pulse(size: 12, weight: .bold))
-                            .foregroundColor(Pulse.hydration)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(Pulse.hydrationText)
                         Text(row.text)
-                            .font(.pulse(size: 15))
+                            .font(.pulse(.bodySm))
                             .foregroundColor(Pulse.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -52,8 +52,8 @@ struct WhySheet: View {
 
                 if let note = item.note {
                     Text(note)
-                        .font(.pulse(size: 12))
-                        .foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

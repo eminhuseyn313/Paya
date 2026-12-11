@@ -29,13 +29,13 @@ struct TrainingCoachCard: View {
                     Text(profile.cachedCoachRecommendation == nil
                          ? "Reads your plateaus, volume, and recovery to recommend what to change"
                          : "Tap to review or regenerate")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .lineLimit(2)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .payaCard(padding: 14)
@@ -79,7 +79,7 @@ struct TrainingCoachView: View {
                                 .font(.pulse(size: 36))
                                 .foregroundColor(Pulse.hydration)
                             Text("Reads your stalled lifts, weekly volume per muscle, and deload status — grounded in the same data driving the rest of the app.")
-                                .font(.subheadline)
+                                .font(.pulse(.bodySm))
                                 .foregroundColor(Pulse.textTertiary)
                                 .multilineTextAlignment(.center)
                         }
@@ -90,7 +90,7 @@ struct TrainingCoachView: View {
                         } label: {
                             Text("Review my training")
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundColor(.white)
+                                .foregroundColor(Pulse.onFill)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
                                 .background(Pulse.hydration)
@@ -101,7 +101,7 @@ struct TrainingCoachView: View {
                         VStack(spacing: 12) {
                             SwiftUI.ProgressView()
                             Text("Reviewing your recent training…")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .padding(.top, 60)
@@ -114,7 +114,7 @@ struct TrainingCoachView: View {
                                     .font(.subheadline.weight(.bold))
                             }
                             Text(recommendation)
-                                .font(.subheadline)
+                                .font(.pulse(.bodySm))
                                 .foregroundColor(Pulse.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -129,7 +129,7 @@ struct TrainingCoachView: View {
                                 Image(systemName: "checkmark.circle.fill")
                                     .foregroundColor(Pulse.positive)
                                 Text(rebuiltMessage)
-                                    .font(.caption)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.positive)
                             }
 
@@ -138,7 +138,7 @@ struct TrainingCoachView: View {
                             } label: {
                                 Text("Done")
                                     .font(.subheadline.weight(.semibold))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(Pulse.onFill)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
                                     .background(Pulse.positive)
@@ -151,16 +151,16 @@ struct TrainingCoachView: View {
                             Task { await generate() }
                         } label: {
                             Text("Regenerate")
-                                .font(.caption.weight(.semibold))
-                                .foregroundColor(Pulse.hydration)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.hydrationText)
                         }
                         .padding(.top, 4)
                     }
 
                     if let errorText {
                         Text(errorText)
-                            .font(.caption)
-                            .foregroundColor(Pulse.critical)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.criticalText)
                             .multilineTextAlignment(.center)
                             .padding(.top, 8)
                     }
@@ -190,11 +190,11 @@ struct TrainingCoachView: View {
                 Image(systemName: "arrow.triangle.2.circlepath")
                     .foregroundColor(Pulse.warning)
                 Text("\(target.displayName) is under your minimum effective weekly volume")
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text("Rebuilding adds a \(target.displayName.lowercased())-focused slot to your program using the same generator onboarding uses — your logged history and PRs aren't affected.")
-                .font(.caption2)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -207,8 +207,8 @@ struct TrainingCoachView: View {
                         .padding(.vertical, 10)
                 } else {
                     Text("Rebuild program with \(target.displayName) focus")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(.white)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.onFill)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
                         .background(Pulse.warning)

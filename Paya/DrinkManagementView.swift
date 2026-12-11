@@ -71,7 +71,7 @@ struct DrinkManagementView: View {
                         color: Pulse.recovery
                     )
                     Text("of \(targetL)")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -81,13 +81,13 @@ struct DrinkManagementView: View {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundColor(Pulse.positive)
                     Text("Daily target reached")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(size: 13, weight: .semibold))
                         .foregroundColor(Pulse.positive)
                 }
             } else {
                 let remaining = max(0, WaterStore.dailyTargetMl - waterMl)
                 Text("\(remaining)ml remaining")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
         }
@@ -102,7 +102,7 @@ struct DrinkManagementView: View {
     private var quickAddSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("ADD DRINK")
-                .font(.caption.weight(.bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             // Drink type selector — scrollable grid
@@ -122,11 +122,11 @@ struct DrinkManagementView: View {
                                               : Pulse.surfaceElevatedFallback)
                                         .frame(width: 44, height: 44)
                                     Image(systemName: type.icon)
-                                        .font(.pulse(size: 15))
+                                        .font(.pulse(.bodySm))
                                         .foregroundColor(selectedDrink == type ? Color(hex: type.colorHex) : .secondary)
                                 }
                                 Text(type.displayName)
-                                    .font(.pulse(size: 9, weight: selectedDrink == type ? .bold : .medium))
+                                    .font(.pulse(size: 13, weight: selectedDrink == type ? .bold : .medium))
                                     .foregroundColor(selectedDrink == type ? .primary : .secondary)
                                     .lineLimit(1)
                             }
@@ -146,7 +146,7 @@ struct DrinkManagementView: View {
                 ForEach(selectedDrink == .espresso ? [30, 60, 90] : [100, 200, 250, 330, 500], id: \.self) { amount in
                     Button { add(amount) } label: {
                         Text(selectedDrink == .espresso ? "\(amount)ml" : "\(amount)ml")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(size: 13, weight: .semibold))
                             .foregroundColor(drinkColor)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
@@ -161,7 +161,7 @@ struct DrinkManagementView: View {
             HStack(spacing: 8) {
                 TextField("Custom ml", text: $customMl)
                     .keyboardType(.numberPad)
-                    .font(.subheadline)
+                    .font(.pulse(.bodySm))
                     .padding(10)
                     .background(Pulse.surfaceElevatedFallback)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -173,7 +173,7 @@ struct DrinkManagementView: View {
                     }
                 } label: {
                     Image(systemName: "plus.circle.fill")
-                        .font(.title2)
+                        .font(.pulse(size: 22, weight: .semibold))
                         .foregroundColor(drinkColor)
                 }
                 .buttonStyle(PulsePress())
@@ -194,13 +194,13 @@ struct DrinkManagementView: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: selectedDrink.icon)
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                     .foregroundColor(drinkColor)
                 Text("What's in \(selectedDrink.displayName.lowercased())")
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(size: 13, weight: .semibold))
                 Spacer()
                 Text("per 250ml")
-                    .font(.pulse(size: 9))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -208,12 +208,12 @@ struct DrinkManagementView: View {
                 ForEach(comps, id: \.label) { comp in
                     VStack(spacing: 3) {
                         Image(systemName: comp.icon)
-                            .font(.pulse(size: 12))
+                            .font(.pulse(.caption))
                             .foregroundColor(Color(hex: comp.hex))
                         Text(comp.value)
-                            .font(.pulse(size: 10, weight: .bold).monospacedDigit())
+                            .font(.pulse(size: 13, weight: .bold).monospacedDigit())
                         Text(comp.label)
-                            .font(.pulse(size: 8, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .lineLimit(1)
                     }
@@ -237,7 +237,7 @@ struct DrinkManagementView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Text("TODAY'S DRINK INTAKE")
-                            .font(.caption.weight(.bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textTertiary)
                         Spacer()
                     }
@@ -273,18 +273,18 @@ struct DrinkManagementView: View {
                     }
 
                     if caffeineMg > 400 {
-                        Text("FDA considers 400mg/day a safe upper bound for most healthy adults. Consider cutting back, especially after 2pm.")
-                            .font(.pulse(size: 10))
-                            .foregroundColor(Pulse.critical)
+                        Text("The FDA suggests up to 400mg/day for most healthy adults. Consider cutting back, especially after 2pm.")
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.warning)
                     } else if caffeineMg > 200 {
                         Text("Moderate intake. Avoid caffeine 6+ hours before bed — Gardiner et al. (J Clin Sleep Med 2023) found it measurably shortens deep sleep even at this level.")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
                     if drinkSugar > 50 {
                         Text("WHO recommends keeping added sugar under 25g/day. Your drink sugar alone is \(Int(drinkSugar))g — consider switching to water or unsweetened alternatives.")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.warning)
                     }
                 }
@@ -300,17 +300,17 @@ struct DrinkManagementView: View {
                     .fill(Color(hex: hex).opacity(0.12))
                     .frame(width: 36, height: 36)
                 Image(systemName: icon)
-                    .font(.pulse(size: 14))
+                    .font(.pulse(.bodySm))
                     .foregroundColor(Color(hex: hex))
             }
             Text(value)
-                .font(.pulse(size: 14, weight: .bold).monospacedDigit())
+                .font(.pulse(size: 15, weight: .bold).monospacedDigit())
             Text(label)
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
             if let badge {
                 Text(badge)
-                    .font(.pulse(size: 8, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Color(hex: hex))
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
@@ -349,17 +349,17 @@ struct DrinkManagementView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("TODAY'S LOG")
-                    .font(.caption.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
                 Spacer()
                 Text("\(todayEvents.count) entries")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
             if todayEvents.isEmpty {
                 Text("No drinks logged yet today")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, 16)
@@ -373,12 +373,12 @@ struct DrinkManagementView: View {
                                 .fill(eventColor.opacity(0.12))
                                 .frame(width: 28, height: 28)
                             Image(systemName: type.icon)
-                                .font(.pulse(size: 11))
+                                .font(.pulse(.caption))
                                 .foregroundColor(eventColor)
                         }
                         VStack(alignment: .leading, spacing: 1) {
                             Text(type.displayName)
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(size: 13, weight: .semibold))
                             HStack(spacing: 6) {
                                 Text(event.date.formatted(date: .omitted, time: .shortened))
                                 if type.caffeineMgPer250ml > 0 {
@@ -392,12 +392,12 @@ struct DrinkManagementView: View {
                                         .foregroundColor(Pulse.nutrition)
                                 }
                             }
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         }
                         Spacer()
                         Text("\(event.ml)ml")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(eventColor)
                     }
                     .padding(.vertical, 4)
@@ -412,12 +412,12 @@ struct DrinkManagementView: View {
     private var weekChartCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("THIS WEEK")
-                .font(.caption.weight(.bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             if weekData.isEmpty {
                 Text("No data yet")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, 16)
@@ -443,7 +443,7 @@ struct DrinkManagementView: View {
                         AxisValueLabel {
                             if let d = val.as(Date.self) {
                                 Text(d.formatted(.dateTime.weekday(.abbreviated)))
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                             }
                         }
                     }
@@ -463,7 +463,7 @@ struct DrinkManagementView: View {
     private func legendDot(_ label: String, color: String) -> some View {
         HStack(spacing: 4) {
             Circle().fill(Color(hex: color)).frame(width: 6, height: 6)
-            Text(label).font(.pulse(size: 9)).foregroundColor(Pulse.textTertiary)
+            Text(label).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
         }
     }
 

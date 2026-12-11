@@ -34,11 +34,26 @@ struct PulseCapsLabel: View {
     var chevron: Bool = false
     var body: some View {
         HStack(spacing: 6) {
-            if let icon { Image(systemName: icon).font(.pulse(size: 13, weight: .bold)) }
-            Text(verbatim: title).font(.pulse(size: 13, weight: .bold)).textCase(.uppercase).tracking(0.6)
-            if chevron { Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold)) }
+            if let icon { Image(systemName: icon).font(.pulse(.label)) }
+            Text(verbatim: title).font(.pulse(.label)).textCase(.uppercase).tracking(0.5)
+            if chevron { Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .semibold)) }
         }
-        .foregroundColor(tint)
+        .foregroundColor(Pulse.text(on: tint))
+    }
+}
+
+/// Icon + word state chip: colour is never the only signal (10_DECISIONS C rule 1).
+/// Usage: `PulseStateChip(state: Pulse.state(.recovery, 72))`
+struct PulseStateChip: View {
+    let state: PulseState
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: state.icon).font(.pulse(.micro))
+            Text(verbatim: state.label).font(.pulse(.micro))
+        }
+        .foregroundColor(state.textColor)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(state.label)
     }
 }
 
@@ -77,17 +92,17 @@ struct PulseScoreRing: View {
                         .frame(width: size - 6, height: size - 6)
                         .rotationEffect(.degrees(-90))
                         .shadow(color: tint.opacity(0.5), radius: 6)
-                    Text("\(value)").font(.pulse(size: size * 0.32, weight: .bold, design: .rounded))
+                    Text("\(value)").font(.pulse(size: max(13, size * 0.32), weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary).monospacedDigit()
                 } else {
-                    Text("–").font(.pulse(size: size * 0.32, weight: .bold, design: .rounded))
+                    Text("–").font(.pulse(size: max(13, size * 0.32), weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
             .frame(width: size, height: size)
-            Text(verbatim: label).font(.pulse(size: 13, weight: .bold)).textCase(.uppercase).tracking(0.5)
-                .foregroundColor(tint)
-            Text(verbatim: caption).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+            Text(verbatim: label).font(.pulse(.label)).textCase(.uppercase).tracking(0.5)
+                .foregroundColor(Pulse.text(on: tint))
+            Text(verbatim: caption).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                 .lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
@@ -96,7 +111,7 @@ struct PulseScoreRing: View {
     }
 }
 
-/// HOME HERO: Recovery, Sleep and Strain side by side, the way the reference apps open.
+/// HOME HERO: Recovery, Sleep and Effort side by side, the way the reference apps open.
 struct TodayRingsHero: View {
     let readiness: Int?
     let band: String
@@ -111,13 +126,13 @@ struct TodayRingsHero: View {
             HStack(alignment: .top, spacing: 4) {
                 Button(action: onRecovery) {
                     PulseScoreRing(value: readiness, label: Tr.t("Recovery"),
-                                   caption: readiness == nil ? Tr.t("No data yet") : band,
-                                   tint: Pulse.recovery, size: 104)
+                                   caption: readiness.map { Pulse.state(.recovery, Double($0)).label } ?? Tr.t("No data yet"),
+                                   tint: readiness.map { Pulse.scoreTint(.recovery, Double($0)) } ?? Pulse.recovery, size: 104)
                 }.buttonStyle(PulsePress())
                 PulseScoreRing(value: sleepScore, label: Tr.t("Sleep"),
                                caption: sleepScore == nil ? Tr.t("No data yet") : sleepText,
                                tint: Pulse.ai, size: 104)
-                PulseScoreRing(value: strain?.score, label: Tr.t("Strain"),
+                PulseScoreRing(value: strain?.score, label: Tr.t("Effort"),
                                caption: strain.map { Tr.f("Aim %lld–%lld", $0.low, $0.high) } ?? Tr.t("No data yet"),
                                tint: Pulse.energy, size: 104)
             }
@@ -126,7 +141,7 @@ struct TodayRingsHero: View {
                     Image(systemName: strain.decision == .hard ? "flame.fill" : (strain.decision == .light ? "figure.walk" : "moon.zzz.fill"))
                         .foregroundColor(Pulse.recovery)
                     Text(verbatim: strain.reason)
-                        .font(.pulse(size: 14, weight: .medium)).foregroundColor(Pulse.textPrimary)
+                        .font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
@@ -147,11 +162,14 @@ struct TodayRingsHero: View {
         let s = BiometricStore.shared.today
         let total = s?.sleepHours ?? 0
         if total > 0 {
-            var score = Int((100 * min(1, total / 8)).rounded())
+            // One shared sleep formula (10_DECISIONS B.1): Pulse.sleepScore in PulseSemantics.swift.
+            var deepPct: Double? = nil
+            var remPct: Double? = nil
             if let deep = s?.sleepDeep, let rem = s?.sleepREM {
-                score = Int((60 * min(1, total / 8) + 20 * min(1, (deep / total) / 0.15) + 20 * min(1, (rem / total) / 0.22)).rounded())
+                deepPct = deep / total * 100
+                remPct = rem / total * 100
             }
-            sleepScore = score
+            sleepScore = Pulse.sleepScore(hours: total, deepPct: deepPct, remPct: remPct)
             let m = Int((total * 60).rounded())
             sleepText = "\(m / 60)h \(m % 60)m"
         }
@@ -182,15 +200,15 @@ struct PulseVitalTile: View {
                             Text(verbatim: value).font(.pulse(size: 30, weight: .bold, design: .rounded))
                                 .foregroundColor(Pulse.textPrimary).monospacedDigit()
                                 .lineLimit(1).minimumScaleFactor(0.6)
-                            Text(verbatim: unit).font(.pulse(size: 13, weight: .semibold)).foregroundColor(tint)
+                            Text(verbatim: unit).font(.pulse(.caption)).foregroundColor(Pulse.text(on: tint))
                         }
-                        Text(verbatim: detail).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                        Text(verbatim: detail).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                             .lineLimit(1).minimumScaleFactor(0.8)
                     }
                     Spacer(minLength: 0)
                     if let progress {
                         ZStack {
-                            Circle().stroke(tint.opacity(0.2), lineWidth: 6)
+                            Circle().stroke(Color.white.opacity(0.10), lineWidth: 6)
                             Circle().trim(from: 0, to: CGFloat(min(max(progress, 0), 1)))
                                 .stroke(tint, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                                 .rotationEffect(.degrees(-90))

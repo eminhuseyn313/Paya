@@ -16,11 +16,11 @@ struct RestTimeAnalyticsCard: View {
                         Image(systemName: "timer")
                             .foregroundColor(Pulse.hydration)
                         Text("Rest Time Analytics")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text("Avg \(overallAvg)s")
-                            .font(.pulse(size: 10, weight: .bold, design: .rounded))
-                            .foregroundColor(Pulse.hydration)
+                            .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                            .foregroundColor(Pulse.hydrationText)
                     }
 
                     Chart(exerciseRests.prefix(8)) { item in
@@ -29,14 +29,14 @@ struct RestTimeAnalyticsCard: View {
                             y: .value("Exercise", item.name)
                         )
                         .foregroundStyle(
-                            item.avgRestSeconds > 180 ? Pulse.critical :
+                            item.avgRestSeconds > 180 ? Pulse.energy :
                             item.avgRestSeconds > 120 ? Pulse.nutrition :
                             Pulse.hydration
                         )
                         .cornerRadius(4)
                         .annotation(position: .trailing, spacing: 4) {
                             Text("\(item.avgRestSeconds)s")
-                                .font(.pulse(size: 8, weight: .bold, design: .rounded))
+                                .font(.pulse(size: 13, weight: .bold, design: .rounded))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -44,24 +44,24 @@ struct RestTimeAnalyticsCard: View {
                     .chartXAxis {
                         AxisMarks(values: .automatic(desiredCount: 4)) {
                             AxisValueLabel()
-                                .font(.pulse(size: 8))
+                                .font(.pulse(.caption))
                         }
                     }
                     .chartYAxis {
                         AxisMarks {
                             AxisValueLabel()
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                         }
                     }
 
                     HStack(spacing: 12) {
                         restLegend(color: Pulse.hydration, label: "< 2 min")
                         restLegend(color: Pulse.nutrition, label: "2-3 min")
-                        restLegend(color: Pulse.critical, label: "> 3 min")
+                        restLegend(color: Pulse.energy, label: "> 3 min")
                     }
 
                     Text("Average rest between sets per exercise over your last 10 sessions. Compounds typically need 2-3 min, isolations 60-90s.")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
@@ -74,7 +74,7 @@ struct RestTimeAnalyticsCard: View {
         HStack(spacing: 3) {
             Circle().fill(color).frame(width: 5, height: 5)
             Text(label)
-                .font(.pulse(size: 8))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }

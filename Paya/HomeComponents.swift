@@ -28,7 +28,7 @@ struct HomePrimaryButton: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .foregroundColor(.white)
+            .foregroundColor(Pulse.onFill)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(tint))
             .shadow(color: tint.opacity(0.35), radius: 12, x: 0, y: 6)
@@ -52,7 +52,7 @@ struct HomeLinkButton: View {
         } label: {
             Text(verbatim: title)
                 .font(.pulse(size: 15, weight: .semibold))
-                .foregroundColor(tint)
+                .foregroundColor(Pulse.text(on: tint))
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -88,24 +88,29 @@ struct HomeTodayHero: View {
         HStack(alignment: .top, spacing: 4) {
             Button(action: onRecovery) {
                 PulseScoreRing(value: readiness, label: Tr.t("Recovery"),
-                               caption: readiness == nil ? Tr.t("No data yet") : band,
-                               tint: Pulse.recovery, size: 104)
+                               caption: readiness.map { Pulse.state(.recovery, Double($0)).label } ?? Tr.t("No data yet"),
+                               tint: Pulse.scoreTint(.recovery, Double(readiness ?? 60)), size: 104)
             }
             .buttonStyle(PulsePress())
             PulseScoreRing(value: sleepScore, label: Tr.t("Sleep"),
                            caption: sleepScore == nil ? Tr.t("No data yet") : sleepText,
                            tint: Pulse.ai, size: 104)
             PulseScoreRing(value: hasData ? strain?.score : nil, label: Tr.t("Effort"),
-                           caption: (hasData ? strain : nil).map { Tr.f("Aim %lld–%lld", $0.low, $0.high) } ?? Tr.t("No data yet"),
+                           caption: (hasData ? strain : nil).map { _ in Tr.f("Aim for %@", effortPlan.word) } ?? Tr.t("No data yet"),
                            tint: Pulse.energy, size: 104)
         }
+    }
+
+    /// Today's plan word and range, keyed to Recovery (10_DECISIONS B.3).
+    private var effortPlan: (word: String, low: Int, high: Int) {
+        Pulse.effortPlan(recovery: Double(readiness ?? 60), acwr: nil)
     }
 
     private var decisionTitle: String {
         guard hasData, let strain else { return Tr.t("No data yet") }
         switch strain.decision {
-        case .hard: return Tr.t("Train hard")
-        case .light: return Tr.t("Train light")
+        case .hard: return Tr.t("Steady day")
+        case .light: return Tr.t("Easy day")
         case .rest: return Tr.t("Rest day")
         }
     }
@@ -140,10 +145,15 @@ struct HomeTodayHero: View {
                     .font(.pulse(size: 14, weight: .medium))
                     .foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                if hasData, let strain {
-                    Text(verbatim: Tr.f("Aim for %lld–%lld effort today", strain.low, strain.high))
-                        .font(.pulse(size: 13, weight: .semibold))
-                        .foregroundColor(Pulse.energy)
+                if hasData, strain != nil {
+                    HStack(spacing: 6) {
+                        Text(verbatim: Tr.f("Aim for %@", effortPlan.word))
+                            .font(.pulse(size: 13, weight: .semibold))
+                            .foregroundColor(Pulse.energyText)
+                        Text(verbatim: "\(effortPlan.low)–\(effortPlan.high)")
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textTertiary)
+                    }
                 }
             }
             Spacer(minLength: 0)
@@ -162,11 +172,13 @@ struct HomeTodayHero: View {
         let s = BiometricStore.shared.today
         let total = s?.sleepHours ?? 0
         if total > 0 {
-            var score = Int((100 * min(1, total / 8)).rounded())
+            var deepPct: Double? = nil
+            var remPct: Double? = nil
             if let deep = s?.sleepDeep, let rem = s?.sleepREM {
-                score = Int((60 * min(1, total / 8) + 20 * min(1, (deep / total) / 0.15) + 20 * min(1, (rem / total) / 0.22)).rounded())
+                deepPct = deep / total * 100
+                remPct = rem / total * 100
             }
-            sleepScore = score
+            sleepScore = Pulse.sleepScore(hours: total, deepPct: deepPct, remPct: remPct)
             let m = Int((total * 60).rounded())
             sleepText = "\(m / 60)h \(m % 60)m"
         }
@@ -202,7 +214,7 @@ struct HomeCoachCard: View {
                     Text(Tr.t("Ask Paya"))
                         .font(.pulse(size: 15, weight: .semibold))
                 }
-                .foregroundColor(Pulse.ai)
+                .foregroundColor(Pulse.aiText)
                 .padding(.horizontal, 18)
                 .frame(minHeight: 44)
                 .background(Pulse.ai.opacity(0.14))
@@ -253,7 +265,7 @@ struct HomeWeekCard: View {
                     Text(verbatim: Tr.f("%lld week streak", weeklyStreak))
                         .font(.pulse(size: 13, weight: .bold, design: .rounded))
                 }
-                .foregroundColor(Pulse.energy)
+                .foregroundColor(Pulse.energyText)
                 .padding(.horizontal, 10)
                 .frame(minHeight: 32)
                 .background(Pulse.energy.opacity(0.14))

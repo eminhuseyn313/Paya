@@ -20,10 +20,10 @@ struct ExperimentsCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 6) {
                 Image(systemName: "flask.fill")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.ai)
                 Text("Experiments")
-                    .font(.subheadline.weight(.bold))
+                    .font(.pulse(size: 15, weight: .bold))
                 Spacer()
                 Button { showAdd = true } label: {
                     Image(systemName: "plus.circle.fill")
@@ -34,7 +34,7 @@ struct ExperimentsCard: View {
 
             if experiments.isEmpty && passive.isEmpty {
                 Text("Track whether something you tried actually worked — cutting a food, a new supplement, a sleep change — by comparing your own data before and after. Medications you've logged get checked automatically.")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
@@ -91,7 +91,7 @@ private struct ExperimentRow: View {
                     .fill(resultColor.opacity(0.15))
                     .frame(width: 30, height: 30)
                 Image(systemName: comparison.metric.icon)
-                    .font(.pulse(size: 12, weight: .semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(resultColor)
             }
             VStack(alignment: .leading, spacing: 2) {
@@ -101,7 +101,7 @@ private struct ExperimentRow: View {
                         .lineLimit(1)
                     if isPassive {
                         Text("MEDICATION")
-                            .font(.pulse(size: 8, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textTertiary)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
@@ -114,14 +114,14 @@ private struct ExperimentRow: View {
                     .foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text("Since \(startDate.formatted(.dateTime.month(.abbreviated).day()))")
-                    .font(.pulse(size: 10))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             Spacer(minLength: 0)
             if let onDismiss {
                 Button(action: onDismiss) {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.pulse(size: 15))
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.textTertiary.opacity(0.6))
                 }
             }
@@ -162,7 +162,7 @@ struct AddExperimentSheet: View {
                 }
                 Section {
                     Text("Check back in about a week — the comparison needs enough days after the start date to mean anything.")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(.secondary)
                 }
             }

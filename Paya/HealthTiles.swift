@@ -228,7 +228,7 @@ struct HealthVitalTile: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.pulse(size: 12, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(color)
                 Text(label)
                     .font(.pulse(size: 13, weight: .semibold))
@@ -240,10 +240,10 @@ struct HealthVitalTile: View {
                         if freshnessIsLive {
                             Circle().fill(Pulse.positive).frame(width: 6, height: 6)
                         } else if showsClock {
-                            Image(systemName: "clock").font(.pulse(size: 10, weight: .semibold))
+                            Image(systemName: "clock").font(.pulse(.caption))
                         }
                         Text(f)
-                            .font(.pulse(size: 12, weight: .medium))
+                            .font(.pulse(.caption))
                             .lineLimit(1)
                     }
                     .foregroundColor(freshnessIsLive ? Pulse.positive : Pulse.textSecondary)
@@ -266,26 +266,26 @@ struct HealthVitalTile: View {
 
             if value == nil {
                 Text("No data yet")
-                    .font(.pulse(size: 12, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
             } else if let d = delta {
                 HStack(spacing: 4) {
                     Image(systemName: d.trend == .up ? "arrow.up" : (d.trend == .down ? "arrow.down" : "equal"))
-                        .font(.pulse(size: 11, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                     Text(d.text)
-                        .font(.pulse(size: 12, weight: .semibold))
+                        .font(.pulse(.caption))
                         .lineLimit(2)
                         .minimumScaleFactor(0.85)
                 }
                 .foregroundColor(deltaColor)
             } else if let c = caption {
                 Text(c)
-                    .font(.pulse(size: 12, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                     .lineLimit(2)
             } else if let s = series, s.baseline == nil {
-                Text("Building your baseline")
-                    .font(.pulse(size: 12, weight: .medium))
+                Text("Getting to know your normal")
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
             }
         }

@@ -16,8 +16,8 @@ struct FocusModeSettingsView: View {
             Form {
                 Section {
                     Text("Blocks the apps you choose below for as long as a training session is active in Paya — a shield screen replaces them until you end or complete the session.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
 
                 #if canImport(FamilyControls)
@@ -26,10 +26,10 @@ struct FocusModeSettingsView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Not available in this build")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Text("App blocking requires the FamilyControls capability, which needs a paid Apple Developer account with explicit approval from Apple.")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                 }
                 #endif
@@ -72,7 +72,7 @@ struct FocusModeSettingsView: View {
                         Text("Choose apps to block")
                         Spacer()
                         Text(selectedCount > 0 ? "\(selectedCount) selected" : "None")
-                            .foregroundColor(.secondary)
+                            .foregroundColor(Pulse.textSecondary)
                     }
                 }
 
@@ -99,24 +99,24 @@ struct FocusModeSettingsView: View {
                 if let error = manager.lastAuthorizationError {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Couldn't get permission")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Color(hex: "DC2626"))
                         Text(error)
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                         Text("This usually means the app isn't signed with Apple's Family Controls capability yet — personal/free developer accounts can't use it at all, so this needs a paid Apple Developer Program membership with that capability enabled.")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                 }
 
             case .denied:
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Screen Time access was denied.")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                     Text("Enable it in Settings → Screen Time → Paya, then come back here.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
 
             case .approvedWithDataAccess:
@@ -132,7 +132,7 @@ struct FocusModeSettingsView: View {
                         Text("Choose apps to block")
                         Spacer()
                         Text(selectedCount > 0 ? "\(selectedCount) selected" : "None")
-                            .foregroundColor(.secondary)
+                            .foregroundColor(Pulse.textSecondary)
                     }
                 }
 

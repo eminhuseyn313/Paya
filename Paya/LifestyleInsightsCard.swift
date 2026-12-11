@@ -24,11 +24,11 @@ struct LifestyleInsightsCard: View {
                 HStack(spacing: 8) {
                     Image(systemName: "moon.zzz.fill").foregroundColor(Pulse.ai)
                     Text("Sleep & lifestyle")
-                        .font(.caption.weight(.bold)).foregroundColor(Pulse.ai)
+                        .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.aiText)
                         .textCase(.uppercase)
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold)).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 content
                 if let s = store.snapshot {
@@ -58,30 +58,30 @@ struct LifestyleInsightsCard: View {
             if let h = store.headline {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: h.icon)
-                        .foregroundColor(h.caution ? Pulse.warning : Pulse.ai).font(.subheadline)
+                        .foregroundColor(h.caution ? Pulse.warning : Pulse.ai).font(.pulse(.bodySm))
                     VStack(alignment: .leading, spacing: 4) {
                         Text(verbatim: h.text)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(verbatim: h.detail)
-                            .font(.caption2).foregroundColor(Pulse.textTertiary)
+                            .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }
                 }
             } else {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(verbatim: Tr.f("Collecting data (%lld of %lld days)", min(s.spanDays, 28), 28))
-                        .font(.subheadline.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                        .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     ProgressView(value: Double(min(s.spanDays, 28)), total: 28).tint(Pulse.ai)
                     Text("Nine sleep and lifestyle questions are tested on your own logs. Patterns start to appear after a few weeks.")
-                        .font(.caption2).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
         } else {
             Text("Looking for patterns in your sleep and routine...")
-                .font(.footnote).foregroundColor(Pulse.textSecondary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
         }
     }
 }
@@ -96,7 +96,7 @@ private struct ScoreChip: View {
             Text(verbatim: value.map { "\($0)\(suffix)" } ?? "-")
                 .font(.system(.headline, design: .rounded).monospacedDigit())
                 .foregroundColor(value.map(scoreColor) ?? Pulse.textTertiary)
-            Text(title).font(.caption2).foregroundColor(Pulse.textTertiary)
+            Text(title).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 .lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
@@ -107,7 +107,7 @@ private struct ScoreChip: View {
 }
 
 private func scoreColor(_ v: Int) -> Color {
-    v >= 75 ? Pulse.positive : (v >= 50 ? Pulse.warning : Pulse.critical)
+    v >= 75 ? Pulse.positive : (v >= 50 ? Pulse.warning : Pulse.hydration)
 }
 
 // MARK: - Detail sheet
@@ -135,7 +135,7 @@ struct LifestyleInsightsSheet: View {
                         ProgressView().padding(.top, 40)
                     }
                     Text("These are patterns in your own data. They show association, not proof of cause. Nothing here changes your readiness score, calorie targets or plan.")
-                        .font(.caption2).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 8)
                 }
@@ -178,7 +178,7 @@ struct LifestyleInsightsSheet: View {
     private func scores(_ s: LifestyleSnapshot) -> some View {
         VStack(spacing: 10) {
             HStack(spacing: 8) {
-                scoreTile(.fuel, "Fuel Readiness", s.fuel, suffix: "")
+                scoreTile(.fuel, "Fuel score", s.fuel, suffix: "")
                 scoreTile(.sleepDebt, "Sleep-Debt Impact", s.sleepDebt, suffix: "%")
                 scoreTile(.habit, "Habit Momentum", s.habit, suffix: "")
             }
@@ -199,7 +199,7 @@ struct LifestyleInsightsSheet: View {
                     .font(.system(.title2, design: .rounded).weight(.bold).monospacedDigit())
                     .foregroundColor(sc.value.map(scoreColor) ?? Pulse.textTertiary)
                 Text(title)
-                    .font(.caption2.weight(.semibold)).foregroundColor(Pulse.textSecondary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     .multilineTextAlignment(.center)
                     .lineLimit(2).minimumScaleFactor(0.85)
             }
@@ -218,38 +218,38 @@ struct LifestyleInsightsSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             switch kind {
             case .fuel:
-                Text("Fuel Readiness").font(.subheadline.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                Text("Fuel score").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                 Text("How well yesterday's eating and drinking set you up to train today (0-100).")
-                    .font(.caption2).foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
             case .sleepDebt:
-                Text("Sleep-Debt Impact").font(.subheadline.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                Text("Sleep-Debt Impact").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                 Text("Expected performance today as a % of your normal sessions, learned from your own sleep and lifts.")
-                    .font(.caption2).foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
             case .habit:
-                Text("Habit Momentum").font(.subheadline.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                Text("Habit Momentum").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                 Text("Logging consistency, workouts, bedtime regularity and how fast you restart after a miss (0-100).")
-                    .font(.caption2).foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
             }
             ForEach(sc.parts) { p in
                 VStack(alignment: .leading, spacing: 3) {
                     HStack {
-                        Text(verbatim: Tr.t(p.name)).font(.caption.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                        Text(verbatim: Tr.t(p.name)).font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
                         Spacer()
                         if p.weightPct > 0 {
-                            Text(verbatim: "\(p.weightPct)%").font(.caption2).foregroundColor(Pulse.textTertiary)
+                            Text(verbatim: "\(p.weightPct)%").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         }
                     }
                     ProgressView(value: p.fraction).tint(scoreColor(Int(p.fraction * 100)))
-                    Text(verbatim: p.detail).font(.caption2).foregroundColor(Pulse.textSecondary)
+                    Text(verbatim: p.detail).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                 }
             }
             if let note = sc.note {
-                Text(verbatim: note).font(.caption).foregroundColor(sc.modifier < 0 ? Pulse.warning : Pulse.textSecondary)
+                Text(verbatim: note).font(.pulse(.caption)).foregroundColor(sc.modifier < 0 ? Pulse.warning : Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if kind != .sleepDebt || sc.value != nil {
-                Text("Weights are this app's own heuristic, not a published formula.")
-                    .font(.caption2).foregroundColor(Pulse.textTertiary)
+                Text("Weights are Paya's own estimate, not a published formula.")
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -271,17 +271,17 @@ private struct InsightCard: View {
             HStack(spacing: 8) {
                 Image(systemName: insight.kind.icon).foregroundColor(Pulse.ai)
                 Text(verbatim: Tr.t(insight.kind.title))
-                    .font(.subheadline.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                    .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                 Spacer()
                 if insight.n > 0, !isCollecting {
-                    Text(verbatim: Tr.f("n = %lld", insight.n)).font(.caption2).foregroundColor(Pulse.textTertiary)
+                    Text(verbatim: Tr.f("n = %lld", insight.n)).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
             }
 
             if insight.kind == .eveningIntake, case .interpretWithCare(let m) = snapshot.weighIn {
                 HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "scalemass.fill").foregroundColor(Pulse.warning).font(.caption)
-                    Text(verbatim: m).font(.caption).foregroundColor(Pulse.textPrimary)
+                    Image(systemName: "scalemass.fill").foregroundColor(Pulse.warning).font(.pulse(.caption))
+                    Text(verbatim: m).font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(10)
@@ -290,8 +290,8 @@ private struct InsightCard: View {
             }
             if insight.kind == .alcohol, let note = snapshot.alcoholNote {
                 HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "calendar.badge.clock").foregroundColor(Pulse.warning).font(.caption)
-                    Text(verbatim: note).font(.caption).foregroundColor(Pulse.textPrimary)
+                    Image(systemName: "calendar.badge.clock").foregroundColor(Pulse.warning).font(.pulse(.caption))
+                    Text(verbatim: note).font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(10)
@@ -303,37 +303,37 @@ private struct InsightCard: View {
             case .collecting(let have, let need, let unit):
                 VStack(alignment: .leading, spacing: 6) {
                     Text(verbatim: Tr.f("Collecting data (%lld of %lld %@)", have, need, unit))
-                        .font(.footnote.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
                     ProgressView(value: Double(min(have, need)), total: Double(max(need, 1))).tint(Pulse.ai)
                 }
             case .notApplicable(let msg):
-                Text(verbatim: msg).font(.footnote).foregroundColor(Pulse.textSecondary)
+                Text(verbatim: msg).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             case .noEffect:
                 Text("Tested on your data: no reliable link found. That is common, and it means this is not something to chase for now.")
-                    .font(.footnote).foregroundColor(Pulse.textSecondary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let a = insight.action { actionBlock(a) }
             case .surfaced:
                 if let h = insight.headline {
-                    Text(verbatim: h).font(.footnote.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                    Text(verbatim: h).font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 ForEach(insight.details, id: \.self) { d in
-                    Text(verbatim: d).font(.caption).foregroundColor(Pulse.textSecondary)
+                    Text(verbatim: d).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text(verbatim: Tr.f("%@ · %lld days or sessions compared", insight.confidence ?? Tr.t("Early signal"), insight.n))
-                    .font(.caption2).foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 if let a = insight.action { actionBlock(a) }
             }
 
             if insight.kind == .alcohol { drinkLogger }
 
-            Text(verbatim: insight.caveat).font(.caption2).foregroundColor(Pulse.textTertiary)
+            Text(verbatim: insight.caveat).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(verbatim: Tr.f("Association, not cause. Source: %@", insight.kind.source))
-                .font(.caption2).foregroundColor(Pulse.textTertiary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -350,9 +350,9 @@ private struct InsightCard: View {
     private func actionBlock(_ a: LifestyleAction) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: Tr.t(a.title))
-                .font(.caption2.weight(.semibold)).foregroundColor(Pulse.textTertiary).textCase(.uppercase)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary).textCase(.uppercase)
             ForEach(a.lines, id: \.self) { line in
-                Text(verbatim: line).font(.caption).foregroundColor(Pulse.positive)
+                Text(verbatim: line).font(.pulse(.caption)).foregroundColor(Pulse.positive)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let e = a.experiment {
@@ -365,7 +365,7 @@ private struct InsightCard: View {
                 } label: {
                     Label(isOn ? "Experiment started" : "Start this experiment",
                           systemImage: isOn ? "checkmark.circle.fill" : "flask.fill")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(isOn ? Pulse.positive : Pulse.ai)
                         .frame(minHeight: 44, alignment: .leading)
                 }
@@ -384,18 +384,18 @@ private struct InsightCard: View {
     private var drinkLogger: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Drinks today (optional)").font(.caption.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                Text("Drinks today (optional)").font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
                 Text("A count lets Paya check whether more drinks mean a bigger drop.")
-                    .font(.caption2).foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             Stepper(value: Binding(get: { drinks }, set: { setDrinks($0) }), in: 0...12) {
-                Text(verbatim: "\(drinks)").font(.subheadline.monospacedDigit()).foregroundColor(Pulse.textPrimary)
+                Text(verbatim: "\(drinks)").font(.pulse(.bodySm).monospacedDigit()).foregroundColor(Pulse.textPrimary)
             }
             .labelsHidden()
             .frame(minHeight: 44)
-            Text(verbatim: "\(drinks)").font(.subheadline.monospacedDigit()).foregroundColor(Pulse.textPrimary)
+            Text(verbatim: "\(drinks)").font(.pulse(.bodySm).monospacedDigit()).foregroundColor(Pulse.textPrimary)
                 .frame(minWidth: 24)
         }
     }

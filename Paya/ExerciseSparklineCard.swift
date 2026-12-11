@@ -19,7 +19,7 @@ struct ExerciseSparklineCard: View {
                         Image(systemName: "chart.xyaxis.line")
                             .foregroundColor(Pulse.hydration)
                         Text("Exercise Trends")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                     }
 
@@ -32,10 +32,11 @@ struct ExerciseSparklineCard: View {
                                     }
                                 } label: {
                                     Text(data.shortName)
-                                        .font(.pulse(size: 11, weight: selectedExercise == data.name ? .bold : .medium))
-                                        .foregroundColor(selectedExercise == data.name ? .white : .primary)
+                                        .font(.pulse(size: 13, weight: selectedExercise == data.name ? .bold : .medium))
+                                        .foregroundColor(selectedExercise == data.name ? Pulse.onFill : .primary)
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 5)
+                                        .frame(minHeight: 44)
                                         .background(
                                             selectedExercise == data.name
                                                 ? Pulse.hydration
@@ -52,16 +53,23 @@ struct ExerciseSparklineCard: View {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
                                 Text(selected.name)
-                                    .font(.caption.weight(.semibold))
+                                    .font(.pulse(size: 13, weight: .semibold))
                                 Spacer()
                                 if let trend = selected.trend {
                                     HStack(spacing: 3) {
-                                        Image(systemName: trend >= 0 ? "arrow.up.right" : "arrow.down.right")
-                                            .font(.pulse(size: 9, weight: .bold))
-                                        Text(String(format: "%+.0f%%", trend))
-                                            .font(.pulse(size: 11, weight: .bold))
+                                        if let up = Pulse.positiveDelta(trend) {
+                                            Image(systemName: "arrow.up.right")
+                                                .font(.pulse(size: 13, weight: .bold))
+                                            Text(up)
+                                                .font(.pulse(size: 13, weight: .bold))
+                                        } else {
+                                            Image(systemName: "equal.circle")
+                                                .font(.pulse(size: 13, weight: .bold))
+                                            Text("Steady")
+                                                .font(.pulse(size: 13, weight: .bold))
+                                        }
                                     }
-                                    .foregroundColor(trend >= 0 ? Pulse.positive : Pulse.critical)
+                                    .foregroundColor(trend > 0 ? Pulse.positive : Pulse.textSecondary)
                                 }
                             }
 
@@ -97,13 +105,13 @@ struct ExerciseSparklineCard: View {
                             .chartXAxis {
                                 AxisMarks(values: .stride(by: .day, count: 7)) {
                                     AxisValueLabel(format: .dateTime.day().month())
-                                        .font(.pulse(size: 8))
+                                        .font(.pulse(.caption))
                                 }
                             }
                             .chartYAxis {
                                 AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) {
                                     AxisValueLabel()
-                                        .font(.pulse(size: 8))
+                                        .font(.pulse(.caption))
                                 }
                             }
 
@@ -137,9 +145,9 @@ struct ExerciseSparklineCard: View {
     private func miniStat(label: String, value: String) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.pulse(size: 12, weight: .bold, design: .rounded))
+                .font(.pulse(size: 13, weight: .bold, design: .rounded))
             Text(label)
-                .font(.pulse(size: 8))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }

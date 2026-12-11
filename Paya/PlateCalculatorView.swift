@@ -46,7 +46,7 @@ struct PlateCalculatorView: View {
 
                 if !isExactMatch {
                     Text("Closest achievable: \(String(format: "%.2f", achieved))kg with this plate set")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.warning)
                 }
 
@@ -63,14 +63,14 @@ struct PlateCalculatorView: View {
                 .frame(maxWidth: .infinity)
 
                 Text("Per side — mirror on the other end")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
 
                 if plates.isEmpty {
                     Text(targetWeightKg < barWeight.rawValue
                          ? "Target is lighter than the bar itself."
                          : "No plates needed — bar weight only.")
-                        .font(.subheadline)
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.textTertiary)
                         .padding(.top, 8)
                 } else {
@@ -78,10 +78,10 @@ struct PlateCalculatorView: View {
                         ForEach(Array(Dictionary(grouping: plates, by: { $0 }).sorted { $0.key > $1.key }), id: \.key) { weight, group in
                             HStack {
                                 Text("\(group.count) ×")
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                                     .foregroundColor(Pulse.textTertiary)
                                 Text("\(weight, specifier: "%.2f") kg plate\(group.count > 1 ? "s" : "")")
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                                 Spacer()
                             }
                         }
@@ -141,7 +141,7 @@ private struct PlateBar: View {
                 .fill(color.opacity(weightKg >= 10 ? 0.85 : 0.5))
                 .frame(width: width, height: height)
             Text(weightKg.truncatingRemainder(dividingBy: 1) == 0 ? "\(Int(weightKg))" : String(format: "%.1f", weightKg))
-                .font(.pulse(size: 8, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
         }
     }

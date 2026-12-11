@@ -19,8 +19,8 @@ struct TrainingSplitCard: View {
                             .font(.subheadline.weight(.semibold))
                         Spacer()
                         Text(detectedSplit)
-                            .font(.pulse(size: 9, weight: .bold))
-                            .foregroundColor(.white)
+                            .font(.pulse(.micro))
+                            .foregroundColor(Pulse.onFill)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
                             .background(Pulse.ai)
@@ -31,7 +31,7 @@ struct TrainingSplitCard: View {
                         ForEach(splitDays) { day in
                             VStack(spacing: 4) {
                                 Text(day.dayLabel)
-                                    .font(.pulse(size: 8, weight: .bold))
+                                    .font(.pulse(.micro))
                                     .foregroundColor(Pulse.textTertiary)
 
                                 RoundedRectangle(cornerRadius: 4)
@@ -39,7 +39,7 @@ struct TrainingSplitCard: View {
                                     .frame(height: 32)
                                     .overlay(
                                         Text(day.muscleLabel)
-                                            .font(.pulse(size: 7, weight: .semibold))
+                                            .font(.pulse(.micro))
                                             .foregroundColor(day.color)
                                             .lineLimit(2)
                                             .multilineTextAlignment(.center)
@@ -57,7 +57,7 @@ struct TrainingSplitCard: View {
                     }
 
                     Text("Based on your last 4 weeks of training. The split is detected from the primary muscle groups trained each session day.")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
@@ -69,9 +69,9 @@ struct TrainingSplitCard: View {
     private func splitStat(label: String, value: String) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                .font(.pulse(.caption))
             Text(label)
-                .font(.pulse(size: 8))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }
@@ -139,7 +139,7 @@ struct TrainingSplitCard: View {
 
     private func colorForMuscle(_ muscle: String) -> Color {
         let m = muscle.lowercased()
-        if m.contains("chest") || m.contains("tricep") { return Pulse.critical }
+        if m.contains("chest") || m.contains("tricep") { return Pulse.vitals }
         if m.contains("back") || m.contains("bicep") { return Pulse.hydration }
         if m.contains("shoulder") || m.contains("delt") { return Pulse.nutrition }
         if m.contains("quad") || m.contains("glute") || m.contains("leg") { return Pulse.positive }

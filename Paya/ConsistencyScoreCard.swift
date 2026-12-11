@@ -16,7 +16,7 @@ struct ConsistencyScoreCard: View {
                 Image(systemName: "checkmark.seal.fill")
                     .foregroundColor(scoreColor)
                 Text("Consistency")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 ZStack {
                     Circle()
@@ -28,18 +28,18 @@ struct ConsistencyScoreCard: View {
                         .frame(width: 36, height: 36)
                         .rotationEffect(.degrees(-90))
                     Text(weeksOfHistory == 0 || plannedPerWeek == 0 ? "—" : "\(score)")
-                        .font(.pulse(size: 12, weight: .black, design: .rounded))
+                        .font(.pulse(size: 13, weight: .black))
                         .foregroundColor(scoreColor)
                 }
             }
 
             Text(scoreMessage)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
 
             if weeksOfHistory > 0 && weeksOfHistory < 4 {
                 Text("Early estimate · \(weeksOfHistory) week\(weeksOfHistory == 1 ? "" : "s") of history")
-                    .font(.pulse(size: 10, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -58,7 +58,7 @@ struct ConsistencyScoreCard: View {
                             .frame(height: min(30, max(4, CGFloat(week.sessions) / CGFloat(max(1, plannedPerWeek)) * 30)))
 
                         Text(week.label)
-                            .font(.pulse(size: 7))
+                            .font(.pulse(.caption))
                             .foregroundColor(week.isCurrent ? .primary : .secondary)
                             .fontWeight(week.isCurrent ? .bold : .regular)
                     }
@@ -71,14 +71,14 @@ struct ConsistencyScoreCard: View {
                 HStack(spacing: 4) {
                     Circle().fill(scoreColor).frame(width: 5, height: 5)
                     Text("Target: \(plannedPerWeek)/week")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 HStack(spacing: 4) {
                     let avg = weekData.isEmpty ? 0 : weekData.map(\.sessions).reduce(0, +) / max(1, weekData.count)
                     Circle().fill(scoreColor.opacity(0.4)).frame(width: 5, height: 5)
                     Text("Avg: \(avg)/week")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -90,7 +90,7 @@ struct ConsistencyScoreCard: View {
     private var scoreColor: Color {
         if score >= 80 { return Pulse.positive }
         if score >= 50 { return Pulse.warning }
-        return Pulse.critical
+        return Pulse.warning
     }
 
     private var scoreMessage: String {

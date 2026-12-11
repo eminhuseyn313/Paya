@@ -33,10 +33,10 @@ struct DeloadCard: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text("Deload week active")
-                    .font(.subheadline.weight(.bold))
+                    .font(.pulse(size: 15, weight: .bold))
                 Text("Loads −35% · \(DeloadEngine.deloadDaysRemaining) days left · easy on purpose")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
             }
             Spacer()
             Button {
@@ -46,10 +46,11 @@ struct DeloadCard: View {
                 Haptics.medium()
             } label: {
                 Text("End")
-                    .font(.caption.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Color(hex: "0891B2"))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
+                    .frame(minHeight: 44)
                     .background(Color(hex: "0891B2").opacity(0.12))
                     .clipShape(Capsule())
             }
@@ -67,15 +68,15 @@ struct DeloadCard: View {
                 Image(systemName: "battery.25")
                     .foregroundColor(Color(hex: "0891B2"))
                 Text("Deload recommended")
-                    .font(.subheadline.weight(.bold))
+                    .font(.pulse(size: 15, weight: .bold))
                 Spacer()
                 Text("Week \(s.weeksTrained)")
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(.secondary)
+                    .font(.pulse(size: 13, weight: .bold))
+                    .foregroundColor(Pulse.textSecondary)
             }
             Text(s.reason)
-                .font(.caption)
-                .foregroundColor(.secondary)
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 DeloadEngine.startDeload()
@@ -84,10 +85,11 @@ struct DeloadCard: View {
                 Haptics.success()
             } label: {
                 Text("Start deload week")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundColor(.white)
+                    .font(.pulse(size: 15, weight: .bold))
+                    .foregroundColor(Pulse.onFill)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 11)
+                    .frame(minHeight: 44)
                     .background(Color(hex: "0891B2"))
                     .clipShape(RoundedRectangle(cornerRadius: 12))
             }

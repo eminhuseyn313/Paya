@@ -174,8 +174,8 @@ struct DayNavigator: View {
                 onChange()
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(width: 36, height: 36)
+                    .font(.pulse(size: 15, weight: .semibold))
+                    .frame(width: 44, height: 44)
                     .background(Pulse.surfaceFallback)
                     .clipShape(Circle())
             }
@@ -184,7 +184,7 @@ struct DayNavigator: View {
             Spacer()
 
             Text(label)
-                .font(.subheadline.weight(.bold))
+                .font(.pulse(size: 15, weight: .bold))
 
             Spacer()
 
@@ -193,8 +193,8 @@ struct DayNavigator: View {
                 onChange()
             } label: {
                 Image(systemName: "chevron.right")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(width: 36, height: 36)
+                    .font(.pulse(size: 15, weight: .semibold))
+                    .frame(width: 44, height: 44)
                     .background(isToday ? Color.clear : Pulse.surfaceFallback)
                     .clipShape(Circle())
                     .opacity(isToday ? 0.3 : 1)
@@ -218,11 +218,11 @@ struct PermissionBanner: View {
                 Image(systemName: "sparkles")
                     .foregroundColor(Pulse.ai)
                 Text("Connect the full picture")
-                    .font(.subheadline.weight(.bold))
+                    .font(.pulse(size: 15, weight: .bold))
             }
             Text("Add your calendar and location to see events and weather alongside your health data.")
-                .font(.caption)
-                .foregroundColor(Pulse.textTertiary)
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textSecondary)
 
             HStack(spacing: 8) {
                 if !calendarService.isAuthorized {
@@ -233,11 +233,11 @@ struct PermissionBanner: View {
                         }
                     } label: {
                         Label("Calendar", systemImage: "calendar")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)
                             .background(Pulse.ai.opacity(0.12))
-                            .foregroundColor(Pulse.ai)
+                            .foregroundColor(Pulse.aiText)
                             .clipShape(Capsule())
                     }
                 }
@@ -246,11 +246,11 @@ struct PermissionBanner: View {
                         weatherService.requestAccess()
                     } label: {
                         Label("Weather", systemImage: "location.fill")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)
                             .background(Pulse.ai.opacity(0.12))
-                            .foregroundColor(Pulse.ai)
+                            .foregroundColor(Pulse.aiText)
                             .clipShape(Capsule())
                     }
                 }
@@ -289,9 +289,9 @@ struct ReadinessMiniCard: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text("Readiness")
-                        .font(.subheadline.weight(.bold))
+                        .font(.pulse(size: 15, weight: .bold))
                     Text(report.band.rawValue)
-                        .font(.caption2.weight(.bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(color)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
@@ -300,8 +300,8 @@ struct ReadinessMiniCard: View {
                 }
                 if let note = report.journeyNotes.first {
                     Text(note)
-                        .font(.caption2)
-                        .foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -322,7 +322,7 @@ struct NudgeCard: View {
                 .font(.title3)
                 .foregroundColor(Pulse.warning)
             Text(text)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()
@@ -358,12 +358,12 @@ struct StatTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Image(systemName: icon)
-                .font(.subheadline)
+                .font(.pulse(.bodySm))
                 .foregroundColor(Color(hex: color))
             Text(value)
-                .font(.title3.bold())
+                .font(.pulse(size: 20, weight: .bold))
             Text(label)
-                .font(.caption2)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -382,7 +382,7 @@ struct InsightsCard: View {
                 Image(systemName: "link")
                     .foregroundColor(Pulse.hydration)
                 Text("Today's connections")
-                    .font(.subheadline.weight(.bold))
+                    .font(.pulse(size: 15, weight: .bold))
             }
             ForEach(insights, id: \.self) { insight in
                 HStack(alignment: .top, spacing: 8) {
@@ -391,7 +391,7 @@ struct InsightsCard: View {
                         .frame(width: 4, height: 4)
                         .padding(.top, 6)
                     Text(insight)
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -415,17 +415,17 @@ struct BodySection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionLabel(icon: "heart.text.clipboard", title: "Body", color: "DC2626")
+            SectionLabel(icon: "heart.text.clipboard", title: "Body", color: "FF5A8A")
 
             if !hrData.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text("Heart Rate")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
                         Spacer()
                         if let min = hrData.map(\.hr).min(), let max = hrData.map(\.hr).max() {
                             Text("\(Int(min))–\(Int(max)) bpm")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -435,7 +435,7 @@ struct BodySection: View {
                             x: .value("Hour", point.hour),
                             y: .value("BPM", point.hr)
                         )
-                        .foregroundStyle(Pulse.critical)
+                        .foregroundStyle(Pulse.vitals)
                         .interpolationMethod(.catmullRom)
 
                         AreaMark(
@@ -444,7 +444,7 @@ struct BodySection: View {
                         )
                         .foregroundStyle(
                             LinearGradient(
-                                colors: [Pulse.critical.opacity(0.15), Color.clear],
+                                colors: [Pulse.vitals.opacity(0.15), Color.clear],
                                 startPoint: .top, endPoint: .bottom
                             )
                         )
@@ -455,7 +455,7 @@ struct BodySection: View {
                             AxisValueLabel {
                                 if let h = val.as(Int.self) {
                                     Text(h == 0 ? "12A" : h == 12 ? "12P" : h < 12 ? "\(h)A" : "\(h-12)P")
-                                        .font(.pulse(size: 9))
+                                        .font(.pulse(.caption))
                                 }
                             }
                         }
@@ -478,23 +478,23 @@ struct BodySection: View {
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(String(format: "%.1f hours", sleep))
-                            .font(.subheadline.weight(.bold))
+                            .font(.pulse(size: 15, weight: .bold))
                         let quality = sleep >= 7 ? "Within recommended range" : sleep >= 6 ? "Slightly below optimal" : "Below recommended 7-9h"
                         Text(quality)
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(sleep >= 7 ? Pulse.positive : Pulse.nutrition)
                     }
                     Spacer()
                     if let onset = overview.sleepOnsetHour {
                         VStack(alignment: .trailing, spacing: 2) {
                             Text("Bedtime")
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                             let hr = Int(onset) % 24
                             let mn = Int((onset - Double(Int(onset))) * 60)
                             let h12 = hr % 12 == 0 ? 12 : hr % 12
                             Text(String(format: "%d:%02d%@", h12, mn, hr < 12 || hr == 24 ? "am" : "pm"))
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(.caption))
                         }
                     }
                 }
@@ -511,10 +511,10 @@ struct BodySection: View {
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Sleep")
-                            .font(.subheadline.weight(.bold))
+                            .font(.pulse(size: 15, weight: .bold))
                         Text("No sleep data — wear your Apple Watch to bed, or check Health app permissions for Sleep.")
-                            .font(.caption2)
-                            .foregroundColor(Pulse.textTertiary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                     Spacer()
                 }
@@ -541,10 +541,10 @@ struct ActivitySection: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text("Steps by Hour")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
                         Spacer()
                         Text("\(overview.totalSteps) total")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -561,7 +561,7 @@ struct ActivitySection: View {
                             AxisValueLabel {
                                 if let h = val.as(Int.self) {
                                     Text(h == 0 ? "12A" : h == 12 ? "12P" : h < 12 ? "\(h)A" : "\(h-12)P")
-                                        .font(.pulse(size: 9))
+                                        .font(.pulse(.caption))
                                 }
                             }
                         }
@@ -579,18 +579,18 @@ struct ActivitySection: View {
                             .fill(Pulse.warning.opacity(0.12))
                             .frame(width: 36, height: 36)
                         Image(systemName: "sun.max.fill")
-                            .font(.pulse(size: 14))
+                            .font(.pulse(.bodySm))
                             .foregroundColor(Pulse.warning)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         if overview.timeInDaylightMin > 0 {
                             Text("\(overview.timeInDaylightMin) min in daylight")
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(.caption))
                         }
                         if overview.sunnyHoursWalked > 0 {
                             Text("\(overview.sunnyHoursWalked) sunny hour\(overview.sunnyHoursWalked == 1 ? "" : "s") with steps")
-                                .font(.caption2)
-                                .foregroundColor(Pulse.textTertiary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                         }
                     }
                     Spacer()
@@ -628,11 +628,11 @@ struct EnvironmentSection: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text("Temperature")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
                         Spacer()
                         if let min = weatherHours.map(\.temp).min(), let max = weatherHours.map(\.temp).max() {
                             Text("\(Int(min))°–\(Int(max))°C")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -650,7 +650,7 @@ struct EnvironmentSection: View {
                             AxisValueLabel {
                                 if let h = val.as(Int.self) {
                                     Text(h == 0 ? "12A" : h == 12 ? "12P" : h < 12 ? "\(h)A" : "\(h-12)P")
-                                        .font(.pulse(size: 9))
+                                        .font(.pulse(.caption))
                                 }
                             }
                         }
@@ -664,13 +664,13 @@ struct EnvironmentSection: View {
                             ForEach(weatherHours.filter { [6,8,10,12,14,16,18,20].contains($0.hour) }, id: \.hour) { w in
                                 VStack(spacing: 2) {
                                     Image(systemName: w.icon)
-                                        .font(.pulse(size: 11))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(w.sunny ? Pulse.warning : .secondary)
                                     Text("\(Int(w.temp))°")
-                                        .font(.pulse(size: 9))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                     Text(hourLabel(w.hour))
-                                        .font(.pulse(size: 8))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                                 .frame(width: 36)
@@ -685,13 +685,13 @@ struct EnvironmentSection: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Text("Ambient Noise")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
                         Spacer()
                         let loud = noiseHours.filter { $0.db >= 70 }.count
                         if loud > 0 {
                             Text("\(loud) hour\(loud == 1 ? "" : "s") above 70dB")
-                                .font(.caption2)
-                                .foregroundColor(Pulse.critical)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.warning)
                         }
                     }
 
@@ -700,7 +700,7 @@ struct EnvironmentSection: View {
                             x: .value("Hour", point.hour),
                             y: .value("dB", point.db)
                         )
-                        .foregroundStyle(point.db >= 70 ? Pulse.critical.opacity(0.7) : Pulse.recovery.opacity(0.5))
+                        .foregroundStyle(point.db >= 70 ? Pulse.warning.opacity(0.8) : Pulse.recovery.opacity(0.5))
                         .cornerRadius(3)
                     }
                     .chartXAxis {
@@ -708,7 +708,7 @@ struct EnvironmentSection: View {
                             AxisValueLabel {
                                 if let h = val.as(Int.self) {
                                     Text(h == 0 ? "12A" : h == 12 ? "12P" : h < 12 ? "\(h)A" : "\(h-12)P")
-                                        .font(.pulse(size: 9))
+                                        .font(.pulse(.caption))
                                 }
                             }
                         }
@@ -737,10 +737,10 @@ struct SectionLabel: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.caption.weight(.semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Color(hex: color))
             Text(title.uppercased())
-                .font(.caption.weight(.bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
         }
         .padding(.top, 4)
@@ -758,7 +758,7 @@ struct WeeklyPatternsCard: View {
                 Image(systemName: "calendar.day.timeline.left")
                     .foregroundColor(Pulse.positive)
                 Text("This week's pattern")
-                    .font(.subheadline.weight(.bold))
+                    .font(.pulse(size: 15, weight: .bold))
             }
 
             Chart(summaries) { day in
@@ -777,16 +777,16 @@ struct WeeklyPatternsCard: View {
                     VStack(spacing: 3) {
                         if let sleep = day.sleepHours {
                             Text(String(format: "%.1fh", sleep))
-                                .font(.pulse(size: 9, weight: .semibold))
-                                .foregroundColor(Pulse.ai)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.aiText)
                         } else {
                             Text("—")
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         if let energy = day.checkInEnergy {
                             Image(systemName: energy >= 3 ? "bolt.fill" : "bolt.slash")
-                                .font(.pulse(size: 8))
+                                .font(.pulse(.caption))
                                 .foregroundColor(energy >= 3 ? Pulse.warning : .secondary)
                         }
                     }
@@ -804,7 +804,7 @@ struct WeeklyPatternsCard: View {
                             .frame(width: 4, height: 4)
                             .padding(.top, 6)
                         Text(insight)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -829,7 +829,7 @@ struct TimelineSection: View {
                 Button(showFullDay ? "Waking hours" : "Full 24h") {
                     withAnimation { showFullDay.toggle() }
                 }
-                .font(.caption.weight(.semibold))
+                .font(.pulse(.caption))
             }
 
             VStack(spacing: 0) {
@@ -852,7 +852,7 @@ struct HourRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Text(block.label)
-                .font(.caption.weight(.semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .frame(width: 42, alignment: .leading)
                 .padding(.top, 10)
@@ -867,7 +867,7 @@ struct HourRow: View {
                         DataChip(icon: "figure.walk", text: "\(block.steps)", color: "059669")
                     }
                     if let hr = block.avgHR {
-                        DataChip(icon: "heart.fill", text: "\(Int(hr))", color: "DC2626")
+                        DataChip(icon: "heart.fill", text: "\(Int(hr))", color: "FF5A8A")
                     }
                     if !block.meals.isEmpty {
                         DataChip(icon: "fork.knife", text: "\(block.meals.count)", color: "D97706")
@@ -881,7 +881,7 @@ struct HourRow: View {
                 // Events
                 ForEach(block.events) { event in
                     Text(event.title)
-                        .font(.caption2.weight(.semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Color(hex: event.calendarColorHex))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
@@ -892,7 +892,7 @@ struct HourRow: View {
                 // Meals
                 ForEach(block.meals, id: \.id) { meal in
                     Text("\(meal.name): \(meal.food)")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .lineLimit(1)
                 }
@@ -917,9 +917,9 @@ struct DataChip: View {
     var body: some View {
         HStack(spacing: 3) {
             Image(systemName: icon)
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
             Text(text)
-                .font(.pulse(size: 10, weight: .medium))
+                .font(.pulse(.caption))
         }
         .foregroundColor(Color(hex: color))
         .padding(.horizontal, 6)

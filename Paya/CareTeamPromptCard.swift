@@ -64,7 +64,7 @@ struct CareTeamPromptCard: View {
                     Text("A rough couple of weeks")
                         .font(.pulse(size: 13, weight: .bold))
                     Text("Several flare days recently — want a doctor-ready summary of what's been happening, in case it's worth bringing to an appointment?")
-                        .font(.pulse(size: 11.5))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Button {
@@ -72,7 +72,7 @@ struct CareTeamPromptCard: View {
                         CareTeamPromptDetector.markShown()
                     } label: {
                         Text("Generate report")
-                            .font(.pulse(size: 12, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.warning)
                     }
                     .padding(.top, 2)
@@ -83,7 +83,7 @@ struct CareTeamPromptCard: View {
                     CareTeamPromptDetector.markShown()
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.pulse(size: 11, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }

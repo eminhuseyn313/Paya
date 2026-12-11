@@ -15,11 +15,11 @@ struct FatigueIndexCard: View {
                     Image(systemName: "battery.75percent")
                         .foregroundColor(fatigueColor)
                     Text("Fatigue Index")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Text(fatigueLabel)
-                        .font(.pulse(size: 9, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
@@ -42,7 +42,7 @@ struct FatigueIndexCard: View {
                                 .font(.pulse(size: 18, weight: .bold, design: .rounded))
                                 .foregroundColor(Pulse.textPrimary)
                             Text("/100")
-                                .font(.pulse(size: 8))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -51,11 +51,11 @@ struct FatigueIndexCard: View {
                         ForEach(factors) { factor in
                             HStack(spacing: 6) {
                                 Image(systemName: factor.icon)
-                                    .font(.pulse(size: 10))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(factor.color)
                                     .frame(width: 14)
                                 Text(factor.text)
-                                    .font(.pulse(size: 10))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textPrimary)
                                     .lineLimit(1)
                             }
@@ -66,20 +66,20 @@ struct FatigueIndexCard: View {
                 if let trend {
                     HStack(spacing: 6) {
                         Image(systemName: trend.icon)
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                         Text(trend.message)
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                     }
                     .foregroundColor(trend.color)
                 } else {
                     // No prior week logged → no trend to claim.
                     Text("Early estimate · \(thisWeekCountLabel) — trend needs a prior week of sessions")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
 
                 Text("Accumulated training stress from volume, frequency, and RPE over the past 7 days. Above 70 suggests a deload may help.")
-                    .font(.pulse(size: 9))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             } else {
                 // Empty state — no recent sessions
@@ -87,11 +87,11 @@ struct FatigueIndexCard: View {
                     Image(systemName: "battery.75percent")
                         .foregroundColor(Pulse.textTertiary)
                     Text("Fatigue Index")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Text("No data")
-                        .font(.pulse(size: 9, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
@@ -113,10 +113,10 @@ struct FatigueIndexCard: View {
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text("No sessions in the last 7 days")
-                            .font(.pulse(size: 13, weight: .semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                         Text("Log a workout to see this — fatigue is estimated from your recent volume, frequency and RPE.")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -133,7 +133,7 @@ struct FatigueIndexCard: View {
     }
 
     private var fatigueColor: Color {
-        if fatigueScore >= 70 { return Pulse.critical }
+        if fatigueScore >= 70 { return Pulse.warning }
         if fatigueScore >= 45 { return Pulse.nutrition }
         return Pulse.positive
     }
@@ -161,7 +161,7 @@ struct FatigueIndexCard: View {
         let frequencyScore = min(30, Double(sessionCount) * 6)
         score += frequencyScore
         if sessionCount >= 5 {
-            factorList.append(FatigueFactor(icon: "calendar", text: "\(sessionCount) sessions this week", color: Pulse.critical))
+            factorList.append(FatigueFactor(icon: "calendar", text: "\(sessionCount) sessions this week", color: Pulse.warning))
         } else if sessionCount >= 3 {
             factorList.append(FatigueFactor(icon: "calendar", text: "\(sessionCount) sessions this week", color: Pulse.nutrition))
         }
@@ -183,7 +183,7 @@ struct FatigueIndexCard: View {
             let rpeScore = max(0, (avgRPE - 6) * 10)
             score += rpeScore
             if avgRPE >= 8.5 {
-                factorList.append(FatigueFactor(icon: "flame.fill", text: Tr.f("Avg RPE %.1f (high)", avgRPE), color: Pulse.critical))
+                factorList.append(FatigueFactor(icon: "flame.fill", text: Tr.f("Avg RPE %.1f (high)", avgRPE), color: Pulse.warning))
             } else if avgRPE >= 7 {
                 factorList.append(FatigueFactor(icon: "flame", text: Tr.f("Avg RPE %.1f", avgRPE), color: Pulse.nutrition))
             }
@@ -192,7 +192,7 @@ struct FatigueIndexCard: View {
         let consecutiveDays = countConsecutiveTrainingDays(sessions: thisWeek)
         if consecutiveDays >= 3 {
             score += Double(consecutiveDays) * 3
-            factorList.append(FatigueFactor(icon: "arrow.right.arrow.left", text: Tr.f("%lld consecutive training days", consecutiveDays), color: Pulse.critical))
+            factorList.append(FatigueFactor(icon: "arrow.right.arrow.left", text: Tr.f("%lld consecutive training days", consecutiveDays), color: Pulse.warning))
         }
 
         fatigueScore = min(100, Int(score))
@@ -265,7 +265,7 @@ private enum FatigueTrend {
 
     var color: Color {
         switch self {
-        case .rising: return Pulse.critical
+        case .rising: return Pulse.warning
         case .stable: return Pulse.nutrition
         case .dropping: return Pulse.positive
         }

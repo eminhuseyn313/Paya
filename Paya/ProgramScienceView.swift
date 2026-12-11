@@ -47,10 +47,10 @@ struct ProgramScienceView: View {
                 Image(systemName: "brain.head.profile.fill")
                     .foregroundColor(Pulse.ai)
                 Text("Evidence behind your plan")
-                    .font(.subheadline.weight(.bold))
+                    .font(.pulse(size: 15, weight: .bold))
             }
             Text("Every decision below is grounded in peer-reviewed research. Tap any section to see why your program is structured the way it is.")
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -70,15 +70,15 @@ struct ProgramScienceView: View {
                     splitBadge
                     VStack(alignment: .leading, spacing: 2) {
                         Text(splitName)
-                            .font(.subheadline.weight(.bold))
+                            .font(.pulse(size: 15, weight: .bold))
                         Text("\(recommendation.daysPerWeek)×/week")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
 
                 Text(splitExplanation)
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -104,7 +104,7 @@ struct ProgramScienceView: View {
                 .frame(width: 40, height: 40)
             Text("\(recommendation.daysPerWeek)")
                 .font(.title3.weight(.bold).monospacedDigit())
-                .foregroundColor(Pulse.hydration)
+                .foregroundColor(Pulse.hydrationText)
         }
     }
 
@@ -134,7 +134,7 @@ struct ProgramScienceView: View {
                 ForEach(freq.sorted(by: { $0.value > $1.value }), id: \.key) { muscle, times in
                     HStack {
                         Text(muscle)
-                            .font(.caption.weight(.medium))
+                            .font(.pulse(.caption))
                         Spacer()
                         HStack(spacing: 3) {
                             ForEach(0..<times, id: \.self) { _ in
@@ -144,7 +144,7 @@ struct ProgramScienceView: View {
                             }
                         }
                         Text("\(times)×/wk")
-                            .font(.caption2.monospacedDigit())
+                            .font(.pulse(.caption).monospacedDigit())
                             .foregroundColor(Pulse.textTertiary)
                             .frame(width: 40, alignment: .trailing)
                     }
@@ -180,7 +180,7 @@ struct ProgramScienceView: View {
         ) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Renaissance Periodization's published volume landmarks (Israetel, Hoffmann & Smith) define three thresholds for each muscle group:")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -191,7 +191,7 @@ struct ProgramScienceView: View {
                 }
 
                 Text("Your plan's weekly sets per muscle:")
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(size: 13, weight: .semibold))
                     .padding(.top, 4)
 
                 let volumes = plannedVolumes
@@ -207,11 +207,11 @@ struct ProgramScienceView: View {
     private func landmarkDefinition(_ abbr: String, _ text: String, hex: String) -> some View {
         HStack(alignment: .top, spacing: 6) {
             Text(abbr)
-                .font(.caption.weight(.bold).monospacedDigit())
+                .font(.pulse(size: 13, weight: .bold).monospacedDigit())
                 .foregroundColor(Color(hex: hex))
                 .frame(width: 32, alignment: .leading)
             Text(text)
-                .font(.caption2)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -280,14 +280,14 @@ struct ProgramScienceView: View {
         return VStack(alignment: .leading, spacing: 2) {
             HStack {
                 Text(vol.muscle)
-                    .font(.caption2.weight(.medium))
+                    .font(.pulse(.caption))
                 Spacer()
                 Text("\(vol.sets) sets")
-                    .font(.caption2.monospacedDigit())
+                    .font(.pulse(.caption).monospacedDigit())
                 Text("·")
                     .foregroundColor(Pulse.textTertiary)
                 Text(zone)
-                    .font(.caption2.weight(.semibold))
+                    .font(.pulse(size: 13, weight: .semibold))
                     .foregroundColor(Color(hex: zoneHex))
             }
             GeometryReader { geo in
@@ -345,16 +345,16 @@ struct ProgramScienceView: View {
     private func progressionStep(_ num: String, _ title: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Text(num)
-                .font(.caption.weight(.bold).monospacedDigit())
-                .foregroundColor(.white)
+                .font(.pulse(size: 13, weight: .bold).monospacedDigit())
+                .foregroundColor(Pulse.onFill)
                 .frame(width: 20, height: 20)
                 .background(Pulse.ai)
                 .clipShape(Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.caption.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
                 Text(text)
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -373,11 +373,11 @@ struct ProgramScienceView: View {
                 ForEach(recommendation.rationale, id: \.self) { line in
                     HStack(alignment: .top, spacing: 6) {
                         Image(systemName: "checkmark.circle.fill")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.recovery)
                             .padding(.top, 2)
                         Text(line)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -443,14 +443,14 @@ struct ProgramScienceView: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack {
                 Text(label)
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(size: 13, weight: .semibold))
                 Spacer()
                 Text(value)
-                    .font(.caption.weight(.bold).monospacedDigit())
+                    .font(.pulse(size: 13, weight: .bold).monospacedDigit())
                     .foregroundColor(Pulse.positive)
             }
             Text(detail)
-                .font(.caption2)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -484,13 +484,13 @@ struct ProgramScienceView: View {
     private func sourceEntry(_ authors: String, _ title: String, _ journal: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(authors)
-                .font(.pulse(size: 10, weight: .semibold))
+                .font(.pulse(.caption))
             Text(title)
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textPrimary)
                 .italic()
             Text(journal)
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .padding(.vertical, 2)
@@ -514,17 +514,17 @@ private struct ScienceSection<Content: View>: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: icon)
-                        .font(.pulse(size: 14))
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Color(hex: accentHex))
                         .frame(width: 28, height: 28)
                         .background(Color(hex: accentHex).opacity(0.12))
                         .clipShape(Circle())
                     Text(title)
-                        .font(.subheadline.weight(.bold))
+                        .font(.pulse(size: 15, weight: .bold))
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.down")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(size: 13, weight: .semibold))
                         .foregroundColor(Pulse.textTertiary)
                         .rotationEffect(.degrees(expanded ? 180 : 0))
                 }
@@ -547,11 +547,11 @@ private struct CitationRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 6) {
             Image(systemName: "doc.text.fill")
-                .font(.pulse(size: 8))
-                .foregroundColor(Pulse.ai.opacity(0.6))
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.aiText)
                 .padding(.top, 3)
             Text(text)
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .italic()
                 .fixedSize(horizontal: false, vertical: true)

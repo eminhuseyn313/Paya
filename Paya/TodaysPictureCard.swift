@@ -17,11 +17,11 @@ struct TodaysPictureCard: View {
                     Image(systemName: "sun.max.fill")
                         .foregroundColor(Pulse.warning)
                     Text("Today's Picture")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
 
@@ -39,7 +39,7 @@ struct TodaysPictureCard: View {
 
                     if let nudge = overview.insights.first {
                         Text(nudge)
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 2)
@@ -48,7 +48,7 @@ struct TodaysPictureCard: View {
                     HStack {
                         SwiftUI.ProgressView()
                         Text("Building today's picture…")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     .padding(.vertical, 4)
@@ -70,13 +70,13 @@ private struct PictureStat: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 3) {
                 Image(systemName: icon)
-                    .font(.pulse(size: 10))
+                    .font(.pulse(.caption))
                     .foregroundColor(color)
                 Text(value)
-                    .font(.caption.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
             }
             Text(label)
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }

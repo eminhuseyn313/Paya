@@ -73,7 +73,7 @@ struct FoodPhotoEstimateView: View {
                             .font(.pulse(size: 32))
                             .foregroundColor(Pulse.textTertiary)
                         Text("Add a free Gemini API key in Settings to use this.")
-                            .font(.subheadline)
+                            .font(.pulse(.bodySm))
                             .foregroundColor(Pulse.textTertiary)
                             .multilineTextAlignment(.center)
                     }
@@ -90,17 +90,17 @@ struct FoodPhotoEstimateView: View {
                     if estimate == nil && !isLoading {
                         HStack(spacing: 8) {
                             Image(systemName: "text.bubble")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                             TextField("Add context (e.g. 'large serving', 'just the chicken')", text: $photoComment)
-                                .font(.subheadline)
+                                .font(.pulse(.bodySm))
                                 .textFieldStyle(.roundedBorder)
                             if !photoComment.isEmpty {
                                 Button {
                                     Task { await runEstimate(on: capturedImage) }
                                 } label: {
                                     Text("Re-scan")
-                                        .font(.caption.weight(.semibold))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.positive)
                                 }
                             }
@@ -120,8 +120,8 @@ struct FoodPhotoEstimateView: View {
                                 .font(.pulse(size: 24))
                                 .foregroundColor(Pulse.warning)
                             Text(errorText)
-                                .font(.caption)
-                                .foregroundColor(Pulse.critical)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.criticalText)
                                 .multilineTextAlignment(.center)
 
                             Button {
@@ -131,8 +131,8 @@ struct FoodPhotoEstimateView: View {
                                     Image(systemName: "arrow.clockwise")
                                     Text("Retry with this photo")
                                 }
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundColor(.white)
+                                .font(.pulse(size: 15, weight: .semibold))
+                                .foregroundColor(Pulse.onFill)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
                                 .background(Pulse.positive)
@@ -151,7 +151,7 @@ struct FoodPhotoEstimateView: View {
                         self.showCamera = true
                     } label: {
                         Text(errorText != nil ? "Take a new photo" : "Retake Photo")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
                     }
@@ -189,7 +189,7 @@ struct FoodPhotoEstimateView: View {
     private var portionSelector: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("My portion")
-                .font(.caption.weight(.semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
             HStack(spacing: 8) {
                 ForEach([0.5, 1.0, 2.0, 3.0], id: \.self) { p in
@@ -208,7 +208,7 @@ struct FoodPhotoEstimateView: View {
             }
             if portionCount != 1.0 {
                 Text(portionCount < 1 ? "Logging half the plate" : "Plate shared \(Int(portionCount)) ways — logging your portion")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
         }
@@ -226,14 +226,14 @@ struct FoodPhotoEstimateView: View {
         let adjCalories = estimate.calories * frac
         VStack(alignment: .leading, spacing: 10) {
             Text(estimate.foodName)
-                .font(.headline)
+                .font(.pulse(.headline))
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(Int(adjProtein))g")
                         .font(.title3.bold())
-                        .foregroundColor(Pulse.hydration)
+                        .foregroundColor(Pulse.hydrationText)
                     Text("protein")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 VStack(alignment: .leading, spacing: 2) {
@@ -241,14 +241,14 @@ struct FoodPhotoEstimateView: View {
                         .font(.title3.bold())
                         .foregroundColor(Pulse.warning)
                     Text("kcal")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
             MicronutrientChips(estimate: estimate, portionFraction: frac)
             if !estimate.confidence.isEmpty {
                 Text(estimate.confidence)
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -266,8 +266,8 @@ struct FoodPhotoEstimateView: View {
                 dismiss()
             } label: {
                 Text(portionCount == 1.0 ? "Log this" : "Log my portion")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(.white)
+                    .font(.pulse(size: 15, weight: .semibold))
+                    .foregroundColor(Pulse.onFill)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .background(Pulse.positive)

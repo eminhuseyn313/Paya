@@ -15,15 +15,15 @@ struct ExerciseAlternativesCard: View {
                         Image(systemName: "arrow.triangle.swap")
                             .foregroundColor(Pulse.recovery)
                         Text("Exercise Alternatives")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text("\(suggestions.count) suggestions")
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
                     Text("Exercises where you've plateaued — try swapping to break through.")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
 
                     let visible = expanded ? suggestions : Array(suggestions.prefix(3))
@@ -35,16 +35,16 @@ struct ExerciseAlternativesCard: View {
                                         .fill(Pulse.nutrition.opacity(0.12))
                                         .frame(width: 26, height: 26)
                                     Image(systemName: "minus")
-                                        .font(.pulse(size: 10, weight: .bold))
+                                        .font(.pulse(size: 13, weight: .bold))
                                         .foregroundColor(Pulse.nutrition)
                                 }
 
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(suggestion.exerciseName)
-                                        .font(.pulse(size: 12, weight: .semibold))
+                                        .font(.pulse(.caption))
                                         .lineLimit(1)
                                     Text("Plateaued for \(suggestion.plateauSessions) sessions")
-                                        .font(.pulse(size: 9))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.nutrition)
                                 }
 
@@ -53,13 +53,13 @@ struct ExerciseAlternativesCard: View {
 
                             HStack(spacing: 6) {
                                 Image(systemName: "arrow.right.arrow.left")
-                                    .font(.pulse(size: 8))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.recovery)
                                 Text("Try: ")
-                                    .font(.pulse(size: 10, weight: .semibold))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                 Text(suggestion.alternatives.joined(separator: " · "))
-                                    .font(.pulse(size: 10, weight: .medium))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.recovery)
                                     .lineLimit(1)
                             }
@@ -73,7 +73,7 @@ struct ExerciseAlternativesCard: View {
                             withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
                         } label: {
                             Text(expanded ? "Show less" : "Show all \(suggestions.count)")
-                                .font(.pulse(size: 10, weight: .semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.recovery)
                                 .frame(maxWidth: .infinity)
                         }

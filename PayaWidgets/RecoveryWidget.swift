@@ -19,9 +19,10 @@ enum WL {
         "Open Paya to start": "Başlamaq üçün Paya-nı açın",
         "No data": "Məlumat yoxdur",
         "Training day": "Məşq günü",
-        "Primed": "Hazır",
-        "Steady": "Sabit",
-        "Go easier": "Yüngül gedin",
+        "Ready": "Hazır",
+        "Good": "Yaxşı",
+        "Take it easier": "Daha rahat keçin",
+        "Low": "Aşağı",
         "Recovery day": "Bərpa günü",
         "Recovery & Today": "Bərpa və bu gün",
         "Recovery score, training day, protein, calories, and water at a glance.": "Bərpa balı, məşq günü, zülal, kalori və su bir baxışda.",
@@ -110,12 +111,57 @@ struct PayaWidgetSnapshot: Codable {
 
 // MARK: - Local style (the extension cannot see the app's Pulse colours, so they are copied here)
 
+private func widgetHex(_ v: UInt32) -> Color {
+    Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
+}
+
 enum PayaWidgetStyle {
     static let background = Color(red: 0.05, green: 0.06, blue: 0.08)
+    // Metric colours: same hex as the phone's Pulse tokens (docs/design/10_DECISIONS.md A.2).
     static let protein = Color(red: 0.38, green: 0.55, blue: 1.0)
-    static let calories = Color(red: 1.0, green: 0.55, blue: 0.25)
-    static let water = Color.cyan
-    static let training = Color(red: 0.20, green: 0.80, blue: 0.60)
+    static let calories = widgetHex(0xFF6B3D)      // energy
+    static let water = widgetHex(0x4A9BFF)         // hydration
+    static let training = widgetHex(0x3DD6C8)      // recovery teal
+    // Text on tint (7:1) for words that name a metric.
+    static let caloriesText = widgetHex(0xFF8A63)
+    static let waterText = widgetHex(0x78B4FF)
+    // Neutral text. Nothing readable below tertiary (62%).
+    static let textSecondary = Color.white.opacity(0.78)
+    static let textTertiary = Color.white.opacity(0.62)
+}
+
+/// Mirror of Paya/PulseSemantics.swift `Pulse.state(.recovery, ...)`: bands 80/60/40, words, colours, icons.
+/// No red for any wellness state. Word + icon + colour are always shown together.
+struct WidgetRecoveryState {
+    let label: String
+    let color: Color
+    let textColor: Color
+    let icon: String
+
+    static func make(score: Int?, legacyBand: String?) -> WidgetRecoveryState? {
+        var value: Double?
+        if let score { value = Double(score) }
+        else {
+            switch legacyBand?.lowercased() {
+            case "primed", "ready": value = 85
+            case "steady", "good": value = 70
+            case "caution", "take it easier": value = 50
+            case "recover", "low": value = 20
+            default: value = nil
+            }
+        }
+        guard let v = value else { return nil }
+        switch v {
+        case 80...:
+            return WidgetRecoveryState(label: "Ready", color: widgetHex(0x4AE68A), textColor: widgetHex(0x4AE68A), icon: "checkmark.circle.fill")
+        case 60..<80:
+            return WidgetRecoveryState(label: "Good", color: widgetHex(0x3DD6C8), textColor: widgetHex(0x3DD6C8), icon: "checkmark.circle")
+        case 40..<60:
+            return WidgetRecoveryState(label: "Take it easier", color: widgetHex(0xFFB547), textColor: widgetHex(0xFFB547), icon: "arrow.down.right.circle")
+        default:
+            return WidgetRecoveryState(label: "Low", color: widgetHex(0x4A9BFF), textColor: widgetHex(0x78B4FF), icon: "moon.zzz")
+        }
+    }
 }
 
 /// A circular progress ring with a centre label. Fraction is clamped to 0...1.
@@ -141,8 +187,8 @@ private struct WidgetRing: View {
                     .lineLimit(1)
                 if let b = centerBottom {
                     Text(b)
-                        .font(.system(size: 9, weight: .medium))
-                        .foregroundColor(.secondary)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(PayaWidgetStyle.textSecondary)
                 }
             }
             .padding(lineWidth + 2)
@@ -167,7 +213,7 @@ struct PayaProvider: TimelineProvider {
 
     func placeholder(in context: Context) -> PayaEntry {
         PayaEntry(date: .now, snapshot: PayaWidgetSnapshot(
-            recoveryScore: 78, recoveryBand: "Steady", trainingDayLabel: "Push Day",
+            recoveryScore: 78, recoveryBand: "Good", trainingDayLabel: "Push Day",
             isTrainingDay: true, waterMl: 1200, waterTargetMl: 2500,
             proteinG: 95, proteinTargetG: 160, calories: 1400, calorieTarget: 2200,
             updatedAt: .now
@@ -214,45 +260,46 @@ struct RecoveryWidgetView: View {
 private struct SmallRecoveryView: View {
     let snapshot: PayaWidgetSnapshot
 
-    private var bandColor: Color {
-        switch snapshot.recoveryBand?.lowercased() {
-        case "primed": return Color(red: 0.02, green: 0.59, blue: 0.41)
-        case "steady": return Color(red: 0.15, green: 0.39, blue: 0.92)
-        case "caution": return Color(red: 0.96, green: 0.62, blue: 0.04)
-        default: return Color(red: 0.86, green: 0.15, blue: 0.15)
-        }
+    private var recState: WidgetRecoveryState? {
+        WidgetRecoveryState.make(score: snapshot.recoveryScore, legacyBand: snapshot.recoveryBand)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
-                Circle().fill(bandColor).frame(width: 8, height: 8)
                 Text(WL.t("RECOVERY"))
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(PayaWidgetStyle.textSecondary)
             }
 
             Text(snapshot.recoveryScore.map { "\($0)" } ?? "—")
                 .font(.system(size: 36, weight: .bold, design: .rounded))
 
-            Text(WL.t(snapshot.recoveryBand ?? "No data"))
-                .font(.system(size: 11, weight: .medium))
-                .foregroundColor(bandColor)
+            HStack(spacing: 4) {
+                if let st = recState {
+                    Image(systemName: st.icon).font(.system(size: 13, weight: .semibold)).foregroundColor(st.color)
+                    Text(WL.t(st.label)).font(.system(size: 13, weight: .semibold)).foregroundColor(st.textColor)
+                } else {
+                    Text(WL.t("No data")).font(.system(size: 13, weight: .semibold)).foregroundColor(PayaWidgetStyle.textSecondary)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
 
             Spacer(minLength: 2)
 
             if snapshot.isTrainingDay, let label = snapshot.trainingDayLabel {
                 HStack(spacing: 3) {
                     Image(systemName: "dumbbell.fill")
-                        .font(.system(size: 8))
+                        .font(.system(size: 13, weight: .semibold))
                     Text(WL.t(label))
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                 }
                 .lineLimit(1)
             } else {
                 Text(WL.t("Rest day"))
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(PayaWidgetStyle.textSecondary)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -262,51 +309,51 @@ private struct SmallRecoveryView: View {
 private struct MediumRecoveryView: View {
     let snapshot: PayaWidgetSnapshot
 
-    private var bandColor: Color {
-        switch snapshot.recoveryBand?.lowercased() {
-        case "primed": return Color(red: 0.02, green: 0.59, blue: 0.41)
-        case "steady": return Color(red: 0.15, green: 0.39, blue: 0.92)
-        case "caution": return Color(red: 0.96, green: 0.62, blue: 0.04)
-        default: return Color(red: 0.86, green: 0.15, blue: 0.15)
-        }
+    private var recState: WidgetRecoveryState? {
+        WidgetRecoveryState.make(score: snapshot.recoveryScore, legacyBand: snapshot.recoveryBand)
     }
 
     var body: some View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
-                    Circle().fill(bandColor).frame(width: 7, height: 7)
                     Text(WL.t("RECOVERY"))
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundColor(.secondary)
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundColor(PayaWidgetStyle.textSecondary)
                 }
                 Text(snapshot.recoveryScore.map { "\($0)" } ?? "—")
                     .font(.system(size: 32, weight: .bold, design: .rounded))
-                Text(WL.t(snapshot.recoveryBand ?? "No data"))
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(bandColor)
+                HStack(spacing: 4) {
+                    if let st = recState {
+                        Image(systemName: st.icon).font(.system(size: 13, weight: .semibold)).foregroundColor(st.color)
+                        Text(WL.t(st.label)).font(.system(size: 13, weight: .semibold)).foregroundColor(st.textColor)
+                    } else {
+                        Text(WL.t("No data")).font(.system(size: 13, weight: .semibold)).foregroundColor(PayaWidgetStyle.textSecondary)
+                    }
+                }
+                .lineLimit(1)
 
                 Spacer(minLength: 2)
 
                 if snapshot.isTrainingDay {
                     HStack(spacing: 3) {
-                        Image(systemName: "dumbbell.fill").font(.system(size: 8))
+                        Image(systemName: "dumbbell.fill").font(.system(size: 13, weight: .semibold))
                         Text(snapshot.trainingDayLabel ?? WL.t("Training day"))
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.system(size: 13, weight: .semibold))
                     }
                     .lineLimit(1)
                 } else {
                     Text(WL.t("Rest day"))
-                        .font(.system(size: 10)).foregroundColor(.secondary)
+                        .font(.system(size: 13, weight: .semibold)).foregroundColor(PayaWidgetStyle.textSecondary)
                 }
             }
 
             Divider()
 
             VStack(alignment: .leading, spacing: 6) {
-                MiniProgress(label: "Protein", value: snapshot.proteinG, target: snapshot.proteinTargetG, unit: "g", color: Color(red: 0.15, green: 0.39, blue: 0.92))
-                MiniProgress(label: "Calories", value: snapshot.calories, target: snapshot.calorieTarget, unit: "kcal", color: Color(red: 0.71, green: 0.26, blue: 0.04))
-                MiniProgress(label: "Water", value: Double(snapshot.waterMl), target: Double(snapshot.waterTargetMl), unit: "ml", color: .cyan)
+                MiniProgress(label: "Protein", value: snapshot.proteinG, target: snapshot.proteinTargetG, unit: "g", color: PayaWidgetStyle.protein)
+                MiniProgress(label: "Calories", value: snapshot.calories, target: snapshot.calorieTarget, unit: "kcal", color: PayaWidgetStyle.calories)
+                MiniProgress(label: "Water", value: Double(snapshot.waterMl), target: Double(snapshot.waterTargetMl), unit: "ml", color: PayaWidgetStyle.water)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -339,22 +386,22 @@ private struct SmallNutritionView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(WL.t("NUTRITION"))
-                .font(.system(size: 10, weight: .bold))
-                .foregroundColor(.secondary)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundColor(PayaWidgetStyle.textSecondary)
             HStack(spacing: 8) {
                 VStack(spacing: 3) {
                     WidgetRing(
                         fraction: ringFraction(snapshot.proteinG, snapshot.proteinTargetG),
                         color: PayaWidgetStyle.protein, lineWidth: 6,
                         centerTop: "\(Int(snapshot.proteinG))", centerBottom: "g")
-                    Text(WL.t("Protein")).font(.system(size: 10, weight: .medium)).foregroundColor(.secondary)
+                    Text(WL.t("Protein")).font(.system(size: 13, weight: .semibold)).foregroundColor(PayaWidgetStyle.textSecondary)
                 }
                 VStack(spacing: 3) {
                     WidgetRing(
                         fraction: ringFraction(snapshot.calories, snapshot.calorieTarget),
                         color: PayaWidgetStyle.calories, lineWidth: 6,
                         centerTop: "\(Int(snapshot.calories))", centerBottom: WL.t("kcal"))
-                    Text(WL.t("Calories")).font(.system(size: 10, weight: .medium)).foregroundColor(.secondary)
+                    Text(WL.t("Calories")).font(.system(size: 13, weight: .semibold)).foregroundColor(PayaWidgetStyle.textSecondary)
                 }
             }
         }
@@ -369,30 +416,30 @@ private struct MediumNutritionView: View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(WL.t("NUTRITION"))
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(PayaWidgetStyle.textSecondary)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text("\(Int(snapshot.proteinG))")
                         .font(.system(size: 32, weight: .bold, design: .rounded))
-                        .foregroundColor(Color(red: 0.15, green: 0.39, blue: 0.92))
+                        .foregroundColor(PayaWidgetStyle.protein)
                     if snapshot.proteinTargetG > 0 {
                         Text("/ \(Int(snapshot.proteinTargetG))g")
-                            .font(.system(size: 12))
-                            .foregroundColor(.secondary)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(PayaWidgetStyle.textSecondary)
                     }
                 }
                 Text(WL.t("protein"))
-                    .font(.system(size: 10))
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(PayaWidgetStyle.textSecondary)
                 Spacer(minLength: 2)
             }
 
             Divider()
 
             VStack(alignment: .leading, spacing: 8) {
-                MiniProgress(label: "Calories", value: snapshot.calories, target: snapshot.calorieTarget, unit: "kcal", color: Color(red: 0.71, green: 0.26, blue: 0.04))
+                MiniProgress(label: "Calories", value: snapshot.calories, target: snapshot.calorieTarget, unit: "kcal", color: PayaWidgetStyle.calories)
 
-                MiniProgress(label: "Water", value: Double(snapshot.waterMl), target: Double(snapshot.waterTargetMl), unit: "ml", color: .cyan)
+                MiniProgress(label: "Water", value: Double(snapshot.waterMl), target: Double(snapshot.waterTargetMl), unit: "ml", color: PayaWidgetStyle.water)
 
                 Spacer(minLength: 0)
             }
@@ -418,19 +465,19 @@ private struct MiniProgress: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack {
-                Text(WL.t(label)).font(.system(size: 9, weight: .medium)).foregroundColor(.secondary)
+                Text(WL.t(label)).font(.system(size: 13, weight: .semibold)).foregroundColor(PayaWidgetStyle.textSecondary)
                 Spacer()
                 Text(unit.isEmpty ? "\(Int(value))/\(Int(target))" : "\(Int(value))\(unit)")
-                    .font(.system(size: 9, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .monospacedDigit()
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(color.opacity(0.15)).frame(height: 4)
-                    Capsule().fill(color).frame(width: geo.size.width * fraction, height: 4)
+                    Capsule().fill(color.opacity(0.16)).frame(height: 8)
+                    Capsule().fill(color).frame(width: geo.size.width * fraction, height: 8)
                 }
             }
-            .frame(height: 4)
+            .frame(height: 8)
         }
     }
 }
@@ -440,10 +487,10 @@ private struct PlaceholderView: View {
         VStack(spacing: 4) {
             Image(systemName: "heart.text.square")
                 .font(.title3)
-                .foregroundColor(.secondary)
+                .foregroundColor(PayaWidgetStyle.textSecondary)
             Text(WL.t("Open Paya to sync"))
-                .font(.caption2)
-                .foregroundColor(.secondary)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(PayaWidgetStyle.textSecondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -511,11 +558,11 @@ private struct SmallHydrationView: View {
         VStack(spacing: 6) {
             HStack(spacing: 4) {
                 Image(systemName: "drop.fill")
-                    .font(.system(size: 11))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(PayaWidgetStyle.water)
                 Text(WL.t("HYDRATION"))
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(PayaWidgetStyle.textSecondary)
                 Spacer(minLength: 0)
             }
             WidgetRing(
@@ -523,12 +570,12 @@ private struct SmallHydrationView: View {
                 centerTop: "\(snapshot.waterMl)", centerBottom: WL.t("ml"))
             if glassesLeft > 0 {
                 Text("\(glassesLeft) \(WL.t("glasses to go"))")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(PayaWidgetStyle.textSecondary)
             } else {
                 Text(WL.t("Target reached"))
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(PayaWidgetStyle.water)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(PayaWidgetStyle.waterText)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -580,11 +627,11 @@ private struct SmallTrainingView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 4) {
                 Image(systemName: "dumbbell.fill")
-                    .font(.system(size: 11))
-                    .foregroundColor(snapshot.isTrainingDay ? PayaWidgetStyle.training : .secondary)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(snapshot.isTrainingDay ? PayaWidgetStyle.training : PayaWidgetStyle.textSecondary)
                 Text(WL.t("TODAY"))
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundColor(PayaWidgetStyle.textSecondary)
             }
 
             if snapshot.isTrainingDay, let label = snapshot.trainingDayLabel {
@@ -594,24 +641,24 @@ private struct SmallTrainingView: View {
                     .minimumScaleFactor(0.8)
                 if let n = snapshot.exerciseCount ?? snapshot.nextExercises?.count, n > 0 {
                     Text("\(n) \(WL.t("exercises"))")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(PayaWidgetStyle.training)
                 } else {
                     Text(WL.t("Open Paya to start"))
-                        .font(.system(size: 11))
-                        .foregroundColor(.secondary)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(PayaWidgetStyle.textSecondary)
                 }
             } else {
                 Text(WL.t("Rest Day"))
                     .font(.system(size: 18, weight: .bold))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(PayaWidgetStyle.textSecondary)
                 if snapshot.streak > 0 {
                     HStack(spacing: 4) {
                         Image(systemName: "flame.fill")
-                            .font(.system(size: 11))
+                            .font(.system(size: 13, weight: .semibold))
                             .foregroundColor(.orange)
                         Text("\(snapshot.streak) \(WL.t("day streak"))")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: 13, weight: .semibold))
                     }
                 }
             }
@@ -621,20 +668,20 @@ private struct SmallTrainingView: View {
             if let text = weekText {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(text)
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            Capsule().fill(PayaWidgetStyle.training.opacity(0.18)).frame(height: 5)
-                            Capsule().fill(PayaWidgetStyle.training).frame(width: geo.size.width * weekFraction, height: 5)
+                            Capsule().fill(PayaWidgetStyle.training.opacity(0.16)).frame(height: 8)
+                            Capsule().fill(PayaWidgetStyle.training).frame(width: geo.size.width * weekFraction, height: 8)
                         }
                     }
-                    .frame(height: 5)
+                    .frame(height: 8)
                     Text(WL.t("this week"))
-                        .font(.system(size: 9))
-                        .foregroundColor(.secondary)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(PayaWidgetStyle.textSecondary)
                 }
             }
         }

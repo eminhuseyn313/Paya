@@ -16,8 +16,8 @@ struct SessionStrainCard: View {
                 )
                 Spacer()
                 Text(Tr.t(report.strainLabel))
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(.white)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.onFill)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 3)
                     .background(Color(hex: report.strainColorHex))
@@ -34,7 +34,7 @@ struct SessionStrainCard: View {
                     StatMini(
                         label: "PEAK HR",
                         value: "\(peak)",
-                        color: Pulse.critical
+                        color: Pulse.vitals
                     )
                 }
                 if let avg = report.avgHR {
@@ -50,7 +50,7 @@ struct SessionStrainCard: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 4) {
                         Text("Time in zones")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         CardInfoButton(
                             title: SessionVerdictEngine.explanation(for: .zones).title,
@@ -82,7 +82,7 @@ struct StatMini: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(Tr.t(label))
-                .font(.pulse(size: 9, weight: .bold))
+                .font(.pulse(.micro))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -100,7 +100,7 @@ struct ZoneBar: View {
         Pulse.positive,
         Pulse.warning,
         Color(hex: "C2410C"),
-        Pulse.critical
+        Pulse.vitals
     ]
 
     var total: Int {
@@ -131,7 +131,7 @@ struct ZoneLegend: View {
         Pulse.positive,
         Pulse.warning,
         Color(hex: "C2410C"),
-        Pulse.critical
+        Pulse.vitals
     ]
 
     var body: some View {
@@ -144,10 +144,10 @@ struct ZoneLegend: View {
                             .fill(colors[i])
                             .frame(width: 6, height: 6)
                         Text("Z\(i + 1)")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(.micro))
                             .foregroundColor(Pulse.textTertiary)
                         Text(SessionStrainCalculator.formatDuration(zoneSeconds[i]))
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }

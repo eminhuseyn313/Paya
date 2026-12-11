@@ -14,15 +14,15 @@ struct MuscleBalanceCard: View {
                         Image(systemName: "scalemass.fill")
                             .foregroundColor(Pulse.recovery)
                         Text("Muscle Balance")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         if let worstRatio = pairs.map(\.ratio).min(), worstRatio < 0.7 {
                             Text("Imbalance")
-                                .font(.pulse(size: 9, weight: .bold))
-                                .foregroundColor(.white)
+                                .font(.pulse(size: 13, weight: .bold))
+                                .foregroundColor(Pulse.onFill)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
-                                .background(Pulse.critical)
+                                .background(Pulse.warning)
                                 .clipShape(Capsule())
                         }
                     }
@@ -31,11 +31,11 @@ struct MuscleBalanceCard: View {
                         VStack(spacing: 4) {
                             HStack {
                                 Text(pair.pushGroup)
-                                    .font(.pulse(size: 11, weight: .semibold))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textPrimary)
                                 Spacer()
                                 Text(pair.pullGroup)
-                                    .font(.pulse(size: 11, weight: .semibold))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textPrimary)
                             }
 
@@ -72,22 +72,22 @@ struct MuscleBalanceCard: View {
 
                             HStack {
                                 Text(String(format: "%.0f sets", pair.pushSets))
-                                    .font(.pulse(size: 9))
-                                    .foregroundColor(Pulse.hydration)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.hydrationText)
                                 Spacer()
                                 Text(ratioLabel(pair.ratio))
-                                    .font(.pulse(size: 9, weight: .bold))
+                                    .font(.pulse(size: 13, weight: .bold))
                                     .foregroundColor(ratioColor(pair.ratio))
                                 Spacer()
                                 Text(String(format: "%.0f sets", pair.pullSets))
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.positive)
                             }
                         }
                     }
 
                     Text("Push:Pull set ratio over last 4 weeks. Aim for 0.8–1.2 to prevent imbalances.")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)

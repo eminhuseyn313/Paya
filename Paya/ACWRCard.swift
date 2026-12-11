@@ -41,7 +41,7 @@ struct ACWRCard: View {
     /// Number of prior weeks (of the 4-week chronic window) that actually
     /// exist in the user's history. < 4 → shown as an early estimate.
     @State private var chronicWeeksUsed = 4
-    @ScaledMetric(relativeTo: .caption2) private var trendChartHeight: CGFloat = 70
+    @ScaledMetric(relativeTo: .body) private var trendChartHeight: CGFloat = 70
 
     var body: some View {
         Group {
@@ -51,10 +51,10 @@ struct ACWRCard: View {
                     Image(systemName: "waveform.path.ecg")
                         .foregroundColor(Pulse.textTertiary)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Training load ratio · —")
-                            .font(.subheadline.weight(.semibold))
-                        Text("Needs ~3 weeks of logged sessions to compare this week against your baseline.")
-                            .font(.pulse(size: 11))
+                        Text("Training load")
+                            .font(.pulse(size: 15, weight: .semibold))
+                        Text("Needs about 3 weeks of logged sessions to compare this week with your normal.")
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -66,21 +66,24 @@ struct ACWRCard: View {
                     HStack {
                         Image(systemName: "waveform.path.ecg")
                             .foregroundColor(zone.color)
-                        Text("Training load ratio")
-                            .font(.subheadline.weight(.semibold))
+                        Text("Training load")
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
-                        Text(zone.label)
-                            .font(.pulse(size: 9, weight: .bold))
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
-                            .background(zone.color)
-                            .clipShape(Capsule())
+                        HStack(spacing: 4) {
+                            Image(systemName: zone.icon)
+                            Text(zone.label)
+                        }
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.onFill)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(zone.color)
+                        .clipShape(Capsule())
                     }
 
                     if chronicWeeksUsed < 4 {
-                        Text("Early estimate · \(chronicWeeksUsed)-week baseline")
-                            .font(.pulse(size: 10, weight: .medium))
+                        Text("Early estimate · \(chronicWeeksUsed)-week average")
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -99,8 +102,8 @@ struct ACWRCard: View {
                             VStack(spacing: 0) {
                                 Text(String(format: "%.2f", acwr))
                                     .font(.pulse(size: 18, weight: .bold, design: .rounded))
-                                Text("ACWR")
-                                    .font(.pulse(size: 8, weight: .bold))
+                                Text("Ratio")
+                                    .font(.pulse(size: 13, weight: .bold))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
@@ -121,10 +124,10 @@ struct ACWRCard: View {
                             )
                             HStack(spacing: 4) {
                                 Image(systemName: "calendar")
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                 Text("\(sessionCountThisWeek) sessions this week")
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
@@ -134,11 +137,11 @@ struct ACWRCard: View {
                     if weeklyHistory.count >= 3 {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("8-week trend")
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textTertiary)
 
                             Chart {
-                                // Sweet spot zone band
+                                // Steady zone band
                                 RectangleMark(
                                     xStart: .value("", weeklyHistory.first?.weekStart ?? Date()),
                                     xEnd: .value("", weeklyHistory.last?.weekStart ?? Date()),
@@ -168,27 +171,27 @@ struct ACWRCard: View {
                             .chartXAxis {
                                 AxisMarks(values: .stride(by: .weekOfYear, count: 2)) {
                                     AxisValueLabel(format: .dateTime.month(.abbreviated).day())
-                                        .font(.caption2)
+                                        .font(.pulse(.caption))
                                 }
                             }
                             .chartYAxis {
                                 AxisMarks(values: [0.5, 0.8, 1.0, 1.3, 1.5, 2.0]) {
                                     AxisValueLabel()
-                                        .font(.caption2)
+                                        .font(.pulse(.caption))
                                     AxisGridLine()
                                 }
                             }
 
                             ViewThatFits(in: .horizontal) {
                                 HStack(spacing: 12) {
-                                    legendDot(color: Pulse.positive, label: "0.8–1.3 sweet spot")
-                                    legendDot(color: Pulse.nutrition, label: ">1.3 spike risk")
-                                    legendDot(color: Pulse.critical, label: ">1.5 danger")
+                                    legendDot(color: Pulse.positive, label: "0.8–1.3 steady")
+                                    legendDot(color: Pulse.warning, label: ">1.3 building fast")
+                                    legendDot(color: Pulse.warning, label: ">1.5 big jump")
                                 }
                                 VStack(alignment: .leading, spacing: 4) {
-                                    legendDot(color: Pulse.positive, label: "0.8–1.3 sweet spot")
-                                    legendDot(color: Pulse.nutrition, label: ">1.3 spike risk")
-                                    legendDot(color: Pulse.critical, label: ">1.5 danger")
+                                    legendDot(color: Pulse.positive, label: "0.8–1.3 steady")
+                                    legendDot(color: Pulse.warning, label: ">1.3 building fast")
+                                    legendDot(color: Pulse.warning, label: ">1.5 big jump")
                                 }
                             }
                         }
@@ -197,11 +200,11 @@ struct ACWRCard: View {
                     // Recommendation
                     HStack(alignment: .top, spacing: 6) {
                         Image(systemName: "lightbulb.fill")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(zone.color)
                             .padding(.top, 1)
                         Text(zone.recommendation(acwr: acwr, sessionsThisWeek: sessionCountThisWeek))
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -210,19 +213,19 @@ struct ACWRCard: View {
                     if let sleepNote = sleepFactor {
                         HStack(alignment: .top, spacing: 6) {
                             Image(systemName: "moon.fill")
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.ai)
                                 .padding(.top, 1)
                             Text(sleepNote)
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
 
-                    Text("Gabbett (2016) ACWR framework. Uncoupled variant per Windt & Gabbett (2019). Sweet spot 0.8–1.3 minimizes injury risk while maintaining fitness gains.")
-                        .font(.caption2)
-                        .foregroundColor(.secondary.opacity(0.7))
+                    Text("Your last 7 days compared with your 4-week average. About 0.8 to 1.3 is a steady build for most people. Big jumps are linked to more injuries in studies of team sports. It is not a prediction for you. Estimate, not medical.")
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
                 .payaCard(padding: 14)
             }
@@ -236,29 +239,27 @@ struct ACWRCard: View {
         let unit = useLbs ? "lbs" : "kg"
         return HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
                 .foregroundColor(color)
                 .frame(width: 14)
             Text(label)
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
             Spacer()
             Text(String(format: "%.0f %@", display, unit))
-                .font(.pulse(size: 10, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
         }
     }
 
     private func legendDot(color: Color, label: String) -> some View {
         HStack(spacing: 3) {
             Circle().fill(color).frame(width: 5, height: 5)
-            Text(label).font(.caption2).foregroundColor(Pulse.textTertiary)
+            Text(label).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
         }
     }
 
     private func colorForACWR(_ value: Double) -> Color {
-        if value >= 0.8 && value <= 1.3 { return Pulse.positive }
-        if value > 1.5 || value < 0.5 { return Pulse.critical }
-        return Pulse.nutrition
+        Pulse.scoreTint(.load, value)
     }
 
     // MARK: - Compute ACWR
@@ -367,9 +368,9 @@ struct ACWRCard: View {
         )
         if let healthLog = (try? modelContext.fetch(healthDesc))?.first {
             if healthLog.sleepHours < 6 {
-                sleepFactor = Tr.f("Sleep was %.1fh — your effective recovery capacity is reduced. The ACWR number may understate actual fatigue.", healthLog.sleepHours)
+                sleepFactor = Tr.f("Sleep was %.1fh. Your body may need more rest. The ratio may understate tiredness.", healthLog.sleepHours)
             } else if healthLog.sleepHours >= 8 {
-                sleepFactor = Tr.f("Sleep was %.1fh — strong recovery support. Your body is better positioned to handle the current load.", healthLog.sleepHours)
+                sleepFactor = Tr.f("Sleep was %.1fh. Good support for your current load.", healthLog.sleepHours)
             }
         }
     }
@@ -383,23 +384,20 @@ private enum WorkloadZone {
     case caution
     case danger
 
-    var label: String {
+    /// Representative ratio per band, so the shared Pulse.state(.load, ...) decides word, colour and icon.
+    private var representativeRatio: Double {
         switch self {
-        case .undertrained: return "Undertrained"
-        case .optimal:      return "Sweet spot"
-        case .caution:      return "Spike risk"
-        case .danger:       return "Danger zone"
+        case .undertrained: return 0.5
+        case .optimal:      return 1.0
+        case .caution:      return 1.4
+        case .danger:       return 1.6
         }
     }
 
-    var color: Color {
-        switch self {
-        case .undertrained: return Pulse.hydration
-        case .optimal:      return Pulse.positive
-        case .caution:      return Pulse.nutrition
-        case .danger:       return Pulse.critical
-        }
-    }
+    var label: String { Pulse.state(.load, representativeRatio).label }
+    var color: Color { Pulse.state(.load, representativeRatio).color }
+    var textColor: Color { Pulse.state(.load, representativeRatio).textColor }
+    var icon: String { Pulse.state(.load, representativeRatio).icon }
 
     static func from(_ acwr: Double) -> WorkloadZone {
         if acwr < 0.8 { return .undertrained }
@@ -409,15 +407,6 @@ private enum WorkloadZone {
     }
 
     func recommendation(acwr: Double, sessionsThisWeek: Int) -> String {
-        switch self {
-        case .undertrained:
-            return "Your acute load is below your chronic baseline. If intentional (deload week), this is fine. Otherwise, you're losing fitness — ramp volume back up by ~10% per week."
-        case .optimal:
-            return "Training load is in the sweet spot. Your body is adapting well to the current stress. Maintain this level and focus on progressive overload within exercises."
-        case .caution:
-            return Tr.f("Training load is spiking vs your baseline. Drop %@ this week to stay in the adaptation zone. A spike above 1.5 sharply increases injury risk.", Tr.t(sessionsThisWeek > 4 ? "1 session" : "2-3 sets per exercise"))
-        case .danger:
-            return Tr.f("Load spike detected — ACWR %@ is well above the safe zone. Reduce this week's volume by 30-40%% immediately. The injury risk at this ratio is 2-4× baseline (Gabbett 2016).", String(format: "%.2f", acwr))
-        }
+        Pulse.state(.load, representativeRatio).sentence ?? ""
     }
 }

@@ -25,16 +25,16 @@ struct HealthActivitiesCard: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Health Activities")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Text("Eye care, morning light, and blocking distractions during sessions")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .lineLimit(2)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .payaCard(padding: 14)
@@ -106,23 +106,23 @@ struct HealthActivitiesView: View {
                         HStack(spacing: 12) {
                             ZStack {
                                 Circle()
-                                    .fill(Pulse.critical.opacity(0.15))
+                                    .fill(Pulse.vitals.opacity(0.15))
                                     .frame(width: 40, height: 40)
                                 Image(systemName: "heart.text.square.fill")
-                                    .foregroundColor(Pulse.critical)
+                                    .foregroundColor(Pulse.vitals)
                             }
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Heart Rate Monitor")
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                                     .foregroundColor(Pulse.textPrimary)
                                 Text("Connect a Bluetooth HR monitor to unlock the Effort Map — see which exercises actually pushed you each session")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .payaCard(padding: 14)
@@ -135,23 +135,23 @@ struct HealthActivitiesView: View {
                         HStack(spacing: 12) {
                             ZStack {
                                 Circle()
-                                    .fill(Pulse.critical.opacity(0.15))
+                                    .fill(Pulse.vitals.opacity(0.15))
                                     .frame(width: 40, height: 40)
                                 Image(systemName: "hand.raised.slash.fill")
-                                    .foregroundColor(Pulse.critical)
+                                    .foregroundColor(Pulse.vitals)
                             }
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Block Distractions")
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                                     .foregroundColor(Pulse.textPrimary)
                                 Text("Shield social media and other apps you choose for the duration of a training session")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .payaCard(padding: 14)
@@ -224,22 +224,22 @@ private struct ActivityRow: View {
                         .foregroundColor(color)
                 }
                 Text(title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                     .foregroundColor(Pulse.textPrimary)
                 Spacer()
                 Text(isOn ? "On" : "Off")
-                    .font(.caption2.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(isOn ? color : .secondary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
                     .background((isOn ? color : Color.secondary).opacity(0.12))
                     .clipShape(Capsule())
                 Image(systemName: "chevron.right")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             Text(description)
-                .font(.caption2)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }

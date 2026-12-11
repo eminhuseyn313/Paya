@@ -244,21 +244,21 @@ struct DailyRoutineCard: View {
                     Image(systemName: "checklist.checked")
                         .foregroundColor(Pulse.positive)
                     Text("Daily routines")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                     Spacer()
 
                     // Weather badge
                     if let uv = store.uvIndex, uv >= 3 {
                         HStack(spacing: 3) {
                             Image(systemName: "sun.max.fill")
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                             Text("UV \(uv)")
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                         }
-                        .foregroundColor(uv >= 6 ? Pulse.critical : Pulse.nutrition)
+                        .foregroundColor(uv >= 6 ? Pulse.warning : Pulse.nutrition)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)
-                        .background((uv >= 6 ? Pulse.critical : Pulse.nutrition).opacity(0.1))
+                        .background((uv >= 6 ? Pulse.warning : Pulse.nutrition).opacity(0.1))
                         .clipShape(Capsule())
                     }
 
@@ -266,7 +266,7 @@ struct DailyRoutineCard: View {
                         showSettings = true
                     } label: {
                         Image(systemName: "gearshape")
-                            .font(.pulse(size: 12))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
@@ -274,7 +274,7 @@ struct DailyRoutineCard: View {
                 ForEach(due) { routine in
                     HStack(spacing: 10) {
                         Image(systemName: routine.icon)
-                            .font(.pulse(size: 14))
+                            .font(.pulse(.bodySm))
                             .foregroundColor(colorForCategory(routine.category))
                             .frame(width: 28, height: 28)
                             .background(colorForCategory(routine.category).opacity(0.12))
@@ -282,10 +282,10 @@ struct DailyRoutineCard: View {
 
                         VStack(alignment: .leading, spacing: 1) {
                             Text(routine.name)
-                                .font(.pulse(size: 12, weight: .semibold))
+                                .font(.pulse(.caption))
                             if routine.intervalMinutes > 0 {
                                 Text("Every \(routine.intervalMinutes / 60)h")
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
@@ -295,8 +295,8 @@ struct DailyRoutineCard: View {
                         // Sun-specific: show UV info
                         if routine.category == "sun", let uv = store.uvIndex {
                             Text("UV \(uv)")
-                                .font(.pulse(size: 10, weight: .bold))
-                                .foregroundColor(uv >= 6 ? Pulse.critical : Pulse.nutrition)
+                                .font(.pulse(size: 13, weight: .bold))
+                                .foregroundColor(uv >= 6 ? Pulse.warning : Pulse.nutrition)
                         }
 
                         Button {
@@ -317,11 +317,11 @@ struct DailyRoutineCard: View {
                 if let uv = store.uvIndex, uv >= 6 {
                     HStack(spacing: 6) {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.pulse(size: 10))
-                            .foregroundColor(Pulse.critical)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.warning)
                         Text("UV index is \(uv) — reapply SPF 30+ every 2 hours outdoors (WHO 2024).")
-                            .font(.pulse(size: 10))
-                            .foregroundColor(Pulse.critical)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.warning)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -368,7 +368,7 @@ struct RoutineSettingsSheet: View {
                                 .foregroundColor(Pulse.textTertiary)
                                 .frame(width: 24)
                             Text(routine.name)
-                                .font(.subheadline)
+                                .font(.pulse(.bodySm))
                             Spacer()
                             Toggle("", isOn: Binding(
                                 get: { routine.isEnabled },
@@ -388,13 +388,13 @@ struct RoutineSettingsSheet: View {
                                     .foregroundColor(Pulse.textTertiary)
                                     .frame(width: 24)
                                 Text(routine.name)
-                                    .font(.subheadline)
+                                    .font(.pulse(.bodySm))
                                 Spacer()
                                 Button {
                                     store.remove(routine.id)
                                 } label: {
                                     Image(systemName: "trash")
-                                        .font(.caption)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(.red)
                                 }
                             }
@@ -455,9 +455,9 @@ struct AddRoutineSheet: View {
                                     icon = opt
                                 } label: {
                                     Image(systemName: opt)
-                                        .font(.title3)
+                                        .font(.pulse(size: 20))
                                         .foregroundColor(icon == opt ? .white : .secondary)
-                                        .frame(width: 40, height: 40)
+                                        .frame(width: 44, height: 44)
                                         .background(icon == opt ? Pulse.positive : Pulse.surfaceElevatedFallback)
                                         .clipShape(Circle())
                                 }

@@ -12,8 +12,8 @@ struct DiagnosticsView: View {
             List {
                 Section {
                     Text("Records sync events between the phone and the watch (weights, sets, timings). No health or personal data. Share the file when something looks wrong.")
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
                 Section {
                     Button {
@@ -28,8 +28,8 @@ struct DiagnosticsView: View {
                     }
                     if requested {
                         Text("Asked the watch. Open the watch app and wait a few seconds, then share.")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                     Button { prepare() } label: {
                         Label("Refresh", systemImage: "arrow.clockwise")
@@ -49,7 +49,7 @@ struct DiagnosticsView: View {
                 }
                 Section {
                     Text(verbatim: preview.isEmpty ? "—" : preview)
-                        .font(.system(size: 10, design: .monospaced))
+                        .font(.pulse(size: 13, weight: .medium, design: .monospaced))
                         .textSelection(.enabled)
                 }
             }

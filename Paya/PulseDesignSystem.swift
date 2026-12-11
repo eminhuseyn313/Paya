@@ -55,10 +55,23 @@ enum Pulse {
 
     // ━━━ Text ━━━
     static let textPrimary = Color.white
-    // Contrast on the dark canvas (WCAG 2.x AA needs 4.5:1 for body text):
-    // secondary ≈ 7:1, tertiary ≈ 5:1. Tertiary was 0.35 (~3.1:1) — below AA.
-    static let textSecondary = Color.white.opacity(0.7)
-    static let textTertiary = Color.white.opacity(0.5)
+    // Contrast on the dark canvas (WCAG 2.x AA needs 4.5:1 for body text).
+    // Decision 10_DECISIONS A.1: secondary 78%, tertiary 62% (about 7:1 on canvas,
+    // about 6:1 on a 12% tint card). Nothing readable goes below 62%.
+    static let textSecondary = Color.white.opacity(0.78)
+    static let textTertiary  = Color.white.opacity(0.62)
+    /// Disabled / decoration only. Never information.
+    static let textDisabled  = Color.white.opacity(0.40)
+
+    // ━━━ Text-on-tint metric colours (10_DECISIONS A.2) ━━━
+    // For TEXT that names a metric. Fills, rings and icons keep the saturated colour.
+    static let aiText        = Color(hex: "B8AEFF")  // violet  (fill 8B7BF7)
+    static let energyText    = Color(hex: "FF8A63")  // orange  (fill FF6B3D)
+    static let vitalsText    = Color(hex: "FF7FA5")  // rose    (fill FF5A8A)
+    static let hydrationText = Color(hex: "78B4FF")  // blue    (fill 4A9BFF)
+    static let criticalText  = Color(hex: "FF8080")  // red     (fill FF5A5A), ERRORS ONLY
+    /// Text on any solid bright metric fill (same as the canvas colour).
+    static let onFill        = Color(hex: "0A0E1A")
 
     // ━━━ Gradients ━━━
     static func stateGradient(_ color: Color) -> LinearGradient {
@@ -107,9 +120,11 @@ enum Pulse {
         static let standard = Animation.spring(response: 0.4, dampingFraction: 0.82)
         /// Dramatic — hero transitions, ring fill
         static let dramatic = Animation.spring(response: 0.7, dampingFraction: 0.72)
-        /// Breathing — ambient pulse, recovery state
+        /// Breathing — ambient pulse, recovery state.
+        /// Loops forever: callers MUST skip it when Reduce Motion is on.
         static let breathing = Animation.easeInOut(duration: 3.0).repeatForever(autoreverses: true)
-        /// Slow glow — atmospheric background shifts
+        /// Slow glow — atmospheric background shifts.
+        /// Loops forever: callers MUST skip it when Reduce Motion is on.
         static let glow = Animation.easeInOut(duration: 4.0).repeatForever(autoreverses: true)
     }
 }
@@ -158,11 +173,12 @@ struct PulseRing: View {
     var size: CGFloat = 160
     var lineWidth: CGFloat = 12
     var color: Color = Pulse.positive
-    var trackColor: Color = Color.white.opacity(0.08)
+    var trackColor: Color = Color.white.opacity(0.10)
     var showGlow: Bool = true
 
     @State private var animatedProgress: CGFloat = 0
     @State private var glowPulse: Bool = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotionEnv
 
     var body: some View {
         ZStack {
@@ -171,7 +187,7 @@ struct PulseRing: View {
                 Circle()
                     .fill(Pulse.radialGlow(color, intensity: glowPulse ? 0.2 : 0.1, radius: (size + 60) / 2))
                     .frame(width: size + 60, height: size + 60)
-                    .animation(Pulse.Motion.glow, value: glowPulse)
+                    .animation(reduceMotionEnv ? nil : Pulse.Motion.glow, value: glowPulse)
             }
 
             // Track
@@ -203,11 +219,11 @@ struct PulseRing: View {
                     .scaleEffect(glowPulse ? 1.15 : 1.0)
                     .offset(y: -(size / 2))
                     .rotationEffect(.degrees(animatedProgress * 360 - 90))
-                    .animation(.easeInOut(duration: 3.0).repeatForever(autoreverses: true), value: glowPulse)
+                    .animation(reduceMotionEnv ? nil : Animation.easeInOut(duration: 3.0).repeatForever(autoreverses: true), value: glowPulse)
             }
         }
         .onAppear {
-            let reduceMotion = UIAccessibility.isReduceMotionEnabled
+            let reduceMotion = UIAccessibility.isReduceMotionEnabled || reduceMotionEnv
             if reduceMotion {
                 animatedProgress = progress
                 glowPulse = true
@@ -343,11 +359,11 @@ struct HeroInsight: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(headline)
-                        .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                        .font(.pulse(.bodySm).weight(.bold))
                         .foregroundColor(Pulse.textPrimary)
 
                     Text(detail)
-                        .font(.pulse(size: 12, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                         .lineLimit(2)
                 }
@@ -356,8 +372,8 @@ struct HeroInsight: View {
 
                 if action != nil {
                     Image(systemName: "chevron.right")
-                        .font(.pulse(size: 12, weight: .bold))
-                        .foregroundColor(accentColor)
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.text(on: accentColor))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -392,6 +408,7 @@ struct MetricOrb: View {
 
     @State private var breathe = false
     @State private var animatedProgress: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotionEnv
 
     var body: some View {
         Button(action: { action?() }) {
@@ -403,7 +420,7 @@ struct MetricOrb: View {
                         .frame(width: size + 12, height: size + 12)
                         .blur(radius: 10)
                         .scaleEffect(isFresh && breathe ? 1.15 : 1.0)
-                        .animation(.easeInOut(duration: 2.5).repeatForever(autoreverses: true), value: breathe)
+                        .animation(reduceMotionEnv ? nil : Animation.easeInOut(duration: 2.5).repeatForever(autoreverses: true), value: breathe)
 
                     // Background circle
                     Circle()
@@ -445,28 +462,33 @@ struct MetricOrb: View {
                     // Value
                     VStack(spacing: 0) {
                         Text(value)
-                            .font(.pulse(size: size * 0.28, weight: .bold, design: .rounded))
+                            .font(.pulse(size: max(13, size * 0.28), weight: .bold, design: .rounded))
                             .foregroundColor(isFresh ? Pulse.textPrimary : Pulse.textTertiary)
                             .monospacedDigit()
                             .contentTransition(.numericText())
                         if !unit.isEmpty {
                             Text(unit)
-                                .font(.pulse(size: size * 0.14, weight: .medium))
-                                .foregroundColor(color.opacity(isFresh ? 1.0 : 0.5))
+                                .font(.pulse(size: max(13, size * 0.14), weight: .semibold))
+                                .foregroundColor(isFresh ? Pulse.text(on: color) : Pulse.textTertiary)
                         }
                     }
                 }
                 .frame(minWidth: 44, minHeight: 44) // Accessibility touch target
 
                 Text(label)
-                    .font(.pulse(size: 10, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
 
-                // Freshness timestamp
+                // Freshness timestamp. Stale = textTertiary + clock icon + "Not updated", never dimmed.
                 if let freshness = freshness {
-                    Text(freshness)
-                        .font(.pulse(size: 8, weight: .semibold))
-                        .foregroundColor(isFresh ? color.opacity(0.6) : Pulse.warning.opacity(0.7))
+                    HStack(spacing: 3) {
+                        if !isFresh {
+                            Image(systemName: "clock").font(.pulse(.micro))
+                        }
+                        Text(isFresh ? freshness : Tr.f("Not updated, %@", freshness))
+                            .font(.pulse(.micro))
+                    }
+                    .foregroundColor(isFresh ? Pulse.text(on: color) : Pulse.textTertiary)
                 }
             }
             .contentShape(Rectangle())
@@ -490,7 +512,7 @@ struct MetricOrb: View {
             } else {
                 animatedProgress = min(progress ?? 0, 1.0)
             }
-            guard isFresh, !UIAccessibility.isReduceMotionEnabled else { return }
+            guard isFresh, !UIAccessibility.isReduceMotionEnabled, !reduceMotionEnv else { return }
             breathe = true
         }
         .onChange(of: progress) { _, new in
@@ -522,7 +544,7 @@ struct PulseSectionHeader: View {
                     .foregroundColor(Pulse.textTertiary)
             }
             Text(title)
-                .font(.pulse(size: 15, weight: .semibold))
+                .font(.pulse(.bodySm).weight(.semibold))
                 .foregroundColor(Pulse.textSecondary)
 
             Spacer()
@@ -531,11 +553,13 @@ struct PulseSectionHeader: View {
                 Button(action: action) {
                     HStack(spacing: 3) {
                         Text(actionLabel)
-                            .font(.pulse(size: 12, weight: .medium))
+                            .font(.pulse(.caption))
                         Image(systemName: "chevron.right")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                     }
                     .foregroundColor(Pulse.textTertiary)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
             }
         }
@@ -561,11 +585,11 @@ struct PulseExpandable: View {
             } label: {
                 HStack {
                     Text(summary)
-                        .font(.pulse(size: 14, weight: .medium))
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.down")
-                        .font(.pulse(size: 10, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
                         .rotationEffect(.degrees(isExpanded ? 180 : 0))
                 }
@@ -575,8 +599,9 @@ struct PulseExpandable: View {
 
             if isExpanded {
                 Text(detail)
-                    .font(.pulse(size: 13))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
+                    .lineSpacing(2)
                     .padding(.top, 10)
                     .transition(.opacity.combined(with: .move(edge: .top)))
             }
@@ -591,7 +616,7 @@ struct PulseExpandable: View {
 struct WaveProgressBar: View {
     var progress: CGFloat
     var color: Color
-    var height: CGFloat = 6
+    var height: CGFloat = 8
 
     @State private var animatedProgress: CGFloat = 0
 
@@ -600,7 +625,7 @@ struct WaveProgressBar: View {
             ZStack(alignment: .leading) {
                 // Track
                 Capsule()
-                    .fill(color.opacity(0.12))
+                    .fill(Color.white.opacity(0.16))
                     .frame(height: height)
 
                 // Fill
@@ -644,17 +669,17 @@ struct PulseStatRow: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(label)
-                    .font(.pulse(size: 13, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                 Spacer()
                 HStack(spacing: 2) {
                     Text(value)
-                        .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                        .font(.pulse(.bodySm).weight(.bold))
                         .foregroundColor(Pulse.textPrimary)
                         .monospacedDigit()
                     if let target = target {
                         Text("/ \(target)")
-                            .font(.pulse(size: 12, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
@@ -681,13 +706,13 @@ struct PulseChip: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.pulse(size: 11, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                 Text(label)
-                    .font(.pulse(size: 12, weight: .semibold))
+                    .font(.pulse(.micro))
             }
-            .foregroundColor(color)
+            .foregroundColor(Pulse.text(on: color))
             .padding(.horizontal, 14)
-            .padding(.vertical, 8)
+            .frame(minHeight: 44)
             .background(color.opacity(0.12))
             .clipShape(Capsule())
             .overlay(
@@ -872,8 +897,9 @@ struct PulseEmptyState: View {
                     .foregroundColor(Pulse.textPrimary)
 
                 Text(message)
-                    .font(.pulse(size: 13, weight: .medium))
-                    .foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
+                    .lineSpacing(2)
                     .multilineTextAlignment(.center)
                     .lineLimit(3)
                     .padding(.horizontal, 20)
@@ -887,11 +913,11 @@ struct PulseEmptyState: View {
                                 .font(.pulse(size: 13, weight: .bold))
                         }
                         Text(label)
-                            .font(.pulse(size: 14, weight: .bold))
+                            .font(.pulse(size: 17, weight: .semibold))
                     }
-                    .foregroundColor(.white)
+                    .foregroundColor(Pulse.onFill)
                     .padding(.horizontal, 24)
-                    .padding(.vertical, 12)
+                    .frame(minHeight: 48)
                     .background(accentColor)
                     .clipShape(Capsule())
                 }
@@ -1015,13 +1041,14 @@ struct PulseSuccessCheck: View {
 struct PulsePRBadge: View {
     let count: Int
     @State private var glowing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotionEnv
 
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "trophy.fill")
-                .font(.pulse(size: 13))
+                .font(.pulse(size: 13, weight: .semibold))
             Text("\(count) PR\(count > 1 ? "s" : "")")
-                .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                .font(.pulse(.bodySm).weight(.bold))
         }
         .foregroundColor(Pulse.nutrition)
         .padding(.horizontal, 16)
@@ -1036,7 +1063,7 @@ struct PulsePRBadge: View {
         )
         .shadow(color: Pulse.nutrition.opacity(glowing ? 0.3 : 0), radius: 8)
         .onAppear {
-            guard !UIAccessibility.isReduceMotionEnabled else { return }
+            guard !UIAccessibility.isReduceMotionEnabled, !reduceMotionEnv else { return }
             withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
                 glowing = true
             }
@@ -1051,26 +1078,33 @@ struct PulseVolumeDelta: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: delta >= 0 ? "arrow.up.right" : "arrow.down.right")
-                .font(.pulse(size: 10, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
             Text(Tr.f("%+.0f%% vs last", delta))
                 .font(.pulse(size: 13, weight: .bold, design: .rounded))
         }
-        .foregroundColor(delta >= 0 ? Pulse.positive : Pulse.critical)
+        // No red for wellness numbers (10_DECISIONS conflict 5): a drop is neutral, not an alarm.
+        .foregroundColor(delta >= 0 ? Pulse.positive : Pulse.textSecondary)
         .padding(.horizontal, 14)
         .padding(.vertical, 7)
         .background(
             Capsule()
-                .fill((delta >= 0 ? Pulse.positive : Pulse.critical).opacity(0.1))
+                .fill((delta >= 0 ? Pulse.positive : Color.white).opacity(0.1))
         )
     }
 }
 
-// MARK: - Dynamic Type–aware fixed-size fonts
+// MARK: - Dynamic Type-aware fixed-size fonts (10_DECISIONS A.4 / A.5)
 // The app uses ~1,700 `.system(size:)` fonts, which ignore the user's Text
 // Size setting (accessibility + App Review exposure). `.pulse(size:)` keeps the
 // designed size at the default setting (scale factor 1.0 -> pixel-identical) and
 // scales with the user's setting otherwise, capped so dense layouts and hero
-// numbers can't explode: small text up to 1.35x, headings 1.2x, hero numbers 1.12x.
+// numbers can't explode: text 1.5x, headline 1.3x, title/numeral 1.2x, display/timer/value 1.12x.
+// Safety net: nothing is ever smaller than 13pt, and small text is never lighter than semibold.
+
+/// The 11 named type tokens. Use `.font(.pulse(.body))`.
+enum PulseType {
+    case timer, display, value, title, numeral, headline, body, bodySm, caption, label, micro
+}
 
 /// The scale factor per text style is computed once and only recomputed when the
 /// user changes their Text Size — `.pulse` is called thousands of times per
@@ -1093,10 +1127,40 @@ private enum PulseFontScale {
 }
 
 extension Font {
-    static func pulse(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
-        let style: UIFont.TextStyle = size >= 28 ? .title1 : (size >= 17 ? .body : .footnote)
+    /// Size-based entry point kept so thousands of existing calls still compile.
+    /// Safety net: floor 13pt, weight floor, new Dynamic Type buckets.
+    static func pulse(size rawSize: CGFloat, weight rawWeight: Font.Weight = .regular, design: Font.Design = .default) -> Font {
+        let size = max(rawSize, 13)
+        var weight = rawWeight
+        let light: [Font.Weight] = [.ultraLight, .thin, .light, .regular]
+        if size < 15, light.contains(weight) || weight == .medium { weight = .semibold }
+        else if size < 17, light.contains(weight) { weight = .medium }
+        let style: UIFont.TextStyle
+        let cap: CGFloat
+        switch size {
+        case 40...: style = .largeTitle;  cap = 1.12
+        case 28...: style = .title1;      cap = 1.2
+        case 20...: style = .title3;      cap = 1.3
+        case 17...: style = .body;        cap = 1.5
+        case 15...: style = .subheadline; cap = 1.5
+        default:    style = .footnote;    cap = 1.5
+        }
         let scaled = size * PulseFontScale.factor(style)
-        let cap: CGFloat = size >= 40 ? 1.12 : (size >= 24 ? 1.2 : 1.35)
         return .system(size: min(scaled, size * cap), weight: weight, design: design)
+    }
+
+    /// Named type token: `Text("Hi").font(.pulse(.body))`.
+    static func pulse(_ t: PulseType) -> Font {
+        switch t {
+        case .timer:    return pulse(size: 56, weight: .heavy, design: .rounded).monospacedDigit()
+        case .display:  return pulse(size: 48, weight: .bold,  design: .rounded)
+        case .value:    return pulse(size: 40, weight: .bold,  design: .rounded).monospacedDigit()
+        case .title:    return pulse(size: 28, weight: .bold,  design: .rounded)
+        case .numeral:  return pulse(size: 22, weight: .bold,  design: .rounded).monospacedDigit()
+        case .headline: return pulse(size: 20, weight: .semibold)
+        case .body:     return pulse(size: 17, weight: .regular)
+        case .bodySm:   return pulse(size: 15, weight: .medium)
+        case .caption, .label, .micro: return pulse(size: 13, weight: .semibold)
+        }
     }
 }

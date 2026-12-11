@@ -171,7 +171,7 @@ struct ActivityDetailView: View {
                     ForEach(ActivityRouteColorMode.allCases.filter { $0 != .heart || !d.hrSamples.isEmpty }) { m in
                         Button { colorMode = m } label: {
                             Text(m.label)
-                                .font(.pulse(size: 11, weight: .semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(colorMode == m ? .black : Pulse.textPrimary)
                                 .padding(.horizontal, 10).padding(.vertical, 5)
                                 .background(Capsule().fill(colorMode == m ? Color.white : Color.black.opacity(0.55)))
@@ -198,7 +198,7 @@ struct ActivityDetailView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Spacer()
                 Text(d.isIndoor ? "Indoor activity, no route" : (d.kind.canHaveRoute ? "No route saved for this activity" : " "))
-                    .font(.pulse(size: 12, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -260,7 +260,7 @@ struct ActivityDetailView: View {
                     .font(.pulse(size: 22, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
                 Text(d.start.formatted(.dateTime.weekday(.wide).day().month(.wide).hour().minute()))
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             HStack(alignment: .firstTextBaseline, spacing: 0) {
@@ -275,12 +275,12 @@ struct ActivityDetailView: View {
                                 .lineLimit(1)
                             if !v.unit.isEmpty {
                                 Text(v.unit)
-                                    .font(.pulse(size: 12, weight: .medium))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
                         Text(v.label)
-                            .font(.pulse(size: 11))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -353,11 +353,11 @@ struct ActivityDetailView: View {
                                     .minimumScaleFactor(0.7)
                                     .lineLimit(1)
                                 if !item.unit.isEmpty {
-                                    Text(item.unit).font(.pulse(size: 10)).foregroundColor(Pulse.textTertiary)
+                                    Text(item.unit).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                                 }
                             }
                             Text(item.label)
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .lineLimit(1)
                         }
@@ -373,16 +373,16 @@ struct ActivityDetailView: View {
     private var fallbackCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(notFound ? "Details are not available for this activity" : "")
-                .font(.pulse(size: 14, weight: .semibold))
+                .font(.pulse(.bodySm))
                 .foregroundColor(Pulse.textPrimary)
             Text("Paya could not read this workout from Apple Health. Check that Paya has permission to read workouts and routes in Settings, Health, Data Access.")
-                .font(.pulse(size: 12))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
             HStack(spacing: 14) {
                 Label("\(session.durationMinutes) min", systemImage: "clock")
                 if let hr = session.sessionAvgHR { Label("\(hr) bpm avg", systemImage: "heart.fill") }
             }
-            .font(.pulse(size: 12, weight: .medium))
+            .font(.pulse(.caption))
             .foregroundColor(Pulse.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -403,7 +403,7 @@ struct ActivityShareSheet: View {
                     Label("Share", systemImage: "square.and.arrow.up")
                         .font(.pulse(size: 15, weight: .semibold))
                         .frame(maxWidth: .infinity).padding(.vertical, 12)
-                        .background(Capsule().fill(Pulse.energy)).foregroundColor(.white)
+                        .background(Capsule().fill(Pulse.energy)).foregroundColor(Pulse.onFill)
                 }
                 .padding(.horizontal)
                 Spacer()
@@ -428,10 +428,10 @@ struct ActivityEffortCard: View {
             let comparison = ActivityInsightsEngine.effortComparison(current: detail, history: history)
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("Effort").font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    Text("Effort").font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Text(intensity.label)
-                        .font(.pulse(size: 11, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(intensity.color)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(intensity.color.opacity(0.14)).clipShape(Capsule())
@@ -441,32 +441,32 @@ struct ActivityEffortCard: View {
                         .font(.pulse(size: 40, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                     Text("training load (TRIMP)")
-                        .font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 Text("Average \(avg) bpm, about \(Int((Double(avg) / maxHR * 100).rounded()))% of your max heart rate.")
-                    .font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                 if let c = comparison {
                     HStack(spacing: 8) {
                         Image(systemName: "chart.bar.fill").foregroundColor(detail.kind.color)
                         Text(comparisonText(c))
-                            .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                            .font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
                     }
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: 12).fill(detail.kind.color.opacity(0.12)))
                 } else {
                     Text("Do a few more \(detail.kind.plural) with your watch and Paya will show how this one compares.")
-                        .font(.pulse(size: 11)).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 Text("Same TRIMP method as your training load elsewhere in Paya (Banister 1991). Intensity bands follow ACSM (Garber 2011). It is relative to your own heart-rate range, not a medical measure.")
-                    .font(.pulse(size: 9)).foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
             }
             .payaCard(padding: 16)
         } else {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Effort").font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                Text("Effort").font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
                 Text("No heart-rate data for this activity. Wear your Apple Watch during the activity to see effort and zones.")
-                    .font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .payaCard(padding: 16)
@@ -501,7 +501,7 @@ struct ActivityWeatherCard: View {
                                 .foregroundColor(Pulse.textPrimary)
                         }
                         if let c = weather.conditionLabel {
-                            Text(c).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                            Text(c).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                         }
                     }
                     HStack(spacing: 10) {
@@ -510,15 +510,15 @@ struct ActivityWeatherCard: View {
                         if let w = weather.windKmh { Text("Wind \(ActivityUnits.wind(w))") }
                         if let p = weather.precipitationMm, p >= 0.2 { Text(String(format: "Rain %.1f mm", p)) }
                     }
-                    .font(.pulse(size: 11)).foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
             }
             if let note = weather.note {
-                Text(note).font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
+                Text(note).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             }
             Text(weather.source == "apple" ? "From the workout recorded by Apple Watch." : "Weather data by Open-Meteo, looked up for your start point (rounded to about 1 km).")
-                .font(.pulse(size: 9)).foregroundColor(Pulse.textTertiary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
         }
         .payaCard(padding: 16)
     }
@@ -531,27 +531,27 @@ struct ActivityZonesCard: View {
     let maxHR: Double
 
     private let names = ["Zone 1", "Zone 2", "Zone 3", "Zone 4", "Zone 5"]
-    private let colors: [Color] = [Pulse.recovery, Pulse.positive, Pulse.nutrition, Pulse.critical, Pulse.ai]
+    private let colors: [Color] = [Pulse.recovery, Pulse.positive, Pulse.nutrition, Pulse.energy, Pulse.ai]
 
     var body: some View {
         let total = max(1, detail.zoneSeconds.reduce(0, +))
         VStack(alignment: .leading, spacing: 10) {
-            Text("Time in heart-rate zones").font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+            Text("Time in heart-rate zones").font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
             ForEach(0..<5, id: \.self) { i in
                 HStack(spacing: 8) {
-                    Text(names[i]).font(.pulse(size: 10, weight: .semibold)).foregroundColor(colors[i]).frame(width: 46, alignment: .leading)
+                    Text(names[i]).font(.pulse(.caption)).foregroundColor(Pulse.text(on: colors[i])).frame(width: 60, alignment: .leading)
                     GeometryReader { geo in
                         RoundedRectangle(cornerRadius: 3).fill(colors[i])
                             .frame(width: max(2, geo.size.width * detail.zoneSeconds[i] / total))
                     }
                     .frame(height: 12)
                     Text(ActivityUnits.duration(detail.zoneSeconds[i]))
-                        .font(.pulse(size: 10, weight: .medium)).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         .frame(width: 52, alignment: .trailing)
                 }
             }
             Text("Zones are percentages of your max heart rate (\(Int(maxHR)) bpm): Zone 2 is 60-70%, an easy conversational effort.")
-                .font(.pulse(size: 9)).foregroundColor(Pulse.textTertiary)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
         }
         .payaCard(padding: 16)
     }
@@ -564,7 +564,7 @@ struct ActivityHRTimeCard: View {
         let start = detail.start
         let pts = detail.hrSamples.enumerated().filter { $0.offset % max(1, detail.hrSamples.count / 200) == 0 }.map { $0.element }
         VStack(alignment: .leading, spacing: 8) {
-            Text("Heart rate").font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+            Text("Heart rate").font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
             Chart {
                 ForEach(Array(pts.enumerated()), id: \.offset) { _, p in
                     LineMark(x: .value("Minute", p.date.timeIntervalSince(start) / 60), y: .value("bpm", p.bpm))
@@ -670,13 +670,13 @@ struct ActivitySplitsTab: View {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 if let p = selectedPoint, let v = value(p) {
                     Text(formatted(v)).font(.pulse(size: 24, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
-                    Text(unitLabel).font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                    Text(unitLabel).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     Spacer()
                     Text(String(format: "%.2f %@", p.distance / unit, ActivityUnits.distanceUnit))
-                        .font(.pulse(size: 12, weight: .medium)).foregroundColor(Pulse.textSecondary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                 } else {
                     Text("Drag across the chart to see each point on the map")
-                        .font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
             }
             .frame(height: 30)
@@ -704,14 +704,14 @@ struct ActivitySplitsTab: View {
                     AxisMarks(position: .leading) { v in
                         AxisGridLine().foregroundStyle(Color.white.opacity(0.08))
                         AxisValueLabel {
-                            if let d = v.as(Double.self) { Text(formatted(d)).font(.pulse(size: 9)) }
+                            if let d = v.as(Double.self) { Text(formatted(d)).font(.pulse(.caption)) }
                         }
                     }
                 }
                 .chartXAxisLabel(ActivityUnits.distanceUnit, alignment: .trailing)
                 .frame(height: 180)
             } else {
-                Text("Not enough data for this chart").font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                Text("Not enough data for this chart").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
             }
         }
         .payaCard(padding: 16)
@@ -725,51 +725,51 @@ struct ActivitySplitsTab: View {
         let maxSpeed = splits.map(\.metersPerSecond).max() ?? 1
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Splits per \(ActivityUnits.distanceUnit)").font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                Text("Splits per \(ActivityUnits.distanceUnit)").font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
                 Spacer()
             }
             if splits.isEmpty {
-                Text("Splits appear after the first \(ActivityUnits.distanceUnit).").font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                Text("Splits appear after the first \(ActivityUnits.distanceUnit).").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
             } else {
                 HStack(spacing: 8) {
-                    Text(ActivityUnits.distanceUnit.uppercased()).frame(width: 30, alignment: .leading)
-                    Text(detail.kind.usesSpeed ? "SPEED" : "PACE").frame(width: 48, alignment: .leading)
+                    Text(ActivityUnits.distanceUnit.uppercased()).frame(width: 36, alignment: .leading)
+                    Text(detail.kind.usesSpeed ? "SPEED" : "PACE").frame(width: 56, alignment: .leading)
                     Spacer()
-                    Text("HR").frame(width: 34, alignment: .trailing)
-                    Text("ELEV").frame(width: 44, alignment: .trailing)
+                    Text("HR").frame(width: 40, alignment: .trailing)
+                    Text("ELEV").frame(width: 56, alignment: .trailing)
                 }
-                .font(.pulse(size: 9, weight: .bold)).foregroundColor(Pulse.textTertiary)
+                .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
 
                 ForEach(splits) { s in
-                    let tint: Color = s.index == fastest ? Pulse.positive : (s.index == slowest ? Pulse.critical : detail.kind.color)
+                    let tint: Color = s.index == fastest ? Pulse.positive : (s.index == slowest ? Pulse.hydration : detail.kind.color)
                     HStack(spacing: 8) {
                         Text(s.isPartial ? String(format: "%.2f", s.distance / unit) : "\(s.index)")
-                            .font(.pulse(size: 12, weight: .semibold)).foregroundColor(Pulse.textSecondary)
-                            .frame(width: 30, alignment: .leading)
+                            .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                            .frame(width: 36, alignment: .leading)
                         Text(detail.kind.usesSpeed ? ActivityUnits.speed(metersPerSecond: s.metersPerSecond) : ActivityUnits.pace(secPerKm: s.secPerKm))
-                            .font(.pulse(size: 12, weight: .bold, design: .rounded)).monospacedDigit()
+                            .font(.pulse(size: 13, weight: .bold, design: .rounded)).monospacedDigit()
                             .foregroundColor(Pulse.textPrimary)
-                            .frame(width: 48, alignment: .leading)
+                            .frame(width: 56, alignment: .leading)
                         GeometryReader { geo in
                             RoundedRectangle(cornerRadius: 3).fill(tint.opacity(0.85))
                                 .frame(width: max(4, geo.size.width * s.metersPerSecond / maxSpeed))
                         }
                         .frame(height: 10)
                         Text(s.avgHR.map(String.init) ?? "—")
-                            .font(.pulse(size: 11)).monospacedDigit().foregroundColor(Pulse.textTertiary)
-                            .frame(width: 34, alignment: .trailing)
+                            .font(.pulse(.caption)).monospacedDigit().foregroundColor(Pulse.textTertiary)
+                            .frame(width: 40, alignment: .trailing)
                         Text(ActivityUnits.elevation(s.elevationGain))
-                            .font(.pulse(size: 11)).monospacedDigit().foregroundColor(Pulse.textTertiary)
-                            .frame(width: 44, alignment: .trailing)
+                            .font(.pulse(.caption)).monospacedDigit().foregroundColor(Pulse.textTertiary)
+                            .frame(width: 56, alignment: .trailing)
                     }
                     .padding(.vertical, 3)
                 }
                 if fastest != nil {
                     HStack(spacing: 12) {
                         HStack(spacing: 4) { Circle().fill(Pulse.positive).frame(width: 6, height: 6); Text("Fastest") }
-                        HStack(spacing: 4) { Circle().fill(Pulse.critical).frame(width: 6, height: 6); Text("Slowest") }
+                        HStack(spacing: 4) { Circle().fill(Pulse.hydration).frame(width: 6, height: 6); Text("Slowest") }
                     }
-                    .font(.pulse(size: 10)).foregroundColor(Pulse.textTertiary).padding(.top, 2)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary).padding(.top, 2)
                 }
             }
         }

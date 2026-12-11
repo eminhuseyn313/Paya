@@ -47,7 +47,7 @@ struct NutritionLabelScannerView: View {
                     Spacer()
 
                     Text("Scan Nutrition Label")
-                        .font(.headline)
+                        .font(.pulse(.headline))
                         .foregroundColor(.white)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
@@ -81,7 +81,7 @@ struct NutritionLabelScannerView: View {
                             .font(.pulse(size: 44))
                             .foregroundColor(.white)
                         Text(cameraError ?? "Camera unavailable")
-                            .font(.subheadline)
+                            .font(.pulse(.bodySm))
                             .foregroundColor(.white)
                             .multilineTextAlignment(.center)
                         Button("Close") { dismiss() }
@@ -99,7 +99,7 @@ struct NutritionLabelScannerView: View {
                     HStack(spacing: 12) {
                         ProgressView().tint(.white)
                         Text("Reading label…")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(.white)
                     }
                     .padding(.horizontal, 20)
@@ -109,10 +109,10 @@ struct NutritionLabelScannerView: View {
                 } else if noResultFound {
                     VStack(spacing: 6) {
                         Text("Couldn't read the label")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(.white)
                         Text("Fill the frame with just the Nutrition Facts panel and try again")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(.white.opacity(0.85))
                             .multilineTextAlignment(.center)
                     }
@@ -123,7 +123,7 @@ struct NutritionLabelScannerView: View {
                     .padding(.horizontal, 30)
                 } else {
                     Text("Fill the frame with the Nutrition Facts panel")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 12)
@@ -371,17 +371,17 @@ struct LabelScanConfirmSheet: View {
                     if let carbs = label.carbsG {
                         HStack {
                             Text("Carbs (detected)")
-                                .foregroundColor(.secondary)
+                                .foregroundColor(Pulse.textSecondary)
                             Spacer()
-                            Text("\(Int(carbs))g").foregroundColor(.secondary)
+                            Text("\(Int(carbs))g").foregroundColor(Pulse.textSecondary)
                         }
                     }
                     if let fat = label.fatG {
                         HStack {
                             Text("Fat (detected)")
-                                .foregroundColor(.secondary)
+                                .foregroundColor(Pulse.textSecondary)
                             Spacer()
-                            Text("\(Int(fat))g").foregroundColor(.secondary)
+                            Text("\(Int(fat))g").foregroundColor(Pulse.textSecondary)
                         }
                     }
                 } header: {

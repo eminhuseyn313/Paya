@@ -7,7 +7,7 @@ import SwiftUI
 struct FormGuideButton: View {
 
     let exerciseName: String
-    var tint: Color = Pulse.hydration
+    var tint: Color = Pulse.ai
 
     var db: ExerciseDatabase = .shared
 
@@ -22,13 +22,13 @@ struct FormGuideButton: View {
                 } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "photo.on.rectangle.angled")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                         Text("Form guide")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(size: 13, weight: .semibold))
                     }
-                    .foregroundColor(tint)
+                    .foregroundColor(Pulse.text(on: tint))
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
+                    .frame(minHeight: 44)
                     .background(tint.opacity(0.1))
                     .clipShape(Capsule())
                 }

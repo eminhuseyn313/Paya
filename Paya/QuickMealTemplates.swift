@@ -68,7 +68,7 @@ struct QuickSavedMealTemplatesCard: View {
                 Image(systemName: "bolt.circle.fill")
                     .foregroundColor(Pulse.nutrition)
                 Text("Quick meals")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if !templates.isEmpty {
                     Button {
@@ -76,9 +76,9 @@ struct QuickSavedMealTemplatesCard: View {
                     } label: {
                         HStack(spacing: 3) {
                             Image(systemName: "plus")
-                                .font(.pulse(size: 10, weight: .bold))
+                                .font(.pulse(.caption))
                             Text("Save meal")
-                                .font(.pulse(size: 10, weight: .semibold))
+                                .font(.pulse(.caption))
                         }
                         .foregroundColor(Pulse.nutrition)
                     }
@@ -88,17 +88,17 @@ struct QuickSavedMealTemplatesCard: View {
             if templates.isEmpty {
                 VStack(spacing: 8) {
                     Text("No saved meals yet")
-                        .font(.pulse(size: 13, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                     Text("Save a meal you eat often to log it again with one tap.")
-                        .font(.pulse(size: 11, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
                     Button {
                         showCreateSheet = true
                     } label: {
                         Label("Save your first meal", systemImage: "plus")
-                            .font(.pulse(size: 12, weight: .semibold))
+                            .font(.pulse(.caption))
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.bordered)
@@ -122,17 +122,17 @@ struct QuickSavedMealTemplatesCard: View {
                             HStack(spacing: 6) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(template.name)
-                                        .font(.pulse(size: 11, weight: .bold))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textPrimary)
                                         .lineLimit(1)
                                     HStack(spacing: 4) {
                                         Text("\(Int(template.protein))g P")
-                                            .font(.pulse(size: 9, weight: .bold))
-                                            .foregroundColor(Pulse.hydration)
+                                            .font(.pulse(.caption))
+                                            .foregroundColor(Pulse.hydrationText)
                                         Text("·")
                                             .foregroundColor(.secondary.opacity(0.4))
                                         Text("\(Int(template.calories)) cal")
-                                            .font(.pulse(size: 9))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
                                 }
@@ -151,7 +151,7 @@ struct QuickSavedMealTemplatesCard: View {
 
                 if templates.count > 4 {
                     Text("\(templates.count - 4) more saved meals")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -295,12 +295,12 @@ struct CreateSavedMealTemplateSheet: View {
                             .frame(width: 80)
                     }
                     Text("Used to show protein per price, so you can find your cheapest ways to hit protein.")
-                        .font(.caption).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
 
                 Section {
                     Text("Save meals you eat often. Log them with one tap — no retyping. Most people eat the same 10-15 meals regularly.")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }

@@ -25,10 +25,10 @@ struct PrivacyPolicyView: View {
                     Group {
                         sectionHeader("Privacy policy")
                         Text("Last updated: November 15, 2026")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                         Link("Read the latest version online", destination: URL(string: "https://eminhuseyn313.github.io/Paya/privacy")!)
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
 
                         bodyText("""
                         Paya ("we", "our", "the app") is a personal fitness and health tracking application. \
@@ -150,8 +150,8 @@ struct PrivacyPolicyView: View {
 
     private func bodyText(_ text: String) -> some View {
         Text(text)
-            .font(.pulse(size: 14))
-            .foregroundColor(.secondary)
+            .font(.pulse(.bodySm))
+            .foregroundColor(Pulse.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -168,10 +168,10 @@ struct TermsOfServiceView: View {
                     Group {
                         sectionHeader("Terms of service")
                         Text("Last updated: November 15, 2026")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                         Link("Read the latest version online", destination: URL(string: "https://eminhuseyn313.github.io/Paya/terms")!)
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
 
                         bodyText("""
                         By using Paya ("the app"), you agree to these terms. If you do not agree, \
@@ -278,8 +278,8 @@ struct TermsOfServiceView: View {
 
     private func bodyText(_ text: String) -> some View {
         Text(text)
-            .font(.pulse(size: 14))
-            .foregroundColor(.secondary)
+            .font(.pulse(.bodySm))
+            .foregroundColor(Pulse.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

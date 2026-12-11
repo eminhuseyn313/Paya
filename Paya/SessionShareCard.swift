@@ -31,7 +31,7 @@ struct SessionShareCard: View {
                     Spacer()
                     Text(session.date.formatted(.dateTime.day().month(.abbreviated)))
                         .font(.pulse(size: 13, weight: .medium))
-                        .foregroundColor(.white.opacity(0.6))
+                        .foregroundColor(Pulse.textTertiary)
                 }
 
                 Spacer(minLength: 0)
@@ -60,16 +60,16 @@ struct SessionShareCard: View {
                 if let rpe = session.subjectiveRPE {
                     HStack(spacing: 6) {
                         Image(systemName: "bolt.fill")
-                            .font(.pulse(size: 12))
+                            .font(.pulse(.caption))
                             .foregroundColor(profileColor)
                         Text(Tr.f("RPE %lld/10 · %lld exercises", rpe, data.exerciseCount))
                             .font(.pulse(size: 13, weight: .medium))
-                            .foregroundColor(.white.opacity(0.7))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                 } else {
                     Text(Tr.f("%lld exercises", data.exerciseCount))
                         .font(.pulse(size: 13, weight: .medium))
-                        .foregroundColor(.white.opacity(0.7))
+                        .foregroundColor(Pulse.textSecondary)
                 }
             }
             .padding(28)
@@ -92,8 +92,8 @@ struct SessionShareCard: View {
                 .foregroundColor(.white)
                 .monospacedDigit()
             Text(unit)
-                .font(.pulse(size: 11, weight: .medium))
-                .foregroundColor(.white.opacity(0.55))
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textTertiary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }

@@ -135,7 +135,7 @@ struct LiftCollectionSheet: View {
                                 .opacity(got ? 1 : 0.35)
                                 .clipShape(RoundedRectangle(cornerRadius: 10))
                             Text(verbatim: got ? Tr.t(item.singular) : "\(Int(item.weightKg).formatted()) kg")
-                                .font(.pulse(size: 11, weight: .semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(got ? Pulse.textPrimary : Pulse.textTertiary)
                                 .multilineTextAlignment(.center)
                                 .lineLimit(2)
@@ -200,7 +200,7 @@ struct LiftEquivalentCard: View {
                         .foregroundColor(Pulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(Tr.f("%@ moved this session", weightText(volumeKg)))
-                        .font(.pulse(size: 12, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if let next = r.next {
@@ -218,8 +218,8 @@ struct LiftEquivalentCard: View {
                                       Tr.t(next.singular), "",
                                       weightText(max(0, next.weightKg - volumeKg)))
                                     .replacingOccurrences(of: "  ", with: " "))
-                                .font(.pulse(size: 11))
-                                .foregroundColor(Pulse.ai)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.aiText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         // Progress toward the next object (this session's volume vs its weight).
@@ -227,22 +227,22 @@ struct LiftEquivalentCard: View {
                             .tint(Pulse.ai)
                             .frame(maxWidth: 200)
                         Text(verbatim: "\(Int((min(1, volumeKg / next.weightKg) * 100).rounded()))%")
-                            .font(.pulse(size: 11, weight: .bold, design: .rounded))
-                            .foregroundColor(Pulse.ai)
+                            .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                            .foregroundColor(Pulse.aiText)
                     } else {
                         Text(Tr.t("Top of the scale — nothing heavier left to compare to 🏆"))
-                            .font(.pulse(size: 11))
-                            .foregroundColor(Pulse.ai)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.aiText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Button { showCollection = true } label: {
                         Text(verbatim: Tr.f("Collection %lld of %lld", LiftEquivalentEngine.unlocked.count, LiftEquivalentEngine.ladder.count))
                             .font(.pulse(size: 13, weight: .bold))
-                            .foregroundColor(Pulse.hydration)
-                            .frame(minHeight: 36)
+                            .foregroundColor(Pulse.aiText)
+                            .frame(minHeight: 44)
                     }
                     Text("Approximate average weights, for fun")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

@@ -42,12 +42,12 @@ struct OptimalTrainingWindowCard: View {
                     HStack {
                         Image(systemName: "clock.badge.checkmark.fill")
                             .foregroundColor(Pulse.ai)
-                        Text("Optimal training window")
-                            .font(.subheadline.weight(.semibold))
+                        Text("Your best training time")
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text(chronotype)
-                            .font(.pulse(size: 9, weight: .bold))
-                            .foregroundColor(Pulse.ai)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(Pulse.aiText)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
                             .background(Pulse.ai.opacity(0.1))
@@ -73,18 +73,18 @@ struct OptimalTrainingWindowCard: View {
                                         .fill(Pulse.positive)
                                         .frame(width: 6, height: 6)
                                     Text("You're in the window now")
-                                        .font(.pulse(size: 10, weight: .bold))
+                                        .font(.pulse(size: 13, weight: .bold))
                                         .foregroundColor(Pulse.positive)
                                 }
                             } else if let hours = hoursUntilWindow {
                                 if hours > 0 {
                                     Text("In ~\(hours) hours")
-                                        .font(.pulse(size: 10, weight: .semibold))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 } else {
-                                    Text("Window passed for today")
-                                        .font(.pulse(size: 10, weight: .semibold))
-                                        .foregroundColor(Pulse.textTertiary)
+                                    Text("Your best time has passed for today")
+                                        .font(.pulse(.caption))
+                                        .foregroundColor(Pulse.textSecondary)
                                 }
                             }
                         }
@@ -100,18 +100,18 @@ struct OptimalTrainingWindowCard: View {
                         HStack(spacing: 12) {
                             HStack(spacing: 4) {
                                 Image(systemName: "moon.fill")
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.ai)
                                 Text(String(format: "%.1fh sleep", sleep))
-                                    .font(.pulse(size: 10))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                             HStack(spacing: 4) {
                                 Image(systemName: "sunrise.fill")
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.nutrition)
                                 Text("Woke ~\(wake)")
-                                    .font(.pulse(size: 10))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
@@ -121,18 +121,18 @@ struct OptimalTrainingWindowCard: View {
                     if let note = consistencyNote {
                         HStack(alignment: .top, spacing: 6) {
                             Image(systemName: "lightbulb.fill")
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.nutrition)
                                 .padding(.top, 1)
                             Text(note)
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
 
-                    Text("Chtourou & Souissi (2012): neuromuscular peak at body temp max. Sedliak et al. (2009): consistent training time → 22% better strength gains.")
-                        .font(.pulse(size: 8))
+                    Text("Body temperature tends to peak in the late afternoon. Training at a steady time of day is linked to better strength gains in studies. Estimate, not medical.")
+                        .font(.pulse(.caption))
                         .foregroundColor(.secondary.opacity(0.7))
                 }
                 .payaCard(padding: 14)
@@ -152,7 +152,7 @@ struct OptimalTrainingWindowCard: View {
                     let isCurrent = hour == currentHour
                     RoundedRectangle(cornerRadius: 2)
                         .fill(
-                            isCurrent ? Pulse.critical :
+                            isCurrent ? Pulse.energy :
                             isWindow ? Pulse.ai :
                             Pulse.surfaceElevatedFallback
                         )
@@ -161,11 +161,11 @@ struct OptimalTrainingWindowCard: View {
             }
             HStack {
                 Text("6am")
-                    .font(.pulse(size: 7))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                 Spacer()
                 Text("10pm")
-                    .font(.pulse(size: 7))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .frame(width: CGFloat((23 - 6) * 8))
@@ -267,10 +267,10 @@ struct OptimalTrainingWindowCard: View {
             let variance = hours.map { pow(Double($0) - avgHour, 2) }.reduce(0, +) / Double(hours.count)
 
             if variance > 9 { // SD > 3 hours
-                consistencyNote = "Your training times vary a lot (SD > 3h). Sedliak et al. found consistent timing yields 22% better strength gains — try to train at a similar time each day."
+                consistencyNote = "Your training times vary a lot. Consider training at a similar time each day."
             } else {
                 let avgFormatted = String(format: "%d:%02d", Int(avgHour), Int((avgHour - Double(Int(avgHour))) * 60))
-                consistencyNote = "You typically train around \(avgFormatted) — great consistency. Keep it up for optimal circadian adaptation."
+                consistencyNote = "You usually train around \(avgFormatted). Great consistency. Keep it up."
             }
         }
     }

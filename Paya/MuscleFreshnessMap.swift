@@ -20,11 +20,11 @@ struct MuscleFreshnessMap: View {
                         Image(systemName: "figure.stand")
                             .foregroundColor(Pulse.positive)
                         Text("Muscle Freshness")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         let fresh = muscles.filter { $0.status == .fresh }.count
                         Text("\(fresh)/\(muscles.count) ready")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.positive)
                     }
 
@@ -48,13 +48,13 @@ struct MuscleFreshnessMap: View {
                     HStack(spacing: 12) {
                         statusLegend(color: Pulse.positive, label: "Fresh")
                         statusLegend(color: Pulse.nutrition, label: "Recovering")
-                        statusLegend(color: Pulse.critical, label: "Fatigued")
+                        statusLegend(color: Pulse.energy, label: "Fatigued")
                         statusLegend(color: Pulse.surfaceElevatedFallback, label: "Unknown")
                     }
 
                     Text("Recovery estimates: large muscles 72h, medium 56h, small 48h. Adjusted by volume.")
-                        .font(.pulse(size: 8))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
             }
@@ -69,7 +69,7 @@ struct MuscleFreshnessMap: View {
                 .frame(width: 10, height: 10)
 
             Text(muscle.name)
-                .font(.pulse(size: 10, weight: .semibold))
+                .font(.pulse(.caption))
                 .lineLimit(1)
 
             Spacer()
@@ -86,7 +86,7 @@ struct MuscleFreshnessMap: View {
             .frame(width: 40, height: 6)
 
             Text(muscle.hoursLabel)
-                .font(.pulse(size: 8, weight: .bold, design: .rounded))
+                .font(.pulse(size: 13, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textTertiary)
                 .frame(width: 28, alignment: .trailing)
         }
@@ -95,7 +95,7 @@ struct MuscleFreshnessMap: View {
     private func statusLegend(color: Color, label: String) -> some View {
         HStack(spacing: 3) {
             Circle().fill(color).frame(width: 5, height: 5)
-            Text(label).font(.pulse(size: 7)).foregroundColor(Pulse.textTertiary)
+            Text(label).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
         }
     }
 
@@ -197,7 +197,7 @@ private enum MuscleStatus {
         switch self {
         case .fresh: return Pulse.positive
         case .recovering: return Pulse.nutrition
-        case .fatigued: return Pulse.critical
+        case .fatigued: return Pulse.energy
         case .unknown: return Pulse.surfaceElevatedFallback
         }
     }

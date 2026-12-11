@@ -55,7 +55,7 @@ struct NutritionView: View {
                         HStack {
                             ProgressView()
                             Text("Looking up product…")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .frame(maxWidth: .infinity)
@@ -66,7 +66,7 @@ struct NutritionView: View {
 
                     if let error = vm.lookupError {
                         Text(error)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.warning)
                             .padding(10)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -274,7 +274,7 @@ struct NutritionProgressCard: View {
                 .font(.pulse(size: 13, weight: .bold, design: .monospaced))
                 .foregroundColor(Color(hex: hex))
             Text(label)
-                .font(.pulse(size: 9, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -283,20 +283,20 @@ struct NutritionProgressCard: View {
     var body: some View {
         VStack(spacing: 12) {
             Text(appState.calorieTargetLabel())
-                .font(.caption.weight(.semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
 
             if let tdee = vm.tdeeToday {
                 HStack(spacing: 4) {
                     Image(systemName: "flame.fill")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.warning)
                     Text("Calories out ~\(Int(tdee.total)) kcal (BMR \(Int(tdee.bmr)) + \(Int(tdee.activityKcal)) activity)")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     if let delta = tdeeDelta, abs(delta) >= 50 {
                         Text(delta > 0 ? "+\(Int(delta))" : "\(Int(delta))")
-                            .font(.caption2.weight(.bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(delta > 0 ? Pulse.positive : Pulse.warning)
                     }
                 }
@@ -305,10 +305,10 @@ struct NutritionProgressCard: View {
             if let kcal = vm.adaptiveAdjustmentKcal, let reason = vm.adaptiveAdjustmentReason {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "arrow.triangle.2.circlepath")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.hydration)
                     Text("Target adjusted \(kcal > 0 ? "+" : "")\(Int(kcal)) kcal — \(reason)")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.leading)
                 }
@@ -320,10 +320,10 @@ struct NutritionProgressCard: View {
             if let nudge = vm.recoveryNudge {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "moon.zzz.fill")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.ai)
                     Text(nudge)
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.leading)
                 }
@@ -387,14 +387,14 @@ struct MacroRing: View {
                     .animation(.spring(response: 0.6), value: progress)
                 VStack(spacing: 2) {
                     Text(value)
-                        .font(.headline.bold())
+                        .font(.pulse(size: 20, weight: .bold))
                     Text("/ \(target)")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
             Text(label)
-                .font(.caption.weight(.semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -416,7 +416,7 @@ struct QuickActionBar: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                QuickActionChip(icon: "camera.viewfinder", label: "Photo", color: Pulse.critical, action: onPhoto)
+                QuickActionChip(icon: "camera.viewfinder", label: "Photo", color: Pulse.vitals, action: onPhoto)
                 QuickActionChip(icon: "barcode.viewfinder", label: "Scan", color: Pulse.hydration, action: onScan)
                 QuickActionChip(icon: "doc.text.viewfinder", label: "Label", color: Pulse.ai, action: onLabel)
                 QuickActionChip(icon: "magnifyingglass", label: "Search", color: Pulse.positive, action: onSearch)
@@ -446,11 +446,12 @@ struct QuickActionChip: View {
                         .foregroundColor(color)
                 }
                 Text(label)
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textPrimary)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
+            .frame(minHeight: 44)
             .background(Pulse.surfaceFallback)
             .clipShape(Capsule())
         }
@@ -493,39 +494,39 @@ struct LoggedMealsCard: View {
                 Image(systemName: "checklist")
                     .foregroundColor(Pulse.positive)
                 Text("Today's meals")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text("\(vm.meals.count)")
-                    .font(.caption.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.positive)
             }
 
             VStack(spacing: 6) {
                 ForEach(timeGroups, id: \.name) { group in
-                    Text(LocalizedStringKey(group.name)).font(.caption2.weight(.bold)).foregroundColor(Pulse.textTertiary)
+                    Text(LocalizedStringKey(group.name)).font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
                     ForEach(group.meals) { meal in
                     Button { selectedMeal = meal } label: {
                         HStack(alignment: .top, spacing: 10) {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(meal.food)
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                                     .foregroundColor(Pulse.textPrimary)
                                     .multilineTextAlignment(.leading)
                                 HStack(spacing: 6) {
                                     Text(meal.name)
-                                        .font(.caption2.weight(.semibold))
+                                        .font(.pulse(.caption))
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 2)
                                         .background(Pulse.positive.opacity(0.12))
                                         .foregroundColor(Pulse.positive)
                                         .clipShape(Capsule())
                                     Text("\(meal.loggedAt.formatted(date: .omitted, time: .shortened)) · \(Int(meal.protein))g P · \(Int(meal.calories)) kcal")
-                                        .font(.caption)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                     if meal.fatG > 0 || meal.carbsG > 0 {
                                         Text("· \(Int(meal.fatG))g F · \(Int(meal.carbsG))g C")
-                                            .font(.caption)
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
                                 }
@@ -600,14 +601,14 @@ struct MealNutrientDetailView: View {
                             .font(.title3.weight(.bold))
                         HStack(spacing: 8) {
                             Text(meal.name)
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(.caption))
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
                                 .background(Pulse.positive.opacity(0.12))
                                 .foregroundColor(Pulse.positive)
                                 .clipShape(Capsule())
                             Text(meal.loggedAt.formatted(.dateTime.hour().minute()))
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -616,11 +617,11 @@ struct MealNutrientDetailView: View {
                         ForEach(nutrients, id: \.label) { item in
                             HStack {
                                 Text(item.label)
-                                    .font(.subheadline)
+                                    .font(.pulse(.bodySm))
                                     .foregroundColor(Pulse.textTertiary)
                                 Spacer()
                                 Text("\(formatted(item.value)) \(item.unit)")
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                             }
                             .padding(10)
                             .background(Pulse.surfaceElevatedFallback)
@@ -634,7 +635,7 @@ struct MealNutrientDetailView: View {
                                 .font(.title3)
                                 .foregroundColor(Pulse.textTertiary)
                             Text("Detailed nutrients are available when food is logged via \"Describe a Food\" or photo scan. Manual entries only have protein and calories.")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .multilineTextAlignment(.center)
                         }
@@ -686,20 +687,20 @@ struct MealSuggestionCard: View {
                 Image(systemName: "fork.knife.circle.fill")
                     .foregroundColor(Pulse.positive)
                 Text("What to Eat Next")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text("\(Int(remainingProtein))g protein left")
-                    .font(.caption2.weight(.semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
             if remainingProtein <= 0 {
                 Text("Protein target hit for today — nice work.")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             } else if suggestions.isEmpty {
                 Text("No matching options for your diet preference right now.")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             } else {
                 VStack(spacing: 6) {
@@ -707,9 +708,9 @@ struct MealSuggestionCard: View {
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(option.name)
-                                    .font(.caption.weight(.semibold))
+                                    .font(.pulse(.caption))
                                 Text("\(option.servingNote) · \(Int(option.proteinG))g protein · \(Int(option.calories)) kcal")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                             Spacer()
@@ -747,10 +748,10 @@ struct AISuggestionCard: View {
                 Image(systemName: AIService.shared.providerIcon)
                     .foregroundColor(Pulse.ai)
                 Text("AI Suggestion")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text(AIService.shared.providerName)
-                    .font(.caption2.weight(.semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -760,12 +761,12 @@ struct AISuggestionCard: View {
 
             if let suggestion = vm.aiSuggestion {
                 Text(suggestion)
-                    .font(.subheadline)
+                    .font(.pulse(.bodySm))
                     .foregroundColor(Pulse.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("Ask AI what to eat next based on your remaining protein and calorie goals.")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -776,15 +777,15 @@ struct AISuggestionCard: View {
             } label: {
                 HStack {
                     if vm.isFetchingAI {
-                        ProgressView().tint(.white)
+                        ProgressView().tint(Pulse.onFill)
                         Text("Thinking…")
                     } else {
                         Image(systemName: "sparkles")
                         Text(vm.aiSuggestion == nil ? "Get suggestion" : "Get new suggestion")
                     }
                 }
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(.white)
+                .font(.pulse(size: 15, weight: .semibold))
+                .foregroundColor(Pulse.onFill)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
                 .background(Pulse.ai)
@@ -862,7 +863,7 @@ struct FoodSearchSheet: View {
                             if !favorites.isEmpty {
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text("Favorites ★")
-                                        .font(.caption.weight(.bold))
+                                        .font(.pulse(size: 13, weight: .bold))
                                         .foregroundColor(Pulse.textTertiary)
                                     ForEach(favorites) { fav in
                                         Button {
@@ -873,9 +874,9 @@ struct FoodSearchSheet: View {
                                         } label: {
                                             VStack(alignment: .leading, spacing: 4) {
                                                 Text(fav.brand.isEmpty ? fav.name : "\(fav.brand) — \(fav.name)")
-                                                    .font(.subheadline.weight(.semibold)).foregroundColor(Pulse.textPrimary)
+                                                    .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                                                 Text("\(Int(fav.proteinPer100g))g P · \(Int(fav.caloriesPer100g)) kcal per 100g")
-                                                    .font(.caption).foregroundColor(Pulse.textTertiary)
+                                                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                                             }
                                             .frame(maxWidth: .infinity, alignment: .leading)
                                             .payaCard(padding: 10)
@@ -886,7 +887,7 @@ struct FoodSearchSheet: View {
                             if !vm.recentMeals.isEmpty {
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text("Recent")
-                                        .font(.caption.weight(.bold))
+                                        .font(.pulse(size: 13, weight: .bold))
                                         .foregroundColor(Pulse.textTertiary)
                                     VStack(spacing: 8) {
                                         ForEach(vm.recentMeals.prefix(5)) { meal in
@@ -896,10 +897,10 @@ struct FoodSearchSheet: View {
                                             } label: {
                                                 VStack(alignment: .leading, spacing: 4) {
                                                     Text(meal.name)
-                                                        .font(.subheadline.weight(.semibold))
+                                                        .font(.pulse(size: 15, weight: .semibold))
                                                         .foregroundColor(Pulse.textPrimary)
                                                     Text("\(Int(meal.protein))g P · \(Int(meal.calories)) kcal")
-                                                        .font(.caption)
+                                                        .font(.pulse(.caption))
                                                         .foregroundColor(Pulse.textTertiary)
                                                 }
                                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -913,11 +914,11 @@ struct FoodSearchSheet: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 HStack {
                                     Text("AZE Shortcuts")
-                                        .font(.caption.weight(.bold))
+                                        .font(.pulse(size: 13, weight: .bold))
                                         .foregroundColor(Pulse.textTertiary)
                                     Spacer()
                                     Button("Browse all") { showAzeQuickAdd = true }
-                                        .font(.caption.weight(.semibold))
+                                        .font(.pulse(.caption))
                                 }
                                 VStack(spacing: 8) {
                                     ForEach(azeShortcuts) { food in
@@ -938,10 +939,10 @@ struct FoodSearchSheet: View {
                                                     .frame(width: 20)
                                                 VStack(alignment: .leading, spacing: 2) {
                                                     Text(food.name)
-                                                        .font(.subheadline.weight(.semibold))
+                                                        .font(.pulse(size: 15, weight: .semibold))
                                                         .foregroundColor(Pulse.textPrimary)
                                                     Text("\(food.portionLabel) · \(Int(food.nutrition(grams: food.typicalPortionG).protein))g P")
-                                                        .font(.caption)
+                                                        .font(.pulse(.caption))
                                                         .foregroundColor(Pulse.textTertiary)
                                                 }
                                                 Spacer()
@@ -970,13 +971,13 @@ struct FoodSearchSheet: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     HStack(spacing: 6) {
                                         Text(product.displayName)
-                                            .font(.subheadline.weight(.semibold))
+                                            .font(.pulse(size: 15, weight: .semibold))
                                             .foregroundColor(Pulse.textPrimary)
                                             .lineLimit(2)
                                             .multilineTextAlignment(.leading)
                                         if product.source == "USDA" {
                                             Text("USDA")
-                                                .font(.pulse(size: 8, weight: .bold))
+                                                .font(.pulse(size: 13, weight: .bold))
                                                 .foregroundColor(Pulse.positive)
                                                 .padding(.horizontal, 5)
                                                 .padding(.vertical, 1)
@@ -985,7 +986,7 @@ struct FoodSearchSheet: View {
                                         }
                                     }
                                     Text("\(Int(product.proteinPer100g))g P · \(Int(product.caloriesPer100g)) kcal per 100g")
-                                        .font(.caption)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                     // Sodium/sugar data existed in Open Food
                                     // Facts' response all along, just never
@@ -997,12 +998,12 @@ struct FoodSearchSheet: View {
                                         HStack(spacing: 6) {
                                             if product.isHighSodium {
                                                 Text("High sodium")
-                                                    .font(.pulse(size: 9, weight: .bold))
+                                                    .font(.pulse(size: 13, weight: .bold))
                                                     .foregroundColor(Pulse.warning)
                                             }
                                             if product.isHighSugar {
                                                 Text("High sugar")
-                                                    .font(.pulse(size: 9, weight: .bold))
+                                                    .font(.pulse(size: 13, weight: .bold))
                                                     .foregroundColor(Pulse.warning)
                                             }
                                         }
@@ -1059,10 +1060,10 @@ struct ServingSizeSheet: View {
             ScrollView {
                 VStack(spacing: 16) {
                     Text(product.displayName)
-                        .font(.headline)
+                        .font(.pulse(.headline))
                         .multilineTextAlignment(.center)
                     Text("Serving size (grams)")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     TextField("Grams", value: $vm.servingSizeGrams, format: .number)
                         .keyboardType(.decimalPad)
@@ -1077,14 +1078,14 @@ struct ServingSizeSheet: View {
                         VStack {
                             Text("\(Int(protein))g")
                                 .font(.title3.bold())
-                                .foregroundColor(Pulse.hydration)
-                            Text("Protein").font(.caption).foregroundColor(Pulse.textTertiary)
+                                .foregroundColor(Pulse.hydrationText)
+                            Text("Protein").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         }
                         VStack {
                             Text("\(Int(calories))")
                                 .font(.title3.bold())
                                 .foregroundColor(Pulse.positive)
-                            Text("kcal").font(.caption).foregroundColor(Pulse.textTertiary)
+                            Text("kcal").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         }
                     }
 
@@ -1093,8 +1094,8 @@ struct ServingSizeSheet: View {
                         dismiss()
                     } label: {
                         Text("Log meal")
-                            .font(.headline.weight(.bold))
-                            .foregroundColor(.white)
+                            .font(.pulse(size: 20, weight: .bold))
+                            .foregroundColor(Pulse.onFill)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                             .background(Pulse.positive)
@@ -1136,8 +1137,8 @@ struct ManualLogSheet: View {
                         dismiss()
                     } label: {
                         Text("Log meal")
-                            .font(.headline.weight(.bold))
-                            .foregroundColor(.white)
+                            .font(.pulse(size: 20, weight: .bold))
+                            .foregroundColor(Pulse.onFill)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                             .background(vm.mealFood.isEmpty
@@ -1169,7 +1170,7 @@ struct LabeledField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.caption.weight(.semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
             TextField(label, text: $text)
                 .keyboardType(keyboard)
@@ -1191,7 +1192,7 @@ struct RecentMealsCard: View {
                 Image(systemName: "clock.arrow.circlepath")
                     .foregroundColor(Pulse.textTertiary)
                 Text("Log again")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
             }
             ScrollView(.horizontal, showsIndicators: false) {
@@ -1202,11 +1203,11 @@ struct RecentMealsCard: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(meal.food)
-                                    .font(.caption.weight(.semibold))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textPrimary)
                                     .lineLimit(2)
                                 Text("\(Int(meal.protein))g P · \(Int(meal.calories)) kcal")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                             .frame(width: 130, alignment: .leading)
@@ -1235,7 +1236,7 @@ struct CustomTemplatesCard: View {
                 Image(systemName: "star.fill")
                     .foregroundColor(Pulse.warning)
                 Text("Your saved meals")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
             }
 
@@ -1250,10 +1251,10 @@ struct CustomTemplatesCard: View {
                                     .foregroundColor(Pulse.warning)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(template.name)
-                                        .font(.subheadline.weight(.semibold))
+                                        .font(.pulse(size: 15, weight: .semibold))
                                         .foregroundColor(Pulse.textPrimary)
                                     Text("\(Int(template.protein))g P · \(Int(template.calories)) kcal")
-                                        .font(.caption)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                                 Spacer()
@@ -1265,7 +1266,7 @@ struct CustomTemplatesCard: View {
                             templatePendingDelete = template
                         } label: {
                             Image(systemName: "trash")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(.red)
                                 .frame(width: 44, height: 44)
                         }
@@ -1309,7 +1310,7 @@ struct MealTemplatesCard: View {
                 Image(systemName: "square.grid.2x2")
                     .foregroundColor(Pulse.textTertiary)
                 Text("Quick add")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
             }
 
@@ -1320,10 +1321,10 @@ struct MealTemplatesCard: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(template.name)
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
                             Text("\(Int(template.protein))g P · \(Int(template.calories)) kcal")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1364,20 +1365,20 @@ struct DrinkQuickCard: View {
                         .frame(width: 40, height: 40)
                         .rotationEffect(.degrees(-90))
                     Image(systemName: "drop.fill")
-                        .font(.pulse(size: 12))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.recovery)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Drinks")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                     Text(String(format: "%.1fL / %.1fL", Double(waterMl) / 1000.0, Double(WaterStore.dailyTargetMl) / 1000.0))
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
                 Button { onOpenFull() } label: {
                     Text("Details")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.recovery)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
@@ -1393,11 +1394,13 @@ struct DrinkQuickCard: View {
                         ForEach(DrinkType.allCases) { type in
                             Button { selectedDrink = type } label: {
                                 Image(systemName: type.icon)
-                                    .font(.pulse(size: 11))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(selectedDrink == type ? Pulse.recovery : .secondary)
                                     .frame(width: 28, height: 28)
                                     .background(selectedDrink == type ? Pulse.recovery.opacity(0.12) : Pulse.surfaceElevatedFallback)
                                     .clipShape(Circle())
+                                    .frame(minWidth: 44, minHeight: 44)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(PulsePress())
                         }
@@ -1406,10 +1409,11 @@ struct DrinkQuickCard: View {
                 ForEach([250, 500], id: \.self) { amount in
                     Button { add(amount) } label: {
                         Text("+\(amount)ml")
-                            .font(.pulse(size: 11, weight: .semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.recovery)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 5)
+                            .frame(minHeight: 44)
                             .background(Pulse.recovery.opacity(0.08))
                             .clipShape(Capsule())
                     }

@@ -411,7 +411,7 @@ class AppState {
 
     func energyColor(_ level: Int) -> Color {
         switch level {
-        case 1: return .red
+        case 1: return Pulse.hydration
         case 2: return Pulse.warning
         case 3: return Pulse.positive
         default: return .gray

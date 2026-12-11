@@ -257,7 +257,7 @@ struct ComposerHeaderCard: View {
                 Text(dayName)
                     .font(.subheadline.weight(.semibold))
                 Text(isCustomized ? "Custom composition" : "Using default program")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             Spacer()
@@ -293,20 +293,20 @@ struct ComposerExerciseCard: View {
                         .lineLimit(2)
                     HStack(spacing: 6) {
                         Text(exercise.muscleGroup)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         if exercise.source == .library {
                             Text("Library")
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(.micro))
                                 .padding(.horizontal, 5)
                                 .padding(.vertical, 2)
                                 .background(Pulse.hydration.opacity(0.15))
-                                .foregroundColor(Pulse.hydration)
+                                .foregroundColor(Pulse.hydrationText)
                                 .clipShape(Capsule())
                         }
                         if exercise.isJointSensitive {
                             Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.warning)
                         }
                     }
@@ -317,9 +317,9 @@ struct ComposerExerciseCard: View {
                 VStack(spacing: 4) {
                     Button(action: onMoveUp) {
                         Image(systemName: "chevron.up")
-                            .font(.caption.weight(.bold))
-                            .foregroundColor(canMoveUp ? sessionColor : .secondary.opacity(0.3))
-                            .frame(width: 28, height: 20)
+                            .font(.pulse(.caption))
+                            .foregroundColor(canMoveUp ? sessionColor : Pulse.textDisabled)
+                            .frame(width: 44, height: 44)
                             .background(Pulse.surfaceElevatedFallback)
                             .clipShape(RoundedRectangle(cornerRadius: 5))
                     }
@@ -327,9 +327,9 @@ struct ComposerExerciseCard: View {
                     .accessibilityLabel("Move exercise up")
                     Button(action: onMoveDown) {
                         Image(systemName: "chevron.down")
-                            .font(.caption.weight(.bold))
-                            .foregroundColor(canMoveDown ? sessionColor : .secondary.opacity(0.3))
-                            .frame(width: 28, height: 20)
+                            .font(.pulse(.caption))
+                            .foregroundColor(canMoveDown ? sessionColor : Pulse.textDisabled)
+                            .frame(width: 44, height: 44)
                             .background(Pulse.surfaceElevatedFallback)
                             .clipShape(RoundedRectangle(cornerRadius: 5))
                     }
@@ -353,9 +353,9 @@ struct ComposerExerciseCard: View {
                         Image(systemName: isLinkedWithNext ? "link.circle.fill" : "link")
                         Text(isLinkedWithNext ? "Superset with next — tap to unlink" : "Link with next as superset")
                     }
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(isLinkedWithNext ? .white : Pulse.ai)
-                    .frame(maxWidth: .infinity)
+                    .font(.pulse(.caption))
+                    .foregroundColor(isLinkedWithNext ? Pulse.onFill : Pulse.aiText)
+                    .frame(maxWidth: .infinity, minHeight: 44)
                     .padding(.vertical, 8)
                     .background(isLinkedWithNext ? Pulse.ai : Pulse.ai.opacity(0.1))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -373,7 +373,7 @@ struct ComposerExerciseCard: View {
                         Image(systemName: "slider.horizontal.3")
                         Text("Edit")
                     }
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(sessionColor)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
@@ -385,7 +385,7 @@ struct ComposerExerciseCard: View {
                         Image(systemName: "trash")
                         Text("Remove")
                     }
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(.red)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
@@ -405,9 +405,9 @@ struct ParamPill: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: icon)
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
             Text(label)
-                .font(.pulse(size: 10, weight: .semibold))
+                .font(.pulse(.micro))
                 .monospacedDigit()
         }
         .foregroundColor(Pulse.textTertiary)
@@ -448,12 +448,12 @@ struct ExerciseParamEditor: View {
                     // Rep range
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Rep range")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         HStack(spacing: 8) {
                             HStack {
                                 Text("Min")
-                                    .font(.caption)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                 Stepper("\(exercise.repMin)", value: $exercise.repMin, in: 1...30)
                                     .labelsHidden()
@@ -466,7 +466,7 @@ struct ExerciseParamEditor: View {
 
                             HStack {
                                 Text("Max")
-                                    .font(.caption)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                 Stepper("\(exercise.repMax)", value: $exercise.repMax, in: 1...30)
                                     .labelsHidden()
@@ -503,7 +503,7 @@ struct ExerciseParamEditor: View {
                             Text("Joint-sensitive")
                                 .font(.subheadline.weight(.semibold))
                             Text("Flags for extra caution on flare days")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         Spacer()
@@ -515,7 +515,7 @@ struct ExerciseParamEditor: View {
                     // Notes
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Notes")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         TextField("Form cues, warnings", text: $exercise.notes, axis: .vertical)
                             .lineLimit(2...5)
@@ -558,7 +558,7 @@ struct ParamRow<Control: View>: View {
             Spacer()
             Text(value)
                 .font(.subheadline.weight(.bold))
-                .foregroundColor(Pulse.hydration)
+                .foregroundColor(Pulse.hydrationText)
                 .frame(minWidth: 60, alignment: .trailing)
             control
         }

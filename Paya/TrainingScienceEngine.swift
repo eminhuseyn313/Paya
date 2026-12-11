@@ -138,7 +138,7 @@ enum TrainingScienceEngine {
         case 3:
             return "3×/week full-body gives each muscle group frequency roughly twice a week, which the frequency research favors over a single hard hit."
         case 4:
-            return "4×/week upper/lower lets you train each muscle group twice weekly at more volume per session than full-body allows — the frequency sweet spot once you have four days."
+            return "4×/week upper/lower lets you train each muscle group twice weekly at more volume per session than full-body allows — a good fit once you have four days."
         default:
             return "At \(daysPerWeek)×/week there's enough frequency to specialize by day (push/pull/legs-style) while still hitting everything twice a week."
         }
@@ -147,7 +147,7 @@ enum TrainingScienceEngine {
     private static func experienceRationale(_ experience: ExperienceLevel) -> String {
         switch experience {
         case .beginner:
-            return "As someone newer to training, sets are kept at the plan's baseline and rests a bit longer — technique first, intensity later."
+            return "As someone newer to training, sets are kept at the plan's starting level and rests a bit longer — technique first, intensity later."
         case .intermediate:
             return "Volume and rest are used as written — you're past the point where more sets beat consistent, progressive ones."
         case .advanced:

@@ -483,7 +483,7 @@ struct RestTimerBar: View {
                 // Time — the star of the card, always readable
                 VStack(alignment: .leading, spacing: 1) {
                     Text(isComplete ? "Ready for next set" : "Resting")
-                        .font(.pulse(size: 11, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .lineLimit(1)
                         .fixedSize()
@@ -508,7 +508,7 @@ struct RestTimerBar: View {
                     Image(systemName: "xmark")
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
-                        .frame(width: 36, height: 36)
+                        .frame(width: 44, height: 44)
                         .background(Pulse.surfaceElevatedFallback)
                         .clipShape(Circle())
                 }
@@ -526,9 +526,9 @@ struct RestTimerBar: View {
                     Button { manager.add(-15) } label: {
                         Label("−15", systemImage: "minus")
                             .labelStyle(.titleOnly)
-                            .font(.pulse(size: 13, weight: .bold, design: .rounded).monospacedDigit())
-                            .foregroundColor(Pulse.textTertiary)
-                            .frame(width: 52, height: 32)
+                            .font(.pulse(size: 17, weight: .bold, design: .rounded).monospacedDigit())
+                            .foregroundColor(Pulse.textSecondary)
+                            .frame(width: 72, height: 52)
                             .background(Pulse.surfaceElevatedFallback)
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                     }
@@ -536,9 +536,9 @@ struct RestTimerBar: View {
                     Button { manager.add(15) } label: {
                         Label("+15", systemImage: "plus")
                             .labelStyle(.titleOnly)
-                            .font(.pulse(size: 13, weight: .bold, design: .rounded).monospacedDigit())
+                            .font(.pulse(size: 17, weight: .bold, design: .rounded).monospacedDigit())
                             .foregroundColor(manager.sessionColor)
-                            .frame(width: 52, height: 32)
+                            .frame(width: 72, height: 52)
                             .background(manager.sessionColor.opacity(0.12))
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                     }
@@ -549,17 +549,17 @@ struct RestTimerBar: View {
                     if let peak = manager.peakBPM, let current = hr.currentBPM {
                         HStack(spacing: 6) {
                             Text("\(peak)")
-                                .font(.pulse(size: 12, weight: .bold, design: .rounded).monospacedDigit())
+                                .font(.pulse(.caption).monospacedDigit())
                                 .foregroundColor(Pulse.textTertiary)
                             Image(systemName: "arrow.right")
-                                .font(.pulse(size: 8, weight: .bold))
-                                .foregroundColor(.secondary.opacity(0.6))
+                                .font(.pulse(.micro))
+                                .foregroundColor(Pulse.textTertiary)
                             Text("\(current)")
-                                .font(.pulse(size: 12, weight: .bold, design: .rounded).monospacedDigit())
+                                .font(.pulse(.caption).monospacedDigit())
 
                             if let drop = recoveryDrop, drop > 0 {
                                 Text("↓\(drop)")
-                                    .font(.pulse(size: 11, weight: .bold, design: .rounded).monospacedDigit())
+                                    .font(.pulse(.caption).monospacedDigit())
                                     .foregroundColor(Pulse.positive)
                             }
                         }

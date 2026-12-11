@@ -34,7 +34,7 @@ class LiveHRManager {
             case .two:   return Pulse.positive
             case .three: return Pulse.warning
             case .four:  return Color(hex: "C2410C")
-            case .five:  return Pulse.critical
+            case .five:  return Pulse.vitals
             }
         }
 

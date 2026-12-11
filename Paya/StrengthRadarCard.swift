@@ -46,27 +46,27 @@ struct StrengthRadarCard: View {
                         if !strongest.isEmpty {
                             HStack(spacing: 4) {
                                 Image(systemName: "arrow.up.circle.fill")
-                                    .font(.pulse(size: 10))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.positive)
                                 Text("Strongest: \(strongest)")
-                                    .font(.pulse(size: 10, weight: .semibold))
+                                    .font(.pulse(.micro))
                                     .foregroundColor(Pulse.positive)
                             }
                         }
                         if !weakest.isEmpty {
                             HStack(spacing: 4) {
                                 Image(systemName: "arrow.down.circle.fill")
-                                    .font(.pulse(size: 10))
-                                    .foregroundColor(Pulse.critical)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.warning)
                                 Text("Weakest: \(weakest)")
-                                    .font(.pulse(size: 10, weight: .semibold))
-                                    .foregroundColor(Pulse.critical)
+                                    .font(.pulse(.micro))
+                                    .foregroundColor(Pulse.warning)
                             }
                         }
                     }
 
                     Text("Relative strength across 6 movement patterns. Based on estimated 1RM (Epley). A balanced hexagon means balanced development.")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
@@ -227,10 +227,10 @@ private struct RadarChartView: View {
                     let pt = pointAt(center: center, radius: labelR, angle: angle)
                     VStack(spacing: 1) {
                         Text(axes[i].label)
-                            .font(.pulse(size: 8, weight: .bold))
+                            .font(.pulse(.micro))
                         Text(String(format: "%.0f", axes[i].rawValue))
-                            .font(.pulse(size: 7, weight: .semibold, design: .rounded))
-                            .foregroundColor(Pulse.hydration)
+                            .font(.pulse(.micro))
+                            .foregroundColor(Pulse.hydrationText)
                     }
                     .foregroundColor(Pulse.textTertiary)
                     .position(pt)

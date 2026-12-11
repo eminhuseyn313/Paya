@@ -171,15 +171,15 @@ struct DashboardView: View {
                             }
                             VStack(alignment: .leading, spacing: 1) {
                                 Text("Insights & analytics")
-                                    .font(.pulse(size: 14, weight: .semibold))
+                                    .font(.pulse(.bodySm))
                                     .foregroundColor(Pulse.textPrimary)
                                 Text("Training, nutrition, recovery deep-dives")
-                                    .font(.pulse(size: 11))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                             Spacer()
                             Image(systemName: "chevron.right")
-                                .font(.pulse(size: 12, weight: .semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .padding(14)
@@ -239,7 +239,7 @@ struct DashboardView: View {
                         score: score,
                         band: score >= 80 ? .primed : score >= 60 ? .steady : score >= 40 ? .caution : .recover,
                         drivers: [],
-                        recommendation: "Limited biometric history — check back tomorrow for a baseline-relative score.",
+                        recommendation: "Not enough history yet. Check back tomorrow.",
                         journeyNotes: []
                     ))
                 }
@@ -295,7 +295,7 @@ struct DashboardView: View {
             if let readiness = viewModel.readiness {
                 NotificationManager.shared.scheduleRecoveryPrompt(
                     score: readiness.score,
-                    bandLabel: readiness.band.rawValue,
+                    bandLabel: Pulse.state(.recovery, Double(readiness.score)).label,
                     context: modelContext,
                     profile: appState.profile
                 )
@@ -397,12 +397,7 @@ struct StatusHeader: View {
 
     private var scoreColor: Color {
         guard let score = viewModel.recoveryScore else { return .secondary }
-        switch score {
-        case 80...100: return Pulse.positive
-        case 60..<80:  return Color(hex: "4D7C0F")
-        case 40..<60:  return Pulse.warning
-        default:       return Pulse.critical
-        }
+        return Pulse.scoreTint(.recovery, Double(score))
     }
 
     var body: some View {
@@ -412,7 +407,7 @@ struct StatusHeader: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(appState.greeting + ",")
-                        .font(.pulse(size: 14))
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.textTertiary)
                     Text(appState.profile.name)
                         .font(.pulse(size: 22, weight: .bold))
@@ -439,21 +434,25 @@ struct StatusHeader: View {
                         // Score + band
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
-                                Text(viewModel.readiness != nil ? "Readiness" : "Recovery")
-                                    .font(.pulse(size: 13, weight: .semibold))
-                                if let band = viewModel.readiness?.band {
-                                    Text(band.rawValue)
-                                        .font(.pulse(size: 10, weight: .bold))
-                                        .foregroundColor(Color(hex: band.colorHex))
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 2)
-                                        .background(Color(hex: band.colorHex).opacity(0.12))
-                                        .clipShape(Capsule())
+                                Text("Recovery")
+                                    .font(.pulse(.caption))
+                                if let r = viewModel.readiness {
+                                    let st = Pulse.state(.recovery, Double(r.score))
+                                    HStack(spacing: 4) {
+                                        Image(systemName: st.icon)
+                                        Text(st.label)
+                                    }
+                                    .font(.pulse(size: 13, weight: .bold))
+                                    .foregroundColor(st.textColor)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(st.color.opacity(0.12))
+                                    .clipShape(Capsule())
                                 }
                             }
                             if let rec = viewModel.readiness?.recommendation {
                                 Text(rec)
-                                    .font(.pulse(size: 11))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                     .lineLimit(2)
                             }
@@ -462,7 +461,7 @@ struct StatusHeader: View {
                         Spacer()
 
                         Image(systemName: "chevron.right")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     .padding(12)
@@ -496,7 +495,7 @@ struct StatusHeader: View {
                 Text("\(viewModel.recoveryScore ?? 0)")
                     .font(.pulse(size: 18, weight: .bold, design: .rounded))
                     .monospacedDigit()
-                    .foregroundColor(scoreColor)
+                    .foregroundColor(Pulse.textPrimary)
                     .contentTransition(.numericText())
             }
         }
@@ -529,10 +528,10 @@ struct StatusHeader: View {
     private func biometricChip(icon: String, value: String, color: String) -> some View {
         HStack(spacing: 4) {
             Image(systemName: icon)
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Color(hex: color))
             Text(value)
-                .font(.pulse(size: 10, weight: .semibold))
+                .font(.pulse(.caption))
                 .monospacedDigit()
         }
         .padding(.horizontal, 8)
@@ -548,10 +547,10 @@ struct StatusHeader: View {
             ZStack {
                 Circle()
                     .fill(Pulse.hydration.opacity(0.12))
-                    .frame(width: 34, height: 34)
+                    .frame(width: 44, height: 44)
                 Text(String(appState.profile.name.prefix(1)).uppercased())
                     .font(.pulse(size: 13, weight: .bold))
-                    .foregroundColor(Pulse.hydration)
+                    .foregroundColor(Pulse.hydrationText)
             }
         }
     }
@@ -570,9 +569,9 @@ struct StatusHeader: View {
     private var settingsButton: some View {
         Button(action: onSettings) {
             Image(systemName: "gearshape.fill")
-                .font(.pulse(size: 14))
+                .font(.pulse(.bodySm))
                 .foregroundColor(Pulse.textTertiary)
-                .frame(width: 34, height: 34)
+                .frame(width: 44, height: 44)
                 .background(Pulse.surfaceFallback)
                 .clipShape(Circle())
                 .overlay(Circle().stroke(Color.white.opacity(0.06), lineWidth: 0.5))
@@ -583,9 +582,9 @@ struct StatusHeader: View {
     private var flareDayBadge: some View {
         HStack(spacing: 3) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
             Text("Flare")
-                .font(.pulse(size: 10, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
         }
         .foregroundColor(Pulse.warning)
         .padding(.horizontal, 8)
@@ -633,13 +632,13 @@ struct TodayFocusCard: View {
                                 .font(.pulse(size: 16, weight: .bold))
                                 .foregroundColor(Pulse.textPrimary)
                             Text(day.focus)
-                                .font(.pulse(size: 12, weight: .medium))
+                                .font(.pulse(.caption))
                                 .foregroundColor(day.color)
                         }
                         Spacer()
                         Text("Start")
                             .font(.pulse(size: 13, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(Pulse.onFill)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 8)
                             .background(day.color)
@@ -658,7 +657,7 @@ struct TodayFocusCard: View {
                                 .font(.pulse(size: 16, weight: .bold))
                                 .foregroundColor(Pulse.textPrimary)
                             Text("Recovery + nutrition focus")
-                                .font(.pulse(size: 12))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         Spacer()
@@ -673,7 +672,7 @@ struct TodayFocusCard: View {
                     HStack(spacing: 6) {
                         ForEach(exercises, id: \.self) { name in
                             Text(shortName(name))
-                                .font(.pulse(size: 10, weight: .semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
@@ -693,17 +692,17 @@ struct TodayFocusCard: View {
                 ForEach(Array(actions.prefix(2))) { action in
                     HStack(spacing: 8) {
                         Image(systemName: action.icon)
-                            .font(.pulse(size: 11))
+                            .font(.pulse(.caption))
                             .foregroundColor(action.color)
                             .frame(width: 22, height: 22)
                             .background(action.color.opacity(0.1))
                             .clipShape(RoundedRectangle(cornerRadius: 6))
                         Text(action.title)
-                            .font(.pulse(size: 12, weight: .semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                         Spacer()
                         Text(action.domain)
-                            .font(.pulse(size: 8, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(action.color)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 2)
@@ -754,9 +753,9 @@ struct TodayFocusCard: View {
         if let sleep = lastHealth?.sleepHours, sleep < 6 {
             result.append(DailyAction(
                 icon: "moon.fill",
-                title: "Low sleep — reduce intensity",
-                detail: String(format: "%.1fh sleep. Drop volume ~20%%.", sleep),
-                color: Pulse.critical,
+                title: "Short night. Consider a lighter session.",
+                detail: String(format: "%.1fh sleep. About 20%% less volume may help.", sleep),
+                color: Pulse.hydration,
                 priority: 1,
                 domain: "recovery"
             ))
@@ -773,7 +772,7 @@ struct TodayFocusCard: View {
                 result.append(DailyAction(
                     icon: "fork.knife",
                     title: "Front-load protein today",
-                    detail: String(format: "%.0fg deficit yesterday.", deficit),
+                    detail: String(format: "%.0fg short on protein yesterday.", deficit),
                     color: Pulse.hydration,
                     priority: 2,
                     domain: "nutrition"
@@ -929,7 +928,7 @@ struct VitalsStrip: View {
                             .animation(PayaAnimation.dataChange, value: prog)
                     }
                     Image(systemName: icon)
-                        .font(.pulse(size: progress != nil ? 10 : 13))
+                        .font(.pulse(size: 13))
                         .foregroundColor(Color(hex: color))
                 }
                 .frame(height: 32)
@@ -941,13 +940,13 @@ struct VitalsStrip: View {
                         .foregroundColor(Pulse.textPrimary)
                     if !unit.isEmpty {
                         Text(unit)
-                            .font(.pulse(size: 9, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
 
                 Text(label)
-                    .font(.pulse(size: 9))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .frame(maxWidth: .infinity)
@@ -983,10 +982,10 @@ struct RecoveryBrief: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
                     Image(systemName: "heart.text.clipboard")
-                        .font(.pulse(size: 11))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.positive)
                     Text("Recovery notes")
-                        .font(.pulse(size: 13, weight: .semibold))
+                        .font(.pulse(.caption))
                 }
 
                 ForEach(items, id: \.title) { item in
@@ -997,9 +996,9 @@ struct RecoveryBrief: View {
                             .padding(.top, 5)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(item.title)
-                                .font(.pulse(size: 12, weight: .semibold))
+                                .font(.pulse(.caption))
                             Text(item.detail)
-                                .font(.pulse(size: 11))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -1062,20 +1061,20 @@ struct FlareAlertBanner: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: assessment.level.icon)
-                .font(.pulse(size: 12))
+                .font(.pulse(.caption))
                 .foregroundColor(assessment.level.color)
-            Text("Flare risk \(assessment.level.displayName.lowercased())")
-                .font(.pulse(size: 12, weight: .semibold))
+            Text("Flare outlook: \(assessment.level.displayName.lowercased())")
+                .font(.pulse(.caption))
                 .foregroundColor(assessment.level.color)
             Text("·")
                 .foregroundColor(Pulse.textTertiary)
             Text(assessment.recommendation)
-                .font(.pulse(size: 11))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .lineLimit(1)
             Spacer()
             Image(systemName: "chevron.right")
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .padding(.horizontal, 12)
@@ -1107,22 +1106,22 @@ struct WeekSummary: View {
             // Header
             HStack(spacing: 6) {
                 Image(systemName: "calendar")
-                    .font(.pulse(size: 11))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.hydration)
                 Text("This week")
-                    .font(.pulse(size: 13, weight: .semibold))
+                    .font(.pulse(.caption))
                 Spacer()
                 if viewModel.weekStreak > 1 {
                     HStack(spacing: 3) {
                         Image(systemName: "flame.fill")
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                         Text("\(viewModel.weekStreak)w streak")
-                            .font(.pulse(size: 10, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                     }
-                    .foregroundColor(Pulse.critical)
+                    .foregroundColor(Pulse.energyText)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
-                    .background(Pulse.critical.opacity(0.08))
+                    .background(Pulse.energy.opacity(0.12))
                     .clipShape(Capsule())
                 }
             }
@@ -1187,7 +1186,7 @@ struct WeekSummary: View {
                 .monospacedDigit()
                 .foregroundColor(color)
             Text(label)
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -1211,15 +1210,15 @@ extension DashboardView {
                         .font(.pulse(size: 24))
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Morning check-in")
-                            .font(.pulse(size: 13, weight: .semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                         Text("Rate body, energy & sleep — adjusts training loads")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 12)
@@ -1246,7 +1245,7 @@ extension DashboardView {
             NavigationStack {
                 VStack(spacing: 20) {
                     Text("Log body weight")
-                        .font(.headline)
+                        .font(.pulse(.headline))
                         .padding(.top, 20)
                     HStack {
                         TextField("Weight", text: $weightInput)
@@ -1263,8 +1262,8 @@ extension DashboardView {
                     .padding(.horizontal, 40)
                     Button(action: onSave) {
                         Text("Save")
-                            .font(.headline.weight(.bold))
-                            .foregroundColor(.white)
+                            .font(.pulse(size: 17, weight: .bold))
+                            .foregroundColor(Pulse.onFill)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                             .background(weightInput.isEmpty ? Color.secondary.opacity(0.5) : Pulse.positive)

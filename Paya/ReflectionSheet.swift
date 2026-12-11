@@ -148,9 +148,10 @@ struct ReflectionSheet: View {
                     } label: {
                         Text("Save reflection")
                             .font(.headline.weight(.bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(Pulse.onFill)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 15)
+                            .frame(minHeight: 44)
                             .background(hasAnyData ? Pulse.positive : Color.secondary.opacity(0.4))
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
@@ -161,10 +162,11 @@ struct ReflectionSheet: View {
                         dismiss()
                     } label: {
                         Text("Skip")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textTertiary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
+                            .frame(minHeight: 44)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -270,13 +272,13 @@ struct SessionHeaderStrip: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(SessionTitle.name(for: session))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                     .lineLimit(1)
                 Text(
                     "\(session.durationMinutes)m · \(totalSets) sets · \(Int(vol))\(unit)"
                     + (session.hrRecovery60.map { " · HRR \($0)↓" } ?? "")
                 )
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
@@ -297,8 +299,8 @@ struct RPESection: View {
         switch value {
         case 1...3:  return Pulse.positive
         case 4...6:  return Pulse.warning
-        case 7...8:  return Color(hex: "C2410C")
-        default:     return Pulse.critical
+        case 7...8:  return Pulse.energy
+        default:     return Pulse.vitals
         }
     }
 
@@ -318,11 +320,11 @@ struct RPESection: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("How hard did it feel?")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if let r = rpe {
                     Text(verbatim: "\(r) · \(Tr.t(labelForRPE(r)))")
-                        .font(.caption.weight(.bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(colorForRPE(r))
                 }
             }
@@ -343,10 +345,11 @@ struct RPESection: View {
                                 Haptics.light()
                             } label: {
                                 Text("\(value)")
-                                    .font(.subheadline.weight(.bold))
-                                    .foregroundColor(rpe == value ? .white : .primary)
+                                    .font(.pulse(size: 15, weight: .bold))
+                                    .foregroundColor(rpe == value ? Pulse.onFill : .primary)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
+                                    .frame(minHeight: 44)
                                     .background(rpe == value
                                         ? colorForRPE(value)
                                         : Pulse.surfaceElevatedFallback)
@@ -359,15 +362,15 @@ struct RPESection: View {
 
             HStack {
                 Text("Easy")
-                    .font(.pulse(size: 9, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
                 Spacer()
                 Text("Moderate")
-                    .font(.pulse(size: 9, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
                 Spacer()
                 Text("Max")
-                    .font(.pulse(size: 9, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
             }
             .padding(.horizontal, 4)
@@ -390,7 +393,7 @@ struct EnergyAfterSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Energy after session")
-                .font(.subheadline.weight(.semibold))
+                .font(.pulse(size: 15, weight: .semibold))
 
             HStack(spacing: 8) {
                 ForEach(options, id: \.id) { option in
@@ -407,13 +410,14 @@ struct EnergyAfterSection: View {
                                     ? .white
                                     : Color(hex: option.color))
                             Text(Tr.t(option.label))
-                                .font(.caption.weight(.bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
-                                .foregroundColor(energy == option.id ? .white : .primary)
+                                .foregroundColor(energy == option.id ? Pulse.onFill : .primary)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
+                        .frame(minHeight: 44)
                         .background(energy == option.id
                             ? Color(hex: option.color)
                             : Pulse.surfaceElevatedFallback)
@@ -436,7 +440,7 @@ struct TagSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(Tr.t(title))
-                .font(.subheadline.weight(.semibold))
+                .font(.pulse(size: 15, weight: .semibold))
 
             FlowLayout(spacing: 6) {
                 ForEach(tags) { tag in
@@ -452,13 +456,14 @@ struct TagSection: View {
                         HStack(spacing: 4) {
                             if isSelected {
                                 Image(systemName: "checkmark")
-                                    .font(.pulse(size: 9, weight: .bold))
+                                    .font(.pulse(size: 13, weight: .bold))
                             }
                             Text(Tr.t(tag.label))
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(size: 13, weight: .semibold))
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
+                        .frame(minHeight: 44)
                         .background(isSelected
                             ? Color(hex: tag.color)
                             : Color(hex: tag.color).opacity(0.10))
@@ -485,7 +490,7 @@ struct NotesSection: View {
             if showNotes {
                 HStack {
                     Text("Notes")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                     Spacer()
                     Button {
                         withAnimation(.spring(response: 0.3)) {
@@ -511,7 +516,7 @@ struct NotesSection: View {
                     HStack {
                         Image(systemName: "plus.circle")
                         Text("Add notes (optional)")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                     }
                     .foregroundColor(Pulse.textTertiary)

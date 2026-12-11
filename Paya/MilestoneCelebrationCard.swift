@@ -36,7 +36,7 @@ struct MilestoneCelebrationCard: View {
                             .foregroundColor(Pulse.textPrimary)
                         Spacer()
                         Text("\(recentAchievements.count) new")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.nutrition)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
@@ -55,9 +55,9 @@ struct MilestoneCelebrationCard: View {
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "square.and.arrow.up")
-                                .font(.pulse(size: 11, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                             Text("Share your wins")
-                                .font(.pulse(size: 11, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                         }
                         .foregroundColor(Pulse.nutrition)
                         .frame(maxWidth: .infinity)
@@ -91,26 +91,26 @@ struct MilestoneCelebrationCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(achievement.title)
-                        .font(.pulse(size: 12, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                     if isNew(achievement) {
                         Text("NEW")
-                            .font(.pulse(size: 7, weight: .black))
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 4)
-                            .padding(.vertical, 1)
-                            .background(Pulse.critical)
+                            .font(.pulse(size: 13, weight: .black))
+                            .foregroundColor(Pulse.onFill)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Pulse.energy)
                             .clipShape(Capsule())
                     }
                 }
                 Text(achievement.subtitle)
-                    .font(.pulse(size: 10))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
             Spacer(minLength: 0)
 
             Text(daysSince(achievement.earnedAt))
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .padding(8)
@@ -154,7 +154,7 @@ struct MilestoneCelebrationCard: View {
                     Text("Paya")
                         .font(.pulse(size: 24, weight: .black))
                     Text("\(recentAchievements.count) achievements unlocked")
-                        .font(.pulse(size: 12, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
@@ -176,7 +176,7 @@ struct MilestoneCelebrationCard: View {
                             Text(a.title)
                                 .font(.pulse(size: 13, weight: .bold))
                             Text(a.subtitle)
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         Spacer()

@@ -31,7 +31,7 @@ struct NarrativeCard: View {
             ProgressView()
                 .tint(Pulse.ai)
             Text("Reading today's signals…")
-                .font(.pulse(size: 12, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
             Spacer()
         }
@@ -50,16 +50,16 @@ struct NarrativeCard: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 6) {
                         Image(systemName: "sparkles")
-                            .font(.pulse(size: 11))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.ai)
                         Text("Today's story")
-                            .font(.pulse(size: 11, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textTertiary)
                             .textCase(.uppercase)
                         Spacer()
                         if narrative.sourceCount > 1 {
                             Text("from \(narrative.sourceCount) signals")
-                                .font(.pulse(size: 10, weight: .medium))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -76,7 +76,7 @@ struct NarrativeCard: View {
 
                         VStack(alignment: .leading, spacing: 3) {
                             Text(narrative.headline.source)
-                                .font(.pulse(size: 10, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Color(hex: narrative.headline.colorHex))
                                 .textCase(.uppercase)
                             Text(narrative.headline.text)
@@ -89,7 +89,7 @@ struct NarrativeCard: View {
 
                         if !narrative.supporting.isEmpty {
                             Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                                .font(.pulse(size: 11, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textTertiary)
                                 .padding(.top, 2)
                         }
@@ -104,16 +104,16 @@ struct NarrativeCard: View {
                     ForEach(narrative.supporting) { point in
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: point.icon)
-                                .font(.pulse(size: 12))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Color(hex: point.colorHex))
                                 .frame(width: 20)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(point.source)
-                                    .font(.pulse(size: 9, weight: .bold))
+                                    .font(.pulse(size: 13, weight: .bold))
                                     .foregroundColor(Pulse.textTertiary)
                                     .textCase(.uppercase)
                                 Text(point.text)
-                                    .font(.pulse(size: 12, weight: .medium))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -122,7 +122,7 @@ struct NarrativeCard: View {
                 }
             } else if !narrative.supporting.isEmpty {
                 Text("+\(narrative.supporting.count) more signal\(narrative.supporting.count == 1 ? "" : "s") — tap to expand")
-                    .font(.pulse(size: 10, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.top, 8)
             }

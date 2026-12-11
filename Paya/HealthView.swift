@@ -113,20 +113,20 @@ struct AppleHealthCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Image(systemName: "heart.fill")
-                    .foregroundColor(.red)
+                    .foregroundColor(Pulse.vitals)
                 Text("Apple Health")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if vm.healthKitAuthorized {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundColor(Pulse.positive)
-                        .font(.caption)
+                        .font(.pulse(.caption))
                 }
             }
 
             if !vm.healthKitAuthorized {
-                Text("Enable Apple Health to see your sleep, HR, HRV, and steps here.")
-                    .font(.caption)
+                Text("Turn on Apple Health to see your sleep, heart rate and steps here.")
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.vertical, 10)
             } else {
@@ -141,7 +141,7 @@ struct AppleHealthCard: View {
                         icon: "heart.fill",
                         label: "Resting HR",
                         value: vm.applHealthRestingHR.map { "\($0)" } ?? "—",
-                        color: Pulse.critical
+                        color: Pulse.vitals
                     )
                     HealthMetricCard(
                         icon: "waveform.path.ecg",
@@ -159,7 +159,7 @@ struct AppleHealthCard: View {
                         icon: "speaker.wave.2.fill",
                         label: "Avg Noise",
                         value: vm.applHealthAvgNoiseDb.map { "\(Int($0))dB" } ?? "—",
-                        color: (vm.applHealthAvgNoiseDb ?? 0) >= 70 ? Pulse.critical : Color(hex: "6B7280")
+                        color: (vm.applHealthAvgNoiseDb ?? 0) >= 70 ? Pulse.warning : Color(hex: "6B7280")
                     )
                 }
             }
@@ -181,9 +181,9 @@ struct HealthMetricCard: View {
                 .foregroundColor(color)
             VStack(alignment: .leading, spacing: 2) {
                 Text(value)
-                    .font(.subheadline.weight(.bold))
+                    .font(.pulse(size: 15, weight: .bold))
                 Text(label)
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             Spacer()
@@ -217,12 +217,12 @@ struct FlareDayToggle: View {
                         : Pulse.positive)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(appState.isFlareDay ? "Flare day" : "No flare")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Text(appState.isFlareDay
                          ? "Weights reduced 25% · Tap to clear"
                          : "Tap if you feel a flare coming on")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
@@ -249,11 +249,11 @@ struct JointPainCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Joint pain")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text("\(Int(painLevel))/10")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundColor(painColor)
+                    .font(.pulse(size: 15, weight: .bold))
+                    .foregroundColor(Pulse.text(on: painColor))
             }
             Slider(value: $painLevel, in: 0...10, step: 1) { editing in
                 if !editing {
@@ -262,8 +262,8 @@ struct JointPainCard: View {
             }
             .tint(painColor)
             if painLevel >= 4 {
-                Text("Factored into today's flare risk — check Home for the updated assessment.")
-                    .font(.caption2)
+                Text("A flare may be more likely today. Check Home for the update.")
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
         }
@@ -297,11 +297,11 @@ struct SleepTrackerCard: View {
                 Image(systemName: "moon.zzz.fill")
                     .foregroundColor(Pulse.ai)
                 Text("Sleep last night")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text(String(format: "%.1fh", sleepHours))
-                    .font(.subheadline.weight(.bold))
-                    .foregroundColor(Pulse.ai)
+                    .font(.pulse(size: 15, weight: .bold))
+                    .foregroundColor(Pulse.aiText)
             }
             Slider(value: $sleepHours, in: 3...10, step: 0.5) { editing in
                 if !editing {
@@ -340,10 +340,10 @@ struct WaterIntakeCard: View {
                 Image(systemName: "drop.fill")
                     .foregroundColor(Pulse.recovery)
                 Text("Liquid")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text("\(liters) / \(String(format: "%.1fL", Double(WaterStore.dailyTargetMl) / 1000.0))")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -372,11 +372,11 @@ struct WaterIntakeCard: View {
                                               : Pulse.surfaceElevatedFallback)
                                         .frame(width: 36, height: 36)
                                     Image(systemName: type.icon)
-                                        .font(.pulse(size: 12))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(selectedDrink == type ? Color(hex: type.colorHex) : .secondary)
                                 }
                                 Text(type.displayName)
-                                    .font(.pulse(size: 8, weight: selectedDrink == type ? .bold : .medium))
+                                    .font(.pulse(size: 13, weight: selectedDrink == type ? .bold : .medium))
                                     .foregroundColor(selectedDrink == type ? .primary : .secondary)
                                     .lineLimit(1)
                             }
@@ -393,15 +393,15 @@ struct WaterIntakeCard: View {
                     ForEach(selectedDrink.components, id: \.label) { comp in
                         HStack(spacing: 3) {
                             Image(systemName: comp.icon)
-                                .font(.pulse(size: 8))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Color(hex: comp.hex))
                             Text("\(comp.value)")
-                                .font(.pulse(size: 9, weight: .semibold))
+                                .font(.pulse(.caption))
                         }
                     }
                     Spacer()
                     Text("per 250ml")
-                        .font(.pulse(size: 8))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -415,10 +415,10 @@ struct WaterIntakeCard: View {
                     } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "plus.circle.fill")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                             Text("\(amount)ml")
                         }
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(btnColor)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
@@ -429,8 +429,8 @@ struct WaterIntakeCard: View {
             }
 
             if caffeineMg >= 50 {
-                Text("~\(Int(caffeineMg))mg caffeine today from logged coffee/tea — worth noting if sleep or HRV looks off tonight.")
-                    .font(.caption2)
+                Text("About \(Int(caffeineMg))mg of caffeine today. It may change how you sleep tonight.")
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
         }
@@ -459,7 +459,7 @@ struct EnergyLevelCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Energy level")
-                .font(.subheadline.weight(.semibold))
+                .font(.pulse(size: 15, weight: .semibold))
             HStack(spacing: 8) {
                 ForEach(1...3, id: \.self) { level in
                     Button {
@@ -467,7 +467,7 @@ struct EnergyLevelCard: View {
                         Haptics.light()
                     } label: {
                         Text(appState.energyLabel(level))
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
                             .background(vm.todaysLog?.energyLevel == level
@@ -495,7 +495,7 @@ struct NotesCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Notes")
-                .font(.subheadline.weight(.semibold))
+                .font(.pulse(size: 15, weight: .semibold))
             TextField("Symptoms, thoughts, observations", text: $notesText, axis: .vertical)
                 .lineLimit(3...6)
                 .padding(10)
@@ -522,10 +522,10 @@ struct SupplementAdviceCard: View {
                 Image(systemName: AIService.shared.providerIcon)
                     .foregroundColor(Pulse.ai)
                 Text("Health advice")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text(AIService.shared.providerName)
-                    .font(.caption2.weight(.semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -534,11 +534,11 @@ struct SupplementAdviceCard: View {
             }
             if let advice = vm.supplementAdvice {
                 Text(advice)
-                    .font(.subheadline)
+                    .font(.pulse(.bodySm))
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("Get AI advice based on today's pain, sleep, and energy.")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             Button {
@@ -548,14 +548,14 @@ struct SupplementAdviceCard: View {
             } label: {
                 HStack {
                     if vm.isFetchingAI {
-                        ProgressView().tint(.white)
+                        ProgressView().tint(Pulse.onFill)
                     } else {
                         Image(systemName: "sparkles")
                         Text(vm.supplementAdvice == nil ? "Get advice" : "New advice")
                     }
                 }
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(.white)
+                .font(.pulse(size: 15, weight: .semibold))
+                .foregroundColor(Pulse.onFill)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
                 .background(Pulse.ai)
@@ -564,7 +564,7 @@ struct SupplementAdviceCard: View {
             .disabled(vm.isFetchingAI)
 
             Text("Not medical advice. Consult your doctor.")
-                .font(.caption2)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .center)
         }

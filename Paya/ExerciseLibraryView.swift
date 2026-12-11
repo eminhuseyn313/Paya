@@ -61,11 +61,11 @@ struct ExerciseLibraryView: View {
                 HStack {
                     if let error = db.loadError {
                         Label(error, systemImage: "exclamationmark.triangle")
-                            .font(.caption)
-                            .foregroundColor(Pulse.critical)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.criticalText)
                     } else {
                         Text("\(results.count) exercise\(results.count == 1 ? "" : "s")")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(size: 13, weight: .semibold))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     Spacer()
@@ -75,8 +75,8 @@ struct ExerciseLibraryView: View {
                             Haptics.light()
                         } label: {
                             Text("Clear all")
-                                .font(.caption.weight(.semibold))
-                                .foregroundColor(Pulse.hydration)
+                                .font(.pulse(size: 13, weight: .semibold))
+                                .foregroundColor(Pulse.aiText)
                         }
                     }
                 }
@@ -172,13 +172,14 @@ struct RecommendedToggleRow: View {
                     Image(systemName: db.showOnlyRecommended
                           ? "star.fill"
                           : "star")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                     Text(db.showOnlyRecommended ? "Recommended only" : "Show all exercises")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(size: 13, weight: .semibold))
                 }
-                .foregroundColor(db.showOnlyRecommended ? .white : .primary)
+                .foregroundColor(db.showOnlyRecommended ? Pulse.onFill : .primary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
+                .frame(minHeight: 44)
                 .background(db.showOnlyRecommended
                     ? Pulse.warning
                     : Pulse.surfaceFallback)
@@ -189,7 +190,7 @@ struct RecommendedToggleRow: View {
                 Text(db.showOnlyRecommended
                      ? "\(db.recommendedCount) essentials"
                      : "\(db.totalCuratedCount) total")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -298,14 +299,14 @@ struct ChipLabel: View {
     var body: some View {
         HStack(spacing: 4) {
             Text(text)
-                .font(.caption.weight(.semibold))
+                .font(.pulse(size: 13, weight: .semibold))
             Image(systemName: "chevron.down")
-                .font(.pulse(size: 8, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
         }
-        .foregroundColor(isActive ? .white : Pulse.textPrimary)
+        .foregroundColor(isActive ? Pulse.onFill : Pulse.textPrimary)
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(isActive ? Pulse.hydration : Pulse.surfaceFallback)
+        .background(isActive ? Pulse.ai : Pulse.surfaceFallback)
         .clipShape(Capsule())
     }
 }
@@ -334,18 +335,18 @@ struct ExerciseRow: View {
                     HStack(spacing: 4) {
                         if exercise.isRecommended {
                             Image(systemName: "star.fill")
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.warning)
                         }
                         Text(exercise.name)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                             .multilineTextAlignment(.leading)
                             .lineLimit(2)
                     }
 
                     Text(exercise.primaryMusclesLabel)
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .lineLimit(1)
 
@@ -353,7 +354,7 @@ struct ExerciseRow: View {
                         LevelBadge(level: exercise.level)
                         if let eq = exercise.equipment {
                             Text(eq.capitalized)
-                                .font(.pulse(size: 9, weight: .semibold))
+                                .font(.pulse(.caption))
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
                                 .background(Pulse.surfaceElevatedFallback)
@@ -367,11 +368,11 @@ struct ExerciseRow: View {
 
                 if isAdded {
                     Label(Tr.t("In today's workout"), systemImage: "checkmark.circle.fill")
-                        .font(.pulse(size: 10, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.positive)
                 } else {
                     Image(systemName: "chevron.right")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -381,7 +382,7 @@ struct ExerciseRow: View {
         .overlay(alignment: .topTrailing) {
             Button { showMuscles = true } label: {
                 Image(systemName: "figure.arms.open")
-                    .font(.pulse(size: 14))
+                    .font(.pulse(.bodySm))
                     .foregroundColor(Pulse.ai)
                     .frame(width: 44, height: 44)
             }
@@ -401,14 +402,14 @@ struct LevelBadge: View {
         switch level.lowercased() {
         case "beginner":     return Pulse.positive
         case "intermediate": return Pulse.warning
-        case "expert":       return Pulse.critical
+        case "expert":       return Pulse.energy
         default:             return .secondary
         }
     }
 
     var body: some View {
         Text(level.capitalized)
-            .font(.pulse(size: 9, weight: .bold))
+            .font(.pulse(size: 13, weight: .bold))
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(color.opacity(0.15))
@@ -431,16 +432,16 @@ struct LibraryEmptyState: View {
                 ProgressView()
                     .scaleEffect(1.4)
                 Text("Loading exercises…")
-                    .font(.headline)
+                    .font(.pulse(.headline))
                     .foregroundColor(Pulse.textTertiary)
             } else if hasError {
                 Image(systemName: "exclamationmark.triangle")
                     .font(.pulse(size: 44))
                     .foregroundColor(Pulse.textTertiary)
                 Text("Couldn't load exercises")
-                    .font(.headline)
+                    .font(.pulse(.headline))
                 Text("Make sure exercises.json is added to the Paya target in Xcode.")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
@@ -449,9 +450,9 @@ struct LibraryEmptyState: View {
                     .font(.pulse(size: 44))
                     .foregroundColor(Pulse.textTertiary)
                 Text("No exercises match")
-                    .font(.headline)
+                    .font(.pulse(.headline))
                 Text("Try clearing some filters, or toggle 'Show all exercises'.")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)

@@ -39,8 +39,8 @@ struct WorkoutShareCard: View {
                         .foregroundColor(.white)
                     Spacer()
                     Text(dateText)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(.white.opacity(0.6))
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.textTertiary)
                 }
                 .padding(.top, 30)
 
@@ -72,7 +72,7 @@ struct WorkoutShareCard: View {
                     if !volumeUnit.isEmpty {
                         Text(volumeUnit)
                             .font(.system(size: 14, weight: .semibold))
-                            .foregroundColor(.white.opacity(0.7))
+                            .foregroundColor(Pulse.textSecondary)
                             .padding(.top, 2)
                     }
                 }
@@ -103,7 +103,7 @@ struct WorkoutShareCard: View {
                 if !title.isEmpty {
                     Text(title)
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(.white.opacity(0.6))
+                        .foregroundColor(Pulse.textTertiary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .padding(.top, 10)
@@ -120,7 +120,7 @@ struct WorkoutShareCard: View {
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
             Text(value).font(.system(size: 20, weight: .bold, design: .rounded)).foregroundColor(.white)
-            Text(label).font(.system(size: 11, weight: .medium)).foregroundColor(.white.opacity(0.65))
+            Text(label).font(.system(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)

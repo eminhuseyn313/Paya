@@ -29,9 +29,9 @@ struct MicronutrientChips: View {
                     ForEach(chips, id: \.label) { chip in
                         VStack(spacing: 2) {
                             Text(String(format: chip.value < 10 ? "%.1f" : "%.0f", chip.value))
-                                .font(.caption.weight(.bold))
+                                .font(.pulse(size: 13, weight: .bold))
                             Text("\(chip.label) (\(chip.unit))")
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .padding(.horizontal, 10)

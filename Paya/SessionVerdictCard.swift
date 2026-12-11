@@ -155,7 +155,7 @@ struct SessionVerdictCard: View {
             HStack(spacing: 6) {
                 Image(systemName: "text.badge.checkmark").foregroundColor(Pulse.textTertiary)
                 Text("SESSION VERDICT")
-                    .font(.pulse(size: 10, weight: .bold))
+                    .font(.pulse(.micro))
                     .tracking(1.2)
                     .foregroundColor(Pulse.textTertiary)
                 Spacer(minLength: 0)
@@ -237,7 +237,7 @@ struct SessionVerdictCard: View {
                 Image(systemName: "text.badge.checkmark")
                     .foregroundColor(accent)
                 Text("SESSION VERDICT")
-                    .font(.pulse(size: 10, weight: .bold))
+                    .font(.pulse(.micro))
                     .tracking(1.2)
                     .foregroundColor(Pulse.textTertiary)
                 Spacer(minLength: 0)
@@ -253,7 +253,7 @@ struct SessionVerdictCard: View {
                     ForEach(v.bullets) { b in
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: icon(b.metric))
-                                .font(.pulse(size: 12, weight: .semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(accent)
                                 .frame(width: 20, height: 20)
                             Text(b.text)
@@ -270,7 +270,7 @@ struct SessionVerdictCard: View {
             if let line = effortLine {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: "checkmark.seal.fill")
-                        .font(.pulse(size: 12, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(accent)
                         .frame(width: 20, height: 20)
                     Text(line)
@@ -291,7 +291,7 @@ struct SessionVerdictCard: View {
                         let e = SessionVerdictEngine.explanation(for: m)
                         HStack(spacing: 4) {
                             Text(e.title)
-                                .font(.pulse(size: 11, weight: .semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                             CardInfoButton(title: e.title, explanation: e.body)
                         }
@@ -320,16 +320,16 @@ struct SessionVerdictCard: View {
             if let note = v.dataNote {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "info.circle")
-                        .font(.pulse(size: 11))
+                        .font(.pulse(.caption))
                     Text(note)
-                        .font(.pulse(size: 11))
+                        .font(.pulse(.caption))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .foregroundColor(Pulse.textTertiary)
             }
 
             Text("These notes describe patterns in your own logged data; they are not medical advice and do not prove cause and effect.")
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
