@@ -8,9 +8,9 @@ p,li{color:var(--fg)}.mut{color:var(--mut);font-size:14px}a{color:var(--ac)}
 table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:rgba(127,127,127,.08)}
 </style></head><body><main>
 <h1>Paya Privacy Policy</h1>
-<p class="mut">Effective 14 November 2026 · Last updated 14 November 2026</p>
+<p class="mut">Effective 14 November 2026 · Last updated 11 December 2026</p>
 <p>Paya is a training, nutrition and health-tracking app for iPhone and Apple Watch. This policy explains what we collect, why, who else receives it, how long we keep it, and the choices you have. We wrote it to be read, not skimmed past.</p>
-<p><strong>Plain-language summary.</strong> Your data lives on your device first. If you create an account, a backup copy is stored in our cloud database so you can restore it on a new phone. We do not sell your data, we do not show ads, and we do not use third-party analytics or tracking. Paya is a wellness tool, not a medical device.</p>
+<p><strong>Plain-language summary.</strong> Your data lives on your device first. If you create an account, a backup copy is stored in our cloud database so you can restore it on a new phone. We do not sell your data, we do not show ads, and we do not use third-party analytics or tracking. Optional AI features send limited information to Google Gemini through our server, but only after you tap Allow. Paya is a wellness tool, not a medical device.</p>
 
 <h2>1. Who we are</h2>
 <p>Paya is developed and operated by Emin Huseynzade (the "Developer", "we"). Contact for all privacy matters: <a href="mailto:eminhuseyn313@gmail.com">eminhuseyn313@gmail.com</a>.</p>
@@ -25,8 +25,8 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{bor
 <tr><td>Health data: sleep, steps, heart rate, resting heart rate, heart-rate variability, respiratory rate, blood oxygen, wrist temperature, walking steadiness, body weight, workouts (all optional, only types you allow)</td><td>Apple Health (only the types you allow)</td><td>Readiness, recovery and trend insights</td></tr>
 <tr><td>Self-reported health: symptoms, joint pain, energy, soreness, mood, blood pressure, medications and dose logs, bathroom log</td><td>You</td><td>Tracking, correlations, reminders</td></tr>
 <tr><td>Photos: progress photos; meal photos you choose to analyse</td><td>You (camera / library)</td><td>Progress comparison; optional AI meal analysis</td></tr>
-<tr><td>Voice: audio you dictate to log a food</td><td>You (microphone)</td><td>Optional voice food logging</td></tr>
-<tr><td>Location: approximate/precise location</td><td>Your device (only with permission)</td><td>Local weather, UV, air quality, pollen and pressure; optional background air-quality alerts</td></tr>
+<tr><td>Voice: audio you dictate to log a food</td><td>You (microphone)</td><td>Optional voice food logging. Apple's speech recognition turns speech into text; if you use AI food logging, the short recording or its text is sent to Google Gemini.</td></tr>
+<tr><td>Location: approximate location (about 1 km accuracy)</td><td>Your device (only with permission)</td><td>Local weather, UV, air quality, pollen and pressure; optional background air-quality alerts</td></tr>
 <tr><td>Purchase status</td><td>Apple App Store</td><td>Unlock Paya Pro</td></tr>
 </table>
 <p>We do <strong>not</strong> collect advertising identifiers, contacts, browsing history, or any data for tracking across other companies' apps and websites.</p>
@@ -39,20 +39,18 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{bor
 </ul>
 
 <h2>4. Who receives data (service providers)</h2>
-<p><strong>Note:</strong> optional AI features (Google Gemini, Anthropic Claude) and voice logging are not included in the current version of Paya; the rows below describe how they will work if and when they are enabled.</p>
 <p>We share data only with providers needed to run a feature you use. None may use it for advertising.</p>
 <table>
 <tr><th>Provider</th><th>What is sent</th><th>When</th></tr>
 <tr><td>Supabase Inc. (hosting, database, authentication)</td><td>Account and backup data (section 2)</td><td>When you have an account</td></tr>
 <tr><td>Apple (Sign in with Apple, StoreKit, HealthKit, on-device speech recognition may use Apple servers)</td><td>Authentication token, purchase status; dictated audio if Apple's server-based recognition is used</td><td>When you use those features</td></tr>
-<tr><td>Google (Gemini API)</td><td>Meal photos, text descriptions, or dictated text you submit for AI estimates, plus limited context</td><td>Only after you enable "Allow External AI" and add a key, and invoke the feature</td></tr>
-<tr><td>Anthropic (Claude API)</td><td>Questions and limited fitness/nutrition context you submit to AI coaching</td><td>Same conditions as above</td></tr>
-<tr><td>Open-Meteo</td><td>Your approximate coordinates</td><td>Weather, UV, air quality, pollen, pressure</td></tr>
+<tr><td>Google (Gemini API), reached through our Supabase server function</td><td>Optional AI features only: summaries of your training, nutrition, sleep and body totals (no name, email or dates); text, recipe links, meal photos or voice recordings you submit for food estimates; questions you ask the AI coach</td><td>Only after you tap Allow in the AI permission dialog and then use an AI feature. Google processes this to produce the answer.</td></tr>
+<tr><td>Open-Meteo (open-meteo.com)</td><td>Your approximate coordinates (no name or account)</td><td>Weather, UV, air quality, pollen, pressure</td></tr>
 <tr><td>OpenFoodFacts, USDA FoodData Central</td><td>Barcode number or food search text</td><td>Food lookup</td></tr>
 <tr><td>OpenStreetMap (Nominatim / Overpass)</td><td>Coordinates or place queries</td><td>Location names and nearby outdoor spaces</td></tr>
 <tr><td>GitHub (raw content)</td><td>Your IP address when images load</td><td>Exercise demonstration images</td></tr>
 </table>
-<p>AI features use <strong>your own API key</strong>, so the AI provider's terms and privacy policy apply to what you send them. We do not receive or store your AI keys on our servers; they stay in your device Keychain. We do not sell personal data and do not allow providers to train models on it through our use where the provider offers that control.</p>
+<p><strong>AI features.</strong> Paya has optional AI features (AI weekly brief, session advisor, program review, AI food estimates, voice food logging and Ask Paya). They are off until you allow them. The first time you use one, Paya shows a dialog that names Google Gemini, explains what will be sent, and lets you choose Allow or Not now. Nothing is sent before you tap Allow. Requests go from the app to our Supabase server function, which holds the Gemini key and forwards the request to Google. We do not store the content of your AI requests or the answers on our server beyond what is needed to process the request. You can withdraw permission at any time in Settings by turning off "Allow External AI"; Paya then works with on-device suggestions only. If you add your own Gemini key in Settings, requests go directly to Google and Google's terms and privacy policy apply to them. AI answers can be wrong and are not medical advice. We do not sell personal data and do not use it for advertising.</p>
 
 <h2>5. Legal bases (EEA / UK)</h2>
 <p>We process data to perform our contract with you (running the app and your account), based on your consent for health data, location, photos, voice and external AI (you can withdraw at any time), and for our legitimate interest in keeping the service secure.</p>
@@ -61,13 +59,13 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{bor
 <p>Health information is sensitive. We use it only to provide the features you see. We never use it for advertising, and never share it with data brokers, advertisers or insurers. You control access under iPhone Settings → Privacy &amp; Security → Health.</p>
 
 <h2>7. Retention</h2>
-<p>Local data stays until you delete it or delete the app. Cloud data stays while your account exists. When you delete your account (Settings → Account → Delete Account) we permanently delete your account and all your rows in our database and any stored files; routine backups expire within 30 days.</p>
+<p>Local data stays until you delete it or delete the app. Cloud data stays while your account exists. When you delete your account (Settings → Account → Delete Account) we permanently delete your account and all your rows in our database and any stored files; routine backups expire within 30 days. "Clear All Data" in Settings removes the data for the active profile from this device only; it does not delete your cloud backup or your Apple Health data, so use Delete Account for that. Data held by Apple Health stays under your control in the Health app. If you signed in with Apple, you can also remove Paya under Apple ID settings → Sign in with Apple.</p>
 
 <h2>8. Your rights and choices</h2>
 <ul>
 <li><strong>Access, correct, export:</strong> view and edit your data in the app; use Export in Settings.</li>
 <li><strong>Delete:</strong> remove entries individually, or delete your account in the app (immediate), or email us.</li>
-<li><strong>Withdraw consent:</strong> revoke Health, Location, Camera, Microphone, Notifications in iOS Settings; turn off "Allow External AI" in Paya Settings; remove AI keys.</li>
+<li><strong>Withdraw consent:</strong> revoke Health, Location, Camera, Microphone, Notifications in iOS Settings; turn off "Allow External AI" in Paya Settings; remove any AI key you added.</li>
 <li><strong>Regional rights:</strong> if you are in the EEA/UK you may also object, restrict processing, request portability, and complain to your data-protection authority. California residents may request disclosure and deletion; we do not sell or share personal information as those terms are defined.</li>
 </ul>
 <p>Email <a href="mailto:eminhuseyn313@gmail.com">eminhuseyn313@gmail.com</a> and we will respond within 30 days.</p>
@@ -79,7 +77,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{bor
 <p>We use TLS in transit, encryption at rest, per-account access controls, and Keychain storage for credentials. No system is perfectly secure; if a breach affecting you occurs we will notify you and regulators as the law requires.</p>
 
 <h2>11. Children</h2>
-<p>Paya is not intended for children under 16 and we do not knowingly collect their data. If you believe a child has given us data, contact us and we will delete it.</p>
+<p>Paya is intended for people aged 16 and over (the App Store age rating may differ). We do not knowingly collect data from anyone under 16. If you believe a child has given us data, email us and we will delete it.</p>
 
 <h2>12. International transfers</h2>
 <p>Providers above may process data in countries other than yours, including the United States. Where required, transfers rely on standard contractual clauses or equivalent safeguards.</p>

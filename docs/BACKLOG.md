@@ -153,3 +153,13 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 ## Release prep
 - Minimum iPhone version lowered 26.5 -> 18.0 (owner agreed). tabBarMinimizeBehavior guarded; AI uses #available. Build and paste any errors.
 - Release reports: release_prep/ (App Store, security, business, store visuals).
+
+## App Store readiness fixes (release_prep/01)
+- Privacy manifest rewritten (valid, all collected types, file timestamp C617.1) — DONE. Match App Store Connect privacy answers to it.
+- Usage strings: one copy in Paya/Info.plist; duplicates removed from project file (iPhone app) — DONE.
+- Privacy page rewritten (AI via Google Gemini, voice, Supabase, Open-Meteo, deletion, age 16+); website/ and docs/ identical — DONE.
+- One shared AI consent dialog (Paya/AIConsent.swift: names Google Gemini, Allow / Not now) on AI brief, session advisor, program review, AI food import, Ask Paya — DONE. Ask Paya only asks while FeatureFlags.externalAI is on.
+- Legal links use the .html form in AuthGateView and LegalDocuments — DONE. PaywallView still uses the old form (other dev owns it): change lines 257 and 264 to privacy.html / terms.html.
+- Clear All Data now also wipes Medication, dose logs, BathroomLog, UserSupplement, custom sessions, day configs, meal templates, insights, experiments, narrative history (this device only; cloud = Delete Account) — DONE.
+- OPEN: Sign in with Apple token revocation on Delete Account. Cannot be done in the app alone: it needs Apple's authorization code plus the Apple private key inside the delete-account Edge Function. Owner/server task.
+- OPEN: coach Edge Function is NOT DEPLOYED (header of supabase/functions/coach/index.ts). AI cards fail until it is. The AI consent text says Gemini; Ask Paya text still goes through AIService (Claude/on-device) — check before turning externalAI on.

@@ -14,7 +14,10 @@ Deno.serve(async (req) => {
 
   // 1. Every public row owned by the user (see migration delete_user_data).
   const { error: rpcErr } = await admin.rpc("delete_user_data", { uid: user.id });
-  if (rpcErr) return new Response(rpcErr.message, { status: 500 });
+  if (rpcErr) {
+    console.error("delete_user_data failed", rpcErr.code); // S-21: details stay in server logs
+    return new Response("deletion failed", { status: 500 });
+  }
 
   // 2. Storage objects under <uid>/ in every bucket.
   const { data: buckets } = await admin.storage.listBuckets();

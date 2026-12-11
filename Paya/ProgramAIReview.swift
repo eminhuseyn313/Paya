@@ -62,6 +62,7 @@ struct ProgramAIReviewCard: View {
     @State private var text: String?
     @State private var failed = false
     @State private var started = false
+    @State private var quotaNote: String?
 
     var body: some View {
         content
@@ -69,6 +70,7 @@ struct ProgramAIReviewCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(failed ? Color.clear : Pulse.ai.opacity(0.10), in: RoundedRectangle(cornerRadius: 16))
         .overlay(alignment: .top) { if failed { Divider().opacity(0.5) } }
+        .aiQuotaPaywall()
         .aiConsentDialog(
             isPresented: $confirming,
             sendTitle: Tr.t("Send a summary to the AI coach?"),
@@ -88,6 +90,8 @@ struct ProgramAIReviewCard: View {
             }
         } else if loading {
             HStack(spacing: 10) { ProgressView(); Text("Analyzing your last 4 weeks…").font(.system(size: 15)).foregroundColor(Pulse.textSecondary) }
+        } else if let quotaNote {
+            Text(verbatim: quotaNote).font(.system(size: 15)).foregroundColor(Pulse.textSecondary).fixedSize(horizontal: false, vertical: true)
         } else if failed {
             HStack(spacing: 10) {
                 Image(systemName: "sparkles").foregroundColor(Pulse.textTertiary)
@@ -108,12 +112,14 @@ struct ProgramAIReviewCard: View {
     }
 
     private func run() async {
-        loading = true; failed = false
+        loading = true; failed = false; quotaNote = nil
         defer { loading = false }
         let s = ProgramAIReview.summary(context: modelContext, goal: appState.profile.goal, sessions: sessions)
         do {
-            text = try await SupabaseClient.shared.askCoach(summary: s)
+            text = try await AIQuota.shared.askCoach(summary: s)
             ProgramAIReview.markDone()
+        } catch is AIQuota.QuotaError {
+            quotaNote = AIQuota.shared.calmMessage
         } catch {
             failed = true
         }

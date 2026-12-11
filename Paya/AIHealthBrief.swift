@@ -94,6 +94,7 @@ struct AIHealthBriefCard: View {
     @State private var loading = false
     @State private var text: String? = AIHealthBrief.cached()
     @State private var failed = false
+    @State private var quotaNote: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -112,6 +113,7 @@ struct AIHealthBriefCard: View {
             } else {
                 Text("AI connects training, sleep, protein, weight, heart and blood pressure into 3 insights.")
                     .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                if let quotaNote { Text(verbatim: quotaNote).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary).fixedSize(horizontal: false, vertical: true) }
                 if failed { Text("AI coach is not available right now.").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary) }
                 Button { confirming = true } label: {
                     Label("Get my insights", systemImage: "sparkles")
@@ -123,6 +125,7 @@ struct AIHealthBriefCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Pulse.ai.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: 12))
+        .aiQuotaPaywall()
         .aiConsentDialog(
             isPresented: $confirming,
             sendTitle: Tr.t("Send a summary to the AI coach?"),
@@ -132,13 +135,15 @@ struct AIHealthBriefCard: View {
     }
 
     private func run() async {
-        loading = true; failed = false
+        loading = true; failed = false; quotaNote = nil
         defer { loading = false }
         let s = AIHealthBrief.summary(context: modelContext, goal: appState.profile.goal)
         do {
-            let t = try await SupabaseClient.shared.askCoach(summary: s)
+            let t = try await AIQuota.shared.askCoach(summary: s)
             text = t
             if !t.isEmpty { AIHealthBrief.store(t) }
+        } catch is AIQuota.QuotaError {
+            quotaNote = AIQuota.shared.calmMessage
         } catch { failed = true }
     }
 }

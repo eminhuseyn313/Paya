@@ -133,8 +133,10 @@ struct AIFoodImportView: View {
         var body: [String: Any] = ["task": mode == .recipe ? "recipe" : "menu"]
         if mode == .recipe, trimmed.lowercased().hasPrefix("https://"), !trimmed.contains(" ") { body["url"] = trimmed } else { body["text"] = trimmed }
         do {
-            let raw = try await SupabaseClient.shared.askCoach(summary: body)
+            let raw = try await AIQuota.shared.askCoach(summary: body)
             if let r = AIFoodEstimate.parse(raw) { est = r } else { error = Tr.t("Could not read an estimate. Try pasting the ingredients.") }
+        } catch is AIQuota.QuotaError {
+            self.error = AIQuota.shared.calmMessage
         } catch {
             self.error = Tr.t("AI is unavailable right now. Sign in and try again.")
         }

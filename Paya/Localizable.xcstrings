@@ -78451,6 +78451,66 @@
           }
         }
       }
+    },
+    "Share with Google Gemini?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Google Gemini ilə paylaşılsın?"
+          }
+        }
+      }
+    },
+    "Paya's AI features send the information below to Google Gemini through Paya's own secure server to write the answer. Your name, email and account details are not sent. You can turn this off any time in Settings." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya-nın AI funksiyaları cavabı yazmaq üçün aşağıdakı məlumatı Paya-nın öz təhlükəsiz serveri vasitəsilə Google Gemini-yə göndərir. Adınız, e-poçtunuz və hesab məlumatlarınız göndərilmir. Bunu istənilən vaxt Ayarlardan söndürə bilərsiniz."
+          }
+        }
+      }
+    },
+    "Allow" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İcazə ver"
+          }
+        }
+      }
+    },
+    "Send" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Göndər"
+          }
+        }
+      }
+    },
+    "Send your question to the AI coach?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sualınız AI məşqçiyə göndərilsin?"
+          }
+        }
+      }
+    },
+    "Your question and a short summary of your own Paya data (training, nutrition, sleep and body totals) are sent so the coach can answer. No names or account details." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşqçi cavab verə bilsin deyə sualınız və Paya məlumatlarınızın qısa xülasəsi (məşq, qidalanma, yuxu və bədən göstəriciləri) göndərilir. Ad və ya hesab məlumatı yoxdur."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

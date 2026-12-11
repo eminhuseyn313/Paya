@@ -626,6 +626,11 @@ extension WatchSessionManager {
             DebugLog.log("logSet", "received id=\(setId.prefix(8)) w=\(sentWeight) reps=\(sentRepsRaw) ex=\(message["exerciseId"] as? String ?? "-") appState=\(appState.rawValue)")
             let weight = message["weightKg"] as? Double ?? 0
             let reps = message["reps"] as? Int ?? 0
+            // S-22: ignore impossible values from the watch.
+            guard weight.isFinite, weight >= 0, weight <= 1000, reps >= 0, reps <= 500 else {
+                DebugLog.log("logSet", "REJECTED out-of-range set")
+                return
+            }
             lastSetMeta = (message["detectedReps"] as? Int, message["hrRecovery"] as? Int)
             lastSetSignals = SetEffortCheck.Signals(message: message)
             lastSetExerciseId = message["exerciseId"] as? String

@@ -64,6 +64,7 @@ struct SessionAdvisorCard: View {
                 .disabled(loading)
             }
             .payaCard(padding: 14)
+            .aiQuotaPaywall()
             .aiConsentDialog(
                 isPresented: $confirming,
                 sendTitle: Tr.t("Send a summary to the AI coach?"),
@@ -78,7 +79,9 @@ struct SessionAdvisorCard: View {
         defer { loading = false }
         let input = SessionAdvisor.buildInput(sessions: sessions, goal: appState.profile.goal, weeklyCardioMinutes: nil)
         do {
-            aiText = try await SupabaseClient.shared.askCoach(summary: SessionAdvisor.aiSummary(for: input))
+            aiText = try await AIQuota.shared.askCoach(summary: SessionAdvisor.aiSummary(for: input))
+        } catch is AIQuota.QuotaError {
+            aiText = AIQuota.shared.calmMessage
         } catch {
             aiFailed = true
         }

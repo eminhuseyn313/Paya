@@ -991,7 +991,11 @@ struct SettingsView: View {
     func clearAllData(context: ModelContext) {
         let pid = ActiveProfile.id
 
-        // Delete ALL user data for this profile — GDPR Article 17 compliance.
+        // Deletes this profile's data stored ON THIS DEVICE only. This is NOT
+        // a full erasure: it does not touch the cloud backup (Supabase), Apple
+        // Health, or other profiles. Full deletion of cloud data happens in
+        // "Delete Account" (SupabaseClient.deleteAccount -> delete-account
+        // Edge Function). Do not describe this button as GDPR erasure.
         // Uses fetch + delete pattern because #Predicate on optional UUID
         // comparison is fragile across SwiftData versions.
         func deleteAll<T: PersistentModel>(_ type: T.Type, matching: (T) -> Bool) {
@@ -1029,6 +1033,19 @@ struct SettingsView: View {
         deleteProfileData(SymptomLog.self, idPath: \.profileId)
         deleteProfileData(BehaviorLog.self, idPath: \.profileId)
         deleteProfileData(BodyMeasurementLog.self, idPath: \.profileId)
+        // Health-related and personal lists that were previously left behind
+        deleteProfileData(Medication.self, idPath: \.profileId)
+        deleteProfileData(MedicationDoseLog.self, idPath: \.profileId)
+        deleteProfileData(BathroomLog.self, idPath: \.profileId)
+        deleteProfileData(UserSupplement.self, idPath: \.profileId)
+        deleteProfileData(CustomSession.self, idPath: \.profileId)   // exercises cascade
+        deleteProfileData(TrainingDayConfig.self, idPath: \.profileId)
+        deleteProfileData(CustomMealTemplate.self, idPath: \.profileId)
+        deleteProfileData(SavedMealTemplate.self, idPath: \.profileId)
+        deleteProfileData(WellnessInsightRecord.self, idPath: \.profileId)
+        deleteProfileData(EnvironmentalReading.self, idPath: \.profileId)
+        deleteProfileData(Experiment.self, idPath: \.profileId)
+        deleteProfileData(NarrativeHistoryEntry.self, idPath: \.profileId)
 
         // Models without profileId — delete all
         try? context.delete(model: MobilityCheckIn.self)
