@@ -54,7 +54,7 @@ struct ReadinessTrendCard: View {
                             }
                             Text(day.label)
                                 .font(.pulse(.caption))
-                                .foregroundColor(day.isToday ? .primary : .secondary)
+                                .foregroundColor(day.isToday ? Pulse.textPrimary : Pulse.textSecondary)
                                 .fontWeight(day.isToday ? .bold : .regular)
                         }
                         .frame(maxWidth: .infinity)

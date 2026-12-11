@@ -68,7 +68,7 @@ struct WeeklySummaryShareCard: View {
                             Text("Share weekly summary")
                                 .font(.pulse(.caption))
                         }
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.onFill)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
                         .background(Pulse.ai)

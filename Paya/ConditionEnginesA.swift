@@ -105,7 +105,7 @@ enum ConditionEngines {
                               headline: Tr.f("When your %1$@ is %2$@, your joint pain tends to be higher that day, even after accounting for the previous day's pain.", m.label, word),
                               stat: CIFmt.stat(n: n, label: Tr.t("partial rho"), value: c.rho, ci: c.ci, p: c.p, unit: Tr.t("nights")),
                               confidence: CIFmt.conf(n: n, effect: c.rho, replicated: rep),
-                              advice: Tr.t("A steady bedtime and a calm, dark room are the usual first steps for broken sleep. If it persists, discuss it with your clinician."),
+                              advice: Tr.t("Try a steady bedtime and a calm, dark room. If broken sleep lasts, talk to your doctor."),
                               caveat: CIFmt.replicationNote(rep) ?? CIFmt.association,
                               citation: cite, discuss: true, tone: .caution,
                               clinicianLine: Tr.f("Broken sleep (%1$@) tracked with next-day joint pain after controlling for prior-day pain (partial rho %2$@, n = %3$lld nights, q = %4$@).", m.label, ConditionStats.fmt(c.rho), n, ConditionStats.fmt(q)),
@@ -213,7 +213,7 @@ enum ConditionEngines {
                                           headline: Tr.f("Your %1$@ tends to be worse later in the %2$@ cycle.", o.label, name),
                                           stat: CIFmt.stat(n: n, label: "rho", value: c.rho, ci: c.ci, p: c.p, unit: Tr.t("days")),
                                           confidence: CIFmt.conf(n: n, effect: c.rho, replicated: rep),
-                                          advice: Tr.t("Ask your clinician whether timing can move. Do not change a dose or interval on your own."),
+                                          advice: Tr.t("Ask your doctor before moving a dose. Do not change it on your own."),
                                           caveat: CIFmt.replicationNote(rep) ?? CIFmt.association,
                                           citation: cite, discuss: true, tone: .caution,
                                           clinicianLine: Tr.f("%1$@: %2$@ tracked with days since dose (rho %3$@, n = %4$lld days, q = %5$@).", name, o.label, ConditionStats.fmt(c.rho), n, ConditionStats.fmt(q)),
@@ -240,7 +240,7 @@ enum ConditionEngines {
                                           detail: Tr.f("Average %1$@ vs %2$@ on other days.", ConditionStats.fmt(df.meanB, 1), ConditionStats.fmt(df.meanA, 1)),
                                           stat: CIFmt.stat(n: df.na + df.nb, label: "d", value: df.d, ci: df.ci, p: df.p, unit: Tr.t("days")),
                                           confidence: CIFmt.conf(n: df.na + df.nb, effect: df.d, replicated: rep),
-                                          advice: Tr.t("Ask your clinician whether timing can move. Do not change a dose or interval on your own."),
+                                          advice: Tr.t("Ask your doctor before moving a dose. Do not change it on your own."),
                                           caveat: CIFmt.replicationNote(rep) ?? CIFmt.association,
                                           citation: cite, discuss: true, tone: .caution,
                                           clinicianLine: Tr.f("%1$@: %2$@ higher in the last 2 days of the dosing interval (d = %3$@, n = %4$lld days, q = %5$@).", name, o.label, ConditionStats.fmt(df.d), df.na + df.nb, ConditionStats.fmt(q)),
@@ -271,7 +271,7 @@ enum ConditionEngines {
                                           headline: Tr.f("When you take %1$@ %2$@ in the day, your %3$@ the next day tends to be %4$@.", name, word, o.label, dir),
                                           stat: CIFmt.stat(n: n, label: "rho", value: c.rho, ci: c.ci, p: c.p, unit: Tr.t("doses")),
                                           confidence: CIFmt.conf(n: n, effect: c.rho, replicated: rep),
-                                          advice: Tr.t("Ask your clinician whether timing can move. Do not change a dose or interval on your own."),
+                                          advice: Tr.t("Ask your doctor before moving a dose. Do not change it on your own."),
                                           caveat: CIFmt.replicationNote(rep) ?? CIFmt.association,
                                           citation: cite, discuss: true, tone: .info,
                                           clinicianLine: Tr.f("%1$@: dose time tracked with next-day %2$@ (rho %3$@, n = %4$lld doses, q = %5$@).", name, o.label, ConditionStats.fmt(c.rho), n, ConditionStats.fmt(q)),
@@ -328,7 +328,7 @@ enum ConditionEngines {
                     id: "stiff.doubled", kind: .stiffness, status: .finding,
                     headline: Tr.f("Your morning stiffness has more than doubled: about %1$@ min this week vs %2$@ min before.", ConditionStats.fmt(recent, 0), ConditionStats.fmt(base, 0)),
                     stat: Tr.f("%1$lld recent and %2$lld earlier mornings", rn, bn),
-                    advice: Tr.t("A lasting rise in morning stiffness is worth telling your clinician about."),
+                    advice: Tr.t("If morning stiffness stays higher, tell your doctor."),
                     caveat: Tr.t("Bucketed self-report, so values are approximate. Flag threshold is Paya's own heuristic."),
                     discuss: true, tone: .caution, spark: spark.map { $0 },
                     clinicianLine: Tr.f("Morning stiffness rose from about %1$@ to %2$@ min (7-day mean vs prior 28 days).", ConditionStats.fmt(base, 0), ConditionStats.fmt(recent, 0)),
@@ -563,7 +563,7 @@ enum ConditionEngines {
         var hits: [String] = []
         var usable = 0
         if let r = rhr { usable += 1; if r.z >= 1.5 && r.delta >= 3 { hits.append(Tr.f("resting heart rate +%@ bpm", ConditionStats.fmt(r.delta, 0))) } }
-        if let h = hrv { usable += 1; if h.z <= -1.5 { hits.append(Tr.f("HRV %@ ms", ConditionStats.fmt(h.delta, 0))) } }
+        if let h = hrv { usable += 1; if h.z <= -1.5 { hits.append(Tr.f("heart rate variability %@ ms", ConditionStats.fmt(h.delta, 0))) } }
         if let r = resp { usable += 1; if r.z >= 1.5 && r.delta >= 1 { hits.append(Tr.f("breathing rate +%@ per min", ConditionStats.fmt(r.delta, 1))) } }
         if tempUsable, let tp = temp { usable += 1; if tp.z >= 1.5 && tp.delta >= 0.3 { hits.append(Tr.f("wrist temperature +%@ C", ConditionStats.fmt(tp.delta, 1))) } }
         let needed = 3
@@ -577,7 +577,7 @@ enum ConditionEngines {
         let tempNote: String? = (inp.female && !tempUsable)
             ? Tr.t("Wrist temperature was left out because it can rise in the second half of the menstrual cycle.") : nil
         let list = hits.joined(separator: ", ")
-        let rest = Tr.t("Consider a rest day, fluids and easier movement. Ask your clinician whether to hold any medication during an infection - do not stop it on your own. Contact a clinician if you have a fever or trouble breathing.")
+        let rest = Tr.t("Consider a rest day, fluids and easier movement.")
 
         var out: CIItem
         if signature && !painUp {
@@ -585,7 +585,7 @@ enum ConditionEngines {
                          headline: Tr.t("This looks more like a possible illness than a flare: several body-wide signals moved together while joint pain did not."),
                          detail: Tr.f("Signals vs your last 28 days: %@.", list),
                          stat: Tr.f("%1$lld of %2$lld signals converging", hits.count, usable),
-                         advice: rest, caveat: (tempNote.map { $0 + " " } ?? "") + Tr.t("Paya's own rule, not a diagnosis."),
+                         advice: rest, caveat: (tempNote.map { $0 + " " } ?? "") + Tr.t("Paya's own rule. If this worries you, talk to your doctor."),
                          citation: cite, discuss: true, tone: .caution,
                          clinicianLine: Tr.f("Wearable signals suggested a possible infection rather than a flare on the latest day (%@).", list),
                          rank: 0.0001)
@@ -594,17 +594,17 @@ enum ConditionEngines {
                          headline: Tr.t("Body-wide signals and joint pain are both up. This could be an illness on top of a flare."),
                          detail: Tr.f("Signals vs your last 28 days: %@.", list),
                          stat: Tr.f("%1$lld of %2$lld signals converging", hits.count, usable),
-                         advice: rest, caveat: (tempNote.map { $0 + " " } ?? "") + Tr.t("Paya's own rule, not a diagnosis."),
+                         advice: rest, caveat: (tempNote.map { $0 + " " } ?? "") + Tr.t("Paya's own rule. If this worries you, talk to your doctor."),
                          citation: cite, discuss: true, tone: .caution, rank: 0.0001)
         } else if painUp {
             out = CIItem(id: "ill.flare", kind: .illness, status: .info,
-                         headline: Tr.t("Joint pain is up without a body-wide illness signature, which looks more like a flare than an infection."),
+                         headline: Tr.t("Joint pain is up without body-wide signals, which looks more like a flare than an infection."),
                          stat: Tr.f("%1$lld of %2$lld signals converging", hits.count, usable),
-                         caveat: (tempNote.map { $0 + " " } ?? "") + Tr.t("Paya's own rule, not a diagnosis."),
+                         caveat: (tempNote.map { $0 + " " } ?? "") + Tr.t("Paya's own rule. If this worries you, talk to your doctor."),
                          citation: cite, discuss: true, tone: .info, rank: 30)
         } else {
             out = CIItem(id: "ill.clear", kind: .illness, status: .noPattern,
-                         headline: Tr.t("No illness signature today: your resting heart rate, HRV, breathing and temperature are close to your normal."),
+                         headline: Tr.t("No sign of illness today: your resting heart rate, heart rate variability, breathing and temperature are close to your normal."),
                          stat: Tr.f("%1$lld of %2$lld signals converging", hits.count, usable),
                          caveat: tempNote, tone: .positive, rank: 90)
         }

@@ -38,9 +38,9 @@ struct SleepStagesCard: View {
                 SwiftUI.ProgressView()
                     .padding(.vertical, 8)
             } else if deepHours == nil && remHours == nil {
-                Text("No sleep-stage data yet — the Apple Watch tracks this automatically once you sleep with it on.")
+                Text("No sleep stages yet. Sleep with your Apple Watch on and they show up here.")
                     .font(.pulse(.caption))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(Pulse.textSecondary)
             } else {
                 HStack(spacing: 20) {
                     if let deepHours, let deepPercent {
@@ -50,11 +50,11 @@ struct SleepStagesCard: View {
                                     .font(.pulse(size: 20, weight: .bold))
                                 Text("(\(deepPercent)%)")
                                     .font(.pulse(.caption))
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(Pulse.textSecondary)
                             }
                             Text("Deep sleep")
                                 .font(.pulse(.caption))
-                                .foregroundColor(.secondary)
+                                .foregroundColor(Pulse.textSecondary)
                         }
                     }
                     if let remHours, let remPercent {
@@ -64,17 +64,17 @@ struct SleepStagesCard: View {
                                     .font(.pulse(size: 20, weight: .bold))
                                 Text("(\(remPercent)%)")
                                     .font(.pulse(.caption))
-                                    .foregroundColor(.secondary)
+                                    .foregroundColor(Pulse.textSecondary)
                             }
                             Text("REM sleep")
                                 .font(.pulse(.caption))
-                                .foregroundColor(.secondary)
+                                .foregroundColor(Pulse.textSecondary)
                         }
                     }
                 }
-                Text("Deep sleep is when the body concentrates most of its tissue and immune repair — a useful recovery signal beyond raw hours slept.")
+                Text("Deep sleep is when your body does most of its repair. Stages are approximate.")
                     .font(.pulse(.caption))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

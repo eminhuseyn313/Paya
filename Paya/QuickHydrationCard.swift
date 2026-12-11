@@ -93,7 +93,7 @@ struct QuickHydrationCard: View {
                                         Text(type.displayName)
                                             .font(.pulse(size: 13, weight: selectedDrink == type ? .bold : .medium))
                                     }
-                                    .foregroundColor(selectedDrink == type ? .white : Color(hex: type.colorHex))
+                                    .foregroundColor(selectedDrink == type ? Pulse.onFill : Color(hex: type.colorHex))
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 6)
                                     .background(selectedDrink == type

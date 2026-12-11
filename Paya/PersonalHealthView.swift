@@ -267,7 +267,8 @@ struct PermissionBanner: View {
 
 struct ReadinessMiniCard: View {
     let report: ReadinessEngine.Report
-    private var color: Color { Color(hex: report.band.colorHex) }
+    private var state: PulseState { Pulse.state(.recovery, Double(report.score)) }
+    private var color: Color { state.color }
 
     var body: some View {
         HStack(spacing: 14) {
@@ -284,19 +285,13 @@ struct ReadinessMiniCard: View {
                 HeroNumberText(value: "\(report.score)", size: 17, color: color)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Readiness \(report.score) of 100, \(report.band.rawValue)")
+            .accessibilityLabel("\(Tr.t("Recovery")) \(report.score) \(Tr.t("of 100")), \(state.label)")
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text("Readiness")
+                    Text(Tr.t("Recovery"))
                         .font(.pulse(size: 15, weight: .bold))
-                    Text(report.band.rawValue)
-                        .font(.pulse(size: 13, weight: .bold))
-                        .foregroundColor(color)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 2)
-                        .background(color.opacity(0.12))
-                        .clipShape(Capsule())
+                    PulseStateChip(state: state)
                 }
                 if let note = report.journeyNotes.first {
                     Text(note)
@@ -304,6 +299,9 @@ struct ReadinessMiniCard: View {
                         .foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                Text(Tr.t("Estimate, not medical."))
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
             }
             Spacer()
         }
@@ -479,10 +477,10 @@ struct BodySection: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(String(format: "%.1f hours", sleep))
                             .font(.pulse(size: 15, weight: .bold))
-                        let quality = sleep >= 7 ? "Within recommended range" : sleep >= 6 ? "Slightly below optimal" : "Below recommended 7-9h"
+                        let quality = sleep >= 7 ? "Within the usual 7-9 h" : sleep >= 6 ? "A little below the usual 7-9 h" : "Below the usual 7-9 h"
                         Text(quality)
                             .font(.pulse(.caption))
-                            .foregroundColor(sleep >= 7 ? Pulse.positive : Pulse.nutrition)
+                            .foregroundColor(Pulse.positive)
                     }
                     Spacer()
                     if let onset = overview.sleepOnsetHour {

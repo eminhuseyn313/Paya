@@ -16,7 +16,7 @@ struct RealProgressBar: View {
         VStack(spacing: 10) {
             Text(title)
                 .font(.pulse(.bodySm))
-                .foregroundColor(.secondary)
+                .foregroundColor(Pulse.textSecondary)
             SwiftUI.ProgressView(value: progress.fraction)
                 .frame(maxWidth: 220)
             HStack(spacing: 4) {
@@ -26,7 +26,7 @@ struct RealProgressBar: View {
                 }
             }
             .font(.pulse(.caption))
-            .foregroundColor(.secondary)
+            .foregroundColor(Pulse.textSecondary)
         }
         .frame(maxWidth: .infinity)
     }

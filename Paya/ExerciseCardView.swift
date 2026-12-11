@@ -1476,9 +1476,11 @@ struct SetRowView: View {
             if setState.isCompleted {
                 HStack(spacing: 8) {
                     if isPR {
-                        Text("PR")
-                            .font(.pulse(size: 13, weight: .black))
-                            .foregroundColor(Pulse.onFill)
+                        HStack(spacing: 2) {
+                            Image(systemName: "arrow.up").font(.pulse(size: 13, weight: .black))
+                            Text("PR").font(.pulse(size: 13, weight: .black))
+                        }
+                        .foregroundColor(Pulse.onFill)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
                             .background(Pulse.positive)
@@ -1831,15 +1833,17 @@ struct LiveSetView: View {
                                     .foregroundColor(Pulse.textSecondary)
                             }
                             Text(verbatim: valueText)
-                                .font(.pulse(size: 16, weight: .semibold, design: .rounded))
+                                .font(.pulse(size: 17, weight: .semibold, design: .rounded))
                                 .monospacedDigit()
                                 .foregroundColor(Pulse.textPrimary)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                             if isPR {
-                                Text("PR")
-                                    .font(.pulse(size: 13, weight: .black))
-                                    .foregroundColor(Pulse.onFill)
+                                HStack(spacing: 2) {
+                                    Image(systemName: "arrow.up").font(.pulse(size: 13, weight: .black))
+                                    Text("PR").font(.pulse(size: 13, weight: .black))
+                                }
+                                .foregroundColor(Pulse.onFill)
                                     .padding(.horizontal, 6).padding(.vertical, 2)
                                     .background(Pulse.positive)
                                     .clipShape(Capsule())

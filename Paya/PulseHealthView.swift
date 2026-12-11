@@ -278,7 +278,7 @@ struct PulseHealthView: View {
                     Text("Log how you feel")
                         .font(.pulse(size: 16, weight: .bold, design: .rounded))
                 }
-                .foregroundColor(.white)
+                .foregroundColor(Pulse.onFill)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .background(Pulse.ai, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .contentShape(Rectangle())
@@ -305,7 +305,7 @@ struct PulseHealthView: View {
                     )
                     Text(hasAnyWellnessInput ? "\(Int(wellnessScore))" : "—")
                         .font(.pulse(size: 36, weight: .black, design: .rounded))
-                        .foregroundColor(wellnessColor)
+                        .foregroundColor(Pulse.textPrimary)
                         .monospacedDigit()
                         .contentTransition(.numericText())
                 }
@@ -318,7 +318,7 @@ struct PulseHealthView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: Tr.t(wellnessLabel))
                     .font(.pulse(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(wellnessColor)
+                    .foregroundColor(Pulse.text(on: wellnessColor))
                 if let report = readinessReport {
                     Button { showReadinessDetail = true } label: {
                         Text(verbatim: Tr.t(report.recommendation))
@@ -334,6 +334,9 @@ struct PulseHealthView: View {
                         .foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                Text(Tr.t("Estimate, not medical."))
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
                 Button {
                     whyItem = scoreWhy()
                     Haptics.light()
@@ -529,7 +532,7 @@ struct PulseHealthView: View {
                               format(b), series?.baselineDays ?? 0, format(band))))
         } else {
             rows.append((Tr.t("Your usual"),
-                         Tr.f("Building your baseline — %lld of 7 days", series?.baselineDays ?? 0)))
+                         Tr.f("Learning your usual — %lld of 7 days", series?.baselineDays ?? 0)))
         }
         rows.append((Tr.t("What it means"), Tr.t(meaning)))
         return WhyItem(title: title, value: valueText, rows: rows,

@@ -79,7 +79,7 @@ struct ExerciseProgressionCard: View {
                                 Text(ex.name)
                                     .font(.pulse(.caption))
                                     .lineLimit(1)
-                                    .foregroundColor(isSelected ? .white : .primary)
+                                    .foregroundColor(isSelected ? Pulse.onFill : .primary)
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 8)
                                     .background(isSelected ? Pulse.hydration : Pulse.surfaceElevatedFallback)

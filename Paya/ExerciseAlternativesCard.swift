@@ -75,7 +75,8 @@ struct ExerciseAlternativesCard: View {
                             Text(expanded ? "Show less" : "Show all \(suggestions.count)")
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.recovery)
-                                .frame(maxWidth: .infinity)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(PulsePress())
                     }

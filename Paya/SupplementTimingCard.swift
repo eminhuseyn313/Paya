@@ -90,7 +90,7 @@ struct SupplementTimingCard: View {
                                     HStack(spacing: 6) {
                                         Text(entry.timeLabel)
                                             .font(.pulse(size: 13, weight: .bold, design: .rounded))
-                                            .foregroundColor(entry.isPassed ? .secondary : entry.color)
+                                            .foregroundColor(entry.isPassed ? Pulse.textSecondary : entry.color)
                                             .frame(width: 50, alignment: .leading)
 
                                         Image(systemName: entry.icon)
@@ -99,7 +99,7 @@ struct SupplementTimingCard: View {
 
                                         Text(entry.name)
                                             .font(.pulse(.caption))
-                                            .foregroundColor(entry.isPassed ? .secondary : .primary)
+                                            .foregroundColor(entry.isPassed ? Pulse.textSecondary : Pulse.textPrimary)
                                             .strikethrough(entry.isPassed)
 
                                         Text(entry.dose)
@@ -109,7 +109,7 @@ struct SupplementTimingCard: View {
 
                                     Text(entry.rationale)
                                         .font(.pulse(.caption))
-                                        .foregroundColor(.secondary.opacity(0.8))
+                                        .foregroundColor(Pulse.textSecondary)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                                 .padding(.bottom, index < timelineEntries.count - 1 ? 10 : 0)
@@ -121,7 +121,7 @@ struct SupplementTimingCard: View {
 
                     Text("Timing from ISSN position stands. Creatine: Kreider et al. 2017. Caffeine: Goldstein et al. 2010. Protein: Schoenfeld & Aragon 2018.")
                         .font(.pulse(.caption))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .foregroundColor(Pulse.textSecondary)
                 }
                 .payaCard(padding: 14)
             }

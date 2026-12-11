@@ -135,7 +135,7 @@ struct SymptomLogSheet: View {
                                     } label: {
                                         Text(severityLabels[level - 1])
                                             .font(.pulse(.caption))
-                                            .foregroundColor(severity == level ? .white : .primary)
+                                            .foregroundColor(severity == level ? Pulse.onFill : .primary)
                                             .frame(maxWidth: .infinity)
                                             .padding(.vertical, 10)
                                             .background(severity == level ? Color(hex: severityColors[level - 1]) : Pulse.surfaceElevatedFallback)
@@ -178,7 +178,7 @@ struct SymptomLogSheet: View {
                             Text(didSave ? "Logged" : "Log symptom")
                                 .font(.pulse(size: 17, weight: .bold))
                         }
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.onFill)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(selectedTag != nil ? Pulse.critical : Color.secondary.opacity(0.3))

@@ -65,13 +65,14 @@ struct ReadinessProvider: TimelineProvider {
 
 // MARK: - Views
 
-private func bandColor(_ band: String?) -> Color {
-    switch band?.lowercased() {
-    case "primed":  return .green
-    case "steady":  return .mint
-    case "caution": return .orange
-    case "recover": return .red
-    default:        return .gray
+private struct CompState { let word: String; let icon: String; let color: Color }
+
+private func compState(_ score: Int) -> CompState {
+    switch score {
+    case 80...: return CompState(word: "Ready", icon: "checkmark.circle.fill", color: Color(red: 0.29, green: 0.90, blue: 0.54))
+    case 60..<80: return CompState(word: "Good", icon: "circle.fill", color: Color(red: 0.24, green: 0.84, blue: 0.78))
+    case 40..<60: return CompState(word: "Take it easier", icon: "minus.circle.fill", color: Color(red: 1.0, green: 0.71, blue: 0.28))
+    default: return CompState(word: "Low", icon: "arrow.down.circle.fill", color: Color(red: 0.29, green: 0.61, blue: 1.0))
     }
 }
 
@@ -87,31 +88,31 @@ struct ReadinessComplicationView: View {
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("NEXT SET")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(.secondary)
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.78))
                     Text(next)
                         .font(.system(size: 14, weight: .bold, design: .rounded))
                         .lineLimit(2)
                     if let label = entry.snapshot?.sessionLabel {
-                        Text(label).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
+                        Text(label).font(.system(size: 13)).foregroundStyle(.white.opacity(0.78)).lineLimit(1)
                     }
                 }
             }
         } else if let snapshot = entry.snapshot, let score = snapshot.readinessScore {
             switch family {
             case .accessoryCircular:
-                circular(score: score, band: snapshot.readinessBand)
+                circular(score: score)
             case .accessoryRectangular:
                 rectangular(snapshot: snapshot, score: score)
             case .accessoryInline:
-                Text("Readiness \(score)\(snapshot.sessionLabel.map { " · \($0)" } ?? "")")
+                Text("Recovery \(score)\(snapshot.sessionLabel.map { " · \($0)" } ?? "")")
             case .accessoryCorner:
                 Text("\(score)")
                     .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundStyle(bandColor(snapshot.readinessBand))
+                    .foregroundStyle(compState(score).color)
                     .widgetLabel {
                         Gauge(value: Double(score), in: 0...100) { }
-                            .tint(bandColor(snapshot.readinessBand))
+                            .tint(compState(score).color)
                     }
             @unknown default:
                 Text("\(score)")
@@ -119,11 +120,11 @@ struct ReadinessComplicationView: View {
         } else {
             Text("—")
                 .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.white.opacity(0.78))
         }
     }
 
-    private func circular(score: Int, band: String?) -> some View {
+    private func circular(score: Int) -> some View {
         Gauge(value: Double(score), in: 0...100) {
             Image(systemName: "bolt.heart.fill")
         } currentValueLabel: {
@@ -131,27 +132,26 @@ struct ReadinessComplicationView: View {
                 .font(.system(size: 18, weight: .bold, design: .rounded))
         }
         .gaugeStyle(.accessoryCircular)
-        .tint(bandColor(band))
+        .tint(compState(score).color)
     }
 
     private func rectangular(snapshot: WatchComplicationSnapshot, score: Int) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("READINESS")
-                .font(.system(size: 9, weight: .bold))
-                .foregroundStyle(.secondary)
+            Text("RECOVERY")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(.white.opacity(0.78))
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text("\(score)")
                     .font(.system(size: 22, weight: .bold, design: .rounded))
-                if let band = snapshot.readinessBand {
-                    Text(band)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(bandColor(band))
-                }
+                let st = compState(score)
+                Label(st.word, systemImage: st.icon)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(st.color)
             }
             if let line = snapshot.briefing ?? snapshot.sessionLabel {
                 Text(line)
-                    .font(.system(size: 10))
-                    .foregroundStyle(.secondary)
+                    .font(.system(size: 13))
+                    .foregroundStyle(.white.opacity(0.78))
                     .lineLimit(2)
             }
         }
@@ -165,8 +165,8 @@ struct ReadinessComplication: Widget {
         StaticConfiguration(kind: kind, provider: ReadinessProvider()) { entry in
             ReadinessComplicationView(entry: entry)
         }
-        .configurationDisplayName("Readiness")
-        .description("Your recovery-baseline readiness score, right on your watch face.")
+        .configurationDisplayName("Recovery")
+        .description("Your recovery score, right on your watch face.")
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline, .accessoryCorner])
     }
 }

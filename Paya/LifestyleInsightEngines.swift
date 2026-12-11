@@ -23,7 +23,7 @@ enum LifestyleKind: String, CaseIterable, Identifiable {
         case .daylight:      return "Morning daylight and sleep"
         case .stress:        return "Stress days"
         case .eveningIntake: return "Evening eating and the scale"
-        case .neat:          return "Steps during a deficit"
+        case .neat:          return "Steps while eating less"
         case .habit:         return "Logging gaps"
         }
     }
@@ -316,13 +316,13 @@ enum LifestyleInsightsEngine {
         if counted.count >= LifestyleStats.minPairs { dose = LifestyleStats.correlation(counted) }
 
         let outcomes: [LifestyleOutcome] = [
-            outcome("hrv1", "HRV, next morning", hrv1, sign: -1) { Tr.f("The morning after alcohol your HRV runs about %lld ms lower than your usual.", r0(abs($0.meanDiff))) },
-            outcome("hrv2", "HRV, two days later", hrv2, sign: -1) { Tr.f("Two days after, your HRV is still about %lld ms lower.", r0(abs($0.meanDiff))) },
+            outcome("hrv1", "HRV, next morning", hrv1, sign: -1) { Tr.f("The morning after alcohol your heart rate variability runs about %lld ms lower than your usual.", r0(abs($0.meanDiff))) },
+            outcome("hrv2", "HRV, two days later", hrv2, sign: -1) { Tr.f("Two days after, your heart rate variability is still about %lld ms lower.", r0(abs($0.meanDiff))) },
             outcome("rem1", "REM sleep, next night", rem1, sign: -1) { Tr.f("REM sleep the night after drinking is about %lld min shorter than usual.", r0(abs($0.meanDiff) * 60)) },
             outcome("rhr1", "Resting heart rate, next morning", rhr1, sign: 1) { Tr.f("Your resting heart rate the next morning is about %@ bpm higher than usual.", h1(abs($0.meanDiff))) },
             outcome("rhr2", "Resting heart rate, two days later", rhr2, sign: 1) { Tr.f("Two days after, your resting heart rate is still about %@ bpm higher.", h1(abs($0.meanDiff))) },
             outcome("dose", "Drinks and HRV", dose, sign: -1) { t in
-                Tr.f("More drinks went with a bigger HRV drop the next morning (about %@ ms per extra drink).", h1(abs(t.slope ?? 0)))
+                Tr.f("More drinks went with a bigger drop in heart rate variability the next morning (about %@ ms per extra drink).", h1(abs(t.slope ?? 0)))
             }
         ]
         _ = cal
@@ -341,17 +341,17 @@ enum LifestyleInsightsEngine {
             compose: { surfaced in
                 let ordered = ["hrv1", "rhr1", "rem1", "hrv2", "rhr2", "dose"].compactMap { id in surfaced.first { $0.id == id } }
                 var details = ordered.dropFirst().map(\.sentence)
-                details.append(Tr.t("Your readiness score is not changed - this only sets an expectation for the next days."))
+                details.append(Tr.t("Your recovery score is not changed. This only sets an expectation for the next days."))
                 return Composed(
                     headline: ordered.first?.sentence ?? surfaced[0].sentence,
                     details: details,
                     action: LifestyleAction(
                         title: "Try a dry month",
-                        lines: [Tr.t("Run 30 alcohol-free days, then compare your HRV, resting heart rate and REM with this month's pattern.")],
+                        lines: [Tr.t("Try 30 days without alcohol. Then see if your sleep and heart rate change.")],
                         experiment: LifestyleExperimentSpec(
                             title: "30-day alcohol-free month",
                             metric: .sleepHours,
-                            notes: "No alcohol for 30 days. Compare HRV, resting heart rate and REM sleep with the month before.")))
+                            notes: "No alcohol for 30 days. Then compare your sleep and heart rate with the month before.")))
             })
     }
 
@@ -420,14 +420,14 @@ enum LifestyleInsightsEngine {
                 Tr.t("After nights with more sleep debt than usual your lifts come in lower than your own norm.")
             },
             outcome("rpe", "Effort (RPE)", rpeTest, sign: 1) { _ in
-                Tr.t("With more sleep debt than usual, your sets feel harder (higher RPE) for the same training.")
+                Tr.t("With more sleep debt than usual, your sets feel harder for the same training.")
             }
         ]
         return Draft(
             kind: .sleepDebt,
             progress: (max(piPairs.count, rpePairs.count), LifestyleStats.minPairs, Tr.t("sessions with sleep data")),
             outcomes: outcomes,
-            caveat: Tr.t("Compared with your own recent normal: a long-running shortfall is already part of your baseline, so only extra debt shows up here."),
+            caveat: Tr.t("Compared with your own recent normal: a long-running shortfall is already part of your normal, so only extra debt shows up here."),
             extras: extras,
             compose: { surfaced in
                 var details = surfaced.dropFirst().map(\.sentence)
@@ -506,7 +506,7 @@ enum LifestyleInsightsEngine {
             progress: (min(lateDays.count, earlyDays.count), LifestyleStats.minPerArm,
                        limiting ? Tr.t("late hard sessions") : Tr.t("earlier hard sessions")),
             outcomes: outcomes,
-            caveat: Tr.t("Needs effort (RPE) logged on your sets and a session length. Sleep delay is estimated from in-bed time and is rough."),
+            caveat: Tr.t("Log how hard each set felt. We use it to guess how workouts change your sleep."),
             compose: { surfaced in
                 Composed(headline: surfaced[0].sentence, details: surfaced.dropFirst().map(\.sentence),
                          action: LifestyleAction(title: "Training time",
@@ -586,15 +586,15 @@ enum LifestyleInsightsEngine {
         }
         let minExp = 6
         let outcomes: [LifestyleOutcome] = [
-            outcome("water", "Water", t(water), sign: -1, minExposed: minExp) { Tr.f("On high-stress days you drink about %lld ml less water than usual.", r0(abs($0.meanDiff))) },
-            outcome("caffeine", "Caffeine", t(caffeine), sign: 1, minExposed: minExp) { Tr.f("On high-stress days you take in about %lld mg more caffeine than usual.", r0(abs($0.meanDiff))) },
-            outcome("snack", "Snack calories", t(snack), sign: 1, minExposed: minExp) { Tr.f("On high-stress days you eat about %lld kcal more from snacks than usual.", r0(abs($0.meanDiff))) }
+            outcome("water", "Water", t(water), sign: -1, minExposed: minExp) { Tr.f("On stressful days you drink about %lld ml less water than usual.", r0(abs($0.meanDiff))) },
+            outcome("caffeine", "Caffeine", t(caffeine), sign: 1, minExposed: minExp) { Tr.f("On stressful days you take in about %lld mg more caffeine than usual.", r0(abs($0.meanDiff))) },
+            outcome("snack", "Snack calories", t(snack), sign: 1, minExposed: minExp) { Tr.f("On stressful days you eat about %lld kcal more from snacks than usual.", r0(abs($0.meanDiff))) }
         ]
         return Draft(
             kind: .stress,
-            progress: (exposed.count, minExp, Tr.t("high-stress days")),
+            progress: (exposed.count, minExp, Tr.t("stressful days")),
             outcomes: outcomes,
-            caveat: Tr.t("The high-stress tag is your own call and tends to be used on unusual days, so part of this may be the kind of day it is, not stress itself."),
+            caveat: Tr.t("The stress tag is your own call and tends to be used on unusual days, so part of this may be the kind of day it is, not stress itself."),
             compose: { surfaced in
                 Composed(headline: surfaced[0].sentence, details: surfaced.dropFirst().map(\.sentence),
                          action: LifestyleAction(
@@ -715,7 +715,7 @@ enum LifestyleInsightsEngine {
         let have = min(s.recent.count, s.prior.count, k.recent.count, k.prior.count)
         var na: String? = nil
         if gaps.count >= 10, let m = GymBrainMath.mean(gaps), m > -100 {
-            na = Tr.t("No calorie deficit in your last 4 weeks of food logs, so there is nothing to compensate for.")
+            na = Tr.t("No calorie gap in your last 4 weeks of food logs, so there is nothing to make up.")
         }
 
         // plateau context: weight trend over 28 days
@@ -751,7 +751,7 @@ enum LifestyleInsightsEngine {
                     let eatPct = r0(eat / total * 100)
                     let movePct = 100 - eatPct
                     details.insert(surfaced[0].sentence, at: 0)
-                    headline = Tr.f("Your deficit has shrunk by roughly %lld kcal a day: about %lld%% from eating more, %lld%% from moving less.", r0(total), eatPct, movePct)
+                    headline = Tr.f("Your calorie gap has shrunk by roughly %lld kcal a day: about %lld%% from eating more, %lld%% from moving less.", r0(total), eatPct, movePct)
                     details = Array(details.prefix(2))
                 }
                 if let tr = extras["trendKgPerWeek"] {
@@ -782,7 +782,7 @@ enum LifestyleInsightsEngine {
         let span = ds.historySpanDays
         let features: [(id: String, label: String, test: (LifestyleDay) -> Bool)] = [
             ("sleep", "a short night", { ($0.sleepH ?? 99) < personalSleepThreshold(ds) }),
-            ("stress", "a high-stress day", { $0.stress == true }),
+            ("stress", "a stressful day", { $0.stress == true }),
             ("alcohol", "an alcohol day", { $0.alcohol == true }),
             ("weekend", "a Friday or Saturday", { [6, 7].contains(cal.component(.weekday, from: $0.date)) }),
             ("training", "a hard training day", { d in
@@ -792,7 +792,7 @@ enum LifestyleInsightsEngine {
         let yesterday = ds.shifted(ds.today, by: -1)
         func make(progress: (Int, Int, String), outcomes: [LifestyleOutcome], events: Int) -> Draft {
             Draft(kind: .habit, progress: progress, outcomes: outcomes,
-                  caveat: Tr.t("A lapse means 2 or more days with no meal, drink or check-in logged. Days you simply forgot to log count the same as days you skipped."),
+                  caveat: Tr.t("A pause is 2 or more days with nothing logged."),
                   extras: ["lapses": Double(events)],
                   idleAction: minimumViableDay(ds, lead: nil),
                   compose: { surfaced in
@@ -817,7 +817,7 @@ enum LifestyleInsightsEngine {
         }
         let events = rows.filter(\.lapse).count
         guard events >= 5 else {
-            return make(progress: (events, 5, Tr.t("logging lapses")), outcomes: emptyOutcomes, events: events)
+            return make(progress: (events, 5, Tr.t("logging pauses")), outcomes: emptyOutcomes, events: events)
         }
         var outcomes: [LifestyleOutcome] = []
         for f in features {
@@ -831,7 +831,7 @@ enum LifestyleInsightsEngine {
         }
         let limiting = rows.count
         _ = limiting
-        return make(progress: (events, 5, Tr.t("logging lapses")), outcomes: outcomes, events: events)
+        return make(progress: (events, 5, Tr.t("logging pauses")), outcomes: outcomes, events: events)
     }
 
     /// "Minimum viable day": the smallest log that keeps the chain alive, built around the

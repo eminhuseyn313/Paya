@@ -30,12 +30,12 @@ struct RecoveryBanner: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
-                            Text(adjustment.multiplier > 1.0 ? "Primed" : adjustment.severity.label)
+                            Text(adjustment.multiplier > 1.0 ? Pulse.state(.recovery, 85).label : Tr.t(adjustment.severity.label))
                                 .font(.pulse(size: 15, weight: .bold))
                                 .foregroundColor(Pulse.textPrimary)
                             Text("· \(adjustment.signedPercentLabel)")
                                 .font(.pulse(size: 15, weight: .bold))
-                                .foregroundColor(adjustment.severity.color)
+                                .foregroundColor(Pulse.text(on: adjustment.severity.color))
                         }
                         Text("\(adjustment.reasons.count) signal\(adjustment.reasons.count == 1 ? "" : "s") · tap to see why")
                             .font(.pulse(.caption))
@@ -114,19 +114,19 @@ struct QuickSessionBanner: View {
                     .foregroundColor(Pulse.ai)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text("Shorter workout available")
+                Text(Tr.t("Shorter workout available"))
                     .font(.pulse(size: 13, weight: .semibold))
-                Text("Your recovery is low — switch to a 20-min session with only the key compound lifts, 2 sets each. Still counts toward your weekly volume.")
+                Text(Tr.t("Your recovery is low. Try a 20-minute session: key lifts, 2 sets each. It still counts."))
                     .font(.pulse(.caption))
-                    .foregroundColor(Pulse.textTertiary)
+                    .foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             Button("Switch", action: onAccept)
-                .font(.pulse(size: 13, weight: .bold))
+                .font(.pulse(size: 15, weight: .bold))
                 .foregroundColor(Pulse.onFill)
                 .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .frame(minHeight: 44)
                 .background(Pulse.ai)
                 .clipShape(Capsule())
         }

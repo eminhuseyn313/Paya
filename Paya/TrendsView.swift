@@ -267,15 +267,15 @@ struct TrendsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Body Tracking")
                         .font(.pulse(size: 15, weight: .semibold))
-                        .foregroundColor(.primary)
+                        .foregroundColor(Pulse.textPrimary)
                     Text("Measurements & progress photos")
                         .font(.pulse(.caption))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(Pulse.textSecondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.pulse(.caption))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(Pulse.textSecondary)
             }
             .payaCard(padding: 14)
         }

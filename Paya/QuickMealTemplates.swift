@@ -130,7 +130,7 @@ struct QuickSavedMealTemplatesCard: View {
                                             .font(.pulse(.caption))
                                             .foregroundColor(Pulse.hydrationText)
                                         Text("·")
-                                            .foregroundColor(.secondary.opacity(0.4))
+                                            .foregroundColor(Pulse.textTertiary)
                                         Text("\(Int(template.calories)) cal")
                                             .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)

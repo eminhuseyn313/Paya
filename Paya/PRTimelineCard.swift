@@ -92,7 +92,8 @@ struct PRTimelineCard: View {
                                     .font(.pulse(.caption))
                             }
                             .foregroundColor(Pulse.warning)
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
                         }
                     }
                 }

@@ -22,3 +22,33 @@ Diet plan:
  D2 Top macro card is a narrow centred card (not full width); caps label "MEHDUDIYYETSIZ . EZELE QUR" tiny, hard to read.
  D3 Macro pills "29P 68C 21F" cryptic letters (P/C/F) and coloured; green/blue/amber with small text.
 Cross-cutting: many English strings leak into the Azerbaijani UI; floating tab bar overlaps last content (needs bottom inset); heavy tint overuse.
+
+---
+## Batch 2 (owner, 20 more screenshots: Health, Nutrition, Train)
+Health
+- HE1: Hero ring shows 88 with "Çiçəklənir" (Thriving) but the Flare Forecast card below says HRV is heading to a flare zone. Two messages fight. One decision per screen.
+- HE2: English leaks: "from 2 signals", "FLARE FORECAST", "+1 more signal — tap to expand".
+- HE3: Vitals tiles: titles cut ("İstirahət...", "Ürək bər..."), "8 gün ə..." cut. SpO2 tile empty with a white bar. Tiles different heights (staggered grid).
+- HE4: "adidən -10 ms" (below normal) shown as amber down arrow. Lead with neutral wording.
+- HE5: Empty state: giant empty ring, two big blue/amber cards (Yuxu, Stress) of different colours, instructions in a wall. Needs one hero action.
+- HE6: Floating tab bar covers content (all screens). Needs bottom inset.
+Nutrition
+- N1: English leaks: "Average of the 1 day with micronutrient data...", "160g protein left", "150g cooked · 35g protein", "Early estimate · 2-day avg: 183 kcal", "10 nutrients running low", "0/4 today", "Daily, any time", "avg 110 g · 1/7 days near target", "Copy yesterday's 4 meals", "Next meal: about 20-32 g...", "What's in water", "Pure hydration", "of 2.5L", "2500ml remaining", "0 entries", drink names (Coffee, Espresso, Black Tea, Green Tea).
+- N2: D vitamini 625% shown as a full green bar. Over 100% needs a cap and a note.
+- N3: Red 0% on every nutrient in "Qida balansı" (red on wellness). Red dots too. 
+- N4: Calorie balance: "2121 yandırılıb" in big red; "-2001" / "-2624" blue bars with negative numbers; day labels are 6 7 1 2 3 4 5 (numbers, not weekday names) in the week chart.
+- N5: Maroon-pink collapsible headers (Kalori və qida maddələri, Əlavə qidalar) clash with the amber Nutrition theme.
+- N6: Calorie ring "0 / 3100" and protein ring different sizes, labels far from rings ("Zülal", "Kalori" misaligned), "Daha çox" button cut at the right edge.
+- N7: Analysis chart: y-axis 0-4000 with tiny bars, dashed red target line, legend with red line. Weekday letters "Ş. B. B.e. Ç.a." cryptic.
+- N8: Edit template sheet: title truncated "Yemək şablonunu sa...".
+- N9: Search food screen: duplicate "Əlavə 0g P · 0 kcal" rows (junk entries), "Yemək 65g P · 0 kcal". "1 fillet", "3 tbsp", "1 bowl" English.
+- N10: Meal "4 yumurta... 0 kcal" shows 0 kcal for logged protein meals (calories missing).
+Train
+- T1: "Alovlanma" (flare) warning button in the header on every Train screen; top bar "Məşq" title tiny; ... button.
+- T2: Red "-15%" with alert icon, "Yüngül gün" card is maroon and alarming; "Alovlanma riski artır" is a risk word.
+- T3: Body figure tiny (labels unreadable), muscle list truncated "Kvadrisepslər · Omba...".
+- T4: Exercise names English: "Bulgarian Split Squat", "Push-Up — Weighted or Deficit".
+- T5: History: "0 kg" for Apple Fitness runs, kg in blue/green/orange per day letter A/B/C (the A/B/C jargon is back). Mixed date formats ("22 noy, B."). Wrapped title "Bütün bədən II gün" over 3 lines.
+- T6: Popover "Alovlanma günü" low contrast text.
+- T7: Mixed amber/orange/purple buttons. Hero Start button is orange but Nutrition hero is amber, Quick option purple.
+Owner instruction: after reviewing all screens, review https://github.com/ryanbr/noop and implement its useful features.

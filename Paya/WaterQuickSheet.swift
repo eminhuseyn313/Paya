@@ -179,7 +179,7 @@ struct WaterQuickSheet: View {
                 Text("\(ml)ml")
                     .font(.pulse(size: 15, weight: .bold, design: .rounded))
             }
-            .foregroundColor(.white)
+            .foregroundColor(Pulse.onFill)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .background(Pulse.hydration)
@@ -205,7 +205,7 @@ struct WaterQuickSheet: View {
                 Text(type.displayName)
                     .font(.pulse(size: 13, weight: isSelected ? .bold : .medium))
             }
-            .foregroundColor(isSelected ? .white : color)
+            .foregroundColor(isSelected ? Pulse.onFill : color)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(isSelected ? color : color.opacity(0.1))

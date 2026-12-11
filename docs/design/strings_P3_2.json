@@ -1,74 +1,117 @@
 [
  {
   "old": "Pain that lingers, recurs or wakes you at night is worth discussing with your clinician or coach.",
-  "new": "Pain that lingers or wakes you at night is worth a chat with your doctor or coach."
+  "new": "Pain that lingers or wakes you at night is worth a chat with your doctor or coach.",
+  "az": "Uzun çəkən və ya gecə yuxudan oyadan ağrı barədə həkiminizlə və ya məşqçinizlə danışmağa dəyər."
  },
  {
   "old": "Suggested readiness weighting for you",
-  "new": "Suggested recovery weighting for you"
+  "new": "Suggested recovery weighting for you",
+  "az": "Sizin üçün təklif olunan bərpa çəkisi"
  },
  {
   "old": "Suggestion only - your readiness score is not changed.",
-  "new": "Suggestion only. Your recovery score is not changed."
+  "new": "Suggestion only. Your recovery score is not changed.",
+  "az": "Yalnız təklifdir. Bərpa balınız dəyişmir."
  },
  {
   "old": "Building your baseline",
-  "new": "Getting to know your normal"
+  "new": "Getting to know your normal",
+  "az": "Normanızı öyrənirik"
  },
  {
   "old": "Eat within \\(windowMinutes) min for optimal recovery",
-  "new": "Eat within \\(windowMinutes) min to help recovery"
+  "new": "Eat within \\(windowMinutes) min to help recovery",
+  "az": "Bərpaya kömək üçün \\(windowMinutes) dəqiqə ərzində yeyin"
  },
  {
   "old": "Excellent — within the optimal post-workout window for glycogen replenishment.",
-  "new": "Great timing. Your body is ready to refuel now."
+  "new": "Great timing. Your body is ready to refuel now.",
+  "az": "Əla vaxt. Bədəniniz indi enerji doldurmağa hazırdır."
  },
  {
   "old": "Protein target hit. Focus on whole foods for remaining calories and you're set for optimal recovery.",
-  "new": "Protein target reached. Whole foods for the rest of your calories will help recovery."
+  "new": "Protein target reached. Whole foods for the rest of your calories will help recovery.",
+  "az": "Zülal hədəfinə çatdınız. Qalan kalori üçün təbii qidalar bərpaya kömək edər."
  },
  {
-  "old": "case .optimal: return \"Optimal",
-  "new": "case .optimal: return \"In range"
+  "old": "Optimal",
+  "new": "In range",
+  "az": "Normal aralıqda"
  },
  {
   "old": "Pre-workout glucose 60-120 mg/dL for optimal performance",
-  "new": "Pre-workout glucose of 60-120 mg/dL suits most people"
+  "new": "Pre-workout glucose of 60-120 mg/dL suits most people",
+  "az": "Məşqdən əvvəl 60-120 mg/dL qlükoza çoxu üçün uyğundur"
  },
  {
-  "old": "Text(\"RPE \\(rpe)\")",
-  "new": "Text(\"Felt \\(rpe)/10\")"
+  "old": "RPE \\(rpe)",
+  "new": "Felt \\(rpe)/10",
+  "az": "Hiss: \\(rpe)/10"
  },
  {
   "old": "protein target missed",
-  "new": "protein target not met"
+  "new": "protein target not met",
+  "az": "zülal hədəfinə çatılmayıb"
  },
  {
   "old": "calorie target missed",
-  "new": "calorie target not met"
+  "new": "calorie target not met",
+  "az": "kalori hədəfinə çatılmayıb"
  },
  {
   "old": "Factored into today's flare risk — check Home for the updated assessment.",
-  "new": "A flare may be more likely today. Check Home for the update."
+  "new": "A flare may be more likely today. Check Home for the update.",
+  "az": "Bu gün alovlanma ehtimalı daha yüksək ola bilər. Yenilik üçün Ana səhifəyə baxın."
  },
  {
   "old": "~\\(Int(caffeineMg))mg caffeine today from logged coffee/tea — worth noting if sleep or HRV looks off tonight.",
-  "new": "About \\(Int(caffeineMg))mg of caffeine today. It may change how you sleep tonight."
+  "new": "About \\(Int(caffeineMg))mg of caffeine today. It may change how you sleep tonight.",
+  "az": "Bu gün təxminən \\(Int(caffeineMg)) mq kofein. Bu gecəki yuxunuza təsir edə bilər."
  },
  {
   "old": "Enable Apple Health to see your sleep, HR, HRV, and steps here.",
-  "new": "Turn on Apple Health to see your sleep, heart rate and steps here."
+  "new": "Turn on Apple Health to see your sleep, heart rate and steps here.",
+  "az": "Yuxu, nəbz və addımlarınızı burada görmək üçün Apple Health-i aktiv edin."
  },
  {
   "old": "what's safe and effective for you.",
-  "new": "what works well for you."
+  "new": "what works well for you.",
+  "az": "sizin üçün nəyin yaxşı işlədiyini."
  },
  {
   "old": "This shapes exercise safety limits, nutrition guidance, and supplement warnings.",
-  "new": "This shapes your exercise limits, food tips and supplement notes."
+  "new": "This shapes your exercise limits, food tips and supplement notes.",
+  "az": "Bu, məşq hədlərinizi, qidalanma məsləhətlərinizi və əlavə qeydlərinizi formalaşdırır."
  },
  {
   "old": "safety rules ·",
-  "new": "safety checks ·"
+  "new": "safety checks ·",
+  "az": "təhlükəsizlik yoxlaması ·"
+ },
+ {
+  "old": "Train hard",
+  "new": "Steady day",
+  "az": "Sabit gün"
+ },
+ {
+  "old": "Train light",
+  "new": "Easy day",
+  "az": "Yüngül gün"
+ },
+ {
+  "old": "Aim for %lld–%lld effort today",
+  "new": "Aim for %@",
+  "az": "Hədəf: %@"
+ },
+ {
+  "old": "Aim %lld–%lld",
+  "new": "Aim for %@",
+  "az": "Hədəf: %@"
+ },
+ {
+  "old": "Miss",
+  "new": "Not hit",
+  "az": "Çatılmadı"
  }
 ]

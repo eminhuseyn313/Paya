@@ -87,7 +87,7 @@ enum WidgetSnapshotWriter {
         defaults.set(UserDefaults.standard.string(forKey: "paya_language") ?? "system", forKey: "paya_language")
         let snapshot = PayaWidgetSnapshot(
             recoveryScore: recoveryScore,
-            recoveryBand: recoveryBand,
+            recoveryBand: recoveryScore.map { Pulse.state(.recovery, Double($0)).label } ?? recoveryBand,
             trainingDayLabel: trainingDayLabel,
             isTrainingDay: isTrainingDay,
             waterMl: waterMl,

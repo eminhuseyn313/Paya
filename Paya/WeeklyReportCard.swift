@@ -85,7 +85,7 @@ struct WeeklyReportCard: View {
     private func overallGradeBadge(_ grade: String) -> some View {
         Text(grade)
             .font(.pulse(size: 15, weight: .heavy, design: .rounded))
-            .foregroundColor(.white)
+            .foregroundColor(Pulse.onFill)
             .frame(width: 32, height: 32)
             .background(colorForGrade(grade))
             .clipShape(RoundedRectangle(cornerRadius: 8))
