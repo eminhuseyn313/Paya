@@ -227,10 +227,10 @@ struct BodyRecompCard: View {
         let insight: String
         if abs(weightChange) < 0.5 && strengthChange > 5 {
             status = .recomping
-            insight = "Classic recomposition: weight is stable while strength is climbing. You're likely gaining muscle and losing fat at similar rates."
+            insight = Tr.t("Classic recomposition: weight is stable while strength is climbing. You're likely gaining muscle and losing fat at similar rates.")
         } else if weightChange > 1 && strengthChange > 3 {
             status = .bulking
-            insight = "Weight and strength both rising — lean bulk phase. Roughly 60% of weight gain is estimated as lean tissue at your training intensity."
+            insight = Tr.t("Weight and strength both rising — lean bulk phase. Roughly 60% of weight gain is estimated as lean tissue at your training intensity.")
         } else if weightChange < -1 && strengthChange > 0 {
             status = .cutting
             insight = Tr.t("Losing weight while maintaining or gaining strength — ideal cut. Muscle preservation looks good.")

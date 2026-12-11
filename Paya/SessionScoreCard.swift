@@ -55,11 +55,11 @@ struct SessionScoreCard: View {
             }
 
             HStack(spacing: 6) {
-                scorePill(label: "Volume", value: score.volumeScore, max: 30)
-                scorePill(label: "Intensity", value: score.intensityScore, max: 25)
-                scorePill(label: "Duration", value: score.durationScore, max: 20)
-                scorePill(label: "Effort", value: score.effortScore, max: 15)
-                scorePill(label: "Cardio", value: score.cardioScore, max: 10)
+                scorePill(label: Tr.t("Volume"), value: score.volumeScore, max: 30)
+                scorePill(label: Tr.t("Intensity"), value: score.intensityScore, max: 25)
+                scorePill(label: Tr.t("Duration"), value: score.durationScore, max: 20)
+                scorePill(label: Tr.t("Effort"), value: score.effortScore, max: 15)
+                scorePill(label: Tr.t("Cardio"), value: score.cardioScore, max: 10)
             }
 
             Text("Composite score from volume (30%), intensity (25%), duration (20%), effort (15%), and cardio (10%). Higher = harder session.")
@@ -171,11 +171,11 @@ struct SessionScore {
 
     var grade: String {
         switch total {
-        case 80...: return "Elite Session"
-        case 60..<80: return "Strong Session"
-        case 40..<60: return "Solid Session"
-        case 20..<40: return "Light Session"
-        default: return "Recovery Session"
+        case 80...: return Tr.t("Elite Session")
+        case 60..<80: return Tr.t("Strong Session")
+        case 40..<60: return Tr.t("Solid Session")
+        case 20..<40: return Tr.t("Light Session")
+        default: return Tr.t("Recovery Session")
         }
     }
 

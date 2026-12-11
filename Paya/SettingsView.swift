@@ -545,7 +545,7 @@ struct SettingsView: View {
                             SettingsIcon(icon: "star.fill", color: Color(hex: "059669"))
                             Text("Paya Pro")
                             Spacer()
-                            Text(PurchaseManager.shared.role == .admin ? "Admin" : "Active")
+                            Text(PurchaseManager.shared.role == .admin ? Tr.t("Admin") : Tr.t("Active"))
                                 .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Color(hex: "059669"))
                                 .padding(.horizontal, 8)
@@ -1316,7 +1316,7 @@ struct APIKeyRow: View {
                             showAPIKeyField = false
                         }
                     } label: {
-                        Text(saved ? "Saved ✓" : "Save API Key")
+                        Text(saved ? Tr.t("Saved ✓") : Tr.t("Save API Key"))
                             .font(.pulse(size: 15, weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)

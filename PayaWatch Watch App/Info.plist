@@ -6,6 +6,8 @@
 	<key>WKBackgroundModes</key>
 	<array>
 		<string>workout-processing</string>
+		<!-- Smart alarm: WKExtendedRuntimeSession scheduled with start(at:), see SmartAlarmSession.swift -->
+		<string>smart-alarm</string>
 	</array>
 </dict>
 </plist>

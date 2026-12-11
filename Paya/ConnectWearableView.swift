@@ -178,7 +178,7 @@ struct AmazfitWalkthroughCard: View {
                 WalkthroughStep(
                     number: 3,
                     title: Tr.t("Choose what to share"),
-                    detail: "Paya can use sleep, heart rate, heart rate variability, and steps. Enable only what you’re comfortable sharing; change access anytime in Apple Health settings."
+                    detail: Tr.t("Paya can use sleep, heart rate, heart rate variability, and steps. Enable only what you’re comfortable sharing; change access anytime in Apple Health settings.")
                 )
             }
 

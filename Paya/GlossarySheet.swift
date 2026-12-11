@@ -14,7 +14,7 @@ struct GlossaryTerm: Identifiable {
               plain: Tr.t("A 0–100 estimate of how rested your body looks today, from sleep, heart rate and recent training."),
               forYou: Tr.t("A low score means Paya suggests lighter weights today.")),
         .init(id: "hrv", term: "HRV",
-              plain: "The small variation in time between heartbeats. Higher than your own normal usually means you are well recovered.",
+              plain: Tr.t("The small variation in time between heartbeats. Higher than your own normal usually means you are well recovered."),
               forYou: Tr.t("Compare it to your own average, not to other people.")),
         .init(id: "rhr", term: "Resting heart rate",
               plain: Tr.t("Your pulse at rest. If it runs above your usual, you may be tired or run down."),
@@ -23,7 +23,7 @@ struct GlossaryTerm: Identifiable {
               plain: Tr.t("A score for how hard a workout was, based on how long and how intense your heart rate was."),
               forYou: Tr.t("A high score yesterday means your body may still be recovering.")),
         .init(id: "acwr", term: "Heavier than usual",
-              plain: "How this week's training compares to your recent average. Big jumps are linked to more injuries in studies of team sports.",
+              plain: Tr.t("How this week's training compares to your recent average. Big jumps are linked to more injuries in studies of team sports."),
               forYou: Tr.t("If you jumped a lot, a lighter day helps you adapt.")),
         .init(id: "deload", term: "Deload",
               plain: Tr.t("A planned easier day or week so your body can catch up and get stronger."),
@@ -35,7 +35,7 @@ struct GlossaryTerm: Identifiable {
               plain: Tr.t("Your recovery looks great today."),
               forYou: Tr.t("Paya suggests a small increase in weight.")),
         .init(id: "flare", term: "Flare day",
-              plain: "A day your condition is acting up, so Paya lowers the suggested weights by 25%.",
+              plain: Tr.t("A day your condition is acting up, so Paya lowers the suggested weights by 25%."),
               forYou: Tr.t("You can turn it off any time from the top of the Train tab."))
     ]
 }

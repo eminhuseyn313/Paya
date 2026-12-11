@@ -620,6 +620,11 @@ extension WatchConnectivityManager: WCSessionDelegate {
     }
 
     nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+        if (userInfo["action"] as? String) == "smartAlarm" {
+            SmartAlarmSession.store(settings: userInfo)
+            Task { @MainActor in SmartAlarmSession.shared.reloadSettings() }
+            return
+        }
         if (userInfo["action"] as? String) == "sendLogs" {
             Task { @MainActor in WatchConnectivityManager.shared.sendDebugLogToPhone() }
         }

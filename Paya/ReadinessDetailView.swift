@@ -104,7 +104,7 @@ struct ReadinessDetailView: View {
                     .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textSecondary)
             }
-            Text(report.recommendation)
+            Text(Tr.t(report.recommendation))
                 .font(.pulse(size: 15, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -132,7 +132,7 @@ struct ReadinessDetailView: View {
                             .fill(color)
                             .frame(width: 4, height: 4)
                             .padding(.top, 6)
-                        Text(note)
+                        Text(Tr.t(note))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -188,7 +188,7 @@ struct DriverCard: View {
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     HStack {
-                        Text(driver.id == "hrv" ? Tr.t("Heart rate variability") : driver.label)
+                        Text(driver.id == "hrv" ? Tr.t("Heart rate variability") : Tr.t(driver.label))
                             .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         HStack(spacing: 4) {
@@ -200,7 +200,7 @@ struct DriverCard: View {
                                 .foregroundColor(Pulse.textSecondary)
                         }
                     }
-                    Text(driver.detail)
+                    Text(Tr.t(driver.detail))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                 }
@@ -257,11 +257,11 @@ struct DriverCard: View {
 
     private var explanation: String {
         switch driver.id {
-        case "hrv": return "Heart rate variability shows how well your body has recovered. It counts most in your score."
-        case "rhr": return "Resting heart rate often runs higher when you are tired, stressed or unwell."
-        case "sleep": return "Last night's sleep, compared with the 7 to 9 hours most adults need and with your own pattern."
-        case "load": return "Yesterday's training compared with your 7-day average. A much harder day can lower today's score."
-        case "checkin": return "Your morning check-in. How sore and how energised you feel, which a watch cannot see."
+        case "hrv": return Tr.t("Heart rate variability shows how well your body has recovered. It counts most in your score.")
+        case "rhr": return Tr.t("Resting heart rate often runs higher when you are tired, stressed or unwell.")
+        case "sleep": return Tr.t("Last night's sleep, compared with the 7 to 9 hours most adults need and with your own pattern.")
+        case "load": return Tr.t("Yesterday's training compared with your 7-day average. A much harder day can lower today's score.")
+        case "checkin": return Tr.t("Your morning check-in. How sore and how energised you feel, which a watch cannot see.")
         default: return ""
         }
     }
@@ -269,15 +269,15 @@ struct DriverCard: View {
     private var actionAdvice: String {
         switch driver.id {
         case "hrv":
-            return "Your heart rate variability is low. Consider a lighter day and an earlier night."
+            return Tr.t("Your heart rate variability is low. Consider a lighter day and an earlier night.")
         case "rhr":
-            return "Your resting heart rate is above your normal. Sleep, stress and hard training can all do this. An easy day helps."
+            return Tr.t("Your resting heart rate is above your normal. Sleep, stress and hard training can all do this. An easy day helps.")
         case "sleep":
-            return "Sleep was short. Keep training moderate today. A 20 minute nap can help."
+            return Tr.t("Sleep was short. Keep training moderate today. A 20 minute nap can help.")
         case "load":
-            return "Yesterday was heavier than your usual. Consider mobility or lighter work today."
+            return Tr.t("Yesterday was heavier than your usual. Consider mobility or lighter work today.")
         case "checkin":
-            return "You said you feel below average. Trust that. Consider an easier session."
+            return Tr.t("You said you feel below average. Trust that. Consider an easier session.")
         default:
             return ""
         }

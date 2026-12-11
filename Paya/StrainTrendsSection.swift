@@ -60,7 +60,7 @@ struct HRRecoveryCard: View {
                 }
                 .frame(height: 72, alignment: .bottom)
 
-                Text("How fast your heart rate falls in the minute after your last effort. A bigger drop usually means better fitness.")
+                Text(Tr.t("How fast your heart rate falls in the minute after your last effort. A bigger drop usually means better fitness."))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -97,7 +97,7 @@ struct TrimpTimelineCard: View {
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: Tr.t("30-day Load"),
-                    explanation: "TRIMP (Training Impulse) scores each session's cardiovascular cost from heart-rate zones and duration — a way to compare a short intense session against a long easy one on the same scale. Color = your session type (A/B/C)."
+                    explanation: Tr.t("TRIMP (Training Impulse) scores each session's cardiovascular cost from heart-rate zones and duration — a way to compare a short intense session against a long easy one on the same scale. Color = your session type (A/B/C).")
                 )
                 Spacer()
                 Text("\(points.count) sessions")
@@ -195,7 +195,7 @@ struct WeeklyLoadCard: View {
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: Tr.t("Weekly Rhythm"),
-                    explanation: "Total training load (TRIMP) per week over the last 6 weeks — a steady build without big jumps works well for most people."
+                    explanation: Tr.t("Total training load (TRIMP) per week over the last 6 weeks — a steady build without big jumps works well for most people.")
                 )
                 Spacer()
                 if let trend = trendPercent {
@@ -307,7 +307,7 @@ struct SessionBaselinesCard: View {
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: Tr.t("Session Baselines"),
-                    explanation: "Your typical training load (TRIMP) and duration for each session type, built from your own history. \"Last\" compares your most recent session of that type against your average — a big jump up or down is worth noticing."
+                    explanation: Tr.t("Your typical training load (TRIMP) and duration for each session type, built from your own history. \"Last\" compares your most recent session of that type against your average — a big jump up or down is worth noticing.")
                 )
                 Spacer()
             }
@@ -408,7 +408,7 @@ struct FeltVsMeasuredCard: View {
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: Tr.t("Felt vs Measured"),
-                    explanation: "Compares how hard sessions felt with what your heart rate measured. A gap can mean you need more rest. It is worth noticing."
+                    explanation: Tr.t("Compares how hard sessions felt with what your heart rate measured. A gap can mean you need more rest. It is worth noticing.")
                 )
                 Spacer()
                 if report.sessionCount >= 3 {

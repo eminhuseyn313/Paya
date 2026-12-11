@@ -67613,6 +67613,4206 @@
           }
         }
       }
+    },
+    "%d sets" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%d set"
+          }
+        }
+      }
+    },
+    "%d exercises" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%d hərəkət"
+          }
+        }
+      }
+    },
+    "%d sets this week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu həftə %d set"
+          }
+        }
+      }
+    },
+    "%d exercises today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün %d hərəkət"
+          }
+        }
+      }
+    },
+    "This muscle is in today's plan." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu əzələ bugünkü planındadır."
+          }
+        }
+      }
+    },
+    "Well covered this week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu həftə yaxşı işlənib."
+          }
+        }
+      }
+    },
+    "Steady work. Keep it going." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sabit iş gedir. Davam et."
+          }
+        }
+      }
+    },
+    "A light touch so far this week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu həftə hələ yüngül işlənib."
+          }
+        }
+      }
+    },
+    "Last trained today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son məşq: bu gün"
+          }
+        }
+      }
+    },
+    "Last trained yesterday" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son məşq: dünən"
+          }
+        }
+      }
+    },
+    "Last trained %d days ago" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son məşq: %d gün əvvəl"
+          }
+        }
+      }
+    },
+    "Darker violet means more sets compared with a typical weekly range (Renaissance Periodization). Tap a muscle or a chip for details." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tünd bənövşəyi tipik həftəlik həddə nisbətən daha çox set deməkdir (Renaissance Periodization). Ətraflı üçün əzələyə və ya düyməyə toxun."
+          }
+        }
+      }
+    },
+    "Awake" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oyaq"
+          }
+        }
+      }
+    },
+    "Night before" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ondan əvvəlki gecə"
+          }
+        }
+      }
+    },
+    "This night has no stages. Wear your Apple Watch to bed to see them." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gecə mərhələ yoxdur. Mərhələləri görmək üçün Apple Watch-la yat."
+          }
+        }
+      }
+    },
+    "Sleep stages" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxu mərhələləri"
+          }
+        }
+      }
+    },
+    "%@ · %@ asleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · %@ yuxu"
+          }
+        }
+      }
+    },
+    "Wear your Apple Watch to bed to see stages" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mərhələləri görmək üçün Apple Watch-la yat"
+          }
+        }
+      }
+    },
+    "Earlier night" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əvvəlki gecə"
+          }
+        }
+      }
+    },
+    "Later night" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sonrakı gecə"
+          }
+        }
+      }
+    },
+    "Sleep stages chart, %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxu mərhələləri qrafiki, %@"
+          }
+        }
+      }
+    },
+    "Asleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxuda"
+          }
+        }
+      }
+    },
+    "Efficiency %lld%%: the share of your time in bed that you were asleep." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səmərəlilik %lld%%: yataqda keçirdiyin vaxtın nə qədərində yuxuda olmusan."
+          }
+        }
+      }
+    },
+    "Time to wake up" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oyanma vaxtıdır"
+          }
+        }
+      }
+    },
+    "Good morning. This is your latest wake-up time." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sabahın xeyir. Bu, ən gec oyanma vaxtındır."
+          }
+        }
+      }
+    },
+    "Your wake-up window is open" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oyanma aralığın başladı"
+          }
+        }
+      }
+    },
+    "Time to start easing into the day." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Günə yavaş-yavaş başlamağın vaxtıdır."
+          }
+        }
+      }
+    },
+    "Smart alarm" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ağıllı zəngli saat"
+          }
+        }
+      }
+    },
+    "Wakes you in a light moment, never later than your time" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səni yüngül yuxu anında oyadır, heç vaxt vaxtından gec yox"
+          }
+        }
+      }
+    },
+    "Wake up by" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ən gec oyanma"
+          }
+        }
+      }
+    },
+    "Wake-up window" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oyanma aralığı"
+          }
+        }
+      }
+    },
+    "Use my Apple Watch to find a light moment" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüngül anı tapmaq üçün Apple Watch-dan istifadə et"
+          }
+        }
+      }
+    },
+    "Notifications are off for Paya. Turn them on in Settings to use the alarm." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya üçün bildirişlər söndürülüb. Zəngli saatdan istifadə üçün Ayarlarda aç."
+          }
+        }
+      }
+    },
+    "Before bed, open Paya on your watch and tap Arm alarm. The watch then watches for movement in your window and buzzes at a light moment. If you forget, your iPhone still alerts you at your wake-up time." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yatmazdan əvvəl saatda Paya-nı aç və Zəngi qur düyməsinə bas. Saat aralıqda hərəkətə baxır və yüngül anda titrəyir. Unutsan, iPhone yenə də oyanma vaxtında xəbər verir."
+          }
+        }
+      }
+    },
+    "Your iPhone alerts you when the window opens and again at your wake-up time. It cannot sense your sleep by itself." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iPhone aralıq başlayanda və oyanma vaxtında xəbər verir. O, yuxunu özü hiss edə bilmir."
+          }
+        }
+      }
+    },
+    "Last 12 weeks" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son 12 həftə"
+          }
+        }
+      }
+    },
+    "Last 6 months" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son 6 ay"
+          }
+        }
+      }
+    },
+    "All time" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bütün dövr"
+          }
+        }
+      }
+    },
+    "You trained %lld times, about %@ a week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld dəfə məşq etdin, həftədə təxminən %@."
+          }
+        }
+      }
+    },
+    "%lld new personal records." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld yeni şəxsi rekord."
+          }
+        }
+      }
+    },
+    "%@ estimated max is up %@ kg." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ təxmini maksimumu %@ kq artıb."
+          }
+        }
+      }
+    },
+    "Your best streak was %lld weeks in a row." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ən yaxşı seriyan ardıcıl %lld həftə oldu."
+          }
+        }
+      }
+    },
+    "Sleep averaged %@ hours. A solid base." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxu orta hesabla %@ saat oldu. Möhkəm baza."
+          }
+        }
+      }
+    },
+    "Your HRV trend is moving up." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "HRV meylin yuxarı gedir."
+          }
+        }
+      }
+    },
+    "Protein averaged %lld g, close to your target." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Protein orta %lld q oldu, hədəfə yaxın."
+          }
+        }
+      }
+    },
+    "You kept showing up. Every logged day builds your picture." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gəlməyə davam etdin. Hər qeyd olunan gün mənzərəni tamamlayır."
+          }
+        }
+      }
+    },
+    "One workout starts your trend. Pick an easy one." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir məşq meylini başladır. Asan birini seç."
+          }
+        }
+      }
+    },
+    "Add one more session a week when you feel ready." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hazır hiss edəndə həftədə bir məşq əlavə et."
+          }
+        }
+      }
+    },
+    "Protect an earlier night or two. Sleep powers recovery." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir-iki gecə daha tez yat. Yuxu bərpanı gücləndirir."
+          }
+        }
+      }
+    },
+    "Add one protein-rich meal to reach your %lld g target." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld q hədəfinə çatmaq üçün bir zülallı yemək əlavə et."
+          }
+        }
+      }
+    },
+    "Log your meals for a few days to unlock nutrition trends." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qidalanma meyllərini açmaq üçün bir neçə gün yeməklərini qeyd et."
+          }
+        }
+      }
+    },
+    "Keep the same steady rhythm. Small repeats add up." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eyni sabit ritmi saxla. Kiçik təkrarlar toplanır."
+          }
+        }
+      }
+    },
+    "avg %@ %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "orta %@ %@"
+          }
+        }
+      }
+    },
+    "Paya  |  page %lld of %lld" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya  |  səhifə %lld / %lld"
+          }
+        }
+      }
+    },
+    "Total volume (kg)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ümumi həcm (kq)"
+          }
+        }
+      }
+    },
+    "Sessions per week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həftədə məşq"
+          }
+        }
+      }
+    },
+    "Best streak (weeks)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ən yaxşı seriya (həftə)"
+          }
+        }
+      }
+    },
+    "What went well" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nə yaxşı getdi"
+          }
+        }
+      }
+    },
+    "Next focus" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Növbəti fokus"
+          }
+        }
+      }
+    },
+    "Recovery and body signals" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa və bədən siqnalları"
+          }
+        }
+      }
+    },
+    "Recovery (estimate)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa (təxmini)"
+          }
+        }
+      }
+    },
+    "Progress report" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tərəqqi hesabatı"
+          }
+        }
+      }
+    },
+    "Made %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hazırlanıb: %@"
+          }
+        }
+      }
+    },
+    "Weight trend: steady" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çəki meyli: sabit"
+          }
+        }
+      }
+    },
+    "Weight trend: %@ kg over the period" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çəki meyli: dövr ərzində %@ kq"
+          }
+        }
+      }
+    },
+    "Top lifts (estimated max)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əsas hərəkətlər (təxmini maksimum)"
+          }
+        }
+      }
+    },
+    "Log a lift in two or more sessions to see its trend." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Meylini görmək üçün hərəkəti iki və ya daha çox məşqdə qeyd et."
+          }
+        }
+      }
+    },
+    "Lift" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hərəkət"
+          }
+        }
+      }
+    },
+    "Change" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dəyişiklik"
+          }
+        }
+      }
+    },
+    "Holding steady" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sabit qalır"
+          }
+        }
+      }
+    },
+    "Average protein per day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Günlük orta protein"
+          }
+        }
+      }
+    },
+    "Average calories per day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Günlük orta kalori"
+          }
+        }
+      }
+    },
+    "Days logged" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qeyd olunan gün"
+          }
+        }
+      }
+    },
+    "Your protein target is %lld g." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Protein hədəfin %lld q-dır."
+          }
+        }
+      }
+    },
+    "No meals logged in this period." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu dövrdə yemək qeyd olunmayıb."
+          }
+        }
+      }
+    },
+    "Building your report..." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hesabat hazırlanır..."
+          }
+        }
+      }
+    },
+    "Progress report page" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tərəqqi hesabatı səhifəsi"
+          }
+        }
+      }
+    },
+    "Share report" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hesabatı paylaş"
+          }
+        }
+      }
+    },
+    "General nutrition guidance" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ümumi qidalanma tövsiyəsi"
+          }
+        }
+      }
+    },
+    "Only %lldml so far — aim for %lldml today (%lldml to go)." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hələlik cəmi %lldml — bu gün %lldml hədəflə (%lldml qalıb)."
+          }
+        }
+      }
+    },
+    "Log water" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Su əlavə et"
+          }
+        }
+      }
+    },
+    "You've had %lldmg caffeine — with %@, avoid caffeine after 2 PM for better sleep." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün %lldmq kofein qəbul etmisən — %@ olduqda, daha yaxşı yuxu üçün saat 14:00-dan sonra kofeindən uzaq dur."
+          }
+        }
+      }
+    },
+    "insomnia" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "yuxusuzluq"
+          }
+        }
+      }
+    },
+    "anxiety" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "həyəcan"
+          }
+        }
+      }
+    },
+    "Only %lldg of %lldg so far. Try chicken, eggs, Greek yogurt, or a protein shake to catch up." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hələlik %lldq / %lldq. Geri qalmamaq üçün toyuq, yumurta, yunan qatığı və ya protein kokteyli sına."
+          }
+        }
+      }
+    },
+    "%lldmg sodium so far. With hypertension, aim under 1,500mg/day (DASH guidelines)." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hələlik %lldmq natrium. Yüksək təzyiq olduqda gündə 1500mq-dan az hədəflə (DASH tövsiyələri)."
+          }
+        }
+      }
+    },
+    "Only %lld of %lld kcal by evening. Severe deficits impair recovery and performance." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Axşama qədər cəmi %lld / %lld kkal. Çox böyük kalori çatışmazlığı bərpanı və performansı zəiflədir."
+          }
+        }
+      }
+    },
+    "You reported %lld/5 soreness. A 20-min walk, stretching, or foam rolling can help more than complete rest." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əzələ ağrını %lld/5 qeyd etmisən. 20 dəqiqəlik gəzinti, uzanma və ya foam roller tam istirahətdən daha çox kömək edə bilər."
+          }
+        }
+      }
+    },
+    "Start workout" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşqə başla"
+          }
+        }
+      }
+    },
+    "%.1fh logged. If training today, reduce intensity — recovery is compromised." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%.1f saat yuxu qeyd olunub. Bu gün məşq edirsənsə, intensivliyi azalt — bərpa zəifdir."
+          }
+        }
+      }
+    },
+    "HRV dropped %lld%% from yesterday" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "HRV dünənə nisbətən %lld%% azalıb"
+          }
+        }
+      }
+    },
+    "HRV %lldms vs %lldms yesterday. This can signal stress, poor sleep, or overtraining. Consider lighter training today." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "HRV %lldms, dünən %lldms idi. Bu, stress, pis yuxu və ya həddindən artıq məşq əlaməti ola bilər. Bu gün daha yüngül məşq et."
+          }
+        }
+      }
+    },
+    "No bowel movement in %lld days" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld gündür bağırsaq hərəkəti olmayıb"
+          }
+        }
+      }
+    },
+    "%lld loose stools in the last 3 days." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son 3 gündə %lld dəfə yumşaq nəcis olub."
+          }
+        }
+      }
+    },
+    " With your condition, consider switching to low-FODMAP foods for a few days." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : " Vəziyyətini nəzərə alsaq, bir neçə gün az FODMAP-lı qidalara keçməyi düşün."
+          }
+        }
+      }
+    },
+    " Track what you ate before each — food triggers are often the cause." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : " Hər birindən əvvəl nə yediyini qeyd et — səbəb çox vaxt qida olur."
+          }
+        }
+      }
+    },
+    "%lld times today is above average. " : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün %lld dəfə orta göstəricidən çoxdur. "
+          }
+        }
+      }
+    },
+    "With diabetes, frequent urination can signal high blood sugar — check your levels." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diabet olduqda tez-tez sidik ifrazı yüksək qan şəkərinin əlaməti ola bilər — səviyyəni yoxla."
+          }
+        }
+      }
+    },
+    "This could be from high caffeine, lots of water, or a UTI if accompanied by pain." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səbəb çox kofein, çox su və ya ağrı ilə müşayiət olunarsa sidik yolları infeksiyası ola bilər."
+          }
+        }
+      }
+    },
+    "Iron supplementation is dangerous with %@. Discuss with your hematologist immediately." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ olduqda dəmir əlavələri təhlükəlidir. Dərhal hematoloqunla danış."
+          }
+        }
+      }
+    },
+    "beta thalassemia (iron overload risk)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "beta talassemiya (dəmir artıqlığı riski)"
+          }
+        }
+      }
+    },
+    "hemochromatosis" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "hemoxromatoz"
+          }
+        }
+      }
+    },
+    "Only %@ steps today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün cəmi %@ addım"
+          }
+        }
+      }
+    },
+    "Your %lldh daily screen time is high. Blue light after 9 PM can suppress melatonin by 50%% — try Night Shift or put the phone down." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gündəlik %lld saat ekran vaxtın çoxdur. Saat 21:00-dan sonra mavi işıq melatonini 50%%-ə qədər azalda bilər — Night Shift-i yandır və ya telefonu yerə qoy."
+          }
+        }
+      }
+    },
+    "%lld moderate-severe symptoms in the last 7 days. Consider reviewing your diet and sleep — Paya's AI can generate a personalized plan." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son 7 gündə %lld orta və ağır simptom olub. Qidalanmanı və yuxunu nəzərdən keçir — Paya-nın süni intellekti sənə fərdi plan hazırlaya bilər."
+          }
+        }
+      }
+    },
+    "Get AI plan" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Süni intellekt planı al"
+          }
+        }
+      }
+    },
+    "AM" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AM"
+          }
+        }
+      }
+    },
+    "PM" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "PM"
+          }
+        }
+      }
+    },
+    "Noise levels" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səs-küy səviyyəsi"
+          }
+        }
+      }
+    },
+    "Daylight" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gün işığı"
+          }
+        }
+      }
+    },
+    "On days you felt more energized, you'd slept %.1fh the night before, vs %.1fh on low-energy days." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Özünü daha enerjili hiss etdiyin günlərdən əvvəl %.1f saat yatmısan, enerjin aşağı olan günlərdən əvvəl isə %.1f saat."
+          }
+        }
+      }
+    },
+    "Your bedtime swung by about %lld minutes night to night this week (averaging %@) — sleep-timing consistency, not just total hours, is its own predictor of recovery." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu həftə yatma vaxtın gecədən-gecəyə təxminən %lld dəqiqə dəyişib (orta %@) — yalnız ümumi yuxu saatı yox, yuxu vaxtının sabitliyi də bərpanın göstəricisidir."
+          }
+        }
+      }
+    },
+    "Your bedtime was consistent this week (around %@, ±%lldmin) — that regularity itself supports recovery, independent of total sleep hours." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu həftə yatma vaxtın sabit idi (təxminən %@, ±%lldd) — bu müntəzəmlik ümumi yuxu saatından asılı olmayaraq bərpanı dəstəkləyir."
+          }
+        }
+      }
+    },
+    "You averaged %lld steps on sunnier days vs %lld on overcast ones this week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu həftə günəşli günlərdə orta hesabla %lld addım atmısan, buludlu günlərdə isə %lld."
+          }
+        }
+      }
+    },
+    "Meeting-heavy days (4+ events) averaged %lld steps vs %lld on lighter days — worth a walking break between calls." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Görüşlərlə dolu günlərdə (4+ tədbir) orta hesabla %lld addım atmısan, daha boş günlərdə isə %lld — zənglər arasında gəzinti fasiləsi faydalı olar."
+          }
+        }
+      }
+    },
+    "You averaged %.1fh of sleep this week — below the 7-9h range most adults need to recover (National Sleep Foundation)." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu həftə orta hesabla %.1f saat yatmısan — bu, yetkinlərin çoxunun bərpa üçün ehtiyac duyduğu 7-9 saatdan azdır (National Sleep Foundation)."
+          }
+        }
+      }
+    },
+    "Log a few more check-ins and this week's patterns will get clearer." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir neçə yoxlama daha qeyd et, bu həftənin tendensiyaları daha aydın olacaq."
+          }
+        }
+      }
+    },
+    "%@ looks open and sunny — a good window for a walk if your calendar holds." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saat %@ boş və günəşli görünür — təqviminə uyğundursa, gəzinti üçün yaxşı fürsətdir."
+          }
+        }
+      }
+    },
+    "It was sunny for %lldh today and you didn't walk much during any of them — an easy window to add a short walk." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün %lld saat günəşli idi və o saatlarda çox gəzməmisən — qısa gəzinti əlavə etmək üçün əlverişli fürsətdir."
+          }
+        }
+      }
+    },
+    "You moved during %lld of %lld sunny hours today." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün %lld günəşli saatdan %lld saatında hərəkət etmisən."
+          }
+        }
+      }
+    },
+    "Your heart rate ran higher (~%lldbpm) during your busiest calendar hour (%@) — worth noticing if back-to-back meetings are a stress pattern." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Təqvimdə ən yüklü saatında (%2$@) ürək döyüntün daha yüksək idi (~%1$lldvur/dəq) — ardıcıl görüşlər stress yaradırsa, buna diqqət et."
+          }
+        }
+      }
+    },
+    "Your last meal was logged at %@ — late eating can push sleep onset later." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son yeməyin saat %@-də qeyd olunub — gec yemək yuxuya getməyi gecikdirə bilər."
+          }
+        }
+      }
+    },
+    "You logged feeling drained this morning — cross-reference against last night's sleep and today's meal timing above." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu səhər özünü bitkin hiss etdiyini qeyd etmisən — bunu dünən gecəki yuxu və yuxarıdakı bugünkü yemək vaxtları ilə müqayisə et."
+          }
+        }
+      }
+    },
+    "%lldh of elevated ambient noise today (70dB+), including hours close to when you fell asleep — worth checking if that's affecting sleep onset." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün %lld saat yüksək ətraf səs-küy (70dB+) olub, o cümlədən yuxuya getdiyin vaxta yaxın saatlar — bunun yuxuya getməyə təsir edib-etmədiyini yoxla."
+          }
+        }
+      }
+    },
+    "%lldh of elevated ambient noise today (70dB+) — %@." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün %lld saat yüksək ətraf səs-küy (70dB+) olub — %@."
+          }
+        }
+      }
+    },
+    "Nothing stands out today — log a few more days to start seeing real patterns." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün diqqət çəkən bir şey yoxdur — real tendensiyaları görmək üçün bir neçə gün daha qeyd et."
+          }
+        }
+      }
+    },
+    "You logged %@ starting at %@ — scanning what happened in the hours before %@:" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ simptomunu saat %@-dən başlayaraq qeyd etmisən — %@ saatından əvvəlki saatlarda nələr olduğuna baxaq:"
+          }
+        }
+      }
+    },
+    "You flagged %@ today — here's what your data shows that could be related:" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün %@ qeyd etmisən — məlumatların bununla əlaqəli ola biləcək bunları göstərir:"
+          }
+        }
+      }
+    },
+    " before onset" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : " başlanğıcdan əvvəl"
+          }
+        }
+      }
+    },
+    "Short sleep (~%lldh) — under 7h raises headache risk (Boardman et al. 2020)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qısa yuxu (~%lld saat) — 7 saatdan az yuxu baş ağrısı riskini artırır (Boardman et al. 2020)"
+          }
+        }
+      }
+    },
+    "%lldh without water (%@–%@)%@ — dehydration is the most common modifiable headache trigger (Blau et al. 2004)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld saat susuz (%@–%@)%@ — susuzluq baş ağrısının düzəldilə bilən ən çox yayılmış səbəbidir (Blau et al. 2004)"
+          }
+        }
+      }
+    },
+    "Very low water intake so far (%lldml)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hələlik su qəbulu çox azdır (%lldml)"
+          }
+        }
+      }
+    },
+    "No meals logged before symptom onset" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Simptom başlamazdan əvvəl heç bir yemək qeyd olunmayıb"
+          }
+        }
+      }
+    },
+    "No meals logged today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün heç bir yemək qeyd olunmayıb"
+          }
+        }
+      }
+    },
+    "%@ — fasting drops blood glucose, a direct headache trigger" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ — ac qalmaq qanda qlükozanı azaldır, bu isə baş ağrısının birbaşa səbəbidir"
+          }
+        }
+      }
+    },
+    "%lldh gap between meals (%@–%@)%@ — prolonged fasting triggers tension headaches via blood sugar dips" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yeməklər arasında %lld saat fasilə (%@–%@)%@ — uzun müddət ac qalmaq qan şəkərinin düşməsi ilə gərginlik baş ağrısına səbəb olur"
+          }
+        }
+      }
+    },
+    " (during %@)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : " (%@ zamanı)"
+          }
+        }
+      }
+    },
+    "an event" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "bir tədbir"
+          }
+        }
+      }
+    },
+    "HR spiked to ~%lldbpm at %@%@ — %lldbpm above your day's average. Stress-driven HR elevation is a recognized tension headache pathway" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nəbz saat %2$@%3$@ ərzində ~%1$lldvur/dəq-ə qalxıb — günün ortasından %4$lldvur/dəq yüksəkdir. Stress səbəbli nəbz artımı gərginlik baş ağrısının tanınmış yoludur"
+          }
+        }
+      }
+    },
+    "%lld events packed into %@–%@%@ — sustained screen time and cognitive load compound headache risk" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@–%3$@%4$@ arasında %1$lld tədbir sıxışıb — uzun ekran vaxtı və zehni yük baş ağrısı riskini artırır"
+          }
+        }
+      }
+    },
+    "%lldh of elevated noise (70dB+) at %@ — sustained noise raises cortisol and muscle tension" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld saat yüksək səs-küy (70dB+), saat %@ — davamlı səs-küy kortizolu və əzələ gərginliyini artırır"
+          }
+        }
+      }
+    },
+    "Temperature swung %lld°C between morning and afternoon — large thermal shifts are a known migraine trigger (Hoffmann et al. 2015)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səhərlə günorta arasında temperatur %lld°C dəyişib — böyük temperatur fərqləri miqren səbəbi kimi tanınır (Hoffmann et al. 2015)"
+          }
+        }
+      }
+    },
+    "No obvious triggers found in today's data — could be cumulative factors from prior days, or something not tracked here (barometric pressure, caffeine withdrawal, screen brightness)." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu günün məlumatlarında aydın səbəb tapılmadı — əvvəlki günlərin yığılmış təsiri və ya burada izlənməyən amillər (atmosfer təzyiqi, kofeini kəsmək, ekran parlaqlığı) ola bilər."
+          }
+        }
+      }
+    },
+    "Meals were clustered within %lldh (%@–%@) — spacing them more evenly can reduce GI load." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yeməklər %lld saat ərzində (%@–%@) toplanıb — onları daha bərabər yaymaq həzm sisteminin yükünü azalda bilər."
+          }
+        }
+      }
+    },
+    "HR rose ~%lldbpm in the 2h after your %@ meal — could indicate a food that's harder to digest (Westerterp 2004)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saat %2$@ yeməyindən sonrakı 2 saatda nəbz ~%1$lldvur/dəq artıb — bu, həzmi çətin olan qidaya işarə ola bilər (Westerterp 2004)"
+          }
+        }
+      }
+    },
+    "Water logged so far: %lldml. Aim for at least 2L across the day, adjusted up for activity and heat." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hələlik qeyd olunan su: %lldml. Gün ərzində ən azı 2 litr hədəflə, fəaliyyət və istiyə görə artır."
+          }
+        }
+      }
+    },
+    "Only ~%lldh of sleep — motivation tracks closely with sleep quality (Pilcher & Huffcutt 1996 meta-analysis)." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cəmi ~%lld saat yuxu — motivasiya yuxu keyfiyyəti ilə sıx bağlıdır (Pilcher & Huffcutt 1996 meta-analiz)."
+          }
+        }
+      }
+    },
+    "High soreness (%lld/5) — accumulated fatigue can suppress motivation. Consider a lighter session or active recovery." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüksək əzələ ağrısı (%lld/5) — yığılmış yorğunluq motivasiyanı azalda bilər. Daha yüngül məşq və ya aktiv bərpa et."
+          }
+        }
+      }
+    },
+    "pain" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ağrı"
+          }
+        }
+      }
+    },
+    "Soreness at %lld/5 alongside %@ — could be DOMS from recent training or cumulative load." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@ ilə birlikdə əzələ ağrısı %1$lld/5 — bu, son məşqdən sonrakı gecikmiş əzələ ağrısı (DOMS) və ya yığılmış yük ola bilər."
+          }
+        }
+      }
+    },
+    "Short sleep (~%lldh) impairs tissue repair — recovery quality drops significantly below 7h (Dattilo et al. 2011)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qısa yuxu (~%lld saat) toxumaların bərpasını zəiflədir — 7 saatdan azda bərpa keyfiyyəti xeyli düşür (Dattilo et al. 2011)"
+          }
+        }
+      }
+    },
+    "Back tightness" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kürək gərginliyi"
+          }
+        }
+      }
+    },
+    "Stomach issues" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mədə problemləri"
+          }
+        }
+      }
+    },
+    "Dehydration" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Susuzluq"
+          }
+        }
+      }
+    },
+    "%lld %@ insight" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld %@ qeyd"
+          }
+        }
+      }
+    },
+    "%lld %@ insights" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld %@ qeyd"
+          }
+        }
+      }
+    },
+    "Info" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məlumat"
+          }
+        }
+      }
+    },
+    "Warning" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xəbərdarlıq"
+          }
+        }
+      }
+    },
+    "Critical" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kritik"
+          }
+        }
+      }
+    },
+    "exercise" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "məşq"
+          }
+        }
+      }
+    },
+    "supplement" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "əlavə"
+          }
+        }
+      }
+    },
+    "sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "yuxu"
+          }
+        }
+      }
+    },
+    "wellbeing" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "rifah"
+          }
+        }
+      }
+    },
+    "Basic Info" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əsas məlumat"
+          }
+        }
+      }
+    },
+    "Genetic Factors" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Genetik amillər"
+          }
+        }
+      }
+    },
+    "Mental Health" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Psixi sağlamlıq"
+          }
+        }
+      }
+    },
+    "Digestive & Urinary" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həzm və sidik sistemi"
+          }
+        }
+      }
+    },
+    "Exercise History" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşq tarixçəsi"
+          }
+        }
+      }
+    },
+    "Goals & Summary" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məqsədlər və xülasə"
+          }
+        }
+      }
+    },
+    "Answer what you're comfortable with — every answer makes Paya smarter about what works well for you." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rahat olduğun suallara cavab ver — hər cavab Paya-nın sənə nəyin uyğun olduğunu daha yaxşı anlamasına kömək edir."
+          }
+        }
+      }
+    },
+    "Blood type (optional)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qan qrupu (istəyə bağlı)"
+          }
+        }
+      }
+    },
+    "Lupus (SLE)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qurdeşənəyi (SLE)"
+          }
+        }
+      }
+    },
+    "Polycystic ovary syndrome" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Polikistik yumurtalıq sindromu"
+          }
+        }
+      }
+    },
+    "Type 1 diabetes" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1-ci tip diabet"
+          }
+        }
+      }
+    },
+    "Type 2 diabetes" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2-ci tip diabet"
+          }
+        }
+      }
+    },
+    "Hypertension" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüksək qan təzyiqi"
+          }
+        }
+      }
+    },
+    "Heart failure" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ürək çatışmazlığı"
+          }
+        }
+      }
+    },
+    "Atrial fibrillation" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qulaqcıq fibrilasiyası"
+          }
+        }
+      }
+    },
+    "Myocarditis" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Miokardit"
+          }
+        }
+      }
+    },
+    "Asthma" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Astma"
+          }
+        }
+      }
+    },
+    "Crohn's disease" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kron xəstəliyi"
+          }
+        }
+      }
+    },
+    "Celiac disease" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çölyak xəstəliyi"
+          }
+        }
+      }
+    },
+    "Irritable bowel syndrome" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qıcıqlanmış bağırsaq sindromu"
+          }
+        }
+      }
+    },
+    "GERD / acid reflux" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "QERX / turşu reflüksü"
+          }
+        }
+      }
+    },
+    "Hashimoto's thyroiditis" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Haşimoto tiroiditi"
+          }
+        }
+      }
+    },
+    "Endometriosis" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Endometrioz"
+          }
+        }
+      }
+    },
+    "Multiple sclerosis" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Multipl skleroz"
+          }
+        }
+      }
+    },
+    "Epilepsy" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Epilepsiya"
+          }
+        }
+      }
+    },
+    "Beta thalassemia" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Beta talassemiya"
+          }
+        }
+      }
+    },
+    "Sickle cell disease" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oraqvari hüceyrə xəstəliyi"
+          }
+        }
+      }
+    },
+    "Chronic kidney disease" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xroniki böyrək xəstəliyi"
+          }
+        }
+      }
+    },
+    "Liver disease" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qaraciyər xəstəliyi"
+          }
+        }
+      }
+    },
+    "Select all that apply. This shapes your exercise limits, food tips and supplement notes." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sənə aid olanların hamısını seç. Bu, məşq məhdudiyyətlərini, qidalanma məsləhətlərini və əlavələr üzrə qeydləri formalaşdırır."
+          }
+        }
+      }
+    },
+    "Hemochromatosis" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hemoxromatoz"
+          }
+        }
+      }
+    },
+    "Factor V Leiden" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Faktor V Leyden"
+          }
+        }
+      }
+    },
+    "Other clotting disorder" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Digər laxtalanma pozuntusu"
+          }
+        }
+      }
+    },
+    "G6PD deficiency" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "G6PD çatışmazlığı"
+          }
+        }
+      }
+    },
+    "Familial high cholesterol" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ailəvi yüksək xolesterin"
+          }
+        }
+      }
+    },
+    "Marfan syndrome" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Marfan sindromu"
+          }
+        }
+      }
+    },
+    "Ehlers-Danlos syndrome" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elers-Danlos sindromu"
+          }
+        }
+      }
+    },
+    "Cystic fibrosis" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kistik fibroz"
+          }
+        }
+      }
+    },
+    "Wilson's disease" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vilson xəstəliyi"
+          }
+        }
+      }
+    },
+    "Huntington's disease" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hantinqton xəstəliyi"
+          }
+        }
+      }
+    },
+    "Lactose intolerance" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Laktoza dözümsüzlüyü"
+          }
+        }
+      }
+    },
+    "Gluten sensitivity" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qlüten həssaslığı"
+          }
+        }
+      }
+    },
+    "Tree nut allergy" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qoz-fındıq allergiyası"
+          }
+        }
+      }
+    },
+    "Peanut allergy" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yer fıstığı allergiyası"
+          }
+        }
+      }
+    },
+    "Shellfish allergy" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dəniz məhsulları allergiyası"
+          }
+        }
+      }
+    },
+    "Fish allergy" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Balıq allergiyası"
+          }
+        }
+      }
+    },
+    "Soy allergy" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Soya allergiyası"
+          }
+        }
+      }
+    },
+    "Egg allergy" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yumurta allergiyası"
+          }
+        }
+      }
+    },
+    "Dairy allergy" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Süd məhsulları allergiyası"
+          }
+        }
+      }
+    },
+    "Sulfite sensitivity" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sulfit həssaslığı"
+          }
+        }
+      }
+    },
+    "Histamine intolerance" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Histamin dözümsüzlüyü"
+          }
+        }
+      }
+    },
+    "Allergic rhinitis" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Allergik rinit"
+          }
+        }
+      }
+    },
+    "Fish oil / Omega-3" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Balıq yağı / Omeqa-3"
+          }
+        }
+      }
+    },
+    "Protein powder" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Protein tozu"
+          }
+        }
+      }
+    },
+    "Probiotics" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Probiotiklər"
+          }
+        }
+      }
+    },
+    "Collagen" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kollagen"
+          }
+        }
+      }
+    },
+    "B-Complex" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "B kompleksi"
+          }
+        }
+      }
+    },
+    "CoQ10" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "CoQ10"
+          }
+        }
+      }
+    },
+    "Ashwagandha" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aşvaqanda"
+          }
+        }
+      }
+    },
+    "Melatonin" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Melatonin"
+          }
+        }
+      }
+    },
+    "Turmeric / Curcumin" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zerdeçal / Kurkumin"
+          }
+        }
+      }
+    },
+    "Other supplements" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Digər əlavələr"
+          }
+        }
+      }
+    },
+    "Daily activity level" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gündəlik fəaliyyət səviyyəsi"
+          }
+        }
+      }
+    },
+    "Mostly sitting" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əsasən oturaq"
+          }
+        }
+      }
+    },
+    "On my feet / manual work" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ayaq üstə / əl əməyi"
+          }
+        }
+      }
+    },
+    "Physically demanding job" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fiziki cəhətdən ağır iş"
+          }
+        }
+      }
+    },
+    "Shift / night work" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Növbəli / gecə işi"
+          }
+        }
+      }
+    },
+    "Smoking status" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Siqaret vəziyyəti"
+          }
+        }
+      }
+    },
+    "Never smoked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heç çəkməmişəm"
+          }
+        }
+      }
+    },
+    "Former smoker" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keçmiş siqaret çəkən"
+          }
+        }
+      }
+    },
+    "Current smoker" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hazırda siqaret çəkirəm"
+          }
+        }
+      }
+    },
+    "Alcohol consumption" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Spirtli içki qəbulu"
+          }
+        }
+      }
+    },
+    "Occasional (1–3/week)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ara-sıra (həftədə 1–3)"
+          }
+        }
+      }
+    },
+    "Moderate (4–7/week)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Orta (həftədə 4–7)"
+          }
+        }
+      }
+    },
+    "Heavy (8+/week)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çox (həftədə 8+)"
+          }
+        }
+      }
+    },
+    "Daily screen time" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gündəlik ekran vaxtı"
+          }
+        }
+      }
+    },
+    "Insomnia" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxusuzluq"
+          }
+        }
+      }
+    },
+    "Sleep apnea" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxu apnoesi"
+          }
+        }
+      }
+    },
+    "Restless leg syndrome" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Narahat ayaqlar sindromu"
+          }
+        }
+      }
+    },
+    "Narcolepsy" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Narkolepsiya"
+          }
+        }
+      }
+    },
+    "Delayed sleep phase" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gecikmiş yuxu fazası"
+          }
+        }
+      }
+    },
+    "Shift-work sleep disorder" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Növbəli iş yuxu pozuntusu"
+          }
+        }
+      }
+    },
+    "Depression" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Depressiya"
+          }
+        }
+      }
+    },
+    "ADHD" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "DEHB"
+          }
+        }
+      }
+    },
+    "Bipolar disorder" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bipolyar pozuntu"
+          }
+        }
+      }
+    },
+    "PTSD" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Posttravmatik stress pozuntusu"
+          }
+        }
+      }
+    },
+    "Eating disorder (current or past)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yemək pozuntusu (hazırkı və ya keçmiş)"
+          }
+        }
+      }
+    },
+    "OCD" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Obsesif-kompulsiv pozuntu"
+          }
+        }
+      }
+    },
+    "Sleep anxiety" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxu həyəcanı"
+          }
+        }
+      }
+    },
+    "Frequent bloating" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tez-tez qarın şişkinliyi"
+          }
+        }
+      }
+    },
+    "Chronic constipation" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xroniki qəbizlik"
+          }
+        }
+      }
+    },
+    "Chronic diarrhea" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xroniki ishal"
+          }
+        }
+      }
+    },
+    "Acid reflux" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Turşu reflüksü"
+          }
+        }
+      }
+    },
+    "Unidentified food sensitivities" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Müəyyən edilməmiş qida həssaslıqları"
+          }
+        }
+      }
+    },
+    "Recurring UTIs" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Təkrarlanan sidik yolu infeksiyaları"
+          }
+        }
+      }
+    },
+    "Knee surgery / ACL" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diz əməliyyatı / ÖÇƏ"
+          }
+        }
+      }
+    },
+    "ACL reconstruction" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ÖÇƏ bərpası"
+          }
+        }
+      }
+    },
+    "Shoulder / rotator cuff" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çiyin / rotator manjet"
+          }
+        }
+      }
+    },
+    "Spinal / back surgery" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Onurğa / bel əməliyyatı"
+          }
+        }
+      }
+    },
+    "Hip replacement" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Omba protezi"
+          }
+        }
+      }
+    },
+    "Hernia repair" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yırtıq əməliyyatı"
+          }
+        }
+      }
+    },
+    "Cardiac surgery" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ürək əməliyyatı"
+          }
+        }
+      }
+    },
+    "Limited overhead reach" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əli başdan yuxarı qaldırmaqda məhdudiyyət"
+          }
+        }
+      }
+    },
+    "Can't squat deep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dərin çömbələ bilmirəm"
+          }
+        }
+      }
+    },
+    "Chronic back pain" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xroniki bel ağrısı"
+          }
+        }
+      }
+    },
+    "Weak / limited grip" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zəif / məhdud tutuş"
+          }
+        }
+      }
+    },
+    "Balance problems" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tarazlıq problemləri"
+          }
+        }
+      }
+    },
+    "Joint hypermobility" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oynaqların hipermobilliyi"
+          }
+        }
+      }
+    },
+    "Past surgeries" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keçmiş əməliyyatlar"
+          }
+        }
+      }
+    },
+    "Mobility limitations" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hərəkət məhdudiyyətləri"
+          }
+        }
+      }
+    },
+    "Lose weight" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arıqlamaq"
+          }
+        }
+      }
+    },
+    "Build muscle" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əzələ qazanmaq"
+          }
+        }
+      }
+    },
+    "Improve endurance" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dözümlülüyü artırmaq"
+          }
+        }
+      }
+    },
+    "Manage chronic pain" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xroniki ağrını idarə etmək"
+          }
+        }
+      }
+    },
+    "Have more energy" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha çox enerjiyə sahib olmaq"
+          }
+        }
+      }
+    },
+    "Sleep better" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha yaxşı yatmaq"
+          }
+        }
+      }
+    },
+    "Mental clarity & focus" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zehni aydınlıq və diqqət"
+          }
+        }
+      }
+    },
+    "Reduce stress" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stressi azaltmaq"
+          }
+        }
+      }
+    },
+    "Improve gut health" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bağırsaq sağlamlığını yaxşılaşdırmaq"
+          }
+        }
+      }
+    },
+    "Longevity & healthy aging" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uzunömürlülük və sağlam qocalma"
+          }
+        }
+      }
+    },
+    "%+.0f min" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%+.0f dəq"
+          }
+        }
+      }
+    },
+    "%+.0f%% bad" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%+.0f%% pis nəticə"
+          }
+        }
+      }
+    },
+    "%@ is due 💊" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ qəbul vaxtıdır 💊"
+          }
+        }
+      }
+    },
+    "%@ · %@ — mark it taken once you've had it." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ · %@ — qəbul etdikdən sonra qeyd edin."
+          }
+        }
+      }
+    },
+    "%lld insight • %lld meals tracked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld müşahidə • %lld yemək izlənib"
+          }
+        }
+      }
+    },
+    "%lld insights • %lld meals tracked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld müşahidə • %lld yemək izlənib"
+          }
+        }
+      }
+    },
+    "%lld training days/week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "həftədə %lld məşq günü"
+          }
+        }
+      }
+    },
+    "1000–2000 IU daily" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "gündə 1000–2000 IU"
+          }
+        }
+      }
+    },
+    "20-20-20 break 👁️" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "20-20-20 fasiləsi 👁️"
+          }
+        }
+      }
+    },
+    "20–40g post-training" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "məşqdən sonra 20–40 q"
+          }
+        }
+      }
+    },
+    "250–500 mcg daily" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "gündə 250–500 mkq"
+          }
+        }
+      }
+    },
+    "2–3g EPA+DHA daily" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "gündə 2–3 q EPA+DHA"
+          }
+        }
+      }
+    },
+    "30-40g protein post-training within 60 min" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşqdən sonra 60 dəqiqə ərzində 30–40 q zülal"
+          }
+        }
+      }
+    },
+    "3–5g daily, any time" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "gündə 3–5 q, istənilən vaxt"
+          }
+        }
+      }
+    },
+    "3–6 mg/kg pre-training" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "məşqdən əvvəl 3–6 mq/kq"
+          }
+        }
+      }
+    },
+    "A good time for lubricating eye drops if you use them — especially on a long screen day." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İstifadə edirsinizsə, göz damcısı üçün yaxşı vaxtdır — xüsusilə ekran qarşısında uzun gündə."
+          }
+        }
+      }
+    },
+    "A moderate-to-strong relationship exists for you." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sizdə orta və ya güclü əlaqə görünür."
+          }
+        }
+      }
+    },
+    "A weak but consistent pattern." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zəif, amma sabit bir qanunauyğunluq."
+          }
+        }
+      }
+    },
+    "Adjust training to match your recovery capacity — quality over quantity." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşqi bərpa imkanınıza uyğunlaşdırın — say yox, keyfiyyət."
+          }
+        }
+      }
+    },
+    "Aim for 7 hours asleep for 7 nights in a row, then compare next-day calories with your usual." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ardıcıl 7 gecə 7 saat yatmağa çalışın, sonra ertəsi günün kalorisini adi dəyərinizlə müqayisə edin."
+          }
+        }
+      }
+    },
+    "Anti-inflammatory, joint health (Calder 2017)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İltihab əleyhinə, oynaqların sağlamlığı üçün (Calder 2017)"
+          }
+        }
+      }
+    },
+    "Below the 7–9h recommendation (Walker 2017). Prioritize extending sleep — it directly impacts recovery and muscle protein synthesis." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7–9 saatlıq tövsiyədən aşağıdır (Walker 2017). Yuxunu uzatmağa üstünlük verin — bu, bərpaya və əzələ zülalı sintezinə birbaşa təsir edir."
+          }
+        }
+      }
+    },
+    "CV" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "DƏ"
+          }
+        }
+      }
+    },
+    "Caffeine timing" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kofein vaxtı"
+          }
+        }
+      }
+    },
+    "Carb-load (7-10g/kg) before long sessions" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uzun məşqlərdən əvvəl karbohidrat yükləməsi (7–10 q/kq)"
+          }
+        }
+      }
+    },
+    "Carbs 60-90 min pre-training for glycogen stores" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qlikogen ehtiyatı üçün məşqdən 60–90 dəqiqə əvvəl karbohidrat"
+          }
+        }
+      }
+    },
+    "Casein-rich food before bed for overnight synthesis" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gecə sintezi üçün yatmazdan əvvəl kazeinlə zəngin qida"
+          }
+        }
+      }
+    },
+    "Compared with your own recent normal: a long-running shortfall is already part of your normal, so only extra debt shows up here." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son dövrdəki öz normanızla müqayisə olunur: uzun müddətdir davam edən çatışmazlıq artıq normanızın bir hissəsidir, ona görə burada yalnız əlavə borc görünür."
+          }
+        }
+      }
+    },
+    "Consistent meal timing supports circadian rhythm" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sabit yemək vaxtları sirkad ritmi dəstəkləyir"
+          }
+        }
+      }
+    },
+    "Convenient way to hit protein target (Morton 2018)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zülal hədəfinə çatmaq üçün rahat yol (Morton 2018)"
+          }
+        }
+      }
+    },
+    "Correlation r=%.2f across %lld days. %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Korrelyasiya r=%.2f, %lld gün üzrə. %@"
+          }
+        }
+      }
+    },
+    "Couldn't generate coaching — check connection." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məsləhət hazırlamaq alınmadı — bağlantını yoxlayın."
+          }
+        }
+      }
+    },
+    "Days >2500 kcal: %.0f%% ideal stool. Days 1500-2200 kcal: %.0f%%." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ">2500 kkal olan günlər: %.0f%% ideal nəcis. 1500–2200 kkal olan günlər: %.0f%%."
+          }
+        }
+      }
+    },
+    "Days with >50g sugar: %.0f%% bad outcomes (Bristol 1-2 or 6-7). Days ≤25g: %.0f%%." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ">50 q şəkər olan günlər: %.0f%% pis nəticə (Bristol 1–2 və ya 6–7). ≤25 q olan günlər: %.0f%%."
+          }
+        }
+      }
+    },
+    "Days with >80g fat: %.0f%% bad outcomes. Days ≤40g: %.0f%%." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : ">80 q yağ olan günlər: %.0f%% pis nəticə. ≤40 q olan günlər: %.0f%%."
+          }
+        }
+      }
+    },
+    "Days with GI symptoms avg %.0f%@ %@. Clean days: %.0f%@. Koloski 2019: individual trigger identification through personal pattern analysis is the gold standard." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həzm simptomu olan günlərdə orta %.0f%@ %@. Simptomsuz günlərdə: %.0f%@. Koloski 2019: şəxsi qanunauyğunluqların təhlili ilə fərdi tətikləyiciləri tapmaq ən etibarlı üsuldur."
+          }
+        }
+      }
+    },
+    "Days with ≤10h eating window: avg %.1fh sleep. Days with >13h window: avg %.1fh. Wirth et al. 2020: time-restricted eating (≤12h) improves cardiometabolic markers including HRV." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yemək pəncərəsi ≤10 saat olan günlər: orta %.1f saat yuxu. Pəncərə >13 saat olan günlər: orta %.1f saat. Wirth və b. 2020: vaxt məhdudiyyətli qidalanma (≤12 saat) kardiometabolik göstəriciləri, o cümlədən HRV-ni yaxşılaşdıra bilər."
+          }
+        }
+      }
+    },
+    "Days with ≥25g fiber: %.0f%% ideal Bristol (3-4). Days with <15g: %.0f%%. Lewis & Heaton 1997: Bristol 3-4 indicates optimal 18-36h transit time." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "≥25 q lif olan günlər: %.0f%% ideal Bristol (3–4). <15 q olan günlər: %.0f%%. Lewis və Heaton 1997: Bristol 3–4 optimal 18–36 saatlıq keçid vaxtını göstərir."
+          }
+        }
+      }
+    },
+    "Deep sleep impact" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dərin yuxuya təsir"
+          }
+        }
+      }
+    },
+    "Deep sleep isn't strongly affected by meal timing" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dərin yuxu yemək vaxtından güclü təsirlənmir"
+          }
+        }
+      }
+    },
+    "Deep sleep share: %.0f%% after early dinners vs. %.0f%% after late meals. St-Onge et al. 2016: meal composition and timing directly predict sleep architecture." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dərin yuxu payı: erkən şam yeməyindən sonra %.0f%%, gec yeməkdən sonra %.0f%%. St-Onge və b. 2016: yeməyin tərkibi və vaxtı yuxunun quruluşunu müəyyən edən amillərdəndir."
+          }
+        }
+      }
+    },
+    "Did you take %@?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ qəbul etdiniz?"
+          }
+        }
+      }
+    },
+    "Dinner timing has little effect on your sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Şam yeməyi vaxtının yuxunuza təsiri azdır"
+          }
+        }
+      }
+    },
+    "During sessions > 60 min" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "60 dəqiqədən uzun məşqlər zamanı"
+          }
+        }
+      }
+    },
+    "Early dinners boost your morning HRV" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Erkən şam yeməyi səhər HRV-nizi yaxşılaşdırır"
+          }
+        }
+      }
+    },
+    "Eat within 2h pre/post-training for MPS window" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əzələ zülalı sintezi pəncərəsi üçün məşqdən 2 saat əvvəl/sonra yeyin"
+          }
+        }
+      }
+    },
+    "Eating window" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yemək pəncərəsi"
+          }
+        }
+      }
+    },
+    "Eating window length doesn't clearly affect your sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yemək pəncərəsinin uzunluğu yuxunuza açıq təsir etmir"
+          }
+        }
+      }
+    },
+    "Electrolytes during sessions > 60 min" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "60 dəqiqədən uzun məşqlər zamanı elektrolit"
+          }
+        }
+      }
+    },
+    "Elevated (120-160)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüksək (120–160)"
+          }
+        }
+      }
+    },
+    "Emerging" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Formalaşır"
+          }
+        }
+      }
+    },
+    "Emphasize whole foods over supplements" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əlavələrdən çox tam qidalara üstünlük verin"
+          }
+        }
+      }
+    },
+    "Essential — not available in plant foods (ISSN)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vacibdir — bitki qidalarında yoxdur (ISSN)"
+          }
+        }
+      }
+    },
+    "Estrogen and progesterone are at their lowest. Your body is recovering — honor it. Moderate intensity, iron-rich foods, and quality sleep are your priorities." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estrogen və progesteron ən aşağı səviyyədədir. Bədəniniz bərpa olunur — buna hörmət edin. Orta intensivlik, dəmirlə zəngin qida və keyfiyyətli yuxu prioritetinizdir."
+          }
+        }
+      }
+    },
+    "Estrogen peaks — you'll feel at your most energetic. But joint laxity also peaks, so warm up thoroughly and be mindful of explosive movements." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Estrogen zirvədədir — özünüzü ən enerjili hiss edəcəksiniz. Lakin oynaqların boşluğu da artır, ona görə yaxşı qızının və partlayışlı hərəkətlərdə ehtiyatlı olun."
+          }
+        }
+      }
+    },
+    "Excellent target. Consistent timing matters more than duration — keep wake time within ±30 min daily." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əla hədəfdir. Sabit vaxt müddətdən daha vacibdir — oyanma vaxtını hər gün ±30 dəqiqə daxilində saxlayın."
+          }
+        }
+      }
+    },
+    "Eye drops 👁️" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Göz damcısı 👁️"
+          }
+        }
+      }
+    },
+    "Fat intake has modest digestive impact" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yağ qəbulunun həzmə təsiri azdır"
+          }
+        }
+      }
+    },
+    "Fat tolerance" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yağa dözümlülük"
+          }
+        }
+      }
+    },
+    "Felt %lld/10" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hiss: %lld/10"
+          }
+        }
+      }
+    },
+    "Fiber impact" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lifin təsiri"
+          }
+        }
+      }
+    },
+    "Fiber intake doesn't strongly affect your stool quality" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lif qəbulu nəcis keyfiyyətinizə güclü təsir etmir"
+          }
+        }
+      }
+    },
+    "Focus on full-body sessions to maximize stimulus per workout. Active recovery on off days — walking, mobility work." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər məşqdə maksimum stimul üçün bütün bədən məşqlərinə üstünlük verin. İstirahət günlərində aktiv bərpa — gəzinti, hərəkətlilik işi."
+          }
+        }
+      }
+    },
+    "Follicular" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Follikulyar"
+          }
+        }
+      }
+    },
+    "Front-load protein at breakfast to reduce hunger" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aclığı azaltmaq üçün zülalı səhər yeməyində çox qəbul edin"
+          }
+        }
+      }
+    },
+    "GI symptom days have %@ %@ intake" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həzm simptomu olan günlərdə %@ %@ qəbulu olur"
+          }
+        }
+      }
+    },
+    "Glucose Variability" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qlükoza dəyişkənliyi"
+          }
+        }
+      }
+    },
+    "Go outside for at least 10 minutes within an hour of waking for 7 days, and log it. Compare deep sleep and time to fall asleep." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7 gün ərzində oyandıqdan sonra bir saat içində ən azı 10 dəqiqə çölə çıxın və qeyd edin. Dərin yuxunu və yuxuya getmə müddətini müqayisə edin."
+          }
+        }
+      }
+    },
+    "Good balance of stimulus and recovery. Ensure at least 48h between training the same muscle group." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stimul və bərpa arasında yaxşı tarazlıq. Eyni əzələ qrupunun məşqləri arasında ən azı 48 saat olsun."
+          }
+        }
+      }
+    },
+    "HRV recovery" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "HRV bərpası"
+          }
+        }
+      }
+    },
+    "High (>160)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüksək (>160)"
+          }
+        }
+      }
+    },
+    "High fiber seems to upset your digestion" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çox lif həzminizi pozur kimi görünür"
+          }
+        }
+      }
+    },
+    "High-fat days upset your digestion" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yağlı günlər həzminizi pozur"
+          }
+        }
+      }
+    },
+    "High-fiber days lead to better digestion for you" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lifli günlərdə həzminiz daha yaxşı olur"
+          }
+        }
+      }
+    },
+    "High-sugar days predict digestive issues" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Şəkərli günlər həzm problemləri ilə əlaqəlidir"
+          }
+        }
+      }
+    },
+    "Hydration link" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Su qəbulu əlaqəsi"
+          }
+        }
+      }
+    },
+    "ISSN: strongest evidence for strength & lean mass (Kreider 2017)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ISSN: güc və yağsız kütlə üçün ən güclü sübut (Kreider 2017)"
+          }
+        }
+      }
+    },
+    "Improves performance & fat oxidation (ISSN position stand)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Performansı və yağ oksidləşməsini artırır (ISSN mövqeyi)"
+          }
+        }
+      }
+    },
+    "Last meal timing" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son yemək vaxtı"
+          }
+        }
+      }
+    },
+    "Late dinners affect your sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gec şam yeməyi yuxunuza təsir edir"
+          }
+        }
+      }
+    },
+    "Late meals cut into your deep sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gec yeməklər dərin yuxunuzu azaldır"
+          }
+        }
+      }
+    },
+    "Look at something 20 feet away for 20 seconds — the American Optometric Association's rule of thumb for reducing digital eye strain." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "20 saniyə ərzində 20 fut (təxminən 6 metr) uzaqlıqdakı bir şeyə baxın — rəqəmsal göz yorğunluğunu azaltmaq üçün Amerika Optometriya Assosiasiyasının qaydasıdır."
+          }
+        }
+      }
+    },
+    "Low (<70)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aşağı (<70)"
+          }
+        }
+      }
+    },
+    "Low stress — great for recovery. Maintain with regular movement breaks and social connection." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stress aşağıdır — bərpa üçün əladır. Mütəmadi hərəkət fasilələri və ünsiyyətlə bunu qoruyun."
+          }
+        }
+      }
+    },
+    "Luteal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lutein"
+          }
+        }
+      }
+    },
+    "Maintains performance in prolonged exercise (ACSM)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uzunmüddətli məşqdə performansı qorumağa kömək edir (ACSM)"
+          }
+        }
+      }
+    },
+    "Meal Response" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yemək reaksiyası"
+          }
+        }
+      }
+    },
+    "Meal size" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yemək həcmi"
+          }
+        }
+      }
+    },
+    "Meal timing" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yemək vaxtı"
+          }
+        }
+      }
+    },
+    "Meal timing has a modest effect on your HRV" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yemək vaxtının HRV-nizə təsiri məhduddur"
+          }
+        }
+      }
+    },
+    "Meals" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yeməklər"
+          }
+        }
+      }
+    },
+    "Menstrual" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Menstruasiya"
+          }
+        }
+      }
+    },
+    "Monitor how you feel — adjust training intensity based on daily energy and soreness." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Özünüzü necə hiss etdiyinizi izləyin — məşq intensivliyini gündəlik enerji və əzələ ağrısına görə tənzimləyin."
+          }
+        }
+      }
+    },
+    "More drinks went with a bigger drop in heart rate variability the next morning (about %@ ms per extra drink)." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha çox içki ertəsi səhər ürək dərəb dəyişkənliyinin daha çox azalması ilə üst-üstə düşdü (hər əlavə içki üçün təxminən %@ ms)."
+          }
+        }
+      }
+    },
+    "Next-morning HRV after early dinner: %.0f ms. After late meal: %.0f ms (%+.0f%%). Iao et al. 2021: late eating consistently worsens recovery markers across 23 studies." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Erkən şam yeməyindən sonra ertəsi səhər HRV: %.0f ms. Gec yeməkdən sonra: %.0f ms (%+.0f%%). Iao və b. 2021: gec yemək 23 tədqiqatda bərpa göstəricilərinin pisləşməsi ilə əlaqələndirilib."
+          }
+        }
+      }
+    },
+    "Nights after eating past 9 PM: avg %.1fh sleep. Early dinners (before 8 PM): avg %.1fh. Based on Crispim et al. 2011 — eating within 2h of bed extends sleep onset latency." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saat 21:00-dan sonra yemək yeyilən gecələr: orta %.1f saat yuxu. Erkən şam yeməyi (20:00-dan əvvəl): orta %.1f saat. Crispim və b. 2011 əsasında — yatmazdan 2 saat əvvəl yemək yuxuya getməni uzadır."
+          }
+        }
+      }
+    },
+    "On days with a caffeinated drink at or after 2 PM, you average %@h of sleep that night vs. %@h on days without — based on %lld late-caffeine nights and %lld early/no-caffeine nights." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saat 14:00-da və ya sonra kofeinli içki içdiyiniz günlərdə həmin gecə orta %@ saat, içmədiyiniz günlərdə %@ saat yatırsınız — %lld gec kofeinli və %lld erkən/kofeinsiz gecə əsasında."
+          }
+        }
+      }
+    },
+    "On stressful days you drink about %lld ml less water than usual." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stresli günlərdə adətdən təxminən %lld ml az su içirsiniz."
+          }
+        }
+      }
+    },
+    "On stressful days you eat about %lld kcal more from snacks than usual." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stresli günlərdə qəlyanaltılardan adətdən təxminən %lld kkal çox yeyirsiniz."
+          }
+        }
+      }
+    },
+    "On stressful days you take in about %lld mg more caffeine than usual." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stresli günlərdə adətdən təxminən %lld mq çox kofein qəbul edirsiniz."
+          }
+        }
+      }
+    },
+    "Optimal (70-120)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Optimal (70–120)"
+          }
+        }
+      }
+    },
+    "Overeating days worsen your digestion" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çox yemək günləri həzminizi pisləşdirir"
+          }
+        }
+      }
+    },
+    "Ovulatory" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ovulyasiya"
+          }
+        }
+      }
+    },
+    "Pre-Workout Glucose" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşqdən əvvəl qlükoza"
+          }
+        }
+      }
+    },
+    "Progesterone raises your core temperature and perceived exertion. The same weights feel harder — that's hormonal, not a fitness decline. Your body burns more fat and needs more calories." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Progesteron bədən istiliyini və hiss olunan yükü artırır. Eyni çəkilər daha ağır gəlir — bu hormonaldır, forma itkisi deyil. Bədəniniz daha çox yağ yandırır və daha çox kaloriyaya ehtiyac duyur."
+          }
+        }
+      }
+    },
+    "Rankings" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sıralama"
+          }
+        }
+      }
+    },
+    "Rising estrogen powers up your neuromuscular system. This is your strength window — the best time for heavy lifts, progressive overload, and setting PRs." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüksələn estrogen sinir-əzələ sisteminizi gücləndirir. Bu, güc pəncərənizdir — ağır qaldırmalar, tədricən yük artırma və yeni rekordlar üçün ən yaxşı vaxt."
+          }
+        }
+      }
+    },
+    "Shorter eating windows improve your sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qısa yemək pəncərəsi yuxunuzu yaxşılaşdırır"
+          }
+        }
+      }
+    },
+    "Sleep Target: %@h/night" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxu hədəfi: gecədə %@ saat"
+          }
+        }
+      }
+    },
+    "Sleep duration" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxu müddəti"
+          }
+        }
+      }
+    },
+    "Solid target. Cool room (65–68°F), no screens 30 min before bed, consistent schedule." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yaxşı hədəfdir. Sərin otaq (18–20°C), yatmazdan 30 dəqiqə əvvəl ekransız, sabit rejim."
+          }
+        }
+      }
+    },
+    "Stress Level: %lld/5" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stress səviyyəsi: %lld/5"
+          }
+        }
+      }
+    },
+    "Sugar intake doesn't significantly affect your digestion" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Şəkər qəbulu həzminizə əhəmiyyətli təsir etmir"
+          }
+        }
+      }
+    },
+    "Sugar response" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Şəkərə reaksiya"
+          }
+        }
+      }
+    },
+    "Symptom trigger" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Simptom tətikləyicisi"
+          }
+        }
+      }
+    },
+    "Time in Range" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hədəf aralığında vaxt"
+          }
+        }
+      }
+    },
+    "Total calorie intake doesn't strongly affect stool quality" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ümumi kalori qəbulu nəcis keyfiyyətinə güclü təsir etmir"
+          }
+        }
+      }
+    },
+    "Track your menstrual flow in Apple Health to unlock phase-specific guidance." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mərhələyə uyğun tövsiyələri açmaq üçün Apple Health-də menstruasiya axınını qeyd edin."
+          }
+        }
+      }
+    },
+    "Wider eating windows correlate with longer sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geniş yemək pəncərəsi daha uzun yuxu ilə əlaqəlidir"
+          }
+        }
+      }
+    },
+    "Wider eating windows correlate with shorter sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Geniş yemək pəncərəsi daha qısa yuxu ilə əlaqəlidir"
+          }
+        }
+      }
+    },
+    "Widespread deficiency; supports immune & bone health (Holick 2007)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çatışmazlığı geniş yayılıb; immunitetin və sümük sağlamlığının dəstəklənməsinə kömək edir (Holick 2007)"
+          }
+        }
+      }
+    },
+    "With more sleep debt than usual, your sets feel harder for the same training." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxu borcu adətdən çox olanda eyni məşqda hər set sizə daha ağır gəlir."
+          }
+        }
+      }
+    },
+    "Your calorie gap has shrunk by roughly %lld kcal a day: about %lld%% from eating more, %lld%% from moving less." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kalori fərqiniz gündə təxminən %lld kkal azalıb: təxminən %lld%% daha çox yeməkdən, %lld%% daha az hərəkətdən."
+          }
+        }
+      }
+    },
+    "fiber" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "lif"
+          }
+        }
+      }
+    },
+    "mg/dL" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "mq/dL"
+          }
+        }
+      }
+    },
+    "x/wk" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "dəfə/həftə"
+          }
+        }
+      }
+    },
+    "↑ Worsening" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "↑ Pisləşir"
+          }
+        }
+      }
+    },
+    "→ Stable" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "→ Sabit"
+          }
+        }
+      }
+    },
+    "↓ Improving" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "↓ Yaxşılaşır"
+          }
+        }
+      }
+    },
+    "−%.1fh sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "−%.1f saat yuxu"
+          }
+        }
+      }
+    },
+    "1 bar, typical brand" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 bar, adi marka"
+          }
+        }
+      }
+    },
+    "1 can, drained" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 qutu, suyu süzülmüş"
+          }
+        }
+      }
+    },
+    "1 cup low-fat" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 stəkan, az yağlı"
+          }
+        }
+      }
+    },
+    "1 cup plain" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 stəkan, sadə"
+          }
+        }
+      }
+    },
+    "1 cup, shelled" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 stəkan, qabığı soyulmuş"
+          }
+        }
+      }
+    },
+    "1 scoop + water" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 ölçü qaşığı + su"
+          }
+        }
+      }
+    },
+    "3 large eggs" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 böyük yumurta"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

@@ -68,15 +68,15 @@ struct ExerciseInfoSheet: View {
                             InfoRow(
                                 label: exercise.measurement == .timed ? "Duration" : "Rep Range",
                                 value: exercise.measurement == .timed
-                                    ? "\(exercise.repRange.display)s per set"
+                                    ? Tr.f("%@s per set", exercise.repRange.display)
                                     : exercise.repRange.display
                             )
                             if exercise.measurement.showsWeightField {
                                 InfoRow(label: "Starting Weight", value: String(format: "%.1f kg", exercise.startWeightKg))
                             } else {
-                                InfoRow(label: "Load", value: exercise.measurement == .timed ? "Bodyweight — hold for time" : "Bodyweight — no added load")
+                                InfoRow(label: "Load", value: exercise.measurement == .timed ? Tr.t("Bodyweight — hold for time") : Tr.t("Bodyweight — no added load"))
                             }
-                            InfoRow(label: "Target RPE", value: "8 (2 reps left in tank)")
+                            InfoRow(label: "Target RPE", value: Tr.t("8 (2 reps left in tank)"))
                             InfoRow(label: "Rest", value: "\(RestTimerManager.defaultRest(for: exercise))s")
                         }
                         .payaCard(padding: 12)
@@ -150,7 +150,7 @@ struct ExerciseInfoSheet: View {
                                             .foregroundColor(Pulse.textTertiary)
                                         Text("·")
                                             .foregroundColor(Pulse.textTertiary)
-                                        Text("\(sessionCount) session\(sessionCount == 1 ? "" : "s") total")
+                                        Text(Tr.f(sessionCount == 1 ? "%lld session total" : "%lld sessions total", sessionCount))
                                             .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
@@ -211,7 +211,7 @@ struct ExerciseInfoSheet: View {
                                 Image(systemName: "bolt.heart.fill")
                                     .foregroundColor(Pulse.warning)
                                     .font(.title3)
-                                Text("This exercise loads the \(Self.jointRegion(for: exercise.muscleGroup)). Never chase heavy weight — technique and pain-free range of motion first.")
+                                Text(Tr.f("This exercise loads the %@. Never chase heavy weight — technique and pain-free range of motion first.", Self.jointRegion(for: exercise.muscleGroup)))
                                     .font(.pulse(.bodySm))
                                     .foregroundColor(Pulse.textTertiary)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -346,17 +346,17 @@ struct ExerciseInfoSheet: View {
     static func jointRegion(for muscleGroup: String) -> String {
         switch muscleGroup {
         case "Chest", "Shoulders", "Side Delts", "Rear Delts":
-            return "shoulder joint"
+            return Tr.t("shoulder joint")
         case "Back":
-            return "shoulder and spine"
+            return Tr.t("shoulder and spine")
         case "Biceps", "Triceps":
-            return "elbow joint"
+            return Tr.t("elbow joint")
         case "Quads", "Hamstrings", "Glutes":
-            return "knee and hip"
+            return Tr.t("knee and hip")
         case "Calves":
-            return "ankle joint"
+            return Tr.t("ankle joint")
         default:
-            return "joint"
+            return Tr.t("joint")
         }
     }
 }
@@ -367,9 +367,15 @@ struct InfoSection<Content: View>: View {
     var title: String
     @ViewBuilder var content: () -> Content
 
+    private var shownTitle: String {
+        let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+        let t = Tr.t(title)
+        return (lang == "az" || lang == "tr") ? t.uppercased(with: Locale(identifier: lang)) : t.uppercased()
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title.uppercased())
+            Text(shownTitle)
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .padding(.horizontal)
@@ -385,7 +391,7 @@ struct InfoRow: View {
 
     var body: some View {
         HStack {
-            Text(label)
+            Text(Tr.t(label))
                 .font(.pulse(.bodySm))
                 .foregroundColor(Pulse.textTertiary)
             Spacer()
@@ -401,7 +407,7 @@ struct TagBadge: View {
     var color: Color
 
     var body: some View {
-        Text(text)
+        Text(Tr.t(text))
             .font(.pulse(size: 13, weight: .bold))
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
@@ -820,7 +826,7 @@ struct ExerciseCardView: View {
                 Button {
                     vm.toggleSupersetWithNext(exerciseId: exercise.id)
                 } label: {
-                    Label(vm.isSupersetWithNext(exerciseId: exercise.id) ? "Unlink superset" : "Superset with next",
+                    Label(vm.isSupersetWithNext(exerciseId: exercise.id) ? Tr.t("Unlink superset") : Tr.t("Superset with next"),
                           systemImage: vm.isSupersetWithNext(exerciseId: exercise.id) ? "link.badge.plus" : "link")
                 }
             }
@@ -2319,7 +2325,7 @@ struct ExerciseMoreSheet: View {
                         } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: "figure.strengthtraining.traditional")
-                                Text(showGuide ? "Hide demo" : "Show demo")
+                                Text(showGuide ? Tr.t("Hide demo") : Tr.t("Show demo"))
                                     .font(.pulse(size: 15, weight: .semibold))
                                 Spacer()
                                 Image(systemName: showGuide ? "chevron.up" : "chevron.down")

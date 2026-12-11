@@ -223,7 +223,7 @@ struct ACWRCard: View {
                         }
                     }
 
-                    Text("Your last 7 days compared with your 4-week average. About 0.8 to 1.3 is a steady build for most people. Big jumps are linked to more injuries in studies of team sports. It is not a prediction for you. Estimate, not medical.")
+                    Text(Tr.t("Your last 7 days compared with your 4-week average. About 0.8 to 1.3 is a steady build for most people. Big jumps are linked to more injuries in studies of team sports. It is not a prediction for you. Estimate, not medical."))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                 }

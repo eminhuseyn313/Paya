@@ -186,7 +186,7 @@ struct TodayView: View {
                     icon: "moon.stars.fill",
                     iconColor: PayaColor.accent,
                     title: Tr.t("Last night's sleep"),
-                    body_text: String(format: "%.1fh sleep", sleep)
+                    body_text: Tr.f("%.1fh sleep", sleep)
                         + (sleep >= 7 ? Tr.t(" — solid recovery base.") : Tr.t(" — below optimal. Consider lighter intensity today."))
                 )
             }
@@ -209,7 +209,7 @@ struct TodayView: View {
                     icon: "figure.strengthtraining.traditional",
                     iconColor: PayaColor.primary,
                     title: Tr.t("Training today"),
-                    body_text: "Your planned session is ready. Warming up before lifting reduces injury risk and improves first-set performance.",
+                    body_text: Tr.t("Your planned session is ready. Warming up before lifting reduces injury risk and improves first-set performance."),
                     action: { selectedTab = 1 },
                     actionLabel: Tr.t("Go to Train")
                 )
@@ -222,7 +222,7 @@ struct TodayView: View {
                     icon: "fork.knife",
                     iconColor: PayaColor.primary,
                     title: Tr.t("Front-load protein"),
-                    body_text: String(format: "%.0fg of %.0fg protein so far. Spreading intake across meals optimizes muscle protein synthesis.", protein, proteinTarget),
+                    body_text: Tr.f("%.0fg of %.0fg protein so far. Spreading intake across meals optimizes muscle protein synthesis.", protein, proteinTarget),
                     action: { selectedTab = 2 },
                     actionLabel: Tr.t("Log food")
                 )

@@ -445,7 +445,7 @@ struct CorrelationDetailView: View {
             Text("No patterns found yet")
                 .font(.pulse(.headline))
             Text(sampleDays < 8
-                 ? "Log training, nutrition, sleep, water, and check-ins across at least 8 days so the engine has enough overlapping data points to test every pair."
+                 ? Tr.t("Log training, nutrition, sleep, water, and check-ins across at least 8 days so the engine has enough overlapping data points to test every pair.")
                  : "With \(sampleDays) days of data, no two metrics showed a correlation above the r=0.35 threshold. That's a real result — it means the things you're tracking are varying independently, which is useful to know.")
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
@@ -582,7 +582,7 @@ struct CorrelationDetailView: View {
                 methodologyRow("chart.bar.fill", Tr.t("Pearson correlation coefficient (r) measures linear association between -1 and +1"))
                 methodologyRow("line.horizontal.3.decrease", Tr.t("Only pairs with |r| >= 0.35 shown — Cohen's moderate effect-size band (Cohen J., 1988)"))
                 methodologyRow("calendar", Tr.t("Minimum 8 overlapping days required — below that, coefficients are too noisy"))
-                methodologyRow("clock.arrow.2.circlepath", "Delayed effects test today's behavior against tomorrow's biometrics — dietary inflammation takes 12–36 h to surface (Shivappa 2014)")
+                methodologyRow("clock.arrow.2.circlepath", Tr.t("Delayed effects test today's behavior against tomorrow's biometrics — dietary inflammation takes 12–36 h to surface (Shivappa 2014)"))
                 methodologyRow("exclamationmark.triangle.fill", Tr.t("Correlation ≠ causation — two things moving together doesn't prove one causes the other"))
             }
         }

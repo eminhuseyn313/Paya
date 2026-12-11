@@ -50,7 +50,7 @@ struct ExerciseProgressionCard: View {
                     .font(.pulse(size: 15, weight: .bold))
                 CardInfoButton(
                     title: Tr.t("Strength Progression"),
-                    explanation: "Tracks estimated 1-rep max (e1RM) per exercise over time, using the Epley formula: weight × (1 + reps/30) — so a heavier set of 5 and a lighter set of 12 can be compared on the same scale even though neither is an actual 1-rep attempt."
+                    explanation: Tr.t("Tracks estimated 1-rep max (e1RM) per exercise over time, using the Epley formula: weight × (1 + reps/30) — so a heavier set of 5 and a lighter set of 12 can be compared on the same scale even though neither is an actual 1-rep attempt.")
                 )
                 Spacer()
             }
@@ -279,7 +279,7 @@ struct RecentPRsCard: View {
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: Tr.t("Recent Records"),
-                    explanation: "New personal bests from the last 30 days — heaviest weight, best estimated 1-rep max (Epley formula: weight × (1 + reps/30)), or most reps at a given weight for each exercise."
+                    explanation: Tr.t("New personal bests from the last 30 days — heaviest weight, best estimated 1-rep max (Epley formula: weight × (1 + reps/30)), or most reps at a given weight for each exercise.")
                 )
                 Spacer()
                 Text("Last 30 days")
@@ -354,7 +354,7 @@ struct VolumeLandmarkCard: View {
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: Tr.t("Weekly Volume vs. Landmarks"),
-                    explanation: "Hard sets per muscle this week, plotted against published volume landmarks (MEV = minimum effective volume, MAV = maximum adaptive volume, MRV = maximum recoverable volume — from Schoenfeld's volume-response meta-analyses and Israetel/RP's landmark framework). Under MEV won't grow the muscle much; past MRV adds fatigue without more gain."
+                    explanation: Tr.t("Hard sets per muscle this week, plotted against published volume landmarks (MEV = minimum effective volume, MAV = maximum adaptive volume, MRV = maximum recoverable volume — from Schoenfeld's volume-response meta-analyses and Israetel/RP's landmark framework). Under MEV won't grow the muscle much; past MRV adds fatigue without more gain.")
                 )
                 Spacer()
                 Text("Last 7 days")

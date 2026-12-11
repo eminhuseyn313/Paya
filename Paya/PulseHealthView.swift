@@ -636,7 +636,7 @@ struct PulseHealthView: View {
                             title: Tr.t("Heart rate variability"), valueText: vm.applHealthHRV.map { String(format: "%.0f ms", $0) } ?? "—",
                             freshness: HealthFreshness.label(for: vm.hrvTimestamp), series: hrvSeries,
                             format: { String(format: "%.0f ms", $0) },
-                            meaning: "Higher than your usual generally means your body is recovering well. It varies a lot day to day, so watch the trend.")
+                            meaning: Tr.t("Higher than your usual generally means your body is recovering well. It varies a lot day to day, so watch the trend."))
                     })
 
                 HealthVitalTile(
@@ -652,7 +652,7 @@ struct PulseHealthView: View {
                             freshness: HealthFreshness.label(for: vm.bloodOxygenTimestamp), series: spo2Series,
                             format: { String(format: "%.1f%%", $0) },
                             // Normal resting saturation 94–98%+ (O'Driscoll et al. 2017, BTS guideline).
-                            meaning: "Blood oxygen at rest is usually 95–100%. Wrist readings are estimates, not a medical measurement.")
+                            meaning: Tr.t("Blood oxygen at rest is usually 95–100%. Wrist readings are estimates, not a medical measurement."))
                     })
 
                 HealthVitalTile(
@@ -668,7 +668,7 @@ struct PulseHealthView: View {
                             freshness: HealthFreshness.label(for: vm.respiratoryRateTimestamp), series: respSeries,
                             format: { String(format: "%.1f /min", $0) },
                             // Normal adult respiratory rate 12–20 breaths/min (Barrett et al. 2012).
-                            meaning: "Adults usually breathe 12–20 times a minute at rest. A clear rise above your usual can be an early sign of illness.")
+                            meaning: Tr.t("Adults usually breathe 12–20 times a minute at rest. A clear rise above your usual can be an early sign of illness."))
                     })
             }
 

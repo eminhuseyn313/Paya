@@ -16,7 +16,7 @@ enum NutrientFoodSources {
                 Source(food: Tr.t("Red meat (beef)"), emoji: "🥩", portion: "100g cooked", amount: "3.5mg"),
                 Source(food: "Lentils", emoji: "🫘", portion: Tr.t("1 cup cooked"), amount: "6.6mg"),
                 Source(food: "Spinach", emoji: "🥬", portion: Tr.t("1 cup cooked"), amount: "6.4mg"),
-                Source(food: "Dark chocolate (70%+)", emoji: "🍫", portion: "30g", amount: "3.4mg"),
+                Source(food: Tr.t("Dark chocolate (70%+)"), emoji: "🍫", portion: "30g", amount: "3.4mg"),
             ]
         case "calcium":
             return [
@@ -29,7 +29,7 @@ enum NutrientFoodSources {
             return [
                 Source(food: Tr.t("Pumpkin seeds"), emoji: "🎃", portion: "30g", amount: "156mg"),
                 Source(food: "Almonds", emoji: "🥜", portion: "30g", amount: "80mg"),
-                Source(food: "Dark chocolate (70%+)", emoji: "🍫", portion: "30g", amount: "65mg"),
+                Source(food: Tr.t("Dark chocolate (70%+)"), emoji: "🍫", portion: "30g", amount: "65mg"),
                 Source(food: "Avocado", emoji: "🥑", portion: "1 medium", amount: "58mg"),
             ]
         case "zinc":

@@ -571,8 +571,8 @@ struct PulseTrainView: View {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text(appState.isFlareDay
-                     ? "Flare day is on: today's suggested weights are 25% lower. Turning it off restores your normal weights. Your logged sets are never changed."
-                     : "Turning on flare day lowers today's suggested weights by 25%. You can turn it off any time to restore them.")
+                     ? Tr.t("Flare day is on: today's suggested weights are 25% lower. Turning it off restores your normal weights. Your logged sets are never changed.")
+                     : Tr.t("Turning on flare day lowers today's suggested weights by 25%. You can turn it off any time to restore them."))
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .payaLogNextSetFromActivity)) { _ in

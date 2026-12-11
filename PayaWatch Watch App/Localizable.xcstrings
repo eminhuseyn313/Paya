@@ -2834,6 +2834,136 @@
           }
         }
       }
+    },
+    "Smart alarm" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ağıllı zəngli saat"
+          }
+        }
+      }
+    },
+    "Turn it on in Paya on your iPhone: Health, Sleep." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iPhone-da Paya-da aç: Sağlamlıq, Yuxu."
+          }
+        }
+      }
+    },
+    "Wake by %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ən gec %@"
+          }
+        }
+      }
+    },
+    "Buzzes at a light moment in the last %lld min, never later." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son %lld dəqiqədə yüngül anda titrəyir, heç vaxt gec yox."
+          }
+        }
+      }
+    },
+    "Arm alarm" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zəngi qur"
+          }
+        }
+      }
+    },
+    "Armed for %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ üçün qurulub"
+          }
+        }
+      }
+    },
+    "Sleep well. Keep the watch on." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Şirin yuxu. Saatı qolunda saxla."
+          }
+        }
+      }
+    },
+    "Cancel alarm" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zəngi ləğv et"
+          }
+        }
+      }
+    },
+    "Good morning. A light moment." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sabahın xeyir. Yüngül an."
+          }
+        }
+      }
+    },
+    "Good morning." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sabahın xeyir."
+          }
+        }
+      }
+    },
+    "Estimate from wrist movement, not medical." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Biləyin hərəkətindən təxmini göstərici, tibbi deyil."
+          }
+        }
+      }
+    },
+    "Record as workout" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşq kimi qeyd et"
+          }
+        }
+      }
+    },
+    "Recording as a workout" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşq kimi qeyd olunur"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

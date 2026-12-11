@@ -254,7 +254,7 @@ struct SupplementTimingCard: View {
                 hour: 10,
                 icon: "sparkles",
                 color: Pulse.recovery,
-                rationale: "Timing doesn't matter — beta-alanine works by saturation, not acute effect (ISSN 2015). Split to reduce tingling."
+                rationale: Tr.t("Timing doesn't matter — beta-alanine works by saturation, not acute effect (ISSN 2015). Split to reduce tingling.")
             )
         }
 

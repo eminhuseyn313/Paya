@@ -95,8 +95,8 @@ enum TrainingScienceEngine {
         if clamped != daysPerWeek {
             rationale.append("You asked for \(daysPerWeek)×/week — that's outside the supported 2-5 day range, so this is built at \(clamped)×/week instead.")
         }
-        rationale.append("Every exercise is picked from a real movement-pattern pool — not a fixed catalogue entry — so the plan is assembled specifically for your goal, equipment, and level. Tap any exercise for the coaching note explaining why that pattern is in the session.")
-        rationale.append("Progression is double progression: add a rep each session until you hit the top of the rep range, then add weight and drop back down. After 5 consecutive training weeks, the next week auto-deloads (~35% lighter) to dissipate fatigue before the next block — this isn't a one-time plan, it's how the same plan should evolve week to week.")
+        rationale.append(Tr.t("Every exercise is picked from a real movement-pattern pool — not a fixed catalogue entry — so the plan is assembled specifically for your goal, equipment, and level. Tap any exercise for the coaching note explaining why that pattern is in the session."))
+        rationale.append(Tr.t("Progression is double progression: add a rep each session until you hit the top of the rep range, then add weight and drop back down. After 5 consecutive training weeks, the next week auto-deloads (~35% lighter) to dissipate fatigue before the next block — this isn't a one-time plan, it's how the same plan should evolve week to week."))
         if goal == .hypertrophy, priorityMuscle != .none {
             rationale.append("\(priorityMuscle.displayName) gets one extra exercise every day it's not already the focus — hypertrophy is where prioritizing a muscle actually changes the plan.")
         }
@@ -111,7 +111,7 @@ enum TrainingScienceEngine {
             // Arthroscopy. 2007 — female athletes show substantially higher
             // ACL injury rates in comparable sports; hip/glute neuromuscular
             // training is a standard evidence-based countermeasure.
-            rationale.append("Rest periods are trimmed slightly (women show greater resistance to fatigue in sustained effort), and a hip/glute activation exercise is added on lower-body days — real injury-prevention research (ACL risk), not a different program.")
+            rationale.append(Tr.t("Rest periods are trimmed slightly (women show greater resistance to fatigue in sustained effort), and a hip/glute activation exercise is added on lower-body days — real injury-prevention research (ACL risk), not a different program."))
         }
         rationale.append(experienceRationale(experience))
         if equipment != .fullGym {
@@ -136,9 +136,9 @@ enum TrainingScienceEngine {
         case ..<3:
             return "At \(daysPerWeek)×/week, full-body sessions are the only way to hit every muscle group with enough weekly frequency to grow — split routines lose too much per muscle at this frequency."
         case 3:
-            return "3×/week full-body gives each muscle group frequency roughly twice a week, which the frequency research favors over a single hard hit."
+            return Tr.t("3×/week full-body gives each muscle group frequency roughly twice a week, which the frequency research favors over a single hard hit.")
         case 4:
-            return "4×/week upper/lower lets you train each muscle group twice weekly at more volume per session than full-body allows — a good fit once you have four days."
+            return Tr.t("4×/week upper/lower lets you train each muscle group twice weekly at more volume per session than full-body allows — a good fit once you have four days.")
         default:
             return "At \(daysPerWeek)×/week there's enough frequency to specialize by day (push/pull/legs-style) while still hitting everything twice a week."
         }
@@ -147,11 +147,11 @@ enum TrainingScienceEngine {
     private static func experienceRationale(_ experience: ExperienceLevel) -> String {
         switch experience {
         case .beginner:
-            return "As someone newer to training, sets are kept at the plan's starting level and rests a bit longer — technique first, intensity later."
+            return Tr.t("As someone newer to training, sets are kept at the plan's starting level and rests a bit longer — technique first, intensity later.")
         case .intermediate:
             return Tr.t("Volume and rest are used as written — you're past the point where more sets beat consistent, progressive ones.")
         case .advanced:
-            return "An extra set is added to key compounds and rests are tightened — you need the added stimulus to keep progressing."
+            return Tr.t("An extra set is added to key compounds and rests are tightened — you need the added stimulus to keep progressing.")
         }
     }
 }

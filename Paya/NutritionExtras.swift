@@ -192,12 +192,12 @@ struct WeightTrendCard: View {
         let wantsGain = goal == .hypertrophy || goal == .strength
         if abs(rate) < 0.1 { return wantsGain ? Tr.t("Weight is steady. If you want to gain muscle, a small calorie bump may help.") : Tr.t("Weight is steady, which suits maintenance.") }
         if wantsGain {
-            if rate > 0.5 { return "Gaining a bit fast (over ~0.5%/week). A slightly smaller surplus keeps more of it as muscle." }
-            if rate > 0 { return "A gentle gain (about 0.25-0.5%/week) is a common lean-bulk pace. You're on it." }
+            if rate > 0.5 { return Tr.t("Gaining a bit fast (over ~0.5%/week). A slightly smaller surplus keeps more of it as muscle.") }
+            if rate > 0 { return Tr.t("A gentle gain (about 0.25-0.5%/week) is a common lean-bulk pace. You're on it.") }
             return Tr.t("Weight is dropping while you aim to build. Consider eating a little more.")
         }
-        if rate < -1.0 { return "Losing faster than ~1%/week. Eat a little more to protect muscle and energy." }
-        if rate < 0 { return "A steady loss (about 0.5-1%/week) is a common pace that keeps muscle. You're on it." }
+        if rate < -1.0 { return Tr.t("Losing faster than ~1%/week. Eat a little more to protect muscle and energy.") }
+        if rate < 0 { return Tr.t("A steady loss (about 0.5-1%/week) is a common pace that keeps muscle. You're on it.") }
         return Tr.t("Weight is rising. If fat loss is the goal, a small calorie reduction could help.")
     }
 

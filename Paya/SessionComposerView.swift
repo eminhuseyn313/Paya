@@ -256,7 +256,7 @@ struct ComposerHeaderCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(dayName)
                     .font(.subheadline.weight(.semibold))
-                Text(isCustomized ? "Custom composition" : "Using default program")
+                Text(isCustomized ? Tr.t("Custom composition") : Tr.t("Using default program"))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
@@ -344,14 +344,14 @@ struct ComposerExerciseCard: View {
                 ParamPill(icon: "scalemass",
                           label: String(format: "%.1f kg", exercise.startWeightKg))
                 ParamPill(icon: "timer",
-                          label: "\(exercise.restSeconds)s rest")
+                          label: Tr.f("%llds rest", exercise.restSeconds))
             }
 
             if hasNext {
                 Button(action: onToggleSuperset) {
                     HStack(spacing: 6) {
                         Image(systemName: isLinkedWithNext ? "link.circle.fill" : "link")
-                        Text(isLinkedWithNext ? "Superset with next — tap to unlink" : "Link with next as superset")
+                        Text(isLinkedWithNext ? Tr.t("Superset with next — tap to unlink") : Tr.t("Link with next as superset"))
                     }
                     .font(.pulse(.caption))
                     .foregroundColor(isLinkedWithNext ? Pulse.onFill : Pulse.aiText)
@@ -440,7 +440,7 @@ struct ExerciseParamEditor: View {
                         .padding(.top, 8)
 
                     // Sets stepper
-                    ParamRow(label: "Sets", value: "\(exercise.sets)") {
+                    ParamRow(label: Tr.t("Sets"), value: "\(exercise.sets)") {
                         Stepper("", value: $exercise.sets, in: 1...10)
                             .labelsHidden()
                     }
@@ -482,7 +482,7 @@ struct ExerciseParamEditor: View {
 
                     // Starting weight
                     ParamRow(
-                        label: "Starting weight",
+                        label: Tr.t("Starting weight"),
                         value: String(format: "%.1f kg", exercise.startWeightKg)
                     ) {
                         Stepper("", value: $exercise.startWeightKg, in: 0...500, step: 1.25)
@@ -490,7 +490,7 @@ struct ExerciseParamEditor: View {
                     }
 
                     // Rest
-                    ParamRow(label: "Rest between sets", value: "\(exercise.restSeconds)s") {
+                    ParamRow(label: Tr.t("Rest between sets"), value: "\(exercise.restSeconds)s") {
                         Stepper("", value: $exercise.restSeconds, in: 30...300, step: 15)
                             .labelsHidden()
                     }

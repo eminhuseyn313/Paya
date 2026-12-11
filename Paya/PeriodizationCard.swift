@@ -32,7 +32,7 @@ struct PeriodizationCard: View {
                         Text("Training Phase")
                             .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
-                        Text(phase.label)
+                        Text(Tr.t(phase.label))
                             .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.onFill)
                             .padding(.horizontal, 8)
@@ -186,19 +186,19 @@ struct PeriodizationCard: View {
 
         if volChange < -0.3 && intChange < -0.1 {
             phase = .deload
-            recommendation = "You're in a deload phase — reduced volume and intensity. Focus on recovery, sleep, and nutrition. Resume normal training in 3-5 days."
+            recommendation = Tr.t("You're in a deload phase — reduced volume and intensity. Focus on recovery, sleep, and nutrition. Resume normal training in 3-5 days.")
         } else if volChange < -0.15 && intChange > 0.05 {
             phase = .intensification
-            recommendation = "Shifting to intensification — lower volume but heavier weights. Keep rest periods longer (3-5 min) and focus on compound lifts."
+            recommendation = Tr.t("Shifting to intensification — lower volume but heavier weights. Keep rest periods longer (3-5 min) and focus on compound lifts.")
         } else if volChange > 0.1 && intChange < 0.05 {
             phase = .accumulation
-            recommendation = "Building work capacity with higher volume. Great time to add accessory work and focus on muscle hypertrophy."
+            recommendation = Tr.t("Building work capacity with higher volume. Great time to add accessory work and focus on muscle hypertrophy.")
         } else if volChange < -0.2 && intChange > 0.1 {
             phase = .peaking
-            recommendation = "Low volume, high intensity — peaking phase. Keep sessions short and heavy. Consider testing PRs this week."
+            recommendation = Tr.t("Low volume, high intensity — peaking phase. Keep sessions short and heavy. Consider testing PRs this week.")
         } else {
             phase = .general
-            recommendation = "Training load is balanced. Consider periodizing: 3 weeks of progressive overload followed by 1 deload week."
+            recommendation = Tr.t("Training load is balanced. Consider periodizing: 3 weeks of progressive overload followed by 1 deload week.")
         }
     }
 }

@@ -188,7 +188,7 @@ struct DailyActionCard: View {
             result.append(DailyAction(
                 icon: "dumbbell.fill",
                 title: Tr.t("Training day"),
-                detail: "Your session is planned for today. Warm up properly — 5 min light cardio + dynamic stretches for the target muscles.",
+                detail: Tr.t("Your session is planned for today. Warm up properly — 5 min light cardio + dynamic stretches for the target muscles."),
                 color: Pulse.ai,
                 priority: 3,
                 domain: "training"
@@ -197,7 +197,7 @@ struct DailyActionCard: View {
             result.append(DailyAction(
                 icon: "figure.walk",
                 title: Tr.t("Active recovery day"),
-                detail: "Rest day — but don't be sedentary. A 20-30 min walk and 10 min mobility work speeds recovery more than sitting.",
+                detail: Tr.t("Rest day — but don't be sedentary. A 20-30 min walk and 10 min mobility work speeds recovery more than sitting."),
                 color: Pulse.positive,
                 priority: 4,
                 domain: "recovery"
@@ -288,7 +288,7 @@ struct DailyActionCard: View {
             result.append(DailyAction(
                 icon: "bolt.slash.fill",
                 title: Tr.t("Low energy yesterday"),
-                detail: "You reported low energy. Check hydration (aim 2-3L), eat within 1h of waking, and consider 200mg caffeine 30 min pre-workout if training today.",
+                detail: Tr.t("You reported low energy. Check hydration (aim 2-3L), eat within 1h of waking, and consider 200mg caffeine 30 min pre-workout if training today."),
                 color: Pulse.nutrition,
                 priority: 3,
                 domain: "health"

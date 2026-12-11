@@ -72,7 +72,7 @@ struct ExerciseAlternativesCard: View {
                         Button {
                             withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
                         } label: {
-                            Text(expanded ? "Show less" : "Show all \(suggestions.count)")
+                            Text(expanded ? Tr.t("Show less") : Tr.f("Show all %lld", suggestions.count))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.recovery)
                                 .frame(maxWidth: .infinity, minHeight: 44)

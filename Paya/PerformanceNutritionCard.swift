@@ -103,7 +103,7 @@ struct PerformanceNutritionCard: View {
                     Text(correlation.direction)
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.text(on: correlation.directionColor))
-                    Text(String(format: "%.0f%% more volume on good days", correlation.percentDiff))
+                    Text(Tr.f("%.0f%% more volume on good days", correlation.percentDiff))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -134,18 +134,18 @@ struct PerformanceNutritionCard: View {
 
         guard let best = results.max(by: { $0.1 < $1.1 }), best.1 > 3 else {
             if results.allSatisfy({ $0.1 < 3 }) && !results.isEmpty {
-                return "No strong correlation yet — your training performance is consistent regardless of nutrition/sleep variations. That's a sign of good habits."
+                return Tr.t("No strong correlation yet — your training performance is consistent regardless of nutrition/sleep variations. That's a sign of good habits.")
             }
             return nil
         }
 
         switch best.0 {
         case "protein":
-            return String(format: "Protein is your biggest performance driver — sessions after hitting your protein target produce %.0f%% more volume. Prioritize protein the day before heavy sessions.", best.1)
+            return Tr.f("Protein is your biggest performance driver — sessions after hitting your protein target produce %.0f%% more volume. Prioritize protein the day before heavy sessions.", best.1)
         case "calorie":
-            return String(format: "Calorie intake matters most — sessions after hitting calorie targets produce %.0f%% more volume. Don't under-eat before training days.", best.1)
+            return Tr.f("Calorie intake matters most — sessions after hitting calorie targets produce %.0f%% more volume. Don't under-eat before training days.", best.1)
         case "sleep":
-            return String(format: "Sleep is your biggest lever — sessions after 7+ hours produce %.0f%% more volume. Protect your sleep before big training days.", best.1)
+            return Tr.f("Sleep is your biggest lever — sessions after 7+ hours produce %.0f%% more volume. Protect your sleep before big training days.", best.1)
         default:
             return nil
         }

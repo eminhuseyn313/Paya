@@ -220,7 +220,7 @@ struct FlareDayToggle: View {
                         .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Text(appState.isFlareDay
-                         ? "Weights reduced 25% · Tap to clear"
+                         ? Tr.t("Weights reduced 25% · Tap to clear")
                          : Tr.t("Tap if you feel a flare coming on"))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)

@@ -231,8 +231,8 @@ enum MomentumEngine {
                 if !existingKeys.contains(key) {
                     let badge = Achievement(
                         key: key,
-                        title: "Habit formed: \(s.habit.label)",
-                        subtitle: "21-day \(s.habit.label.lowercased()) streak",
+                        title: Tr.f("Habit formed: %@", Tr.t(s.habit.label)),
+                        subtitle: Tr.f("21-day %@ streak", Tr.t(s.habit.label).lowercased()),
                         icon: "checkmark.seal.fill",
                         colorHex: s.habit.colorHex,
                         category: "momentum"
@@ -247,8 +247,8 @@ enum MomentumEngine {
                 if !existingKeys.contains(key) {
                     let badge = Achievement(
                         key: key,
-                        title: "Automatic: \(s.habit.label)",
-                        subtitle: "66 days — habit is now automatic (Lally 2010)",
+                        title: Tr.f("Automatic: %@", Tr.t(s.habit.label)),
+                        subtitle: Tr.t("66 days — habit is now automatic (Lally 2010)"),
                         icon: "star.circle.fill",
                         colorHex: s.habit.colorHex,
                         category: "momentum"

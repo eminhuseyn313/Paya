@@ -99,7 +99,7 @@ struct FlareRiskFactorsCard: View {
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: Tr.t("Flare Risk Factors"),
-                    explanation: "Environmental factors read against published thresholds, shown today rather than waiting for a correlation to prove itself over weeks. Not a diagnosis — a heads-up worth weighing against how you actually feel."
+                    explanation: Tr.t("Environmental factors read against published thresholds, shown today rather than waiting for a correlation to prove itself over weeks. Not a diagnosis — a heads-up worth weighing against how you actually feel.")
                 )
                 Spacer()
             }

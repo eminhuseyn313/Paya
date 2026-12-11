@@ -85,7 +85,7 @@ struct MomentumCard: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
-                    Text(streak.habit.label)
+                    Text(Tr.t(streak.habit.label))
                         .font(.pulse(.caption))
                     if streak.hasPermanentBadge {
                         Image(systemName: "star.circle.fill")

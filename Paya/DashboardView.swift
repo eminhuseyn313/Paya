@@ -754,7 +754,7 @@ struct TodayFocusCard: View {
             result.append(DailyAction(
                 icon: "moon.fill",
                 title: Tr.t("Short night. Consider a lighter session."),
-                detail: String(format: "%.1fh sleep. About 20%% less volume may help.", sleep),
+                detail: Tr.f("%.1fh sleep. About 20%% less volume may help.", sleep),
                 color: Pulse.hydration,
                 priority: 1,
                 domain: "recovery"
@@ -772,7 +772,7 @@ struct TodayFocusCard: View {
                 result.append(DailyAction(
                     icon: "fork.knife",
                     title: Tr.t("Front-load protein today"),
-                    detail: String(format: "%.0fg short on protein yesterday.", deficit),
+                    detail: Tr.f("%.0fg short on protein yesterday.", deficit),
                     color: Pulse.hydration,
                     priority: 2,
                     domain: "nutrition"
@@ -1030,8 +1030,8 @@ struct RecoveryBrief: View {
         if let sleep = viewModel.appleHealthSleep {
             if sleep < 6 {
                 items.append(BriefItem(
-                    title: String(format: "Short sleep (%.1fh)", sleep),
-                    detail: "Below 6h reduces strength output 10-15%. Prioritize an early night.",
+                    title: Tr.f("Short sleep (%.1fh)", sleep),
+                    detail: Tr.t("Below 6h reduces strength output 10-15%. Prioritize an early night."),
                     color: "F59E0B"
                 ))
             }

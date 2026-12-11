@@ -24,9 +24,9 @@ final class SpeechDictationService: NSObject {
         var errorDescription: String? {
             switch self {
             case .notAuthorized:
-                return "Microphone or speech recognition access was denied. Enable it in Settings > Privacy > Speech Recognition."
+                return Tr.t("Microphone or speech recognition access was denied. Enable it in Settings > Privacy > Speech Recognition.")
             case .recognizerUnavailable:
-                return "Speech recognition isn't available right now — check your connection and try again."
+                return Tr.t("Speech recognition isn't available right now — check your connection and try again.")
             }
         }
     }
@@ -86,7 +86,7 @@ final class SpeechDictationService: NSObject {
         // understand my language" — say so plainly instead and point at
         // typing, which has no such limitation.
         if match.isFallback {
-            errorText = "Voice recognition doesn't support \(Locale.autoupdatingCurrent.language.languageCode?.identifier ?? "this language") yet — transcribing in English instead. Type your description for full-language support."
+            errorText = Tr.f("Voice recognition doesn't support %@ yet — transcribing in English instead. Type your description for full-language support.", Locale.autoupdatingCurrent.language.languageCode?.identifier ?? Tr.t("this language"))
         }
 
         let session = AVAudioSession.sharedInstance()
@@ -94,7 +94,7 @@ final class SpeechDictationService: NSObject {
             try session.setCategory(.record, mode: .measurement, options: .duckOthers)
             try session.setActive(true, options: .notifyOthersOnDeactivation)
         } catch {
-            errorText = "Couldn't start the microphone: \(error.localizedDescription)"
+            errorText = Tr.f("Couldn't start the microphone: %@", error.localizedDescription)
             return
         }
 
@@ -113,7 +113,7 @@ final class SpeechDictationService: NSObject {
         do {
             try audioEngine.start()
         } catch {
-            errorText = "Couldn't start the microphone: \(error.localizedDescription)"
+            errorText = Tr.f("Couldn't start the microphone: %@", error.localizedDescription)
             return
         }
 

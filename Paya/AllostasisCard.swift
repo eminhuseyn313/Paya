@@ -90,7 +90,7 @@ struct AllostasisCard: View {
                         }
                     }
 
-                    Text(report.recommendation)
+                    Text(Tr.t(report.recommendation))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .lineLimit(2)
@@ -194,14 +194,14 @@ struct AllostasisDetailView: View {
                     HStack(spacing: 3) {
                         Image(systemName: report.trajectory.icon)
                             .font(.pulse(.caption))
-                        Text(report.trajectory.rawValue)
+                        Text(Tr.t(report.trajectory.rawValue))
                             .font(.pulse(size: 13, weight: .bold))
                     }
                     .foregroundColor(trajectoryColor(report.trajectory))
                 }
             }
 
-            Text(report.band.rawValue)
+            Text(Tr.t(report.band.rawValue))
                 .font(.pulse(size: 20, weight: .bold))
                 .foregroundColor(bandColor(report.band))
 
@@ -232,7 +232,7 @@ struct AllostasisDetailView: View {
 
                     VStack(alignment: .leading, spacing: 3) {
                         HStack {
-                            Text(driver.label)
+                            Text(Tr.t(driver.label))
                                 .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textPrimary)
                             Spacer()
@@ -253,7 +253,7 @@ struct AllostasisDetailView: View {
                         }
                         .frame(height: 6)
 
-                        Text(driver.detail)
+                        Text(Tr.t(driver.detail))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -277,7 +277,7 @@ struct AllostasisDetailView: View {
                     .foregroundColor(Pulse.textTertiary)
             }
 
-            Text(report.recommendation)
+            Text(Tr.t(report.recommendation))
                 .font(.pulse(.bodySm))
                 .foregroundColor(Pulse.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -310,7 +310,7 @@ struct AllostasisDetailView: View {
                 .foregroundColor(Pulse.textTertiary)
                 .frame(width: 14)
                 .padding(.top, 2)
-            Text(text)
+            Text(Tr.t(text))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)

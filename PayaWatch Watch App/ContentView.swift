@@ -40,6 +40,8 @@ struct ContentView: View {
                         .tag(7)
                     IntervalsView()
                         .tag(9)
+                    SmartAlarmView()
+                        .tag(10)
                 }
                 // Digital Crown moves between screens (Apple's recommended
                 // watchOS navigation); the active-workout pager stays
