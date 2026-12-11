@@ -25,7 +25,7 @@ struct WeeklyStatsCard: View {
                 icon: "flame.fill",
                 value: "\(weekStreak)",
                 label: weekStreak == 1 ? "Week" : "Weeks",
-                color: Pulse.critical
+                color: Pulse.energy
             )
             divider
             statCell(

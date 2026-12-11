@@ -29,7 +29,7 @@ struct ReflectionSheet: View {
         ReflectionTag(id: "trained_through", label: "Pushed through", color: "D97706"),
         ReflectionTag(id: "low_energy", label: "Low energy", color: "D97706"),
         ReflectionTag(id: "distracted", label: "Distracted", color: "D97706"),
-        ReflectionTag(id: "form_breaking", label: "Form breaking", color: "DC2626")
+        ReflectionTag(id: "form_breaking", label: "Form breaking", color: "D97706")
     ]
 
     /// Tag options tailored to what the user actually reported having —
@@ -57,13 +57,13 @@ struct ReflectionSheet: View {
         case .lupus:
             return [
                 ReflectionTag(id: "joint_pain", label: "Joint pain", color: "DC2626"),
-                ReflectionTag(id: "fatigue_crash", label: "Fatigue crash", color: "DC2626"),
+                ReflectionTag(id: "fatigue_crash", label: "Fatigue crash", color: "D97706"),
                 ReflectionTag(id: "skin_flare", label: "Skin flare", color: "D97706")
             ]
         case .fibromyalgia:
             return [
                 ReflectionTag(id: "widespread_pain", label: "Widespread pain", color: "DC2626"),
-                ReflectionTag(id: "fatigue_crash", label: "Fatigue crash", color: "DC2626"),
+                ReflectionTag(id: "fatigue_crash", label: "Fatigue crash", color: "D97706"),
                 ReflectionTag(id: "brain_fog", label: "Brain fog", color: "D97706"),
                 ReflectionTag(id: "tender_points", label: "Tender points sore", color: "D97706")
             ]
@@ -75,13 +75,13 @@ struct ReflectionSheet: View {
             ]
         case .hypothyroidism:
             return [
-                ReflectionTag(id: "fatigue_crash", label: "Fatigue crash", color: "DC2626"),
+                ReflectionTag(id: "fatigue_crash", label: "Fatigue crash", color: "D97706"),
                 ReflectionTag(id: "joint_stiffness", label: "Joint stiffness", color: "D97706")
             ]
         case .other:
             return [
                 ReflectionTag(id: "joint_pain", label: "Joint pain", color: "DC2626"),
-                ReflectionTag(id: "fatigue_crash", label: "Fatigue crash", color: "DC2626"),
+                ReflectionTag(id: "fatigue_crash", label: "Fatigue crash", color: "D97706"),
                 ReflectionTag(id: "reduced_rom", label: "Reduced range of motion", color: "D97706")
             ]
         }
@@ -325,7 +325,7 @@ struct RPESection: View {
                 if let r = rpe {
                     Text(verbatim: "\(r) · \(Tr.t(labelForRPE(r)))")
                         .font(.pulse(size: 13, weight: .bold))
-                        .foregroundColor(colorForRPE(r))
+                        .foregroundColor(Pulse.text(on: colorForRPE(r)))
                 }
             }
 
@@ -407,7 +407,7 @@ struct EnergyAfterSection: View {
                             Image(systemName: option.icon)
                                 .font(.title3)
                                 .foregroundColor(energy == option.id
-                                    ? .white
+                                    ? Pulse.onFill
                                     : Color(hex: option.color))
                             Text(Tr.t(option.label))
                                 .font(.pulse(size: 13, weight: .bold))
@@ -464,12 +464,8 @@ struct TagSection: View {
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .frame(minHeight: 44)
-                        .background(isSelected
-                            ? Color(hex: tag.color)
-                            : Color(hex: tag.color).opacity(0.10))
-                        .foregroundColor(isSelected
-                            ? .white
-                            : Color(hex: tag.color))
+                        .background(Color(hex: tag.color).opacity(isSelected ? 0.40 : 0.12))
+                        .foregroundColor(Pulse.textPrimary)
                         .clipShape(Capsule())
                     }
                 }

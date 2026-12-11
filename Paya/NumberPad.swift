@@ -122,32 +122,32 @@ struct NumberPadSheet: View {
                 HStack(spacing: 8) {
                     if activeField == .weight {
                         if useLbs {
-                            QuickChip(text: "−10", color: .secondary) { adjustWeight(-10) }
-                            QuickChip(text: "−5", color: .secondary) { adjustWeight(-5) }
-                            QuickChip(text: "−2.5", color: .secondary) { adjustWeight(-2.5) }
+                            QuickChip(text: "−10", color: Pulse.textSecondary) { adjustWeight(-10) }
+                            QuickChip(text: "−5", color: Pulse.textSecondary) { adjustWeight(-5) }
+                            QuickChip(text: "−2.5", color: Pulse.textSecondary) { adjustWeight(-2.5) }
                             QuickChip(text: "+2.5", color: sessionColor) { adjustWeight(+2.5) }
                             QuickChip(text: "+5", color: sessionColor) { adjustWeight(+5) }
                             QuickChip(text: "+10", color: sessionColor) { adjustWeight(+10) }
                         } else {
-                            QuickChip(text: "−5", color: .secondary) { adjustWeight(-5) }
-                            QuickChip(text: "−2.5", color: .secondary) { adjustWeight(-2.5) }
-                            QuickChip(text: "−1.25", color: .secondary) { adjustWeight(-1.25) }
-                            QuickChip(text: "−0.5", color: .secondary) { adjustWeight(-0.5) }
+                            QuickChip(text: "−5", color: Pulse.textSecondary) { adjustWeight(-5) }
+                            QuickChip(text: "−2.5", color: Pulse.textSecondary) { adjustWeight(-2.5) }
+                            QuickChip(text: "−1.25", color: Pulse.textSecondary) { adjustWeight(-1.25) }
+                            QuickChip(text: "−0.5", color: Pulse.textSecondary) { adjustWeight(-0.5) }
                             QuickChip(text: "+0.5", color: sessionColor) { adjustWeight(+0.5) }
                             QuickChip(text: "+1.25", color: sessionColor) { adjustWeight(+1.25) }
                             QuickChip(text: "+2.5", color: sessionColor) { adjustWeight(+2.5) }
                             QuickChip(text: "+5", color: sessionColor) { adjustWeight(+5) }
                         }
                     } else if measurement == .timed {
-                        QuickChip(text: "−15", color: .secondary) { adjustReps(-15) }
-                        QuickChip(text: "−5", color: .secondary) { adjustReps(-5) }
+                        QuickChip(text: "−15", color: Pulse.textSecondary) { adjustReps(-15) }
+                        QuickChip(text: "−5", color: Pulse.textSecondary) { adjustReps(-5) }
                         QuickChip(text: "+5", color: sessionColor) { adjustReps(+5) }
                         QuickChip(text: "+10", color: sessionColor) { adjustReps(+10) }
                         QuickChip(text: "+15", color: sessionColor) { adjustReps(+15) }
                         QuickChip(text: "+30", color: sessionColor) { adjustReps(+30) }
                     } else {
-                        QuickChip(text: "−5", color: .secondary) { adjustReps(-5) }
-                        QuickChip(text: "−1", color: .secondary) { adjustReps(-1) }
+                        QuickChip(text: "−5", color: Pulse.textSecondary) { adjustReps(-5) }
+                        QuickChip(text: "−1", color: Pulse.textSecondary) { adjustReps(-1) }
                         QuickChip(text: "+1", color: sessionColor) { adjustReps(+1) }
                         QuickChip(text: "+2", color: sessionColor) { adjustReps(+2) }
                         QuickChip(text: "+5", color: sessionColor) { adjustReps(+5) }
@@ -399,7 +399,7 @@ struct QuickChip: View {
         Button(action: action) {
             Text(text)
                 .font(.pulse(size: 14, weight: .bold))
-                .foregroundColor(color)
+                .foregroundColor(Pulse.text(on: color))
                 .padding(.horizontal, 14)
                 // These get tapped repeatedly in a row (e.g. "+2.5" three
                 // times to dial in a weight) — exactly the sequential-tap

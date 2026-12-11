@@ -111,11 +111,11 @@ struct ProgramScienceView: View {
     private var splitExplanation: String {
         switch recommendation.daysPerWeek {
         case ..<3:
-            return "With \(recommendation.daysPerWeek) training days, full-body sessions are the only way to achieve the 2×/week frequency per muscle group that the literature consistently shows is superior for hypertrophy. Splitting into body parts at this low frequency means each muscle gets trained only once a week — suboptimal by the meta-analytic data."
+            return "With \(recommendation.daysPerWeek) training days, full-body sessions are the only way to achieve the 2×/week frequency per muscle group that the literature consistently shows is superior for hypertrophy. Splitting by body part at this low frequency trains each muscle only once a week, which studies show gives less growth."
         case 3:
             return "Three full-body sessions spread across the week let each muscle group accumulate stimulus roughly twice per week. The Schoenfeld 2016 meta-analysis found significantly greater hypertrophy with 2×/week frequency vs. 1×. Full-body also distributes fatigue more evenly than concentrating all chest or leg work into one day."
         case 4:
-            return "Four days enables an Upper/Lower split — each muscle group trained twice weekly at higher per-session volume than full-body allows. This captures the frequency sweet spot identified in the meta-analyses while giving enough exercise slots to address each muscle with adequate sets."
+            return "Four days enables an Upper/Lower split — each muscle group trained twice weekly at higher per-session volume than full-body allows. This hits each muscle twice a week, the pattern studies favour, with enough exercises per muscle."
         default:
             return "At \(recommendation.daysPerWeek) days per week, a Push/Pull/Legs-style split maintains 2×/week frequency for every muscle group while allowing enough exercise variety and volume per session to drive continued adaptation. The additional days make space for direct arm, delt, and isolation work that lower frequencies must deprioritize."
         }

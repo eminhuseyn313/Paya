@@ -116,10 +116,9 @@ struct ExerciseProgressionCard: View {
                                     Text(String(format: "%+.1fkg", delta))
                                         .font(.pulse(size: 15, weight: .bold))
                                 }
-                                .foregroundColor(delta >= 0 ? Pulse.positive : Pulse.critical)
-                                .padding(.horizontal, 10)
+                                .foregroundColor(X                                .padding(.horizontal, 10)
                                 .padding(.vertical, 5)
-                                .background((delta >= 0 ? Pulse.positive : Pulse.critical).opacity(0.12))
+                                .background((delta >= 0 ? Pulse.positive : Pulse.textSecondary).opacity(0.12))
                                 .clipShape(Capsule())
                             }
                         }

@@ -51,7 +51,7 @@ struct WeeklySummaryShareCard: View {
                         miniStat(value: "\(sessionsThisWeek)", label: "Sessions", icon: "dumbbell.fill", color: Pulse.hydration)
                         miniStat(value: "\(prCount)", label: "PRs", icon: "trophy.fill", color: Pulse.warning)
                         miniStat(value: "\(proteinHitDays)/7", label: "Protein days", icon: "fork.knife", color: Pulse.positive)
-                        miniStat(value: "\(currentStreak)w", label: "Streak", icon: "flame.fill", color: Pulse.critical)
+                        miniStat(value: "\(currentStreak)w", label: "Streak", icon: "flame.fill", color: Pulse.energy)
                     }
 
                     Text("Send your training buddy a summary card to keep each other accountable. 40% better adherence with a training partner.")
@@ -255,7 +255,7 @@ struct WeeklySummaryShareCard: View {
                         value: currentStreak > 0 ? Tr.f("%lld weeks", currentStreak) : "—",
                         label: "Training streak",
                         icon: "flame.fill",
-                        color: Pulse.critical
+                        color: Pulse.energy
                     )
                 }
             }

@@ -67,7 +67,7 @@ struct ProgramGapCard: View {
                 }
             }
 
-            Text("Based on Renaissance Periodization's published hypertrophy volume guidance, weighed against your equipment, experience, and any joint areas you've flagged — not a diagnosis, a starting point.")
+            Text("Based on published muscle-growth volume guidance, your equipment, your experience and any sore joints you flagged. A starting point.")
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }

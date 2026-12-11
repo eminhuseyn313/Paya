@@ -660,7 +660,7 @@ struct EmptyChartPlaceholder: View {
         VStack(spacing: 10) {
             Image(systemName: icon)
                 .font(.pulse(size: 32))
-                .foregroundColor(.secondary.opacity(0.3))
+                .foregroundColor(Pulse.textDisabled)
             Text(message)
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)

@@ -114,7 +114,7 @@ struct WeeklyReportCard: View {
         case "A+", "A": return Pulse.positive
         case "A-", "B+", "B": return Pulse.hydration
         case "B-", "C+", "C": return Pulse.nutrition
-        case "C-", "D+", "D": return Pulse.critical
+        case "C-", "D+", "D": return Pulse.hydration
         default: return .secondary
         }
     }

@@ -30,7 +30,7 @@ struct HRRecoveryCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Image(systemName: "arrow.down.heart.fill")
-                    .foregroundColor(Pulse.critical)
+                    .foregroundColor(Pulse.vitals)
                 Text("HR Recovery")
                     .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
@@ -60,7 +60,7 @@ struct HRRecoveryCard: View {
                 }
                 .frame(height: 72, alignment: .bottom)
 
-                Text("How fast your heart rate falls in the minute after your last effort — a direct read on cardiovascular fitness. Higher is better.")
+                Text("How fast your heart rate falls in the minute after your last effort. A bigger drop usually means better fitness.")
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -195,7 +195,7 @@ struct WeeklyLoadCard: View {
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: "Weekly Rhythm",
-                    explanation: "Total training load (TRIMP) per week over the last 6 weeks — steady week-to-week load without big spikes tends to build fitness with less injury risk than boom-and-bust weeks (the acute:chronic workload literature)."
+                    explanation: "Total training load (TRIMP) per week over the last 6 weeks — a steady build without big jumps works well for most people."
                 )
                 Spacer()
                 if let trend = trendPercent {
@@ -408,7 +408,7 @@ struct FeltVsMeasuredCard: View {
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: "Felt vs Measured",
-                    explanation: "Compares your self-rated effort (RPE) against what your heart rate actually measured. Consistently rating sessions harder than your HR suggests can mean under-recovery or a mismatch between perceived and actual intensity — either is worth noticing."
+                    explanation: "Compares how hard sessions felt with what your heart rate measured. A gap can mean you need more rest. It is worth noticing."
                 )
                 Spacer()
                 if report.sessionCount >= 3 {
@@ -429,7 +429,7 @@ struct FeltVsMeasuredCard: View {
                         Text("Felt")
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
-                        Text("Your RPE")
+                        Text("Your rating")
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
@@ -441,7 +441,7 @@ struct FeltVsMeasuredCard: View {
                     VStack(spacing: 2) {
                         Text(String(format: "%.1f", obj))
                             .font(.pulse(size: 20, weight: .bold))
-                            .foregroundColor(Pulse.criticalText)
+                            .foregroundColor(Pulse.energyText)
                             .monospacedDigit()
                         Text("Measured")
                             .font(.pulse(.caption))
@@ -452,7 +452,7 @@ struct FeltVsMeasuredCard: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
-                    .background(Pulse.critical.opacity(0.08))
+                    .background(Pulse.energy.opacity(0.08))
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
             }
@@ -482,7 +482,7 @@ struct FeltVsMeasuredCard: View {
                                 .foregroundColor(Pulse.textTertiary)
                             Text(Tr.f("Measured %.1f", comparison.objectiveIntensity))
                                 .font(.pulse(.caption))
-                                .foregroundColor(Pulse.criticalText)
+                                .foregroundColor(Pulse.energyText)
                         }
                     }
                 }

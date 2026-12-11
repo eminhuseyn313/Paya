@@ -64,7 +64,7 @@ struct TrainingCalendarV2: View {
                 } label: {
                     Image(systemName: "chevron.right")
                         .font(.pulse(size: 13, weight: .bold))
-                        .foregroundColor(monthOffset < 0 ? .secondary : .secondary.opacity(0.3))
+                        .foregroundColor(monthOffset < 0 ? Pulse.textSecondary : Pulse.textDisabled)
                         .frame(width: 44, height: 44)
                         .background(Pulse.surfaceElevatedFallback, in: Circle())
                         .contentShape(Circle())
@@ -484,7 +484,7 @@ struct HistoryRowV2: View {
 
             Image(systemName: "chevron.right")
                 .font(.pulse(.caption))
-                .foregroundColor(.secondary.opacity(0.5))
+                .foregroundColor(Pulse.textTertiary)
         }
         .padding(.vertical, 4)
     }

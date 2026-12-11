@@ -151,7 +151,7 @@ struct DynamicWarmUpCard: View {
                         }
                     }
 
-                    Text("Fradkin et al. (2010): targeted warm-ups reduce injury risk. Dynamic drills > static stretching pre-resistance training (Behm & Chaouachi 2011).")
+                    Text("Moving warm-ups beat static stretching before lifting (Fradkin 2010, Behm and Chaouachi 2011).")
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }

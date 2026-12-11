@@ -91,7 +91,7 @@ struct SupplementEditRow: View {
                     Image(systemName: "trash")
                         .font(.pulse(.caption))
                         .foregroundColor(.red)
-                        .frame(width: 30, height: 30)
+                        .frame(width: 44, height: 44)
                         .background(Color.red.opacity(0.08))
                         .clipShape(Circle())
                 }

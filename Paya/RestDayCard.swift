@@ -12,7 +12,7 @@ struct RestDayCard: View {
             list.append(RecoveryActivity(
                 icon: "bed.double.fill",
                 title: "Prioritize sleep",
-                detail: "Your readiness is low — aim for 8+ hours tonight",
+                detail: "Your recovery is low. Aim for 8+ hours of sleep tonight.",
                 colorHex: "8B5CF6"
             ))
         }

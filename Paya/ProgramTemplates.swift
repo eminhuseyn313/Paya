@@ -181,7 +181,7 @@ enum ProgramTemplates {
         goal: .hypertrophy,
         tier: .intermediate,
         daysPerWeek: 4,
-        summary: "The intermediate sweet spot: upper/lower ×2, 10-16 weekly sets per muscle at RPE 7-9 with double progression. Every muscle trained twice per week — the frequency the meta-analyses favor.",
+        summary: "A solid plan for intermediate lifters: upper/lower ×2, 10-16 weekly sets per muscle at RPE 7-9 with double progression. Every muscle trained twice per week — the frequency the meta-analyses favor.",
         days: [
             TemplateDay(
                 code: "A", name: "Upper 1", focus: "Horizontal push/pull",

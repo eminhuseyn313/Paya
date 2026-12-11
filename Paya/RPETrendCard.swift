@@ -16,7 +16,7 @@ struct RPETrendCard: View {
                     HStack {
                         Image(systemName: "flame.fill")
                             .foregroundColor(Pulse.energy)
-                        Text("RPE Trend")
+                        Text("Effort trend")
                             .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         if let t = trend {
@@ -76,7 +76,7 @@ struct RPETrendCard: View {
                         }
                     }
 
-                    Text("Session RPE from your post-workout reflection. Sustained RPE > 9 increases injury risk.")
+                    Text("How hard each session felt, from your reflections. A run of very hard sessions can slow you down.")
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }

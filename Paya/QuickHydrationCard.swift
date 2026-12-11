@@ -72,7 +72,7 @@ struct QuickHydrationCard: View {
                     Image(systemName: expanded ? "chevron.up" : "ellipsis")
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
-                        .frame(width: 28, height: 28)
+                        .frame(width: 44, height: 44)
                         .background(Pulse.surfaceElevatedFallback)
                         .clipShape(Circle())
                 }
@@ -132,7 +132,7 @@ struct QuickHydrationCard: View {
                             Image(systemName: "list.bullet")
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
-                                .frame(width: 36, height: 30)
+                                .frame(width: 44, height: 44)
                                 .background(Pulse.surfaceElevatedFallback)
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                         }

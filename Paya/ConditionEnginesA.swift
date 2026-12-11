@@ -329,7 +329,7 @@ enum ConditionEngines {
                     headline: Tr.f("Your morning stiffness has more than doubled: about %1$@ min this week vs %2$@ min before.", ConditionStats.fmt(recent, 0), ConditionStats.fmt(base, 0)),
                     stat: Tr.f("%1$lld recent and %2$lld earlier mornings", rn, bn),
                     advice: Tr.t("If morning stiffness stays higher, tell your doctor."),
-                    caveat: Tr.t("Bucketed self-report, so values are approximate. Flag threshold is Paya's own heuristic."),
+                    caveat: Tr.t("Bucketed self-report, so values are approximate. The flag level is Paya's own rule."),
                     discuss: true, tone: .caution, spark: spark.map { $0 },
                     clinicianLine: Tr.f("Morning stiffness rose from about %1$@ to %2$@ min (7-day mean vs prior 28 days).", ConditionStats.fmt(base, 0), ConditionStats.fmt(recent, 0)),
                     rank: 0))

@@ -301,7 +301,7 @@ struct SessionCelebrationView: View {
             let colors = MuscleWork.colors(sets)
             let names: [String] = sets.sorted { $0.value > $1.value }.map { Tr.t($0.key.displayName) }
             VStack(alignment: .leading, spacing: 10) {
-                PulseCapsLabel(title: Tr.t("Muscles hit"), icon: "figure.strengthtraining.traditional", tint: Pulse.critical)
+                PulseCapsLabel(title: Tr.t("Muscles hit"), icon: "figure.strengthtraining.traditional", tint: Pulse.energy)
                 HStack(alignment: .center, spacing: 14) {
                     BodyFigureView(isFront: true, regionColors: colors, fillOpacity: 0.65, height: 150)
                     BodyFigureView(isFront: false, regionColors: colors, fillOpacity: 0.65, height: 150)
@@ -321,7 +321,7 @@ struct SessionCelebrationView: View {
                     Spacer(minLength: 0)
                 }
             }
-            .pulseCard(tint: Pulse.critical)
+            .pulseCard(tint: Pulse.energy)
         }
     }
 
@@ -474,7 +474,7 @@ struct SessionCelebrationView: View {
                 Label(Tr.t("Share workout"), systemImage: "square.and.arrow.up")
                     .font(.pulse(size: 15, weight: .semibold))
                     .foregroundColor(.white)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(maxWidth: .infinity, minHeight: 52)
                     .background(Color.white.opacity(0.12))
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
@@ -509,7 +509,7 @@ private struct StatPill: View {
                 .monospacedDigit()
             Text(Tr.t(label))
                 .font(.pulse(.caption))
-                .foregroundColor(Pulse.textTertiary)
+                .foregroundColor(Pulse.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
@@ -591,7 +591,7 @@ struct WeightComparison {
         WeightComparison(
             name: "T-Rex", namePlural: "T-Rexes",
             weightKg: 8000, sfSymbol: "fossil.shell.fill",
-            glowColor: Pulse.critical,
+            glowColor: Pulse.energy,
             subtitle: "~8,000 kg — Hutchinson et al. 2011"
         ),
         WeightComparison(

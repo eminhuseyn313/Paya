@@ -71,7 +71,7 @@ struct GymExtrasCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: Tr.f("%lld of %lld insights are still collecting data", store.collectingCount, s.insights.count))
                         .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                    Text("Deficit, protein, fatigue, caffeine, soreness, rest and time of day - each switches on when your own data is enough to say something reliable.")
+                    Text("Each insight turns on when you have enough of your own data.")
                         .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

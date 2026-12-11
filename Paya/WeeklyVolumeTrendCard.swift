@@ -74,10 +74,10 @@ struct WeeklyVolumeTrendCard: View {
                         Text(String(format: "%+.0f%%", trend))
                             .font(.pulse(.caption))
                     }
-                    .foregroundColor(trend >= 0 ? Pulse.positive : Pulse.critical)
+                    .foregroundColor(trend >= 0 ? Pulse.positive : Pulse.textSecondary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background((trend >= 0 ? Pulse.positive : Pulse.critical).opacity(0.1))
+                    .background((trend >= 0 ? Pulse.positive : Pulse.textSecondary).opacity(0.1))
                     .clipShape(Capsule())
                 }
             }

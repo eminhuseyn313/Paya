@@ -204,7 +204,7 @@ struct OnboardingView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Chronic condition affecting energy or joints")
                                 .font(.pulse(size: 15, weight: .semibold))
-                            Text("Enables flare-risk tracking and joint-safe load adjustments")
+                            Text("Helps spot when a flare may be more likely and adjusts loads to be gentler on joints")
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                         }

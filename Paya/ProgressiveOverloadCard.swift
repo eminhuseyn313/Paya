@@ -49,7 +49,7 @@ struct ProgressiveOverloadCard: View {
                                     if item.repsChange != 0 {
                                         Text(item.repsChange > 0 ? "+\(item.repsChange) reps" : "\(item.repsChange) reps")
                                             .font(.pulse(.caption))
-                                            .foregroundColor(item.repsChange > 0 ? Pulse.positive : Pulse.critical)
+                                            .foregroundColor(item.repsChange > 0 ? Pulse.positive : Pulse.textSecondary)
                                     }
                                 }
                             }

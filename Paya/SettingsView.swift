@@ -437,7 +437,7 @@ struct SettingsView: View {
                         SettingsIcon(icon: "aqi.medium", color: Color(hex: "059669"))
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Air Quality Alerts")
-                            Text("Notify when you move somewhere with poor air quality — works even with the app closed")
+                            Text("Notify when you move somewhere with bad air — works even with the app closed")
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -753,7 +753,7 @@ struct SettingsView: View {
                     SectionHeader(title: "About", icon: "info.circle.fill")
                 } footer: {
                     // Health disclaimer — Apple Review Guideline 5.3.3
-                    Text("Paya is a fitness tracking tool, not a medical device. Readiness scores, sleep analysis, and recovery suggestions are for informational purposes only — not medical advice. Consult a healthcare professional before making changes to your routine.")
+                    Text("Paya is a fitness tracking tool, not a medical device. Recovery scores, sleep analysis, and recovery suggestions are for informational purposes only — not medical advice. Consult a healthcare professional before making changes to your routine.")
                         .font(.pulse(.caption))
                 }
                 .listRowBackground(Pulse.surfaceFallback)
@@ -1409,7 +1409,7 @@ struct NotificationRow: View {
                 SettingsIcon(icon: "flame.fill", color: Color(hex: "DC2626"))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Pre-flare Alerts")
-                    Text("Notified at 9 AM on elevated-risk days")
+                    Text("Notified at 9 AM when a flare may be more likely")
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)

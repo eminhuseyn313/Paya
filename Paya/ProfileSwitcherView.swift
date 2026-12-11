@@ -256,7 +256,7 @@ struct ProfileEditorView: View {
                                 .tint(Pulse.vitals)
                             }
 
-                            Text("Enables flare-risk detection and flare-day load reductions — watches HRV, sleep, joint pain across arthritis, lupus, fibromyalgia, ME/CFS, and more.")
+                            Text("Helps spot when a flare may be more likely and lowers loads on flare days. Watches heart rate variability, sleep, joint pain across arthritis, lupus, fibromyalgia, ME/CFS, and more.")
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                         }

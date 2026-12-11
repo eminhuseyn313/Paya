@@ -22,7 +22,7 @@ struct PaywallView: View {
 
     private let features: [(icon: String, title: String, description: String, color: String)] = [
         ("chart.xyaxis.line", "Advanced analytics",
-         "Correlations, trend analysis and readiness insights built from your own logs.",
+         "Correlations, trend analysis and recovery insights built from your own logs.",
          "2563EB"),
         ("checklist.checked", "Daily routines",
          "Context-aware reminders — sunscreen (UV-based), hydration, eye drops, and custom routines.",
