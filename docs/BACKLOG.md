@@ -181,3 +181,4 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - App Store text, terms.html (auto-renew terms) updated — DONE.
 
 - [done in code, not deployed] Server-side Pro: verify-purchase edge function + pro_entitlements migration; coach uses Pro cap 60 / free cap 5 (COACH_MONTHLY_CAP = ceiling); app sends signed purchase after entitlement refresh (ProServerSync.swift). Still to do by owner: run migration, deploy verify-purchase + coach, check the Apple root fingerprint.
+- Open: Apple Root CA G3 fingerprint in verify-purchase/apple_jws.ts matches published value (63343abf...9179) but test with one real TestFlight purchase. Refunded lifetime stays Pro on server until App Store Server Notifications are built.
