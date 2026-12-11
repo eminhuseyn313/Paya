@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Paya listing preview</title>
+<style>
+ *{box-sizing:border-box;margin:0;padding:0}
+ body{width:3000px;background:#0b0d14;color:#fff;font-family:-apple-system,"SF Pro Display",Inter,system-ui,"DejaVu Sans",sans-serif;padding:70px}
+ h2{font-size:34px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62);margin:70px 0 24px}
+ .note{font-size:28px;color:#FFB547;margin-bottom:30px}
+ .head{display:flex;align-items:center;gap:36px;margin-bottom:40px}
+ .head img{width:200px;height:200px;border-radius:46px}
+ .head b{font-size:64px;display:block} .head span{font-size:36px;color:rgba(255,255,255,.7)}
+ .get{margin-left:30px;background:#0A84FF;border-radius:99px;padding:18px 56px;font-size:36px;font-weight:700}
+ .strip{display:flex;gap:30px;align-items:flex-start}
+ .strip img{border-radius:34px;display:block;box-shadow:0 0 0 2px rgba(255,255,255,.1)}
+ .big img{width:620px}
+ .grid img{width:268px;border-radius:22px}
+ .grid .strip{gap:18px}
+ .lang{font-size:30px;font-weight:700;margin:26px 0 12px;color:#3DD6C8}
+</style></head><body>
+<div class="note">LAYOUT REVIEW ONLY. Mock of an App Store product page, not an official Apple screen. Slides marked PLACEHOLDER are not real app screens.</div>
+<div class="head"><img src="../../../Paya/Assets.xcassets/AppIcon.appiconset/Icon-1024.png"><div><b>Paya — Fitness Tracker</b><span>Train Smart. Recover Smarter.</span></div><div class="get">GET</div></div>
+<div class="strip big" id="big"></div>
+<h2>All 10 slides, three languages (EN / AZ / TR)</h2>
+<div class="grid" id="grid"></div>
+<script>
+(async()=>{
+  const ids=(await (await fetch('slides.json')).json()).slides.map(s=>s.id);
+  const mk=(src)=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(i);i.src=src;});
+  const big=document.getElementById('big');
+  for(const id of ids.slice(0,4)){big.appendChild(await mk(`out/en/${id}.png`));}
+  const grid=document.getElementById('grid');
+  for(const l of ['en','az','tr']){
+    const t=document.createElement('div');t.className='lang';t.textContent=l.toUpperCase();grid.appendChild(t);
+    const row=document.createElement('div');row.className='strip';
+    for(const id of ids){row.appendChild(await mk(`out/${l}/${id}.png`));}
+    grid.appendChild(row);
+  }
+  document.body.dataset.ready='1';
+})();
+</script></body></html>

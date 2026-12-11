@@ -1,0 +1,198 @@
+[
+  {
+    "id": "S-01",
+    "severity": "Critical",
+    "file": "supabase/migrations/ (no RLS SQL in repo)",
+    "line": 0,
+    "fix": "Verify in dashboard; for every synced table and user_roles: enable RLS, add authenticated-only policies using (auth.uid()=user_id) with check; user_roles read-only for clients; commit SQL to migrations; clear all Security Advisor warnings."
+  },
+  {
+    "id": "S-02",
+    "severity": "High",
+    "file": "Paya/SupabaseClient.swift",
+    "line": 389,
+    "fix": "handleAuthCallback: only accept after a started sign-up/reset; verify token via GET /auth/v1/user before setting state; prefer PKCE/ASWebAuthenticationSession or universal link."
+  },
+  {
+    "id": "S-02b",
+    "severity": "High",
+    "file": "Paya/ContentView.swift",
+    "line": 187,
+    "fix": "Do not call LocalDataWiper.wipeAll until the server has confirmed the new user id (and ideally ask the user)."
+  },
+  {
+    "id": "S-03",
+    "severity": "High",
+    "file": "supabase/functions/coach/index.ts",
+    "line": 12,
+    "fix": "Reject non-authenticated roles (anon JWT), add per-user daily quota table, cap body at 8 KB, require JSON object, set verify_jwt=true in supabase/config.toml, set Google spend cap."
+  },
+  {
+    "id": "S-04",
+    "severity": "High",
+    "file": "Paya/InsightsHubView.swift",
+    "line": 35,
+    "fix": "Gate AIHealthBriefCard, SessionAdvisorCard, ProgramAIReviewCard, FourWeekReviewPrompt, AIFoodImportView behind FeatureFlags.externalAI for v1.0, or name Google Gemini in dialogs, add consent flag in askCoach, and rewrite policy section 4 and App Privacy labels."
+  },
+  {
+    "id": "S-04b",
+    "severity": "High",
+    "file": "Paya/SupabaseClient.swift",
+    "line": 291,
+    "fix": "askCoach: refuse unless a stored, versioned AI-consent flag is set."
+  },
+  {
+    "id": "S-05",
+    "severity": "High",
+    "file": "supabase/functions/delete-account/index.ts",
+    "line": 20,
+    "fix": "Revoke Sign in with Apple token; list storage recursively; return generic errors."
+  },
+  {
+    "id": "S-05b",
+    "severity": "High",
+    "file": "Paya/SettingsView.swift",
+    "line": 989,
+    "fix": "clearAllData: also delete Medication, MedicationDoseLog, UserSupplement, BathroomLog, Experiment, NarrativeHistoryEntry, EnvironmentalReading, WellnessInsightRecord, CustomMealTemplate, watch/widget stores, UserDefaults caches; fix GDPR comment."
+  },
+  {
+    "id": "S-05c",
+    "severity": "High",
+    "file": "Paya/SettingsView.swift",
+    "line": 862,
+    "fix": "After deleteAccount succeeds offer to erase local data too (call LocalDataWiper.wipeAll and clear Keychain/UserDefaults keys)."
+  },
+  {
+    "id": "S-06",
+    "severity": "Medium",
+    "file": "supabase/functions/coach/index.ts",
+    "line": 25,
+    "fix": "SSRF: follow redirects manually (max 2), resolve DNS and block private/loopback/link-local ranges per hop, stream with 1 MB cap."
+  },
+  {
+    "id": "S-07",
+    "severity": "Medium",
+    "file": "supabase/functions/coach/index.ts",
+    "line": 62,
+    "fix": "Whitelist summary keys per task, wrap user text in delimiters with a treat-as-data instruction, validate model JSON server-side before returning."
+  },
+  {
+    "id": "S-08",
+    "severity": "Medium",
+    "file": "Paya/SharedModelContainer.swift",
+    "line": 57,
+    "fix": "Move failed store to default.store.bak-<date> instead of removeItem; surface an error."
+  },
+  {
+    "id": "S-09",
+    "severity": "Medium",
+    "file": "Paya/CloudSyncSettingsRow.swift",
+    "line": 159,
+    "fix": "Add one-time explicit consent sheet (health data, Supabase, deletable) before first syncAll; version the flag."
+  },
+  {
+    "id": "S-10",
+    "severity": "Medium",
+    "file": "Paya/PrivacyInfo.xcprivacy",
+    "line": 139,
+    "fix": "Add NSPrivacyAccessedAPICategoryFileTimestamp with reason C617.1 (ImageCache.swift:112); recheck widget and watch manifests."
+  },
+  {
+    "id": "S-11",
+    "severity": "Medium",
+    "file": "Paya/OnboardingView.swift (enforce birthYear check; see PersonProfile.swift)",
+    "line": 0,
+    "fix": "Block or restrict users under 16 using birthYear; match LegalDocuments.swift:108."
+  },
+  {
+    "id": "S-12",
+    "severity": "Low",
+    "file": "Paya/Paya.entitlements",
+    "line": 0,
+    "fix": "Set data-protection class deliberately (keep complete-until-first-auth because of HealthKit background delivery) and document it."
+  },
+  {
+    "id": "S-13",
+    "severity": "Low",
+    "file": "Paya/ContentView.swift",
+    "line": 141,
+    "fix": "On scenePhase != .active overlay a blur/privacy cover so the app-switcher snapshot hides health data."
+  },
+  {
+    "id": "S-14",
+    "severity": "Low",
+    "file": "Paya/SupabaseClient.swift",
+    "line": 29,
+    "fix": "Wire Secrets.xcconfig as base configuration or remove the unresolved Info.plist placeholders; keep anon key only."
+  },
+  {
+    "id": "S-15",
+    "severity": "Low",
+    "file": ".gitignore",
+    "line": 0,
+    "fix": "Add build2/, build3/, docs/release/; run git rm -r --cached build2 build3."
+  },
+  {
+    "id": "S-16",
+    "severity": "Low",
+    "file": "Paya/PurchaseManager.swift",
+    "line": 223,
+    "fix": "Ignore paya_promo_code_used in release builds; re-verify currentEntitlements on each foreground; do not trust cached paya_is_pro/paya_role beyond launch."
+  },
+  {
+    "id": "S-17",
+    "severity": "Low",
+    "file": "Paya/AppState.swift",
+    "line": 424,
+    "fix": "KeychainHelper: add kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly."
+  },
+  {
+    "id": "S-17b",
+    "severity": "Low",
+    "file": "Paya/GeminiFoodService.swift",
+    "line": 118,
+    "fix": "Send Gemini key in x-goog-api-key header, not the URL query (lines 118,171,215)."
+  },
+  {
+    "id": "S-18",
+    "severity": "Low",
+    "file": "Paya/DebugLog.swift",
+    "line": 39,
+    "fix": "Use privacy: .private for message; avoid weights/reps in logs for release builds."
+  },
+  {
+    "id": "S-19",
+    "severity": "Low",
+    "file": "Paya/SettingsView.swift",
+    "line": 798,
+    "fix": "Backup import: check file size before reading, cap array counts, validate ranges; consider optional passphrase encryption of the backup."
+  },
+  {
+    "id": "S-19b",
+    "severity": "Low",
+    "file": "Paya/NutritionImportView.swift",
+    "line": 281,
+    "fix": "Check file size via resource values before Data(contentsOf:); cap rows."
+  },
+  {
+    "id": "S-20",
+    "severity": "Low",
+    "file": "Paya/SettingsView.swift",
+    "line": 878,
+    "fix": "Require 8+ characters; enable leaked-password protection in Supabase Auth."
+  },
+  {
+    "id": "S-21",
+    "severity": "Low",
+    "file": "Paya/SupabaseClient.swift",
+    "line": 579,
+    "fix": "Do not show raw PostgREST body in syncError (also line 609); log privately, show generic text."
+  },
+  {
+    "id": "S-22",
+    "severity": "Low",
+    "file": "Paya/WatchSessionManager.swift",
+    "line": 608,
+    "fix": "Range-check weightKg, reps, ml, kg and other watch-supplied values before applying."
+  }
+]

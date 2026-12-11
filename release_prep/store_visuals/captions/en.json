@@ -1,0 +1,12 @@
+{
+  "01_home":      { "h": "Know when to push.",           "s": "Recovery, sleep and effort in one calm glance." },
+  "02_train":     { "h": "Log a set in seconds.",        "s": "Big buttons, a rest timer, and last time's numbers already there." },
+  "03_nutrition": { "h": "Snap it. Type it. Say it.",    "s": "AI estimates calories and macros. You stay in control." },
+  "04_watch":     { "h": "Your wrist runs the workout.", "s": "Sets, rest and heart rate on Apple Watch." },
+  "05_sleep":     { "h": "Sleep, scored simply.",        "s": "See your sleep debt and what it means for today." },
+  "06_progress":  { "h": "Watch every PR land.",         "s": "Strength trends, records and weekly streaks." },
+  "07_health":    { "h": "Your body, in context.",       "s": "Heart rate, HRV and cycle from Apple Health." },
+  "08_coach":     { "h": "Ask Paya anything.",           "s": "Answers built from your own training, sleep and food." },
+  "09_lockscreen":{ "h": "Rest timer on your Lock Screen.", "s": "Live Activity and widgets keep your next set one tap away." },
+  "10_privacy":   { "h": "One purchase. No subscription.", "s": "Free to start. Pro is a one-time upgrade. No ads, no tracking." }
+}

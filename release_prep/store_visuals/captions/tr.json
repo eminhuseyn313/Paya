@@ -1,0 +1,12 @@
+{
+  "01_home":      { "h": "Ne zaman zorlayacağını bil.",  "s": "Toparlanma, uyku ve efor tek bakışta." },
+  "02_train":     { "h": "Seti saniyeler içinde kaydet.", "s": "Büyük düğmeler, dinlenme sayacı ve geçen seferki değerler hazır." },
+  "03_nutrition": { "h": "Çek, yaz, söyle.",             "s": "Yapay zekâ kalori ve makroları tahmin eder. Son söz sende." },
+  "04_watch":     { "h": "Antrenman bileğinden yönetilir.", "s": "Apple Watch'ta setler, dinlenme ve nabız." },
+  "05_sleep":     { "h": "Uykun, sade bir puanla.",      "s": "Uyku borcunu ve bugün için ne anlama geldiğini gör." },
+  "06_progress":  { "h": "Her rekoru takip et.",         "s": "Güç trendleri, rekorlar ve haftalık seri." },
+  "07_health":    { "h": "Vücudun, bağlamıyla.",         "s": "Apple Health'ten nabız, HRV ve döngü." },
+  "08_coach":     { "h": "Paya'ya her şeyi sor.",        "s": "Yanıtlar kendi antrenman, uyku ve beslenme verine dayanır." },
+  "09_lockscreen":{ "h": "Dinlenme sayacı kilit ekranında.", "s": "Canlı Etkinlik ve widget'lar sıradaki seti tek dokunuşa getirir." },
+  "10_privacy":   { "h": "Tek ödeme. Abonelik yok.",     "s": "Ücretsiz başla. Pro tek seferliktir. Reklam ve takip yok." }
+}

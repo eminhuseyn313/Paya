@@ -1,0 +1,16 @@
+{
+  "_readme": "Order, colours and which real screen each slide shows. id = capture file name (captures/<id>.png). Colours are Pulse tokens from Paya/PulseDesignSystem.swift. Headlines live in captions/<lang>.json.",
+  "canvas": { "w": 1320, "h": 2868 },
+  "slides": [
+    { "id": "01_home",      "accent": "#3DD6C8", "accent2": "#4A9BFF", "screen": "Home tab: three rings (Recovery, Sleep, Effort) + coach line",          "hero": "rings"  },
+    { "id": "02_train",     "accent": "#FF6B3D", "accent2": "#FFB547", "screen": "Train tab: live session, one set focused, rest timer running",           "hero": "sets"   },
+    { "id": "03_nutrition", "accent": "#FFB547", "accent2": "#FF6B3D", "screen": "Nutrition tab: AI meal estimate result with macros",                     "hero": "meal"   },
+    { "id": "04_watch",     "accent": "#FF5A8A", "accent2": "#FF6B3D", "screen": "Apple Watch: live workout (heart rate + set). Use a watch screenshot",    "hero": "watch"  },
+    { "id": "05_sleep",     "accent": "#3DD6C8", "accent2": "#8B7BF7", "screen": "Sleep / Recovery detail: score, stages, sleep debt",                      "hero": "chart"  },
+    { "id": "06_progress",  "accent": "#4AE68A", "accent2": "#3DD6C8", "screen": "Progress tab: strength trend + latest PR + weekly streak",                "hero": "chart"  },
+    { "id": "07_health",    "accent": "#8B7BF7", "accent2": "#FF5A8A", "screen": "Health tab: HRV / resting HR / cycle phase cards from Apple Health",      "hero": "list"   },
+    { "id": "08_coach",     "accent": "#8B7BF7", "accent2": "#3DD6C8", "screen": "Ask Paya: a question and an answer that quotes the user's own numbers",   "hero": "chat"   },
+    { "id": "09_lockscreen","accent": "#FF6B3D", "accent2": "#FF5A8A", "screen": "Lock Screen: workout Live Activity (rest timer) + Recovery widget",       "hero": "lock"   },
+    { "id": "10_privacy",   "accent": "#3DD6C8", "accent2": "#8B7BF7", "screen": "Paya Pro / Privacy screen (shows local-first + one-time purchase)",       "hero": "list"   }
+  ]
+}
