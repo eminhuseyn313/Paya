@@ -18,10 +18,10 @@ Secondary: Lifestyle
 Free (with In-App Purchase: Paya Pro — Lifetime $14.99)
 
 ## Privacy Policy URL
-https://eminhuseyn313.github.io/Paya/privacy
+https://eminhuseyn313.github.io/Paya/privacy.html
 
 ## Terms of Service URL
-https://eminhuseyn313.github.io/Paya/terms
+https://eminhuseyn313.github.io/Paya/terms.html
 
 ## Support URL
 mailto:eminhuseyn313@gmail.com

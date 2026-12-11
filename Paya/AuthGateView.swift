@@ -218,13 +218,13 @@ struct AuthGateView: View {
 
                 // Legal links
                 HStack(spacing: 16) {
-                    Link("Privacy Policy", destination: URL(string: "https://eminhuseyn313.github.io/Paya/privacy")!)
+                    Link("Privacy Policy", destination: URL(string: "https://eminhuseyn313.github.io/Paya/privacy.html")!)
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                         .frame(minHeight: 44)
                     Text("·")
                         .foregroundColor(Pulse.textTertiary)
-                    Link("Terms of Service", destination: URL(string: "https://eminhuseyn313.github.io/Paya/terms")!)
+                    Link("Terms of Service", destination: URL(string: "https://eminhuseyn313.github.io/Paya/terms.html")!)
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                         .frame(minHeight: 44)
@@ -404,7 +404,7 @@ struct AuthGateView: View {
     // MARK: - Logic
 
     private var canSubmit: Bool {
-        !email.isEmpty && password.count >= 6
+        !email.isEmpty && password.count >= 8
     }
 
     private func submit() async {

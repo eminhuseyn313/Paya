@@ -54,7 +54,7 @@ struct ContentView: View {
                                 let pid = ActiveProfile.id
                                 let done = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
                                     predicate: #Predicate<TrainingSession> { $0.profileId == pid && $0.isCompleted == true }))) ?? []
-                                if ProgramAIReview.shouldPrompt(sessions: done) { showFourWeekPrompt = true }
+                                if FeatureFlags.externalAI, ProgramAIReview.shouldPrompt(sessions: done) { showFourWeekPrompt = true }
                             }
                         }
                         .sheet(isPresented: $showWhatsNew) { WhatsNewView(onShow: { selectedTab = $0 }) }
@@ -68,6 +68,16 @@ struct ContentView: View {
             }
         }
         .preferredColorScheme(.dark)
+        // S-13: hide health screens in the app-switcher snapshot.
+        .overlay {
+            if scenePhase != .active {
+                ZStack {
+                    Pulse.canvasFallback.ignoresSafeArea()
+                    PayaMark(size: 84)
+                }
+                .transition(.identity)
+            }
+        }
         .onAppear {
             bootstrapProfiles()
             LostExerciseRepair.repairIfNeeded(context: modelContext)
@@ -329,7 +339,7 @@ struct ContentView: View {
             }
             .tint(Pulse.hydration)
             // Owner decision: the tab bar stays visible (and full-size) during workouts.
-            .tabBarMinimizeBehavior(.never)
+            .modifier(KeepTabBarFullSize())
             .toolbarBackground(Pulse.surfaceElevatedFallback, for: .tabBar)
             .toolbarBackground(.visible, for: .tabBar)
             .onChange(of: selectedTab) { old, new in
@@ -414,5 +424,17 @@ struct ContentView: View {
         let weights = FetchDescriptor<BodyWeightLog>(predicate: #Predicate { $0.profileId == nil })
         for w in (try? modelContext.fetch(weights)) ?? [] { w.profileId = pid }
         try? modelContext.save()
+    }
+}
+
+
+/// Keeps the tab bar full-size on iOS 26+. Older iOS already does this.
+private struct KeepTabBarFullSize: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.tabBarMinimizeBehavior(.never)
+        } else {
+            content
+        }
     }
 }

@@ -15,6 +15,10 @@ struct AskPayaView: View {
     @State private var inputText = ""
     @State private var isThinking = false
     @State private var speech = SpeechDictationService()
+    // AI consent: asked once, before the first question is sent. "Not now"
+    // keeps Ask Paya working with on-device answers only (no external AI).
+    @State private var showConsent = false
+    @State private var consentAsked = false
 
     var body: some View {
         NavigationStack {
@@ -62,6 +66,13 @@ struct AskPayaView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .aiConsentDialog(
+            isPresented: $showConsent,
+            sendTitle: Tr.t("Send your question to the AI coach?"),
+            sendLabel: Tr.t("Send"),
+            detail: Tr.t("Your question and a short summary of your own Paya data (training, nutrition, sleep and body totals) are sent so the coach can answer. No names or account details."),
+            onDecline: { consentAsked = true; send() }
+        ) { consentAsked = true; send() }
         .onChange(of: speech.isRecording) { _, recording in
             if !recording, !inputText.isEmpty {
                 // Recognition finalized — leave the transcribed text in the
@@ -141,6 +152,10 @@ struct AskPayaView: View {
     private func send() {
         let question = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !question.isEmpty else { return }
+        if FeatureFlags.externalAI && !appState.hasConsentedToExternalAI && !consentAsked {
+            showConsent = true
+            return
+        }
         if speech.isRecording { speech.stop() }
         inputText = ""
 

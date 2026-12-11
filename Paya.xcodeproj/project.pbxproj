@@ -568,7 +568,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -629,7 +629,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -657,15 +657,6 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Paya;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Paya connects to your Bluetooth heart rate monitor to track live intensity during training sessions.";
-				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Paya reads your calendar events to show them alongside your health data on the Personal Health Management timeline.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Paya uses your camera to scan barcodes and nutrition labels, and to take meal photos. If you use AI food recognition, the photo is sent to Google Gemini to estimate nutrition; it is not stored by Paya's servers.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Paya reads your sleep, steps, heart rate, heart rate variability, respiratory rate, blood oxygen, wrist temperature, weight, workouts and workout routes from Apple Health to personalize your training, recovery, and nutrition targets, and to show your walks and runs on a map. Route data stays on your device. This is wellness information, not medical advice.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Paya writes your logged weight and completed workouts to Apple Health so they stay in sync with your other apps.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Paya uses your location to show local weather conditions on the Personal Health Management timeline — for example, whether you walked during sunny hours.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Paya uses your microphone only while you dictate a food description, so you can log by voice instead of typing.";
-				INFOPLIST_KEY_NSMotionUsageDescription = "Paya uses motion data as a fallback to estimate steps and sleep when Apple Health data is unavailable.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Paya sends the audio of your spoken food description to Apple's speech recognition (and, for AI nutrition estimates, the resulting text to Google Gemini) to estimate calories and protein.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -703,15 +694,6 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Paya;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Paya connects to your Bluetooth heart rate monitor to track live intensity during training sessions.";
-				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Paya reads your calendar events to show them alongside your health data on the Personal Health Management timeline.";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Paya uses your camera to scan barcodes and nutrition labels, and to take meal photos. If you use AI food recognition, the photo is sent to Google Gemini to estimate nutrition; it is not stored by Paya's servers.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Paya reads your sleep, steps, heart rate, heart rate variability, respiratory rate, blood oxygen, wrist temperature, weight, workouts and workout routes from Apple Health to personalize your training, recovery, and nutrition targets, and to show your walks and runs on a map. Route data stays on your device. This is wellness information, not medical advice.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Paya writes your logged weight and completed workouts to Apple Health so they stay in sync with your other apps.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Paya uses your location to show local weather conditions on the Personal Health Management timeline — for example, whether you walked during sunny hours.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Paya uses your microphone only while you dictate a food description, so you can log by voice instead of typing.";
-				INFOPLIST_KEY_NSMotionUsageDescription = "Paya uses motion data as a fallback to estimate steps and sleep when Apple Health data is unavailable.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Paya sends the audio of your spoken food description to Apple's speech recognition (and, for AI nutrition estimates, the resulting text to Google Gemini) to estimate calories and protein.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -821,7 +803,7 @@
 				DEVELOPMENT_TEAM = XYY5Y3F4W5;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PayaWidgets/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -869,7 +851,7 @@
 				DEVELOPMENT_TEAM = XYY5Y3F4W5;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PayaWidgets/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

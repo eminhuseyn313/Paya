@@ -366,10 +366,12 @@ struct PulseNutritionView: View {
                 } label: {
                     Label("Enter manually", systemImage: "square.and.pencil")
                 }
-                Button {
-                    showAIImport = true
-                } label: {
-                    Label("Recipe or restaurant dish (AI)", systemImage: "sparkles")
+                if FeatureFlags.externalAI {   // S-04
+                    Button {
+                        showAIImport = true
+                    } label: {
+                        Label("Recipe or restaurant dish (AI)", systemImage: "sparkles")
+                    }
                 }
             } label: {
                 VStack(spacing: 4) {

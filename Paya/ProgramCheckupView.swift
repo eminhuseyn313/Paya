@@ -51,7 +51,7 @@ struct ProgramCheckupView: View {
                         if !plateauRecs.isEmpty { plateauCard }
                         if !visibleGaps.isEmpty { gapsCard }
                         if recommendations.isEmpty && visibleGaps.isEmpty { allGoodCard }
-                        ProgramAIReviewCard(sessions: sessions, autoStart: autoAI)
+                        if FeatureFlags.externalAI { ProgramAIReviewCard(sessions: sessions, autoStart: autoAI) }   // S-04
                     }
                 }
                 .padding(16)

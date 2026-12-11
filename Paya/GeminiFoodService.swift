@@ -115,7 +115,7 @@ enum GeminiFoodService {
         "confidence": "one short sentence noting any assumption made"}
         """
 
-        guard let url = URL(string: "\(endpoint)?key=\(apiKey)") else {
+        guard let url = URL(string: endpoint) else {
             throw ServiceError.requestFailed("bad URL")
         }
 
@@ -128,6 +128,7 @@ enum GeminiFoodService {
         ]
 
         var request = URLRequest(url: url)
+        request.setValue(apiKey, forHTTPHeaderField: "x-goog-api-key")   // S-17: key in header, not URL
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
@@ -168,7 +169,7 @@ enum GeminiFoodService {
         "confidence": "one short sentence noting any assumption made"}
         """
 
-        guard let url = URL(string: "\(endpoint)?key=\(apiKey)") else {
+        guard let url = URL(string: endpoint) else {
             throw ServiceError.requestFailed("bad URL")
         }
 
@@ -188,6 +189,7 @@ enum GeminiFoodService {
         ]
 
         var request = URLRequest(url: url)
+        request.setValue(apiKey, forHTTPHeaderField: "x-goog-api-key")   // S-17: key in header, not URL
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
@@ -212,7 +214,7 @@ enum GeminiFoodService {
         no commentary, no language labels.
         """
 
-        guard let url = URL(string: "\(endpoint)?key=\(apiKey)") else {
+        guard let url = URL(string: endpoint) else {
             throw ServiceError.requestFailed("bad URL")
         }
 
@@ -228,6 +230,7 @@ enum GeminiFoodService {
         ]
 
         var request = URLRequest(url: url)
+        request.setValue(apiKey, forHTTPHeaderField: "x-goog-api-key")   // S-17: key in header, not URL
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)

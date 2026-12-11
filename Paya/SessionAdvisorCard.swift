@@ -64,12 +64,12 @@ struct SessionAdvisorCard: View {
                 .disabled(loading)
             }
             .payaCard(padding: 14)
-            .confirmationDialog("Send a summary to the AI coach?", isPresented: $confirming, titleVisibility: .visible) {
-                Button("Send summary") { Task { await askAI() } }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("Only totals are sent: your goal, sets per muscle and stalled lifts. No names, dates or raw logs.")
-            }
+            .aiConsentDialog(
+                isPresented: $confirming,
+                sendTitle: Tr.t("Send a summary to the AI coach?"),
+                sendLabel: Tr.t("Send summary"),
+                detail: Tr.t("Only totals are sent: your goal, sets per muscle and stalled lifts. No names, dates or raw logs.")
+            ) { Task { await askAI() } }
         }
     }
 

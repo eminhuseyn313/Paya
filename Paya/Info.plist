@@ -19,15 +19,15 @@
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>If you turn on air quality alerts in Settings, Paya checks air quality when you move to a new area, even with the app closed, and notifies you if it is poor. Optional and off by default. Your approximate location is sent to the Open-Meteo air-quality service to look up conditions and is not stored by Paya.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Paya reads your sleep, steps, heart rate, heart rate variability, respiratory rate, blood oxygen, wrist temperature, walking steadiness, weight and workouts from Apple Health to personalize your training, recovery and nutrition targets. This is wellness information, not medical advice.</string>
+	<string>Paya reads your sleep, steps, heart rate, heart rate variability, respiratory rate, blood oxygen, wrist temperature, walking steadiness, weight, workouts and workout routes from Apple Health to personalize your training, recovery and nutrition targets, and to show your walks and runs on a map. Route data stays on your device. This is wellness information, not medical advice.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Paya writes your logged weight and completed workouts to Apple Health so they stay in sync with your other apps.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Paya uses motion data as a fallback to estimate steps and sleep when Apple Health data is unavailable.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Paya uses your microphone only while you dictate a food description, so you can log by voice instead of typing.</string>
+	<string>Paya uses your microphone only while you dictate a food description, so you can log by voice instead of typing. If you use AI food logging, the short recording is sent to Google Gemini to turn it into text.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Paya uses Apple's speech recognition to turn your spoken food description into text; for AI nutrition estimates that text is sent to Google Gemini.</string>
+	<string>Paya uses Apple's speech recognition to turn your spoken words into text. For AI nutrition estimates, that text is sent to Google Gemini.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>bluetooth-central</string>

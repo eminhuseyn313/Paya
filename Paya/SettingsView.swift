@@ -795,7 +795,9 @@ struct SettingsView: View {
                 case .success(let url):
                     let accessed = url.startAccessingSecurityScopedResource()
                     defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-                    guard let data = try? Data(contentsOf: url) else {
+                    // S-19: refuse huge files BEFORE reading them (50 MB cap).
+                    let fileSize = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+                    guard fileSize <= 50_000_000, let data = try? Data(contentsOf: url) else {
                         restoreResultMessage = Tr.t("Couldn't read that file.")
                         showRestoreResult = true
                         return
@@ -875,7 +877,7 @@ struct SettingsView: View {
                             Text(accountActionError ?? Tr.t("Something went wrong."))
                         }
                         .alert("Change Password", isPresented: $showChangePassword) {
-                            SecureField("New password (min 6 chars)", text: $newPassword)
+                            SecureField("New password (min 8 chars)", text: $newPassword)
                             Button("Cancel", role: .cancel) {
                                 newPassword = ""
                             }
@@ -892,7 +894,7 @@ struct SettingsView: View {
                                     }
                                 }
                             }
-                            .disabled(newPassword.count < 6)
+                            .disabled(newPassword.count < 8)
                         } message: {
                             Text("Enter a new password for your account.")
                         }

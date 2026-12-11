@@ -183,7 +183,14 @@ enum DataBackupManager {
     static func importBackup(data: Data, context: ModelContext) throws -> Int {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
+        // S-19: size and count limits so a hostile file cannot exhaust memory.
+        guard data.count <= 50_000_000 else { throw CocoaError(.fileReadTooLarge) }
         let backup = try decoder.decode(PayaBackup.self, from: data)
+        guard backup.sessions.count <= 20_000, backup.bodyWeights.count <= 50_000,
+              backup.bodyMeasurements.count <= 50_000, backup.nutritionLogs.count <= 50_000,
+              backup.healthLogs.count <= 50_000,
+              backup.sessions.allSatisfy({ $0.exercises.count <= 200 && $0.exercises.allSatisfy { $0.sets.count <= 200 } })
+        else { throw CocoaError(.fileReadCorruptFile) }
         let pid = ActiveProfile.id
         var count = 0
 

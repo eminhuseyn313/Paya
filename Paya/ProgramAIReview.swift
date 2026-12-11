@@ -69,12 +69,12 @@ struct ProgramAIReviewCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(failed ? Color.clear : Pulse.ai.opacity(0.10), in: RoundedRectangle(cornerRadius: 16))
         .overlay(alignment: .top) { if failed { Divider().opacity(0.5) } }
-        .confirmationDialog("Send a summary to the AI coach?", isPresented: $confirming, titleVisibility: .visible) {
-            Button("Send summary") { Task { await run() } }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Only totals are sent: goal, exercises per day, sets per muscle, stalled lifts. No names, dates or raw logs.")
-        }
+        .aiConsentDialog(
+            isPresented: $confirming,
+            sendTitle: Tr.t("Send a summary to the AI coach?"),
+            sendLabel: Tr.t("Send summary"),
+            detail: Tr.t("Only totals are sent: goal, exercises per day, sets per muscle, stalled lifts. No names, dates or raw logs.")
+        ) { Task { await run() } }
         .task {
             if autoStart, !started { started = true; await run() }
         }

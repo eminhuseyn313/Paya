@@ -36,7 +36,7 @@ nonisolated enum DebugLog {
 
     static func log(_ category: String, _ message: String) {
         let now = Date()
-        logger.log("[\(category, privacy: .public)] \(message, privacy: .public)")
+        logger.log("[\(category, privacy: .public)] \(message, privacy: .private)")
         queue.async {
             let f = ISO8601DateFormatter()
             f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]

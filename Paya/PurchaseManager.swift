@@ -300,7 +300,14 @@ final class PurchaseManager {
     }
 
     var wasPromoRedeemed: Bool {
-        UserDefaults.standard.string(forKey: "paya_promo_code_used") != nil
+        // S-16: promo keys never grant Pro in release builds, even if a
+        // stale value sits in UserDefaults.
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "paya_promo_code_used") != nil
+        #else
+        UserDefaults.standard.removeObject(forKey: "paya_promo_code_used")
+        return false
+        #endif
     }
 
     // MARK: - Feature Gating

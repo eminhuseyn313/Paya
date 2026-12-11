@@ -123,12 +123,12 @@ struct AIHealthBriefCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Pulse.ai.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: 12))
-        .confirmationDialog("Send a summary to the AI coach?", isPresented: $confirming, titleVisibility: .visible) {
-            Button("Send summary") { Task { await run() } }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Only averages are sent: gym days, heart-rate recovery, sleep, protein, weight change, energy, blood pressure. No names, dates or raw logs.")
-        }
+        .aiConsentDialog(
+            isPresented: $confirming,
+            sendTitle: Tr.t("Send a summary to the AI coach?"),
+            sendLabel: Tr.t("Send summary"),
+            detail: Tr.t("Only averages are sent: gym days, heart-rate recovery, sleep, protein, weight change, energy, blood pressure. No names, dates or raw logs.")
+        ) { Task { await run() } }
     }
 
     private func run() async {

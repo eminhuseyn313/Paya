@@ -149,3 +149,7 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Done: pro muscle map, sleep stages + past nights, smart alarm (watch arms before bed), inactivity nudge, nutrition CSV import, progress PDF report, intervals record as workout, ~660 new az strings (exercise names, citations, AI prompts stay English by owner choice).
 - Review: 4 read-through reviewers, no definite compile errors. NOT built. NOT seen on a screen.
 - Open: smart alarm ignores "use watch" toggle on watch; watch complication target may lack catalog; Siri phrases follow system language; MacroFactor .xlsx not supported; Charts may render blank in PDF (check on device).
+
+## Release prep
+- Minimum iPhone version lowered 26.5 -> 18.0 (owner agreed). tabBarMinimizeBehavior guarded; AI uses #available. Build and paste any errors.
+- Release reports: release_prep/ (App Store, security, business, store visuals).

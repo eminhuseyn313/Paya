@@ -86,7 +86,7 @@ enum NutritionCSVParser {
             return result
         }
 
-        let body = Array(table.rows.dropFirst())
+        let body = Array(table.rows.dropFirst().prefix(100_000))   // S-19b: row cap
         let dayFirst = detectDayFirst(rows: body, dateCol: dateCol, delimiterIsSemicolon: table.delimiter == ";")
         let decimalComma = table.delimiter == ";"
 

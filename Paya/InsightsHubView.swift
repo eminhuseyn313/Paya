@@ -32,7 +32,7 @@ struct InsightsHubView: View {
         ScrollView {
             VStack(spacing: 20) {
 
-                AIHealthBriefCard()
+                if FeatureFlags.externalAI { AIHealthBriefCard() }   // S-04
 
                 // MARK: - Training Analytics
                 insightSection(
@@ -47,7 +47,7 @@ struct InsightsHubView: View {
                     SmartProgramCard()
                     OptimalTrainingWindowCard()
                     if !viewModel.allCompletedSessions.isEmpty {
-                        SessionAdvisorCard(sessions: viewModel.allCompletedSessions)
+                        if FeatureFlags.externalAI { SessionAdvisorCard(sessions: viewModel.allCompletedSessions) }   // S-04
                         MonthlyProgressCard(sessions: viewModel.allCompletedSessions)
                         MuscleRecoveryStatusCard(sessions: viewModel.allCompletedSessions)
                         TrainingInsightsCard(sessions: viewModel.allCompletedSessions)

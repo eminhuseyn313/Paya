@@ -47,17 +47,23 @@ enum SharedModelContainer {
         do {
             return try ModelContainer(for: schema)
         } catch {
-            // Schema migration failed — likely a model property changed
-            // between app versions. Delete the corrupted store and start
-            // fresh. This is a last resort; proper VersionedSchema migrations
-            // should prevent this path from ever firing.
+            // Schema migration failed. S-08: NEVER delete the user's health
+            // data silently. Move the store (and its WAL/SHM files) into a
+            // dated backup name, then start fresh. The backup stays on disk.
             let urls = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
             if let appSupport = urls.first {
+                let stamp = ISO8601DateFormatter().string(from: Date())
+                    .replacingOccurrences(of: ":", with: "-")
                 let storeURL = appSupport.appendingPathComponent("default.store")
-                try? FileManager.default.removeItem(at: storeURL)
-                // Also remove WAL/SHM files
-                try? FileManager.default.removeItem(at: storeURL.appendingPathExtension("wal"))
-                try? FileManager.default.removeItem(at: storeURL.appendingPathExtension("shm"))
+                for suffix in ["", "-wal", "-shm"] {
+                    let src = URL(fileURLWithPath: storeURL.path + suffix)
+                    let dst = URL(fileURLWithPath: storeURL.path + ".bak-" + stamp + suffix)
+                    if FileManager.default.fileExists(atPath: src.path) {
+                        try? FileManager.default.moveItem(at: src, to: dst)
+                    }
+                }
+                UserDefaults.standard.set(stamp, forKey: "paya_store_backup_stamp")
+                DebugLog.log("store", "Store failed to open; moved to default.store.bak-\(stamp)")
             }
             do {
                 return try ModelContainer(for: schema)

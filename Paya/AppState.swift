@@ -428,9 +428,10 @@ enum KeychainHelper {
         let query: [CFString: Any] = [
             kSecClass:           kSecClassGenericPassword,
             kSecAttrAccount:     key,
-            kSecValueData:       data
+            kSecValueData:       data,
+            kSecAttrAccessible:  kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly   // S-17
         ]
-        SecItemDelete(query as CFDictionary)
+        SecItemDelete([kSecClass: kSecClassGenericPassword, kSecAttrAccount: key] as CFDictionary)
         SecItemAdd(query as CFDictionary, nil)
     }
 

@@ -278,7 +278,9 @@ struct NutritionImportView: View {
         }
         let accessed = url.startAccessingSecurityScopedResource()
         defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-        guard let data = try? Data(contentsOf: url), data.count < 25_000_000 else {
+        // S-19b: check the size first, so a huge file is never loaded.
+        let fileSize = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+        guard fileSize < 25_000_000, let data = try? Data(contentsOf: url), data.count < 25_000_000 else {
             message = Tr.t("Couldn't read that file.")
             return
         }

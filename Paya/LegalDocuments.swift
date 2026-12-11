@@ -27,7 +27,7 @@ struct PrivacyPolicyView: View {
                         Text("Last updated: November 15, 2026")
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
-                        Link("Read the latest version online", destination: URL(string: "https://eminhuseyn313.github.io/Paya/privacy")!)
+                        Link("Read the latest version online", destination: URL(string: "https://eminhuseyn313.github.io/Paya/privacy.html")!)
                             .font(.pulse(.caption))
 
                         bodyText("""
@@ -170,7 +170,7 @@ struct TermsOfServiceView: View {
                         Text("Last updated: November 15, 2026")
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
-                        Link("Read the latest version online", destination: URL(string: "https://eminhuseyn313.github.io/Paya/terms")!)
+                        Link("Read the latest version online", destination: URL(string: "https://eminhuseyn313.github.io/Paya/terms.html")!)
                             .font(.pulse(.caption))
 
                         bodyText("""

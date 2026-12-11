@@ -182,6 +182,7 @@ final class SupabaseClient {
         // Confirmation required — store the email so we can show it in
         // the "check your inbox" state.
         pendingConfirmationEmail = email
+        markPendingAuthFlow()
         return false  // confirmation email sent
     }
 
@@ -229,6 +230,7 @@ final class SupabaseClient {
             throw SyncError.auth(authErr?.message ?? Tr.f("Password reset failed (%lld)", http.statusCode))
         }
         // Success — Supabase sends the email. No token in response.
+        markPendingAuthFlow()
     }
 
     /// Update the user's password (requires a valid access token — e.g.
@@ -289,6 +291,9 @@ final class SupabaseClient {
     /// Sends ONLY the aggregate summary from SessionAdvisor.aiSummary. Throws if the
     /// function is not deployed or the user is not signed in.
     func askCoach(summary: [String: Any]) async throws -> String {
+        // S-04: server-side AI stays off until the AI feature flag is on
+        // (and the consent dialog from the privacy work is in place).
+        guard FeatureFlags.externalAI else { throw SyncError.auth(Tr.t("AI features are not available in this version.")) }
         guard let token = accessToken else { throw SyncError.auth("Not signed in") }
         let url = URL(string: "\(baseURL)/functions/v1/coach")!
         var request = URLRequest(url: url)
@@ -387,11 +392,13 @@ final class SupabaseClient {
     /// Supabase redirects to: paya://auth/callback#access_token=...&refresh_token=...
     /// The tokens are in the URL fragment (after #), not query parameters.
     func handleAuthCallback(url: URL) async {
+        // S-02: only accept a callback if THIS app started a sign-up / reset
+        // in the last 24 h. A random paya:// link from another app is ignored.
+        guard hasPendingAuthFlow else { return }
+        guard url.scheme == "paya", url.host == "auth" else { return }
+
         // Supabase puts tokens in the fragment: #access_token=...&refresh_token=...&...
-        // URL.fragment gives us everything after #
         guard let fragment = url.fragment else {
-            // No fragment — might be an error callback or a different format.
-            // Try query params as fallback.
             if let code = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first(where: { $0.name == "code" })?.value {
                 await exchangeCodeForSession(code: code)
@@ -399,32 +406,51 @@ final class SupabaseClient {
             return
         }
 
-        // Parse fragment as query parameters
         let params = parseFragment(fragment)
 
         if let access = params["access_token"],
            let refresh = params["refresh_token"] {
-            accessToken = access
-            refreshToken = refresh
-            pendingConfirmationEmail = nil
-
-            // Decode user from JWT
-            let parts = access.split(separator: ".")
-            if parts.count == 3,
-               let payload = base64Decode(String(parts[1])),
-               let json = try? JSONSerialization.jsonObject(with: payload) as? [String: Any] {
-                if let sub = json["sub"] as? String, let uid = UUID(uuidString: sub) {
-                    userId = uid
-                }
-                if let email = json["email"] as? String {
-                    userEmail = email
-                }
+            // S-02: ask the server who this token belongs to BEFORE storing
+            // anything or changing any state. Nothing is trusted from the JWT.
+            guard let verified = await verifyTokenWithServer(access) else {
+                syncError = Tr.t("Failed to verify email confirmation")
+                return
             }
-            isSignedIn = true
-            authState = .signedIn
+            applySession(AuthResponse(accessToken: access, refreshToken: refresh, user: verified))
+            pendingConfirmationEmail = nil
+            clearPendingAuthFlow()
         } else if let errorDesc = params["error_description"] {
             syncError = errorDesc.removingPercentEncoding ?? errorDesc
         }
+    }
+
+    // MARK: - Pending auth flow (S-02)
+
+    private static let pendingFlowKey = "paya_pending_auth_flow_at"
+
+    private var hasPendingAuthFlow: Bool {
+        guard let t = UserDefaults.standard.object(forKey: Self.pendingFlowKey) as? Date else { return false }
+        return Date().timeIntervalSince(t) < 24 * 3600
+    }
+    private func markPendingAuthFlow() {
+        UserDefaults.standard.set(Date(), forKey: Self.pendingFlowKey)
+    }
+    private func clearPendingAuthFlow() {
+        UserDefaults.standard.removeObject(forKey: Self.pendingFlowKey)
+    }
+
+    /// GET /auth/v1/user with the candidate token. Returns the user only if
+    /// the server accepts the token.
+    private func verifyTokenWithServer(_ token: String) async -> AuthUser? {
+        guard let url = URL(string: "\(baseURL)/auth/v1/user") else { return nil }
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        guard let (data, response) = try? await session.data(for: request),
+              let http = response as? HTTPURLResponse, http.statusCode == 200,
+              let user = try? decoder.decode(AuthUser.self, from: data) else { return nil }
+        return user
     }
 
     /// Exchange an auth code (PKCE flow) for a session.
@@ -446,6 +472,7 @@ final class SupabaseClient {
         }
         applySession(auth)
         pendingConfirmationEmail = nil
+        clearPendingAuthFlow()
     }
 
     private func parseFragment(_ fragment: String) -> [String: String] {
@@ -576,8 +603,9 @@ final class SupabaseClient {
         }
 
         if http.statusCode >= 400 {
-            let body = String(data: data, encoding: .utf8) ?? ""
-            throw SyncError.upload("Upsert \(table) failed (\(http.statusCode)): \(body)")
+            // S-21: never show the raw server body to the user.
+            DebugLog.log("sync", "Upsert \(table) failed (\(http.statusCode)) body bytes: \(data.count)")
+            throw SyncError.upload(Tr.t("Sync failed. Please try again later."))
         }
     }
 
@@ -606,8 +634,9 @@ final class SupabaseClient {
         }
 
         if http.statusCode >= 400 {
-            let body = String(data: data, encoding: .utf8) ?? ""
-            throw SyncError.upload("Upsert \(table) failed (\(http.statusCode)): \(body)")
+            // S-21: never show the raw server body to the user.
+            DebugLog.log("sync", "Upsert \(table) failed (\(http.statusCode)) body bytes: \(data.count)")
+            throw SyncError.upload(Tr.t("Sync failed. Please try again later."))
         }
     }
 

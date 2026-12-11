@@ -82,12 +82,12 @@ struct AIFoodImportView: View {
             .navigationTitle(Tr.t("AI meal estimate"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarLeading) { Button(Tr.t("Close")) { dismiss() } } }
-            .confirmationDialog(Tr.t("Send this text to the AI coach?"), isPresented: $showConsent, titleVisibility: .visible) {
-                Button(Tr.t("Send and estimate")) { Task { await run() } }
-                Button(Tr.t("Cancel"), role: .cancel) {}
-            } message: {
-                Text(Tr.t("Only the text or link you typed is sent. No name, account or health data."))
-            }
+            .aiConsentDialog(
+                isPresented: $showConsent,
+                sendTitle: Tr.t("Send this text to the AI coach?"),
+                sendLabel: Tr.t("Send and estimate"),
+                detail: Tr.t("Only the text or link you typed is sent. No name, account or health data.")
+            ) { Task { await run() } }
         }
     }
 

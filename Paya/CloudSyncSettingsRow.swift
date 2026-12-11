@@ -381,7 +381,7 @@ struct CloudAuthView: View {
     }
 
     private var canSubmit: Bool {
-        !email.isEmpty && password.count >= 6
+        !email.isEmpty && password.count >= 8
     }
 
     private func submit() async {
