@@ -359,6 +359,21 @@ final class SupabaseClient {
         applySession(auth)
     }
 
+    /// Sends Apple's one-time authorization code to the `apple-link` Edge Function,
+    /// which stores the Apple refresh token so Delete Account can revoke it
+    /// (App Store guideline 5.1.1(v)). Best effort: never blocks sign-in.
+    func linkAppleAccount(authorizationCode: String) async {
+        guard let token = accessToken else { return }
+        let url = URL(string: "\(baseURL)/functions/v1/apple-link")!
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: ["authorization_code": authorizationCode])
+        _ = try? await session.data(for: request)
+    }
+
     func signOut() {
         accessToken = nil
         refreshToken = nil

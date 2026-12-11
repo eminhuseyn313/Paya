@@ -469,6 +469,10 @@ struct AuthGateView: View {
                         nonce: nonce,
                         fullName: appleIDCredential.fullName
                     )
+                    if let codeData = appleIDCredential.authorizationCode,
+                       let code = String(data: codeData, encoding: .utf8) {
+                        await client.linkAppleAccount(authorizationCode: code)
+                    }
                 } catch {
                     errorMessage = error.localizedDescription
                 }

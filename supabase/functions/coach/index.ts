@@ -5,7 +5,8 @@
 //          (leave JWT verification ON: do NOT use --no-verify-jwt. This code also checks the
 //           user itself, because the public anon key is a valid JWT too.)
 // Needs migration 20261211000000_coach_usage.sql (monthly per-user quota).
-// Optional secret: COACH_MONTHLY_CAP (default 100 calls per user per month).
+// Needs migration 20261212000100_pro_entitlements.sql (Pro cap 60/month, free cap 5/month).
+// Optional secret: COACH_MONTHLY_CAP = upper safety ceiling over both caps (default 100).
 const MODEL = "gemini-2.0-flash"; // change to the model you have access to
 const MAX_BODY_BYTES = 8 * 1024;          // S-03: request size cap
 const MAX_PAGE_BYTES = 1_000_000;         // S-06: page download cap
@@ -36,12 +37,46 @@ async function authenticate(req: Request): Promise<string | null> {
   }
 }
 
+// ---------- Pro lookup: server-verified entitlement (pro_entitlements, written by verify-purchase) ----------
+const FREE_CAP = 5;  // keep in step with AIQuota.freeLimit in the app
+const PRO_CAP = 60;  // keep in step with AIQuota.proLimit in the app
+async function isPro(uid: string): Promise<boolean> {
+  const url = Deno.env.get("SUPABASE_URL");
+  const svc = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !svc) return false;
+  try {
+    const r = await fetch(
+      `${url}/rest/v1/pro_entitlements?user_id=eq.${encodeURIComponent(uid)}&select=expires_at&limit=1`,
+      { headers: { apikey: svc, Authorization: `Bearer ${svc}` }, signal: AbortSignal.timeout(5000) },
+    );
+    if (r.ok) {
+      const rows = await r.json();
+      if (Array.isArray(rows) && rows.length > 0) {
+        const exp = rows[0]?.expires_at;
+        if (exp === null || exp === undefined || new Date(exp).getTime() > Date.now()) return true;
+      }
+    }
+    // Staff/comp accounts: same rule as the app (user_roles role pro or admin counts as Pro).
+    const r2 = await fetch(
+      `${url}/rest/v1/user_roles?user_id=eq.${encodeURIComponent(uid)}&select=role&limit=1`,
+      { headers: { apikey: svc, Authorization: `Bearer ${svc}` }, signal: AbortSignal.timeout(5000) },
+    );
+    if (!r2.ok) return false; // can't tell: treat as free (fail closed)
+    const roles = await r2.json();
+    return Array.isArray(roles) && (roles[0]?.role === "pro" || roles[0]?.role === "admin");
+  } catch (_) {
+    return false;
+  }
+}
+
 // ---------- S-03: monthly quota (atomic, in the database) ----------
 async function consumeQuota(uid: string): Promise<boolean> {
   const url = Deno.env.get("SUPABASE_URL");
   const svc = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !svc) return false; // fail closed
-  const cap = Math.max(1, Math.min(1000, Number(Deno.env.get("COACH_MONTHLY_CAP") ?? "100") || 100));
+  // COACH_MONTHLY_CAP stays as an upper safety ceiling over the plan cap.
+  const ceiling = Math.max(1, Math.min(1000, Number(Deno.env.get("COACH_MONTHLY_CAP") ?? "100") || 100));
+  const cap = Math.min((await isPro(uid)) ? PRO_CAP : FREE_CAP, ceiling);
   try {
     const r = await fetch(`${url}/rest/v1/rpc/coach_consume_quota`, {
       method: "POST",

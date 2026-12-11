@@ -358,6 +358,8 @@ final class PurchaseManager {
         var bestExpiry: Date? = nil
         var bestPlan: Plan? = nil
         var trial = false
+        var lifetimeJWS: String? = nil   // signed transactions to prove Pro to our server
+        var bestJWS: String? = nil
         let now = Date()
 
         for await result in StoreKit.Transaction.currentEntitlements {
@@ -368,15 +370,19 @@ final class PurchaseManager {
                 continue
             }
             guard let plan = Plan(productID: t.productID), t.revocationDate == nil else { continue }
-            if plan == .lifetime { foundLifetime = true; continue }
+            if plan == .lifetime { foundLifetime = true; lifetimeJWS = result.jwsRepresentation; continue }
             if let exp = t.expirationDate, exp <= now { continue }     // expired
             let exp = t.expirationDate ?? now
             if bestExpiry == nil || exp > bestExpiry! {
                 bestExpiry = exp
                 bestPlan = plan
+                bestJWS = result.jwsRepresentation
                 trial = (t.offerType == .introductory)
             }
         }
+
+        // Tell our server (fire-and-forget; never blocks the UI). It re-verifies Apple's signature itself.
+        if let jws = lifetimeJWS ?? bestJWS { ProServerSync.send(jws: jws) }
 
         var billingIssue = false
         var willRenew = true

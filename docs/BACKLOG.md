@@ -161,7 +161,13 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - One shared AI consent dialog (Paya/AIConsent.swift: names Google Gemini, Allow / Not now) on AI brief, session advisor, program review, AI food import, Ask Paya — DONE. Ask Paya only asks while FeatureFlags.externalAI is on.
 - Legal links use the .html form in AuthGateView and LegalDocuments — DONE. PaywallView still uses the old form (other dev owns it): change lines 257 and 264 to privacy.html / terms.html.
 - Clear All Data now also wipes Medication, dose logs, BathroomLog, UserSupplement, custom sessions, day configs, meal templates, insights, experiments, narrative history (this device only; cloud = Delete Account) — DONE.
-- OPEN: Sign in with Apple token revocation on Delete Account. Cannot be done in the app alone: it needs Apple's authorization code plus the Apple private key inside the delete-account Edge Function. Owner/server task.
+- Sign in with Apple token revocation on Delete Account — CODE DONE, NOT BUILT, NOT DEPLOYED. App sends Apple's code to new function `apple-link`; delete-account revokes the token (failure is logged, never blocks deletion).
+  OWNER MUST (Supabase dashboard > Edge Functions > Secrets) set these 4 secrets:
+  1. APPLE_TEAM_ID = your 10-character Apple Team ID (developer.apple.com > Membership)
+  2. APPLE_KEY_ID = Key ID of a "Sign in with Apple" key (Certificates, Identifiers & Profiles > Keys)
+  3. APPLE_PRIVATE_KEY = full text of that .p8 file (BEGIN/END lines included)
+  4. APPLE_CLIENT_ID = Paya.Paya (the iPhone app bundle id)
+  Then: run migration supabase/migrations/20261212000000_apple_tokens.sql, deploy `apple-link` and `delete-account`. Users who signed in before this update have no stored token (nothing to revoke until they sign in again).
 - OPEN: coach Edge Function is NOT DEPLOYED (header of supabase/functions/coach/index.ts). AI cards fail until it is. The AI consent text says Gemini; Ask Paya text still goes through AIService (Claude/on-device) — check before turning externalAI on.
 
 ## Business model / StoreKit (release_prep/03, items 1-8, 12, 13, 15)
@@ -173,3 +179,5 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - AI quota 5 free / 60 Pro per month shown on the device (Paya/AIQuota.swift); all 4 AI cards use it — DONE. OPEN: SupabaseClient.askCoach throws a generic error on HTTP 429, so the app cannot tell "limit reached" from "offline" until that function throws a quota error (see report).
 - OPEN: item 9 (server knows Pro), item 11 (remove .requiresPro from safety cards, free CSV, replace blur with sample), item 14 (win-back), item 16 (StoreKit tests), App Store Connect setup, Ask Paya quota.
 - App Store text, terms.html (auto-renew terms) updated — DONE.
+
+- [done in code, not deployed] Server-side Pro: verify-purchase edge function + pro_entitlements migration; coach uses Pro cap 60 / free cap 5 (COACH_MONTHLY_CAP = ceiling); app sends signed purchase after entitlement refresh (ProServerSync.swift). Still to do by owner: run migration, deploy verify-purchase + coach, check the Apple root fingerprint.

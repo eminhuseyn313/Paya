@@ -1,0 +1,167 @@
+#!/bin/bash
+# Double-click me. Puts the Paya server (secrets, database, functions) online.
+# Your own Paya Supabase project only. Secrets are never saved in the repo.
+cd "$(dirname "$0")/.." || exit 1
+REPO="$(pwd)"
+REF="bpvvodmhgdrfjxvdjjqu"
+TMPENV=""
+RLS_FILE="20261211000100_rls_baseline.sql"
+RLS_HELD=""
+STEPS=()
+
+green() { printf "\033[32m✅ %s\033[0m\n" "$1"; STEPS+=("OK|$1"); }
+red()   { printf "\033[31m❌ %s\033[0m\n" "$1"; STEPS+=("BAD|$1"); }
+say()   { printf "\n\033[1m%s\033[0m\n" "$1"; }
+
+cleanup() {
+  [ -n "$TMPENV" ] && rm -f "$TMPENV"
+  if [ -n "$RLS_HELD" ] && [ -f "$RLS_HELD" ]; then
+    mv "$RLS_HELD" "$REPO/supabase/migrations/$RLS_FILE"
+  fi
+}
+trap cleanup EXIT
+
+finish() {
+  say "SUMMARY"
+  for s in "${STEPS[@]}"; do
+    if [ "${s%%|*}" = "OK" ]; then printf "\033[32m✅ %s\033[0m\n" "${s#*|}"; else printf "\033[31m❌ %s\033[0m\n" "${s#*|}"; fi
+  done
+  cat <<'LIST'
+
+LAST STEP - a few clicks only you can do (Supabase website, project Paya):
+  [ ] Authentication > Providers > Email: minimum password length = 8
+  [ ] Authentication > Attack Protection: turn ON "Leaked password protection"
+  [ ] Authentication > URL Configuration > Redirect URLs: add  paya://auth/callback
+  [ ] Google AI Studio (aistudio.google.com): set a monthly SPEND CAP on your Gemini key
+LIST
+  echo ""
+  read -n 1 -s -r -p "Press any key to close"
+  exit 0
+}
+
+stop_now() { red "$1"; finish; }
+
+say "Paya server setup. Nothing here touches any other project."
+
+# 1. Supabase tool
+if ! command -v supabase >/dev/null 2>&1; then
+  if command -v brew >/dev/null 2>&1; then
+    say "Installing the Supabase tool. This can take a few minutes."
+    brew install supabase/tap/supabase || stop_now "Could not install the Supabase tool."
+  else
+    open "https://brew.sh"
+    echo "Homebrew is missing. Install it from the page that just opened, then double-click me again."
+    stop_now "Homebrew is missing."
+  fi
+fi
+green "Supabase tool is ready"
+
+# 2. Login
+if ! supabase projects list >/dev/null 2>&1; then
+  say "Your browser will open. Log in to Supabase there."
+  supabase login || stop_now "Login failed."
+fi
+supabase projects list >/dev/null 2>&1 || stop_now "Still not logged in."
+green "Logged in to Supabase"
+
+# 3. Link
+say "Connecting to your Paya project. It may ask for your database password (from Supabase > Settings > Database)."
+supabase link --project-ref "$REF" || stop_now "Could not connect to the Paya project."
+green "Connected to Paya project"
+
+# 4. Secrets
+say "SECRETS (typing is hidden; nothing is saved in the repo)"
+TMPENV="$(mktemp)"; chmod 600 "$TMPENV"
+NSEC=0
+
+echo ""
+echo "Paste your GEMINI key (the AI coach needs it). Press Enter to skip if already set."
+read -r -s -p "GEMINI_API_KEY: " V; echo ""
+if [ -n "$V" ]; then printf 'GEMINI_API_KEY="%s"\n' "$V" >> "$TMPENV"; NSEC=$((NSEC+1)); fi
+
+DEFAULT_BUNDLE="$(grep -o 'PRODUCT_BUNDLE_IDENTIFIER = [A-Za-z0-9.]*;' Paya.xcodeproj/project.pbxproj | sed 's/.*= //; s/;//' | grep -v -i 'watch\|widget\|complication' | head -1)"
+[ -z "$DEFAULT_BUNDLE" ] && DEFAULT_BUNDLE="Paya.Paya"
+
+echo ""
+read -r -p "Set up Sign in with Apple secrets now? (y/N): " A
+if [[ "$A" =~ ^[Yy] ]]; then
+  read -r -p "APPLE_TEAM_ID (10 letters/numbers, from developer.apple.com > Membership): " V
+  [ -n "$V" ] && { printf 'APPLE_TEAM_ID="%s"\n' "$V" >> "$TMPENV"; NSEC=$((NSEC+1)); }
+  read -r -p "APPLE_KEY_ID (from your Sign in with Apple key): " V
+  [ -n "$V" ] && { printf 'APPLE_KEY_ID="%s"\n' "$V" >> "$TMPENV"; NSEC=$((NSEC+1)); }
+  read -r -p "APPLE_CLIENT_ID [press Enter for $DEFAULT_BUNDLE]: " V
+  [ -z "$V" ] && V="$DEFAULT_BUNDLE"
+  printf 'APPLE_CLIENT_ID="%s"\n' "$V" >> "$TMPENV"; NSEC=$((NSEC+1))
+  echo ""
+  echo "Now drag your .p8 key file into this window, then press Enter. (Enter alone = skip)"
+  read -r P8
+  P8="${P8%\"}"; P8="${P8#\"}"; P8="${P8%\'}"; P8="${P8#\'}"
+  P8="$(printf '%s' "$P8" | sed 's/\\ / /g; s/[[:space:]]*$//')"
+  if [ -n "$P8" ]; then
+    if [ -f "$P8" ]; then
+      KEY="$(awk '{printf "%s\\n",$0}' "$P8")"
+      printf 'APPLE_PRIVATE_KEY="%s"\n' "$KEY" >> "$TMPENV"; NSEC=$((NSEC+1))
+    else
+      red "Could not find that .p8 file. Apple key skipped."
+    fi
+  fi
+fi
+
+if [ "$NSEC" -gt 0 ]; then
+  if supabase secrets set --env-file "$TMPENV" --project-ref "$REF"; then
+    green "Secrets saved ($NSEC)"
+  else
+    red "Saving secrets failed"
+  fi
+else
+  green "No new secrets entered (kept what is already there)"
+fi
+rm -f "$TMPENV"; TMPENV=""
+
+# 5. Migrations
+say "DATABASE CHANGES (migrations)"
+shopt -s nullglob
+FILES=("$REPO"/supabase/migrations/*.sql)
+if [ ${#FILES[@]} -eq 0 ]; then
+  green "No migration files found"
+else
+  for f in "${FILES[@]}"; do
+    echo ""
+    echo "---- $(basename "$f") ----"
+    head -20 "$f"
+    echo "----"
+  done
+  if [ -f "$REPO/supabase/migrations/$RLS_FILE" ]; then
+    echo ""
+    printf "\033[33mSTOP. %s locks down who can read your data.\n" "$RLS_FILE"
+    echo "It MUST be reviewed first. A wrong rule can lock users out or leak data."
+    printf "Type YES (capital letters) to apply it. Anything else skips it.\033[0m\n"
+    read -r -p "> " ANS
+    if [ "$ANS" != "YES" ]; then
+      RLS_HELD="$(mktemp)"
+      mv "$REPO/supabase/migrations/$RLS_FILE" "$RLS_HELD"
+      echo "Skipping the RLS file. (It stays in the repo.)"
+    fi
+  fi
+  if supabase db push --include-all; then
+    if [ -n "$RLS_HELD" ]; then green "Database updated (RLS file SKIPPED on purpose)"; else green "Database updated"; fi
+  else
+    red "Database update failed. Read the message above."
+  fi
+  if [ -n "$RLS_HELD" ]; then mv "$RLS_HELD" "$REPO/supabase/migrations/$RLS_FILE"; RLS_HELD=""; fi
+fi
+
+# 6. Functions (JWT check stays ON: no --no-verify-jwt)
+say "FUNCTIONS"
+FOUND=0
+for d in "$REPO"/supabase/functions/*/; do
+  name="$(basename "$d")"
+  case "$name" in _*) continue;; esac
+  [ -f "$d/index.ts" ] || continue
+  FOUND=1
+  echo "Deploying $name ..."
+  if supabase functions deploy "$name" --project-ref "$REF"; then green "Function online: $name"; else red "Function failed: $name"; fi
+done
+[ "$FOUND" -eq 0 ] && red "No functions found"
+
+finish
