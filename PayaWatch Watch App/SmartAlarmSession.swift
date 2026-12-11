@@ -66,9 +66,9 @@ final class SmartAlarmSession: NSObject {
     private var recentEpochs: [Bool] = []   // true = restless
     private var listeningSince = Date()
 
-    private static let enabledKey = "paya_smartalarm_enabled"
-    private static let wakeKey = "paya_smartalarm_wake_minutes"
-    private static let windowKey = "paya_smartalarm_window_min"
+    nonisolated private static let enabledKey = "paya_smartalarm_enabled"
+    nonisolated private static let wakeKey = "paya_smartalarm_wake_minutes"
+    nonisolated private static let windowKey = "paya_smartalarm_window_min"
 
     private override init() {
         super.init()

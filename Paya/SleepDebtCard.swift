@@ -76,7 +76,7 @@ struct SleepDebtCard: View {
                     Text(String(format: "%.1fh", abs(sleepDebt)))
                         .font(.pulse(size: 20, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
-                    Text(sleepDebt <= 0 ? "ahead" : Tr.t("to catch up"))
+                    Text(sleepDebt <= 0 ? Tr.t("ahead") : Tr.t("to catch up"))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
