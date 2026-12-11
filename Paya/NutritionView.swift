@@ -493,7 +493,7 @@ struct LoggedMealsCard: View {
             HStack {
                 Image(systemName: "checklist")
                     .foregroundColor(Pulse.positive)
-                Text("Today's meals")
+                Text(Tr.t("Today's meals"))
                     .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text("\(vm.meals.count)")
@@ -521,11 +521,11 @@ struct LoggedMealsCard: View {
                                         .background(Pulse.positive.opacity(0.12))
                                         .foregroundColor(Pulse.positive)
                                         .clipShape(Capsule())
-                                    Text("\(meal.loggedAt.formatted(date: .omitted, time: .shortened)) · \(Int(meal.protein))g P · \(Int(meal.calories)) kcal")
+                                    Text("\(meal.loggedAt.formatted(date: .omitted, time: .shortened)) · \(nutritionMacroText(protein: meal.protein, calories: meal.calories))")
                                         .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                     if meal.fatG > 0 || meal.carbsG > 0 {
-                                        Text("· \(Int(meal.fatG))g F · \(Int(meal.carbsG))g C")
+                                        Text(Tr.f("· %lld g fat · %lld g carbs", Int(meal.fatG), Int(meal.carbsG)))
                                             .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
@@ -658,6 +658,12 @@ struct MealNutrientDetailView: View {
     private func formatted(_ value: Double) -> String {
         value < 10 ? String(format: "%.1f", value) : String(format: "%.0f", value)
     }
+}
+
+/// "35 g protein · 190 kcal" — kcal is hidden when it is 0 (protein-only logs).
+func nutritionMacroText(protein: Double, calories: Double) -> String {
+    if calories > 0 { return Tr.f("%lld g protein · %lld kcal", Int(protein), Int(calories)) }
+    return Tr.f("%lld g protein", Int(protein))
 }
 
 // MARK: - Meal Suggestions (instant, no AI)
@@ -876,7 +882,7 @@ struct FoodSearchSheet: View {
                                             VStack(alignment: .leading, spacing: 4) {
                                                 Text(fav.brand.isEmpty ? fav.name : "\(fav.brand) — \(fav.name)")
                                                     .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                                                Text("\(Int(fav.proteinPer100g))g P · \(Int(fav.caloriesPer100g)) kcal per 100g")
+                                                Text(Tr.f("%lld g protein · %lld kcal per 100 g", Int(fav.proteinPer100g), Int(fav.caloriesPer100g)))
                                                     .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                                             }
                                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -887,7 +893,7 @@ struct FoodSearchSheet: View {
                             }
                             if !vm.recentMeals.isEmpty {
                                 VStack(alignment: .leading, spacing: 8) {
-                                    Text("Recent")
+                                    Text(Tr.t("Recent"))
                                         .font(.pulse(size: 13, weight: .bold))
                                         .foregroundColor(Pulse.textTertiary)
                                     VStack(spacing: 8) {
@@ -900,7 +906,7 @@ struct FoodSearchSheet: View {
                                                     Text(meal.name)
                                                         .font(.pulse(size: 15, weight: .semibold))
                                                         .foregroundColor(Pulse.textPrimary)
-                                                    Text("\(Int(meal.protein))g P · \(Int(meal.calories)) kcal")
+                                                    Text(nutritionMacroText(protein: meal.protein, calories: meal.calories))
                                                         .font(.pulse(.caption))
                                                         .foregroundColor(Pulse.textTertiary)
                                                 }
@@ -942,7 +948,7 @@ struct FoodSearchSheet: View {
                                                     Text(food.name)
                                                         .font(.pulse(size: 15, weight: .semibold))
                                                         .foregroundColor(Pulse.textPrimary)
-                                                    Text("\(food.portionLabel) · \(Int(food.nutrition(grams: food.typicalPortionG).protein))g P")
+                                                    Text(Tr.f("%@ · %lld g protein", Tr.t(food.portionLabel), Int(food.nutrition(grams: food.typicalPortionG).protein)))
                                                         .font(.pulse(.caption))
                                                         .foregroundColor(Pulse.textTertiary)
                                                 }
@@ -986,7 +992,7 @@ struct FoodSearchSheet: View {
                                                 .clipShape(Capsule())
                                         }
                                     }
-                                    Text("\(Int(product.proteinPer100g))g P · \(Int(product.caloriesPer100g)) kcal per 100g")
+                                    Text(Tr.f("%lld g protein · %lld kcal per 100 g", Int(product.proteinPer100g), Int(product.caloriesPer100g)))
                                         .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                     // Sodium/sugar data existed in Open Food
@@ -1192,7 +1198,7 @@ struct RecentMealsCard: View {
             HStack {
                 Image(systemName: "clock.arrow.circlepath")
                     .foregroundColor(Pulse.textTertiary)
-                Text("Log again")
+                Text(Tr.t("Log again"))
                     .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
             }
@@ -1207,7 +1213,7 @@ struct RecentMealsCard: View {
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textPrimary)
                                     .lineLimit(2)
-                                Text("\(Int(meal.protein))g P · \(Int(meal.calories)) kcal")
+                                Text(nutritionMacroText(protein: meal.protein, calories: meal.calories))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
@@ -1236,7 +1242,7 @@ struct CustomTemplatesCard: View {
             HStack {
                 Image(systemName: "star.fill")
                     .foregroundColor(Pulse.warning)
-                Text("Your saved meals")
+                Text(Tr.t("Your saved meals"))
                     .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
             }
@@ -1254,7 +1260,7 @@ struct CustomTemplatesCard: View {
                                     Text(template.name)
                                         .font(.pulse(size: 15, weight: .semibold))
                                         .foregroundColor(Pulse.textPrimary)
-                                    Text("\(Int(template.protein))g P · \(Int(template.calories)) kcal")
+                                    Text(nutritionMacroText(protein: template.protein, calories: template.calories))
                                         .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
@@ -1310,7 +1316,7 @@ struct MealTemplatesCard: View {
             HStack {
                 Image(systemName: "square.grid.2x2")
                     .foregroundColor(Pulse.textTertiary)
-                Text("Quick add")
+                Text(Tr.t("Quick add"))
                     .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
             }
@@ -1321,10 +1327,10 @@ struct MealTemplatesCard: View {
                         vm.logMealFromTemplate(template, context: modelContext)
                     } label: {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(template.name)
+                            Text(Tr.t(template.name))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
-                            Text("\(Int(template.protein))g P · \(Int(template.calories)) kcal")
+                            Text(nutritionMacroText(protein: template.protein, calories: template.calories))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
@@ -1370,7 +1376,7 @@ struct DrinkQuickCard: View {
                         .foregroundColor(Pulse.recovery)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Drinks")
+                    Text(Tr.t("Drinks"))
                         .font(.pulse(size: 15, weight: .semibold))
                     Text(String(format: "%.1fL / %.1fL", Double(waterMl) / 1000.0, Double(WaterStore.dailyTargetMl) / 1000.0))
                         .font(.pulse(.caption))
@@ -1378,11 +1384,11 @@ struct DrinkQuickCard: View {
                 }
                 Spacer()
                 Button { onOpenFull() } label: {
-                    Text("Details")
+                    Text(Tr.t("Details"))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.recovery)
                         .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
+                        .frame(minHeight: 44)
                         .background(Pulse.recovery.opacity(0.1))
                         .clipShape(Capsule())
                 }
@@ -1409,7 +1415,7 @@ struct DrinkQuickCard: View {
                 }
                 ForEach([250, 500], id: \.self) { amount in
                     Button { add(amount) } label: {
-                        Text("+\(amount)ml")
+                        Text(Tr.f("+%lld ml", amount))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.recovery)
                             .padding(.horizontal, 8)

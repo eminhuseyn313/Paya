@@ -46,7 +46,7 @@ struct ExerciseProgressionCard: View {
             HStack {
                 Image(systemName: "chart.xyaxis.line")
                     .foregroundColor(Pulse.hydration)
-                Text("Strength Progression")
+                Text(Tr.t("Strength Progression"))
                     .font(.pulse(size: 15, weight: .bold))
                 CardInfoButton(
                     title: "Strength Progression",
@@ -56,7 +56,7 @@ struct ExerciseProgressionCard: View {
             }
 
             if loggedExercises.isEmpty {
-                Text("Complete sessions to see per-exercise strength trends.")
+                Text(Tr.t("Complete sessions to see per-exercise strength trends."))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.vertical, 10)
@@ -105,18 +105,19 @@ struct ExerciseProgressionCard: View {
                                 .font(.pulse(size: 36, weight: .bold))
                                 .foregroundColor(Pulse.textPrimary)
                                 .contentTransition(.numericText())
-                            Text("kg e1RM")
+                            Text(Tr.t("kg e1RM"))
                                 .font(.pulse(.bodySm))
                                 .foregroundColor(Pulse.textTertiary)
                             Spacer()
                             if let delta = trendDelta {
                                 HStack(spacing: 3) {
-                                    Image(systemName: delta >= 0 ? "arrow.up.right" : "arrow.down.right")
+                                    Image(systemName: delta >= 0 ? "arrow.up.right" : "arrow.forward")
                                         .font(.pulse(size: 13, weight: .bold))
                                     Text(String(format: "%+.1fkg", delta))
                                         .font(.pulse(size: 15, weight: .bold))
                                 }
-                                .foregroundColor(X                                .padding(.horizontal, 10)
+                                .foregroundColor(delta >= 0 ? Pulse.positive : Pulse.textSecondary)
+                                .padding(.horizontal, 10)
                                 .padding(.vertical, 5)
                                 .background((delta >= 0 ? Pulse.positive : Pulse.textSecondary).opacity(0.12))
                                 .clipShape(Capsule())
@@ -183,7 +184,7 @@ struct ExerciseProgressionCard: View {
                         }
                     }
                 } else {
-                    Text("Log this exercise in at least 2 sessions to see the trend.")
+                    Text(Tr.t("Log this exercise in at least 2 sessions to see the trend."))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .padding(.vertical, 10)
@@ -194,19 +195,19 @@ struct ExerciseProgressionCard: View {
                     HStack(spacing: 8) {
                         PRStat(
                             icon: "scalemass.fill",
-                            label: "Best Set",
+                            label: Tr.t("Best Set"),
                             value: Tr.f("%.1fkg × %d", pr.bestWeight, pr.bestWeightReps),
                             color: Pulse.hydration
                         )
                         PRStat(
                             icon: "bolt.fill",
-                            label: "Est. 1RM",
+                            label: Tr.t("Est. 1RM"),
                             value: String(format: "%.1fkg", pr.bestE1RM),
                             color: Pulse.warning
                         )
                         PRStat(
                             icon: "square.stack.3d.up.fill",
-                            label: "Best Volume",
+                            label: Tr.t("Best Volume"),
                             value: String(format: "%.0fkg", pr.bestSessionVolume),
                             color: Pulse.positive
                         )
@@ -218,7 +219,7 @@ struct ExerciseProgressionCard: View {
                         Image(systemName: "arrow.up.right.circle")
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
-                        Text("If this pace continues: ~\(String(format: "%.0f", projection.projectedIn4Weeks))kg e1RM in 4 weeks, ~\(String(format: "%.0f", projection.projectedIn8Weeks))kg in 8. A straight-line estimate, not a guarantee.")
+                        Text(Tr.f("If this pace continues: ~%.0f kg e1RM in 4 weeks, ~%.0f kg in 8. A straight-line estimate, not a guarantee.", projection.projectedIn4Weeks, projection.projectedIn8Weeks))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)

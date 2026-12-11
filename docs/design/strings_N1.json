@@ -1,0 +1,18 @@
+[
+  {"new": "Intervals", "az": "İntervallar"},
+  {"new": "Work, rest, rounds. You feel each change on your wrist.", "az": "İş, istirahət, raundlar. Hər dəyişikliyi biləyinizdə hiss edirsiniz."},
+  {"new": "Start", "az": "Başla"},
+  {"new": "Paused", "az": "Dayandırılıb"},
+  {"new": "WORK", "az": "İŞ"},
+  {"new": "REST", "az": "İSTİRAHƏT"},
+  {"new": "Round %d of %d", "az": "Raund %d / %d"},
+  {"new": "Resume", "az": "Davam et"},
+  {"new": "Pause", "az": "Fasilə"},
+  {"new": "Stop", "az": "Dayandır"},
+  {"new": "Well done", "az": "Əla iş"},
+  {"new": "%d rounds complete", "az": "%d raund tamamlandı"},
+  {"new": "Done", "az": "Hazır"},
+  {"new": "Calmer", "az": "Daha sakit"},
+  {"new": "Nice and steady", "az": "Gözəl və sabit"},
+  {"new": "Heart rate %d → %d bpm", "az": "Ürək döyüntüsü %d → %d vur/dəq"}
+]

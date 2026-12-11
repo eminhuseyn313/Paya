@@ -1,0 +1,12 @@
+[
+ {"new":"Workout cost","az":"Məşqın təsiri"},
+ {"new":"Needs a few more weeks of workouts and recovery data","az":"Bir neçə həftə də məşq və bərpa məlumatı lazımdır"},
+ {"new":"%@: next morning usually a bit lower (about %lld points)","az":"%@: ertəsi səhər adətən bir az aşağı olur (təxminən %lld bal)"},
+ {"new":"%@: next morning usually a bit higher (about %lld points)","az":"%@: ertəsi səhər adətən bir az yüksək olur (təxminən %lld bal)"},
+ {"new":"%@: next morning usually about the same","az":"%@: ertəsi səhər adətən təxminən eyni olur"},
+ {"new":"Back to your usual by the next morning.","az":"Ertəsi səhərə qədər adi səviyyənə qayıdırsan."},
+ {"new":"Usually back to your usual in 1 more day.","az":"Adətən 1 gün sonra adi səviyyənə qayıdırsan."},
+ {"new":"Usually back to your usual in %lld more days.","az":"Adətən %lld gün sonra adi səviyyənə qayıdırsan."},
+ {"new":"Strength","az":"Güc məşqi"},
+ {"new":"Estimate, not medical.","az":"Təxmini göstərici, tibbi deyil."}
+]

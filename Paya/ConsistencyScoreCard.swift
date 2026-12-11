@@ -123,7 +123,7 @@ struct ConsistencyScoreCard: View {
             let ws = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: weekStart))!
             let we = calendar.date(byAdding: .day, value: 7, to: ws)!
             let count = completed.filter { $0.date >= ws && $0.date < we }.count
-            let label = ws.formatted(.dateTime.month(.defaultDigits).day())
+            let label = ws.formatted(.dateTime.month(.abbreviated).day())
             weeks.append(WeekBar(label: label, sessions: count, isCurrent: i == 0))
         }
         weekData = weeks

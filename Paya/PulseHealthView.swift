@@ -104,8 +104,16 @@ struct PulseHealthView: View {
         (hasBiometricScore ? 1 : 0) + (vm.applHealthSleepHours != nil ? 1 : 0) + (hasManualWellnessInput ? 1 : 0)
     }
 
+    /// One decision per screen: when the flare forecast / flare risk is pointing
+    /// toward a flare, the hero follows that more cautious signal.
+    private var flareCaution: Bool {
+        guard let n = narrative else { return false }
+        return ([n.headline] + n.supporting).contains { $0.source == "Flare forecast" || $0.source == "Flare risk" }
+    }
+
     private var wellnessColor: Color {
         if !hasAnyWellnessInput { return Pulse.textTertiary }
+        if flareCaution && wellnessScore >= 50 { return Pulse.recovery }
         if wellnessScore >= 75 { return Pulse.positive }
         if wellnessScore >= 50 { return Pulse.recovery }
         if wellnessScore >= 30 { return Pulse.warning }
@@ -114,6 +122,7 @@ struct PulseHealthView: View {
 
     private var wellnessLabel: String {
         if !hasAnyWellnessInput { return "No data yet" }
+        if flareCaution && wellnessScore >= 50 { return "Take it easier" }
         if wellnessScore >= 75 { return "Thriving" }
         if wellnessScore >= 50 { return "Balanced" }
         if wellnessScore >= 30 { return "Take it easier" }
@@ -138,7 +147,11 @@ struct PulseHealthView: View {
                             StressCard()
                         }
 
-                        wellnessHero
+                        if hasAnyWellnessInput {
+                            wellnessHero
+                        } else {
+                            wellnessEmptyHero
+                        }
 
                         // ━━━ 3. The one insight worth reading (synthesis layer) ━━━
                         // Proactive care-team prompt only appears when data warrants it.
@@ -153,7 +166,8 @@ struct PulseHealthView: View {
                             .id("healthCheckIn")
                         moreSections
 
-                        Spacer().frame(height: 40)
+                        // Floating tab bar (~96pt) must never cover the last card.
+                        Spacer().frame(height: 120)
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
@@ -355,6 +369,23 @@ struct PulseHealthView: View {
         .scaleEffect(hasAppeared ? 1 : 0.95)
     }
 
+    /// No data yet: no giant empty ring. One calm line; the single hero action
+    /// is the "Log how you feel" card above.
+    private var wellnessEmptyHero: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: Tr.t("No data yet"))
+                .font(.pulse(size: 20, weight: .bold, design: .rounded))
+                .foregroundColor(Pulse.textPrimary)
+            Text(verbatim: Tr.t("Wear your watch or log a check-in to get a score."))
+                .font(.pulse(size: 15, weight: .medium))
+                .foregroundColor(Pulse.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 4)
+        .opacity(hasAppeared ? 1 : 0)
+    }
+
     /// What goes into the score, moved out of the hero (was three tiny
     /// grey sentences) into one tap-to-read sheet.
     private func scoreWhy() -> WhyItem {
@@ -498,7 +529,7 @@ struct PulseHealthView: View {
                     action()
                 } label: {
                     HStack(spacing: 3) {
-                        Text(actionLabel)
+                        Text(verbatim: Tr.t(actionLabel))
                             .font(.pulse(.caption))
                         Image(systemName: "chevron.right")
                             .font(.pulse(size: 13, weight: .bold))

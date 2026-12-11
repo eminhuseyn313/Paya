@@ -327,7 +327,7 @@ struct SessionHistoryCardV2: View {
                         } label: {
                             Image(systemName: "square.and.arrow.up")
                                 .font(.system(size: 15, weight: .semibold))
-                                .foregroundColor(Pulse.hydration)
+                                .foregroundColor(Pulse.textSecondary)
                                 .frame(width: 44, height: 44)
                                 .contentShape(Rectangle())
                         }
@@ -406,6 +406,7 @@ struct SessionHistoryCardV2: View {
 }
 
 struct HistoryRowV2: View {
+    @Environment(AppState.self) private var appState
     var session: TrainingSession
     var dayInfo: (name: String, colorHex: String)?
 
@@ -414,7 +415,7 @@ struct HistoryRowV2: View {
     }
 
     private var displayName: String {
-        session.sourceRaw == "appleFitness" ? session.sessionType : (dayInfo?.name ?? Tr.f("Session %@", session.sessionType))
+        session.sourceRaw == "appleFitness" ? session.sessionType : (dayInfo.map { DayText.name($0.name) } ?? Tr.t("Workout"))
     }
 
     private var totalVolume: Double {
@@ -435,8 +436,8 @@ struct HistoryRowV2: View {
                         .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(color)
                 } else {
-                    Text(session.sessionType)
-                        .font(.pulse(size: 13, weight: .bold))
+                    Image(systemName: "dumbbell.fill")
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(color)
                 }
             }
@@ -446,6 +447,8 @@ struct HistoryRowV2: View {
                     Text(displayName)
                         .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     if session.sourceRaw == "appleFitness" {
                         Text("Apple Fitness")
                             .font(.pulse(.caption))
@@ -456,7 +459,7 @@ struct HistoryRowV2: View {
                             .clipShape(Capsule())
                     }
                 }
-                Text(session.date.formatted(.dateTime.weekday(.abbreviated).day().month()))
+                Text(verbatim: session.date.formatted(.dateTime.day().month(.abbreviated).weekday(.abbreviated)))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
@@ -464,20 +467,22 @@ struct HistoryRowV2: View {
             Spacer()
 
             VStack(alignment: .trailing, spacing: 2) {
-                Text(String(format: "%.0f kg", totalVolume))
-                    .font(.pulse(size: 13, weight: .bold))
-                    .foregroundColor(color)
-                    .monospacedDigit()
+                if session.sourceRaw != "appleFitness" && totalVolume > 0 {
+                    Text(verbatim: String(format: "%.0f %@", appState.profile.prefersLbs ? totalVolume * 2.20462 : totalVolume, appState.profile.prefersLbs ? "lbs" : "kg"))
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.textPrimary)
+                        .monospacedDigit()
+                }
                 HStack(spacing: 4) {
                     if session.isFlareDay {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.pulse(.caption))
-                            .foregroundColor(Pulse.warning)
+                        Image(systemName: "flame.fill")
+                            .font(.pulse(size: 13, weight: .semibold))
+                            .foregroundColor(Pulse.energyText)
                     }
                     Text(historyDurationLabel(session.durationMinutes))
-                        .font(.pulse(.caption))
+                        .font(.pulse(size: 13, weight: .regular))
                         .fixedSize(horizontal: false, vertical: true)
-                        .foregroundColor(Pulse.textTertiary)
+                        .foregroundColor(Pulse.textSecondary)
                         .monospacedDigit()
                 }
             }

@@ -26,13 +26,18 @@ struct NarrativeCard: View {
         // occupy space at the top of the section.
     }
 
+    /// Wellness signals are never red (design decision 5): the engine's red becomes amber.
+    private func calm(_ hex: String) -> Color {
+        hex.uppercased() == "DC2626" ? Pulse.warning : Color(hex: hex)
+    }
+
     private var loadingState: some View {
         HStack(spacing: 10) {
             ProgressView()
                 .tint(Pulse.ai)
             Text("Reading today's signals…")
                 .font(.pulse(.caption))
-                .foregroundColor(Pulse.textTertiary)
+                .foregroundColor(Pulse.textSecondary)
             Spacer()
         }
         .payaCard(padding: 14)
@@ -58,7 +63,7 @@ struct NarrativeCard: View {
                             .textCase(.uppercase)
                         Spacer()
                         if narrative.sourceCount > 1 {
-                            Text("from \(narrative.sourceCount) signals")
+                            Text(verbatim: Tr.f("from %lld signals", narrative.sourceCount))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
@@ -67,19 +72,19 @@ struct NarrativeCard: View {
                     HStack(alignment: .top, spacing: 12) {
                         ZStack {
                             Circle()
-                                .fill(Color(hex: narrative.headline.colorHex).opacity(0.15))
+                                .fill(calm(narrative.headline.colorHex).opacity(0.15))
                                 .frame(width: 36, height: 36)
                             Image(systemName: narrative.headline.icon)
                                 .font(.pulse(size: 15, weight: .semibold))
-                                .foregroundColor(Color(hex: narrative.headline.colorHex))
+                                .foregroundColor(calm(narrative.headline.colorHex))
                         }
 
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(narrative.headline.source)
+                            Text(verbatim: Tr.t(narrative.headline.source))
                                 .font(.pulse(size: 13, weight: .bold))
-                                .foregroundColor(Color(hex: narrative.headline.colorHex))
+                                .foregroundColor(calm(narrative.headline.colorHex))
                                 .textCase(.uppercase)
-                            Text(narrative.headline.text)
+                            Text(verbatim: Tr.t(narrative.headline.text))
                                 .font(.pulse(size: 14, weight: .semibold))
                                 .foregroundColor(Pulse.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -105,14 +110,14 @@ struct NarrativeCard: View {
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: point.icon)
                                 .font(.pulse(.caption))
-                                .foregroundColor(Color(hex: point.colorHex))
+                                .foregroundColor(calm(point.colorHex))
                                 .frame(width: 20)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(point.source)
+                                Text(verbatim: Tr.t(point.source))
                                     .font(.pulse(size: 13, weight: .bold))
                                     .foregroundColor(Pulse.textTertiary)
                                     .textCase(.uppercase)
-                                Text(point.text)
+                                Text(verbatim: Tr.t(point.text))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -121,7 +126,9 @@ struct NarrativeCard: View {
                     }
                 }
             } else if !narrative.supporting.isEmpty {
-                Text("+\(narrative.supporting.count) more signal\(narrative.supporting.count == 1 ? "" : "s") — tap to expand")
+                Text(verbatim: narrative.supporting.count == 1
+                     ? Tr.t("+1 more signal · tap to expand")
+                     : Tr.f("+%lld more signals · tap to expand", narrative.supporting.count))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.top, 8)

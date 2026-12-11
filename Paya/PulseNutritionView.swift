@@ -91,7 +91,7 @@ struct PulseNutritionView: View {
                             insightsSection
                         }
 
-                        Spacer().frame(height: 40)
+                        Spacer().frame(height: 120) // clear the floating tab bar
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
@@ -229,14 +229,14 @@ struct PulseNutritionView: View {
         }()
 
         return VStack(spacing: 10) {
-        HStack(spacing: 28) {
+        HStack(alignment: .top, spacing: 24) {
             // Protein ring
             VStack(spacing: 8) {
                 ZStack {
                     PulseRing(
                         progress: proteinTarget > 0 ? CGFloat(protein / proteinTarget) : 0,
-                        size: 140,
-                        lineWidth: 12,
+                        size: 120,
+                        lineWidth: 11,
                         color: Pulse.nutrition,
                         showGlow: true
                     )
@@ -247,12 +247,12 @@ struct PulseNutritionView: View {
                             .monospacedDigit()
                             .contentTransition(.numericText())
                             .animation(Pulse.Motion.standard, value: Int(protein))
-                        Text("/ \(Int(proteinTarget))g")
+                        Text(verbatim: "/ \(Int(proteinTarget))g")
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
-                Text("P · Protein")
+                Text(Tr.t("Protein"))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.nutrition)
             }
@@ -262,24 +262,24 @@ struct PulseNutritionView: View {
                 ZStack {
                     PulseRing(
                         progress: calorieTarget > 0 ? CGFloat(calories / calorieTarget) : 0,
-                        size: 96,
-                        lineWidth: 9,
+                        size: 120,
+                        lineWidth: 11,
                         color: Pulse.energy,
                         showGlow: true
                     )
                     VStack(spacing: 2) {
                         Text("\(Int(calories))")
-                            .font(.pulse(size: 22, weight: .bold, design: .rounded))
+                            .font(.pulse(size: 28, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
                             .monospacedDigit()
                             .contentTransition(.numericText())
                             .animation(Pulse.Motion.standard, value: Int(calories))
-                        Text("/ \(Int(calorieTarget))")
+                        Text(verbatim: "/ \(Int(calorieTarget))")
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
-                Text("Calories")
+                Text(Tr.t("Calories"))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.energyText)
             }
@@ -315,10 +315,10 @@ struct PulseNutritionView: View {
                         .frame(width: 40, height: 40)
                         .background(Pulse.ai.opacity(0.15), in: Circle())
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(FeatureFlags.externalAI ? "Describe your meal" : "Log food")
+                        Text(FeatureFlags.externalAI ? Tr.t("Describe your meal") : Tr.t("Log food"))
                             .font(.pulse(size: 15, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
-                        Text(FeatureFlags.externalAI ? "Speak or type what you ate" : "Search the food library")
+                        Text(FeatureFlags.externalAI ? Tr.t("Speak or type what you ate") : Tr.t("Search the food library"))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -375,11 +375,14 @@ struct PulseNutritionView: View {
                 VStack(spacing: 4) {
                     Image(systemName: "plus")
                         .font(.pulse(size: 17, weight: .bold))
-                    Text("More")
+                    Text(Tr.t("More"))
                         .font(.pulse(.caption))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
                 .foregroundColor(Pulse.nutrition)
-                .frame(width: 64, height: 64)
+                .padding(.horizontal, 6)
+                .frame(width: 72, height: 64)
                 .background(Pulse.nutrition.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
             }
             .accessibilityLabel("More ways to log food")
@@ -471,7 +474,7 @@ struct PulseNutritionView: View {
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textPrimary)
                                     .lineLimit(1)
-                                Text(verbatim: Tr.f("%lld g protein · %lld kcal", Int(meal.protein), Int(meal.calories)))
+                                Text(verbatim: nutritionMacroText(protein: meal.protein, calories: meal.calories))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textSecondary)
                                     .lineLimit(1)
