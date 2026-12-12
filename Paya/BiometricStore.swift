@@ -65,7 +65,8 @@ enum BiometricSource: String, Codable, CaseIterable {
         if bundle.contains("amazfit") || bundle.contains("zepp") || bundle.contains("huami") {
             return .amazfit
         }
-        if bundle.contains("fitbit") {
+        // Fitbit Air and newer Fitbit devices sync through the Google Health app.
+        if bundle.contains("fitbit") || (bundle.contains("google") && (bundle.contains("health") || bundle.contains("fit"))) {
             return .fitbit
         }
         if bundle.contains("whoop") {

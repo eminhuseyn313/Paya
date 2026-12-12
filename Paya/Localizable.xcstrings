@@ -79312,6 +79312,17 @@
           }
         }
       }
+    },
+    "Fitbit Air: Google Health app → Apps and services → Apple Health → allow steps, sleep, workouts and heart rate. HRV is not shared yet, so Paya uses resting heart rate and sleep for recovery." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Fitbit Air: Google Health tətbiqi → Apps and services → Apple Health → addımlar, yuxu, məşqlər və ürək döyüntüsünə icazə verin. HRV hələ paylaşılmır, ona görə Paya bərpa üçün istirahət ürək döyüntüsü və yuxudan istifadə edir."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

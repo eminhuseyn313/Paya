@@ -242,7 +242,7 @@ struct WalkthroughStep: View {
 struct OtherWearablesCard: View {
 
     private let wearables: [(BiometricSource, String)] = [
-        (.fitbit, Tr.t("If your app does not write to Apple Health, a sync bridge may be needed")),
+        (.fitbit, Tr.t("Fitbit Air: Google Health app → Apps and services → Apple Health → allow steps, sleep, workouts and heart rate. HRV is not shared yet, so Paya uses resting heart rate and sleep for recovery.")),
         (.whoop, Tr.t("Set up automatically via WHOOP app")),
         (.oura, Tr.t("Oura app → Settings → Integrations → Apple Health")),
         (.garmin, Tr.t("Garmin Connect → Settings → Apple Health")),
