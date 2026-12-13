@@ -105,8 +105,8 @@ private struct PRRow: View {
 
     var body: some View {
         let lbs = appState.profile.prefersLbs
-        let w = lbs ? pr.weight * 2.20462 : pr.weight
-        let e = lbs ? pr.e1rm * 2.20462 : pr.e1rm
+        let w = lbs ? pr.weight * WeightUnit.lbPerKg : pr.weight
+        let e = lbs ? pr.e1rm * WeightUnit.lbPerKg : pr.e1rm
         let unit = lbs ? "lbs" : "kg"
 
         HStack(spacing: 12) {
@@ -172,7 +172,7 @@ enum PRCalculator {
         for session in sessions {
             for log in session.exercises {
                 for set in log.sets where set.isCompleted && set.weightKg > 0 && set.reps > 0 {
-                    let e1rm = set.weightKg * (1 + Double(set.reps) / 30.0)
+                    let e1rm = set.e1RMKg
                     if let existing = best[log.exerciseName], existing.e1rm >= e1rm { continue }
                     best[log.exerciseName] = ExercisePR(name: log.exerciseName, weight: set.weightKg,
                                                         reps: set.reps, e1rm: e1rm, date: session.date)

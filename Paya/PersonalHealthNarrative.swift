@@ -179,7 +179,7 @@ struct PersonalHealthNarrativeCard: View {
         let sessions = (try? modelContext.fetch(sDesc)) ?? []
         let totalVolume = sessions.reduce(0.0) { total, s in
             total + s.exercises.reduce(0.0) { t, ex in
-                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + ($1.weightKg * Double($1.reps)) }
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
         }
         let prs = ProgressAnalytics.recentPRs(sessions: sessions, daysBack: 30)

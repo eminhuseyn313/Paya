@@ -135,7 +135,7 @@ struct PeriodizationCard: View {
             for session in weekSessions {
                 for log in session.exercises {
                     for set in log.sets where set.isCompleted {
-                        totalVolume += set.weightKg * Double(set.reps)
+                        totalVolume += set.volumeKg
                         totalWeight += set.weightKg
                         setCount += 1
                     }

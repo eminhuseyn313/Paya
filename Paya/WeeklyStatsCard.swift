@@ -45,7 +45,7 @@ struct WeeklyStatsCard: View {
     }
 
     private var volumeLabel: String {
-        let vol = useLbs ? thisWeekVolume * 2.20462 : thisWeekVolume
+        let vol = useLbs ? thisWeekVolume * WeightUnit.lbPerKg : thisWeekVolume
         let unit = useLbs ? "lbs" : "kg"
         if vol >= 1000 {
             return String(format: "%.1f%@", vol / 1000, useLbs ? "klbs" : "t")

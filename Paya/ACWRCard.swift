@@ -235,7 +235,7 @@ struct ACWRCard: View {
 
     private func loadRow(label: String, value: Double, icon: String, color: Color) -> some View {
         let useLbs = appState.profile.prefersLbs
-        let display = useLbs ? value * 2.20462 : value
+        let display = useLbs ? value * WeightUnit.lbPerKg : value
         let unit = useLbs ? "lbs" : "kg"
         return HStack(spacing: 6) {
             Image(systemName: icon)
@@ -283,7 +283,7 @@ struct ACWRCard: View {
         // Compute volume for each session
         func sessionVolume(_ session: TrainingSession) -> Double {
             session.exercises.reduce(0.0) { t, ex in
-                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
         }
 

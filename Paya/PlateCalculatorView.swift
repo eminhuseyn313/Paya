@@ -7,6 +7,7 @@ import SwiftUI
 struct PlateCalculatorView: View {
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppState.self) private var appState
 
     var targetWeightKg: Double
     var sessionColor: Color
@@ -17,16 +18,20 @@ struct PlateCalculatorView: View {
     @AppStorage("plateCalculator_barWeight") private var storedBarWeight: Double = PlateCalculator.BarWeight.olympic.rawValue
     @State private var barWeight: PlateCalculator.BarWeight = .olympic
 
-    private var plates: [Double] {
-        PlateCalculator.platesPerSide(targetWeightKg: targetWeightKg, barWeightKg: barWeight.rawValue) ?? []
-    }
+    private var useLbs: Bool { appState.profile.prefersLbs }
+    private var unit: String { useLbs ? "lb" : "kg" }
 
-    private var achieved: Double {
-        PlateCalculator.achievedWeight(plates: plates, barWeightKg: barWeight.rawValue)
+    /// Everything below is in the user's own unit (kg or lb), so pound gyms get 45 / 35 / 25 plates.
+    private var breakdown: PlateMath.Breakdown {
+        PlateCalculator.breakdown(totalKg: targetWeightKg, bar: barWeight, useLbs: useLbs)
     }
+    private var plates: [Double] { breakdown.perSide }
+    private var targetDisplay: Double { WeightUnit.display(targetWeightKg, useLbs: useLbs) }
+    private var achieved: Double { breakdown.achieved }
+    private var barDisplay: Double { barWeight.weight(useLbs: useLbs) }
 
     private var isExactMatch: Bool {
-        abs(achieved - targetWeightKg) < 0.05
+        abs(achieved - targetDisplay) < (useLbs ? 0.25 : 0.05)
     }
 
     var body: some View {
@@ -34,18 +39,18 @@ struct PlateCalculatorView: View {
             VStack(spacing: 20) {
                 Picker("Bar", selection: $barWeight) {
                     ForEach(PlateCalculator.BarWeight.allCases) { bar in
-                        Text(bar.label).tag(bar)
+                        Text(bar.label(useLbs: useLbs)).tag(bar)
                     }
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
 
-                Text(String(format: "%.1f kg total", targetWeightKg))
+                Text(verbatim: "\(WeightUnit.text(targetDisplay)) \(unit) " + Tr.t("total"))
                     .font(.title2.bold())
 
                 if !isExactMatch {
-                    Text("Closest achievable: \(String(format: "%.2f", achieved))kg with this plate set")
+                    Text(verbatim: Tr.f("Closest with these plates: %@ %@", WeightUnit.text(achieved), unit))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.warning)
                 }
@@ -53,7 +58,7 @@ struct PlateCalculatorView: View {
                 // Visual bar
                 HStack(spacing: 3) {
                     ForEach(Array(plates.reversed().enumerated()), id: \.offset) { _, plate in
-                        PlateBar(weightKg: plate, color: sessionColor)
+                        PlateBar(weightKg: useLbs ? WeightUnit.kg(fromLb: plate) : plate, label: WeightUnit.text(plate), color: sessionColor)
                     }
                     RoundedRectangle(cornerRadius: 3)
                         .fill(Pulse.textTertiary)
@@ -67,9 +72,9 @@ struct PlateCalculatorView: View {
                     .foregroundColor(Pulse.textTertiary)
 
                 if plates.isEmpty {
-                    Text(targetWeightKg < barWeight.rawValue
-                         ? "Target is lighter than the bar itself."
-                         : "No plates needed — bar weight only.")
+                    Text(targetDisplay < barDisplay
+                         ? Tr.t("Target is lighter than the bar itself.")
+                         : Tr.t("No plates needed — bar weight only."))
                         .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.textTertiary)
                         .padding(.top, 8)
@@ -80,7 +85,7 @@ struct PlateCalculatorView: View {
                                 Text("\(group.count) ×")
                                     .font(.pulse(size: 15, weight: .semibold))
                                     .foregroundColor(Pulse.textTertiary)
-                                Text("\(weight, specifier: "%.2f") kg plate\(group.count > 1 ? "s" : "")")
+                                Text(verbatim: "\(WeightUnit.text(weight)) \(unit) " + Tr.t(group.count > 1 ? "plates" : "plate"))
                                     .font(.pulse(size: 15, weight: .semibold))
                                 Spacer()
                             }
@@ -114,6 +119,7 @@ struct PlateCalculatorView: View {
 
 private struct PlateBar: View {
     var weightKg: Double
+    var label: String
     var color: Color
 
     /// Taller/wider plates for heavier weight, roughly matching real
@@ -121,13 +127,14 @@ private struct PlateBar: View {
     /// isn't universal, but relative sizing communicates "big vs small"
     /// plate at a glance, which is the point here).
     private var height: CGFloat {
+        // weightKg is the plate's kilogram size (a 45 lb plate is about 20.4 kg).
         switch weightKg {
-        case 25: return 140
-        case 20: return 120
-        case 15: return 105
-        case 10: return 90
-        case 5: return 70
-        case 2.5: return 55
+        case 22...: return 140
+        case 17..<22: return 120
+        case 12..<17: return 105
+        case 8..<12: return 90
+        case 4..<8: return 70
+        case 2..<4: return 55
         default: return 45
         }
     }
@@ -140,7 +147,7 @@ private struct PlateBar: View {
             RoundedRectangle(cornerRadius: 4)
                 .fill(color.opacity(weightKg >= 10 ? 0.85 : 0.5))
                 .frame(width: width, height: height)
-            Text(weightKg.truncatingRemainder(dividingBy: 1) == 0 ? "\(Int(weightKg))" : String(format: "%.1f", weightKg))
+            Text(verbatim: label)
                 .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
         }

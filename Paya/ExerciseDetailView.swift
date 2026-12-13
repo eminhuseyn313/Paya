@@ -315,7 +315,7 @@ struct ExerciseDetailView: View {
                 let completedSets = exerciseLog.sets.filter { $0.isCompleted }
                 guard !completedSets.isEmpty else { continue }
                 let best = completedSets.max(by: { $0.weightKg < $1.weightKg })!
-                let volume = completedSets.reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                let volume = completedSets.reduce(0.0) { $0 + $1.volumeKg }
                 entries.append(ExerciseHistoryEntry(
                     date: session.date,
                     bestWeight: best.weightKg,

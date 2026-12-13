@@ -36,9 +36,11 @@ extension TrainViewModel {
     /// the exercise summary's "Next time", so they can never disagree.
     static func nextTimeProgression(sets: [(weight: Double, reps: Int)], plannedSets: Int, repMax: Int,
                                     increment: Double, isAssisted: Bool) -> (nextWeight: Double, allHit: Bool) {
-        let top = sets.map(\.weight).max() ?? 0
+        // Assisted lifts: the working weight is the LEAST help used, and progress means LESS help.
+        let top = (isAssisted ? sets.map(\.weight).min() : sets.map(\.weight).max()) ?? 0
         let allCompleted = sets.count >= plannedSets
-        let allHitTop = sets.filter { $0.weight >= top - 0.001 }.allSatisfy { $0.reps >= repMax }
+        let allHitTop = sets.filter { isAssisted ? $0.weight <= top + 0.001 : $0.weight >= top - 0.001 }
+            .allSatisfy { $0.reps >= repMax }
         guard allCompleted && allHitTop else { return (top, false) }
         return (isAssisted ? max(0, top - increment) : top + increment, true)
     }
@@ -60,16 +62,22 @@ extension TrainViewModel {
             let descriptor = FetchDescriptor<ExerciseLog>(
                 predicate: #Predicate<ExerciseLog> { $0.exerciseId == id || $0.exerciseName == name })
             for log in (try? context.fetch(descriptor)) ?? [] {
-                for s in log.sets where s.isCompleted && s.reps > 0 {
+                for s in log.sets where s.isCompleted && !s.isWarmUp && s.reps > 0 {
                     h.hasHistory = true
-                    h.bestReps = max(h.bestReps, s.reps)
-                    if s.weightKg > 0, s.reps <= 12 { h.bestE1RM = max(h.bestE1RM, CoachFeedbackEngine.epley(s.weightKg, s.reps)) }
+                    let r = UnilateralFlow.progressionReps(left: s.reps, right: s.repsRight)
+                    h.bestReps = max(h.bestReps, r)
+                    if s.weightKg > 0, r <= 12 { h.bestE1RM = max(h.bestE1RM, CoachFeedbackEngine.epley(s.weightKg, r)) }
                 }
             }
         }
         if previousData(for: ex) != nil { h.hasHistory = true }
         coachHistoryCache[ex.id] = h
         return h
+    }
+
+    /// Reps the coach reasons about: for one-sided sets the WEAKER side.
+    private func coachReps(_ set: SetState, _ ex: ExerciseDefinition) -> Int {
+        ex.isUnilateral ? UnilateralFlow.progressionReps(left: set.reps, right: set.repsRight) : set.reps
     }
 
     private func coachWorking(_ st: ExerciseState) -> [(index: Int, set: SetState)] {
@@ -87,11 +95,11 @@ extension TrainViewModel {
         let measure = coachMeasure(ex)
         let hist = coachHistory(for: ex)
         let prior = working[..<pos].filter { $0.set.isCompleted }
-            .map { CoachFeedbackEngine.SetPoint(weightKg: $0.set.weightKg, reps: $0.set.reps) }
+            .map { CoachFeedbackEngine.SetPoint(weightKg: $0.set.weightKg, reps: coachReps($0.set, ex)) }
         let nextW = working[(pos + 1)...].first { !$0.set.isCompleted }?.set.weightKg
         let note = st.note.lowercased()
         var input = CoachFeedbackEngine.Input(
-            weightKg: set.weightKg, reps: set.reps, rpe: set.rpe, isWarmup: false, measure: measure,
+            weightKg: set.weightKg, reps: coachReps(set, ex), rpe: set.rpe, isWarmup: false, measure: measure,
             repMin: ex.repRange.min, repMax: ex.repRange.max,
             setNumber: pos + 1, totalSets: working.count,
             priorSets: prior, previousSets: previousData(for: ex)?.sets ?? [],
@@ -162,12 +170,12 @@ extension TrainViewModel {
     private func coachBuildSummary(for st: ExerciseState) {
         let ex = st.definition
         let working = coachWorking(st).filter { $0.set.isCompleted }
-        let points = working.map { CoachFeedbackEngine.SetPoint(weightKg: $0.set.weightKg, reps: $0.set.reps) }
+        let points = working.map { CoachFeedbackEngine.SetPoint(weightKg: $0.set.weightKg, reps: coachReps($0.set, ex)) }
         let hist = coachHistory(for: ex)
         let assisted = AssistedExerciseDetector.isAssisted(name: ex.name)
         let progression = Self.nextTimeProgression(
             sets: points.map { ($0.weightKg, $0.reps) }, plannedSets: ex.sets, repMax: ex.repRange.max,
-            increment: ex.repRange.increment, isAssisted: assisted)
+            increment: ex.stepKg, isAssisted: assisted)
         let input = CoachFeedbackEngine.SummaryInput(
             exerciseName: ex.name, sets: points, previousSets: previousData(for: ex)?.sets ?? [],
             bestE1RMBefore: hist.bestE1RM, bestRepsBefore: hist.bestReps,

@@ -1165,7 +1165,7 @@ struct WeekSummary: View {
     }
 
     private var volumeLabel: String {
-        let vol = useLbs ? viewModel.thisWeekVolume * 2.20462 : viewModel.thisWeekVolume
+        let vol = useLbs ? viewModel.thisWeekVolume * WeightUnit.lbPerKg : viewModel.thisWeekVolume
         if vol >= 1000 {
             return String(format: "%.1f%@", vol / 1000, useLbs ? "klbs" : "t")
         }

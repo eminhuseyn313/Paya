@@ -310,6 +310,24 @@ final class SupabaseClient {
         return (obj?["text"] as? String) ?? ""
     }
 
+    /// Generic food search through the `food-search` Edge Function (USDA FoodData Central).
+    /// The USDA key lives on the server, never in the app. Only the search words are sent.
+    /// Uses the public anon key, so it also works without an account. Returns [] on any problem.
+    func searchFoodsUSDA(query: String) async -> [[String: Any]] {
+        guard let url = URL(string: "\(baseURL)/functions/v1/food-search") else { return [] }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 12
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: ["query": query])
+        guard let (data, response) = try? await session.data(for: request),
+              let http = response as? HTTPURLResponse, http.statusCode == 200,
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [] }
+        return (obj["foods"] as? [[String: Any]]) ?? []
+    }
+
     // MARK: - Sign In with Apple (via Supabase OAuth)
 
     /// Exchanges the Apple ID credential (identity token) for a Supabase session.

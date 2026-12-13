@@ -95,6 +95,8 @@ class TrainViewModel {
         var note: String = ""
         var cableAttachment: CableAttachment? = nil
         var cablePosition: CablePosition? = nil
+        /// One-sided exercises: which side is worked first in every set (left unless the user changed it).
+        var firstSide: BodySide = .left
 
         /// Timestamp of the first completed set — used to order exercises
         /// by actual completion time (how the user really does them) rather
@@ -139,12 +141,19 @@ class TrainViewModel {
         var endHR: Int? = nil
         var restBeforeSeconds: Int? = nil
         var completedAt: Date? = nil
+        /// One-sided exercises: `reps` is the LEFT side, `repsRight` the right side.
+        var repsRight: Int = 0
+        /// One-sided exercises: how many sides are logged in this set (0, 1 or 2).
+        /// The set only counts as done after BOTH sides (2). 0 for two-sided exercises.
+        var sidesDone: Int = 0
     }
 
     struct PreviousExerciseData {
         var weightKg: Double
         var rawWeightKg: Double
         var reps: Int
+        /// One-sided exercises: right-side reps of the top set (`reps` is the left side). 0 otherwise.
+        var repsRight: Int = 0
         var volume: Double
         var allSetsHitTarget: Bool
         var incrementKg: Double = 0
@@ -176,16 +185,24 @@ class TrainViewModel {
         exerciseStates.values.reduce(0) { $0 + $1.completedSetsCount }
     }
 
+    /// Body weight used for pull-ups, dips and assisted moves (0 = unknown).
+    var currentBodyKg: Double { appStateRef?.profile.currentWeightKg ?? 0 }
+
+    /// Tonnage of ONE live set, same rules as saved sets (SetLog.volumeKg):
+    /// two dumbbells x2, both sides of a one-sided set, assisted = body - help,
+    /// cable pulley, warm-ups = 0.
+    func setVolume(_ set: SetState, definition d: ExerciseDefinition) -> Double {
+        guard set.isCompleted, !set.isWarmup else { return 0 }
+        return LoadMath.volumeKg(
+            entered: set.weightKg, reps: set.reps,
+            repsRight: d.isUnilateral ? set.repsRight : 0, isWarmUp: false,
+            profile: d.loadProfile, bodyKg: currentBodyKg,
+            cableFactor: ExerciseSetupStore.pulley(for: d.name).factor)
+    }
+
     var totalSessionVolume: Double {
         exerciseStates.values.reduce(0.0) { total, state in
-            // For bilateral dumbbell/kettlebell exercises, the user enters
-            // weight per hand — actual load per rep is 2× (Haff & Triplett,
-            // NSCA Essentials of Strength Training, 4th ed., 2016).
-            let multiplier = state.definition.volumeWeightMultiplier
-            let volume = state.sets
-                .filter { $0.isCompleted && !$0.isWarmup }
-                .reduce(0.0) { $0 + ($1.weightKg * multiplier * Double($1.reps)) }
-            return total + volume
+            total + state.sets.reduce(0.0) { $0 + setVolume($1, definition: state.definition) }
         }
     }
 
@@ -325,11 +342,14 @@ class TrainViewModel {
             let suggestionList = suggestions(for: exercise)
             let sets = (1...exercise.sets).map { (i: Int) -> SetState in
                 let s = suggestionList[min(i - 1, suggestionList.count - 1)]
-                return SetState(
+                var st = SetState(
                     setNumber: i,
                     weightKg: s.weight,
                     reps: s.reps
                 )
+                // One-sided: both sides start on the same target (the weaker side from last time).
+                if exercise.isUnilateral { st.repsRight = s.reps }
+                return st
             }
             var newState = ExerciseState(
                 id: exercise.id,
@@ -338,6 +358,7 @@ class TrainViewModel {
                 cableAttachment: CableAttachment.infer(from: exercise.name),
                 cablePosition: CablePosition.infer(from: exercise.name)
             )
+            newState.firstSide = ExerciseSetupStore.firstSide(for: exercise.name)
             newState.suggestionReason = suggestionList[0].reason
             newState.suggestionLastWeight = suggestionList[0].lastWeight
             exerciseStates[exercise.id] = newState
@@ -394,7 +415,11 @@ class TrainViewModel {
             return
         }
         let poolMatch = ExercisePool.all.first { $0.name == libraryExercise.name }
-        let startWeight = poolMatch?.startWeightKg ?? 20
+        // The library knows the equipment even when the name does not say it; remember it for the maths.
+        ExerciseSetupStore.setLibraryEquipment(libraryExercise.equipment, for: libraryExercise.name)
+        // First weight to try: a sensible number for THIS equipment (not 20 for everything).
+        let startWeight = poolMatch?.startWeightKg
+            ?? ExerciseSetupStore.profile(for: libraryExercise.name).defaultStartKg
         let measurement = ExerciseMeasurement.infer(name: libraryExercise.name, startWeightKg: startWeight)
         let resolvedStartWeight = measurement == .bodyweightReps ? 0 : startWeight
         let muscleGroup = poolMatch?.muscleGroup ?? (libraryExercise.primaryMuscles.first?.capitalized ?? "General")
@@ -427,8 +452,10 @@ class TrainViewModel {
 
         effectiveExercises.append(definition)
         let addedRepCount = suggestedReps(for: definition)
-        let sets = (1...definition.sets).map { i in
-            SetState(setNumber: i, weightKg: resolvedStartWeight, reps: addedRepCount)
+        let sets = (1...definition.sets).map { (i: Int) -> SetState in
+            var st = SetState(setNumber: i, weightKg: resolvedStartWeight, reps: addedRepCount)
+            if definition.isUnilateral { st.repsRight = addedRepCount }
+            return st
         }
         exerciseStates[newId] = ExerciseState(
             id: newId,
@@ -613,8 +640,10 @@ class TrainViewModel {
         effectiveExercises[idx] = updated
 
         let swappedRepCount = suggestedReps(for: updated)
-        let sets = (1...updated.sets).map { i in
-            SetState(setNumber: i, weightKg: newStartWeight, reps: swappedRepCount)
+        let sets = (1...updated.sets).map { (i: Int) -> SetState in
+            var st = SetState(setNumber: i, weightKg: newStartWeight, reps: swappedRepCount)
+            if updated.isUnilateral { st.repsRight = swappedRepCount }
+            return st
         }
         exerciseStates[exerciseId] = ExerciseState(
             id: exerciseId,
@@ -643,18 +672,20 @@ class TrainViewModel {
     /// weight, like Strong/Hevy show — NOT an average across every set. Warm-ups
     /// (persisted without a flag) and drop sets used to drag the average weight
     /// and reps down, so the suggestion started lower than last time.
-    static func topWorkingSet(of sets: [SetLog]) -> (weight: Double, reps: Int) {
-        let top = sets.map(\.weightKg).max() ?? 0
-        let atTop = sets.filter { $0.weightKg >= top - 0.001 }
+    /// Assisted lifts: the "top" set is the one with the LEAST help (lowest number), not the highest.
+    static func topWorkingSet(of sets: [SetLog], assisted: Bool = false) -> (weight: Double, reps: Int) {
+        let top = (assisted ? sets.map(\.weightKg).min() : sets.map(\.weightKg).max()) ?? 0
+        let atTop = sets.filter { abs($0.weightKg - top) <= 0.001 || (!assisted && $0.weightKg > top) }
         let reps = atTop.isEmpty ? 0 : Int((Double(atTop.map(\.reps).reduce(0, +)) / Double(atTop.count)).rounded())
-        return (top, reps)
+        return (top, reps)   // one-sided sets: reps = LEFT side; the right side is read separately
     }
 
     /// Last session's working sets in set order. Drop sets are not persisted
     /// with a flag, so only the leading warm-up is removed: a first set under
     /// 60% of the heaviest set's weight, and only when there are >= 3 sets.
-    static func workingSetLogs(from completedSets: [SetLog]) -> [SetLog] {
+    static func workingSetLogs(from completedSets: [SetLog], assisted: Bool = false) -> [SetLog] {
         var ordered = completedSets.sorted { $0.setNumber < $1.setNumber }
+        if assisted { return ordered }   // assisted: a bigger number is an easier set, not a heavier warm-up
         let heaviest = ordered.map(\.weightKg).max() ?? 0
         while ordered.count >= 3, let first = ordered.first, first.weightKg < heaviest * 0.6 {
             ordered.removeFirst()
@@ -666,36 +697,51 @@ class TrainViewModel {
     /// fillFromRecentSessions (they used to duplicate this).
     static func makePreviousData(
         exerciseLog: ExerciseLog,
-        completedSets: [SetLog],
+        completedSets allCompleted: [SetLog],
         sessionDate: Date,
         definition: ExerciseDefinition?,
         withProgression: Bool
     ) -> PreviousExerciseData {
-        let (topWeight, topReps) = Self.topWorkingSet(of: completedSets)
-        // Apply dual-weight multiplier for bilateral dumbbell/kettlebell exercises
-        let mult = definition?.volumeWeightMultiplier ?? 1.0
-        let totalVolume = completedSets.reduce(0.0) { $0 + ($1.weightKg * mult * Double($1.reps)) }
+        // Warm-ups never drive "last time", volume or progression.
+        let flaggedWarmUps = allCompleted.contains { $0.isWarmUp }
+        let completedSets = flaggedWarmUps ? allCompleted.filter { !$0.isWarmUp } : allCompleted
+        let assistedLift = AssistedExerciseDetector.isAssisted(name: exerciseLog.exerciseName)
+        let (topWeight, topReps) = Self.topWorkingSet(of: completedSets, assisted: assistedLift)
+        // Right-side reps of the top set (one-sided exercises).
+        let atTop = completedSets.filter { abs($0.weightKg - topWeight) <= 0.001 && $0.repsRight > 0 }
+        let topRight = atTop.isEmpty ? 0
+            : Int((Double(atTop.map(\.repsRight).reduce(0, +)) / Double(atTop.count)).rounded())
+        // Same maths as every other screen: per-hand x2, both sides, bodyweight share, warm-ups out.
+        let totalVolume = completedSets.reduce(0.0) { $0 + $1.volumeKg }
+        // Progression follows the WEAKER side.
+        let progressionPoints: [(Double, Int)] = completedSets.map {
+            ($0.weightKg, UnilateralFlow.progressionReps(left: $0.reps, right: $0.repsRight))
+        }
         var nextWeight = topWeight
         var allHit = false
         if withProgression, let def = definition {
             // Shared with the coaching "Next time" line (CoachFeedbackBridge.swift).
+            // Uses the exercise's real jump (dumbbells 1 kg, lower body 5 kg ...), the same one
+            // today's suggestion uses, so "Next time" and the next session can never disagree.
             let r = Self.nextTimeProgression(
-                sets: completedSets.map { ($0.weightKg, $0.reps) }, plannedSets: def.sets,
-                repMax: def.repRange.max, increment: def.repRange.increment,
-                isAssisted: AssistedExerciseDetector.isAssisted(name: exerciseLog.exerciseName))
+                sets: progressionPoints, plannedSets: def.sets,
+                repMax: def.repRange.max, increment: def.stepKg,
+                isAssisted: assistedLift)
             nextWeight = r.nextWeight
             allHit = r.allHit
         }
 
-        let workingLogs = Self.workingSetLogs(from: completedSets)
+        let workingLogs = Self.workingSetLogs(from: completedSets, assisted: assistedLift)
         let startOfSession = Calendar.current.startOfDay(for: sessionDate)
         let startOfToday = Calendar.current.startOfDay(for: Date())
         let days = Calendar.current.dateComponents([.day], from: startOfSession, to: startOfToday).day ?? 0
 
+        func weakerSideReps(_ s: SetLog) -> Int { UnilateralFlow.progressionReps(left: s.reps, right: s.repsRight) }
         var data = PreviousExerciseData(
             weightKg: nextWeight,
             rawWeightKg: topWeight,
             reps: topReps,
+            repsRight: topRight,
             volume: totalVolume,
             allSetsHitTarget: allHit,
             incrementKg: allHit ? (nextWeight - topWeight) : 0,
@@ -704,9 +750,9 @@ class TrainViewModel {
             cableAttachment: exerciseLog.cableAttachment.flatMap { CableAttachment(rawValue: $0) },
             cablePosition: exerciseLog.cablePosition.flatMap { CablePosition(rawValue: $0) },
             sets: completedSets.sorted { $0.setNumber < $1.setNumber }
-                .map { .init(weightKg: $0.weightKg, reps: $0.reps) }
+                .map { .init(weightKg: $0.weightKg, reps: weakerSideReps($0)) }
         )
-        data.workingSets = workingLogs.map { CoachFeedbackEngine.SetPoint(weightKg: $0.weightKg, reps: $0.reps) }
+        data.workingSets = workingLogs.map { CoachFeedbackEngine.SetPoint(weightKg: $0.weightKg, reps: weakerSideReps($0)) }
         data.daysSince = max(0, days)
         data.easyFlag = workingLogs.contains { $0.rpe >= 1 && $0.rpe <= 7 }
         return data
@@ -729,7 +775,7 @@ class TrainViewModel {
     /// Formats a kg value in the user's unit for reason strings ("22.5 kg" / "50 lbs").
     private func suggestionWeightText(_ kg: Double) -> String {
         let useLbs = appStateRef?.profile.prefersLbs ?? false
-        let v = useLbs ? kg * 2.20462 : kg
+        let v = useLbs ? kg * WeightUnit.lbPerKg : kg
         let number = abs(v - v.rounded()) < 0.05
             ? String(format: "%.0f", v)
             : String(format: "%.1f", v)
@@ -772,6 +818,7 @@ class TrainViewModel {
         let isTimed = exercise.measurement == .timed
         let assisted = AssistedExerciseDetector.isAssisted(name: exercise.name)
         let readiness = readinessMultiplier()
+        let prefersLbs = appStateRef?.profile.prefersLbs ?? false
 
         guard let prev = previousData(for: exercise) else {
             let w = applyReadiness(exercise.startWeightKg, multiplier: readiness, assisted: assisted, step: step)
@@ -841,6 +888,11 @@ class TrainViewModel {
             }
 
             weight = applyReadiness(weight, multiplier: readiness, assisted: assisted, step: step)
+            // Pound users: a CHANGED weight lands on a real jump (5 lb; 2.5 lb for light dumbbells),
+            // not on 2.5 kg = 5.5 lb. Unchanged weights stay exactly as last time.
+            if prefersLbs, hasLoad, abs(weight - base.weightKg) > 0.001 {
+                weight = WeightUnit.snappedKg(weight, useLbs: true, kgStep: step, lightDumbbell: exercise.isDualWeighted)
+            }
 
             var lastWeight: Double? = nil
             if hasLoad && abs(weight - base.weightKg) > 0.001 {
@@ -1343,6 +1395,12 @@ class TrainViewModel {
               let st = exerciseStates[target.exerciseId] else { return }
         let id = target.exerciseId
         let idx = target.setIndex
+        // One-sided: the first tap logs the first side only (no rest yet).
+        if logFirstSideIfNeeded(exerciseId: id, setIndex: idx) {
+            Haptics.medium()
+            pushWatchSnapshot()
+            return
+        }
         toggleSet(exerciseId: id, setIndex: idx)
         Haptics.success()
         if !skipsRestTimer(afterExerciseId: id) {
@@ -1373,6 +1431,10 @@ class TrainViewModel {
         guard var state = exerciseStates[exerciseId] else { return }
         let wasCompleted = state.sets[setIndex].isCompleted
         state.sets[setIndex].isCompleted.toggle()
+        if state.definition.isUnilateral {
+            // Done = both sides logged. Undo goes back to "second side still to do".
+            state.sets[setIndex].sidesDone = wasCompleted ? 1 : 2
+        }
         if !wasCompleted {
             // Rest actually taken before this set: time since the previous completed set of the
             // SAME exercise (10 s - 10 min; anything else is a break, not a rest interval).
@@ -1469,8 +1531,10 @@ class TrainViewModel {
     func completeAllSets(exerciseId: String) {
         guard var state = exerciseStates[exerciseId] else { return }
         let allDone = state.allSetsCompleted
+        let oneSided = state.definition.isUnilateral
         for i in state.sets.indices {
             state.sets[i].isCompleted = !allDone
+            if oneSided { state.sets[i].sidesDone = allDone ? 0 : 2 }
         }
         exerciseStates[exerciseId] = state
         pushProgressToAppState()
@@ -1531,6 +1595,93 @@ class TrainViewModel {
         debounceLiveActivityPush()
     }
 
+    /// One-sided exercises: right-side reps of one set (`updateReps` is the left side).
+    func updateRepsRight(exerciseId: String, setIndex: Int, reps: Int) {
+        guard var state = exerciseStates[exerciseId], state.sets.indices.contains(setIndex) else { return }
+        state.sets[setIndex].repsRight = max(0, reps)
+        exerciseStates[exerciseId] = state
+        focusedExerciseId = exerciseId
+        schedulePersist()
+        debounceLiveActivityPush()
+    }
+
+    // MARK: - One side at a time (left / right inside ONE set)
+    //
+    // Flow for a one-arm cable curl, 3 sets of 6 + 6:
+    //   Log set 1 -> "Left done"  (no rest timer, just switch sides)
+    //   Log set 1 -> "Right done" (set 1 is finished, the FULL rest starts)
+    // The side order stays the same every set. Both sides then rest the same length:
+    // each side gets (switch + other side's work + full rest) before its next turn.
+
+    /// Which side the next "Log" belongs to (nil when every side of this set is done).
+    func currentSide(exerciseId: String, setIndex: Int) -> BodySide? {
+        guard let st = exerciseStates[exerciseId], st.sets.indices.contains(setIndex),
+              st.definition.isUnilateral, !st.sets[setIndex].isCompleted else { return nil }
+        return UnilateralFlow.current(first: st.firstSide, done: st.sets[setIndex].sidesDone)
+    }
+
+    /// Text for the next-up line: "Left" / "Right" (nil for two-sided work).
+    func sideName(_ side: BodySide) -> String { side == .left ? Tr.t("Left") : Tr.t("Right") }
+
+    /// Logs the FIRST side of a one-sided set. Returns true when it only logged a side
+    /// (so the caller must not complete the set or start the rest timer).
+    @discardableResult
+    func logFirstSideIfNeeded(exerciseId: String, setIndex: Int) -> Bool {
+        guard var st = exerciseStates[exerciseId], st.sets.indices.contains(setIndex),
+              st.definition.isUnilateral, !st.sets[setIndex].isCompleted,
+              st.sets[setIndex].sidesDone == 0 else { return false }
+        st.sets[setIndex].sidesDone = 1
+        exerciseStates[exerciseId] = st
+        focusedExerciseId = exerciseId
+        persistSession()
+        debounceLiveActivityPush()
+        return true
+    }
+
+    /// Takes the first side back (tapped by mistake).
+    func undoFirstSide(exerciseId: String, setIndex: Int) {
+        guard var st = exerciseStates[exerciseId], st.sets.indices.contains(setIndex),
+              st.sets[setIndex].sidesDone == 1, !st.sets[setIndex].isCompleted else { return }
+        st.sets[setIndex].sidesDone = 0
+        exerciseStates[exerciseId] = st
+        persistSession()
+    }
+
+    /// Which side goes first in every set (remembered for this exercise).
+    func setFirstSide(exerciseId: String, side: BodySide) {
+        guard var st = exerciseStates[exerciseId] else { return }
+        st.firstSide = side
+        exerciseStates[exerciseId] = st
+        ExerciseSetupStore.setFirstSide(side, for: st.definition.name)
+    }
+
+    /// "One side at a time" switch in the exercise menu. Remembered per exercise.
+    func setUnilateral(exerciseId: String, on: Bool) {
+        guard var st = exerciseStates[exerciseId] else { return }
+        ExerciseSetupStore.setUnilateral(on, for: st.definition.name)
+        for i in st.sets.indices where !st.sets[i].isCompleted {
+            st.sets[i].sidesDone = 0
+            st.sets[i].repsRight = on ? st.sets[i].reps : 0
+        }
+        exerciseStates[exerciseId] = st
+        persistSession()
+        pushWatchSnapshot()
+    }
+
+    /// Cable pulley ratio (1:1 or 2:1). Remembered per exercise; only changes the volume maths.
+    func setPulley(exerciseId: String, ratio: CablePulley) {
+        guard let st = exerciseStates[exerciseId] else { return }
+        ExerciseSetupStore.setPulley(ratio, for: st.definition.name)
+        exerciseStates[exerciseId] = st   // redraw
+    }
+
+    /// "Add weight" on a bodyweight move (weighted pull-up, dip). Remembered per exercise.
+    func setAddsWeight(exerciseId: String, on: Bool) {
+        guard let st = exerciseStates[exerciseId] else { return }
+        ExerciseSetupStore.setAddsWeight(on, for: st.definition.name)
+        exerciseStates[exerciseId] = st   // redraw
+    }
+
     func updateRPE(exerciseId: String, setIndex: Int, rpe: Int) {
         guard var state = exerciseStates[exerciseId] else { return }
         state.sets[setIndex].rpe = rpe
@@ -1580,11 +1731,13 @@ class TrainViewModel {
         guard var state = exerciseStates[exerciseId] else { return }
         let nextNumber = (state.sets.last?.setNumber ?? 0) + 1
         let lastSet = state.sets.last
-        state.sets.append(SetState(
+        var added = SetState(
             setNumber: nextNumber,
             weightKg: lastSet?.weightKg ?? state.definition.startWeightKg,
             reps: lastSet?.reps ?? state.definition.repRange.min
-        ))
+        )
+        added.repsRight = state.definition.isUnilateral ? (lastSet?.repsRight ?? added.reps) : 0
+        state.sets.append(added)
         exerciseStates[exerciseId] = state
     }
 
@@ -1625,13 +1778,18 @@ class TrainViewModel {
     func addDropSet(to exerciseId: String) {
         guard var state = exerciseStates[exerciseId] else { return }
         let lastSet = state.sets.last
-        let dropWeight = (lastSet?.weightKg ?? 20) * 0.8
+        // About 20% lighter, rounded to a real jump (47.3 kg is not a weight anyone can load).
+        let prefersLbs = appStateRef?.profile.prefersLbs ?? false
+        let dropWeight = WeightUnit.snappedKg((lastSet?.weightKg ?? 20) * 0.8, useLbs: prefersLbs,
+                                              kgStep: state.definition.stepKg,
+                                              lightDumbbell: state.definition.isDualWeighted)
         let nextNumber = (state.sets.last?.setNumber ?? 0) + 1
         var newSet = SetState(
             setNumber: nextNumber,
             weightKg: dropWeight,
             reps: lastSet?.reps ?? 10
         )
+        newSet.repsRight = state.definition.isUnilateral ? (lastSet?.repsRight ?? newSet.reps) : 0
         newSet.setType = .dropSet
         state.sets.append(newSet)
         exerciseStates[exerciseId] = state
@@ -1658,46 +1816,37 @@ class TrainViewModel {
     /// possible logging path: one tap per set when doing straight sets.
     func repeatAndComplete(exerciseId: String, setIndex: Int, exercise: ExerciseDefinition, sessionColor: Color, profile: UserProfile) {
         guard var state = exerciseStates[exerciseId] else { return }
-        guard !state.sets[setIndex].isCompleted else { return }
+        guard state.sets.indices.contains(setIndex), !state.sets[setIndex].isCompleted else { return }
 
-        // Copy from the set above, or from previous session data
-        if setIndex > 0 {
-            let prevSet = state.sets[setIndex - 1]
+        // Copy from the nearest set above that is a real working set (a warm-up is not a model),
+        // or from previous session data.
+        let source = state.sets[..<setIndex].last(where: { !$0.isWarmup && $0.setType != .warmup })
+        if let prevSet = source {
             state.sets[setIndex].weightKg = prevSet.weightKg
             state.sets[setIndex].reps = prevSet.reps
+            state.sets[setIndex].repsRight = prevSet.repsRight
         } else if let prev = previousData(for: exercise) {
             state.sets[setIndex].weightKg = prev.weightKg
             state.sets[setIndex].reps = prev.reps
+            state.sets[setIndex].repsRight = exercise.isUnilateral ? (prev.repsRight > 0 ? prev.repsRight : prev.reps) : 0
         }
-
-        // Mark complete with HR snapshot
-        state.sets[setIndex].isCompleted = true
-        let hr = HRSampleBuffer.shared.snapshotAndReset()
-        state.sets[setIndex].peakHR = hr.peak
-        state.sets[setIndex].avgHR = hr.avg
-        state.sets[setIndex].endHR = hr.current
-
-        if state.firstCompletedAt == nil {
-            state.firstCompletedAt = Date()
-        }
-
         exerciseStates[exerciseId] = state
 
-        // Auto-advance if all done
-        if state.allSetsCompleted {
-            autoAdvance(fromExerciseId: exerciseId)
-        }
+        // One logging path for everything else: rest-between-sets, heart rate, finish time, undo,
+        // coach line and saving the live session all happen in toggleSet.
+        toggleSet(exerciseId: exerciseId, setIndex: setIndex)
 
         // Start rest timer with smart duration
-        if !skipsRestTimer(afterExerciseId: exerciseId) {
-            let lastSet = state.sets[state.sets.count - 1]
+        if !skipsRestTimer(afterExerciseId: exerciseId),
+           let done = exerciseStates[exerciseId], done.sets.indices.contains(setIndex) {
+            let logged = done.sets[setIndex]
             let smartRest = RestTimerManager.smartRest(
                 for: exercise,
                 history: RestTimerManager.shared.restHistory[exercise.id],
                 currentHR: LiveHRManager.shared.currentBPM,
                 peakHR: RestTimerManager.shared.peakBPM,
-                lastSetRPE: lastSet.rpe,
-                lastSetWeightKg: lastSet.weightKg,
+                lastSetRPE: logged.rpe,
+                lastSetWeightKg: logged.weightKg,
                 personal: RestTimerManager.personalization(from: appStateRef?.profile)
             )
             RestTimerManager.shared.start(
@@ -1707,7 +1856,7 @@ class TrainViewModel {
                 profile: profile,
                 exerciseId: exercise.id,
                 exerciseIsHeavy: RestReadinessEngine.isHeavy(exercise: exercise),
-                lastSetRPE: state.sets.indices.contains(setIndex) ? state.sets[setIndex].rpe : lastSet.rpe
+                lastSetRPE: logged.rpe
             )
         }
 
@@ -1724,6 +1873,7 @@ class TrainViewModel {
             for i in state.sets.indices where !state.sets[i].isCompleted {
                 state.sets[i].weightKg = prev.weightKg
                 state.sets[i].reps = prev.reps
+                if exercise.isUnilateral { state.sets[i].repsRight = prev.repsRight > 0 ? prev.repsRight : prev.reps }
             }
             exerciseStates[exercise.id] = state
         }
@@ -1978,7 +2128,9 @@ class TrainViewModel {
             exerciseName: exercise.name,
             setLabel: setLabel,
             suggestedWeightKg: set.weightKg,
-            suggestedReps: set.reps,
+            suggestedReps: exercise.isUnilateral
+                ? (UnilateralFlow.current(first: state.firstSide, done: set.sidesDone) == .right ? set.repsRight : set.reps)
+                : set.reps,
             sessionLabel: selectedDay.name,
             colorHex: selectedDay.colorHex,
             measurementRaw: exercise.measurement.rawValue,
@@ -1988,7 +2140,7 @@ class TrainViewModel {
             previousWeightKg: previousData(for: exercise)?.rawWeightKg,
             previousReps: previousData(for: exercise)?.reps,
             setsCompleted: workingSets.count,
-            volumeKg: workingSets.reduce(0) { $0 + $1.weightKg * Double($1.reps) },
+            volumeKg: totalSessionVolume,
             adjustPct: adjustPct,
             isFlareDay: isFlareDay,
             flareEnabled: appStateRef?.flareEngineEnabled ?? false,
@@ -1999,7 +2151,9 @@ class TrainViewModel {
                         "done": st?.completedSetsCount ?? 0, "total": st?.sets.count ?? 0]
             },
             supersetNote: supersetNote(for: exercise),
-            suggestionReason: exerciseStates[exercise.id]?.suggestionReason
+            suggestionReason: exerciseStates[exercise.id]?.suggestionReason,
+            sideNote: sideNote(for: exercise, setIndex: current.setIndex),
+            loadHint: LoadHintText.short(for: exercise.loadProfile, cable: ExerciseSetupStore.pulley(for: exercise.name))
         ))
 
         let activityState = PayaSessionActivityAttributes.ContentState(
@@ -2009,14 +2163,34 @@ class TrainViewModel {
             restEndDate: restEndDate,
             restTotalSeconds: restTotalSeconds,
             weightKg: set.weightKg,
-            reps: set.reps,
-            measurementRaw: exercise.measurement.rawValue
+            reps: exercise.isUnilateral
+                ? (UnilateralFlow.current(first: state.firstSide, done: set.sidesDone) == .right ? set.repsRight : set.reps)
+                : set.reps,
+            measurementRaw: exercise.measurement.rawValue,
+            useLbs: appStateRef?.profile.prefersLbs ?? false,
+            sideText: exercise.isUnilateral
+                ? UnilateralFlow.current(first: state.firstSide, done: set.sidesDone).map { sideName($0) }
+                : nil
         )
         if LiveActivityManager.shared.isRunning {
             LiveActivityManager.shared.update(activityState)
         } else {
             LiveActivityManager.shared.start(sessionLabel: selectedDay.name, colorHex: selectedDay.colorHex, initialState: activityState)
         }
+    }
+
+    /// One-sided exercises: "Left side first · then Right" / "Right side now" for the watch and lock screen.
+    func sideNote(for exercise: ExerciseDefinition, setIndex: Int) -> String? {
+        guard exercise.isUnilateral, let st = exerciseStates[exercise.id],
+              st.sets.indices.contains(setIndex) else { return nil }
+        let first = st.firstSide
+        if let side = UnilateralFlow.current(first: first, done: st.sets[setIndex].sidesDone) {
+            if st.sets[setIndex].sidesDone == 0 {
+                return Tr.f("%@ side now, then %@", sideName(side), sideName(side.other))
+            }
+            return Tr.f("%@ side now", sideName(side))
+        }
+        return nil
     }
 
     /// "Superset · alternates with RDL" so a watch that jumps to the partner lift explains itself.
@@ -2047,12 +2221,54 @@ class TrainViewModel {
 
         // PR check must run BEFORE this set is written into the session state.
         let isWarmup = before.sets[current.setIndex].isWarmup
+
+        // One-sided exercise: the wrist rep count belongs to ONE side. The first log only stores that side
+        // (no rest); the second log stores the other side and finishes the set.
+        if exercise.isUnilateral {
+            updateWeight(exerciseId: current.exerciseId, setIndex: current.setIndex, weight: weightKg)
+            let firstSide = before.firstSide
+            let side = UnilateralFlow.current(first: firstSide, done: before.sets[current.setIndex].sidesDone) ?? firstSide
+            if side == .left { updateReps(exerciseId: current.exerciseId, setIndex: current.setIndex, reps: reps) }
+            else { updateRepsRight(exerciseId: current.exerciseId, setIndex: current.setIndex, reps: reps) }
+            if logFirstSideIfNeeded(exerciseId: current.exerciseId, setIndex: current.setIndex) {
+                // Keep the other side's target in step with what the wrist just counted.
+                if side == .left, before.sets[current.setIndex].repsRight == before.sets[current.setIndex].reps {
+                    updateRepsRight(exerciseId: current.exerciseId, setIndex: current.setIndex, reps: reps)
+                } else if side == .right, before.sets[current.setIndex].reps == before.sets[current.setIndex].repsRight {
+                    updateReps(exerciseId: current.exerciseId, setIndex: current.setIndex, reps: reps)
+                }
+                WatchTelemetryStore.append(WatchSetEvent(
+                    date: .now, exerciseName: exercise.name, loggedReps: reps,
+                    detectedReps: WatchSessionManager.shared.lastSetMeta.detected,
+                    hrRecovery: WatchSessionManager.shared.lastSetMeta.recovery
+                ))
+                WatchSessionManager.shared.lastSetMeta = (nil, nil)
+                WatchSessionManager.shared.lastSetSignals = nil
+                pushWatchSnapshot()
+                return
+            }
+        }
+
+        let weakerSide: Int = {
+            guard exercise.isUnilateral, let cur = exerciseStates[current.exerciseId],
+                  cur.sets.indices.contains(current.setIndex) else { return reps }
+            let s = cur.sets[current.setIndex]
+            let left = firstSideIsLeft(cur) ? s.reps : reps
+            let right = firstSideIsLeft(cur) ? reps : s.repsRight
+            return UnilateralFlow.progressionReps(left: left, right: right)
+        }()
         let isPR = !isWarmup && weightKg > 0 && isPersonalRecord(
-            exerciseId: exercise.id, weightKg: weightKg, reps: reps, context: context
+            exerciseId: exercise.id, weightKg: weightKg, reps: weakerSide, context: context
         )
 
         updateWeight(exerciseId: current.exerciseId, setIndex: current.setIndex, weight: weightKg)
-        updateReps(exerciseId: current.exerciseId, setIndex: current.setIndex, reps: reps)
+        if exercise.isUnilateral {
+            // Second side: store it on the side that is still open, then finish the set below.
+            if firstSideIsLeft(before) { updateRepsRight(exerciseId: current.exerciseId, setIndex: current.setIndex, reps: reps) }
+            else { updateReps(exerciseId: current.exerciseId, setIndex: current.setIndex, reps: reps) }
+        } else {
+            updateReps(exerciseId: current.exerciseId, setIndex: current.setIndex, reps: reps)
+        }
         toggleSet(exerciseId: current.exerciseId, setIndex: current.setIndex)
 
         let meta = WatchSessionManager.shared.lastSetMeta
@@ -2096,25 +2312,42 @@ class TrainViewModel {
         }
 
         if isPR {
-            let w = weightKg.truncatingRemainder(dividingBy: 1) == 0 ? String(format: "%.0f", weightKg) : String(format: "%.1f", weightKg)
-            WatchSessionManager.shared.latestPR = (UUID().uuidString, "\(exercise.name): \(w) kg × \(reps)", exercise.id, Date())
+            let useLbs = appStateRef?.profile.prefersLbs ?? false
+            let w = WeightUnit.text(kg: weightKg, useLbs: useLbs)
+            WatchSessionManager.shared.latestPR = (UUID().uuidString, "\(exercise.name): \(w) \(useLbs ? "lb" : "kg") × \(reps)", exercise.id, Date())
         }
         pushWatchSnapshot()
     }
 
-    /// Epley estimated 1RM (reps capped at 12 — the formula drifts beyond
+    /// True when the first side of a one-sided exercise is the left one.
+    private func firstSideIsLeft(_ st: ExerciseState) -> Bool { st.firstSide == .left }
+
+    /// Estimated 1RM (Epley, reps capped at 12 — the formula drifts beyond
     /// that). A PR needs prior history for the lift; a first-ever log isn't one.
+    /// Warm-ups never count. Assisted lifts and bodyweight lifts compare REAL load
+    /// (body weight minus help), so less help is a record, not more.
     private func isPersonalRecord(exerciseId: String, weightKg: Double, reps: Int, context: ModelContext?) -> Bool {
         guard let context, reps > 0, reps <= 12 else { return false }
-        func e1rm(_ w: Double, _ r: Int) -> Double { w * (1 + Double(r) / 30) }
+        let definition = effectiveExercises.first { $0.id == exerciseId }
+        let profile = definition?.loadProfile ?? LoadProfile()
+        let body = currentBodyKg
+        func e1rm(_ w: Double, _ r: Int) -> Double {
+            LoadMath.e1RMKg(entered: w, reps: r, repsRight: 0, isWarmUp: false, profile: profile, bodyKg: body)
+        }
         let descriptor = FetchDescriptor<ExerciseLog>(predicate: #Predicate<ExerciseLog> { $0.exerciseId == exerciseId })
         let logs = (try? context.fetch(descriptor)) ?? []
         var best = 0.0
         for log in logs {
-            for s in log.sets where s.isCompleted && s.reps > 0 && s.reps <= 12 { best = max(best, e1rm(s.weightKg, s.reps)) }
+            for s in log.sets where s.isCompleted && !s.isWarmUp && s.reps > 0 && s.reps <= 12 {
+                best = max(best, s.e1RMKg)
+            }
         }
         if let st = exerciseStates[exerciseId] {
-            for s in st.sets where s.isCompleted && !s.isWarmup && s.reps > 0 && s.reps <= 12 { best = max(best, e1rm(s.weightKg, s.reps)) }
+            for s in st.sets where s.isCompleted && !s.isWarmup && s.reps > 0 && s.reps <= 12 {
+                let r = definition?.isUnilateral == true
+                    ? UnilateralFlow.progressionReps(left: s.reps, right: s.repsRight) : s.reps
+                best = max(best, e1rm(s.weightKg, r))
+            }
         }
         return best > 0 && e1rm(weightKg, reps) > best + 0.01
     }
@@ -2131,13 +2364,22 @@ class TrainViewModel {
               state.definition.measurement == .weightedReps,
               !state.sets.contains(where: { $0.isCompleted || $0.isWarmup }),
               let working = state.sets.first?.weightKg, working >= 20 else { return }
-        func round25(_ v: Double) -> Double { (v / 2.5).rounded() * 2.5 }
+        let prefersLbs = appStateRef?.profile.prefersLbs ?? false
+        let profile = state.definition.loadProfile
+        // A barbell warm-up cannot be lighter than the empty bar.
+        let floorKg = profile.equipment == .barbell
+            ? (prefersLbs ? WeightUnit.kg(fromLb: PlateMath.barLb) : 20.0) : 0.0
+        func roundStep(_ v: Double) -> Double {
+            max(floorKg, WeightUnit.snappedKg(v, useLbs: prefersLbs, kgStep: 2.5, lightDumbbell: profile.isPerHand))
+        }
         let ramp: [(Double, Int)] = [(0.5, 5), (0.7, 3), (0.85, 2)]
         var warm: [SetState] = []
         for (pct, reps) in ramp {
-            var s = SetState(setNumber: 0, weightKg: round25(working * pct), reps: reps)
+            var s = SetState(setNumber: 0, weightKg: roundStep(working * pct), reps: reps)
             s.isWarmup = true
             s.setType = .warmup
+            // Skip a step that lands on the same weight as the one before it (bar floor).
+            if let last = warm.last, abs(last.weightKg - s.weightKg) < 0.001 { continue }
             warm.append(s)
         }
         state.sets = warm + state.sets
@@ -2365,8 +2607,15 @@ class TrainViewModel {
             exerciseLog.note = state.note
             exerciseLog.cableAttachment = state.cableAttachment?.rawValue
             exerciseLog.cablePosition = state.cablePosition?.rawValue
+            // How the weight was meant, saved with the log so it never has to be guessed again.
+            let loadProfile = exercise.loadProfile
+            exerciseLog.equipmentRaw = loadProfile.equipment.rawValue
+            exerciseLog.loadEntryRaw = loadProfile.entry.rawValue
+            exerciseLog.isUnilateral = loadProfile.isUnilateral
+            exerciseLog.cableFactor = ExerciseSetupStore.pulley(for: exercise.name).factor
             context.insert(exerciseLog)
             exerciseLog.session = session
+            let bodyAtLog = currentBodyKg
 
             for setState in state.sets {
                 let setLog = SetLog(
@@ -2381,6 +2630,10 @@ class TrainViewModel {
                 )
                 setLog.restBeforeSeconds = setState.restBeforeSeconds
                 setLog.completedAt = setState.completedAt
+                setLog.isWarmUp = setState.isWarmup || setState.setType == .warmup
+                setLog.setTypeRaw = setState.setType == .working ? "" : setState.setType.rawValue
+                setLog.repsRight = loadProfile.isUnilateral ? max(0, setState.repsRight) : 0
+                setLog.bodyKg = bodyAtLog
                 context.insert(setLog)
                 setLog.exercise = exerciseLog
             }
@@ -2444,7 +2697,11 @@ class TrainViewModel {
                     rpe: s.rpe,
                     peakHR: s.peakHR,
                     avgHR: s.avgHR,
-                    endHR: s.endHR
+                    endHR: s.endHR,
+                    repsRight: s.repsRight,
+                    sidesDone: s.sidesDone,
+                    restBeforeSeconds: s.restBeforeSeconds,
+                    completedAt: s.completedAt
                 )
             }
             return ActiveSessionSnapshot.ExerciseSnapshot(
@@ -2455,7 +2712,8 @@ class TrainViewModel {
                 cableAttachment: state.cableAttachment?.rawValue,
                 cablePosition: state.cablePosition?.rawValue,
                 isExpanded: state.isExpanded,
-                sets: setSnapshots
+                sets: setSnapshots,
+                firstSideRaw: state.firstSide.rawValue
             )
         }
 
@@ -2538,10 +2796,14 @@ class TrainViewModel {
                         rpe: s.rpe,
                         peakHR: s.peakHR,
                         avgHR: s.avgHR,
-                        endHR: s.endHR
+                        endHR: s.endHR,
+                        restBeforeSeconds: s.restBeforeSeconds,
+                        completedAt: s.completedAt,
+                        repsRight: s.repsRight ?? 0,
+                        sidesDone: s.sidesDone ?? 0
                     )
                 }
-                exerciseStates[exercise.id] = ExerciseState(
+                var restored = ExerciseState(
                     id: exercise.id,
                     definition: exercise,
                     sets: sets,
@@ -2550,6 +2812,10 @@ class TrainViewModel {
                     cableAttachment: saved.cableAttachment.flatMap { CableAttachment(rawValue: $0) },
                     cablePosition: saved.cablePosition.flatMap { CablePosition(rawValue: $0) }
                 )
+                restored.firstSide = saved.firstSideRaw.flatMap { BodySide(rawValue: $0) }
+                    ?? ExerciseSetupStore.firstSide(for: exercise.name)
+                restored.firstCompletedAt = saved.sets.compactMap(\.completedAt).min()
+                exerciseStates[exercise.id] = restored
             } else {
                 // Exercise wasn't in the snapshot (program changed?) — use fresh state
                 let suggested = suggestedWeight(for: exercise)
@@ -2599,7 +2865,11 @@ class TrainViewModel {
                     rpe: s.rpe,
                     peakHR: s.peakHR,
                     avgHR: s.avgHR,
-                    endHR: s.endHR
+                    endHR: s.endHR,
+                    restBeforeSeconds: s.restBeforeSeconds,
+                    completedAt: s.completedAt,
+                    repsRight: s.repsRight ?? 0,
+                    sidesDone: s.sidesDone ?? 0
                 )
             }
             exerciseStates[saved.id] = ExerciseState(

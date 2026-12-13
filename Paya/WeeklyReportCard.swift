@@ -214,11 +214,11 @@ struct WeeklyReportCard: View {
 
         let totalVolume = weekSessions.reduce(0.0) { total, session in
             total + session.exercises.reduce(0.0) { t, ex in
-                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
         }
         if totalVolume > 0 {
-            let vol = appState.profile.prefersLbs ? totalVolume * 2.20462 : totalVolume
+            let vol = appState.profile.prefersLbs ? totalVolume * WeightUnit.lbPerKg : totalVolume
             let unit = appState.profile.prefersLbs ? "lbs" : "kg"
             highlights.append(Tr.f("Total volume: %.0f %@", vol, Tr.t(unit)))
         }

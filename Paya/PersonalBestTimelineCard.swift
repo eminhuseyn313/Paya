@@ -18,7 +18,7 @@ struct PersonalBestTimelineCard: View {
 
     private var useLbs: Bool { appState.profile.prefersLbs }
     private func convert(_ kg: Double) -> Double {
-        useLbs ? kg * 2.20462 : kg
+        useLbs ? kg * WeightUnit.lbPerKg : kg
     }
     private var unit: String { useLbs ? "lbs" : "kg" }
 
@@ -136,7 +136,7 @@ struct PersonalBestTimelineCard: View {
         for session in sessions {
             for log in session.exercises {
                 for set in log.sets where set.isCompleted && set.weightKg > 0 && set.reps > 0 {
-                    let e1rm = set.weightKg * (1 + Double(set.reps) / 30.0)
+                    let e1rm = set.e1RMKg
                     let key = log.exerciseName
 
                     if let currentBest = bestE1RM[key] {

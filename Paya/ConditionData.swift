@@ -147,7 +147,7 @@ enum ConditionDataGatherer {
             var rpes: [Double] = []
             for ex in s.exercises {
                 for set in ex.sets where set.isCompleted {
-                    vol += set.weightKg * Double(set.reps)
+                    vol += set.volumeKg
                     if set.rpe >= 1 { rpes.append(Double(set.rpe)) }
                 }
             }

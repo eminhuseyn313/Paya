@@ -281,7 +281,7 @@ enum CorrelationEngine {
         for session in sessions {
             let day = calendar.startOfDay(for: session.date)
             let volume = session.exercises.reduce(0.0) { total, ex in
-                total + ex.sets.filter { $0.isCompleted }.reduce(0.0) { $0 + ($1.weightKg * Double($1.reps)) }
+                total + ex.sets.filter { $0.isCompleted }.reduce(0.0) { $0 + $1.volumeKg }
             }
             var m = byDay[day] ?? DailyMetrics(date: day)
             m.trainingVolumeKg = (m.trainingVolumeKg ?? 0) + volume

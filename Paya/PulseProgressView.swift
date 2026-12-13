@@ -561,7 +561,7 @@ struct PulseProgressView: View {
     private func volume(of sessions: [TrainingSession]) -> Double {
         sessions.reduce(0.0) { t, s in
             t + s.exercises.reduce(0.0) { et, ex in
-                et + ex.sets.filter { $0.isCompleted }.reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                et + ex.sets.filter { $0.isCompleted }.reduce(0.0) { $0 + $1.volumeKg }
             }
         }
     }
@@ -598,7 +598,7 @@ struct PulseProgressView: View {
             for s in sessions {
                 for ex in s.exercises {
                     for set in ex.sets where set.isCompleted && set.weightKg > 0 && (1...12).contains(set.reps) {
-                        let e = set.weightKg * (1 + Double(set.reps) / 30)
+                        let e = set.e1RMKg
                         if e > (best[ex.exerciseName] ?? 0) { best[ex.exerciseName] = e }
                     }
                 }

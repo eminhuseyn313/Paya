@@ -79323,6 +79323,1362 @@
           }
         }
       }
+    },
+    "%lld kcal per 100 g · %lld g protein" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "100 q-da %lld kkal · %lld q zülal"
+          }
+        }
+      }
+    },
+    "%lld kcal · %lld g protein" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld kkal · %lld q zülal"
+          }
+        }
+      }
+    },
+    "1 %@ · %lld g" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 %@ · %lld q"
+          }
+        }
+      }
+    },
+    "100 g" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "100 q"
+          }
+        }
+      }
+    },
+    "100 ml" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "100 ml"
+          }
+        }
+      }
+    },
+    "Add %@ again, %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ yenidən əlavə et, %@"
+          }
+        }
+      }
+    },
+    "Add %lld foods · %lld kcal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld yeməyi əlavə et · %lld kkal"
+          }
+        }
+      }
+    },
+    "Add food" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yemək əlavə et"
+          }
+        }
+      }
+    },
+    "Add · %lld kcal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əlavə et · %lld kkal"
+          }
+        }
+      }
+    },
+    "Added %@ · %lld kcal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ əlavə olundu · %lld kkal"
+          }
+        }
+      }
+    },
+    "Added %lld foods · %lld kcal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld yemək əlavə olundu · %lld kkal"
+          }
+        }
+      }
+    },
+    "Again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yenidən"
+          }
+        }
+      }
+    },
+    "Apple Intelligence is not available on this phone. Type the calories instead." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu telefonda Apple Intelligence yoxdur. Əvəzində kalorini yaz."
+          }
+        }
+      }
+    },
+    "Carbs %lld g" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Karbohidrat %lld q"
+          }
+        }
+      }
+    },
+    "Common foods" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ümumi yeməklər"
+          }
+        }
+      }
+    },
+    "Copied %lld meals from yesterday" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dünənki %lld yemək köçürüldü"
+          }
+        }
+      }
+    },
+    "Copy yesterday (%lld meals)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dünənkini köçür (%lld yemək)"
+          }
+        }
+      }
+    },
+    "Could not reach the online food list. Offline foods still work." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Onlayn yemək siyahısına çatmaq olmadı. Oflayn yeməklər işləyir."
+          }
+        }
+      }
+    },
+    "Could not read: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oxuya bilmədim: %@"
+          }
+        }
+      }
+    },
+    "Describe (AI)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Təsvir et (Sİ)"
+          }
+        }
+      }
+    },
+    "Fat %lld g" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yağ %lld q"
+          }
+        }
+      }
+    },
+    "Free. Paya reads \"2 eggs and toast\"" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pulsuz. Paya \"2 yumurta və tost\" yazını oxuyur"
+          }
+        }
+      }
+    },
+    "From the food list" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yemək siyahısından"
+          }
+        }
+      }
+    },
+    "How much?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nə qədər?"
+          }
+        }
+      }
+    },
+    "Just calories" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yalnız kalori"
+          }
+        }
+      }
+    },
+    "Millilitres" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Millilitr"
+          }
+        }
+      }
+    },
+    "More ways" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Digər yollar"
+          }
+        }
+      }
+    },
+    "My meals" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yeməklərim"
+          }
+        }
+      }
+    },
+    "No internet right now. Try again, or type the calories." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İndi internet yoxdur. Yenidən yoxla və ya kalorini yaz."
+          }
+        }
+      }
+    },
+    "Not right? Pick the food from the list below." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Düz deyil? Yeməyi aşağıdakı siyahıdan seç."
+          }
+        }
+      }
+    },
+    "Nothing found online. Try fewer words, or type the calories." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Onlayn heç nə tapılmadı. Daha az söz yaz və ya kalorini yaz."
+          }
+        }
+      }
+    },
+    "Online (Open Food Facts, USDA)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Onlayn (Open Food Facts, USDA)"
+          }
+        }
+      }
+    },
+    "Paya understood" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya başa düşdü"
+          }
+        }
+      }
+    },
+    "Photo (AI)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Foto (Sİ)"
+          }
+        }
+      }
+    },
+    "Pick from pictures" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Şəkillərdən seç"
+          }
+        }
+      }
+    },
+    "Protein %lld g" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zülal %lld q"
+          }
+        }
+      }
+    },
+    "Protein in g (optional)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zülal, qramla (istəyə görə)"
+          }
+        }
+      }
+    },
+    "Quick calories" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sürətli kalori"
+          }
+        }
+      }
+    },
+    "Recent foods, yesterday, common foods" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son yeməklər, dünən, ümumi yeməklər"
+          }
+        }
+      }
+    },
+    "Recipe (AI)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Resept (Sİ)"
+          }
+        }
+      }
+    },
+    "Save as my meal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yeməyim kimi saxla"
+          }
+        }
+      }
+    },
+    "Saved. Find it under My meals." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Saxlandı. \"Yeməklərim\" bölməsində tapa bilərsən."
+          }
+        }
+      }
+    },
+    "Say it" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səsli de"
+          }
+        }
+      }
+    },
+    "Search packaged foods online" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qablaşdırılmış yeməkləri onlayn axtar"
+          }
+        }
+      }
+    },
+    "Searching online…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Onlayn axtarılır…"
+          }
+        }
+      }
+    },
+    "Still could not read it. Type the calories instead." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yenə oxuya bilmədim. Əvəzində kalorini yaz."
+          }
+        }
+      }
+    },
+    "The free AI allowance is used up for now. Quick Add still works and costs nothing: type what you ate." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pulsuz Sİ limiti hələlik bitib. Sürətli əlavə işləyir və pulsuzdur: nə yediyini yaz."
+          }
+        }
+      }
+    },
+    "This barcode is not in the free product list. Scan the label or type the calories." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu barkod pulsuz məhsul siyahısında yoxdur. Etiketi skan et və ya kalorini yaz."
+          }
+        }
+      }
+    },
+    "Too many online searches. Wait a minute, or pick from the list." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çox onlayn axtarış oldu. Bir dəqiqə gözlə və ya siyahıdan seç."
+          }
+        }
+      }
+    },
+    "Try: 2 eggs and 2 slices of toast, or 200 g chicken with rice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sına: 2 yumurta və 2 dilim tost, ya da 200 q toyuq və düyü"
+          }
+        }
+      }
+    },
+    "Type or say it" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yaz və ya de"
+          }
+        }
+      }
+    },
+    "Type the calories" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kalorini yaz"
+          }
+        }
+      }
+    },
+    "Type the calories yourself" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kalorini özün yaz"
+          }
+        }
+      }
+    },
+    "Type what you ate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nə yediyini yaz"
+          }
+        }
+      }
+    },
+    "Type, say it, or tap a picture" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yaz, de və ya şəkilə toxun"
+          }
+        }
+      }
+    },
+    "Understand on this phone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu telefonda başa düş"
+          }
+        }
+      }
+    },
+    "Use free Quick Add instead" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əvəzində pulsuz Sürətli əlavəni işlət"
+          }
+        }
+      }
+    },
+    "What was it? (optional)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nə idi? (istəyə görə)"
+          }
+        }
+      }
+    },
+    "You can still type foods above. That is free." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxarıda yenə yemək yaza bilərsən. Bu pulsuzdur."
+          }
+        }
+      }
+    },
+    "You have used today's AI food estimates. Quick Add is free: type what you ate." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün Sİ yemək hesablarını işlətdin. Sürətli əlavə pulsuzdur: nə yediyini yaz."
+          }
+        }
+      }
+    },
+    "Popular" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşhur"
+          }
+        }
+      }
+    },
+    "Fruit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Meyvə"
+          }
+        }
+      }
+    },
+    "Veg" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tərəvəz"
+          }
+        }
+      }
+    },
+    "Nuts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qoz-fındıq"
+          }
+        }
+      }
+    },
+    "Sweets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Şirniyyat"
+          }
+        }
+      }
+    },
+    "Snacks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qəlyanaltı"
+          }
+        }
+      }
+    },
+    "Fats" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yağlar və souslar"
+          }
+        }
+      }
+    },
+    "Packaged" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qablaşdırılmış"
+          }
+        }
+      }
+    },
+    "%@ side done. Now the %@ side." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ tərəf bitdi. İndi %@ tərəf."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ taraf bitti. Şimdi %@ taraf."
+          }
+        }
+      }
+    },
+    "%@ side now" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İndi %@ tərəf"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Şimdi %@ taraf"
+          }
+        }
+      }
+    },
+    "%@ side now, then %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İndi %@ tərəf, sonra %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Şimdi %@ taraf, sonra %@"
+          }
+        }
+      }
+    },
+    "%@ side, %lld reps" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ tərəf, %lld təkrar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ taraf, %lld tekrar"
+          }
+        }
+      }
+    },
+    "Bar %@ + 2 × %@ = %@ %@ total" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ştanq %@ + 2 × %@ = cəmi %@ %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Halter %@ + 2 × %@ = toplam %@ %@"
+          }
+        }
+      }
+    },
+    "Cable pulley" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kabel makarası"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kablo makarası"
+          }
+        }
+      }
+    },
+    "Closest with these plates: %@ %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu disklərlə ən yaxın: %@ %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu plakalarla en yakın: %@ %@"
+          }
+        }
+      }
+    },
+    "Enter ONLY the extra weight (belt, vest). Your body weight is added for you." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yalnız əlavə çəkini yaz (kəmər, jilet). Bədən çəkin avtomatik əlavə olunur."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sadece ekstra ağırlığı yaz (kemer, yelek). Vücut ağırlığın otomatik eklenir."
+          }
+        }
+      }
+    },
+    "Enter the number on the stack pin." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dəmir yığınındakı pinin nömrəsini yaz."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ağırlık yığınındaki pimin numarasını yaz."
+          }
+        }
+      }
+    },
+    "Enter the plates you loaded, plus the sled if it has weight." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüklədiyin disklərin çəkisini yaz, kızağın da çəkisi varsa əlavə et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Taktığın plakaların ağırlığını yaz, kızağın ağırlığı varsa ekle."
+          }
+        }
+      }
+    },
+    "Enter the stack number. With a 2:1 pulley only half of it reaches your hand." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yığın nömrəsini yaz. 2:1 makarada yalnız yarısı əlinə çatır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yığın numarasını yaz. 2:1 makarada sadece yarısı eline ulaşır."
+          }
+        }
+      }
+    },
+    "Enter the total on the bar: the bar (%@) plus the plates on both sides." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ştanqdakı ümumi çəkini yaz: ştanq (%@) üstəgəl hər iki tərəfdəki disklər."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Halterdeki toplamı yaz: halter (%@) artı iki taraftaki plakalar."
+          }
+        }
+      }
+    },
+    "Enter the weight of ONE dumbbell. Volume counts both." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "BİR qantelin çəkisini yaz. Həcm hər ikisini sayır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "TEK bir dambılın ağırlığını yaz. Hacim ikisini de sayar."
+          }
+        }
+      }
+    },
+    "Enter the weight of the one dumbbell or handle you hold." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tutduğun tək qantelin və ya tutacağın çəkisini yaz."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tuttuğun tek dambıl veya sapın ağırlığını yaz."
+          }
+        }
+      }
+    },
+    "Enter the weight that HELPS you. Less help means a harder set." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sənə KÖMƏK edən çəkini yaz. Az kömək daha çətin set deməkdir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sana YARDIM eden ağırlığı yaz. Daha az yardım daha zor set demektir."
+          }
+        }
+      }
+    },
+    "HOW YOU LOAD IT" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "NECƏ YÜKLƏYİRSƏN"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "NASIL YÜKLÜYORSUN"
+          }
+        }
+      }
+    },
+    "I add extra weight (belt, vest)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əlavə çəki əlavə edirəm (kəmər, jilet)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ekstra ağırlık ekliyorum (kemer, yelek)"
+          }
+        }
+      }
+    },
+    "LEFT" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "SOL"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "SOL"
+          }
+        }
+      }
+    },
+    "RIGHT" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "SAĞ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "SAĞ"
+          }
+        }
+      }
+    },
+    "Right" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sağ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sağ"
+          }
+        }
+      }
+    },
+    "Log %@ side" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ tərəfi yaz"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ tarafı kaydet"
+          }
+        }
+      }
+    },
+    "Next: %@ side · %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Növbəti: %@ tərəf · %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sıradaki: %@ taraf · %@"
+          }
+        }
+      }
+    },
+    "Next: Left reps" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Növbəti: Sol təkrar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sıradaki: Sol tekrar"
+          }
+        }
+      }
+    },
+    "Next: Right reps" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Növbəti: Sağ təkrar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sıradaki: Sağ tekrar"
+          }
+        }
+      }
+    },
+    "One side at a time" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir tərəf-bir tərəf"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Her seferinde tek taraf"
+          }
+        }
+      }
+    },
+    "PER SIDE" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "HƏR TƏRƏF"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "HER TARAF"
+          }
+        }
+      }
+    },
+    "Plates per side" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər tərəfdə disklər"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Her tarafta plakalar"
+          }
+        }
+      }
+    },
+    "Start with %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ilə başla"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ ile başla"
+          }
+        }
+      }
+    },
+    "Total on bar" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ştanqda cəmi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Halterde toplam"
+          }
+        }
+      }
+    },
+    "added weight" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "əlavə çəki"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ekstra ağırlık"
+          }
+        }
+      }
+    },
+    "help you get (less is harder)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sənə verilən kömək (az = çətin)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sana verilen yardım (az = zor)"
+          }
+        }
+      }
+    },
+    "one dumbbell" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "bir qantel"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "tek dambıl"
+          }
+        }
+      }
+    },
+    "one kettlebell" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "bir girya"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "tek kettlebell"
+          }
+        }
+      }
+    },
+    "plates + sled" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "disklər + kızaq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "plakalar + kızak"
+          }
+        }
+      }
+    },
+    "stack" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "yığın"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "yığın"
+          }
+        }
+      }
+    },
+    "stack · 2:1 pulley" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "yığın · 2:1 makara"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "yığın · 2:1 makara"
+          }
+        }
+      }
+    },
+    "total" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "cəmi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "toplam"
+          }
+        }
+      }
+    },
+    "total on bar" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ştanqda cəmi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "halterde toplam"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

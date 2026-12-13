@@ -152,7 +152,7 @@ class DashboardViewModel {
         for session in weekSessions {
             for log in session.exercises {
                 for set in log.sets where set.isCompleted {
-                    vol += set.weightKg * Double(set.reps)
+                    vol += set.volumeKg
                 }
             }
         }

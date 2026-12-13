@@ -32,11 +32,11 @@ struct WeeklyVolumeTrendCard: View {
                 for s in weekSessions {
                     for ex in s.exercises {
                         for set in ex.sets where set.isCompleted {
-                            vol += set.weightKg * Double(set.reps)
+                            vol += set.volumeKg
                         }
                     }
                 }
-                value = appState.profile.prefersLbs ? vol * 2.20462 : vol
+                value = appState.profile.prefersLbs ? vol * WeightUnit.lbPerKg : vol
             case .sessions:
                 value = Double(weekSessions.count)
             case .sets:

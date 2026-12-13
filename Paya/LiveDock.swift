@@ -25,20 +25,21 @@ struct LiveDockHeightKey: PreferenceKey {
 }
 
 enum LiveFormat {
-    static func number(_ w: Double) -> String {
-        if w.truncatingRemainder(dividingBy: 1) == 0 { return String(format: "%.0f", w) }
-        let one = (w * 10).rounded() / 10
-        return abs(w - one) < 0.01 ? String(format: "%.1f", w) : String(format: "%.2f", w)
-    }
+    /// "135", "62.5", "22.25" — never "135.0" (a pound value that travelled through kilograms).
+    static func number(_ w: Double) -> String { WeightUnit.text(w) }
 
     /// "17.5 kg × 12" / "12 reps" / "30 s" depending on how the exercise is measured.
+    /// One-sided exercises show both sides: "15 kg × 6 + 6" (or "8 L + 7 R" when they differ).
     @MainActor
-    static func setValue(weightKg: Double, reps: Int, exercise: ExerciseDefinition, vm: TrainViewModel, useLbs: Bool) -> String {
+    static func setValue(weightKg: Double, reps: Int, repsRight: Int = 0, oneSide: Bool = false,
+                         exercise: ExerciseDefinition, vm: TrainViewModel, useLbs: Bool) -> String {
+        // oneSide: print just this side's reps ("6"), not the pair ("6 + 6").
+        let repText = (exercise.isUnilateral && !oneSide) ? UnilateralFlow.repsText(left: reps, right: repsRight) : "\(reps)"
         if vm.showsWeightField(for: exercise) {
-            let w = useLbs ? weightKg * 2.20462 : weightKg
-            return "\(number(w)) \(useLbs ? "lbs" : "kg") × \(reps)"
+            let w = WeightUnit.display(weightKg, useLbs: useLbs)
+            return "\(number(w)) \(useLbs ? "lbs" : "kg") × \(repText)"
         }
-        return exercise.measurement == .timed ? "\(reps) s" : "\(reps) \(Tr.t("reps"))"
+        return exercise.measurement == .timed ? "\(repText) s" : "\(repText) \(Tr.t("reps"))"
     }
 }
 
@@ -46,10 +47,22 @@ enum LiveFormat {
 
 extension TrainViewModel {
     /// Logs the set exactly like the old checkmark did: toggle, smart rest, watch push.
+    ///
+    /// One-sided exercises (one-arm cable curl ...): the first tap logs the FIRST side only and says
+    /// which side is next (no rest timer, just switch). The second tap logs the other side, finishes
+    /// the set and starts the full rest. `bothSides: true` (number pad) logs the whole set at once.
     func logSetWithRest(exerciseId: String, setIndex: Int, exercise: ExerciseDefinition,
-                        color: Color, profile: UserProfile) {
+                        color: Color, profile: UserProfile, bothSides: Bool = false) {
         guard let st = exerciseStates[exerciseId], st.sets.indices.contains(setIndex),
               !st.sets[setIndex].isCompleted else { return }
+        if exercise.isUnilateral, !bothSides {
+            if logFirstSideIfNeeded(exerciseId: exerciseId, setIndex: setIndex) {
+                SmartRestCoach.shared.userStartedNextSet()
+                Haptics.medium()
+                pushWatchSnapshot()
+                return
+            }
+        }
         // Logging the next set ends any "ready / overdue" tracking from the previous rest.
         SmartRestCoach.shared.userStartedNextSet()
         withAnimation(.spring(response: 0.25)) {
@@ -203,11 +216,31 @@ struct LiveDock: View {
             SmartRestHintView(compact: true)
         }
         if let ex = activeExercise, let st = vm.exerciseStates[ex.id],
+           let idx = st.sets.firstIndex(where: { !$0.isCompleted }),
+           ex.isUnilateral, st.sets[idx].sidesDone == 1,
+           let now = vm.currentSide(exerciseId: ex.id, setIndex: idx) {
+            // First side is logged: say so, and say which side is next. No timer between sides.
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.circle.fill").foregroundColor(Pulse.positive)
+                Text(Tr.f("%@ side done. Now the %@ side.", vm.sideName(now.other), vm.sideName(now)))
+                    .font(.pulse(size: 15, weight: .semibold))
+                    .foregroundColor(Pulse.textSecondary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 4)
+                Button(Tr.t("Undo")) { vm.undoFirstSide(exerciseId: ex.id, setIndex: idx) }
+                    .font(.pulse(size: 15, weight: .bold))
+                    .foregroundColor(Pulse.text(on: color))
+                    .frame(minWidth: 52, minHeight: 44)
+            }
+        }
+        if let ex = activeExercise, let st = vm.exerciseStates[ex.id],
            let idx = st.sets.firstIndex(where: { !$0.isCompleted }) {
             let set = st.sets[idx]
+            let side = vm.currentSide(exerciseId: ex.id, setIndex: idx)
             primaryButton(
-                Tr.f("Log set %d", set.setNumber),
-                detail: LiveFormat.setValue(weightKg: set.weightKg, reps: set.reps, exercise: ex, vm: vm, useLbs: useLbs),
+                side.map { Tr.f("Log %@ side", vm.sideName($0)) } ?? Tr.f("Log set %d", set.setNumber),
+                detail: sideDetail(set: set, side: side, exercise: ex),
                 icon: "checkmark",
                 tint: color
             ) {
@@ -229,6 +262,16 @@ struct LiveDock: View {
         }
     }
 
+    /// Dock button detail. One-sided: the side being logged, e.g. "15 kg × 6".
+    private func sideDetail(set: TrainViewModel.SetState, side: BodySide?, exercise ex: ExerciseDefinition) -> String {
+        guard let side else {
+            return LiveFormat.setValue(weightKg: set.weightKg, reps: set.reps, repsRight: set.repsRight,
+                                       exercise: ex, vm: vm, useLbs: useLbs)
+        }
+        let reps = side == .left ? set.reps : set.repsRight
+        return LiveFormat.setValue(weightKg: set.weightKg, reps: reps, oneSide: true, exercise: ex, vm: vm, useLbs: useLbs)
+    }
+
     private func canRepeat(_ st: TrainViewModel.ExerciseState, _ idx: Int, _ ex: ExerciseDefinition) -> Bool {
         if idx > 0 { return st.sets[idx - 1].isCompleted }
         return vm.previousData(for: ex) != nil
@@ -240,7 +283,13 @@ struct LiveDock: View {
         guard let ex = activeExercise, let st = vm.exerciseStates[ex.id] else { return nil }
         if let idx = st.sets.firstIndex(where: { !$0.isCompleted }) {
             let s = st.sets[idx]
-            return Tr.f("Next: %@", LiveFormat.setValue(weightKg: s.weightKg, reps: s.reps, exercise: ex, vm: vm, useLbs: useLbs))
+            if let side = vm.currentSide(exerciseId: ex.id, setIndex: idx) {
+                // One-sided: say which side comes next.
+                return Tr.f("Next: %@ side · %@", vm.sideName(side),
+                            LiveFormat.setValue(weightKg: s.weightKg, reps: side == .left ? s.reps : s.repsRight,
+                                                oneSide: true, exercise: ex, vm: vm, useLbs: useLbs))
+            }
+            return Tr.f("Next: %@", LiveFormat.setValue(weightKg: s.weightKg, reps: s.reps, repsRight: s.repsRight, exercise: ex, vm: vm, useLbs: useLbs))
         }
         if let next = nextExerciseNeedingWork { return Tr.f("Then: %@", Tr.exercise(next.name)) }
         return nil

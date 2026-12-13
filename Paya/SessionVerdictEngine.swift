@@ -42,6 +42,10 @@ enum SessionVerdictEngine {
         let weightKg: Double
         let reps: Int
         let rpe: Int            // 0 = not rated
+        /// Real work in kg (per-hand, bodyweight, both sides). nil = old style weight x reps.
+        var volumeKg: Double? = nil
+        /// Real estimated 1RM in kg. nil = old style.
+        var e1RMKg: Double? = nil
     }
 
     struct ExerciseSnap {
@@ -49,12 +53,12 @@ enum SessionVerdictEngine {
         let muscleGroup: String
         let sets: [SetSnap]     // completed sets only, in performed order
 
-        var volume: Double { sets.reduce(0) { $0 + $1.weightKg * Double($1.reps) } }
+        var volume: Double { sets.reduce(0) { $0 + ($1.volumeKg ?? $1.weightKg * Double($1.reps)) } }
         var reps: Int { sets.reduce(0) { $0 + $1.reps } }
         /// Best estimated 1RM among loaded sets (Epley).
         var topE1RM: Double? {
             sets.filter { $0.weightKg > 0 && $0.reps > 0 }
-                .map { $0.weightKg * (1 + Double($0.reps) / 30.0) }
+                .map { $0.e1RMKg ?? LoadMath.e1RM(weight: $0.weightKg, reps: $0.reps) }
                 .max()
         }
         /// Heaviest set (ties broken by reps) — used to word progress.
@@ -502,7 +506,7 @@ enum SessionVerdictEngine {
     private static func one(_ v: Double) -> String { String(format: "%.1f", v) }
 
     private static func weight(_ kg: Double, _ c: Context) -> String {
-        let v = c.useLbs ? kg * 2.20462 : kg
+        let v = c.useLbs ? kg * WeightUnit.lbPerKg : kg
         let n = v >= 100 ? String(Int(v.rounded())) : String(format: "%.1f", v)
         return "\(n) \(Tr.t(c.useLbs ? "lbs" : "kg"))"
     }

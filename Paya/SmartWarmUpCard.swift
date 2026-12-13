@@ -56,7 +56,7 @@ struct SmartWarmUpCard: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
                             if set.weightKg > 0 {
-                                let w = useLbs ? set.weightKg * 2.20462 : set.weightKg
+                                let w = useLbs ? set.weightKg * WeightUnit.lbPerKg : set.weightKg
                                 Text(String(format: "%.0f %@", w, useLbs ? "lbs" : "kg"))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textPrimary)

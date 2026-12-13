@@ -30,7 +30,7 @@ struct SessionEditView: View {
     var totalVolume: Double {
         session.exercises.reduce(0.0) { total, ex in
             total + ex.sets.filter { $0.isCompleted }.reduce(0.0) {
-                $0 + ($1.weightKg * Double($1.reps))
+                $0 + $1.volumeKg
             }
         }
     }

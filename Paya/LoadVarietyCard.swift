@@ -74,7 +74,7 @@ struct LoadVarietyCard: View {
             let day = cal.dateComponents([.day], from: start, to: cal.startOfDay(for: s.date)).day ?? -1
             guard (0..<7).contains(day) else { continue }
             loads[day] += s.exercises.reduce(0.0) { t, ex in
-                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
         }
         result = LoadVarietyEngine.evaluate(dailyLoads: loads)

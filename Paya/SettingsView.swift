@@ -881,10 +881,26 @@ struct SettingsView: View {
             for s in sessions {
                 let volume = s.exercises.reduce(0.0) { total, ex in
                     total + ex.sets.filter { $0.isCompleted }
-                        .reduce(0.0) { $0 + ($1.weightKg * Double($1.reps)) }
+                        .reduce(0.0) { $0 + $1.volumeKg }
                 }
                 let date = s.date.formatted(.dateTime.day().month().year())
                 lines.append("\(date),\(s.sessionType),\(s.durationMinutes),\(s.isFlareDay),\(Int(volume))")
+            }
+        }
+
+        // Every set. Weight is the number you typed (kg). Reps R is the second side of one-sided work.
+        lines.append("")
+        lines.append("--- SETS ---")
+        lines.append("Date,Exercise,Set,Warm-up,Weight entered(kg),Reps (left or both),Reps right,Body weight(kg),Volume(kg)")
+        if let sessions = try? context.fetch(sessionDesc) {
+            for s in sessions {
+                let date = s.date.formatted(.dateTime.day().month().year())
+                for ex in s.exercises.sorted(by: { $0.orderIndex < $1.orderIndex }) {
+                    let name = ex.exerciseName.replacingOccurrences(of: ",", with: " ")
+                    for set in ex.sets.filter({ $0.isCompleted }).sorted(by: { $0.setNumber < $1.setNumber }) {
+                        lines.append("\(date),\(name),\(set.setNumber),\(set.isWarmUp),\(set.weightKg),\(set.reps),\(set.repsRight),\(set.bodyKg),\(Int(set.volumeKg))")
+                    }
+                }
             }
         }
 

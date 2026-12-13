@@ -46,7 +46,7 @@ struct BodyRecompCard: View {
                     HStack(spacing: 12) {
                         recompMetric(
                             title: Tr.t("Weight Δ"),
-                            value: String(format: "%+.1f %@", useLbs ? a.weightChange * 2.20462 : a.weightChange, unit),
+                            value: String(format: "%+.1f %@", useLbs ? a.weightChange * WeightUnit.lbPerKg : a.weightChange, unit),
                             color: abs(a.weightChange) < 0.5 ? Pulse.positive : Pulse.nutrition
                         )
                         recompMetric(
@@ -56,7 +56,7 @@ struct BodyRecompCard: View {
                         )
                         recompMetric(
                             title: Tr.t("Est. Lean Δ"),
-                            value: String(format: "%+.1f %@", useLbs ? a.estimatedLeanChange * 2.20462 : a.estimatedLeanChange, unit),
+                            value: String(format: "%+.1f %@", useLbs ? a.estimatedLeanChange * WeightUnit.lbPerKg : a.estimatedLeanChange, unit),
                             color: a.estimatedLeanChange > 0 ? Pulse.hydration : Pulse.warning
                         )
                     }
@@ -66,7 +66,7 @@ struct BodyRecompCard: View {
                             ForEach(a.dataPoints) { point in
                                 LineMark(
                                     x: .value("Week", point.weekLabel),
-                                    y: .value("Value", useLbs ? point.weight * 2.20462 : point.weight),
+                                    y: .value("Value", useLbs ? point.weight * WeightUnit.lbPerKg : point.weight),
                                     series: .value("Series", "Weight")
                                 )
                                 .foregroundStyle(Pulse.nutrition)
@@ -75,7 +75,7 @@ struct BodyRecompCard: View {
 
                                 LineMark(
                                     x: .value("Week", point.weekLabel),
-                                    y: .value("Value", useLbs ? point.estimatedLean * 2.20462 : point.estimatedLean),
+                                    y: .value("Value", useLbs ? point.estimatedLean * WeightUnit.lbPerKg : point.estimatedLean),
                                     series: .value("Series", Tr.t("Lean Mass"))
                                 )
                                 .foregroundStyle(Pulse.hydration)
@@ -175,7 +175,7 @@ struct BodyRecompCard: View {
             for log in session.exercises {
                 if compoundNames.contains(where: { log.exerciseName.lowercased().contains($0) }) {
                     let best = log.sets.filter(\.isCompleted)
-                        .map { $0.weightKg * (1 + Double($0.reps) / 30.0) }
+                        .map { $0.e1RMKg }
                         .max() ?? 0
                     if best > 0 { earlyE1RMs.append(best) }
                 }
@@ -185,7 +185,7 @@ struct BodyRecompCard: View {
             for log in session.exercises {
                 if compoundNames.contains(where: { log.exerciseName.lowercased().contains($0) }) {
                     let best = log.sets.filter(\.isCompleted)
-                        .map { $0.weightKg * (1 + Double($0.reps) / 30.0) }
+                        .map { $0.e1RMKg }
                         .max() ?? 0
                     if best > 0 { lateE1RMs.append(best) }
                 }

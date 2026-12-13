@@ -62,7 +62,7 @@ struct TrainingTimeAnalysisCard: View {
                     Chart(timeBrackets) { bracket in
                         BarMark(
                             x: .value("Time", bracket.name),
-                            y: .value("Volume", appState.profile.prefersLbs ? bracket.avgVolume * 2.20462 : bracket.avgVolume)
+                            y: .value("Volume", appState.profile.prefersLbs ? bracket.avgVolume * WeightUnit.lbPerKg : bracket.avgVolume)
                         )
                         .foregroundStyle(bracket.name == bestBracket
                             ? Pulse.positive
@@ -71,7 +71,7 @@ struct TrainingTimeAnalysisCard: View {
                         .cornerRadius(6)
                         .annotation(position: .top) {
                             VStack(spacing: 1) {
-                                Text(String(format: "%.0f", appState.profile.prefersLbs ? bracket.avgVolume * 2.20462 : bracket.avgVolume))
+                                Text(String(format: "%.0f", appState.profile.prefersLbs ? bracket.avgVolume * WeightUnit.lbPerKg : bracket.avgVolume))
                                     .font(.pulse(.micro))
                                 Text(appState.profile.prefersLbs ? "lbs" : "kg")
                                     .font(.pulse(.caption))
@@ -194,7 +194,7 @@ struct TrainingTimeAnalysisCard: View {
         for session in sessions {
             let hour = calendar.component(.hour, from: session.date)
             let volume = session.exercises.reduce(0.0) { t, ex in
-                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
             guard volume > 0 else { continue }
 

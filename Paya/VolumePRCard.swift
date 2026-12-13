@@ -72,7 +72,7 @@ struct VolumePRCard: View {
 
                             Spacer()
 
-                            let vol = useLbs ? pr.volumeKg * 2.20462 : pr.volumeKg
+                            let vol = useLbs ? pr.volumeKg * WeightUnit.lbPerKg : pr.volumeKg
                             Text(vol >= 1000
                                 ? String(format: "%.1f%@", vol / 1000, useLbs ? "klbs" : "t")
                                 : String(format: "%.0f %@", vol, useLbs ? "lbs" : "kg"))
@@ -107,7 +107,7 @@ struct VolumePRCard: View {
         for session in completed {
             for log in session.exercises {
                 let vol = log.sets.filter(\.isCompleted)
-                    .reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                    .reduce(0.0) { $0 + $1.volumeKg }
                 guard vol > 0 else { continue }
                 if let existing = bestVolume[log.exerciseName] {
                     if vol > existing.volume {

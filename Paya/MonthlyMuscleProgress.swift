@@ -22,7 +22,7 @@ enum MonthlyMuscleProgress {
 
     static func epley(weight: Double, reps: Int) -> Double {
         guard weight > 0, reps > 0 else { return 0 }
-        return weight * (1 + Double(min(reps, 12)) / 30)
+        return LoadMath.e1RM(weight: weight, reps: reps)
     }
 
     static func results(sessions: [TrainingSession], now: Date = .now) -> [Result] {
@@ -35,7 +35,7 @@ enum MonthlyMuscleProgress {
         var lifts: [String: (muscle: String, a: [Double], b: [Double])] = [:]
         for s in recent {
             for ex in s.exercises {
-                let best = ex.sets.filter { $0.isCompleted }.map { epley(weight: $0.weightKg, reps: $0.reps) }.max() ?? 0
+                let best = ex.sets.filter { $0.countsAsWork }.map { $0.e1RMKg }.max() ?? 0
                 guard best > 0 else { continue }
                 let key = ex.exerciseName.lowercased()
                 var e = lifts[key] ?? (VolumeLandmarkEngine.canonicalMuscleGroup(ex.muscleGroup), [], [])

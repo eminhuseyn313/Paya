@@ -19,7 +19,7 @@ struct LastSessionCard: View {
         var vol: Double = 0
         for log in session.exercises {
             for set in log.sets where set.isCompleted {
-                vol += set.weightKg * Double(set.reps)
+                vol += set.volumeKg
             }
         }
         return vol
@@ -64,7 +64,7 @@ struct LastSessionCard: View {
                 miniMetric(value: "\(exerciseCount)", unit: "exercises", icon: "list.bullet", color: "8B5CF6")
                 miniMetric(value: "\(totalSets)", unit: "sets", icon: "checkmark", color: "059669")
                 if totalVolume > 0 {
-                    let displayVol = appState.profile.prefersLbs ? totalVolume * 2.20462 : totalVolume
+                    let displayVol = appState.profile.prefersLbs ? totalVolume * WeightUnit.lbPerKg : totalVolume
                     let unit = appState.profile.prefersLbs ? "lbs" : "kg"
                     miniMetric(
                         value: displayVol >= 1000 ? String(format: "%.1f", displayVol / 1000) : "\(Int(displayVol))",

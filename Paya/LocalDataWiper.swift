@@ -67,5 +67,8 @@ enum LocalDataWiper {
         let defaults = UserDefaults.standard
         defaults.removeObject(forKey: "current_profile_id")
         defaults.removeObject(forKey: "supabase_last_sync")
+        // Quick Add memory (recent foods, last portions) and starred foods live only on this device.
+        defaults.removeObject(forKey: "paya_food_memory_v1")
+        defaults.removeObject(forKey: "paya_food_favorites_v1")
     }
 }

@@ -78,6 +78,9 @@ echo ""
 echo "Paste your GEMINI key (the AI coach needs it). Press Enter to skip if already set."
 read -r -s -p "GEMINI_API_KEY: " V; echo ""
 if [ -n "$V" ]; then printf 'GEMINI_API_KEY="%s"\n' "$V" >> "$TMPENV"; NSEC=$((NSEC+1)); fi
+echo "Food search key (free, from fdc.nal.usda.gov/api-key-signup). Press Enter to skip."
+read -r -s -p "USDA_API_KEY: " V; echo ""
+if [ -n "$V" ]; then printf 'USDA_API_KEY="%s"\n' "$V" >> "$TMPENV"; NSEC=$((NSEC+1)); fi
 
 DEFAULT_BUNDLE="$(grep -o 'PRODUCT_BUNDLE_IDENTIFIER = [A-Za-z0-9.]*;' Paya.xcodeproj/project.pbxproj | sed 's/.*= //; s/;//' | grep -v -i 'watch\|widget\|complication' | head -1)"
 [ -z "$DEFAULT_BUNDLE" ] && DEFAULT_BUNDLE="Paya.Paya"

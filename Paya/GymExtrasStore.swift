@@ -78,8 +78,10 @@ final class GymExtrasStore {
                 lifts: s.exercises.map { e in
                     GXLift(name: e.exerciseName,
                            regions: MuscleActivationEngine.regions(for: e.muscleGroup).map(\.rawValue),
-                           sets: e.sets.filter { $0.isCompleted }.map {
-                               GXSet(weightKg: $0.weightKg, reps: $0.reps, rpe: $0.rpe,
+                           sets: e.sets.filter { $0.countsAsWork }.map {
+                               GXSet(weightKg: $0.weightKg,
+                                     reps: $0.repsRight > 0 ? min($0.reps, $0.repsRight) : $0.reps,
+                                     rpe: $0.rpe,
                                      avgHR: $0.avgHR, restBeforeSeconds: $0.restBeforeSeconds)
                            })
                 })

@@ -125,7 +125,7 @@ enum ProgressReportEngine {
             for ex in s.exercises {
                 if ex.isPersonalBest { prs += 1 }
                 for set in ex.sets where set.isCompleted {
-                    volume += set.weightKg * Double(set.reps)
+                    volume += set.volumeKg
                 }
             }
         }

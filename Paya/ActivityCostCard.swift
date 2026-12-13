@@ -96,7 +96,7 @@ struct ActivityCostCard: View {
         let workouts: [ActivityCostEngine.Workout] = sessions.compactMap { s in
             guard let lbl = label(for: s, names: names) else { return nil }
             let volume = s.exercises.reduce(0.0) { t, ex in
-                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
             return .init(date: s.date, type: lbl, load: max(volume, Double(s.durationMinutes), 1))
         }

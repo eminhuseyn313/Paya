@@ -92,13 +92,13 @@ struct TrainingInsightsEngine {
             .filter { $0.date >= weekStart }
             .flatMap(\.exercises).flatMap(\.sets)
             .filter(\.isCompleted)
-            .reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+            .reduce(0.0) { $0 + $1.volumeKg }
 
         let lastWeekVol = sessions
             .filter { $0.date >= lastWeekStart && $0.date < weekStart }
             .flatMap(\.exercises).flatMap(\.sets)
             .filter(\.isCompleted)
-            .reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+            .reduce(0.0) { $0 + $1.volumeKg }
 
         guard lastWeekVol > 0, thisWeekVol > 0 else { return nil }
         let change = ((thisWeekVol - lastWeekVol) / lastWeekVol) * 100
@@ -233,7 +233,7 @@ struct TrainingInsightsEngine {
 
             func best1RM(log: ExerciseLog) -> Double {
                 log.sets.filter(\.isCompleted).map { s in
-                    s.weightKg * (1 + Double(s.reps) / 30.0)
+                    s.e1RMKg
                 }.max() ?? 0
             }
 

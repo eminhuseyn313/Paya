@@ -774,15 +774,11 @@ struct SessionLiveHeader: View {
     }
 
     private var totalVolumeKg: Double {
-        vm.orderedExercises.reduce(0.0) { total, ex in
-            guard let state = vm.exerciseStates[ex.id] else { return total }
-            let mult = ex.volumeWeightMultiplier
-            return total + state.sets.filter { $0.isCompleted }.reduce(0.0) { $0 + $1.weightKg * mult * Double($1.reps) }
-        }
+        vm.totalSessionVolume
     }
 
     private var totalVolume: Double {
-        appState.profile.prefersLbs ? totalVolumeKg * 2.20462 : totalVolumeKg
+        appState.profile.prefersLbs ? totalVolumeKg * WeightUnit.lbPerKg : totalVolumeKg
     }
 
     var body: some View {
@@ -843,7 +839,7 @@ struct SessionLiveHeader: View {
                                 .font(.pulse(size: 14, weight: .bold).monospacedDigit())
                         }
                         if vm.previousSessionVolume > 0 {
-                            let prevDisplay = appState.profile.prefersLbs ? vm.previousSessionVolume * 2.20462 : vm.previousSessionVolume
+                            let prevDisplay = appState.profile.prefersLbs ? vm.previousSessionVolume * WeightUnit.lbPerKg : vm.previousSessionVolume
                             let delta = totalVolume - prevDisplay
                             let pct = (delta / prevDisplay) * 100
                             Text(delta >= 0
@@ -941,11 +937,7 @@ struct BottomActionBar: View {
     }
 
     private var totalVolume: Double {
-        vm.orderedExercises.reduce(0.0) { total, ex in
-            guard let state = vm.exerciseStates[ex.id] else { return total }
-            let mult = ex.volumeWeightMultiplier
-            return total + state.sets.filter { $0.isCompleted }.reduce(0.0) { $0 + $1.weightKg * mult * Double($1.reps) }
-        }
+        vm.totalSessionVolume
     }
 
     var body: some View {
@@ -1148,10 +1140,11 @@ struct CompleteSessionSheet: View {
             guard let state = vm.exerciseStates[ex.id],
                   ex.measurement.showsWeightField,
                   let prev = vm.previousSessionData[ex.id] else { return count }
-            let prevE1RM = prev.weightKg * (1 + Double(prev.reps) / 30.0)
+            if ex.loadProfile.isAssisted { return count }
+            let prevE1RM = LoadMath.e1RM(weight: prev.weightKg, reps: prev.reps)
             return count + state.sets.filter { s in
-                guard s.isCompleted, s.weightKg > 0 else { return false }
-                let e1rm = s.weightKg * (1 + Double(s.reps) / 30.0)
+                guard s.isCompleted, !s.isWarmup, s.weightKg > 0 else { return false }
+                let e1rm = LoadMath.e1RM(weight: s.weightKg, reps: ex.isUnilateral && s.repsRight > 0 ? min(s.reps, s.repsRight) : s.reps)
                 return e1rm > prevE1RM
             }.count
         }
@@ -1209,7 +1202,7 @@ struct CompleteSessionSheet: View {
                             )
                             SummaryStatPill(
                                 icon: "scalemass.fill",
-                                value: String(format: "%.0f", appState.profile.prefersLbs ? vm.totalSessionVolume * 2.20462 : vm.totalSessionVolume),
+                                value: String(format: "%.0f", appState.profile.prefersLbs ? vm.totalSessionVolume * WeightUnit.lbPerKg : vm.totalSessionVolume),
                                 label: Tr.f("%@ volume", Tr.t(appState.profile.prefersLbs ? "lbs" : "kg")),
                                 color: vm.selectedDay.color
                             )
@@ -1364,9 +1357,9 @@ struct ExerciseSummaryList: View {
                                         .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
 
-                                    let vol = completedSets.reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                                    let vol = completedSets.reduce(0.0) { $0 + vm.setVolume($1, definition: state.definition) }
                                     if vol > 0 {
-                                        let displayVol = useLbs ? vol * 2.20462 : vol
+                                        let displayVol = useLbs ? vol * WeightUnit.lbPerKg : vol
                                         Text(String(format: "%.0f %@", displayVol, useLbs ? "lbs" : "kg"))
                                             .font(.pulse(.micro))
                                             .foregroundColor(vm.selectedDayColor)

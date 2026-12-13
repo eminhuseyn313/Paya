@@ -6,18 +6,22 @@ import SwiftUI
 
 struct NumberPadSheet: View {
 
-    enum Field { case weight, reps }
+    enum Field { case weight, reps, repsRight }
 
     @Environment(AppState.self) private var appState
     @Binding var isPresented: Bool
     @Binding var weight: Double
     @Binding var reps: Int
+    /// One-sided exercises: the right-side reps (`reps` is then the LEFT side). nil for two-sided work.
+    var repsRight: Binding<Int>? = nil
 
     var setNumber: Int
     var totalSets: Int
     var exerciseName: String
     var sessionColor: Color
     var measurement: ExerciseMeasurement = .weightedReps
+    /// What the weight means (per hand, total on bar ...). nil = plain number.
+    var loadProfile: LoadProfile? = nil
     var previousWeight: Double?
     var previousReps: Int?
 
@@ -26,15 +30,36 @@ struct NumberPadSheet: View {
     @State private var activeField: Field = .weight
     @State private var weightText: String = ""
     @State private var repsText: String = ""
+    @State private var repsRightText: String = ""
     @State private var showPlateCalculator = false
+    /// Barbell: type the plates on ONE side; the total (bar + 2 x plates) is worked out for you.
+    @State private var perSideMode = false
+    @AppStorage("plateCalculator_barWeight") private var storedBar: Double = PlateCalculator.BarWeight.olympic.rawValue
 
     private var useLbs: Bool { appState.profile.prefersLbs }
     private var weightUnit: String { useLbs ? "lbs" : "kg" }
-    private func toDisplay(_ kg: Double) -> Double { useLbs ? kg * 2.20462 : kg }
-    private func toKg(_ display: Double) -> Double { useLbs ? display / 2.20462 : display }
+    private func toDisplay(_ kg: Double) -> Double { WeightUnit.display(kg, useLbs: useLbs) }
+    private func toKg(_ display: Double) -> Double { WeightUnit.kg(fromDisplay: display, useLbs: useLbs) }
+
+    private var hasRight: Bool { repsRight != nil }
+    /// Bar (or sled) weight in the user's unit, from the plate calculator's remembered choice.
+    private var barDisplay: Double {
+        (PlateCalculator.BarWeight(rawValue: storedBar) ?? .olympic).weight(useLbs: useLbs)
+    }
+    /// Barbell / smith / plate-loaded: offer "plates per side".
+    private var offersPerSide: Bool {
+        guard measurement.showsWeightField, let p = loadProfile else { return false }
+        return p.entry == .totalOnBar || p.entry == .plates
+    }
+    private var weightHint: String? {
+        guard measurement.showsWeightField, let p = loadProfile else { return nil }
+        return LoadHintText.short(for: p, cable: ExerciseSetupStore.pulley(for: exerciseName))
+    }
+    private var padHeight: CGFloat { 560 + (offersPerSide ? 60 : 0) + (weightHint != nil ? 24 : 0) }
 
     private var repsLabel: String {
-        measurement == .timed ? "DURATION" : "REPS"
+        if hasRight { return Tr.t("LEFT") }
+        return measurement == .timed ? "DURATION" : "REPS"
     }
     private var repsUnit: String {
         measurement == .timed ? "sec" : ""
@@ -91,7 +116,7 @@ struct NumberPadSheet: View {
             HStack(spacing: 12) {
                 if measurement.showsWeightField {
                     ValueDisplay(
-                        label: "WEIGHT",
+                        label: perSideMode ? Tr.t("PER SIDE") : "WEIGHT",
                         unit: weightUnit,
                         value: weightText,
                         isActive: activeField == .weight,
@@ -112,10 +137,54 @@ struct NumberPadSheet: View {
                 ) {
                     activeField = .reps
                 }
+
+                if hasRight {
+                    ValueDisplay(
+                        label: Tr.t("RIGHT"),
+                        unit: repsUnit,
+                        value: repsRightText,
+                        isActive: activeField == .repsRight,
+                        sessionColor: sessionColor,
+                        previousText: nil
+                    ) {
+                        activeField = .repsRight
+                    }
+                }
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .padding(.top, 14)
+            .padding(.bottom, (offersPerSide || weightHint != nil) ? 6 : 14)
             .background(Pulse.surfaceFallback)
+
+            // What the number means, and (barbell) the bar + plates helper.
+            if offersPerSide || weightHint != nil {
+                VStack(spacing: 8) {
+                    if offersPerSide {
+                        HStack(spacing: 8) {
+                            modeChip(Tr.t("Total on bar"), selected: !perSideMode) { setPerSide(false) }
+                            modeChip(Tr.t("Plates per side"), selected: perSideMode) { setPerSide(true) }
+                        }
+                    }
+                    if perSideMode {
+                        Text(Tr.f("Bar %@ + 2 × %@ = %@ %@ total",
+                                  WeightUnit.text(barDisplay), weightText.isEmpty ? "0" : weightText,
+                                  WeightUnit.text(toDisplay(weight)), weightUnit))
+                            .font(.pulse(size: 13, weight: .semibold))
+                            .foregroundColor(Pulse.textSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    } else if let hint = weightHint {
+                        Text(verbatim: "\(weightUnit) · \(hint)")
+                            .font(.pulse(size: 13, weight: .semibold))
+                            .foregroundColor(Pulse.textSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 10)
+                .background(Pulse.surfaceFallback)
+            }
 
             // MARK: Quick-adjust chips
             ScrollView(.horizontal, showsIndicators: false) {
@@ -186,11 +255,11 @@ struct NumberPadSheet: View {
                     } else {
                         KeypadButton(text: "", systemImage: "delete.left") { backspace() }
                     }
-                    KeypadButton(text: "", systemImage: activeField == .weight ? "delete.left" : "checkmark", isPrimary: activeField == .reps, sessionColor: sessionColor) {
+                    KeypadButton(text: "", systemImage: activeField == .weight ? "delete.left" : "checkmark", isPrimary: activeField != .weight, sessionColor: sessionColor) {
                         if activeField == .weight {
                             backspace()
                         } else {
-                            commit()
+                            advanceOrCommit()
                         }
                     }
                 }
@@ -207,7 +276,7 @@ struct NumberPadSheet: View {
                         Haptics.light()
                     } label: {
                         HStack {
-                            Text("Next: Reps")
+                            Text(hasRight ? Tr.t("Next: Left reps") : Tr.t("Next: Reps"))
                                 .font(.pulse(.headline))
                             Image(systemName: "arrow.right")
                         }
@@ -219,9 +288,9 @@ struct NumberPadSheet: View {
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                     }
                 } else {
-                    if measurement.showsWeightField {
+                    if measurement.showsWeightField || activeField == .repsRight {
                         Button {
-                            activeField = .weight
+                            activeField = (activeField == .repsRight) ? .reps : .weight
                             Haptics.light()
                         } label: {
                             Image(systemName: "arrow.left")
@@ -236,11 +305,11 @@ struct NumberPadSheet: View {
                     }
 
                     Button {
-                        commit()
+                        advanceOrCommit()
                     } label: {
                         HStack {
-                            Image(systemName: "checkmark.circle.fill")
-                            Text("Log Set")
+                            Image(systemName: activeField == .reps && hasRight ? "arrow.right" : "checkmark.circle.fill")
+                            Text(activeField == .reps && hasRight ? Tr.t("Next: Right reps") : Tr.t("Log Set"))
                                 .font(.pulse(.headline))
                         }
                         .frame(maxWidth: .infinity)
@@ -257,12 +326,13 @@ struct NumberPadSheet: View {
             .background(Pulse.surfaceFallback)
         }
         .background(Pulse.surfaceFallback)
-        .presentationDetents([.height(560)])
+        .presentationDetents([.height(padHeight)])
         .presentationDragIndicator(.visible)
         .presentationCornerRadius(24)
         .onAppear {
             weightText = formatWeight(toDisplay(weight))
             repsText = "\(reps)"
+            repsRightText = "\(repsRight?.wrappedValue ?? 0)"
             if !measurement.showsWeightField { activeField = .reps }
         }
         .sheet(isPresented: $showPlateCalculator) {
@@ -275,35 +345,67 @@ struct NumberPadSheet: View {
     private func tap(_ digit: String) {
         Haptics.light()
 
-        if activeField == .weight {
+        switch activeField {
+        case .weight:
             if digit == "." && weightText.contains(".") { return }
             if weightText == "0" && digit != "." { weightText = digit }
             else { weightText += digit }
-            if let v = Double(weightText) { weight = toKg(v) }
-        } else {
+            applyWeightText()
+        case .reps:
             if digit == "." { return }
             if repsText == "0" { repsText = digit }
             else { repsText += digit }
             if let v = Int(repsText) { reps = v }
+        case .repsRight:
+            if digit == "." { return }
+            if repsRightText == "0" { repsRightText = digit }
+            else { repsRightText += digit }
+            if let v = Int(repsRightText) { repsRight?.wrappedValue = v }
         }
     }
 
     private func backspace() {
         Haptics.light()
 
-        if activeField == .weight {
+        switch activeField {
+        case .weight:
             if !weightText.isEmpty { weightText.removeLast() }
             if weightText.isEmpty { weightText = "0" }
-            weight = toKg(Double(weightText) ?? 0)
-        } else {
+            applyWeightText()
+        case .reps:
             if !repsText.isEmpty { repsText.removeLast() }
             if repsText.isEmpty { repsText = "0" }
             reps = Int(repsText) ?? 0
+        case .repsRight:
+            if !repsRightText.isEmpty { repsRightText.removeLast() }
+            if repsRightText.isEmpty { repsRightText = "0" }
+            repsRight?.wrappedValue = Int(repsRightText) ?? 0
         }
+    }
+
+    /// The typed number is either the total weight or (barbell) the plates on one side.
+    private func applyWeightText() {
+        let v = Double(weightText) ?? 0
+        weight = perSideMode ? toKg(barDisplay + 2 * v) : toKg(v)
+    }
+
+    private func setPerSide(_ on: Bool) {
+        guard on != perSideMode else { return }
+        perSideMode = on
+        // Re-express the SAME weight in the new way of typing it.
+        let total = toDisplay(weight)
+        weightText = on ? formatWeight(PlateMath.platesPerSide(total: total, bar: barDisplay)) : formatWeight(total)
+        Haptics.light()
     }
 
     private func adjustWeight(_ delta: Double) {
         Haptics.light()
+        if perSideMode {
+            let cur = max(0, (Double(weightText) ?? 0) + delta)
+            weightText = formatWeight(cur)
+            applyWeightText()
+            return
+        }
         let displayVal = max(0, toDisplay(weight) + delta)
         weight = toKg(displayVal)
         weightText = formatWeight(displayVal)
@@ -311,9 +413,25 @@ struct NumberPadSheet: View {
 
     private func adjustReps(_ delta: Int) {
         Haptics.light()
+        if activeField == .repsRight, let right = repsRight {
+            let newVal = max(0, right.wrappedValue + delta)
+            right.wrappedValue = newVal
+            repsRightText = "\(newVal)"
+            return
+        }
         let newVal = max(0, reps + delta)
         reps = newVal
         repsText = "\(newVal)"
+    }
+
+    /// Left reps -> right reps -> log. Two-sided exercises log straight away.
+    private func advanceOrCommit() {
+        if activeField == .reps, hasRight {
+            activeField = .repsRight
+            Haptics.light()
+        } else {
+            commit()
+        }
     }
 
     private func commit() {
@@ -322,16 +440,20 @@ struct NumberPadSheet: View {
         isPresented = false
     }
 
-    private func formatWeight(_ value: Double) -> String {
-        if value.truncatingRemainder(dividingBy: 1) == 0 {
-            return String(format: "%.0f", value)
+    private func modeChip(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(verbatim: title)
+                .font(.pulse(size: 15, weight: .bold))
+                .foregroundColor(selected ? Pulse.textPrimary : Pulse.textSecondary)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(selected ? sessionColor.opacity(0.24) : sessionColor.opacity(0.08))
+                .clipShape(Capsule())
+                .contentShape(Capsule())
         }
-        let oneDecimal = (value * 10).rounded() / 10
-        if abs(value - oneDecimal) < 0.01 {
-            return String(format: "%.1f", value)
-        }
-        return String(format: "%.2f", value)
+        .buttonStyle(PulsePress())
     }
+
+    private func formatWeight(_ value: Double) -> String { WeightUnit.text(value) }
 }
 
 // MARK: - Value Display

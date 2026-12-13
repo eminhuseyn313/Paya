@@ -110,16 +110,14 @@ enum CoachFeedbackEngine {
         }
     }
 
-    static func epley(_ w: Double, _ r: Int) -> Double { w * (1 + Double(r) / 30) }
+    /// One shared formula (a single rep IS the max; reps above 12 are capped). See LoadMath.
+    static func epley(_ w: Double, _ r: Int) -> Double { LoadMath.e1RM(weight: w, reps: r) }
 
-    static func num(_ v: Double) -> String {
-        if v.truncatingRemainder(dividingBy: 1) == 0 { return String(format: "%.0f", v) }
-        let one = (v * 10).rounded() / 10
-        return abs(v - one) < 0.01 ? String(format: "%.1f", v) : String(format: "%.2f", v)
-    }
+    /// "135", "62.5", "22.25". Never "135.0" (a pound value that went through kilograms and back).
+    static func num(_ v: Double) -> String { WeightUnit.text(v) }
 
     static func weightText(_ kg: Double, useLbs: Bool) -> String {
-        useLbs ? "\(num(kg * 2.20462)) \(Tr.t("lbs"))" : "\(num(kg)) \(Tr.t("kg"))"
+        useLbs ? "\(num(kg * WeightUnit.lbPerKg)) \(Tr.t("lbs"))" : "\(num(kg)) \(Tr.t("kg"))"
     }
 
     static func compose(_ headline: String, _ action: String?) -> String {
@@ -360,7 +358,7 @@ enum CoachFeedbackEngine {
             let weights = Set(sets.map { (($0.weightKg * 100).rounded()) })
             setsLine = weights.count == 1
                 ? "\(w(sets[0].weightKg)) × \(reps)"
-                : sets.map { "\($0.reps)×\(num(s.useLbs ? $0.weightKg * 2.20462 : $0.weightKg))" }.joined(separator: ", ")
+                : sets.map { "\($0.reps)×\(num(s.useLbs ? $0.weightKg * WeightUnit.lbPerKg : $0.weightKg))" }.joined(separator: ", ")
         case .bodyweight: setsLine = Tr.f("%@ reps", reps)
         case .timed: setsLine = Tr.f("%@ s", reps)
         }
@@ -370,7 +368,7 @@ enum CoachFeedbackEngine {
         var volumeLine: String?
         var volPct: Double?
         if s.measure == .weighted, vol > 0 {
-            let shown = s.useLbs ? vol * 2.20462 : vol
+            let shown = s.useLbs ? vol * WeightUnit.lbPerKg : vol
             let volText = "\(Int(shown.rounded())) \(Tr.t(s.useLbs ? "lbs" : "kg"))"
             if prevVol > 0 {
                 let pct = (vol - prevVol) / prevVol * 100

@@ -97,6 +97,10 @@ final class WatchConnectivityManager: NSObject {
     var exerciseProgress: String = ""
     var exerciseId: String = ""
     var supersetNote: String? = nil
+    /// One-sided exercises: "Left side now, then Right" (nil for two-sided work).
+    var sideNote: String? = nil
+    /// What the weight number means: "per hand", "total on bar", "stack" (nil when obvious).
+    var loadHint: String? = nil
     /// One-line coaching comment from the phone, shown on the rest screen.
     var coachLine: String? = nil
     var suggestionReason: String? = nil
@@ -509,6 +513,8 @@ final class WatchConnectivityManager: NSObject {
             snapshotRevision += 1   // new exercise/set: drop local weight and rep edits
         }
         supersetNote = context["supersetNote"] as? String
+        sideNote = context["sideNote"] as? String
+        loadHint = context["loadHint"] as? String
         suggestionReason = context["suggestionReason"] as? String
         coachLine = context["coachLine"] as? String
         if let list = context["exerciseList"] as? [[String: Any]] {

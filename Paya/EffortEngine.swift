@@ -331,7 +331,7 @@ enum EffortEngine {
         sessions.reduce(0.0) { total, session in
             total + session.exercises.reduce(0.0) { t, ex in
                 t + ex.sets.filter { $0.isCompleted }
-                    .reduce(0.0) { $0 + ($1.weightKg * Double($1.reps)) }
+                    .reduce(0.0) { $0 + $1.volumeKg }
             }
         }
     }

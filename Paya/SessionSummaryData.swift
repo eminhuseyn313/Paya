@@ -61,7 +61,7 @@ struct SessionSummaryData {
                       includeNext: Bool) -> SessionSummaryData {
         var d = SessionSummaryData()
         let completed = session.exercises.flatMap { $0.sets }.filter { $0.isCompleted }
-        d.volumeKg = completed.reduce(0) { $0 + $1.weightKg * Double($1.reps) }
+        d.volumeKg = completed.reduce(0) { $0 + $1.volumeKg }
         d.totalReps = completed.reduce(0) { $0 + $1.reps }
         d.completedSets = completed.count
         d.rowSets = session.exercises.reduce(0) { $0 + $1.sets.count }
@@ -156,7 +156,7 @@ struct SessionSummaryData {
     private static func prs(for session: TrainingSession, context: ModelContext) -> [PR] {
         func e1rm(_ s: SetLog) -> Double? {
             guard s.isCompleted, s.weightKg > 0, s.reps > 0, s.reps <= 12 else { return nil }
-            return s.weightKg * (1 + Double(s.reps) / 30)
+            return s.e1RMKg
         }
         var out: [PR] = []
         for ex in session.exercises {

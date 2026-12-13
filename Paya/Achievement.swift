@@ -169,7 +169,7 @@ enum AchievementEngine {
     private static func totalVolume(_ sessions: [TrainingSession]) -> Double {
         sessions.reduce(0) { total, session in
             total + session.exercises.reduce(0) { exTotal, log in
-                exTotal + log.sets.filter(\.isCompleted).reduce(0) { $0 + $1.weightKg * Double($1.reps) }
+                exTotal + log.sets.filter(\.isCompleted).reduce(0) { $0 + $1.volumeKg }
             }
         }
     }

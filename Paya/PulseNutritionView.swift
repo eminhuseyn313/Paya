@@ -31,6 +31,7 @@ struct PulseNutritionView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.modelContext) private var modelContext
     @State private var vm = NutritionViewModel()
+    @State private var showQuickAdd = false
     @State private var showManualLogSheet = false
     @State private var showAIImport = false
     @State private var showAzeQuickAdd = false
@@ -150,6 +151,7 @@ struct PulseNutritionView: View {
                 }
             }
         }
+        .sheet(isPresented: $showQuickAdd) { QuickAddView(vm: vm) }
         .sheet(isPresented: $vm.showSearchSheet) { FoodSearchSheet(vm: vm) }
         .sheet(isPresented: $vm.showServingSizeSheet) {
             if let product = vm.selectedProduct { ServingSizeSheet(vm: vm, product: product) }
@@ -198,12 +200,12 @@ struct PulseNutritionView: View {
         appState.pendingNutritionAction = nil
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
             switch action {
-            case .search:   vm.showSearchSheet = true
+            case .search:   showQuickAdd = true
             case .scan:     vm.showBarcodeScanner = true
             case .manual:   showManualLogSheet = true
-            case .describe: if FeatureFlags.externalAI { showDescribeFood = true } else { vm.showSearchSheet = true }
+            case .describe: showQuickAdd = true
             case .label:    showLabelScanner = true
-            case .photo:    if FeatureFlags.externalAI { showPhotoEstimate = true } else { vm.showSearchSheet = true }
+            case .photo:    if FeatureFlags.externalAI { showPhotoEstimate = true } else { showQuickAdd = true }
             }
         }
     }
@@ -302,23 +304,19 @@ struct PulseNutritionView: View {
     private var magicInputBar: some View {
         HStack(spacing: 10) {
             Button {
-                if FeatureFlags.externalAI {
-                    showDescribeFood = true
-                } else {
-                    vm.showSearchSheet = true
-                }
+                showQuickAdd = true
             } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: FeatureFlags.externalAI ? "mic.fill" : "magnifyingglass")
-                        .font(.pulse(size: 17, weight: .semibold))
-                        .foregroundColor(Pulse.ai)
+                    Image(systemName: "plus")
+                        .font(.pulse(size: 17, weight: .bold))
+                        .foregroundColor(Pulse.onFill)
                         .frame(width: 40, height: 40)
-                        .background(Pulse.ai.opacity(0.15), in: Circle())
+                        .background(Pulse.nutrition, in: Circle())
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(FeatureFlags.externalAI ? Tr.t("Describe your meal") : Tr.t("Log food"))
-                            .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                        Text(Tr.t("Add food"))
+                            .font(.pulse(size: 17, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
-                        Text(FeatureFlags.externalAI ? Tr.t("Speak or type what you ate") : Tr.t("Search the food library"))
+                        Text(Tr.t("Type, say it, or tap a picture"))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -329,7 +327,7 @@ struct PulseNutritionView: View {
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .frame(maxWidth: .infinity, minHeight: 56)
-                .pulseSurfaceGlow(color: Pulse.ai, padding: 12)
+                .pulseSurfaceGlow(color: Pulse.nutrition, padding: 12)
             }
             .buttonStyle(PulsePress())
 
@@ -352,7 +350,7 @@ struct PulseNutritionView: View {
                     Label("Scan nutrition label", systemImage: "doc.text.viewfinder")
                 }
                 Button {
-                    vm.showSearchSheet = true
+                    showQuickAdd = true
                 } label: {
                     Label("Search foods", systemImage: "magnifyingglass")
                 }
@@ -401,11 +399,7 @@ struct PulseNutritionView: View {
     }
 
     private func startLogging() {
-        if FeatureFlags.externalAI {
-            showDescribeFood = true
-        } else {
-            vm.showSearchSheet = true
-        }
+        showQuickAdd = true
     }
 
     @ViewBuilder

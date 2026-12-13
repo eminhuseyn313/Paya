@@ -407,7 +407,7 @@ enum GlucoseEngine {
 
             // Total volume
             let volume = session.exercises.reduce(0.0) { total, ex in
-                total + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                total + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
 
             return PreWorkoutCorrelation(

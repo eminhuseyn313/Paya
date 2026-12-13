@@ -46,7 +46,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{bor
 <tr><td>Apple (Sign in with Apple, StoreKit, HealthKit, on-device speech recognition may use Apple servers)</td><td>Authentication token, purchase status; dictated audio if Apple's server-based recognition is used</td><td>When you use those features</td></tr>
 <tr><td>Google (Gemini API), reached through our Supabase server function</td><td>Optional AI features only: summaries of your training, nutrition, sleep and body totals (no name, email or dates); text, recipe links, meal photos or voice recordings you submit for food estimates; questions you ask the AI coach</td><td>Only after you tap Allow in the AI permission dialog and then use an AI feature. Google processes this to produce the answer.</td></tr>
 <tr><td>Open-Meteo (open-meteo.com)</td><td>Your approximate coordinates (no name or account)</td><td>Weather, UV, air quality, pollen, pressure</td></tr>
-<tr><td>OpenFoodFacts, USDA FoodData Central</td><td>Barcode number or food search text</td><td>Food lookup</td></tr>
+<tr><td>Open Food Facts (openfoodfacts.org); USDA FoodData Central, reached through Paya's own server</td><td>Only the barcode number or the food search words you typed, sent with a generic app name. No name, account, email or device ID. A meal you type in Quick Add is read on your phone and sends nothing (speaking uses Apple speech recognition, see the voice section).</td><td>Food lookup</td></tr>
 <tr><td>OpenStreetMap (Nominatim / Overpass)</td><td>Coordinates or place queries</td><td>Location names and nearby outdoor spaces</td></tr>
 <tr><td>GitHub (raw content)</td><td>Your IP address when images load</td><td>Exercise demonstration images</td></tr>
 </table>

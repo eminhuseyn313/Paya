@@ -556,7 +556,7 @@ struct ExerciseCardView: View {
     private var useLbs: Bool { appState.profile.prefersLbs }
     private var unitLabel: String { useLbs ? "lbs" : "kg" }
 
-    private func displayW(_ kg: Double) -> Double { useLbs ? kg * 2.20462 : kg }
+    private func displayW(_ kg: Double) -> Double { useLbs ? kg * WeightUnit.lbPerKg : kg }
 
     private var currentSetIndex: Int? { state.sets.firstIndex { !$0.isCompleted } }
 
@@ -1052,7 +1052,7 @@ struct ExerciseCardView: View {
     @ViewBuilder
     private func progressiveOverloadBadge(prev: TrainViewModel.PreviousExerciseData) -> some View {
         let useLbs = appState.profile.prefersLbs
-        let displayWeight = useLbs ? prev.rawWeightKg * 2.20462 : prev.rawWeightKg
+        let displayWeight = useLbs ? prev.rawWeightKg * WeightUnit.lbPerKg : prev.rawWeightKg
         let weightUnit = useLbs ? "lbs" : "kg"
         let hasProgression = prev.incrementKg > 0
 
@@ -1088,11 +1088,7 @@ struct ExerciseCardView: View {
         .clipShape(Capsule())
     }
 
-    private func formatWeight(_ w: Double) -> String {
-        w.truncatingRemainder(dividingBy: 1) == 0
-            ? String(format: "%.0f", w)
-            : String(format: "%.1f", w)
-    }
+    private func formatWeight(_ w: Double) -> String { WeightUnit.text(w) }
 }
 
 // MARK: - Set table layout
@@ -1139,7 +1135,7 @@ struct SetRowView: View {
     }
 
     private func displayWeight(_ kg: Double) -> Double {
-        useLbs ? kg * 2.20462 : kg
+        useLbs ? kg * WeightUnit.lbPerKg : kg
     }
 
     private var setTypeLabel: String {
@@ -1194,8 +1190,9 @@ struct SetRowView: View {
               showsWeight,
               setState.weightKg > 0,
               let pw = previousWeight else { return false }
-        let currentE1RM = setState.weightKg * (1 + Double(setState.reps) / 30.0)
-        let prevE1RM = pw * (1 + Double(previousReps ?? 1) / 30.0)
+        if exercise.loadProfile.isAssisted { return setState.weightKg < pw }
+        let currentE1RM = LoadMath.e1RM(weight: setState.weightKg, reps: setState.reps)
+        let prevE1RM = LoadMath.e1RM(weight: pw, reps: previousReps ?? 1)
         return currentE1RM > prevE1RM
     }
 
@@ -1210,14 +1207,10 @@ struct SetRowView: View {
     private var isUpcoming: Bool { vm.isSessionActive && !setState.isCompleted && !isNextSetToLog }
 
     /// One tap = one plate pair: 2.5 kg / 5 lb (1 kg / 2 lb per hand for dumbbells).
-    private var stepKg: Double {
-        if exercise.isDualWeighted { return useLbs ? 0.9072 : 1.0 }
-        return useLbs ? 2.2680 : 2.5
-    }
+    private var stepKg: Double { WeightUnit.stepKg(useLbs: useLbs, perHand: exercise.isDualWeighted) }
 
     private var stepLabel: String {
-        let v = exercise.isDualWeighted ? (useLbs ? 2.0 : 1.0) : (useLbs ? 5.0 : 2.5)
-        return v.truncatingRemainder(dividingBy: 1) == 0 ? "\(Int(v))" : String(format: "%.1f", v)
+        WeightUnit.text(WeightUnit.display(stepKg, useLbs: useLbs))
     }
 
     private func nudgeWeight(_ dir: Double) {
@@ -1641,17 +1634,7 @@ struct SetRowView: View {
         }
     }
 
-    private func formatWeight(_ value: Double) -> String {
-        if value.truncatingRemainder(dividingBy: 1) == 0 {
-            return String(format: "%.0f", value)
-        }
-        // Show one decimal for .5 increments, two for .25/.75
-        let oneDecimal = (value * 10).rounded() / 10
-        if abs(value - oneDecimal) < 0.01 {
-            return String(format: "%.1f", value)
-        }
-        return String(format: "%.2f", value)
-    }
+    private func formatWeight(_ value: Double) -> String { WeightUnit.text(value) }
 }
 
 // MARK: - Live set stats text (shared by the live rows and the table rows)
@@ -1660,8 +1643,8 @@ enum SetStatText {
     /// Epley estimate (Epley, 1985), shown only for 2-12 rep sets with a load.
     static func estimatedOneRM(weightKg: Double, reps: Int, showsWeight: Bool, useLbs: Bool) -> String? {
         guard showsWeight, weightKg > 0, reps > 1, reps <= 12 else { return nil }
-        let rm = weightKg * (1 + Double(reps) / 30.0)
-        let shown = useLbs ? rm * 2.20462 : rm
+        let rm = LoadMath.e1RM(weight: weightKg, reps: reps)
+        let shown = WeightUnit.display(rm, useLbs: useLbs)
         return Tr.f("Est. 1RM %@", "\(String(format: "%.0f", shown)) \(useLbs ? "lbs" : "kg")")
     }
 
@@ -1698,6 +1681,7 @@ struct LiveSetView: View {
     @State private var showPad = false
     @State private var padWeight: Double = 0
     @State private var padReps: Int = 0
+    @State private var padRepsRight: Int = 0
     @State private var showWhy = false
     @State private var rpeOpen = false
     @State private var showHistory = false
@@ -1705,20 +1689,30 @@ struct LiveSetView: View {
     private var useLbs: Bool { appState.profile.prefersLbs }
     private var showsWeight: Bool { vm.showsWeightField(for: exercise) }
     private var unit: String { useLbs ? "lbs" : "kg" }
-    private func displayWeight(_ kg: Double) -> Double { useLbs ? kg * 2.20462 : kg }
+    private func displayWeight(_ kg: Double) -> Double { WeightUnit.display(kg, useLbs: useLbs) }
     private var valueText: String {
-        LiveFormat.setValue(weightKg: setState.weightKg, reps: setState.reps, exercise: exercise, vm: vm, useLbs: useLbs)
+        LiveFormat.setValue(weightKg: setState.weightKg, reps: setState.reps, repsRight: setState.repsRight,
+                            exercise: exercise, vm: vm, useLbs: useLbs)
     }
+    private var isOneSided: Bool { exercise.isUnilateral }
+    /// One-sided: the side the next Log belongs to (nil for two-sided work or a finished set).
+    private var activeSide: BodySide? { vm.currentSide(exerciseId: exercise.id, setIndex: setIndex) }
+    /// Reps shown in the big stepper: the active side for one-sided work, else plain reps.
+    private var activeReps: Int {
+        guard isOneSided, let side = activeSide else { return setState.reps }
+        return side == .left ? setState.reps : setState.repsRight
+    }
+    /// Left and right reps with the weaker side used for records and the 1RM estimate.
+    private var recordReps: Int {
+        isOneSided ? UnilateralFlow.progressionReps(left: setState.reps, right: setState.repsRight) : setState.reps
+    }
+    private var isAssistedLift: Bool { exercise.loadProfile.isAssisted }
     private var previous: TrainViewModel.PreviousExerciseData? { vm.previousData(for: exercise) }
 
     // One tap = one plate pair: 2.5 kg / 5 lb (1 kg / 2 lb per hand for dumbbells).
-    private var stepKg: Double {
-        if exercise.isDualWeighted { return useLbs ? 0.9072 : 1.0 }
-        return useLbs ? 2.2680 : 2.5
-    }
+    private var stepKg: Double { WeightUnit.stepKg(useLbs: useLbs, perHand: exercise.isDualWeighted) }
     private var stepLabel: String {
-        let v = exercise.isDualWeighted ? (useLbs ? 2.0 : 1.0) : (useLbs ? 5.0 : 2.5)
-        return v.truncatingRemainder(dividingBy: 1) == 0 ? "\(Int(v))" : String(format: "%.1f", v)
+        WeightUnit.text(WeightUnit.display(stepKg, useLbs: useLbs))
     }
     private func nudgeWeight(_ dir: Double) {
         let new = max(0, ((setState.weightKg + dir * stepKg) * 1000).rounded() / 1000)
@@ -1726,7 +1720,21 @@ struct LiveSetView: View {
         Haptics.light()
     }
     private func nudgeReps(_ dir: Int) {
-        vm.updateReps(exerciseId: exercise.id, setIndex: setIndex, reps: max(0, setState.reps + dir))
+        guard isOneSided, let side = activeSide else {
+            vm.updateReps(exerciseId: exercise.id, setIndex: setIndex, reps: max(0, setState.reps + dir))
+            Haptics.light()
+            return
+        }
+        let old = side == .left ? setState.reps : setState.repsRight
+        let other = side == .left ? setState.repsRight : setState.reps
+        let new = max(0, old + dir)
+        func write(_ s: BodySide, _ v: Int) {
+            if s == .left { vm.updateReps(exerciseId: exercise.id, setIndex: setIndex, reps: v) }
+            else { vm.updateRepsRight(exerciseId: exercise.id, setIndex: setIndex, reps: v) }
+        }
+        write(side, new)
+        // Both sides still on the same target and nothing logged yet: the other side follows.
+        if setState.sidesDone == 0, other == old { write(side.other, new) }
         Haptics.light()
     }
 
@@ -1742,6 +1750,7 @@ struct LiveSetView: View {
     private func openPad() {
         padWeight = setState.weightKg
         padReps = setState.reps
+        padRepsRight = setState.repsRight
         showPad = true
         Haptics.light()
     }
@@ -1781,24 +1790,29 @@ struct LiveSetView: View {
         .sheet(isPresented: $showPad, onDismiss: {
             vm.updateWeight(exerciseId: exercise.id, setIndex: setIndex, weight: padWeight)
             vm.updateReps(exerciseId: exercise.id, setIndex: setIndex, reps: padReps)
+            if isOneSided { vm.updateRepsRight(exerciseId: exercise.id, setIndex: setIndex, reps: padRepsRight) }
         }) {
             NumberPadSheet(
                 isPresented: $showPad,
                 weight: $padWeight,
                 reps: $padReps,
+                repsRight: isOneSided ? $padRepsRight : nil,
                 setNumber: setState.setNumber,
                 totalSets: exercise.sets,
                 exerciseName: exercise.name,
                 sessionColor: sessionColor,
                 measurement: exercise.measurement,
+                loadProfile: exercise.loadProfile,
                 previousWeight: previous?.rawWeightKg,
                 previousReps: previous?.reps,
                 onComplete: {
                     vm.updateWeight(exerciseId: exercise.id, setIndex: setIndex, weight: padWeight)
                     vm.updateReps(exerciseId: exercise.id, setIndex: setIndex, reps: padReps)
+                    if isOneSided { vm.updateRepsRight(exerciseId: exercise.id, setIndex: setIndex, reps: padRepsRight) }
                     if !setState.isCompleted {
+                        // The pad holds BOTH sides, so Log Set finishes the whole set.
                         vm.logSetWithRest(exerciseId: exercise.id, setIndex: setIndex, exercise: exercise,
-                                          color: sessionColor, profile: appState.profile)
+                                          color: sessionColor, profile: appState.profile, bothSides: true)
                     }
                 }
             )
@@ -1808,10 +1822,12 @@ struct LiveSetView: View {
     // MARK: Completed: one collapsed line
 
     private var isPR: Bool {
-        guard showsWeight, setState.weightKg > 0, let pw = previous?.rawWeightKg, pw > 0 else { return false }
-        let cur = setState.weightKg * (1 + Double(setState.reps) / 30.0)
-        let prev = pw * (1 + Double(previous?.reps ?? 1) / 30.0)
-        return cur > prev
+        guard showsWeight, setState.isCompleted, !setState.isWarmup, setState.weightKg > 0,
+              let pw = previous?.rawWeightKg, pw > 0 else { return false }
+        // Assisted lifts: LESS help is the record. Others: a higher estimated max.
+        // One-sided sets compare the weaker side.
+        return LoadMath.isPR(weight: setState.weightKg, reps: recordReps,
+                             prevWeight: pw, prevReps: previous?.reps ?? 1, assisted: isAssistedLift)
     }
 
     private var doneRow: some View {
@@ -1860,7 +1876,7 @@ struct LiveSetView: View {
                                     .foregroundColor(Pulse.textTertiary)
                             }
                             Spacer(minLength: 4)
-                            if let est = SetStatText.estimatedOneRM(weightKg: setState.weightKg, reps: setState.reps, showsWeight: showsWeight, useLbs: useLbs) {
+                            if let est = SetStatText.estimatedOneRM(weightKg: setState.weightKg, reps: recordReps, showsWeight: showsWeight && !isAssistedLift, useLbs: useLbs) {
                                 Text(verbatim: est)
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textSecondary)
@@ -1934,18 +1950,83 @@ struct LiveSetView: View {
     // MARK: Current: the hero
 
     private var lastTimeLine: String? {
-        let fmtPrev: (Double, Int) -> String = { kg, reps in
-            LiveFormat.setValue(weightKg: kg, reps: reps, exercise: exercise, vm: vm, useLbs: useLbs)
+        let fmtPrev: (Double, Int, Int) -> String = { kg, reps, right in
+            LiveFormat.setValue(weightKg: kg, reps: reps, repsRight: right, exercise: exercise, vm: vm, useLbs: useLbs)
         }
         // Set 2+: say so plainly when this set simply copies the one above.
         if setIndex > 0, let above = vm.exerciseStates[exercise.id]?.sets[setIndex - 1], above.isCompleted,
-           abs(above.weightKg - setState.weightKg) < 0.001, above.reps == setState.reps {
-            return Tr.f("Same as set %d: %@", setIndex, fmtPrev(above.weightKg, above.reps))
+           abs(above.weightKg - setState.weightKg) < 0.001, above.reps == setState.reps,
+           above.repsRight == setState.repsRight {
+            return Tr.f("Same as set %d: %@", setIndex, fmtPrev(above.weightKg, above.reps, above.repsRight))
         }
         if let prev = previous, prev.rawWeightKg > 0 || prev.reps > 0 {
-            return Tr.f("Last time: %@", fmtPrev(prev.rawWeightKg, prev.reps))
+            return Tr.f("Last time: %@", fmtPrev(prev.rawWeightKg, prev.reps, prev.repsRight))
         }
         return showsWeight ? Tr.t("First time: start light and find your working weight") : nil
+    }
+
+    // MARK: One side at a time (left / right chips)
+
+    private var weightCaption: String {
+        var parts = [unit]
+        if let hint = LoadHintText.short(for: exercise.loadProfile, cable: ExerciseSetupStore.pulley(for: exercise.name)) {
+            parts.append(hint)
+        }
+        parts.append("±\(stepLabel)")
+        return parts.joined(separator: " · ")
+    }
+
+    private func sideIsDone(_ side: BodySide) -> Bool {
+        guard let st = vm.exerciseStates[exercise.id] else { return false }
+        return setState.sidesDone >= 1 && side == st.firstSide
+    }
+
+    private func tapSide(_ side: BodySide) {
+        guard let st = vm.exerciseStates[exercise.id] else { return }
+        if setState.sidesDone == 0, side != st.firstSide {
+            vm.setFirstSide(exerciseId: exercise.id, side: side)      // start with this side instead
+        } else if setState.sidesDone == 1, side == st.firstSide {
+            vm.undoFirstSide(exerciseId: exercise.id, setIndex: setIndex)   // first side was a mistake
+        }
+        Haptics.light()
+    }
+
+    private func sideChip(_ side: BodySide) -> some View {
+        let reps = side == .left ? setState.reps : setState.repsRight
+        let done = sideIsDone(side)
+        let active = activeSide == side
+        let icon = done ? "checkmark.circle.fill" : (active ? "circle.inset.filled" : "circle")
+        return Button { tapSide(side) } label: {
+            HStack(spacing: 6) {
+                Image(systemName: icon).font(.pulse(size: 15, weight: .bold))
+                Text(verbatim: "\(vm.sideName(side)) · \(reps)")
+                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .foregroundColor(active || done ? Pulse.textPrimary : Pulse.textSecondary)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(active ? sessionColor.opacity(0.24) : sessionColor.opacity(0.08))
+            .clipShape(Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityLabel(Tr.f("%@ side, %lld reps", vm.sideName(side), reps))
+        .accessibilityValue(done ? Tr.t("Done") : (active ? Tr.t("Next") : ""))
+    }
+
+    private var repsCaption: String {
+        let unitWord = exercise.measurement == .timed ? Tr.t("SEC").lowercased() : Tr.t("reps")
+        if isOneSided, let side = activeSide { return "\(vm.sideName(side)) · \(unitWord) · ±1" }
+        return "\(unitWord) · ±1"
+    }
+
+    private var sideChips: some View {
+        HStack(spacing: 8) {
+            sideChip(.left)
+            sideChip(.right)
+        }
     }
 
     private func circleButton(_ icon: String, a11y: String, action: @escaping () -> Void) -> some View {
@@ -2018,17 +2099,19 @@ struct LiveSetView: View {
                 }
             }
 
+            if isOneSided { sideChips }
+
             if showsWeight {
                 bigStepper(
                     value: LiveFormat.number(displayWeight(setState.weightKg)),
-                    caption: exercise.isDualWeighted ? "\(unit) · \(Tr.t("per hand")) · ±\(stepLabel)" : "\(unit) · ±\(stepLabel)",
+                    caption: weightCaption,
                     minusLabel: Tr.f("Decrease weight by %@", stepLabel),
                     plusLabel: Tr.f("Increase weight by %@", stepLabel),
                     onMinus: { nudgeWeight(-1) }, onPlus: { nudgeWeight(1) })
             }
             bigStepper(
-                value: "\(setState.reps)",
-                caption: exercise.measurement == .timed ? "\(Tr.t("SEC").lowercased()) · ±1" : "\(Tr.t("reps")) · ±1",
+                value: "\(activeReps)",
+                caption: repsCaption,
                 minusLabel: Tr.t("Decrease reps by 1"),
                 plusLabel: Tr.t("Increase reps by 1"),
                 onMinus: { nudgeReps(-1) }, onPlus: { nudgeReps(1) })
@@ -2108,6 +2191,7 @@ struct LiveSetView: View {
 
 struct ExerciseMoreSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppState.self) private var appState
     var vm: TrainViewModel
     var exercise: ExerciseDefinition
     var sessionColor: Color
@@ -2179,6 +2263,84 @@ struct ExerciseMoreSheet: View {
         }
         .buttonStyle(PulsePress())
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// How this exercise is loaded: one side at a time, which side first, cable pulley, extra weight.
+    @ViewBuilder
+    private var loadSetupCard: some View {
+        let profile = exercise.loadProfile
+        let name = exercise.name
+        let showPulley = profile.equipment == .cable
+        let showAdds = profile.equipment == .bodyweight && !profile.isAssisted
+        card("HOW YOU LOAD IT") {
+            if let line = LoadHintText.sentence(for: profile,
+                                                cable: ExerciseSetupStore.pulley(for: name),
+                                                useLbs: appState.profile.prefersLbs) {
+                Text(verbatim: line)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Toggle("One side at a time", isOn: Binding(
+                get: { ExerciseSetupStore.isUnilateral(name: name) },
+                set: { vm.setUnilateral(exerciseId: exercise.id, on: $0) }
+            ))
+            .font(.pulse(.bodySm))
+            .frame(minHeight: 44)
+            if ExerciseSetupStore.isUnilateral(name: name) {
+                HStack(spacing: 8) {
+                    ForEach([BodySide.left, BodySide.right], id: \.rawValue) { side in
+                        let selected = ExerciseSetupStore.firstSide(for: name) == side
+                        Button {
+                            vm.setFirstSide(exerciseId: exercise.id, side: side)
+                            Haptics.light()
+                        } label: {
+                            Text(verbatim: Tr.f("Start with %@", Tr.t(side == .left ? "Left" : "Right")))
+                                .font(.pulse(size: 13, weight: selected ? .bold : .semibold))
+                                .foregroundColor(selected ? Pulse.onFill : Pulse.text(on: sessionColor))
+                                .minimumScaleFactor(0.7)
+                                .lineLimit(1)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .background(selected ? sessionColor : sessionColor.opacity(0.12))
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                        }
+                        .buttonStyle(PulsePress())
+                        .accessibilityAddTraits(selected ? .isSelected : [])
+                    }
+                }
+            }
+            if showPulley {
+                Text("Cable pulley")
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
+                HStack(spacing: 8) {
+                    ForEach([CablePulley.oneToOne, CablePulley.twoToOne], id: \.rawValue) { ratio in
+                        let selected = ExerciseSetupStore.pulley(for: name) == ratio
+                        Button {
+                            vm.setPulley(exerciseId: exercise.id, ratio: ratio)
+                            Haptics.light()
+                        } label: {
+                            Text(verbatim: ratio == .oneToOne ? "1:1" : "2:1")
+                                .font(.pulse(size: 13, weight: selected ? .bold : .semibold))
+                                .foregroundColor(selected ? Pulse.onFill : Pulse.text(on: sessionColor))
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .background(selected ? sessionColor : sessionColor.opacity(0.12))
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                        }
+                        .buttonStyle(PulsePress())
+                        .accessibilityAddTraits(selected ? .isSelected : [])
+                    }
+                }
+            }
+            if showAdds {
+                Toggle("I add extra weight (belt, vest)", isOn: Binding(
+                    get: { ExerciseSetupStore.addsWeight(name: name) },
+                    set: { vm.setAddsWeight(exerciseId: exercise.id, on: $0) }
+                ))
+                .font(.pulse(.bodySm))
+                .frame(minHeight: 44)
+            }
+        }
     }
 
     var body: some View {
@@ -2267,6 +2429,9 @@ struct ExerciseMoreSheet: View {
                             }
                         }
                     }
+
+                    // Equipment, sides, pulley
+                    loadSetupCard
 
                     // Order + superset
                     card("ORDER") {

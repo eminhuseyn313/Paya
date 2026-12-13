@@ -44,7 +44,7 @@ struct StrengthStandardsCard: View {
                 let normalized = log.exerciseName.lowercased()
                 guard targetNames.contains(normalized) || isCompoundMatch(normalized) else { continue }
                 for set in log.sets where set.isCompleted && set.weightKg > 0 {
-                    let e1rm = set.weightKg * (1 + Double(set.reps) / 30.0)
+                    let e1rm = set.e1RMKg
                     let key = canonicalName(normalized)
                     if e1rm > (best[key] ?? 0) {
                         best[key] = e1rm
@@ -171,7 +171,7 @@ private struct StandardRow: View {
     let useLbs: Bool
 
     private var unit: String { useLbs ? "lbs" : "kg" }
-    private func disp(_ kg: Double) -> Double { useLbs ? kg * 2.20462 : kg }
+    private func disp(_ kg: Double) -> Double { useLbs ? kg * WeightUnit.lbPerKg : kg }
 
     /// 0…1 progress toward the next level (1 when already Elite).
     private var progressToNext: Double {

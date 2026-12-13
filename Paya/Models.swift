@@ -100,6 +100,16 @@ class ExerciseLog {
     var cableAttachment: String? = nil   // e.g. "rope", "straight_bar"
     var cablePosition: String? = nil     // e.g. "high", "mid", "low"
 
+    /// How the exercise was set up when it was logged. All new fields have defaults,
+    /// so existing stores open unchanged (SwiftData lightweight migration).
+    /// "" = unknown (old data): the maths then guesses from the exercise name.
+    var equipmentRaw: String = ""      // LoadEquipment.rawValue
+    var loadEntryRaw: String = ""      // LoadEntry.rawValue: what the typed weight means
+    /// One side at a time: each set holds left reps (reps) AND right reps (repsRight).
+    var isUnilateral: Bool = false
+    /// 1 = cable pulley 1:1, 0.5 = 2:1 pulley (half of the stack reaches you).
+    var cableFactor: Double = 1.0
+
     @Relationship(deleteRule: .cascade)
     var sets: [SetLog] = []
 
@@ -139,6 +149,14 @@ class SetLog {
     var restBeforeSeconds: Int? = nil
     /// When the set was marked done (lets the heart-rate timeline show where each set happened). Nil for older data.
     var completedAt: Date? = nil
+    /// Warm-up sets never count in volume, records or progression. (Older sets: false.)
+    var isWarmUp: Bool = false
+    /// "", "warmup", "drop", "amrap". Informational; only isWarmUp changes the maths.
+    var setTypeRaw: String = ""
+    /// One-sided sets: reps = LEFT side, repsRight = RIGHT side. 0 for two-sided sets.
+    var repsRight: Int = 0
+    /// Body weight (kg) when the set was logged. Needed for pull-ups, dips and assisted moves. 0 = unknown.
+    var bodyKg: Double = 0
 
     @Relationship(inverse: \ExerciseLog.sets)
     var exercise: ExerciseLog?

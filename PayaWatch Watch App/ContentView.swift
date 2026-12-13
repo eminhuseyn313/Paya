@@ -1109,6 +1109,20 @@ private struct LogSetPage: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
             }
+            if let side = wc.sideNote {
+                Text(side)
+                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                    .foregroundColor(color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            if let hint = wc.loadHint {
+                Text(hint)
+                    .font(.pulse(size: 13, weight: .medium, design: .rounded))
+                    .foregroundColor(WatchPulse.textTertiary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
             if let note = wc.supersetNote {
                 Text(note)
                     .font(.pulse(size: 13, weight: .semibold, design: .rounded))

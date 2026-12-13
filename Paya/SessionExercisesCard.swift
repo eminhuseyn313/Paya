@@ -64,9 +64,8 @@ struct SetRowsView: View {
     }
 
     static func text(_ s: SetLog, useLbs: Bool) -> String {
-        guard s.weightKg > 0 else { return Tr.f("%lld reps", s.reps) }
-        let w = ((useLbs ? s.weightKg * 2.20462 : s.weightKg) * 10).rounded() / 10
-        let ws = w == w.rounded() ? String(Int(w)) : String(format: "%.1f", w)
-        return "\(ws) \(Tr.t(useLbs ? "lbs" : "kg")) × \(s.reps)"
+        let repsPart = s.repsText
+        guard s.weightKg > 0 else { return Tr.f("%lld reps", s.totalReps) }
+        return "\(WeightUnit.text(kg: s.weightKg, useLbs: useLbs)) \(Tr.t(useLbs ? "lbs" : "kg")) × \(repsPart)"
     }
 }

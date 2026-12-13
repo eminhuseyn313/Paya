@@ -70,7 +70,7 @@ class ProgressViewModel {
             let volume = sessions.reduce(0.0) { total, session in
                 total + session.exercises.reduce(0.0) { exTotal, ex in
                     exTotal + ex.sets.filter { $0.isCompleted }.reduce(0.0) {
-                        $0 + ($1.weightKg * Double($1.reps))
+                        $0 + $1.volumeKg
                     }
                 }
             }

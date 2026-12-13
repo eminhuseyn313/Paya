@@ -50,7 +50,7 @@ enum WeeklyReviewEngine {
         func volume(_ s: [TrainingSession]) -> Double {
             s.reduce(0) { acc, session in
                 acc + session.exercises.reduce(0) { a, ex in
-                    a + ex.sets.filter(\.isCompleted).reduce(0) { $0 + $1.weightKg * Double($1.reps) }
+                    a + ex.sets.filter(\.isCompleted).reduce(0) { $0 + $1.volumeKg }
                 }
             }
         }
@@ -63,7 +63,7 @@ enum WeeklyReviewEngine {
                 color: Pulse.energy))
             if vol > 0 {
                 let useLbs = profile.prefersLbs
-                let shown = vol * (useLbs ? 2.20462 : 1)
+                let shown = vol * (useLbs ? WeightUnit.lbPerKg : 1)
                 rows.append(.init(
                     icon: "scalemass.fill", title: "Weight lifted",
                     value: "\(Int(shown).formatted()) \(Tr.t(useLbs ? "lb" : "kg"))",
@@ -132,8 +132,8 @@ enum WeeklyReviewEngine {
             let useLbs = profile.prefersLbs
             rows.append(.init(
                 icon: "scalemass", title: "Weight",
-                value: String(format: "%.1f %@", latest.weightKg * (useLbs ? 2.20462 : 1), Tr.t(useLbs ? "lb" : "kg")),
-                detail: Tr.f("%+.1f %@ vs last week", d * (useLbs ? 2.20462 : 1), Tr.t(useLbs ? "lb" : "kg")),
+                value: String(format: "%.1f %@", latest.weightKg * (useLbs ? WeightUnit.lbPerKg : 1), Tr.t(useLbs ? "lb" : "kg")),
+                detail: Tr.f("%+.1f %@ vs last week", d * (useLbs ? WeightUnit.lbPerKg : 1), Tr.t(useLbs ? "lb" : "kg")),
                 color: Pulse.hydration))
         }
 

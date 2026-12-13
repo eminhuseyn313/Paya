@@ -18,8 +18,9 @@ enum SessionVerdictBuilder {
             .compactMap { e in
                 let sets = e.sets
                     .sorted { $0.setNumber < $1.setNumber }
-                    .filter { $0.isCompleted && $0.reps > 0 }
-                    .map { SessionVerdictEngine.SetSnap(weightKg: $0.weightKg, reps: $0.reps, rpe: $0.rpe) }
+                    .filter { $0.isCompleted && $0.reps > 0 && $0.countsAsWork }
+                    .map { SessionVerdictEngine.SetSnap(weightKg: $0.weightKg, reps: $0.totalReps, rpe: $0.rpe,
+                                                        volumeKg: $0.volumeKg, e1RMKg: $0.e1RMKg) }
                 return sets.isEmpty ? nil : SessionVerdictEngine.ExerciseSnap(
                     name: e.exerciseName, muscleGroup: e.muscleGroup, sets: sets)
             }
@@ -45,8 +46,9 @@ enum SessionVerdictBuilder {
                 name: st.definition.name,
                 muscleGroup: st.definition.muscleGroup,
                 sets: st.sets.sorted { $0.setNumber < $1.setNumber }
-                    .filter { $0.isCompleted && $0.reps > 0 }
-                    .map { SessionVerdictEngine.SetSnap(weightKg: $0.weightKg, reps: $0.reps, rpe: $0.rpe) })
+                    .filter { $0.isCompleted && $0.reps > 0 && !$0.isWarmup }
+                    .map { SessionVerdictEngine.SetSnap(weightKg: $0.weightKg, reps: $0.reps, rpe: $0.rpe,
+                                                        volumeKg: vm.setVolume($0, definition: st.definition)) })
         }
         let series = vm.currentHRSeries
         let samples = series.samples

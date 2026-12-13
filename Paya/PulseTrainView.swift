@@ -1069,7 +1069,7 @@ struct VolumeVsLastRow: View {
     var vm: TrainViewModel
 
     private func fmt(_ kg: Double) -> String {
-        let v = appState.profile.prefersLbs ? kg * 2.20462 : kg
+        let v = appState.profile.prefersLbs ? kg * WeightUnit.lbPerKg : kg
         if v >= 1000 { return String(format: "%.1f %@", v / 1000, appState.profile.prefersLbs ? "klbs" : "t") }
         return String(format: "%.0f %@", v, appState.profile.prefersLbs ? "lbs" : "kg")
     }

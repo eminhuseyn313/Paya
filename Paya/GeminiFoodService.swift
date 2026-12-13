@@ -58,6 +58,10 @@ enum GeminiFoodService {
     enum ServiceError: LocalizedError {
         case noAPIKey
         case noConsent
+        /// Google said the free allowance is used up (HTTP 429), on both models we try.
+        case quotaExhausted
+        /// Paya's own daily cap on AI food calls (protects a free Gemini allowance).
+        case dailyLimit
         case requestFailed(String)
         case unparseable
 
@@ -65,6 +69,8 @@ enum GeminiFoodService {
             switch self {
             case .noAPIKey: return Tr.t("Add a free Gemini API key in Settings to use this.")
             case .noConsent: return Tr.t("Enable \"Allow External AI\" in Settings before using cloud-based food estimation.")
+            case .quotaExhausted: return Tr.t("The free AI allowance is used up for now. Quick Add still works and costs nothing: type what you ate.")
+            case .dailyLimit: return Tr.t("You have used today's AI food estimates. Quick Add is free: type what you ate.")
             case .requestFailed(let detail): return Tr.f("Gemini request failed: %@", detail)
             case .unparseable: return Tr.t("Couldn't read a food estimate from the response — try rephrasing.")
             }
@@ -75,6 +81,37 @@ enum GeminiFoodService {
     private static func requireConsent() throws {
         guard UserDefaults.standard.bool(forKey: "hasConsentedToExternalAI") else {
             throw ServiceError.noConsent
+        }
+    }
+
+    // MARK: Cost control (free Gemini allowance is small)
+    //  1. same text asked before -> answered from the phone, no call
+    //  2. Paya's own cap of 10 AI food calls per day
+    //  3. on HTTP 429 try the lighter "flash-lite" model once (it has its own allowance)
+    //  4. still 429 -> calm message that points to free Quick Add
+
+    static let dailyCap = 10
+    private static var dayKey: String { "paya_ai_food_calls_" + String(Int(Date().timeIntervalSince1970 / 86_400)) }
+
+    static var dailyLimitReached: Bool { UserDefaults.standard.integer(forKey: dayKey) >= dailyCap }
+
+    private static func recordUse() {
+        let k = dayKey
+        UserDefaults.standard.set(UserDefaults.standard.integer(forKey: k) + 1, forKey: k)
+    }
+
+    private enum AnswerCache {
+        static let key = "paya_ai_food_answers_v1"
+        static func norm(_ text: String) -> String { TextFold.words(text).joined(separator: " ") }
+        static func get(_ text: String) -> Data? {
+            let all = UserDefaults.standard.dictionary(forKey: key) as? [String: Data]
+            return all?[norm(text)]
+        }
+        static func set(_ text: String, _ data: Data) {
+            var all = (UserDefaults.standard.dictionary(forKey: key) as? [String: Data]) ?? [:]
+            if all.count >= 30, let first = all.keys.first { all[first] = nil }
+            all[norm(text)] = data
+            UserDefaults.standard.set(all, forKey: key)
         }
     }
 
@@ -90,6 +127,8 @@ enum GeminiFoodService {
         guard !description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw ServiceError.unparseable
         }
+        if let cached = AnswerCache.get(description), let est = try? parseEstimate(from: cached) { return est }
+        guard !dailyLimitReached else { throw ServiceError.dailyLimit }
 
         let system = """
         You are a nutrition estimation assistant. Given a free-text food description \
@@ -135,7 +174,10 @@ enum GeminiFoodService {
 
         let (data, response) = try await performWithRetry(request)
         try Self.checkResponse(response, data: data)
-        return try parseEstimate(from: data)
+        let result = try parseEstimate(from: data)
+        AnswerCache.set(description, data)
+        recordUse()
+        return result
     }
 
     /// Same estimate, from a photo of the plate instead of a typed
@@ -146,6 +188,7 @@ enum GeminiFoodService {
     static func estimateFromImage(_ imageData: Data, apiKey: String, userComment: String? = nil) async throws -> Estimate {
         try requireConsent()
         guard !apiKey.isEmpty else { throw ServiceError.noAPIKey }
+        guard !dailyLimitReached else { throw ServiceError.dailyLimit }
 
         let system = """
         You are a nutrition estimation assistant. Given a photo of a plate or \
@@ -196,7 +239,9 @@ enum GeminiFoodService {
 
         let (data, response) = try await performWithRetry(request)
         try Self.checkResponse(response, data: data)
-        return try parseEstimate(from: data)
+        let result = try parseEstimate(from: data)
+        recordUse()
+        return result
     }
 
     /// Transcribes a short recorded audio clip in whatever language was
@@ -262,7 +307,12 @@ enum GeminiFoodService {
             do {
                 let (data, response) = try await URLSession.shared.data(for: request)
                 let status = (response as? HTTPURLResponse)?.statusCode ?? 200
-                if status == 503 || status == 429, attempt < maxAttempts - 1 {
+                if status == 429, let lite = liteFallback(for: request) {
+                    // The free allowance of this model is used up. The lighter model has its own allowance.
+                    let (d2, r2) = try await URLSession.shared.data(for: lite)
+                    return (d2, r2)
+                }
+                if status == 503, attempt < maxAttempts - 1 {
                     let backoff = pow(2.0, Double(attempt)) // 1s, 2s, 4s
                     try? await Task.sleep(nanoseconds: UInt64(backoff * 1_000_000_000))
                     continue
@@ -279,6 +329,14 @@ enum GeminiFoodService {
         throw ServiceError.requestFailed(lastError?.localizedDescription ?? Tr.t("unknown network error"))
     }
 
+    private static func liteFallback(for request: URLRequest) -> URLRequest? {
+        guard let url = request.url, url.absoluteString.contains("gemini-flash-latest"),
+              let lite = URL(string: url.absoluteString.replacingOccurrences(of: "gemini-flash-latest", with: "gemini-flash-lite-latest")) else { return nil }
+        var copy = request
+        copy.url = lite
+        return copy
+    }
+
     private static func checkResponse(_ response: URLResponse, data: Data) throws {
         guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
@@ -290,7 +348,7 @@ enum GeminiFoodService {
                 throw ServiceError.requestFailed("invalid API key (HTTP \(status))" + (serverDetail.map { " — \($0)" } ?? ""))
             }
             if status == 429 {
-                throw ServiceError.requestFailed("rate limited (HTTP 429)" + (serverDetail.map { " — \($0)" } ?? Tr.t(" — try again shortly")))
+                throw ServiceError.quotaExhausted
             }
             throw ServiceError.requestFailed("HTTP \(status)" + (serverDetail.map { " — \($0)" } ?? ""))
         }

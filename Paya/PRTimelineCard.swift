@@ -67,11 +67,11 @@ struct PRTimelineCard: View {
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                                 HStack(spacing: 8) {
-                                    let w = useLbs ? event.weightKg * 2.20462 : event.weightKg
+                                    let w = useLbs ? event.weightKg * WeightUnit.lbPerKg : event.weightKg
                                     Text(String(format: "%.0f %@ × %d", w, useLbs ? "lbs" : "kg", event.reps))
                                         .font(.pulse(size: 13, weight: .semibold, design: .rounded))
                                         .foregroundColor(Pulse.warning)
-                                    let e1rm = useLbs ? event.e1RM * 2.20462 : event.e1RM
+                                    let e1rm = useLbs ? event.e1RM * WeightUnit.lbPerKg : event.e1RM
                                     Text(String(format: "e1RM %.0f", e1rm))
                                         .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
@@ -111,8 +111,8 @@ struct PRTimelineCard: View {
 
         for session in sessions.filter(\.isCompleted).sorted(by: { $0.date < $1.date }) {
             for log in session.exercises {
-                for set in log.sets where set.isCompleted && set.weightKg > 0 {
-                    let e1rm = set.weightKg * (1 + Double(set.reps) / 30.0)
+                for set in log.sets where set.countsAsWork && set.weightKg > 0 && !log.loadProfile.isAssisted {
+                    let e1rm = set.e1RMKg
                     if let existing = bestByExercise[log.exerciseName] {
                         if e1rm > existing.e1rm {
                             bestByExercise[log.exerciseName] = (set.weightKg, set.reps, e1rm, session.date)

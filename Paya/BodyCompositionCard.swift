@@ -161,7 +161,7 @@ struct BodyCompositionCard: View {
 
     private func massRow(label: String, value: Double, color: Color) -> some View {
         let useLbs = appState.profile.prefersLbs
-        let display = useLbs ? value * 2.20462 : value
+        let display = useLbs ? value * WeightUnit.lbPerKg : value
         let unit = useLbs ? "lbs" : "kg"
 
         return HStack(spacing: 6) {

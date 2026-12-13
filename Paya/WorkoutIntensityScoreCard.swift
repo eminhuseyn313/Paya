@@ -22,7 +22,7 @@ struct WorkoutIntensityScoreCard: View {
         var score: Double = 0
 
         let totalVolume = session.exercises.reduce(0.0) { total, ex in
-            total + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+            total + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
         }
         let totalSets = session.exercises.reduce(0) { $0 + $1.sets.filter(\.isCompleted).count }
 

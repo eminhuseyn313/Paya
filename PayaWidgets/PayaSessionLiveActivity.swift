@@ -45,7 +45,7 @@ struct PayaSessionLiveActivity: Widget {
                             if let w = context.state.weightKg,
                                context.state.measurementRaw != "bodyweightReps",
                                context.state.measurementRaw != "timed" {
-                                Text(setValueLabel(weight: w, reps: context.state.reps))
+                                Text(setValueLabel(weight: w, reps: context.state.reps, useLbs: context.state.useLbs ?? false, side: context.state.sideText))
                                     .font(.system(size: 13, weight: .bold, design: .rounded))
                                     .foregroundColor(Color(hex: context.attributes.colorHex))
                             }
@@ -124,7 +124,7 @@ private struct LockScreenSessionView: View {
                     if let w = state.weightKg,
                        state.measurementRaw != "bodyweightReps",
                        state.measurementRaw != "timed" {
-                        Text(setValueLabel(weight: w, reps: state.reps))
+                        Text(setValueLabel(weight: w, reps: state.reps, useLbs: state.useLbs ?? false, side: state.sideText))
                             .font(.system(size: 13, weight: .bold, design: .rounded))
                             .foregroundColor(Color(hex: attributes.colorHex))
                     } else if let reps = state.reps {
@@ -151,14 +151,18 @@ private struct LockScreenSessionView: View {
 }
 
 /// Formats weight × reps for compact display in Live Activity / Lock Screen.
-private func setValueLabel(weight: Double, reps: Int?) -> String {
-    let weightStr = weight.truncatingRemainder(dividingBy: 1) == 0
-        ? "\(Int(weight))"
-        : String(format: "%.1f", weight)
+private func setValueLabel(weight kg: Double, reps: Int?, useLbs: Bool, side: String?) -> String {
+    // Stored in kilograms; pound users see pounds, tidied to 2 decimals ("135", never "135.0").
+    let shown = useLbs ? kg * 2.2046226218 : kg
+    let t = (shown * 100).rounded() / 100
+    let weightStr = t == t.rounded() ? String(format: "%.0f", t)
+        : (abs(t * 10 - (t * 10).rounded()) < 0.001 ? String(format: "%.1f", t) : String(format: "%.2f", t))
+    let unit = useLbs ? "lb" : "kg"
+    let prefix = side.map { "\($0) · " } ?? ""
     if let reps, reps > 0 {
-        return "\(weightStr) kg × \(reps)"
+        return "\(prefix)\(weightStr) \(unit) × \(reps)"
     }
-    return "\(weightStr) kg"
+    return "\(prefix)\(weightStr) \(unit)"
 }
 
 private extension Color {

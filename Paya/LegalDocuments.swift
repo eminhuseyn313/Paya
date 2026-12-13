@@ -67,9 +67,12 @@ struct PrivacyPolicyView: View {
 
                         • Open-Meteo (open-meteo.com) — weather and UV data. Your approximate location is sent \
                         to retrieve local conditions. Open-Meteo is open-source and does not track users.
-                        • OpenFoodFacts (openfoodfacts.org) — barcode lookup for nutrition data. Only the \
-                        barcode number is sent.
-                        • USDA FoodData Central — food search text. OpenStreetMap — place lookups.
+                        • Open Food Facts (openfoodfacts.org) — barcode lookup and packaged-food search, with \
+                        product photos. Only the barcode number or the search words you typed are sent, with a \
+                        generic app name. No name, account or device ID.
+                        • USDA FoodData Central — food search words, sent through Paya's own server (the USDA \
+                        key stays on that server). OpenStreetMap — place lookups.
+                        • A meal you type in Quick Add is read on your phone. Nothing is sent. (Speaking uses Apple speech recognition.)
                         • Supabase — account authentication and cloud backup.
                         • GitHub raw content — exercise demonstration images.
 

@@ -24,7 +24,7 @@ struct MuscleVolumeChart: View {
 
                     Chart(data) { item in
                         BarMark(
-                            x: .value("Volume", useLbs ? item.volumeKg * 2.20462 : item.volumeKg),
+                            x: .value("Volume", useLbs ? item.volumeKg * WeightUnit.lbPerKg : item.volumeKg),
                             y: .value("Muscle", item.muscle)
                         )
                         .foregroundStyle(
@@ -51,7 +51,7 @@ struct MuscleVolumeChart: View {
 
                     HStack(spacing: 12) {
                         let totalVol = data.reduce(0.0) { $0 + $1.volumeKg }
-                        let displayTotal = useLbs ? totalVol * 2.20462 : totalVol
+                        let displayTotal = useLbs ? totalVol * WeightUnit.lbPerKg : totalVol
                         miniStat(label: "Total", value: displayTotal >= 1000
                             ? String(format: "%.1f%@", displayTotal / 1000, useLbs ? "klbs" : "t")
                             : String(format: "%.0f %@", displayTotal, useLbs ? "lbs" : "kg"))
@@ -86,7 +86,7 @@ struct MuscleVolumeChart: View {
                 let group = log.muscleGroup
                 guard !group.isEmpty else { continue }
                 let vol = log.sets.filter(\.isCompleted)
-                    .reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                    .reduce(0.0) { $0 + $1.volumeKg }
                 muscleVolume[group, default: 0] += vol
             }
         }

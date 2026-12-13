@@ -72,6 +72,7 @@ struct DescribeFoodView: View {
     @State private var isLoading = false
     @State private var estimate: GeminiFoodService.Estimate? = nil
     @State private var errorText: String? = nil
+    @State private var showQuickFallback = false
     @FocusState private var isFocused: Bool
     @State private var recorder = AudioRecorderService()
     @State private var isTranscribing = false
@@ -94,6 +95,13 @@ struct DescribeFoodView: View {
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .multilineTextAlignment(.center)
+                        Button { showQuickFallback = true } label: {
+                            Text(Tr.t("Use free Quick Add instead"))
+                                .font(.pulse(size: 15, weight: .semibold))
+                                .foregroundColor(Pulse.nutrition)
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .background(Pulse.nutrition.opacity(0.14), in: RoundedRectangle(cornerRadius: 14))
+                        }
                     }
                     .padding(.top, 40)
                     .padding(.horizontal, 24)
@@ -181,9 +189,18 @@ struct DescribeFoodView: View {
                     if let errorText {
                         Text(errorText)
                             .font(.pulse(.caption))
-                            .foregroundColor(Pulse.criticalText)
+                            .foregroundColor(Pulse.warning)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 16)
+                        // The AI can fail (allowance used up, no internet). Quick Add reads the same sentence for free.
+                        Button { showQuickFallback = true } label: {
+                            Text(Tr.t("Use free Quick Add instead"))
+                                .font(.pulse(size: 15, weight: .semibold))
+                                .foregroundColor(Pulse.nutrition)
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .background(Pulse.nutrition.opacity(0.14), in: RoundedRectangle(cornerRadius: 14))
+                        }
+                        .padding(.horizontal, 16)
                     }
 
                     if let estimate {
@@ -257,6 +274,7 @@ struct DescribeFoodView: View {
             isFocused = true
         }
         .onDisappear { _ = recorder.stop() }
+        .sheet(isPresented: $showQuickFallback) { QuickAddView(vm: vm, initialText: description) }
     }
 
     private func stopAndTranscribe() async {

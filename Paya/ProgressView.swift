@@ -394,7 +394,7 @@ struct ProgressStatsRow: View {
             ProgressStatChip(
                 value: vm.weightLogs.isEmpty
                     ? "--"
-                    : String(format: "%.1f", useLbs ? vm.totalWeightChange * 2.20462 : vm.totalWeightChange),
+                    : String(format: "%.1f", useLbs ? vm.totalWeightChange * WeightUnit.lbPerKg : vm.totalWeightChange),
                 label: useLbs ? Tr.t("lbs Change") : Tr.t("kg Change"),
                 icon: "arrow.up.arrow.down",
                 color: Pulse.hydration,
@@ -444,7 +444,7 @@ struct ProgressWeightChart: View {
 
     private var useLbs: Bool { appState.profile.prefersLbs }
     private var unit: String { useLbs ? "lbs" : "kg" }
-    private func convert(_ kg: Double) -> Double { useLbs ? kg * 2.20462 : kg }
+    private func convert(_ kg: Double) -> Double { useLbs ? kg * WeightUnit.lbPerKg : kg }
 
     /// Y range hugs the data (min-1 ... max+1) so the line is never flat against a 0 baseline.
     private var weightDomain: ClosedRange<Double> {
@@ -588,7 +588,7 @@ struct WeeklyVolumeChart: View {
                     BarMark(
                         x: .value("Week", week.weekStart,
                                   unit: .weekOfYear),
-                        y: .value("Volume", useLbs ? week.volume * 2.20462 : week.volume)
+                        y: .value("Volume", useLbs ? week.volume * WeightUnit.lbPerKg : week.volume)
                     )
                     .foregroundStyle(
                         LinearGradient(
@@ -616,7 +616,7 @@ struct WeeklyVolumeChart: View {
                 }
 
                 if let latest = vm.weeklyVolumes.last {
-                    let vol = useLbs ? latest.volume * 2.20462 : latest.volume
+                    let vol = useLbs ? latest.volume * WeightUnit.lbPerKg : latest.volume
                     HStack(spacing: 6) {
                         Image(systemName: "dumbbell.fill")
                             .font(.pulse(.caption))

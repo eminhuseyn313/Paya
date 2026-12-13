@@ -49,6 +49,7 @@ struct ActiveSessionSnapshot: Codable {
         // We don't persist the full ExerciseDefinition — on restore we
         // rebuild from the program. Only the user-entered data matters.
         let sets: [SetSnapshot]
+        var firstSideRaw: String? = nil   // one-sided exercises: "left" / "right"
     }
 
     struct SetSnapshot: Codable {
@@ -62,6 +63,11 @@ struct ActiveSessionSnapshot: Codable {
         let peakHR: Int?
         let avgHR: Int?
         let endHR: Int?
+        // Added later: all optional so a session saved by an older build still restores.
+        var repsRight: Int? = nil          // one-sided sets: right-side reps (reps = left)
+        var sidesDone: Int? = nil          // one-sided sets: 0, 1 or 2 sides logged
+        var restBeforeSeconds: Int? = nil
+        var completedAt: Date? = nil
     }
 }
 

@@ -162,17 +162,17 @@ enum SmartProgramEngine {
                 summary.totalSets += setCount
                 summary.muscleSetCounts[log.muscleGroup, default: 0] += setCount
 
-                let volume = completed.reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                let volume = completed.reduce(0.0) { $0 + $1.volumeKg }
                 summary.totalVolume += volume
 
                 let bestSet = completed.max(by: {
-                    ($0.weightKg * (1 + Double($0.reps) / 30.0)) <
-                    ($1.weightKg * (1 + Double($1.reps) / 30.0))
+                    ($0.e1RMKg) <
+                    ($1.e1RMKg)
                 })
                 let lastSet = completed.last
 
                 if let best = bestSet, let last = lastSet {
-                    let e1rm = best.weightKg * (1 + Double(best.reps) / 30.0)
+                    let e1rm = best.e1RMKg
                     let key = log.exerciseName
                     if summary.exercisePerformance[key] == nil ||
                        e1rm > (summary.exercisePerformance[key]?.bestE1RM ?? 0) {
@@ -275,7 +275,7 @@ enum SmartProgramEngine {
     ) -> [SmartRecommendation] {
         var recs: [SmartRecommendation] = []
         let useLbs = appState.profile.prefersLbs
-        let convert: (Double) -> Double = { useLbs ? $0 * 2.20462 : $0 }
+        let convert: (Double) -> Double = { useLbs ? $0 * WeightUnit.lbPerKg : $0 }
         let unit = useLbs ? "lbs" : "kg"
 
         // Detect plateaued exercises (same weight ± 3% across 4+ sessions)

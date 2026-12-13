@@ -41,8 +41,8 @@ struct ProgressiveOverloadCard: View {
                                     .font(.pulse(.caption))
                                     .lineLimit(1)
                                 HStack(spacing: 6) {
-                                    let startW = useLbs ? item.startWeight * 2.20462 : item.startWeight
-                                    let endW = useLbs ? item.endWeight * 2.20462 : item.endWeight
+                                    let startW = useLbs ? item.startWeight * WeightUnit.lbPerKg : item.startWeight
+                                    let endW = useLbs ? item.endWeight * WeightUnit.lbPerKg : item.endWeight
                                     Text(String(format: "%.0f→%.0f %@", startW, endW, useLbs ? "lbs" : "kg"))
                                         .font(.pulse(size: 13, design: .rounded))
                                         .foregroundColor(Pulse.textTertiary)

@@ -82,11 +82,12 @@ enum VolumeAlertEngine {
         // + set count for bodyweight exercises
         var total: Double = 0
         for exercise in session.exercises {
-            for set in exercise.sets where set.isCompleted {
-                if set.weightKg > 0 {
-                    total += Double(set.reps) * set.weightKg
+            for set in exercise.sets where set.isCompleted && !set.isWarmUp {
+                let v = set.volumeKg
+                if v > 0 {
+                    total += v
                 } else {
-                    total += Double(set.reps) // bodyweight: count reps as volume
+                    total += Double(set.totalReps) // reps-only work (no body weight known): count reps
                 }
             }
         }

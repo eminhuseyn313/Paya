@@ -111,7 +111,7 @@ enum SessionScoreEngine {
         }
 
         // Volume component (0-30): total tonnage
-        let totalVolume = completedSets.reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+        let totalVolume = completedSets.reduce(0.0) { $0 + $1.volumeKg }
         let volumeScore = min(30, Int(totalVolume / 500))
 
         // Intensity component (0-25): average weight relative to effort

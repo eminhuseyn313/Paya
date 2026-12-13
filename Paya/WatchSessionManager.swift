@@ -38,6 +38,10 @@ struct WatchSessionSnapshot {
     var supersetNote: String? = nil
     /// Why this weight/reps was suggested (short), shown under the steppers on the watch.
     var suggestionReason: String? = nil
+    /// One-sided exercises: which side is up, e.g. "Left side now, then Right". nil otherwise.
+    var sideNote: String? = nil
+    /// What the weight number means for this exercise: "per hand", "total on bar", "stack" ... nil when obvious.
+    var loadHint: String? = nil
 }
 
 @MainActor
@@ -308,6 +312,8 @@ final class WatchSessionManager: NSObject {
             context["exerciseList"] = snapshot.exerciseList
             if let r = snapshot.suggestionReason, !r.isEmpty { context["suggestionReason"] = r } else { context.removeValue(forKey: "suggestionReason") }
             if let note = snapshot.supersetNote { context["supersetNote"] = note } else { context.removeValue(forKey: "supersetNote") }
+            if let side = snapshot.sideNote { context["sideNote"] = side } else { context.removeValue(forKey: "sideNote") }
+            if let hint = snapshot.loadHint { context["loadHint"] = hint } else { context.removeValue(forKey: "loadHint") }
             context["volumeKg"] = snapshot.volumeKg
             context["prefersLbs"] = prefersLbs
             context["liveSetCues"] = LiveSetCueSettings.isEnabled

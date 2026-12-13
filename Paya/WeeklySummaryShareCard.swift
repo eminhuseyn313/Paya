@@ -121,7 +121,7 @@ struct WeeklySummaryShareCard: View {
         // Volume
         totalVolumeKg = sessions.reduce(0.0) { total, session in
             total + session.exercises.reduce(0.0) { t, ex in
-                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
         }
 
@@ -179,7 +179,7 @@ struct WeeklySummaryShareCard: View {
     @MainActor
     private func renderWeeklyCard() -> UIImage {
         let useLbs = appState.profile.prefersLbs
-        let volume = useLbs ? totalVolumeKg * 2.20462 : totalVolumeKg
+        let volume = useLbs ? totalVolumeKg * WeightUnit.lbPerKg : totalVolumeKg
         let unit = useLbs ? "lbs" : "kg"
         let name = appState.profile.name
 

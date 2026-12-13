@@ -58,12 +58,12 @@ struct SessionCelebrationView: View {
     private var heroColor: Color { Pulse.positive }
 
     private func weightText(_ kg: Double) -> String {
-        let v = useLbs ? kg * 2.20462 : kg
+        let v = useLbs ? kg * WeightUnit.lbPerKg : kg
         return "\(Int(v.rounded()).formatted()) \(unit)"
     }
 
     private var volumeString: String {
-        let v = useLbs ? volumeKg * 2.20462 : volumeKg
+        let v = useLbs ? volumeKg * WeightUnit.lbPerKg : volumeKg
         return v >= 1000 ? String(format: "%.1fk", v / 1000) : "\(Int(v))"
     }
 

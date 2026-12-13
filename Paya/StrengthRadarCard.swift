@@ -87,7 +87,7 @@ struct StrengthRadarCard: View {
                         let best = log.sets.filter(\.isCompleted)
                             .map { set -> Double in
                                 guard set.reps > 0 else { return set.weightKg }
-                                return set.weightKg * (1 + Double(set.reps) / 30.0)
+                                return set.e1RMKg
                             }
                             .max() ?? 0
                         if best > (patternBest[pattern.key] ?? 0) {
@@ -106,7 +106,7 @@ struct StrengthRadarCard: View {
         axes = patterns.map { pattern in
             let value = patternBest[pattern.key] ?? 0
             let normalized = value / maxE1RM
-            let display = useLbs ? value * 2.20462 : value
+            let display = useLbs ? value * WeightUnit.lbPerKg : value
             return RadarAxis(
                 label: pattern.label,
                 value: normalized,

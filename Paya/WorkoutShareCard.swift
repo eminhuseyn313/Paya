@@ -140,7 +140,7 @@ enum WorkoutShareRenderer {
             headline = LiftEquivalentEngine.headline(for: r)
         }
 
-        let v = prefersLbs ? data.volumeKg * 2.20462 : data.volumeKg
+        let v = prefersLbs ? data.volumeKg * WeightUnit.lbPerKg : data.volumeKg
         let card = WorkoutShareCard(
             title: SessionTitle.name(for: session),
             dateText: session.date.formatted(.dateTime.day().month(.abbreviated).year()),

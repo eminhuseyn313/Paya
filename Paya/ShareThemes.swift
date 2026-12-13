@@ -673,7 +673,7 @@ enum ThemedShareRenderer {
     @MainActor
     static func content(session: TrainingSession, data: SessionSummaryData, prefersLbs: Bool,
                         sexRaw: String, name: String, tone: ShareTone, context: ModelContext?) -> ShareContent {
-        let factor = prefersLbs ? 2.20462 : 1.0
+        let factor = prefersLbs ? WeightUnit.lbPerKg : 1.0
         var headline: String? = nil, emoji: String? = nil, ratio = 1.0
         if let r = LiftEquivalentEngine.equivalent(forVolumeKg: data.volumeKg, sessionId: session.id) {
             headline = LiftEquivalentEngine.headline(for: r); emoji = r.reference.emoji; ratio = r.ratio
@@ -685,7 +685,7 @@ enum ThemedShareRenderer {
             return (ex.exerciseName, best > 0 ? "\(done.count)x · \(Int(best.rounded()))\(prefersLbs ? "lb" : "kg")" : Tr.f("%lld sets", done.count))
         }
         func vol(_ s: TrainingSession) -> Double {
-            s.exercises.reduce(0) { t, ex in t + ex.sets.filter { $0.isCompleted }.reduce(0) { $0 + $1.weightKg * Double($1.reps) } }
+            s.exercises.reduce(0) { t, ex in t + ex.sets.filter { $0.isCompleted }.reduce(0) { $0 + $1.volumeKg } }
         }
         var sessionCount = 1, lifetime = data.volumeKg, weekDays = Array(repeating: false, count: 7)
         var prev: String? = nil

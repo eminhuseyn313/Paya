@@ -37,7 +37,7 @@ struct StrengthToWeightCard: View {
                         Text("Strength : Bodyweight")
                             .font(.subheadline.weight(.semibold))
                         Spacer()
-                        let bwDisplay = useLbs ? bw * 2.20462 : bw
+                        let bwDisplay = useLbs ? bw * WeightUnit.lbPerKg : bw
                         Text(String(format: "@ %.0f %@", bwDisplay, useLbs ? "lbs" : "kg"))
                             .font(.pulse(.micro))
                             .foregroundColor(Pulse.textTertiary)
@@ -82,7 +82,7 @@ struct StrengthToWeightCard: View {
                             .frame(height: 10)
 
                             HStack {
-                                let e1rmDisplay = useLbs ? ratio.e1rm * 2.20462 : ratio.e1rm
+                                let e1rmDisplay = useLbs ? ratio.e1rm * WeightUnit.lbPerKg : ratio.e1rm
                                 Text(String(format: "e1RM: %.0f %@", e1rmDisplay, useLbs ? "lbs" : "kg"))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
@@ -135,7 +135,7 @@ struct StrengthToWeightCard: View {
                     else { continue }
 
                     let best = log.sets.filter(\.isCompleted)
-                        .map { $0.weightKg * (1 + Double($0.reps) / 30.0) }
+                        .map { $0.e1RMKg }
                         .max() ?? 0
                     bestE1RM = max(bestE1RM, best)
                 }

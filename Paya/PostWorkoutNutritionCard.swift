@@ -7,7 +7,7 @@ struct PostWorkoutNutritionCard: View {
 
     private var intensity: SessionIntensity {
         let vol = session.exercises.reduce(0.0) { t, ex in
-            t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+            t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
         }
         let duration = session.durationMinutes
         let trimp = session.sessionTrimpScore ?? 0

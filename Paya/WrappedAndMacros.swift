@@ -55,7 +55,7 @@ struct MonthWrappedCard: View {
         var total = 0.0
         for s in thisMonth {
             for ex in s.exercises {
-                for st in ex.sets where st.isCompleted { total += st.weightKg * Double(st.reps) }
+                for st in ex.sets where st.isCompleted { total += st.volumeKg }
             }
         }
         return total

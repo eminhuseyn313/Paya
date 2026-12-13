@@ -52,7 +52,7 @@ struct EstimatedOneRMCard: View {
 
                         HStack(spacing: 16) {
                             VStack(spacing: 2) {
-                                let current = useLbs ? ex.currentE1RM * 2.20462 : ex.currentE1RM
+                                let current = useLbs ? ex.currentE1RM * WeightUnit.lbPerKg : ex.currentE1RM
                                 Text(String(format: "%.0f", current))
                                     .font(.pulse(size: 22, weight: .bold, design: .rounded))
                                 Text(useLbs ? "lbs" : "kg")
@@ -89,7 +89,7 @@ struct EstimatedOneRMCard: View {
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                 if let best = ex.allTimeBest {
-                                    let bestDisplay = useLbs ? best * 2.20462 : best
+                                    let bestDisplay = useLbs ? best * WeightUnit.lbPerKg : best
                                     Text(Tr.f("Best: %.0f %@", bestDisplay, Tr.t(useLbs ? "lbs" : "kg")))
                                         .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textSecondary)
@@ -101,14 +101,14 @@ struct EstimatedOneRMCard: View {
                             Chart(ex.dataPoints) { point in
                                 LineMark(
                                     x: .value("Date", point.date),
-                                    y: .value("e1RM", useLbs ? point.e1rm * 2.20462 : point.e1rm)
+                                    y: .value("e1RM", useLbs ? point.e1rm * WeightUnit.lbPerKg : point.e1rm)
                                 )
                                 .foregroundStyle(Pulse.nutrition)
                                 .interpolationMethod(.catmullRom)
 
                                 AreaMark(
                                     x: .value("Date", point.date),
-                                    y: .value("e1RM", useLbs ? point.e1rm * 2.20462 : point.e1rm)
+                                    y: .value("e1RM", useLbs ? point.e1rm * WeightUnit.lbPerKg : point.e1rm)
                                 )
                                 .foregroundStyle(
                                     LinearGradient(
@@ -120,7 +120,7 @@ struct EstimatedOneRMCard: View {
 
                                 PointMark(
                                     x: .value("Date", point.date),
-                                    y: .value("e1RM", useLbs ? point.e1rm * 2.20462 : point.e1rm)
+                                    y: .value("e1RM", useLbs ? point.e1rm * WeightUnit.lbPerKg : point.e1rm)
                                 )
                                 .foregroundStyle(Pulse.nutrition)
                                 .symbolSize(16)
@@ -161,7 +161,7 @@ struct EstimatedOneRMCard: View {
                 let best = log.sets.filter(\.isCompleted)
                     .map { set -> Double in
                         guard set.reps > 0 else { return set.weightKg }
-                        return set.weightKg * (1 + Double(set.reps) / 30.0)
+                        return set.e1RMKg
                     }
                     .max() ?? 0
                 guard best > 0 else { continue }

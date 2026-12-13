@@ -121,7 +121,7 @@ struct TrendsView: View {
             SummaryStatCell(
                 value: progressVM.weightLogs.isEmpty
                     ? "--"
-                    : String(format: "%.1f", useLbs ? progressVM.totalWeightChange * 2.20462 : progressVM.totalWeightChange),
+                    : String(format: "%.1f", useLbs ? progressVM.totalWeightChange * WeightUnit.lbPerKg : progressVM.totalWeightChange),
                 label: useLbs ? Tr.t("lbs Change") : Tr.t("kg Change"),
                 icon: "arrow.up.arrow.down",
                 color: progressVM.totalWeightChange <= 0 ? PayaColor.positive : PayaColor.warning

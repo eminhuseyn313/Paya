@@ -184,3 +184,26 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Open: Apple Root CA G3 fingerprint in verify-purchase/apple_jws.ts matches published value (63343abf...9179) but test with one real TestFlight purchase. Refunded lifetime stays Pro on server until App Store Server Notifications are built.
 - Removed invalid WKBackgroundModes 'smart-alarm' (App Store rejected it). Watch smart alarm only runs while the watch app is open until a valid mode is confirmed; phone alarm unaffected.
 - Fitbit Air: works through Apple Health (Google Health app 5.05+ writes steps, sleep, workouts, vitals; HRV not shared). Paya already reads it; source now detects Google Health app; card text updated. Direct Google Health API NOT built (needs Google OAuth verification of restricted health scopes + server token storage).
+
+## Food logging rebuild: Quick Add (docs/design/18_food_logging_research.md)
+- Why: old flow needed internet and a USDA key, dropped fat/carbs/fibre on products, and the AI (your free Gemini allowance) ran out.
+- DONE IN CODE, NOT BUILT, NOT SEEN ON A SCREEN:
+  - New home "Add food" (QuickAddView): one hero box (type or say "2 eggs and toast", read on the phone for free), Again (one tap, remembers last portion), Copy yesterday, My meals, picture grid of ~270 common foods + the AZ/TR/RU local foods, barcode, label, "Just calories", Undo after every add, stays open for the next food.
+  - Portion sheet: big minus/plus, 1 slice / 1 cup / 100 g chips, live kcal.
+  - Offline search with az/tr/ru words; Open Food Facts online search + photos (generic User-Agent, cache, 8 searches per minute); USDA through a Supabase function (key never in the app).
+  - Apple Intelligence (iOS 26) optional helper for sentences the rule parser cannot read.
+  - Gemini: 10 calls/day cap, answer cache, flash-lite fallback on 429, calm message + "Use free Quick Add instead".
+  - Fat, carbs and fibre are now saved when logging from Quick Add.
+  - Privacy page (website + docs identical) and in-app legal text updated. 68 az strings added as needs_review.
+- OWNER MUST: (1) build and paste errors; (2) get a free USDA key at https://fdc.nal.usda.gov/api-key-signup, then `supabase secrets set USDA_API_KEY=...` and `supabase functions deploy food-search` (leave JWT check ON); without it, USDA results just stay empty and the rest works; (3) have a native speaker check the az strings; (4) spot-check the 28 popular foods' numbers (QuickFoodCatalog.popularIDs) against a label or USDA; (5) test on a real phone: type, mic, barcode, label, Undo, Copy yesterday.
+- OPEN: translate food names (EN only today); localise portion unit words; free-number box on portion sheet; save sugar and sodium from products; remove the USDA key field from Settings once the function is deployed (field still works as the old way); old FoodSearchSheet/ServingSizeSheet can be deleted after a build check; watch complication / widgets still use old paths.
+- Test: `SWIFT_BIN=<swift>/usr/bin tools/food_logic_test/run.sh` (Linux compiler, pure logic only).
+
+## Exercise logging audit (docs/design/17_exercise_logic_audit.md)
+- DONE IN CODE, NOT BUILT, NOT SEEN ON A SCREEN:
+  - One weight rule per equipment (barbell total, dumbbell per hand x2, single implement, stack, cable 1:1 / 2:1, bodyweight, weighted, assisted, bands). Same volume number on phone, watch, charts, PDF, share cards, Live Activity.
+  - One-sided sets: L/R chips, left + right reps, no rest between sides, rest after both, "next side" in the rest card, watch two-tap flow, weaker side drives progression and PR.
+  - Warm-ups flagged and excluded from volume, PR, progression. Assisted lifts fixed (less help = better). One 1RM formula. lb display fixed, 5 lb jumps. Plate calculator in lb with "plates per side" entry. Exercise menu: one side, start side, pulley, extra weight.
+  - Backup and CSV carry the new fields. Old data migrates by defaults only.
+- LIMITS: cloud sync does not carry the new fields (server columns not added); watch offline sessions use plain weight x reps; retro and edit screens do not save sides or body weight.
+- OWNER MUST: build and paste errors; run the 13-point phone test in the doc; answer the 3 open questions (dumbbell step, lunges per side, push-up share); native check of 38 az/tr strings.

@@ -244,7 +244,7 @@ struct SessionHeaderStrip: View {
         session.exercises.reduce(0.0) { total, ex in
             total + ex.sets
                 .filter { $0.isCompleted }
-                .reduce(0.0) { $0 + ($1.weightKg * Double($1.reps)) }
+                .reduce(0.0) { $0 + $1.volumeKg }
         }
     }
 
@@ -256,7 +256,7 @@ struct SessionHeaderStrip: View {
 
     var body: some View {
         let useLbs = appState.profile.prefersLbs
-        let vol = useLbs ? totalVolumeKg * 2.20462 : totalVolumeKg
+        let vol = useLbs ? totalVolumeKg * WeightUnit.lbPerKg : totalVolumeKg
         let unit = useLbs ? "lbs" : "kg"
 
         HStack(spacing: 12) {

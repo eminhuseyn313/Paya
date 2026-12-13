@@ -12,21 +12,21 @@ struct FoodQuickPickerSheet: View {
     let onPick: (AppState.NutritionAction) -> Void
 
     private let options: [(AppState.NutritionAction, String, String, String)] = [
-        (.describe, "mic.fill", Tr.t("Describe it"), Tr.t("Say what you ate — AI estimates nutrition")),
+        (.describe, "text.magnifyingglass", Tr.t("Type or say it"), Tr.t("Free. Paya reads \"2 eggs and toast\"")),
+        (.search, "square.grid.2x2.fill", Tr.t("Pick from pictures"), Tr.t("Recent foods, yesterday, common foods")),
         (.scan, "barcode.viewfinder", Tr.t("Scan barcode"), Tr.t("Instant lookup from product database")),
         (.photo, "camera.fill", Tr.t("Photo estimate"), Tr.t("Take a photo — AI identifies the food")),
-        (.search, "magnifyingglass", Tr.t("Search food"), Tr.t("Browse the food database")),
         (.label, "doc.text.viewfinder", Tr.t("Scan label"), Tr.t("Read a nutrition facts label")),
-        (.manual, "square.and.pencil", Tr.t("Manual entry"), Tr.t("Enter calories & macros directly")),
+        (.manual, "square.and.pencil", Tr.t("Just calories"), Tr.t("Type the calories yourself")),
     ]
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 10) {
-                // Describe / Photo rely on an external AI service, which this version
-                // does not ship (FeatureFlags.externalAI) — hide them instead of
-                // sending users to a dead "add an API key" screen.
-                ForEach(options.filter { FeatureFlags.externalAI || ($0.0 != .describe && $0.0 != .photo) }, id: \.1) { action, icon, title, subtitle in
+                // Photo estimate relies on an external AI service, which this version
+                // does not ship (FeatureFlags.externalAI) — hide it instead of
+                // sending users to a dead "add an API key" screen. Type-or-say is free and always on.
+                ForEach(options.filter { FeatureFlags.externalAI || $0.0 != .photo }, id: \.1) { action, icon, title, subtitle in
                     Button {
                         Haptics.light()
                         onPick(action)
@@ -64,7 +64,7 @@ struct FoodQuickPickerSheet: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
-            .navigationTitle("Log food")
+            .navigationTitle(Tr.t("Log food"))
             .navigationBarTitleDisplayMode(.inline)
         }
     }

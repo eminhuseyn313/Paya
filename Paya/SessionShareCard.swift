@@ -53,7 +53,7 @@ struct SessionShareCard: View {
                     Spacer()
                     statBlock(value: "\(data.completedSets)", unit: Tr.t("Sets"))
                     Spacer()
-                    statBlock(value: Int(prefersLbs ? data.volumeKg * 2.20462 : data.volumeKg).formatted(),
+                    statBlock(value: Int(prefersLbs ? data.volumeKg * WeightUnit.lbPerKg : data.volumeKg).formatted(),
                               unit: Tr.f("Total %@ lifted", Tr.t(prefersLbs ? "lbs" : "kg")))
                 }
 

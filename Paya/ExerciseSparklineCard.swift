@@ -76,14 +76,14 @@ struct ExerciseSparklineCard: View {
                             Chart(selected.points) { point in
                                 LineMark(
                                     x: .value("Date", point.date),
-                                    y: .value("Weight", useLbs ? point.weightKg * 2.20462 : point.weightKg)
+                                    y: .value("Weight", useLbs ? point.weightKg * WeightUnit.lbPerKg : point.weightKg)
                                 )
                                 .foregroundStyle(Pulse.hydration)
                                 .interpolationMethod(.catmullRom)
 
                                 AreaMark(
                                     x: .value("Date", point.date),
-                                    y: .value("Weight", useLbs ? point.weightKg * 2.20462 : point.weightKg)
+                                    y: .value("Weight", useLbs ? point.weightKg * WeightUnit.lbPerKg : point.weightKg)
                                 )
                                 .foregroundStyle(
                                     LinearGradient(
@@ -95,7 +95,7 @@ struct ExerciseSparklineCard: View {
 
                                 PointMark(
                                     x: .value("Date", point.date),
-                                    y: .value("Weight", useLbs ? point.weightKg * 2.20462 : point.weightKg)
+                                    y: .value("Weight", useLbs ? point.weightKg * WeightUnit.lbPerKg : point.weightKg)
                                 )
                                 .foregroundStyle(Pulse.hydration)
                                 .symbolSize(12)
@@ -117,8 +117,8 @@ struct ExerciseSparklineCard: View {
 
                             HStack(spacing: 12) {
                                 if let first = selected.points.first, let last = selected.points.last {
-                                    let startW = useLbs ? first.weightKg * 2.20462 : first.weightKg
-                                    let endW = useLbs ? last.weightKg * 2.20462 : last.weightKg
+                                    let startW = useLbs ? first.weightKg * WeightUnit.lbPerKg : first.weightKg
+                                    let endW = useLbs ? last.weightKg * WeightUnit.lbPerKg : last.weightKg
                                     miniStat(
                                         label: "Start",
                                         value: String(format: "%.0f %@", startW, useLbs ? "lbs" : "kg")
@@ -157,9 +157,12 @@ struct ExerciseSparklineCard: View {
 
         for session in sessions.filter(\.isCompleted).sorted(by: { $0.date < $1.date }) {
             for log in session.exercises {
-                let completedSets = log.sets.filter(\.isCompleted)
+                let completedSets = log.sets.filter(\.countsAsWork)
                 guard !completedSets.isEmpty else { continue }
-                let maxWeight = completedSets.map(\.weightKg).max() ?? 0
+                // Assisted lifts get better with LESS help, so chart the smallest help.
+                let maxWeight = log.loadProfile.isAssisted
+                    ? (completedSets.map(\.weightKg).filter { $0 > 0 }.min() ?? 0)
+                    : (completedSets.map(\.weightKg).max() ?? 0)
                 guard maxWeight > 0 else { continue }
                 exerciseData[log.exerciseName, default: []].append((session.date, maxWeight))
             }

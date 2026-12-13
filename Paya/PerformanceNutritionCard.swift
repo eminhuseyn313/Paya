@@ -196,7 +196,7 @@ struct PerformanceNutritionCard: View {
             let dayBefore = calendar.date(byAdding: .day, value: -1, to: sessionDay)!
 
             let volume = session.exercises.reduce(0.0) { total, log in
-                total + log.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                total + log.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
             guard volume > 0 else { continue }
 

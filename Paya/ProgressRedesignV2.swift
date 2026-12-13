@@ -421,7 +421,7 @@ struct HistoryRowV2: View {
     private var totalVolume: Double {
         session.exercises.reduce(0.0) { total, ex in
             total + ex.sets.filter { $0.isCompleted }
-                .reduce(0.0) { $0 + ($1.weightKg * Double($1.reps)) }
+                .reduce(0.0) { $0 + $1.volumeKg }
         }
     }
 
@@ -468,7 +468,7 @@ struct HistoryRowV2: View {
 
             VStack(alignment: .trailing, spacing: 2) {
                 if session.sourceRaw != "appleFitness" && totalVolume > 0 {
-                    Text(verbatim: String(format: "%.0f %@", appState.profile.prefersLbs ? totalVolume * 2.20462 : totalVolume, appState.profile.prefersLbs ? "lbs" : "kg"))
+                    Text(verbatim: String(format: "%.0f %@", appState.profile.prefersLbs ? totalVolume * WeightUnit.lbPerKg : totalVolume, appState.profile.prefersLbs ? "lbs" : "kg"))
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textPrimary)
                         .monospacedDigit()

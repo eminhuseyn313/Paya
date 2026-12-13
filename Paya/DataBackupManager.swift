@@ -46,6 +46,11 @@ struct BackupExerciseLog: Codable {
     var orderIndex: Int
     var isPersonalBest: Bool
     var sets: [BackupSetLog]
+    // Added later. Optional so old backup files still open.
+    var equipmentRaw: String? = nil
+    var loadEntryRaw: String? = nil
+    var isUnilateral: Bool? = nil
+    var cableFactor: Double? = nil
 }
 
 struct BackupSetLog: Codable {
@@ -54,6 +59,11 @@ struct BackupSetLog: Codable {
     var reps: Int
     var isCompleted: Bool
     var rpe: Int
+    // Added later. Optional so old backup files still open.
+    var repsRight: Int? = nil
+    var isWarmUp: Bool? = nil
+    var setTypeRaw: String? = nil
+    var bodyKg: Double? = nil
 }
 
 struct BackupWeightEntry: Codable {
@@ -125,8 +135,13 @@ enum DataBackupManager {
                         orderIndex: ex.orderIndex,
                         isPersonalBest: ex.isPersonalBest,
                         sets: ex.sets.map { set in
-                            BackupSetLog(setNumber: set.setNumber, weightKg: set.weightKg, reps: set.reps, isCompleted: set.isCompleted, rpe: set.rpe)
-                        }
+                            BackupSetLog(setNumber: set.setNumber, weightKg: set.weightKg, reps: set.reps, isCompleted: set.isCompleted, rpe: set.rpe,
+                                         repsRight: set.repsRight, isWarmUp: set.isWarmUp, setTypeRaw: set.setTypeRaw, bodyKg: set.bodyKg)
+                        },
+                        equipmentRaw: ex.equipmentRaw,
+                        loadEntryRaw: ex.loadEntryRaw,
+                        isUnilateral: ex.isUnilateral,
+                        cableFactor: ex.cableFactor
                     )
                 }
             )
@@ -205,7 +220,18 @@ enum DataBackupManager {
             session.sourceRaw = s.sourceRaw
             for e in s.exercises {
                 let exLog = ExerciseLog(exerciseId: e.exerciseId, exerciseName: e.exerciseName, orderIndex: e.orderIndex, isPersonalBest: e.isPersonalBest)
-                exLog.sets = e.sets.map { SetLog(setNumber: $0.setNumber, weightKg: $0.weightKg, reps: $0.reps, isCompleted: $0.isCompleted, rpe: $0.rpe) }
+                exLog.equipmentRaw = e.equipmentRaw ?? ""
+                exLog.loadEntryRaw = e.loadEntryRaw ?? ""
+                exLog.isUnilateral = e.isUnilateral ?? false
+                exLog.cableFactor = e.cableFactor ?? 1.0
+                exLog.sets = e.sets.map { b in
+                    let set = SetLog(setNumber: b.setNumber, weightKg: b.weightKg, reps: b.reps, isCompleted: b.isCompleted, rpe: b.rpe)
+                    set.repsRight = b.repsRight ?? 0
+                    set.isWarmUp = b.isWarmUp ?? false
+                    set.setTypeRaw = b.setTypeRaw ?? ""
+                    set.bodyKg = b.bodyKg ?? 0
+                    return set
+                }
                 exLog.session = session
                 session.exercises.append(exLog)
             }
