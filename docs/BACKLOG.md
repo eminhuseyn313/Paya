@@ -207,3 +207,7 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
   - Backup and CSV carry the new fields. Old data migrates by defaults only.
 - LIMITS: cloud sync does not carry the new fields (server columns not added); watch offline sessions use plain weight x reps; retro and edit screens do not save sides or body weight.
 - OWNER MUST: build and paste errors; run the 13-point phone test in the doc; answer the 3 open questions (dumbbell step, lunges per side, push-up share); native check of 38 az/tr strings.
+
+## Today's call (planned, not built)
+- Decision (owner): the 0-100 recovery number is hidden on the Today's call card and kept on other screens.
+- Open: how the two profiles' devices are set up; screenshot of steps/sleep missing in Health; build behind a switch (off by default).
