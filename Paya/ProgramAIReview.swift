@@ -78,7 +78,11 @@ struct ProgramAIReviewCard: View {
             detail: Tr.t("Only totals are sent: goal, exercises per day, sets per muscle, stalled lifts. No names, dates or raw logs.")
         ) { Task { await run() } }
         .task {
-            if autoStart, !started { started = true; await run() }
+            // Auto-start only after consent. Without it, show the consent dialog instead of sending.
+            if autoStart, !started {
+                started = true
+                if appState.hasConsentedToExternalAI { await run() } else { confirming = true }
+            }
         }
     }
 

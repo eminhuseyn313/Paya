@@ -64373,7 +64373,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Həftən qısaca"
+            "value" : "Həftəniz qısaca"
           }
         }
       }
@@ -80676,6 +80676,926 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "halterde toplam"
+          }
+        }
+      }
+    },
+    "Log a little each day next week. Then your summary gets sharper." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gələn həftə hər gün bir az qeyd edin. Onda xülasəniz daha dəqiq olacaq."
+          }
+        }
+      }
+    },
+    "Aim for %lld training days next week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gələn həftə %lld məşq günü hədəfləyin."
+          }
+        }
+      }
+    },
+    "Move your bedtime 20 minutes earlier next week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gələn həftə yuxu vaxtınızı 20 dəqiqə tezləşdirin."
+          }
+        }
+      }
+    },
+    "Add one protein-rich snack each day next week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gələn həftə hər gün zülalla zəngin bir qəlyanaltı əlavə edin."
+          }
+        }
+      }
+    },
+    "Repeat what worked this week. Steady beats perfect." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu həftə işləyəni təkrarlayın. Sabitlik mükəmməllikdən üstündür."
+          }
+        }
+      }
+    },
+    "Your week is just starting" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həftəniz təzə başlayır"
+          }
+        }
+      }
+    },
+    "What felt best this week?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu həftə ən yaxşı nə hiss etdirdi?"
+          }
+        }
+      }
+    },
+    "Today's focus comes from your sleep, recovery, food and movement. It is the one step that helps most right now." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bugünkü fokus yuxunuzdan, bərpanızdan, qidanızdan və hərəkətinizdən gəlir. İndi ən çox kömək edən tək addımdır."
+          }
+        }
+      }
+    },
+    "A small win for tomorrow:" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sabah üçün kiçik qələbə:"
+          }
+        }
+      }
+    },
+    "Welcome. Log one thing today and I will start." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xoş gəldiniz. Bu gün bir şey qeyd edin, mən başlayım."
+          }
+        }
+      }
+    },
+    "A gentle day helps you rebuild" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yumşaq gün bərpa olmağa kömək edir"
+          }
+        }
+      }
+    },
+    "You look ready for a good day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yaxşı gün üçün hazır görünürsünüz"
+          }
+        }
+      }
+    },
+    "A steady day. Small steps add up." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sakit gün. Kiçik addımlar toplanır."
+          }
+        }
+      }
+    },
+    "You trained on %lld days this week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu həftə %lld gün məşq etdiniz."
+          }
+        }
+      }
+    },
+    "Your sleep averaged about %.1f hours. Solid base." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxunuz orta hesabla təxminən %.1f saat oldu. Möhkəm baza."
+          }
+        }
+      }
+    },
+    "You reached your protein yesterday." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dünən zülal hədəfinizə çatdınız."
+          }
+        }
+      }
+    },
+    "You drank well yesterday." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dünən kifayət qədər su içdiniz."
+          }
+        }
+      }
+    },
+    "About %lld steps yesterday. Nice movement." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dünən təxminən %lld addım. Gözəl hərəkət."
+          }
+        }
+      }
+    },
+    "You logged food on %lld of 7 days. Consistency counts." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7 gündən %lld gün qida qeyd etdiniz. Ardıcıllıq vacibdir."
+          }
+        }
+      }
+    },
+    "You trained yesterday. Well done." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dünən məşq etdiniz. Əla."
+          }
+        }
+      }
+    },
+    "You showed up. That is the habit that matters." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gəldiniz. Vacib olan vərdiş budur."
+          }
+        }
+      }
+    },
+    "Log your sleep, a meal or a walk today. One log is enough." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün yuxunuzu, bir yeməyi və ya gəzintini qeyd edin. Bir qeyd kifayətdir."
+          }
+        }
+      }
+    },
+    "Keep today gentle: easy movement and plenty of rest. If it stays hard, talk with your care team." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün yumşaq keçin: yüngül hərəkət və bol istirahət. Çətin qalsa, həkiminizlə danışın."
+          }
+        }
+      }
+    },
+    "Aim for an earlier night tonight. Even 30 minutes helps." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gecə daha tez yatmağa çalışın. 30 dəqiqə belə kömək edir."
+          }
+        }
+      }
+    },
+    "Keep today light: a walk or easy stretching, and let your body catch up." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün yüngül keçin: gəzinti və ya yüngül dartılma, bədəniniz özünə gəlsin."
+          }
+        }
+      }
+    },
+    "Enjoy your lighter week. Keep weights easy and focus on good form." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüngül həftənizdən zövq alın. Çəkiləri yüngül saxlayın, düzgün texnikaya fokuslanın."
+          }
+        }
+      }
+    },
+    "Add one protein-rich meal or snack today." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün zülalla zəngin bir yemək və ya qəlyanaltı əlavə edin."
+          }
+        }
+      }
+    },
+    "Sip water steadily through the day. Keep a bottle close." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gün boyu fasiləsiz az-az su için. Butulkanı yaxınlıqda saxlayın."
+          }
+        }
+      }
+    },
+    "Take a 10-minute walk after a meal." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yeməkdən sonra 10 dəqiqəlik gəzin."
+          }
+        }
+      }
+    },
+    "Book one short session today. Twenty minutes is enough." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün bir qısa məşq planlayın. İyirmi dəqiqə kifayətdir."
+          }
+        }
+      }
+    },
+    "Keep your routine going. Steady days build results." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rejiminizi davam etdirin. Sabit günlər nəticə yaradır."
+          }
+        }
+      }
+    },
+    "Log your meals for a few days and I can give sharper food ideas." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir neçə gün yeməklərinizi qeyd edin, daha dəqiq qida ideyaları verə bilim."
+          }
+        }
+      }
+    },
+    "Spread protein across your meals. Around %lld g per meal gets you to your target." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zülalı yeməklərə bölün. Hər yeməkdə təxminən %lld q hədəfinizə çatdırır."
+          }
+        }
+      }
+    },
+    "Drink a glass of water with each meal." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər yeməklə bir stəkan su için."
+          }
+        }
+      }
+    },
+    "Keep meals simple and filling: protein, vegetables and a slow carb." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yeməkləri sadə və doyurucu edin: zülal, tərəvəz və yavaş karbohidrat."
+          }
+        }
+      }
+    },
+    "Eat regular meals with protein at each one, and drink water through the day." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Müntəzəm yeyin, hər yeməkdə zülal olsun və gün boyu su için."
+          }
+        }
+      }
+    },
+    "Choose easy movement today: walking, mobility or a light stretch." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün yüngül hərəkət seçin: gəzinti, mobillik və ya yüngül dartılma."
+          }
+        }
+      }
+    },
+    "Lighter week: finish each set with a few reps left in the tank." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüngül həftə: hər seti bir neçə təkrar ehtiyatla bitirin."
+          }
+        }
+      }
+    },
+    "Your muscles feel sore. Train a different area or go lighter today." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əzələləriniz ağrıyır. Bu gün başqa bölgəni işləyin və ya daha yüngül keçin."
+          }
+        }
+      }
+    },
+    "You have trained a lot. Plan one full rest day this week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çox məşq etmisiniz. Bu həftə bir tam istirahət günü planlayın."
+          }
+        }
+      }
+    },
+    "You look ready. A solid session today fits well." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hazır görünürsünüz. Bu gün güclü məşq yaxşı uyğun gəlir."
+          }
+        }
+      }
+    },
+    "Stay with your plan. Add a little weight or one rep when it feels smooth." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Planınıza sadiq qalın. Rahat gələndə bir az çəki və ya bir təkrar əlavə edin."
+          }
+        }
+      }
+    },
+    "Keep a steady bedtime this week. A 20-minute wind-down without screens helps." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu həftə yuxu vaxtını sabit saxlayın. Ekransız 20 dəqiqəlik sakitləşmə kömək edir."
+          }
+        }
+      }
+    },
+    "Take 5 slow breaths: in for four, out for six. Do it twice today." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "5 yavaş nəfəs alın: dördə qədər çəkin, altıya qədər buraxın. Bu gün iki dəfə edin."
+          }
+        }
+      }
+    },
+    "Your recovery habits look steady. Keep a regular bedtime and wake time." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bərpa vərdişləriniz sabit görünür. Yatma və oyanma vaxtını müntəzəm saxlayın."
+          }
+        }
+      }
+    },
+    "Your doctor knows you best." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həkiminiz sizi ən yaxşı tanıyır."
+          }
+        }
+      }
+    },
+    "How did you sleep last night?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dünən gecə necə yatdınız?"
+          }
+        }
+      }
+    },
+    "How is your energy today, from 1 to 3?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün enerjiniz necədir, 1-dən 3-ə qədər?"
+          }
+        }
+      }
+    },
+    "Will you log your water today?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün suyunuzu qeyd edəcəksiniz?"
+          }
+        }
+      }
+    },
+    "What is one thing that would make today easier?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu günü asanlaşdıracaq bir şey nədir?"
+          }
+        }
+      }
+    },
+    "What should I eat today?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün nə yeməliyəm?"
+          }
+        }
+      }
+    },
+    "Should I train today?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün məşq etməliyəm?"
+          }
+        }
+      }
+    },
+    "How can I recover better?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Necə daha yaxşı bərpa olum?"
+          }
+        }
+      }
+    },
+    "Why this focus?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Niyə bu fokus?"
+          }
+        }
+      }
+    },
+    "One small win for tomorrow?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sabah üçün bir kiçik qələbə?"
+          }
+        }
+      }
+    },
+    "Today's feedback" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bugünkü rəy"
+          }
+        }
+      }
+    },
+    "Reading your numbers…" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rəqəmləriniz oxunur…"
+          }
+        }
+      }
+    },
+    "Your focus today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bugünkü fokusunuz"
+          }
+        }
+      }
+    },
+    "Food" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qida"
+          }
+        }
+      }
+    },
+    "Ask a follow-up" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əlavə sual ver"
+          }
+        }
+      }
+    },
+    "Helpful" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Faydalı"
+          }
+        }
+      }
+    },
+    "Not helpful" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Faydasız"
+          }
+        }
+      }
+    },
+    "What Paya shares" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya nəyi paylaşır"
+          }
+        }
+      }
+    },
+    "AI is not available right now. Showing your private note." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI hazırda əlçatan deyil. Şəxsi qeydiniz göstərilir."
+          }
+        }
+      }
+    },
+    "Off. Nothing is read or sent for this." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Söndürülüb. Bunun üçün heç nə oxunmur və göndərilmir."
+          }
+        }
+      }
+    },
+    "When AI feedback runs, Paya sends exactly this. Numbers are rounded." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI rəyi işləyəndə Paya məhz bunu göndərir. Rəqəmlər yuvarlaqlaşdırılıb."
+          }
+        }
+      }
+    },
+    "You are in rule-based mode, so nothing is sent. If you turn AI feedback on, this is exactly what would be sent." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qaydalara əsaslanan rejimdəsiniz, ona görə heç nə göndərilmir. AI rəyini açsanız, məhz bu göndəriləcək."
+          }
+        }
+      }
+    },
+    "Never sent: your name, email, dates, food names, exercise names, notes, photos, your exact weight, or the name of any condition." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heç vaxt göndərilmir: adınız, e-poçtunuz, tarixlər, qida adları, hərəkət adları, qeydlər, şəkillər, dəqiq çəkiniz və ya hər hansı vəziyyətin adı."
+          }
+        }
+      }
+    },
+    "Daily health consultant" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gündəlik sağlamlıq məsləhətçisi"
+          }
+        }
+      }
+    },
+    "One short, friendly note a day from your own numbers. Estimate, not medical." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öz rəqəmlərinizə əsasən gündə bir qısa, mehriban qeyd. Təxmindir, tibbi deyil."
+          }
+        }
+      }
+    },
+    "Your daily health consultant" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gündəlik sağlamlıq məsləhətçiniz"
+          }
+        }
+      }
+    },
+    "Each day you get one short note: what went well, one focus for today, and a tip each for food, training and recovery." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər gün bir qısa qeyd alırsınız: nə yaxşı getdi, bu gün üçün bir fokus, qida, məşq və bərpa üçün birər məsləhət."
+          }
+        }
+      }
+    },
+    "Paya looks at rounded totals only: sleep, steps, water, food, training and recovery. No name, no dates, no raw logs." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya yalnız yuvarlaqlaşdırılmış cəmlərə baxır: yuxu, addımlar, su, qida, məşq və bərpa. Ad yoxdur, tarix yoxdur, xam qeyd yoxdur."
+          }
+        }
+      }
+    },
+    "AI feedback is written by Google Gemini through Paya's secure server. If you choose Not now, Paya writes the note on your phone and nothing leaves it." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI rəyini Google Gemini Payanın təhlükəsiz serveri vasitəsilə yazır. “İndi yox” seçsəniz, Paya qeydi telefonunuzda yazır və heç nə telefondan çıxmır."
+          }
+        }
+      }
+    },
+    "Paya writes the note on your phone. Nothing leaves it." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya qeydi telefonunuzda yazır. Heç nə telefondan çıxmır."
+          }
+        }
+      }
+    },
+    "Estimate, not medical. It never replaces your doctor." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Təxmindir, tibbi deyil. Həkiminizi əvəz etmir."
+          }
+        }
+      }
+    },
+    "Only rounded totals are sent: sleep, steps, water, protein, calories, training minutes, energy, recovery band. No names, dates or raw logs." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yalnız yuvarlaqlaşdırılmış cəmlər göndərilir: yuxu, addımlar, su, zülal, kalori, məşq dəqiqələri, enerji, bərpa səviyyəsi. Ad, tarix və xam qeyd yoxdur."
+          }
+        }
+      }
+    },
+    "Allow AI feedback" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI rəyinə icazə ver"
+          }
+        }
+      }
+    },
+    "Not now, keep it private" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İndi yox, məxfi qalsın"
+          }
+        }
+      }
+    },
+    "Turn on" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aç"
+          }
+        }
+      }
+    },
+    "Turn on AI feedback" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI rəyini aç"
+          }
+        }
+      }
+    },
+    "Morning reminder" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səhər xatırlatması"
+          }
+        }
+      }
+    },
+    "Reminder time" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xatırlatma vaxtı"
+          }
+        }
+      }
+    },
+    "Sunday week summary" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bazar həftə xülasəsi"
+          }
+        }
+      }
+    },
+    "Tell the consultant I live with a long-term condition" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məsləhətçiyə uzunmüddətli vəziyyətlə yaşadığımı bildir"
+          }
+        }
+      }
+    },
+    "Only a yes, never the name. It makes the advice gentler on hard days." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yalnız “bəli”, heç vaxt adı yox. Çətin günlərdə məsləhəti daha yumşaq edir."
+          }
+        }
+      }
+    },
+    "Use my cycle phase" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dövr mərhələmdən istifadə et"
+          }
+        }
+      }
+    },
+    "Reads Apple Health. Only the phase name is used." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apple Health-dən oxuyur. Yalnız mərhələnin adı istifadə olunur."
+          }
+        }
+      }
+    },
+    "AI feedback" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI rəyi"
+          }
+        }
+      }
+    },
+    "Rule-based (private, offline)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qaydalara əsaslanan (məxfi, oflayn)"
+          }
+        }
+      }
+    },
+    "Your daily feedback is ready." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gündəlik rəyiniz hazırdır."
+          }
+        }
+      }
+    },
+    "Your week in short is ready." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həftənin qısa xülasəsi hazırdır."
           }
         }
       }

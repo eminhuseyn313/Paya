@@ -56,9 +56,12 @@ struct PrivacyPolicyView: View {
 
                         sectionHeader("AI features")
                         bodyText("""
-                        This version of Paya does not send your data to any AI service. If AI features \
-                        are added in a future version, we will update this policy and ask for your \
-                        explicit consent before any data is sent.
+                        Paya has optional AI features (including the Daily health consultant). They are off \
+                        until you allow them. Paya then sends limited, aggregate information (rounded totals, \
+                        no name, email or dates) to Google Gemini through Paya's own secure server to write \
+                        the answer. Nothing is sent before you tap Allow, and you can turn it off any time \
+                        in Settings. If you choose Not now, Paya writes the daily note on your phone and \
+                        sends nothing.
                         """)
 
                         sectionHeader("Third-party services")
@@ -214,9 +217,10 @@ struct TermsOfServiceView: View {
 
                         sectionHeader("4. AI features")
                         bodyText("""
-                        This version of Paya does not send your data to any AI service. If AI features \
-                        are added in a future version, we will update these terms and our Privacy \
-                        Policy and ask for your explicit consent first.
+                        Paya has optional AI features, including the Daily health consultant. They send \
+                        limited information to an AI service only after you tap Allow, as described in our \
+                        Privacy Policy, and you can turn them off at any time. AI content is an estimate, \
+                        can be wrong, and is not medical advice.
                         """)
                     }
 

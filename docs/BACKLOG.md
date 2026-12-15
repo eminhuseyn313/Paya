@@ -211,3 +211,17 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 ## Today's call (planned, not built)
 - Decision (owner): the 0-100 recovery number is hidden on the Today's call card and kept on other screens.
 - Open: how the two profiles' devices are set up; screenshot of steps/sleep missing in Health; build behind a switch (off by default).
+
+## Daily health consultant (docs/design/19_daily_coach.md)
+- DONE IN CODE, NOT BUILT, NOT SEEN ON A SCREEN:
+  - Opt-in master switch, off by default, per profile (Settings > Coaching and top of Health). First-time explainer with Allow / Not now (Not now = rule-based, nothing leaves the phone). Mode line.
+  - Today's feedback card on Health and Home: headline, wins, one focus, Food / Training / Recovery rows, 5 preset follow-up questions, week in short, thumbs, Refresh, "What Paya shares" preview, "Estimate, not medical."
+  - Morning reminder (time of your choice) and Sunday summary notification, both off by default, no health data inside.
+  - No-AI rule-based note (DailyCoachTemplates.swift) so the card works offline, with AI off, quota used or server not deployed.
+  - Server: coach tasks daily / weekly / followup, hidden expert prompt in supabase/functions/coach/expert_prompt.ts, strict input and output checks.
+  - FeatureFlags.externalAI = true after checking every AI door. Fixed: ProgramAIReview auto-start sent without asking; SupabaseClient.askCoach now needs stored consent. Privacy (website + docs identical), Terms, in-app legal text updated.
+  - 94 az strings as needs_review. Turkish and Russian strings NOT added.
+- OWNER MUST: build and paste errors; deploy the coach function (both files); native check of az; phone test list in the design doc.
+- OPEN: pull-to-refresh is a Refresh button (not a scroll gesture); weekly and follow-up AI answers are not saved across days; free people only get AI by pressing Refresh; condition NAME is never sent (only a yes); tr/ru strings.
+- Test: `SWIFT_BIN=<swift>/usr/bin tools/daily_coach_test/run.sh` (Linux compiler, pure logic only).
+

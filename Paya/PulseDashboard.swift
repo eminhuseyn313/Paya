@@ -210,6 +210,9 @@ struct PulseDashboardView: View {
 
                             // 3. ONE main action
                             primaryAction
+
+                            // 3b. Daily health consultant (opt-in; shows nothing while the switch is off)
+                            if DailyConsultant.shared.isOn { DailyCoachCard() }
                         }
 
                         Group {

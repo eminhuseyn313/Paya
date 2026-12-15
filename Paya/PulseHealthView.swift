@@ -141,6 +141,9 @@ struct PulseHealthView: View {
                         // ━━━ 1. Hero action: log how you feel (+ last night's sleep) ━━━
                         checkInHero(proxy: proxy)
 
+                        // ━━━ 1b. Daily health consultant: the opt-in switch, or today's feedback ━━━
+                        DailyConsultantEntry()
+
                         // ━━━ 2. Sleep, then stress, then recovery ━━━
                         VStack(spacing: 16) {
                             SleepScoreCard()

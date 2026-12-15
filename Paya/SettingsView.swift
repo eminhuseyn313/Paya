@@ -321,6 +321,7 @@ struct SettingsView: View {
                 if inGroup(.preferences) {
                 Section {
                     CoachSettingsRows()
+                    DailyConsultantSettingsRows()
                 } header: {
                     SectionHeader(title: "Coaching", icon: "text.bubble")
                 }

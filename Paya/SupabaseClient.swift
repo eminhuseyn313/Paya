@@ -294,6 +294,9 @@ final class SupabaseClient {
         // S-04: server-side AI stays off until the AI feature flag is on
         // (and the consent dialog from the privacy work is in place).
         guard FeatureFlags.externalAI else { throw SyncError.auth(Tr.t("AI features are not available in this version.")) }
+        // Defence in depth: whatever screen calls this, nothing leaves the phone without the person's consent
+        // (same switch as Settings > Allow External AI and the .aiConsentDialog "Allow" button).
+        guard UserDefaults.standard.bool(forKey: "hasConsentedToExternalAI") else { throw SyncError.auth(Tr.t("AI data sharing is not enabled. Turn on \"Allow External AI\" in Settings to use cloud-based AI features.")) }
         guard let token = accessToken else { throw SyncError.auth("Not signed in") }
         let url = URL(string: "\(baseURL)/functions/v1/coach")!
         var request = URLRequest(url: url)
