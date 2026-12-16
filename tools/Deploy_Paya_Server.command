@@ -43,16 +43,27 @@ stop_now() { red "$1"; finish; }
 
 say "Paya server setup. Nothing here touches any other project."
 
-# 1. Supabase tool
+# 1. Supabase tool (downloaded straight from GitHub: no Homebrew, no Xcode tools needed)
+PAYA_BIN="$HOME/.paya-tools/bin"
+export PATH="$PAYA_BIN:$PATH"
 if ! command -v supabase >/dev/null 2>&1; then
-  if command -v brew >/dev/null 2>&1; then
-    say "Installing the Supabase tool. This can take a few minutes."
-    brew install supabase/tap/supabase || stop_now "Could not install the Supabase tool."
+  say "Downloading the Supabase tool (about 50 MB). One minute."
+  case "$(uname -m)" in
+    arm64) ARCH="arm64" ;;
+    *)     ARCH="amd64" ;;
+  esac
+  mkdir -p "$PAYA_BIN"
+  TMPDL="$(mktemp -d)"
+  if curl -fL --progress-bar -o "$TMPDL/sb.tar.gz" "https://github.com/supabase/cli/releases/latest/download/supabase_darwin_${ARCH}.tar.gz" \
+     && tar -xzf "$TMPDL/sb.tar.gz" -C "$TMPDL" supabase \
+     && mv "$TMPDL/supabase" "$PAYA_BIN/supabase" && chmod +x "$PAYA_BIN/supabase"; then
+    xattr -d com.apple.quarantine "$PAYA_BIN/supabase" 2>/dev/null
+    rm -rf "$TMPDL"
   else
-    open "https://brew.sh"
-    echo "Homebrew is missing. Install it from the page that just opened, then double-click me again."
-    stop_now "Homebrew is missing."
+    rm -rf "$TMPDL"
+    stop_now "Could not download the Supabase tool. Check your internet and double-click me again."
   fi
+  command -v supabase >/dev/null 2>&1 || stop_now "The Supabase tool did not start."
 fi
 green "Supabase tool is ready"
 
