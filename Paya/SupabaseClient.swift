@@ -308,7 +308,7 @@ final class SupabaseClient {
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw SyncError.networkError }
         if http.statusCode == 429 { throw SyncError.download("quota reached") }
-        guard http.statusCode < 400 else { throw SyncError.networkError }
+        guard http.statusCode < 400 else { throw SyncError.download("AI server error \(http.statusCode)") }
         let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         return (obj?["text"] as? String) ?? ""
     }

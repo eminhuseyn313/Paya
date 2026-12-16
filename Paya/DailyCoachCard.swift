@@ -405,7 +405,24 @@ struct DailyCoachCard: View {
         }
     }
 
-    private func friendlyFail() { note = Tr.t("AI is not available right now. Showing your private note.") }
+    private func friendlyFail(_ error: Error? = nil) {
+        let text = (error as? LocalizedError)?.errorDescription ?? ""
+        let reason: String
+        if text.contains("Not signed in") {
+            reason = Tr.t("Sign in to your Paya account (Settings > Account) to use AI feedback.")
+        } else if text.contains("AI server error 401") || text.contains("AI server error 403") {
+            reason = Tr.t("Your sign-in has expired. Sign out and sign in again (Settings > Account).")
+        } else if text.contains("AI server error 404") {
+            reason = Tr.t("The AI server is not set up yet.")
+        } else if text.contains("AI server error") {
+            reason = Tr.t("The AI server had a problem. Try again later.")
+        } else if error is URLError {
+            reason = Tr.t("Cannot reach the AI server. Check your connection and try again.")
+        } else {
+            reason = Tr.t("AI is not available right now.")
+        }
+        note = reason + " " + Tr.t("Showing your private note.")
+    }
 
     private func fetchDaily(_ s: DailyCoachSummary) async {
         guard aiOn, !s.isEmpty else { return }
@@ -416,10 +433,10 @@ struct DailyCoachCard: View {
             if let m = DailyCoachMessage.fromServerJSON(text) {
                 message = m
                 DailyCoachStore.save(m, "daily")
-            } else { friendlyFail() }
+            } else { friendlyFail(nil) }
         } catch is AIQuota.QuotaError {
             note = AIQuota.shared.calmMessage
-        } catch { friendlyFail() }
+        } catch { friendlyFail(error) }
     }
 
     private func fetchWeekly(_ s: DailyCoachSummary) async {
@@ -431,10 +448,10 @@ struct DailyCoachCard: View {
             if let m = DailyCoachMessage.fromServerJSON(text) {
                 weekly = m
                 DailyCoachStore.save(m, "weekly")
-            } else { friendlyFail() }
+            } else { friendlyFail(nil) }
         } catch is AIQuota.QuotaError {
             note = AIQuota.shared.calmMessage
-        } catch { friendlyFail() }
+        } catch { friendlyFail(error) }
     }
 
     private func fetchAnswer(_ q: DailyCoachQuestion, _ s: DailyCoachSummary) async {
@@ -449,7 +466,7 @@ struct DailyCoachCard: View {
             note = AIQuota.shared.calmMessage
             answer = ruleAnswer
         } catch {
-            friendlyFail()
+            friendlyFail(error)
             answer = ruleAnswer
         }
     }

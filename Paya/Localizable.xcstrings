@@ -82559,6 +82559,83 @@
           }
         }
       }
+    },
+    "Sign in to your Paya account (Settings > Account) to use AI feedback." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI rəyindən istifadə etmək üçün Paya hesabınıza daxil olun (Parametrlər > Hesab)."
+          }
+        }
+      }
+    },
+    "Your sign-in has expired. Sign out and sign in again (Settings > Account)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Giriş müddəti bitib. Çıxıb yenidən daxil olun (Parametrlər > Hesab)."
+          }
+        }
+      }
+    },
+    "The AI server is not set up yet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI serveri hələ qurulmayıb."
+          }
+        }
+      }
+    },
+    "The AI server had a problem. Try again later." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI serverində problem oldu. Bir az sonra yenidən cəhd edin."
+          }
+        }
+      }
+    },
+    "Cannot reach the AI server. Check your connection and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI serverinə qoşulmaq olmur. Bağlantını yoxlayıb yenidən cəhd edin."
+          }
+        }
+      }
+    },
+    "AI is not available right now." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI hazırda əlçatan deyil."
+          }
+        }
+      }
+    },
+    "Showing your private note." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Şəxsi qeydiniz göstərilir."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
