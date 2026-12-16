@@ -149,39 +149,10 @@ else
 fi
 rm -f "$TMPENV"; TMPENV=""
 
-# 5. Migrations
-say "DATABASE CHANGES (migrations)"
-shopt -s nullglob
-FILES=("$REPO"/supabase/migrations/*.sql)
-if [ ${#FILES[@]} -eq 0 ]; then
-  green "No migration files found"
-else
-  for f in "${FILES[@]}"; do
-    echo ""
-    echo "---- $(basename "$f") ----"
-    head -20 "$f"
-    echo "----"
-  done
-  if [ -f "$REPO/supabase/migrations/$RLS_FILE" ]; then
-    echo ""
-    printf "\033[33mSTOP. %s locks down who can read your data.\n" "$RLS_FILE"
-    echo "It MUST be reviewed first. A wrong rule can lock users out or leak data."
-    echo "Recommended now: SKIP it (press Enter). Nobody has checked it against your real tables yet."
-    printf "To apply it anyway, type exactly: APPLY-RLS\033[0m\n"
-    read -r -p "> " ANS
-    if [ "$ANS" != "APPLY-RLS" ]; then
-      RLS_HELD="$(mktemp)"
-      mv "$REPO/supabase/migrations/$RLS_FILE" "$RLS_HELD"
-      echo "Skipping the RLS file. (It stays in the repo.)"
-    fi
-  fi
-  if supabase db push --remote --include-all || supabase db push --linked --include-all; then
-    if [ -n "$RLS_HELD" ]; then green "Database updated (RLS file SKIPPED on purpose)"; else green "Database updated"; fi
-  else
-    red "Database update failed. Read the message above."
-  fi
-  if [ -n "$RLS_HELD" ]; then mv "$RLS_HELD" "$REPO/supabase/migrations/$RLS_FILE"; RLS_HELD=""; fi
-fi
+# 5. Database: not done here (your database has older changes this tool would trip on).
+say "DATABASE"
+echo "Use the launcher '4 Copy Database Setup' next to this one. It copies the safe SQL and opens the Supabase page."
+green "Database step is separate: run '4 Copy Database Setup'"
 
 # 6. Functions (JWT check stays ON: no --no-verify-jwt)
 say "FUNCTIONS"
@@ -192,7 +163,7 @@ for d in "$REPO"/supabase/functions/*/; do
   [ -f "$d/index.ts" ] || continue
   FOUND=1
   echo "Deploying $name ..."
-  if supabase functions deploy "$name" --project-ref "$REF"; then green "Function online: $name"; else red "Function failed: $name"; fi
+  if supabase functions deploy "$name" --project-ref "$REF" --yes </dev/null; then green "Function online: $name"; else red "Function failed: $name"; fi
 done
 [ "$FOUND" -eq 0 ] && red "No functions found"
 
