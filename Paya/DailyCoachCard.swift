@@ -405,24 +405,7 @@ struct DailyCoachCard: View {
         }
     }
 
-    private func friendlyFail(_ error: Error? = nil) {
-        let text = (error as? LocalizedError)?.errorDescription ?? ""
-        let reason: String
-        if text.contains("Not signed in") {
-            reason = Tr.t("Sign in to your Paya account (Settings > Account) to use AI feedback.")
-        } else if text.contains("AI server error 401") || text.contains("AI server error 403") {
-            reason = Tr.t("Your sign-in has expired. Sign out and sign in again (Settings > Account).")
-        } else if text.contains("AI server error 404") {
-            reason = Tr.t("The AI server is not set up yet.")
-        } else if text.contains("AI server error") {
-            reason = Tr.t("The AI server had a problem. Try again later.")
-        } else if error is URLError {
-            reason = Tr.t("Cannot reach the AI server. Check your connection and try again.")
-        } else {
-            reason = Tr.t("AI is not available right now.")
-        }
-        note = reason + " " + Tr.t("Showing your private note.")
-    }
+    private func friendlyFail(_ error: Error? = nil) { note = AICoachFailure.note(error) }
 
     private func fetchDaily(_ s: DailyCoachSummary) async {
         guard aiOn, !s.isEmpty else { return }
@@ -640,5 +623,28 @@ struct DailyCoachSharesSheet: View {
             let r = await GymRoadmapService.buildSummary(context: modelContext, appState: appState)
             roadmapText = r.previewText()
         }
+    }
+}
+
+
+/// One place that turns "the AI call failed" into a plain reason for the person.
+enum AICoachFailure {
+    static func note(_ error: Error?) -> String {
+        let text = (error as? LocalizedError)?.errorDescription ?? ""
+        let reason: String
+        if text.contains("Not signed in") {
+            reason = Tr.t("Sign in to your Paya account (Settings > Account) to use AI feedback.")
+        } else if text.contains("AI server error 401") || text.contains("AI server error 403") {
+            reason = Tr.t("Your sign-in has expired. Sign out and sign in again (Settings > Account).")
+        } else if text.contains("AI server error 404") {
+            reason = Tr.t("The AI server is not set up yet.")
+        } else if text.contains("AI server error") {
+            reason = Tr.t("The AI server had a problem. Try again later.")
+        } else if error is URLError {
+            reason = Tr.t("Cannot reach the AI server. Check your connection and try again.")
+        } else {
+            reason = Tr.t("AI is not available right now.")
+        }
+        return reason + " " + Tr.t("Showing your private note.")
     }
 }

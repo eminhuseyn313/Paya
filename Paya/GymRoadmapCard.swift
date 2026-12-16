@@ -239,11 +239,11 @@ struct GymRoadmapCard: View {
             if let m = GymRoadmapMessage.fromServerJSON(text) {
                 message = m
                 GymRoadmapStore.save(m)
-            } else { note = Tr.t("AI is not available right now. Showing your private note.") }
+            } else { note = AICoachFailure.note(nil) }
         } catch is AIQuota.QuotaError {
             note = AIQuota.shared.calmMessage
         } catch {
-            note = Tr.t("AI is not available right now. Showing your private note.")
+            note = AICoachFailure.note(error)
         }
     }
 }
