@@ -93,3 +93,39 @@ averages need 2 days, weight change -0.8 kg, condition flag hidden unless shared
 (short sleep, flare, low protein, weekly), banned words in all 51 sentences, AI answer parsing. All passed.
 The server prompt functions were run with Node: allowlist, ranges, bad language, preset ids, output caps, banned words. All passed.
 SwiftUI and SwiftData files were only re-read, not compiled.
+
+## Round 2: wristband data, expert panel, gym roadmap
+
+### Wristband data map (what Paya reads, from Apple Health)
+| Signal | Where it comes from | Compared with |
+|---|---|---|
+| Sleep hours, deep and REM share | HealthKit sleep via SleepStagesStore (Fitbit Air writes sleep to Apple Health through the Google Health app) | own days 8-30 |
+| Bedtime steadiness | bed start time of the last 14 nights | spread in minutes |
+| Resting heart rate | BiometricStore restingHR | own days 8-30 |
+| Breathing rate, SpO2, wrist temperature | BiometricStore (only if the device writes them) | own days 8-30 |
+| Steps, active energy | BiometricStore | own days 8-30 |
+| Workouts from the wristband | TrainingSession with source appleFitness, last 7 days | count only |
+| HRV | not written by Fitbit Air; shown as "missing" | |
+Rule: last 7 days vs days 8-30, needs at least 5 normal days, else no verdict. Values are rounded; only "above / near / below" and rounded averages are sent. The device is sent as a type name only ("wristband: Fitbit", "Apple Watch"). "Your wristband" line comes from BiometricStore.signalOrigins (newest sample per signal).
+
+### Expert panel
+Nutritionist, Strength coach, Sleep and recovery coach, Wellness note (always defers to the person's own doctor, no diagnosis), Habit coach. Each gives 1-2 sentences. One "Team summary: do this today". JSON: headline, wins, team_summary, panel[5], question_for_tomorrow. Same banned words and safety rules. The phone has a rule-based version.
+
+### Gym roadmap (task "roadmap")
+Input (RoadmapSummary): gym days per week (8 weeks), main lifts with estimated best trend (warm-ups excluded), sets per muscle vs a sensible range, PRs, stalls, deload status, goal, planned days, recovery band and wristband signals. Standard library exercise names only; custom names never leave the phone. Output: where you are, wins, 3 priorities for 2 weeks (add a set, remove a set, swap an exercise, change rep range, rest, frequency, keep), 2-5 phases over 4-12 weeks, one "today in the gym" note. Card: GymRoadmapCard (Health under the consultant, Train menu, Plan & Coach). Refresh once a week by itself (Pro + AI allowed + roadmap switch on); the button asks consent and uses AIQuota. v1 is ADVICE ONLY.
+
+### Switches
+Master switch, then "Health feedback" and "Gym roadmap" (both default on).
+
+### Test with the Fitbit Air
+1. Google Health app: allow steps, sleep, workouts and heart rate to Apple Health. Open Paya Health, allow in Apple Health when asked.
+2. Open the consultant card. "Your wristband" should say Fitbit with signals and "Last sync". If it shows Connect help, sleep did not arrive yet.
+3. Check the note says HRV is missing (honest) and uses sleep and resting heart rate.
+4. Do a workout on the wristband; next day the note should count it.
+5. Open Train menu, Gym roadmap. Check priorities fit your last weeks. Press Refresh, accept the AI prompt, check the AI version appears.
+6. Turn Gym roadmap off in Settings: the card disappears and no roadmap call is made.
+7. Deploy first: coach/index.ts and coach/expert_prompt.ts.
+
+### Tests
+`tools/daily_coach_test/run.sh` (Linux Swift) and `node --experimental-strip-types tools/daily_coach_test/expert_prompt_test.mts`. Neither compiles the SwiftUI files.
+

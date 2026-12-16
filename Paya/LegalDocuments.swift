@@ -59,7 +59,10 @@ struct PrivacyPolicyView: View {
                         Paya has optional AI features (including the Daily health consultant). They are off \
                         until you allow them. Paya then sends limited, aggregate information (rounded totals, \
                         no name, email or dates) to Google Gemini through Paya's own secure server to write \
-                        the answer. Nothing is sent before you tap Allow, and you can turn it off any time \
+                        the answer. This can include wristband or watch signals as rounded averages compared \
+                        with your own normal (never raw readings) and, for the Gym roadmap, rounded training \
+                        totals with standard exercise names (never custom names). \
+                        Nothing is sent before you tap Allow, and you can turn it off any time \
                         in Settings. If you choose Not now, Paya writes the daily note on your phone and \
                         sends nothing.
                         """)

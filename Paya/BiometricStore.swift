@@ -166,6 +166,10 @@ class BiometricStore {
     var isLoading: Bool = false
     var history: [DailySummary] = []
     var sourcesDetected: Set<BiometricSource> = []
+    /// Which device wrote the newest sample of each signal, and when. Used by the Daily consultant
+    /// ("Your wristband" line). Steps and active energy use the newest raw sample too.
+    struct SignalOrigin { let source: BiometricSource; let lastDate: Date }
+    var signalOrigins: [BiometricType: SignalOrigin] = [:]
 
     // MARK: - Load history from HealthKit
 
@@ -324,6 +328,21 @@ class BiometricStore {
         }
 
         history = Array(summaries.values).sorted { $0.date > $1.date }
+
+        // Newest sample per signal -> which device and when (no readings are kept here).
+        var origins: [BiometricType: SignalOrigin] = [:]
+        func note(_ type: BiometricType, _ xs: [BiometricSample]) {
+            if let m = xs.max(by: { $0.date < $1.date }) { origins[type] = SignalOrigin(source: m.source, lastDate: m.date) }
+        }
+        note(.restingHR, hr); note(.hrv, hrv); note(.respiratoryRate, resp); note(.bloodOxygen, spo2)
+        note(.weight, weight); note(.steps, steps); note(.activeEnergy, energy)
+        note(.wristTemp, wristTemp); note(.walkingSteadiness, steadiness)
+        if let (day, info) = sleep.max(by: { $0.key < $1.key }) {
+            // Prefer a non-phone source when several wrote the same night (a wristband beats the iPhone).
+            let src = info.sources.first { $0 != .iPhone && $0 != .unknown } ?? info.sources.first ?? .unknown
+            origins[.sleepHours] = SignalOrigin(source: src, lastDate: day)
+        }
+        signalOrigins = origins
     }
 
     // MARK: - Fetch quantity samples

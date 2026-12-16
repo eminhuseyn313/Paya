@@ -75,6 +75,7 @@ enum DailyCoachService {
         let profile = ProfileStore.current(context: context)
         let store = BiometricStore.shared
         if store.history.isEmpty { await store.loadHistory(daysBack: 30) }
+        if !SleepStagesStore.shared.hasLoaded { await SleepStagesStore.shared.load(daysBack: 30) }
         let score = ReadinessEngine.compute(store: store, context: context)?.score
 
         var phase: String? = nil
@@ -91,6 +92,17 @@ enum DailyCoachService {
             shareCondition: model.shareCondition,
             cyclePhase: phase)
         return DailyCoachSummary.build(from: raw)
+    }
+
+    /// Recovery band and wristband signals only (used by the gym roadmap).
+    static func localSignals(context: ModelContext) async -> (String?, DailyCoachWearable) {
+        let store = BiometricStore.shared
+        if store.history.isEmpty { await store.loadHistory(daysBack: 30) }
+        if !SleepStagesStore.shared.hasLoaded { await SleepStagesStore.shared.load(daysBack: 30) }
+        let score = ReadinessEngine.compute(store: store, context: context)?.score
+        let raw = DailyCoachGather.wearableRaw()
+        let band: String? = score.map { $0 >= 80 ? "high" : ($0 >= 60 ? "moderate" : "low") }
+        return (band, DailyCoachWearable.compute(raw))
     }
 }
 
@@ -128,12 +140,16 @@ struct DailyCoachCard: View {
 
             if let m = message {
                 hero(m)
-                row("food", icon: "fork.knife", title: "Food", text: m.nutritionTip)
-                row("train", icon: "figure.strengthtraining.traditional", title: "Training", text: m.trainingTip)
-                row("rest", icon: "bed.double", title: "Recovery", text: m.recoveryTip)
+                ForEach(m.experts, id: \.role) { e in
+                    row(e.role.rawValue, icon: e.role.icon, title: Tr.t(e.role.title), text: e.note)
+                }
+                Text("Your own doctor has the final say.")
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(verbatim: m.question)
                     .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+                WristbandLine()
                 followUp
                 weeklyRow
             } else {
@@ -180,7 +196,7 @@ struct DailyCoachCard: View {
                 }
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text("Your focus today").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
+                Text("Team summary: do this today").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
                 Text(verbatim: m.focus).font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -199,12 +215,12 @@ struct DailyCoachCard: View {
         Haptics.select()
     }
 
-    private func row(_ id: String, icon: String, title: LocalizedStringKey, text: String) -> some View {
+    private func row(_ id: String, icon: String, title: String, text: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Button { toggle(id) } label: {
                 HStack(spacing: 10) {
                     Image(systemName: icon).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText).frame(width: 24)
-                    Text(title).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    Text(verbatim: title).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.down").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
                         .rotationEffect(.degrees(open.contains(id) ? 180 : 0))
@@ -279,9 +295,13 @@ struct DailyCoachCard: View {
                     Text(verbatim: w.headline).font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     ForEach(w.wins, id: \.self) { Text(verbatim: "• " + $0).font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary) }
                     Text(verbatim: w.focus).font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
-                    Text(verbatim: w.nutritionTip).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
-                    Text(verbatim: w.trainingTip).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
-                    Text(verbatim: w.recoveryTip).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                    ForEach(w.experts, id: \.role) { e in
+                        Text(verbatim: Tr.t(e.role.title) + ": " + e.note).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                    }
+                    if model.roadmapOn {
+                        Text("Gym roadmap: see the card below for this week's training priorities.")
+                            .font(.pulse(.caption)).foregroundColor(Pulse.aiText)
+                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, 34)
@@ -443,7 +463,7 @@ struct DailyConsultantEntry: View {
     var body: some View {
         Group {
             if model.isOn {
-                DailyCoachCard()
+                DailyConsultantStack()
             } else {
                 VStack(alignment: .leading, spacing: 10) {
                     DailyConsultantSwitch()
@@ -457,6 +477,91 @@ struct DailyConsultantEntry: View {
     }
 }
 
+/// Health feedback and the gym roadmap, each with its own switch.
+struct DailyConsultantStack: View {
+    @State private var model = DailyConsultant.shared
+
+    var body: some View {
+        VStack(spacing: 14) {
+            if model.healthOn { DailyCoachCard() }
+            if model.roadmapOn { GymRoadmapCard() }
+            if !model.healthOn && !model.roadmapOn {
+                Text("Both parts are off. Turn them on in Settings, Daily health consultant.")
+                    .font(.pulse(.bodySm)).foregroundColor(Pulse.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .pulseCard(tint: Pulse.ai, radius: 24, padding: 16)
+            }
+        }
+    }
+}
+
+// MARK: - "Your wristband": which device gave which signal, and when it last synced
+
+struct WristbandLine: View {
+    @State private var showConnect = false
+
+    private struct Line: Identifiable { let id: String; let device: String; let signals: String; let synced: Date }
+
+    private static func label(_ t: BiometricType) -> String? {
+        switch t {
+        case .sleepHours, .sleepDeep, .sleepREM: return Tr.t("sleep")
+        case .restingHR: return Tr.t("heart rate")
+        case .steps: return Tr.t("steps")
+        case .activeEnergy: return Tr.t("active energy")
+        case .respiratoryRate: return Tr.t("breathing")
+        case .bloodOxygen: return Tr.t("oxygen")
+        case .wristTemp: return Tr.t("wrist temperature")
+        default: return nil
+        }
+    }
+
+    private var lines: [Line] {
+        var bySource: [BiometricSource: (names: [String], last: Date)] = [:]
+        for (type, o) in BiometricStore.shared.signalOrigins {
+            guard o.source != .manual, o.source != .unknown, let name = Self.label(type) else { continue }
+            var cur = bySource[o.source] ?? ([], o.lastDate)
+            if !cur.names.contains(name) { cur.names.append(name) }
+            if o.lastDate > cur.last { cur.last = o.lastDate }
+            bySource[o.source] = cur
+        }
+        return bySource.map { Line(id: $0.key.rawValue, device: $0.key.displayName, signals: $0.value.names.sorted().joined(separator: ", "), synced: $0.value.last) }
+            .sorted { $0.device < $1.device }
+    }
+
+    private func ago(_ d: Date) -> String {
+        let f = RelativeDateTimeFormatter()
+        f.unitsStyle = .full
+        return f.localizedString(for: d, relativeTo: Date())
+    }
+
+    var body: some View {
+        let ls = lines
+        let hasDevice = ls.contains { $0.id != BiometricSource.iPhone.rawValue }
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Your wristband").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
+            if hasDevice {
+                ForEach(ls) { l in
+                    Text(verbatim: l.device + ": " + l.signals + ". " + Tr.t("Last sync") + " " + ago(l.synced))
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                Text("Connect your wristband to get feedback from your own sleep, heart rate and steps.")
+                    .font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: Tr.t("Fitbit Air: Google Health app → Apps and services → Apple Health → allow steps, sleep, workouts and heart rate. HRV is not shared yet, so Paya uses resting heart rate and sleep for recovery."))
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button { showConnect = true } label: {
+                    Text("Show me how").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText)
+                        .frame(minHeight: 44)
+                }
+            }
+        }
+        .sheet(isPresented: $showConnect) { ConnectWearableView(biometrics: BiometricStore.shared) }
+    }
+}
+
 // MARK: - What Paya shares
 
 struct DailyCoachSharesSheet: View {
@@ -464,6 +569,7 @@ struct DailyCoachSharesSheet: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
     @State private var text = ""
+    @State private var roadmapText = ""
     @State private var model = DailyConsultant.shared
 
     var body: some View {
@@ -488,7 +594,18 @@ struct DailyCoachSharesSheet: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Pulse.ai.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .textSelection(.enabled)
-                    Text("Never sent: your name, email, dates, food names, exercise names, notes, photos, your exact weight, or the name of any condition.")
+                    if model.roadmapOn {
+                        Text("Gym roadmap: standard exercise names and rounded totals only.")
+                            .font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
+                        Text(verbatim: roadmapText.isEmpty ? "…" : roadmapText)
+                            .font(.pulse(size: 13, weight: .regular, design: .monospaced))
+                            .foregroundColor(Pulse.textPrimary)
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Pulse.ai.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .textSelection(.enabled)
+                    }
+                    Text("Never sent: your name, email, dates, food names, custom exercise names, notes, photos, your exact weight, raw wristband readings, or the name of any condition.")
                         .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("Estimate, not medical.").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
@@ -503,6 +620,8 @@ struct DailyCoachSharesSheet: View {
         .task {
             let s = await DailyCoachService.buildSummary(context: modelContext, appState: appState)
             text = s.previewText()
+            let r = await GymRoadmapService.buildSummary(context: modelContext, appState: appState)
+            roadmapText = r.previewText()
         }
     }
 }

@@ -52,6 +52,7 @@ struct PulseTrainView: View {
     @State private var hasAppeared = false
     @State private var showRetroactiveLog = false
     @State private var showProgramCheckup = false
+    @State private var showRoadmap = false
     @State private var section: TrainSection = .workout
     @State private var showPlanSheet = false
     @State private var expandedExerciseIds: Set<String> = []
@@ -346,6 +347,9 @@ struct PulseTrainView: View {
                         Button { showProgramCheckup = true } label: {
                             Label("Program Check-up", systemImage: "wand.and.stars")
                         }
+                        Button { showRoadmap = true } label: {
+                            Label("Gym roadmap", systemImage: "map")
+                        }
                         Divider()
                         Button { showProgramPicker = true } label: {
                             Label("Choose a Program", systemImage: "list.clipboard")
@@ -476,6 +480,7 @@ struct PulseTrainView: View {
                 }
             }
             .sheet(isPresented: $showProgramCheckup) { ProgramCheckupView() }
+            .sheet(isPresented: $showRoadmap) { GymRoadmapSheet() }
             .sheet(isPresented: $showSessionEditor) {
                 if let vm = vm {
                     SessionComposerView(
@@ -515,6 +520,9 @@ struct PulseTrainView: View {
                                     onCoachOpen: { showPlanSheet = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showTrainingCoach = true } },
                                     onRebuilt: { vm.reloadDays(context: modelContext) }
                                 )
+                                if DailyConsultant.shared.isOn && DailyConsultant.shared.roadmapOn {
+                                    GymRoadmapCard()
+                                }
                             }
                             .padding(16)
                         }

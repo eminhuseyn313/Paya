@@ -81599,6 +81599,966 @@
           }
         }
       }
+    },
+    "Nutritionist" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qidalanma mütəxəssisi"
+          }
+        }
+      }
+    },
+    "Strength coach" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Güc məşqçisi"
+          }
+        }
+      }
+    },
+    "Sleep and recovery coach" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxu və bərpa məşqçisi"
+          }
+        }
+      }
+    },
+    "Wellness note (not a doctor)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rifah qeydi (həkim deyil)"
+          }
+        }
+      }
+    },
+    "Habit coach" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vərdiş məşqçisi"
+          }
+        }
+      }
+    },
+    "Your body asks for a calmer day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bədəniniz daha sakit gün istəyir"
+          }
+        }
+      }
+    },
+    "Your bedtime is steady, within about %lld minutes. That helps recovery." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yatma vaxtınız sabitdir, təxminən %lld dəqiqə daxilində. Bu bərpaya kömək edir."
+          }
+        }
+      }
+    },
+    "Your resting heart rate is lower than your own normal. A good sign." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İstirahət ürək döyüntünüz öz normanızdan aşağıdır. Yaxşı əlamətdir."
+          }
+        }
+      }
+    },
+    "Your body shows signs of strain. Keep training light today and go to bed early." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bədəninizdə yorğunluq əlamətləri görünür. Bu gün məşqi yüngül saxlayın və tez yatın."
+          }
+        }
+      }
+    },
+    "You are more active than your normal. Eat enough: add carbs and protein around training." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Normanızdan daha aktivsiniz. Kifayət qədər yeyin: məşq ətrafında karbohidrat və zülal əlavə edin."
+          }
+        }
+      }
+    },
+    "I could not read your sleep yet. Check that sleep is shared with Apple Health, or log it in Paya." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxunuzu hələ oxuya bilmədim. Yuxunun Apple Health ilə paylaşıldığını yoxlayın və ya Payada qeyd edin."
+          }
+        }
+      }
+    },
+    "Your sleep is shorter than your own normal. Protect tonight: screens off 30 minutes earlier." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxunuz öz normanızdan qısadır. Bu gecəni qoruyun: ekranları 30 dəqiqə tez söndürün."
+          }
+        }
+      }
+    },
+    "Your bedtime moves around by about %lld minutes. A steadier bedtime improves sleep quality." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yatma vaxtınız təxminən %lld dəqiqə dəyişir. Daha sabit yatma vaxtı yuxu keyfiyyətini yaxşılaşdırır."
+          }
+        }
+      }
+    },
+    "Deep sleep looks light on your wristband. A cool, dark room and no late caffeine can help." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bilərzikdə dərin yuxu az görünür. Sərin, qaranlıq otaq və gec kofeinsiz olmaq kömək edə bilər."
+          }
+        }
+      }
+    },
+    "Today looks like a day for rest and gentle movement. If pain or tiredness lasts, tell your own doctor." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün istirahət və yüngül hərəkət günü kimi görünür. Ağrı və ya yorğunluq davam edərsə, öz həkiminizə deyin."
+          }
+        }
+      }
+    },
+    "Your resting heart rate is above your normal while sleep or breathing also moved. That often follows poor sleep, stress or a cold. Rest, drink water, and tell your own doctor if you feel unwell or it lasts." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İstirahət ürək döyüntünüz normanızdan yüksəkdir, yuxu və ya nəfəs də dəyişib. Bu çox vaxt pis yuxu, stress və ya soyuqdəymədən sonra olur. İstirahət edin, su için və özünüzü pis hiss etsəniz və ya davam etsə öz həkiminizə deyin."
+          }
+        }
+      }
+    },
+    "I have no wristband readings to look at yet, so this note stays general. If something feels wrong, ask your own doctor." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Baxmaq üçün hələ bilərzik göstəricisi yoxdur, ona görə bu qeyd ümumi qalır. Nəsə düz gəlmirsə, öz həkimdən soruşun."
+          }
+        }
+      }
+    },
+    "Nothing in your numbers stands out today. If something feels wrong, trust that feeling and ask your own doctor." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün rəqəmlərinizdə diqqət çəkən heç nə yoxdur. Nəsə düz gəlmirsə, bu hissə inanın və öz həkimdən soruşun."
+          }
+        }
+      }
+    },
+    "Log one meal right after you eat today. Two taps is enough." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün bir yeməyi yeyən kimi qeyd edin. İki toxunuş kifayətdir."
+          }
+        }
+      }
+    },
+    "Pick one cue: after your morning drink, check your sleep. Small and daily beats big and rare." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir siqnal seçin: səhər içkisindən sonra yuxunuza baxın. Kiçik və gündəlik, böyük və nadirdən üstündür."
+          }
+        }
+      }
+    },
+    "Do today's team summary first, before anything else. Then the day is already a win." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər şeydən əvvəl bugünkü komanda xülasəsini edin. Onda gün artıq qələbədir."
+          }
+        }
+      }
+    },
+    "your squat lift" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "çömelmə hərəkətiniz"
+          }
+        }
+      }
+    },
+    "your hip-hinge lift" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "omba menteşə hərəkətiniz"
+          }
+        }
+      }
+    },
+    "your pressing lift" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "itələmə hərəkətiniz"
+          }
+        }
+      }
+    },
+    "your pulling lift" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "dartma hərəkətiniz"
+          }
+        }
+      }
+    },
+    "your main lift" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "əsas hərəkətiniz"
+          }
+        }
+      }
+    },
+    "Log a few sessions and I will build your roadmap." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir neçə məşq qeyd edin, mən yol xəritənizi quraram."
+          }
+        }
+      }
+    },
+    "You trained about %.1f days a week over the last 4 weeks. %lld of your %lld main lifts went up." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son 4 həftədə həftədə təxminən %.1f gün məşq etdiniz. %lld əsas hərəkətinizdən %lld artdı."
+          }
+        }
+      }
+    },
+    "You set %lld new records in the last 8 weeks." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son 8 həftədə %lld yeni rekord qoydunuz."
+          }
+        }
+      }
+    },
+    "You stayed on plan in most weeks. That is the base of all progress." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həftələrin çoxunda planda qaldınız. Bu hər tərəqqinin əsasıdır."
+          }
+        }
+      }
+    },
+    "is moving up. Keep it going." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "yüksəlir. Davam edin."
+          }
+        }
+      }
+    },
+    "You are building the habit. Every logged session counts." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vərdiş qurursunuz. Hər qeyd edilmiş məşq sayılır."
+          }
+        }
+      }
+    },
+    "Enjoy your lighter week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüngül həftənizdən zövq alın"
+          }
+        }
+      }
+    },
+    "Keep every set a few reps from failure. Strength comes back stronger." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər seti tükənməyə bir neçə təkrar qalmış bitirin. Güc daha güclü qayıdır."
+          }
+        }
+      }
+    },
+    "Plan a lighter week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüngül həftə planlayın"
+          }
+        }
+      }
+    },
+    "Cut your sets by about a third for 7 days. Then push again." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "7 gün setləri təxminən üçdə bir azaldın. Sonra yenə irəliləyin."
+          }
+        }
+      }
+    },
+    "Swap a close variation for" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yaxın variantla əvəz edin:"
+          }
+        }
+      }
+    },
+    "Use a similar exercise for 4 weeks, then come back. A fresh angle often restarts progress." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 həftə oxşar hərəkətdən istifadə edin, sonra qayıdın. Təzə bucaq tərəqqini çox vaxt yenidən başladır."
+          }
+        }
+      }
+    },
+    "Change the rep range on" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Təkrar aralığını dəyişin:"
+          }
+        }
+      }
+    },
+    "Try 6 to 8 reps with a slightly heavier weight. Stop one rep before failure." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir az ağır çəki ilə 6-8 təkrar sınayın. Tükənməyə bir təkrar qalmış dayanın."
+          }
+        }
+      }
+    },
+    "Add 2 sets for" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2 set əlavə edin:"
+          }
+        }
+      }
+    },
+    "You do about %lld sets a week. A good range is %lld to %lld." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həftədə təxminən %lld set edirsiniz. Yaxşı aralıq %lld ilə %lld arasındadır."
+          }
+        }
+      }
+    },
+    "Trim 2 sets for" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "2 seti azaldın:"
+          }
+        }
+      }
+    },
+    "You do about %lld sets a week, above the range of %lld to %lld. Less can recover better." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həftədə təxminən %lld set edirsiniz, bu %lld-%lld aralığından yuxarıdır. Az olsa daha yaxşı bərpa olar."
+          }
+        }
+      }
+    },
+    "Lock in your training days" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşq günlərinizi sabitləyin"
+          }
+        }
+      }
+    },
+    "You planned %lld days and trained about %.1f. Pick fixed days and times." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld gün planlaşdırdınız və təxminən %.1f gün məşq etdiniz. Sabit gün və saat seçin."
+          }
+        }
+      }
+    },
+    "Add one rep when it feels smooth" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rahat gələndə bir təkrar əlavə edin"
+          }
+        }
+      }
+    },
+    "When you finish all sets with a rep to spare, add one rep next time, then a little weight." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bütün setləri bir təkrar ehtiyatla bitirəndə növbəti dəfə bir təkrar, sonra bir az çəki əlavə edin."
+          }
+        }
+      }
+    },
+    "Log every working set" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər iş setini qeyd edin"
+          }
+        }
+      }
+    },
+    "Clean logs make this roadmap sharper each week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səliqəli qeydlər bu yol xəritəsini hər həftə daha dəqiq edir."
+          }
+        }
+      }
+    },
+    "Warm up well" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yaxşı qızının"
+          }
+        }
+      }
+    },
+    "Two lighter sets before your first heavy lift. They do not count as work." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İlk ağır hərəkətdən əvvəl iki yüngül set. Onlar iş seti sayılmır."
+          }
+        }
+      }
+    },
+    "Train on your planned days. Showing up is the whole goal." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Planlaşdırdığınız günlərdə məşq edin. Gəlmək bütün məqsədir."
+          }
+        }
+      }
+    },
+    "Hit your planned days twice in a row, then start adding reps." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Planlı günlərinizi ardıcıl iki dəfə tamamlayın, sonra təkrar əlavə etməyə başlayın."
+          }
+        }
+      }
+    },
+    "Add a little weight to your main lifts each week they feel smooth." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əsas hərəkətlər rahat gələn hər həftə bir az çəki əlavə edin."
+          }
+        }
+      }
+    },
+    "Bring every muscle into its weekly set range and add reps." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər əzələni həftəlik set aralığına gətirin və təkrar əlavə edin."
+          }
+        }
+      }
+    },
+    "Hold your weights steady to keep your muscle while you lean out." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Arıqlayarkən əzələnizi qorumaq üçün çəkiləri sabit saxlayın."
+          }
+        }
+      }
+    },
+    "Keep the same days every week and add reps slowly." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər həftə eyni günləri saxlayın və təkrarları yavaş-yavaş artırın."
+          }
+        }
+      }
+    },
+    "Do your 3 priorities and hit your planned training days." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "3 prioritetinizi edin və planlı məşq günlərinizi tamamlayın."
+          }
+        }
+      }
+    },
+    "Lighter week: cut sets by a third and let your body catch up." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüngül həftə: setləri üçdə bir azaldın və bədəniniz özünə gəlsin."
+          }
+        }
+      }
+    },
+    "Test your estimated best on your main lifts and compare it with today." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əsas hərəkətlərdə təxmini ən yaxşı nəticənizi yoxlayın və bu günlə müqayisə edin."
+          }
+        }
+      }
+    },
+    "Check in: compare your lifts with today and choose the next goal." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yoxlama: hərəkətlərinizi bu günlə müqayisə edin və növbəti məqsədi seçin."
+          }
+        }
+      }
+    },
+    "Recovery is low today. Train light or rest: use lighter weights and skip hard sets." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün bərpa aşağıdır. Yüngül məşq edin və ya dincəlin: yüngül çəkilər işlədin, ağır setləri buraxın."
+          }
+        }
+      }
+    },
+    "Lighter week: stay a few reps from failure today." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yüngül həftə: bu gün tükənməyə bir neçə təkrar qalmış dayanın."
+          }
+        }
+      }
+    },
+    "No session planned today. A walk or some mobility is a great use of the day." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün məşq planlaşdırılmayıb. Gəzinti və ya bir az mobillik günü yaxşı keçirmək yoludur."
+          }
+        }
+      }
+    },
+    "You look ready. Try to beat last time by one rep on your first main lift." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hazır görünürsünüz. İlk əsas hərəkətdə ötən dəfəni bir təkrarla keçməyə çalışın."
+          }
+        }
+      }
+    },
+    "Train as planned. Warm up well and stop each set one rep before failure." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plana uyğun məşq edin. Yaxşı qızının və hər seti tükənməyə bir təkrar qalmış dayandırın."
+          }
+        }
+      }
+    },
+    "Gym roadmap" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zal yol xəritəsi"
+          }
+        }
+      }
+    },
+    "Reading your training…" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Məşqləriniz oxunur…"
+          }
+        }
+      }
+    },
+    "Only rounded training totals are sent: gym days, sets per muscle, estimated best lifts of standard exercises, deload status, recovery level. No names, dates or notes." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yalnız yuvarlaqlaşdırılmış məşq cəmləri göndərilir: zal günləri, əzələ üzrə setlər, standart hərəkətlərin təxmini ən yaxşı nəticələri, yüngül həftə vəziyyəti, bərpa səviyyəsi. Ad, tarix və qeyd yoxdur."
+          }
+        }
+      }
+    },
+    "Where you are" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Harada olduğunuz"
+          }
+        }
+      }
+    },
+    "Today in the gym" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün zalda"
+          }
+        }
+      }
+    },
+    "Your 3 priorities for the next 2 weeks" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Növbəti 2 həftə üçün 3 prioritetiniz"
+          }
+        }
+      }
+    },
+    "Your roadmap" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yol xəritəniz"
+          }
+        }
+      }
+    },
+    "Weeks %lld-%lld" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həftə %lld-%lld"
+          }
+        }
+      }
+    },
+    "Turn on the Daily health consultant in Settings to add AI advice." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI məsləhəti əlavə etmək üçün Ayarlarda Gündəlik sağlamlıq məsləhətçisini açın."
+          }
+        }
+      }
+    },
+    "Advice only. You decide what to change. Estimate, not medical." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yalnız məsləhətdir. Nəyi dəyişəcəyinizi siz qərar verirsiniz. Təxmindir, tibbi deyil."
+          }
+        }
+      }
+    },
+    "Your own doctor has the final say." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son söz öz həkiminizindir."
+          }
+        }
+      }
+    },
+    "Team summary: do this today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Komanda xülasəsi: bu gün bunu edin"
+          }
+        }
+      }
+    },
+    "Gym roadmap: see the card below for this week's training priorities." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zal yol xəritəsi: bu həftənin məşq prioritetləri üçün aşağıdakı karta baxın."
+          }
+        }
+      }
+    },
+    "Both parts are off. Turn them on in Settings, Daily health consultant." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər iki hissə söndürülüb. Ayarlar, Gündəlik sağlamlıq məsləhətçisində açın."
+          }
+        }
+      }
+    },
+    "heart rate" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ürək döyüntüsü"
+          }
+        }
+      }
+    },
+    "active energy" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "aktiv enerji"
+          }
+        }
+      }
+    },
+    "breathing" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nəfəs"
+          }
+        }
+      }
+    },
+    "oxygen" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "oksigen"
+          }
+        }
+      }
+    },
+    "wrist temperature" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "bilək temperaturu"
+          }
+        }
+      }
+    },
+    "Your wristband" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bilərziyiniz"
+          }
+        }
+      }
+    },
+    "Last sync" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son sinxronizasiya"
+          }
+        }
+      }
+    },
+    "Connect your wristband to get feedback from your own sleep, heart rate and steps." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Öz yuxunuz, ürək döyüntünüz və addımlarınız əsasında rəy almaq üçün bilərziyinizi qoşun."
+          }
+        }
+      }
+    },
+    "Show me how" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Necə olduğunu göstər"
+          }
+        }
+      }
+    },
+    "Gym roadmap: standard exercise names and rounded totals only." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zal yol xəritəsi: yalnız standart hərəkət adları və yuvarlaqlaşdırılmış cəmlər."
+          }
+        }
+      }
+    },
+    "Never sent: your name, email, dates, food names, custom exercise names, notes, photos, your exact weight, raw wristband readings, or the name of any condition." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Heç vaxt göndərilmir: adınız, e-poçtunuz, tarixlər, qida adları, fərdi hərəkət adları, qeydlər, şəkillər, dəqiq çəkiniz, xam bilərzik göstəriciləri və ya hər hansı vəziyyətin adı."
+          }
+        }
+      }
+    },
+    "Each day a small team of experts gives you short notes: a nutritionist, a strength coach, a sleep and recovery coach, a wellness note and a habit coach. You also get one thing to do today, a weekly summary and a gym roadmap." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər gün kiçik mütəxəssis komandası qısa qeydlər verir: qidalanma mütəxəssisi, güc məşqçisi, yuxu və bərpa məşqçisi, rifah qeydi və vərdiş məşqçisi. Həmçinin bu gün üçün bir iş, həftəlik xülasə və zal yol xəritəsi alırsınız."
+          }
+        }
+      }
+    },
+    "Paya looks at rounded totals only: sleep, steps, water, food, training, your wristband or watch signals compared with your own normal, and training totals with standard exercise names for the roadmap. No name, no dates, no raw logs, no custom names." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya yalnız yuvarlaqlaşdırılmış cəmlərə baxır: yuxu, addımlar, su, qida, məşq, bilərzik və ya saat siqnallarınız öz normanızla müqayisədə və yol xəritəsi üçün standart hərəkət adları ilə məşq cəmləri. Ad yoxdur, tarix yoxdur, xam qeyd yoxdur, fərdi ad yoxdur."
+          }
+        }
+      }
+    },
+    "Only rounded totals are sent: sleep, steps, water, protein, calories, training minutes, energy, recovery band, wristband signals versus your own normal, and for the roadmap training totals with standard exercise names. No names, dates or raw logs." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yalnız yuvarlaqlaşdırılmış cəmlər göndərilir: yuxu, addımlar, su, zülal, kalori, məşq dəqiqələri, enerji, bərpa səviyyəsi, bilərzik siqnalları öz normanızla müqayisədə və yol xəritəsi üçün standart hərəkət adları ilə məşq cəmləri. Ad, tarix və xam qeyd yoxdur."
+          }
+        }
+      }
+    },
+    "Health feedback" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sağlamlıq rəyi"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

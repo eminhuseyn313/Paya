@@ -1,43 +1,78 @@
 import Foundation
 
-// MARK: - Daily coach: the no-AI message
+// MARK: - Daily coach: the no-AI message (a small panel of experts)
 //
 // Pure Foundation (no SwiftUI, no SwiftData) so it is tested with the Linux compiler.
 // Builds a useful daily (or weekly) message from the SAME summary that would be sent to
-// the AI. Used when AI is off, the phone is offline, the AI allowance is used up, the
-// server is not deployed, or the AI answer fails the checks below.
+// the AI: yesterday, the last 7 days, and the real wristband / watch signals compared with
+// the person's own normal. Used when AI is off, the phone is offline, the allowance is used
+// up, the server is not deployed, or the AI answer fails the checks below.
 //
-// Rules of the voice: warm, short, positive, no red, no scary words. The card always
-// shows "Estimate, not medical."
+// The panel: Nutritionist, Strength coach, Sleep and recovery coach, Wellness note
+// (always defers to the person's own doctor), Habit coach, plus ONE team summary.
+// Voice: warm, short, positive, no red, no scary words. Always "Estimate, not medical."
+
+enum DailyCoachRole: String, CaseIterable, Codable {
+    case nutritionist, strength, sleep, wellness, habit
+
+    /// English title (the app translates it with Tr.t / the catalog).
+    var title: String {
+        switch self {
+        case .nutritionist: return "Nutritionist"
+        case .strength: return "Strength coach"
+        case .sleep: return "Sleep and recovery coach"
+        case .wellness: return "Wellness note (not a doctor)"
+        case .habit: return "Habit coach"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .nutritionist: return "fork.knife"
+        case .strength: return "figure.strengthtraining.traditional"
+        case .sleep: return "bed.double"
+        case .wellness: return "stethoscope"
+        case .habit: return "checkmark.seal"
+        }
+    }
+}
+
+struct DailyCoachExpert: Codable, Equatable {
+    var role: DailyCoachRole
+    var note: String
+}
 
 struct DailyCoachMessage: Codable, Equatable {
     var headline: String
     var wins: [String]
+    /// "Team summary: do this today". One thing.
     var focus: String
-    var nutritionTip: String
-    var trainingTip: String
-    var recoveryTip: String
+    var experts: [DailyCoachExpert]
     var question: String
     /// "ai" or "rules".
     var source: String = "rules"
+
+    func note(_ role: DailyCoachRole) -> String { experts.first { $0.role == role }?.note ?? "" }
 
     // MARK: Server JSON -> message (length caps again on the phone)
 
     static func fromServerJSON(_ text: String) -> DailyCoachMessage? {
         guard let data = text.data(using: .utf8),
               let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
-        func s(_ k: String, _ max: Int) -> String? {
-            guard let v = o[k] as? String else { return nil }
+        func s(_ v: Any?, _ max: Int) -> String? {
+            guard let v = v as? String else { return nil }
             let t = v.trimmingCharacters(in: .whitespacesAndNewlines)
             return t.isEmpty ? nil : String(t.prefix(max))
         }
-        guard let h = s("headline", 80), let f = s("focus", 160), let n = s("nutrition_tip", 220),
-              let t = s("training_tip", 220), let r = s("recovery_tip", 220), let q = s("question_for_tomorrow", 120)
-        else { return nil }
-        let wins = ((o["wins"] as? [Any]) ?? []).compactMap { ($0 as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }.prefix(2).map { String($0.prefix(120)) }
-        let m = DailyCoachMessage(headline: h, wins: Array(wins), focus: f, nutritionTip: n,
-                                  trainingTip: t, recoveryTip: r, question: q, source: "ai")
+        guard let h = s(o["headline"], 80), let f = s(o["team_summary"], 160), let q = s(o["question_for_tomorrow"], 120),
+              let panel = o["panel"] as? [[String: Any]] else { return nil }
+        var experts: [DailyCoachExpert] = []
+        for role in DailyCoachRole.allCases {
+            guard let item = panel.first(where: { ($0["role"] as? String) == role.rawValue }),
+                  let note = s(item["note"], 260) else { return nil }
+            experts.append(DailyCoachExpert(role: role, note: note))
+        }
+        let wins = ((o["wins"] as? [Any]) ?? []).compactMap { s($0, 120) }.prefix(2)
+        let m = DailyCoachMessage(headline: h, wins: Array(wins), focus: f, experts: experts, question: q, source: "ai")
         return DailyCoachTemplates.containsBannedWord(m.allText) ? nil : m
     }
 
@@ -50,7 +85,7 @@ struct DailyCoachMessage: Codable, Equatable {
     }
 
     var allText: String {
-        ([headline, focus, nutritionTip, trainingTip, recoveryTip, question] + wins).joined(separator: " ")
+        ([headline, focus, question] + experts.map { $0.note } + wins).joined(separator: " ")
     }
 }
 
@@ -92,9 +127,7 @@ enum DailyCoachTemplates {
             headline: headline(s, tr),
             wins: wins(s, tr, weekly: false),
             focus: focus(s, tr),
-            nutritionTip: nutritionTip(s, tr),
-            trainingTip: trainingTip(s, tr),
-            recoveryTip: recoveryTip(s, tr),
+            experts: panel(s, tr),
             question: question(s, tr),
             source: "rules")
     }
@@ -103,7 +136,7 @@ enum DailyCoachTemplates {
 
     static func weekly(_ s: DailyCoachSummary, tr: Translate = { $0 }) -> DailyCoachMessage {
         let gym = Int(s.last7["gymDays"] ?? 0)
-        let sleep = s.last7["sleepHours"]
+        let sleep = s.last7["sleepHours"] ?? s.wearable.signals["sleepHours"]?.last7
         let focusText: String
         if s.isEmpty {
             focusText = tr("Log a little each day next week. Then your summary gets sharper.")
@@ -120,9 +153,7 @@ enum DailyCoachTemplates {
             headline: s.isEmpty ? tr("Your week is just starting") : tr("Your week in short"),
             wins: wins(s, tr, weekly: true),
             focus: focusText,
-            nutritionTip: nutritionTip(s, tr),
-            trainingTip: trainingTip(s, tr),
-            recoveryTip: recoveryTip(s, tr),
+            experts: panel(s, tr),
             question: tr("What felt best this week?"),
             source: "rules")
     }
@@ -131,9 +162,9 @@ enum DailyCoachTemplates {
 
     static func answer(_ q: DailyCoachQuestion, message m: DailyCoachMessage, tr: Translate = { $0 }) -> String {
         switch q {
-        case .eat: return m.nutritionTip
-        case .train: return m.trainingTip
-        case .recover: return m.recoveryTip
+        case .eat: return m.note(.nutritionist)
+        case .train: return m.note(.strength)
+        case .recover: return m.note(.sleep)
         case .why: return tr("Today's focus comes from your sleep, recovery, food and movement. It is the one step that helps most right now.")
         case .tomorrow: return tr("A small win for tomorrow:") + " " + m.focus
         }
@@ -145,8 +176,18 @@ enum DailyCoachTemplates {
         String(format: format, arguments: args)
     }
 
-    private static func sleepYesterday(_ s: DailyCoachSummary) -> Double? { s.yesterday["sleepHours"] }
+    private static func sleepYesterday(_ s: DailyCoachSummary) -> Double? {
+        s.yesterday["sleepHours"] ?? s.wearable.signals["sleepHours"].map { $0.last7 }
+    }
     private static func lowBand(_ s: DailyCoachSummary) -> Bool { s.recoveryBand == "low" }
+
+    /// The body shows signs of strain: resting heart rate above the person's own normal AND
+    /// (sleep below normal, breathing above normal, or HRV below normal).
+    static func strain(_ s: DailyCoachSummary) -> Bool {
+        let w = s.wearable
+        guard w.state("restingHR") == "above" else { return false }
+        return w.state("sleepHours") == "below" || w.state("respiratoryRate") == "above" || w.state("hrv") == "below"
+    }
 
     private static func proteinLow(_ s: DailyCoachSummary) -> Bool {
         guard let target = s.targets["proteinTargetG"], target > 0,
@@ -157,6 +198,7 @@ enum DailyCoachTemplates {
     static func headline(_ s: DailyCoachSummary, _ tr: Translate) -> String {
         if s.isEmpty { return tr("Welcome. Log one thing today and I will start.") }
         if s.flareDay || lowBand(s) { return tr("A gentle day helps you rebuild") }
+        if strain(s) { return tr("Your body asks for a calmer day") }
         if s.recoveryBand == "high" { return tr("You look ready for a good day") }
         return tr("A steady day. Small steps add up.")
     }
@@ -166,23 +208,31 @@ enum DailyCoachTemplates {
         let gym = Int(s.last7["gymDays"] ?? 0)
         let gymPrev = Int(s.prior7["gymDays"] ?? 0)
         if gym >= 1 && gym >= gymPrev { out.append(fmt(tr("You trained on %lld days this week."), gym)) }
-        if let sl = s.last7["sleepHours"], sl >= 7 { out.append(fmt(tr("Your sleep averaged about %.1f hours. Solid base."), sl)) }
+        let sleepAvg = s.last7["sleepHours"] ?? s.wearable.signals["sleepHours"]?.last7
+        if let sl = sleepAvg, sl >= 7 { out.append(fmt(tr("Your sleep averaged about %.1f hours. Solid base."), sl)) }
+        if let b = s.wearable.bedtimeConsistencyMin, b <= 30 {
+            out.append(fmt(tr("Your bedtime is steady, within about %lld minutes. That helps recovery."), Int(b)))
+        }
+        if s.wearable.state("restingHR") == "below" { out.append(tr("Your resting heart rate is lower than your own normal. A good sign.")) }
         if let t = s.targets["proteinTargetG"], t > 0, let p = s.yesterday["proteinG"], p >= t * 0.9 {
             out.append(tr("You reached your protein yesterday."))
         }
         if let t = s.targets["waterTargetMl"], t > 0, let w = s.yesterday["waterMl"], w >= t * 0.9 {
             out.append(tr("You drank well yesterday."))
         }
-        if let st = s.yesterday["steps"], st >= 7000 { out.append(fmt(tr("About %lld steps yesterday. Nice movement."), Int(st))) }
+        let steps = s.yesterday["steps"] ?? s.wearable.signals["steps"]?.last7
+        if let st = steps, st >= 7000 { out.append(fmt(tr("About %lld steps yesterday. Nice movement."), Int(st))) }
         if let f = s.last7["foodLoggedDays"], f >= 5 { out.append(fmt(tr("You logged food on %lld of 7 days. Consistency counts."), Int(f))) }
         if !weekly, (s.yesterday["sessions"] ?? 0) > 0 { out.append(tr("You trained yesterday. Well done.")) }
         if out.isEmpty { out.append(tr("You showed up. That is the habit that matters.")) }
         return Array(out.prefix(2))
     }
 
+    /// Team summary: the ONE thing to do today.
     static func focus(_ s: DailyCoachSummary, _ tr: Translate) -> String {
         if s.isEmpty { return tr("Log your sleep, a meal or a walk today. One log is enough.") }
         if s.flareDay { return tr("Keep today gentle: easy movement and plenty of rest. If it stays hard, talk with your care team.") }
+        if strain(s) { return tr("Your body shows signs of strain. Keep training light today and go to bed early.") }
         if let sl = sleepYesterday(s), sl < 6 { return tr("Aim for an earlier night tonight. Even 30 minutes helps.") }
         if lowBand(s) { return tr("Keep today light: a walk or easy stretching, and let your body catch up.") }
         if s.deloadActive { return tr("Enjoy your lighter week. Keep weights easy and focus on good form.") }
@@ -192,9 +242,18 @@ enum DailyCoachTemplates {
         if let t = s.targets["waterTargetMl"], t > 0, let w = s.yesterday["waterMl"], w < t * 0.6 {
             return tr("Sip water steadily through the day. Keep a bottle close.")
         }
-        if let st = s.yesterday["steps"], st < 4000 { return tr("Take a 10-minute walk after a meal.") }
+        let steps = s.yesterday["steps"] ?? s.wearable.signals["steps"]?.last7
+        if let st = steps, st < 4000 { return tr("Take a 10-minute walk after a meal.") }
         if (s.last7["gymDays"] ?? 0) == 0 && !s.last7.isEmpty { return tr("Book one short session today. Twenty minutes is enough.") }
         return tr("Keep your routine going. Steady days build results.")
+    }
+
+    static func panel(_ s: DailyCoachSummary, _ tr: Translate) -> [DailyCoachExpert] {
+        [DailyCoachExpert(role: .nutritionist, note: nutritionTip(s, tr)),
+         DailyCoachExpert(role: .strength, note: trainingTip(s, tr)),
+         DailyCoachExpert(role: .sleep, note: sleepNote(s, tr)),
+         DailyCoachExpert(role: .wellness, note: wellnessNote(s, tr)),
+         DailyCoachExpert(role: .habit, note: habitNote(s, tr))]
     }
 
     static func nutritionTip(_ s: DailyCoachSummary, _ tr: Translate) -> String {
@@ -205,6 +264,9 @@ enum DailyCoachTemplates {
             let perMeal = max(5, DailyCoachRound.nearest(t / 4, 5))
             return fmt(tr("Spread protein across your meals. Around %lld g per meal gets you to your target."), Int(perMeal))
         }
+        if s.wearable.state("activeEnergy") == "above" && s.goal != "fatLoss" {
+            return tr("You are more active than your normal. Eat enough: add carbs and protein around training.")
+        }
         if let t = s.targets["waterTargetMl"], t > 0, let w = s.last7["waterMl"], w < t * 0.7 {
             return tr("Drink a glass of water with each meal.")
         }
@@ -213,7 +275,7 @@ enum DailyCoachTemplates {
     }
 
     static func trainingTip(_ s: DailyCoachSummary, _ tr: Translate) -> String {
-        if s.flareDay || lowBand(s) { return tr("Choose easy movement today: walking, mobility or a light stretch.") }
+        if s.flareDay || lowBand(s) || strain(s) { return tr("Choose easy movement today: walking, mobility or a light stretch.") }
         if s.deloadActive { return tr("Lighter week: finish each set with a few reps left in the tank.") }
         if let so = s.yesterday["soreness1to5"], so >= 4 { return tr("Your muscles feel sore. Train a different area or go lighter today.") }
         let gym = Int(s.last7["gymDays"] ?? 0)
@@ -222,7 +284,20 @@ enum DailyCoachTemplates {
         return tr("Stay with your plan. Add a little weight or one rep when it feels smooth.")
     }
 
-    static func recoveryTip(_ s: DailyCoachSummary, _ tr: Translate) -> String {
+    static func sleepNote(_ s: DailyCoachSummary, _ tr: Translate) -> String {
+        let w = s.wearable
+        if sleepYesterday(s) == nil && w.missing.contains("sleepHours") {
+            return tr("I could not read your sleep yet. Check that sleep is shared with Apple Health, or log it in Paya.")
+        }
+        if w.state("sleepHours") == "below" {
+            return tr("Your sleep is shorter than your own normal. Protect tonight: screens off 30 minutes earlier.")
+        }
+        if let b = w.bedtimeConsistencyMin, b > 45 {
+            return fmt(tr("Your bedtime moves around by about %lld minutes. A steadier bedtime improves sleep quality."), Int(b))
+        }
+        if let d = w.deepSharePct, d < 10 {
+            return tr("Deep sleep looks light on your wristband. A cool, dark room and no late caffeine can help.")
+        }
         var t: String
         if let sl = s.last7["sleepHours"], sl < 7 {
             t = tr("Keep a steady bedtime this week. A 20-minute wind-down without screens helps.")
@@ -235,48 +310,32 @@ enum DailyCoachTemplates {
         return t
     }
 
+    /// Always gentle, never a diagnosis. The card also shows "Your own doctor has the final say."
+    static func wellnessNote(_ s: DailyCoachSummary, _ tr: Translate) -> String {
+        if s.flareDay {
+            return tr("Today looks like a day for rest and gentle movement. If pain or tiredness lasts, tell your own doctor.")
+        }
+        if strain(s) {
+            return tr("Your resting heart rate is above your normal while sleep or breathing also moved. That often follows poor sleep, stress or a cold. Rest, drink water, and tell your own doctor if you feel unwell or it lasts.")
+        }
+        if s.wearable.signals.isEmpty {
+            return tr("I have no wristband readings to look at yet, so this note stays general. If something feels wrong, ask your own doctor.")
+        }
+        return tr("Nothing in your numbers stands out today. If something feels wrong, trust that feeling and ask your own doctor.")
+    }
+
+    static func habitNote(_ s: DailyCoachSummary, _ tr: Translate) -> String {
+        if (s.last7["foodLoggedDays"] ?? 0) < 3 { return tr("Log one meal right after you eat today. Two taps is enough.") }
+        if s.yesterday["sleepHours"] == nil && s.wearable.signals["sleepHours"] == nil {
+            return tr("Pick one cue: after your morning drink, check your sleep. Small and daily beats big and rare.")
+        }
+        return tr("Do today's team summary first, before anything else. Then the day is already a win.")
+    }
+
     static func question(_ s: DailyCoachSummary, _ tr: Translate) -> String {
-        if s.yesterday["sleepHours"] == nil { return tr("How did you sleep last night?") }
+        if s.yesterday["sleepHours"] == nil && s.wearable.signals["sleepHours"] == nil { return tr("How did you sleep last night?") }
         if s.yesterday["energy1to3"] == nil { return tr("How is your energy today, from 1 to 3?") }
         if s.yesterday["waterMl"] == nil { return tr("Will you log your water today?") }
         return tr("What is one thing that would make today easier?")
-    }
-
-    /// Every English sentence this file can produce (used by the Linux test to check wording).
-    static func allKeysForTests() -> [String] {
-        var seen = Set<String>(); var order: [String] = []
-        let spy: Translate = { if seen.insert($0).inserted { order.append($0) }; return $0 }
-        var rich = DailyCoachSummary()
-        rich.yesterday = ["sleepHours": 7, "steps": 8000, "waterMl": 2000, "proteinG": 150, "sessions": 1, "soreness1to5": 4, "energy1to3": 2]
-        rich.last7 = ["sleepHours": 7.5, "gymDays": 4, "foodLoggedDays": 6, "waterMl": 1000, "proteinG": 100]
-        rich.prior7 = ["gymDays": 2]
-        rich.targets = ["proteinTargetG": 160, "waterTargetMl": 2000]
-        rich.longTermCondition = true
-        _ = daily(rich, tr: spy); _ = weekly(rich, tr: spy)
-        var poor = rich
-        poor.yesterday = ["sleepHours": 5, "steps": 3000, "waterMl": 500, "proteinG": 60]
-        poor.last7 = ["sleepHours": 6, "gymDays": 0, "foodLoggedDays": 1]
-        poor.flareDay = true; poor.recoveryBand = "low"; poor.stress = 4; poor.goal = "fatLoss"
-        _ = daily(poor, tr: spy); _ = weekly(poor, tr: spy)
-        var mid = rich
-        mid.recoveryBand = "high"; mid.deloadActive = true; mid.last7["gymDays"] = 2; mid.last7["sleepHours"] = 6.5
-        mid.yesterday = ["steps": 3000, "waterMl": 800, "proteinG": 100]
-        mid.last7["foodLoggedDays"] = 6; mid.last7["waterMl"] = 900
-        _ = daily(mid, tr: spy); _ = weekly(mid, tr: spy)
-        var mid2 = rich
-        mid2.yesterday = ["steps": 5000]; mid2.last7["gymDays"] = 5; mid2.last7["proteinG"] = 100
-        _ = daily(mid2, tr: spy)
-        var mid3 = rich; mid3.recoveryBand = "high"; mid3.last7["gymDays"] = 2; mid3.yesterday = [:]
-        mid3.last7["foodLoggedDays"] = 6; mid3.last7["proteinG"] = 150; mid3.last7["waterMl"] = 1900; mid3.last7["sleepHours"] = 7.5
-        mid3.longTermCondition = false; mid3.stress = 2
-        _ = daily(mid3, tr: spy)
-        var mid4 = mid3; mid4.last7["sleepHours"] = 7.5; mid4.stress = 4
-        _ = daily(mid4, tr: spy)
-        var e = DailyCoachSummary(); _ = daily(e, tr: spy); _ = weekly(e, tr: spy)
-        e.yesterday = ["steps": 9000]; e.last7 = ["gymDays": 1]; e.goal = "fatLoss"
-        _ = daily(e, tr: spy)
-        let m = daily(rich)
-        for q in DailyCoachQuestion.allCases { _ = answer(q, message: m, tr: spy) }
-        return order
     }
 }

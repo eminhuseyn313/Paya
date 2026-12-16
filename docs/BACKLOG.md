@@ -225,3 +225,14 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - OPEN: pull-to-refresh is a Refresh button (not a scroll gesture); weekly and follow-up AI answers are not saved across days; free people only get AI by pressing Refresh; condition NAME is never sent (only a yes); tr/ru strings.
 - Test: `SWIFT_BIN=<swift>/usr/bin tools/daily_coach_test/run.sh` (Linux compiler, pure logic only).
 
+## Daily consultant round 2: wristband, expert panel, gym roadmap (docs/design/19_daily_coach.md)
+- DONE IN CODE, NOT BUILT, NOT SEEN ON A SCREEN:
+  - Real wristband / watch signals (sleep, stage shares, bedtime steadiness, resting HR, breathing, SpO2, wrist temp, steps, active energy, workouts from the wristband) compared with your own 7-day vs 30-day normal. Missing signals are said out loud, never invented. Only device type names are sent, no raw readings.
+  - "Your wristband" line on the card: device, signals, last sync. No wristband: friendly "Connect your wristband" help with the Fitbit Air steps and a button to the connect screen.
+  - Expert panel: Nutritionist, Strength coach, Sleep and recovery coach, Wellness note (always defers to your own doctor), Habit coach, plus one "Team summary: do this today". Server schema, prompt, validators and phone fallback all updated.
+  - Gym roadmap: server task "roadmap", RoadmapSummary.swift (e1RM trend, sets per muscle vs target, PRs, stalls, deload, frequency, recovery), rule-based fallback, GymRoadmapCard (Health under the consultant, Train menu "Gym roadmap", Plan & Coach sheet). Auto-refresh once a week for Pro with AI allowed; Refresh button asks consent and uses the AI allowance.
+  - Separate switches: "Health feedback" and "Gym roadmap" under the same consultant section. Both default on once the consultant is on.
+  - v1 roadmap is ADVICE ONLY. It does not change your program. Tap-and-undo adjustments are not built.
+  - Privacy (website + docs identical) and in-app legal text updated. 96 more az strings (needs_review).
+- OWNER MUST: build and paste errors; deploy the coach function (index.ts + expert_prompt.ts); native check of az; test with the Fitbit Air (see design doc).
+- OPEN: roadmap apply-and-undo; weekly report does not yet contain roadmap text (it points to the roadmap card); tr/ru strings; weekly Sunday notification text unchanged.

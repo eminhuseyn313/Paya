@@ -60,6 +60,7 @@ struct DailyCoachRaw {
     var supplementCount = 0
     /// Only filled when the person turned cycle sharing on.
     var cyclePhase: String? = nil
+    var wearable = DailyCoachWearableRaw()
 }
 
 // MARK: Rounding
@@ -68,6 +69,108 @@ enum DailyCoachRound {
     static func nearest(_ v: Double, _ step: Double) -> Double { (v / step).rounded() * step }
     static func tenth(_ v: Double) -> Double { (v * 10).rounded() / 10 }
     static func mean(_ xs: [Double]) -> Double? { xs.count >= 2 ? xs.reduce(0, +) / Double(xs.count) : nil }
+}
+
+// MARK: Wristband / watch signals (real data from Apple Health)
+//
+// Everything is compared with the person's OWN normal: the last 7 days against the
+// 8 to 30 days before. Only rounded averages and a word (above / near / below) leave the
+// phone, never single readings. A signal that is missing is listed in `missing`, so the
+// coach says so honestly instead of guessing.
+
+struct DailyCoachPoint {
+    var daysAgo: Int      // 1 = yesterday
+    var value: Double
+}
+
+struct DailyCoachWearableRaw {
+    /// Keys: sleepHours, restingHR, respiratoryRate, spo2, wristTempC, steps, activeEnergy, hrv, deepShare, remShare.
+    var series: [String: [DailyCoachPoint]] = [:]
+    /// Bedtime of recent nights as minutes after 18:00 (22:00 = 240, 01:00 = 420).
+    var bedtimeMinutes: [Int] = []
+    /// BiometricSource raw values that delivered data in the last 30 days ("fitbit", "appleWatch" ...).
+    var deviceKeys: [String] = []
+    var externalWorkouts7 = 0
+}
+
+struct DailyCoachWearable: Equatable {
+    struct Signal: Equatable {
+        var last7: Double
+        /// last 7 days minus the person's own normal (nil until 5 normal days exist).
+        var delta: Double?
+        /// "above" / "near" / "below" the own normal (nil with delta).
+        var state: String?
+    }
+    var signals: [String: Signal] = [:]
+    var missing: [String] = []
+    var dataSources: [String] = []
+    var bedtimeConsistencyMin: Double? = nil
+    var deepSharePct: Double? = nil
+    var remSharePct: Double? = nil
+    var externalWorkouts7 = 0
+
+    func state(_ key: String) -> String? { signals[key]?.state }
+
+    // key, rounding step, absolute tolerance, relative tolerance (0 = use absolute)
+    static let rules: [(key: String, step: Double, abs: Double, rel: Double)] = [
+        ("sleepHours", 0.5, 0.5, 0), ("restingHR", 1, 3, 0), ("respiratoryRate", 0.5, 1, 0),
+        ("spo2", 1, 1, 0), ("wristTempC", 0.1, 0.3, 0), ("steps", 500, 0, 0.15),
+        ("activeEnergy", 50, 0, 0.2), ("hrv", 5, 0, 0.15),
+    ]
+
+    static func compute(_ raw: DailyCoachWearableRaw) -> DailyCoachWearable {
+        var w = DailyCoachWearable()
+        for r in rules {
+            let pts = raw.series[r.key] ?? []
+            let recent = pts.filter { $0.daysAgo >= 1 && $0.daysAgo <= 7 }.map { $0.value }
+            guard recent.count >= 2 else { w.missing.append(r.key); continue }
+            let avg = recent.reduce(0, +) / Double(recent.count)
+            var sig = Signal(last7: DailyCoachRound.nearest(avg, r.step), delta: nil, state: nil)
+            let normal = pts.filter { $0.daysAgo >= 8 && $0.daysAgo <= 30 }.map { $0.value }
+            if normal.count >= 5 {
+                let n = normal.reduce(0, +) / Double(normal.count)
+                let d = avg - n
+                let tol = r.rel > 0 ? abs(n) * r.rel : r.abs
+                sig.delta = DailyCoachRound.nearest(d, r.step)
+                sig.state = d > tol ? "above" : (d < -tol ? "below" : "near")
+            }
+            w.signals[r.key] = sig
+        }
+        // Sleep stage shares (percent of time asleep), whole numbers.
+        func share(_ key: String) -> Double? {
+            let v = (raw.series[key] ?? []).filter { $0.daysAgo >= 1 && $0.daysAgo <= 7 }.map { $0.value }
+            return v.count >= 2 ? (v.reduce(0, +) / Double(v.count)).rounded() : nil
+        }
+        w.deepSharePct = share("deepShare")
+        w.remSharePct = share("remShare")
+        // Bedtime consistency: spread (standard deviation) of bedtime, nearest 5 minutes.
+        if raw.bedtimeMinutes.count >= 4 {
+            let xs = raw.bedtimeMinutes.map(Double.init)
+            let m = xs.reduce(0, +) / Double(xs.count)
+            let v = xs.reduce(0) { $0 + ($1 - m) * ($1 - m) } / Double(xs.count)
+            w.bedtimeConsistencyMin = DailyCoachRound.nearest(v.squareRoot(), 5)
+        }
+        w.dataSources = Array(Set(raw.deviceKeys)).sorted()
+        w.externalWorkouts7 = max(0, min(20, raw.externalWorkouts7))
+        return w
+    }
+
+    /// The part of the payload for the server (rounded numbers and words only).
+    func payload() -> [String: Any] {
+        var sig: [String: Any] = [:]
+        for (k, v) in signals {
+            var o: [String: Any] = ["last7": v.last7]
+            if let d = v.delta { o["delta"] = d }
+            if let s = state(k) { o["state"] = s }
+            sig[k] = o
+        }
+        var o: [String: Any] = ["signals": sig, "missing": missing, "dataSources": dataSources,
+                                "externalWorkouts7": externalWorkouts7]
+        if let b = bedtimeConsistencyMin { o["bedtimeConsistencyMin"] = b }
+        if let d = deepSharePct { o["deepSharePct"] = d }
+        if let r = remSharePct { o["remSharePct"] = r }
+        return o
+    }
 }
 
 // MARK: Summary
@@ -87,9 +190,10 @@ struct DailyCoachSummary: Equatable {
     var injuryFlagCount = 0
     var supplementCount = 0
     var cyclePhase: String? = nil
+    var wearable = DailyCoachWearable()
 
     /// True when there is nothing worth talking about yet (the card then asks for a first log).
-    var isEmpty: Bool { yesterday.isEmpty && last7.isEmpty }
+    var isEmpty: Bool { yesterday.isEmpty && last7.isEmpty && wearable.signals.isEmpty }
 
     // MARK: Build
 
@@ -123,6 +227,7 @@ struct DailyCoachSummary: Equatable {
         s.injuryFlagCount = min(10, max(0, raw.injuryFlagCount))
         s.supplementCount = min(30, max(0, raw.supplementCount))
         s.cyclePhase = ["menstrual", "follicular", "ovulatory", "luteal"].contains(raw.cyclePhase ?? "") ? raw.cyclePhase : nil
+        s.wearable = DailyCoachWearable.compute(raw.wearable)
         return s
     }
 
@@ -181,6 +286,7 @@ struct DailyCoachSummary: Equatable {
         if supplementCount > 0 { f["supplementCount"] = supplementCount }
         if let c = cyclePhase { f["cyclePhase"] = c }
         o["flags"] = f
+        if !wearable.signals.isEmpty || !wearable.missing.isEmpty { o["wearable"] = wearable.payload() }
         if let q = question { o["question"] = q }
         return o
     }
@@ -290,7 +396,53 @@ enum DailyCoachGather {
         raw.injuryFlagCount = profile?.injuryFlagsRaw.count ?? 0
         raw.supplementCount = profile?.currentSupplementsRaw.count ?? 0
         raw.cyclePhase = cyclePhase
+        raw.wearable = wearableRaw()
+        raw.wearable.externalWorkouts7 = sessions.filter { $0.sourceRaw == "appleFitness" && $0.date >= day(7) }.count
         return raw
+    }
+
+    /// Real signals from Apple Health (Apple Watch, iPhone, or a wristband such as Fitbit Air
+    /// through the Google Health app). Overnight signals dated today belong to last night, so they
+    /// count as "1 day ago". Steps and active energy skip today (the day is not finished).
+    @MainActor
+    static func wearableRaw() -> DailyCoachWearableRaw {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        var w = DailyCoachWearableRaw()
+        func daysAgo(_ d: Date) -> Int { cal.dateComponents([.day], from: cal.startOfDay(for: d), to: today).day ?? 0 }
+        func add(_ key: String, _ day: Date, _ value: Double?, overnight: Bool) {
+            guard let v = value, v > 0 else { return }
+            let a = daysAgo(day) + (overnight ? 1 : 0)
+            if a >= 1 && a <= 30 { w.series[key, default: []].append(DailyCoachPoint(daysAgo: a, value: v)) }
+        }
+        for h in BiometricStore.shared.history {
+            add("sleepHours", h.date, h.sleepHours, overnight: true)
+            add("restingHR", h.date, h.restingHR, overnight: true)
+            add("respiratoryRate", h.date, h.respiratoryRate, overnight: true)
+            add("spo2", h.date, h.bloodOxygen, overnight: true)
+            add("wristTempC", h.date, h.wristTemp, overnight: true)
+            add("hrv", h.date, h.hrv, overnight: true)
+            add("steps", h.date, h.steps.map(Double.init), overnight: false)
+            add("activeEnergy", h.date, h.activeEnergy, overnight: false)
+        }
+        // Sleep stages and bedtime regularity (only from nights that have stages / a bedtime).
+        for n in SleepStagesStore.shared.nights {
+            let a = daysAgo(n.wakeDay) + 1
+            if a >= 1 && a <= 30, n.hasStages, n.asleepSeconds > 0 {
+                w.series["deepShare", default: []].append(DailyCoachPoint(daysAgo: a, value: n.seconds(.deep) / n.asleepSeconds * 100))
+                w.series["remShare", default: []].append(DailyCoachPoint(daysAgo: a, value: n.seconds(.rem) / n.asleepSeconds * 100))
+            }
+            if a >= 1 && a <= 14 {
+                let c = cal.dateComponents([.hour, .minute], from: n.bedStart)
+                let minutes = ((c.hour ?? 0) * 60 + (c.minute ?? 0) - 18 * 60 + 1440) % 1440
+                w.bedtimeMinutes.append(minutes)
+            }
+        }
+        let cutoff = cal.date(byAdding: .day, value: -30, to: today) ?? today
+        w.deviceKeys = BiometricStore.shared.signalOrigins.values
+            .filter { $0.lastDate >= cutoff && $0.source != .unknown && $0.source != .manual }
+            .map { $0.source.rawValue }
+        return w
     }
 }
 #endif

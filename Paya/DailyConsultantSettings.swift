@@ -31,6 +31,10 @@ final class DailyConsultant {
     var reminderOn = false { didSet { if !loading { save("remind", reminderOn); syncNotifications() } } }
     var reminderMinutes = 8 * 60 { didSet { if !loading { UserDefaults.standard.set(reminderMinutes, forKey: key("remindAt")); syncNotifications() } } }
     var weeklyOn = false { didSet { if !loading { save("weekly", weeklyOn); syncNotifications() } } }
+    /// Health feedback (daily card + weekly) and Gym roadmap can be switched separately.
+    /// Both default to ON once the consultant is on (stored as "off" flags so the default is on).
+    var healthOn = true { didSet { if !loading { save("healthOff", !healthOn) } } }
+    var roadmapOn = true { didSet { if !loading { save("roadmapOff", !roadmapOn) } } }
 
     private init() {
         reload()
@@ -55,6 +59,7 @@ final class DailyConsultant {
         isOn = read("on"); aiChoice = read("ai"); explainerSeen = read("seen")
         shareCondition = read("cond"); shareCycle = read("cycle")
         reminderOn = read("remind"); weeklyOn = read("weekly")
+        healthOn = !read("healthOff"); roadmapOn = !read("roadmapOff")
         reminderMinutes = (UserDefaults.standard.object(forKey: key("remindAt")) as? Int) ?? 8 * 60
         loading = false
         syncNotifications()
@@ -170,8 +175,8 @@ struct DailyConsultantExplainerSheet: View {
                     Text("Your daily health consultant")
                         .font(.pulse(.title))
                         .foregroundColor(Pulse.textPrimary)
-                    point("sun.max", "Each day you get one short note: what went well, one focus for today, and a tip each for food, training and recovery.")
-                    point("lock.shield", "Paya looks at rounded totals only: sleep, steps, water, food, training and recovery. No name, no dates, no raw logs.")
+                    point("sun.max", "Each day a small team of experts gives you short notes: a nutritionist, a strength coach, a sleep and recovery coach, a wellness note and a habit coach. You also get one thing to do today, a weekly summary and a gym roadmap.")
+                    point("lock.shield", "Paya looks at rounded totals only: sleep, steps, water, food, training, your wristband or watch signals compared with your own normal, and training totals with standard exercise names for the roadmap. No name, no dates, no raw logs, no custom names.")
                     if FeatureFlags.externalAI {
                         point("sparkles", "AI feedback is written by Google Gemini through Paya's secure server. If you choose Not now, Paya writes the note on your phone and nothing leaves it.")
                     } else {
@@ -179,7 +184,7 @@ struct DailyConsultantExplainerSheet: View {
                     }
                     point("stethoscope", "Estimate, not medical. It never replaces your doctor.")
                     if FeatureFlags.externalAI && !appState.hasConsentedToExternalAI {
-                        Text(verbatim: AIConsentText.message(detail: Tr.t("Only rounded totals are sent: sleep, steps, water, protein, calories, training minutes, energy, recovery band. No names, dates or raw logs.")))
+                        Text(verbatim: AIConsentText.message(detail: Tr.t("Only rounded totals are sent: sleep, steps, water, protein, calories, training minutes, energy, recovery band, wristband signals versus your own normal, and for the roadmap training totals with standard exercise names. No names, dates or raw logs.")))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -282,6 +287,12 @@ struct DailyConsultantSettingsRows: View {
                     .frame(minHeight: 44)
             }
             Toggle("Sunday week summary", isOn: Binding(get: { model.weeklyOn }, set: { model.setWeekly($0) }))
+                .tint(Pulse.positive)
+                .frame(minHeight: 44)
+            Toggle("Health feedback", isOn: Binding(get: { model.healthOn }, set: { model.healthOn = $0 }))
+                .tint(Pulse.positive)
+                .frame(minHeight: 44)
+            Toggle("Gym roadmap", isOn: Binding(get: { model.roadmapOn }, set: { model.roadmapOn = $0 }))
                 .tint(Pulse.positive)
                 .frame(minHeight: 44)
             if appState.flareEngineEnabled {
