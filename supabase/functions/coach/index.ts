@@ -339,7 +339,7 @@ async function callGemini(key: string, prompt: string, json: boolean, system?: s
           ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: json
-            ? { responseMimeType: "application/json", maxOutputTokens: system ? 1200 : 800, ...(temperature !== undefined ? { temperature } : {}) }
+            ? { responseMimeType: "application/json", maxOutputTokens: system ? 2000 : 800, ...(temperature !== undefined ? { temperature } : {}) }
             : { maxOutputTokens: 600 },
         }),
         signal: AbortSignal.timeout(30000),

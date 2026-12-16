@@ -133,9 +133,18 @@ func panelJSON(drop: String? = nil) -> String {
 }
 let pm = DailyCoachMessage.fromServerJSON(panelJSON())
 check("parse ok, wins capped, 5 experts", pm?.wins.count == 2 && pm?.experts.count == 5 && pm?.source == "ai")
-check("parse missing expert -> nil", DailyCoachMessage.fromServerJSON(panelJSON(drop: "wellness")) == nil)
-check("parse old schema -> nil", DailyCoachMessage.fromServerJSON("{\"headline\":\"x\",\"focus\":\"y\"}") == nil)
-check("parse banned word -> nil", DailyCoachMessage.fromServerJSON(panelJSON().replacingOccurrences(of: "Walk 10 minutes", with: "Stay safe")) == nil)
+let partial = DailyCoachMessage.fromServerJSON(panelJSON(drop: "wellness"))
+check("parse missing expert: kept, 4 experts", partial?.experts.count == 4)
+let rulesFill = DailyCoachTemplates.daily(DailyCoachSummary())
+check("parse missing expert: filled from rules", DailyCoachMessage.fromServerJSON(panelJSON(drop: "wellness"), fill: rulesFill)?.experts.count == 5)
+check("parse fenced json", DailyCoachMessage.fromServerJSON("```json\n" + panelJSON() + "\n```")?.experts.count == 5)
+check("parse text around json", DailyCoachMessage.fromServerJSON("Here: " + panelJSON() + " done")?.experts.count == 5)
+check("parse alt keys", DailyCoachMessage.fromServerJSON("{\"title\":\"Hi\",\"focus\":\"Walk 10 minutes\",\"experts\":[{\"name\":\"Sleep and recovery coach\",\"text\":\"Go to bed early\"}]}", fill: rulesFill)?.experts.count == 5)
+check("parse alt keys: sleep note kept", DailyCoachMessage.fromServerJSON("{\"title\":\"Hi\",\"experts\":[{\"name\":\"Sleep and recovery coach\",\"text\":\"Go to bed early\"}]}", fill: rulesFill)?.note(.sleep) == "Go to bed early")
+check("parse old schema: focus accepted", DailyCoachMessage.fromServerJSON("{\"headline\":\"x\",\"focus\":\"y\"}", fill: rulesFill)?.focus == "y")
+check("parse empty object -> nil", DailyCoachMessage.fromServerJSON("{}") == nil)
+let banned = DailyCoachMessage.fromServerJSON(panelJSON().replacingOccurrences(of: "Walk 10 minutes", with: "Stay safe"), fill: rulesFill)
+check("parse banned word: dropped, rest kept", banned != nil && !DailyCoachTemplates.containsBannedWord(banned!.allText) && banned!.experts.count == 5)
 check("answer parse", DailyCoachMessage.answerFromServerJSON("{\"answer\":\"Eat eggs.\"}") == "Eat eggs.")
 check("garbage -> nil", DailyCoachMessage.fromServerJSON("not json") == nil)
 let enc = try! JSONEncoder().encode(m); check("message round-trips as JSON", (try? JSONDecoder().decode(DailyCoachMessage.self, from: enc)) == m)
@@ -184,8 +193,9 @@ func roadJSON(kind: String = "add_set") -> String {
     "{\"where_you_are\":\"w\",\"wins\":[\"a\"],\"priorities\":[{\"kind\":\"\(kind)\",\"title\":\"t\",\"detail\":\"d\"},{\"kind\":\"keep\",\"title\":\"t\",\"detail\":\"d\"},{\"kind\":\"rest\",\"title\":\"t\",\"detail\":\"d\"}],\"roadmap\":[{\"from_week\":1,\"to_week\":2,\"milestone\":\"m\"},{\"from_week\":3,\"to_week\":8,\"milestone\":\"m\"}],\"today_in_gym\":\"x\"}"
 }
 check("roadmap JSON parses", GymRoadmapMessage.fromServerJSON(roadJSON())?.priorities.count == 3)
-check("roadmap JSON bad kind -> nil", GymRoadmapMessage.fromServerJSON(roadJSON(kind: "delete_program")) == nil)
-check("roadmap JSON weeks over 12 -> nil", GymRoadmapMessage.fromServerJSON(roadJSON().replacingOccurrences(of: "\"to_week\":8", with: "\"to_week\":20")) == nil)
+check("roadmap JSON bad kind -> keep", GymRoadmapMessage.fromServerJSON(roadJSON(kind: "delete_program"))?.priorities.first?.kind == "keep")
+check("roadmap JSON weeks over 12: phase dropped", (GymRoadmapMessage.fromServerJSON(roadJSON().replacingOccurrences(of: "\"to_week\":8", with: "\"to_week\":20"))?.phases.count ?? 9) < 2)
+check("roadmap JSON fenced", GymRoadmapMessage.fromServerJSON("```json\n" + roadJSON() + "\n```")?.priorities.count == 3)
 
 // ---------- every sentence the rules can write: no banned words, short ----------
 func sourceKeys(_ file: String) -> [String] {
@@ -201,6 +211,22 @@ check("no banned words in any sentence", !keys.contains { DailyCoachTemplates.co
 check("sentences are short (<= 230 chars)", keys.allSatisfy { $0.count <= 230 }, keys.filter { $0.count > 230 }.joined(separator: "|"))
 check("banned: risky / safely", DailyCoachTemplates.containsBannedWord("That is risky.") && DailyCoachTemplates.containsBannedWord("Train safely"))
 check("not banned: brisk", !DailyCoachTemplates.containsBannedWord("A brisk walk"))
+
+// MARK: AI failure reasons
+check("fail: not signed in", AIFailureMapper.fromMessage("Not signed in").kind == .signIn)
+check("fail: 502 bad model output", AIFailureMapper.fromMessage("AI server error 502: bad model output").kind == .unusable)
+check("fail: 502 upstream", AIFailureMapper.fromMessage("AI server error 502: upstream error").kind == .upstream)
+check("fail: 401 expired", AIFailureMapper.fromMessage("AI server error 401: unauthorized").kind == .expired)
+check("fail: 404 not deployed", AIFailureMapper.fromMessage("AI server error 404: ").kind == .notDeployed)
+check("fail: 400 not enough logged", AIFailureMapper.fromMessage("AI server error 400: bad request").kind == .badRequest)
+check("fail: 500 no key", AIFailureMapper.fromMessage("AI server error 500: not configured").kind == .notConfigured)
+check("fail: quota", AIFailureMapper.fromMessage("quota reached").kind == .quota)
+check("fail: unknown text", AIFailureMapper.fromMessage("weird").kind == .other)
+check("fail: no status = offline", AIFailureMapper.map(status: nil, detail: "url error -1009").kind == .offline)
+check("fail: code has status and detail", AIFailureMapper.fromMessage("AI server error 502: bad model output").code == "srv502 bad model output")
+check("fail: texts have no banned words", [401, 404, 429, 400, 500, 502, 503].allSatisfy { !DailyCoachTemplates.containsBannedWord(AIFailureMapper.map(status: $0, detail: "not configured").text) })
+let det = AIDiagnostics.code(on: true, consent: true, token: false, online: true, status: 400, detail: "bad request", used: 2, limit: 5, pro: false, parse: nil)
+check("details code", det == "AI1 on=1 consent=1 token=0 net=1 srv=400 'bad request' used=2/5 pro=0", det)
 
 print(fails == 0 ? "ALL PASSED" : "FAILURES: \(fails)")
 exit(fails == 0 ? 0 : 1)

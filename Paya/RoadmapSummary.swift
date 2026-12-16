@@ -193,31 +193,48 @@ struct GymRoadmapMessage: Codable, Equatable {
 
     static let kinds: Set<String> = ["add_set", "remove_set", "swap_exercise", "rep_range", "rest", "frequency", "keep"]
 
-    static func fromServerJSON(_ text: String) -> GymRoadmapMessage? {
-        guard let data = text.data(using: .utf8),
-              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
-        func s(_ v: Any?, _ max: Int) -> String? {
-            guard let v = v as? String else { return nil }
-            let t = v.trimmingCharacters(in: .whitespacesAndNewlines)
-            return t.isEmpty ? nil : String(t.prefix(max))
+    /// Tolerant like the daily parser: fences, other key names, missing parts. Missing parts come
+    /// from `fill` (the rule-based roadmap). A sentence with a banned word is dropped, not the answer.
+    static func fromServerJSON(_ text: String, fill: GymRoadmapMessage? = nil) -> GymRoadmapMessage? {
+        guard let o = AIJSON.object(text) else { return nil }
+        func clean(_ keys: [String], _ max: Int) -> String? {
+            for k in keys {
+                if let t = AIJSON.string(o[k], max), !DailyCoachTemplates.containsBannedWord(t) { return t }
+            }
+            return nil
         }
-        guard let w = s(o["where_you_are"], 260), let today = s(o["today_in_gym"], 220),
-              let pri = o["priorities"] as? [[String: Any]], let ph = o["roadmap"] as? [[String: Any]] else { return nil }
+        func pickText(_ d: [String: Any], _ keys: [String], _ max: Int) -> String? {
+            for k in keys {
+                if let t = AIJSON.string(d[k], max), !DailyCoachTemplates.containsBannedWord(t) { return t }
+            }
+            return nil
+        }
+        func int(_ v: Any?) -> Int? { (v as? Int) ?? (v as? Double).map { Int($0) } ?? (v as? String).flatMap { Int($0) } }
+        let w = clean(["where_you_are", "whereYouAre", "summary"], 260)
+        let today = clean(["today_in_gym", "todayInGym", "today"], 220)
         var priorities: [GymRoadmapPriority] = []
-        for p in pri.prefix(3) {
-            guard let t = s(p["title"], 70), let d = s(p["detail"], 180), let k = p["kind"] as? String, kinds.contains(k) else { return nil }
-            priorities.append(GymRoadmapPriority(kind: k, title: t, detail: d))
+        for p in ((o["priorities"] as? [[String: Any]]) ?? []).prefix(3) {
+            guard let t = pickText(p, ["title", "name"], 70), let d = pickText(p, ["detail", "details", "why"], 180) else { continue }
+            let k = (p["kind"] as? String) ?? "keep"
+            priorities.append(GymRoadmapPriority(kind: kinds.contains(k) ? k : "keep", title: t, detail: d))
         }
         var phases: [GymRoadmapPhase] = []
+        let ph = (o["roadmap"] as? [[String: Any]]) ?? (o["phases"] as? [[String: Any]]) ?? []
         for p in ph.prefix(5) {
-            guard let f = p["from_week"] as? Int, let t = p["to_week"] as? Int, let m = s(p["milestone"], 150),
-                  f >= 1, t <= 12, f <= t else { return nil }
+            guard let f = int(p["from_week"] ?? p["from"]), let t = int(p["to_week"] ?? p["to"]),
+                  let m = pickText(p, ["milestone", "goal"], 150), f >= 1, t <= 12, f <= t else { continue }
             phases.append(GymRoadmapPhase(fromWeek: f, toWeek: t, milestone: m))
         }
-        guard priorities.count == 3, phases.count >= 2 else { return nil }
-        let wins = ((o["wins"] as? [Any]) ?? []).compactMap { s($0, 120) }.prefix(2)
-        let m = GymRoadmapMessage(whereYouAre: w, wins: Array(wins), priorities: priorities, phases: phases, today: today, source: "ai")
-        return DailyCoachTemplates.containsBannedWord(m.allText) ? nil : m
+        if w == nil && today == nil && priorities.isEmpty { return nil }
+        let wins = ((o["wins"] as? [Any]) ?? []).compactMap { AIJSON.string($0, 120) }
+            .filter { !DailyCoachTemplates.containsBannedWord($0) }.prefix(2)
+        return GymRoadmapMessage(
+            whereYouAre: w ?? fill?.whereYouAre ?? "",
+            wins: wins.isEmpty ? (fill?.wins ?? []) : Array(wins),
+            priorities: priorities.isEmpty ? (fill?.priorities ?? []) : priorities,
+            phases: phases.isEmpty ? (fill?.phases ?? []) : phases,
+            today: today ?? fill?.today ?? "",
+            source: "ai")
     }
 
     var allText: String {

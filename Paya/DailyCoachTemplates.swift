@@ -25,6 +25,17 @@ enum DailyCoachRole: String, CaseIterable, Codable {
         case .habit: return "Habit coach"
         }
     }
+    /// Loose match for names a model may use ("Sleep and recovery coach", "sleep_recovery", ...).
+    static func from(_ text: String) -> DailyCoachRole? {
+        let r = text.lowercased()
+        func has(_ words: [String]) -> Bool { words.contains { r.contains($0) } }
+        if has(["nutri", "food", "diet"]) { return .nutritionist }
+        if has(["strength", "train", "fitness"]) { return .strength }
+        if has(["sleep", "recover"]) { return .sleep }
+        if has(["well", "doctor", "health"]) { return .wellness }
+        if has(["habit", "behav"]) { return .habit }
+        return nil
+    }
     var icon: String {
         switch self {
         case .nutritionist: return "fork.knife"
@@ -33,6 +44,30 @@ enum DailyCoachRole: String, CaseIterable, Codable {
         case .wellness: return "stethoscope"
         case .habit: return "checkmark.seal"
         }
+    }
+}
+
+/// Reads what a model returns: code fences, text around the JSON, a plain object.
+enum AIJSON {
+    static func object(_ text: String) -> [String: Any]? {
+        var t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if t.hasPrefix("```") {
+            if let nl = t.firstIndex(of: "\n") { t = String(t[t.index(after: nl)...]) }
+            if t.hasSuffix("```") { t = String(t.dropLast(3)) }
+            t = t.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        func parse(_ x: String) -> [String: Any]? {
+            guard let d = x.data(using: .utf8) else { return nil }
+            return (try? JSONSerialization.jsonObject(with: d)) as? [String: Any]
+        }
+        if let o = parse(t) { return o }
+        if let a = t.firstIndex(of: "{"), let b = t.lastIndex(of: "}"), a < b { return parse(String(t[a...b])) }
+        return nil
+    }
+    static func string(_ v: Any?, _ max: Int) -> String? {
+        guard let v = v as? String else { return nil }
+        let t = v.trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.isEmpty ? nil : String(t.prefix(max))
     }
 }
 
@@ -55,33 +90,57 @@ struct DailyCoachMessage: Codable, Equatable {
 
     // MARK: Server JSON -> message (length caps again on the phone)
 
-    static func fromServerJSON(_ text: String) -> DailyCoachMessage? {
-        guard let data = text.data(using: .utf8),
-              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
-        func s(_ v: Any?, _ max: Int) -> String? {
-            guard let v = v as? String else { return nil }
-            let t = v.trimmingCharacters(in: .whitespacesAndNewlines)
-            return t.isEmpty ? nil : String(t.prefix(max))
+    /// Tolerant on SHAPE (code fences, text around the JSON, other key names, a panel with
+    /// missing experts), strict on SAFETY (a sentence with a banned word is dropped, not the whole
+    /// answer). Anything missing is taken from `fill` (the rule-based note), so a good answer is
+    /// never thrown away because one field is missing. Nil only when nothing usable is left.
+    static func fromServerJSON(_ text: String, fill: DailyCoachMessage? = nil) -> DailyCoachMessage? {
+        guard let o = AIJSON.object(text) else { return nil }
+        func clean(_ keys: [String], _ max: Int) -> String? {
+            for k in keys {
+                if let t = AIJSON.string(o[k], max), !DailyCoachTemplates.containsBannedWord(t) { return t }
+            }
+            return nil
         }
-        guard let h = s(o["headline"], 80), let f = s(o["team_summary"], 160), let q = s(o["question_for_tomorrow"], 120),
-              let panel = o["panel"] as? [[String: Any]] else { return nil }
+        let h = clean(["headline", "title"], 80)
+        let f = clean(["team_summary", "teamSummary", "focus", "summary"], 160)
+        let q = clean(["question_for_tomorrow", "questionForTomorrow", "question"], 120)
+        var items: [[String: Any]] = []
+        if let a = (o["panel"] as? [[String: Any]]) ?? (o["experts"] as? [[String: Any]]) {
+            items = a
+        } else if let d = o["panel"] as? [String: Any] {
+            for (k, v) in d {
+                if let t = v as? String { items.append(["role": k, "note": t]) }
+                else if var m = v as? [String: Any] { m["role"] = k; items.append(m) }
+            }
+        }
+        var found: [DailyCoachRole: String] = [:]
+        for item in items {
+            let roleText = (item["role"] as? String) ?? (item["name"] as? String) ?? (item["expert"] as? String) ?? ""
+            guard let role = DailyCoachRole.from(roleText), found[role] == nil else { continue }
+            for k in ["note", "text", "advice", "message"] {
+                if let t = AIJSON.string(item[k], 260), !DailyCoachTemplates.containsBannedWord(t) { found[role] = t; break }
+            }
+        }
+        if h == nil && f == nil && found.isEmpty { return nil }
+        let wins = ((o["wins"] as? [Any]) ?? []).compactMap { AIJSON.string($0, 120) }
+            .filter { !DailyCoachTemplates.containsBannedWord($0) }.prefix(2)
         var experts: [DailyCoachExpert] = []
         for role in DailyCoachRole.allCases {
-            guard let item = panel.first(where: { ($0["role"] as? String) == role.rawValue }),
-                  let note = s(item["note"], 260) else { return nil }
-            experts.append(DailyCoachExpert(role: role, note: note))
+            if let n = found[role] { experts.append(DailyCoachExpert(role: role, note: n)) }
+            else if let n = fill?.experts.first(where: { $0.role == role }) { experts.append(n) }
         }
-        let wins = ((o["wins"] as? [Any]) ?? []).compactMap { s($0, 120) }.prefix(2)
-        let m = DailyCoachMessage(headline: h, wins: Array(wins), focus: f, experts: experts, question: q, source: "ai")
-        return DailyCoachTemplates.containsBannedWord(m.allText) ? nil : m
+        return DailyCoachMessage(headline: h ?? fill?.headline ?? "", wins: Array(wins),
+                                 focus: f ?? fill?.focus ?? "", experts: experts,
+                                 question: q ?? fill?.question ?? "", source: "ai")
     }
 
     static func answerFromServerJSON(_ text: String) -> String? {
-        guard let data = text.data(using: .utf8),
-              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let a = (o["answer"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !a.isEmpty else { return nil }
-        let t = String(a.prefix(400))
-        return DailyCoachTemplates.containsBannedWord(t) ? nil : t
+        guard let o = AIJSON.object(text) else { return nil }
+        for k in ["answer", "text", "reply"] {
+            if let t = AIJSON.string(o[k], 400), !DailyCoachTemplates.containsBannedWord(t) { return t }
+        }
+        return nil
     }
 
     var allText: String {

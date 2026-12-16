@@ -4,6 +4,6 @@
 set -e
 cd "$(dirname "$0")/../.."
 OUT="$(mktemp -d "${TMPDIR:-/tmp}/paya_dc_XXXXXX")"
-"${SWIFT_BIN:-}/swiftc" -O -o "$OUT/t_dc" Paya/DailyCoachSummary.swift Paya/DailyCoachTemplates.swift Paya/RoadmapSummary.swift tools/daily_coach_test/main.swift
+"${SWIFT_BIN:-}/swiftc" -O -o "$OUT/t_dc" Paya/DailyCoachSummary.swift Paya/DailyCoachTemplates.swift Paya/RoadmapSummary.swift Paya/AIDiagnostics.swift tools/daily_coach_test/main.swift
 "$OUT/t_dc"
 rm -rf "$OUT"

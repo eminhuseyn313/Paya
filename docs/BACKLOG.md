@@ -236,3 +236,17 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
   - Privacy (website + docs identical) and in-app legal text updated. 96 more az strings (needs_review).
 - OWNER MUST: build and paste errors; deploy the coach function (index.ts + expert_prompt.ts); native check of az; test with the Fitbit Air (see design doc).
 - OPEN: roadmap apply-and-undo; weekly report does not yet contain roadmap text (it points to the roadmap card); tr/ru strings; weekly Sunday notification text unchanged.
+
+## Consultant redesign + "AI not available" fix (docs/design/20_consultant_ux_review.md)
+- DONE IN CODE, NOT BUILT, NOT SEEN ON A SCREEN:
+  - Expert review written (UX, UI, CX vs Apple Fitness, Whoop, Oura, Strava, Hevy).
+  - Card is summary-first: headline, team summary, ONE hero button "Get AI feedback now", one status line (mode + AI messages left). Experts are a closed accordion (one open at a time). Follow-up questions are chips, answer right under them. Weekly review opens its own sheet. Wristband is one small status row. Thumbs, "What Paya shares", "Test AI connection" are in the "..." menu.
+  - "Send summary?" is now a bottom sheet (detents) with Share / Not now and an "Ask me before each send" switch. Same for the Gym roadmap card.
+  - New settings: "Get AI feedback automatically each day" (off by default, Pro only; also drives the weekly roadmap refresh), "Ask me before each send", "Test AI connection".
+  - Real reasons for failure (AIDiagnostics.swift): guest gets "AI needs a free Paya account" + Sign in button; expired sign-in, not deployed, no key, Google did not answer, unreadable answer, nothing logged.
+  - "Test AI connection" (card menu, Settings, failure box): step list with pass/fail, copyable Details line. Quick test costs no AI message and sends no health data. Full test uses 1 message and a made-up sample.
+  - Tolerant decoding on the phone (fences, text around JSON, other key names, missing experts filled from the rule-based note, banned sentence dropped not the whole answer) and on the server (coach/expert_prompt.ts; coach/index.ts allows 2000 output tokens).
+  - 58 more az strings, needs_review.
+- OWNER MUST: redeploy the coach function (index.ts + expert_prompt.ts) so the server stops answering 502 for real model output. Build and paste errors. Open Settings > Daily health consultant > Test AI connection and send me the Details line if anything fails.
+- OPEN: other AI cards still use the old dialog; tr/ru strings; remove unused old az strings.
+

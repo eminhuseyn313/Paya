@@ -308,9 +308,53 @@ final class SupabaseClient {
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw SyncError.networkError }
         if http.statusCode == 429 { throw SyncError.download("quota reached") }
-        guard http.statusCode < 400 else { throw SyncError.download("AI server error \(http.statusCode)") }
+        guard http.statusCode < 400 else {
+            // Keep the server's short reason ("bad model output", "upstream error"...) so the app can say why.
+            let reason = ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["error"] as? String ?? ""
+            throw SyncError.download("AI server error \(http.statusCode): \(String(reason.prefix(60)))")
+        }
         let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         return (obj?["text"] as? String) ?? ""
+    }
+
+    // MARK: AI connection test (no health data is ever sent here)
+
+    /// True when a sign-in token is stored on this phone.
+    var hasAIToken: Bool { accessToken != nil }
+
+    struct CoachPing {
+        let status: Int?        // nil = no answer at all
+        let detail: String      // the server's short error text, or the URL error code
+        let body: String        // the server's `text` on success (full test only)
+    }
+
+    /// Calls the `coach` function. `full == false`: a deliberately empty request, so the server
+    /// answers "bad request" (400) before it counts anything: proves the function is deployed and
+    /// the sign-in token is accepted, and uses NO AI message. `full == true`: a tiny made-up daily
+    /// sample (no personal data) that runs the whole path, and uses ONE AI message.
+    func coachPing(full: Bool) async -> CoachPing {
+        guard let token = accessToken else { return CoachPing(status: nil, detail: "no token", body: "") }
+        guard let url = URL(string: "\(baseURL)/functions/v1/coach") else { return CoachPing(status: nil, detail: "bad url", body: "") }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 25
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let body: [String: Any] = full
+            ? ["task": "daily", "language": "en", "goal": "stayFit",
+               "yesterday": ["sleepHours": 7.5, "steps": 8000], "last7": ["sleepHours": 7.0, "steps": 7500]]
+            : ["task": "daily"]
+        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        do {
+            let (data, response) = try await session.data(for: request)
+            guard let http = response as? HTTPURLResponse else { return CoachPing(status: nil, detail: "no http", body: "") }
+            let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+            let err = (obj?["error"] as? String) ?? (obj?["message"] as? String) ?? ""
+            return CoachPing(status: http.statusCode, detail: String(err.prefix(60)), body: (obj?["text"] as? String) ?? "")
+        } catch {
+            return CoachPing(status: nil, detail: "url error \((error as NSError).code)", body: "")
+        }
     }
 
     /// Generic food search through the `food-search` Edge Function (USDA FoodData Central).

@@ -306,56 +306,103 @@ function s(v: unknown, max: number): string | null {
 
 const ROLES = ["nutritionist", "strength", "sleep", "wellness", "habit"];
 
-export function validateDailyOutput(raw: string): string | null {
-  let j: any;
-  try { j = JSON.parse(raw); } catch (_) { return null; }
-  const headline = s(j?.headline, 70);
-  const teamSummary = s(j?.team_summary, 150);
-  const question = s(j?.question_for_tomorrow, 110);
-  if (!headline || !teamSummary || !question || !Array.isArray(j?.panel)) return null;
-  const panel: { role: string; note: string }[] = [];
-  for (const role of ROLES) {
-    const item = j.panel.find((p: any) => p?.role === role);
-    const note = s(item?.note, 240);
-    if (!note) return null; // all five experts must speak
-    panel.push({ role, note });
+/**
+ * Real model output is not always tidy: code fences around the JSON, a little text before or
+ * after it, other key names. Be tolerant about SHAPE (never throw a good answer away because
+ * one field is missing) but strict about SAFETY (a sentence with a never-say word is dropped,
+ * the rest is kept; the phone fills the gap from its own rule-based note).
+ */
+export function parseLoose(raw: string): any | null {
+  let t = String(raw ?? "").trim();
+  t = t.replace(/^```[a-zA-Z]*\s*/, "").replace(/```\s*$/, "").trim();
+  try { return JSON.parse(t); } catch (_) { /* try the outermost braces */ }
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a >= 0 && b > a) {
+    try { return JSON.parse(t.slice(a, b + 1)); } catch (_) { /* fall through */ }
   }
-  const wins = Array.isArray(j?.wins)
-    ? j.wins.map((w: unknown) => s(w, 110)).filter((w: string | null): w is string => !!w).slice(0, 2)
+  return null;
+}
+
+/** A clean, length-capped sentence, or null if empty or it trips the safety screen. */
+function ok(v: unknown, max: number): string | null {
+  const t = s(v, max);
+  return t && !NEVER_SAY.test(t) ? t : null;
+}
+
+function pick(o: any, keys: string[], max: number): string | null {
+  for (const k of keys) {
+    const t = ok(o?.[k], max);
+    if (t) return t;
+  }
+  return null;
+}
+
+function roleOf(v: unknown): string | null {
+  const r = String(v ?? "").toLowerCase();
+  if (r.includes("nutri") || r.includes("food") || r.includes("diet")) return "nutritionist";
+  if (r.includes("strength") || r.includes("train") || r.includes("fitness")) return "strength";
+  if (r.includes("sleep") || r.includes("recover")) return "sleep";
+  if (r.includes("well") || r.includes("doctor") || r.includes("health")) return "wellness";
+  if (r.includes("habit") || r.includes("behav")) return "habit";
+  return null;
+}
+
+function wins(j: any): string[] {
+  return Array.isArray(j?.wins)
+    ? j.wins.map((w: unknown) => ok(w, 110)).filter((w: string | null): w is string => !!w).slice(0, 2)
     : [];
-  const out = { headline, wins, team_summary: teamSummary, panel, question_for_tomorrow: question };
-  if (NEVER_SAY.test(JSON.stringify(out))) return null;
+}
+
+export function validateDailyOutput(raw: string): string | null {
+  const j = parseLoose(raw);
+  if (!j || typeof j !== "object") return null;
+  const headline = pick(j, ["headline", "title"], 70);
+  const teamSummary = pick(j, ["team_summary", "teamSummary", "focus", "summary"], 150);
+  const question = pick(j, ["question_for_tomorrow", "questionForTomorrow", "question"], 110);
+  const src = Array.isArray(j.panel) ? j.panel : Array.isArray(j.experts) ? j.experts
+    : (j.panel && typeof j.panel === "object")
+      ? Object.entries(j.panel).map(([k, v]) => (typeof v === "string" ? { role: k, note: v } : { role: k, ...(v as object) }))
+      : [];
+  const panel: { role: string; note: string }[] = [];
+  for (const item of src) {
+    const role = roleOf((item as any)?.role ?? (item as any)?.name ?? (item as any)?.expert);
+    const note = pick(item, ["note", "text", "advice", "message"], 240);
+    if (role && note && !panel.some((p) => p.role === role)) panel.push({ role, note });
+  }
+  panel.sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role));
+  // Something useful is enough. The phone fills anything that is missing.
+  if (!teamSummary && !headline && panel.length === 0) return null;
+  const out: Record<string, unknown> = { wins: wins(j), panel };
+  if (headline) out.headline = headline;
+  if (teamSummary) out.team_summary = teamSummary;
+  if (question) out.question_for_tomorrow = question;
   return JSON.stringify(out);
 }
 
 const KINDS = new Set(["add_set", "remove_set", "swap_exercise", "rep_range", "rest", "frequency", "keep"]);
 
 export function validateRoadmapOutput(raw: string): string | null {
-  let j: any;
-  try { j = JSON.parse(raw); } catch (_) { return null; }
-  const where = s(j?.where_you_are, 250);
-  const today = s(j?.today_in_gym, 210);
-  if (!where || !today || !Array.isArray(j?.priorities) || !Array.isArray(j?.roadmap)) return null;
+  const j = parseLoose(raw);
+  if (!j || typeof j !== "object") return null;
+  const where = pick(j, ["where_you_are", "whereYouAre", "summary"], 250);
+  const today = pick(j, ["today_in_gym", "todayInGym", "today"], 210);
   const priorities: { kind: string; title: string; detail: string }[] = [];
-  for (const p of j.priorities.slice(0, 3)) {
-    const title = s(p?.title, 65), detail = s(p?.detail, 170);
-    if (!title || !detail || typeof p?.kind !== "string" || !KINDS.has(p.kind)) return null;
-    priorities.push({ kind: p.kind, title, detail });
+  for (const p of (Array.isArray(j.priorities) ? j.priorities : []).slice(0, 3)) {
+    const title = pick(p, ["title", "name"], 65), detail = pick(p, ["detail", "details", "why"], 170);
+    if (!title || !detail) continue;
+    priorities.push({ kind: typeof p?.kind === "string" && KINDS.has(p.kind) ? p.kind : "keep", title, detail });
   }
-  if (priorities.length !== 3) return null;
   const phases: { from_week: number; to_week: number; milestone: string }[] = [];
-  for (const p of j.roadmap.slice(0, 5)) {
-    const milestone = s(p?.milestone, 140);
-    const f = p?.from_week, t = p?.to_week;
-    if (!milestone || !Number.isInteger(f) || !Number.isInteger(t) || f < 1 || t > 12 || f > t) return null;
+  for (const p of (Array.isArray(j.roadmap) ? j.roadmap : Array.isArray(j.phases) ? j.phases : []).slice(0, 5)) {
+    const milestone = pick(p, ["milestone", "goal"], 140);
+    const f = Number(p?.from_week ?? p?.from), t = Number(p?.to_week ?? p?.to);
+    if (!milestone || !Number.isInteger(f) || !Number.isInteger(t) || f < 1 || t > 12 || f > t) continue;
     phases.push({ from_week: f, to_week: t, milestone });
   }
-  if (phases.length < 2) return null;
-  const wins = Array.isArray(j?.wins)
-    ? j.wins.map((w: unknown) => s(w, 110)).filter((w: string | null): w is string => !!w).slice(0, 2)
-    : [];
-  const out = { where_you_are: where, wins, priorities, roadmap: phases, today_in_gym: today };
-  if (NEVER_SAY.test(JSON.stringify(out))) return null;
+  if (!where && !today && priorities.length === 0) return null;
+  const out: Record<string, unknown> = { wins: wins(j), priorities, roadmap: phases };
+  if (where) out.where_you_are = where;
+  if (today) out.today_in_gym = today;
   return JSON.stringify(out);
 }
 
@@ -367,9 +414,8 @@ export function validateOutput(task: string, raw: string): string | null {
 }
 
 export function validateFollowupOutput(raw: string): string | null {
-  let j: any;
-  try { j = JSON.parse(raw); } catch (_) { return null; }
-  const answer = s(j?.answer, 380);
-  if (!answer || NEVER_SAY.test(answer)) return null;
+  const j = parseLoose(raw);
+  const answer = j && typeof j === "object" ? pick(j, ["answer", "text", "reply"], 380) : null;
+  if (!answer) return null;
   return JSON.stringify({ answer });
 }

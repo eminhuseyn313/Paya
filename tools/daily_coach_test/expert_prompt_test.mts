@@ -39,10 +39,16 @@ const v = JSON.parse(validateOutput("daily", JSON.stringify(out))!);
 ok("daily: wins capped 2, 5 experts in order", v.wins.length === 2 && v.panel.map((p: any) => p.role).join() === "nutritionist,strength,sleep,wellness,habit");
 ok("daily: long headline capped", JSON.parse(validateOutput("daily", JSON.stringify({ ...out, headline: "x".repeat(300) }))!).headline.length <= 70);
 ok("daily: long note capped", JSON.parse(validateOutput("weekly", JSON.stringify({ ...out, panel: panel().map((p) => ({ ...p, note: "y".repeat(500) })) }))!).panel[0].note.length <= 240);
-ok("daily: missing expert -> null", validateOutput("daily", JSON.stringify({ ...out, panel: panel("wellness") })) === null);
-ok("daily: old schema -> null", validateOutput("daily", JSON.stringify({ headline: "x", focus: "y", nutrition_tip: "n" })) === null);
-ok("daily: banned word -> null", validateOutput("daily", JSON.stringify({ ...out, team_summary: "Stay safe today" })) === null);
-ok("daily: medication advice -> null", validateOutput("daily", JSON.stringify({ ...out, panel: panel().map((p) => p.role === "wellness" ? { ...p, note: "Stop taking your medication." } : p) })) === null);
+ok("daily: missing expert kept as partial (phone fills it)", (() => { const r = JSON.parse(validateOutput("daily", JSON.stringify({ ...out, panel: panel("wellness") }))!); return r.panel.length === 4 && !r.panel.some((p: any) => p.role === "wellness") && !!r.team_summary; })());
+ok("daily: old schema (focus) accepted as team summary", JSON.parse(validateOutput("daily", JSON.stringify({ headline: "x", focus: "y", nutrition_tip: "n" }))!).team_summary === "y");
+ok("daily: empty object -> null", validateOutput("daily", "{}") === null);
+ok("daily: not json -> null", validateOutput("daily", "sorry, no") === null);
+ok("daily: markdown fence stripped", validateOutput("daily", "```json\n" + JSON.stringify(out) + "\n```") !== null);
+ok("daily: text around json", validateOutput("daily", "Here you go: " + JSON.stringify(out) + " Enjoy.") !== null);
+ok("daily: alt keys (experts/text/name)", (() => { const r = JSON.parse(validateOutput("daily", JSON.stringify({ headline: "h", teamSummary: "t", experts: [{ name: "Nutritionist", text: "eat well" }, { name: "Sleep and recovery coach", text: "sleep" }] }))!); return r.panel.length === 2 && r.panel[0].role === "nutritionist" && r.panel[1].role === "sleep"; })());
+ok("daily: panel as object", JSON.parse(validateOutput("daily", JSON.stringify({ headline: "h", panel: { habit: "small steps" } }))!).panel[0].role === "habit");
+ok("daily: banned word dropped, rest kept", (() => { const r = JSON.parse(validateOutput("daily", JSON.stringify({ ...out, team_summary: "Stay safe today" }))!); return r.team_summary === undefined && r.panel.length === 5; })());
+ok("daily: medication advice dropped, rest kept", (() => { const r = JSON.parse(validateOutput("daily", JSON.stringify({ ...out, panel: panel().map((p) => p.role === "wellness" ? { ...p, note: "Stop taking your medication." } : p) }))!); return r.panel.length === 4 && !r.panel.some((p: any) => p.role === "wellness"); })());
 ok("daily: garbage -> null", validateOutput("daily", "nope") === null);
 ok("followup ok", JSON.parse(validateOutput("followup", '{"answer":"Eat eggs."}')!).answer === "Eat eggs.");
 
@@ -64,11 +70,12 @@ ok("roadmap: no roadmap block -> null", sanitizeInput({ task: "roadmap" }, "road
 const pri = (kind = "add_set") => [0, 1, 2].map((i) => ({ kind: i === 0 ? kind : "keep", title: "Title " + i, detail: "Detail " + i }));
 const rout = { where_you_are: "w", wins: ["a"], priorities: pri(), roadmap: [{ from_week: 1, to_week: 2, milestone: "m" }, { from_week: 3, to_week: 8, milestone: "m" }], today_in_gym: "t" };
 ok("roadmap out: valid", validateOutput("roadmap", JSON.stringify(rout)) !== null);
-ok("roadmap out: bad kind -> null", validateOutput("roadmap", JSON.stringify({ ...rout, priorities: pri("delete_program") })) === null);
-ok("roadmap out: only 2 priorities -> null", validateOutput("roadmap", JSON.stringify({ ...rout, priorities: pri().slice(0, 2) })) === null);
-ok("roadmap out: week 20 -> null", validateOutput("roadmap", JSON.stringify({ ...rout, roadmap: [{ from_week: 1, to_week: 20, milestone: "m" }, { from_week: 1, to_week: 2, milestone: "m" }] })) === null);
-ok("roadmap out: one phase -> null", validateOutput("roadmap", JSON.stringify({ ...rout, roadmap: [rout.roadmap[0]] })) === null);
-ok("roadmap out: banned word -> null", validateOutput("roadmap", JSON.stringify({ ...rout, today_in_gym: "Immediately lift heavy" })) === null);
+ok("roadmap out: bad kind becomes keep", JSON.parse(validateOutput("roadmap", JSON.stringify({ ...rout, priorities: pri("delete_program") }))!).priorities[0].kind === "keep");
+ok("roadmap out: 2 priorities kept", JSON.parse(validateOutput("roadmap", JSON.stringify({ ...rout, priorities: pri().slice(0, 2) }))!).priorities.length === 2);
+ok("roadmap out: week 20 phase dropped", JSON.parse(validateOutput("roadmap", JSON.stringify({ ...rout, roadmap: [{ from_week: 1, to_week: 20, milestone: "m" }, { from_week: 1, to_week: 2, milestone: "m" }] }))!).roadmap.length === 1);
+ok("roadmap out: one phase kept", JSON.parse(validateOutput("roadmap", JSON.stringify({ ...rout, roadmap: [rout.roadmap[0]] }))!).roadmap.length === 1);
+ok("roadmap out: banned sentence dropped, rest kept", (() => { const r = JSON.parse(validateOutput("roadmap", JSON.stringify({ ...rout, today_in_gym: "Immediately lift heavy" }))!); return r.today_in_gym === undefined && r.priorities.length === 3; })());
+ok("roadmap out: fenced", validateOutput("roadmap", "```json\n" + JSON.stringify(rout) + "\n```") !== null);
 
 const sys = buildSystemPrompt("daily");
 ok("prompt: five experts + safety + wristband honesty", sys.includes("Nutritionist") && sys.includes("HARD SAFETY") && sys.includes("missing") && sys.includes("own normal"));

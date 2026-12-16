@@ -11,7 +11,7 @@ import SwiftData
 // The rule-based roadmap (GymRoadmapTemplates) is always computed on the phone, so the card
 // works with AI off, offline or out of allowance. AI runs once a week on its own only for Pro
 // people who allowed AI in the explainer (and have the consultant on). Refresh goes through
-// `.aiConsentDialog` and AIQuota.
+// the shared send sheet (AISendSheet) and AIQuota.
 
 enum GymRoadmapStore {
     private struct Stored: Codable { var stamp: String; var message: GymRoadmapMessage }
@@ -56,22 +56,42 @@ struct GymRoadmapCard: View {
     @State private var message: GymRoadmapMessage?
     @State private var rules: GymRoadmapMessage?
     @State private var loading = false
-    @State private var note: String?
+    @State private var failure: AIFailure?
     @State private var showPhases = false
-    @State private var confirmAI = false
+    @State private var openPriority: Int?
+    @State private var showSend = false
     @State private var showShares = false
+    @State private var showExplainer = false
 
     private var aiOn: Bool { model.roadmapOn && model.aiActive(consent: appState.hasConsentedToExternalAI) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             Label("Gym roadmap", systemImage: "map")
                 .font(.pulse(size: 13, weight: .semibold))
                 .foregroundColor(Pulse.aiText)
                 .textCase(.uppercase)
 
             if let m = message {
-                content(m)
+                summary(m)
+                heroButton
+                Text(verbatim: statusText)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let failure { AIFailureBox(failure: failure) }
+                priorities(m)
+                phasesGroup(m)
+                HStack {
+                    Text("Advice only. You decide what to change. Estimate, not medical.")
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    if aiOn {
+                        Button { showShares = true } label: {
+                            Text("What Paya shares").font(.pulse(.caption)).foregroundColor(Pulse.aiText).frame(minHeight: 44)
+                        }
+                    }
+                }
             } else {
                 HStack(spacing: 10) {
                     ProgressView()
@@ -79,29 +99,23 @@ struct GymRoadmapCard: View {
                 }
                 .frame(minHeight: 44)
             }
-            if let note {
-                Text(verbatim: note).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            footer
         }
         .pulseCard(tint: Pulse.ai, radius: 24, padding: 16)
         .accessibilityElement(children: .contain)
         .aiQuotaPaywall()
-        .aiConsentDialog(
-            isPresented: $confirmAI,
-            sendTitle: Tr.t("Send a summary to the AI coach?"),
-            sendLabel: Tr.t("Send summary"),
+        .aiSendSheet(
+            isPresented: $showSend,
             detail: Tr.t("Only rounded training totals are sent: gym days, sets per muscle, estimated best lifts of standard exercises, deload status, recovery level. No names, dates or notes.")
-        ) { Task { await fetchAI(force: true) } }
+        ) { Task { await fetchAI() } }
         .sheet(isPresented: $showShares) { DailyCoachSharesSheet() }
+        .sheet(isPresented: $showExplainer) { DailyConsultantExplainerSheet() }
         .task { await load() }
     }
 
-    // MARK: Content
+    // MARK: Summary and hero
 
-    private func content(_ m: GymRoadmapMessage) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+    private func summary(_ m: GymRoadmapMessage) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Where you are").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
                 Text(verbatim: m.whereYouAre).font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textPrimary)
@@ -121,25 +135,87 @@ struct GymRoadmapCard: View {
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Pulse.ai.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .accessibilityElement(children: .combine)
+        }
+    }
 
-            Text("Your 3 priorities for the next 2 weeks").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
-            ForEach(Array(m.priorities.enumerated()), id: \.offset) { i, p in
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: icon(p.kind)).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText).frame(width: 24)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: p.title).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                        Text(verbatim: p.detail).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                .accessibilityElement(children: .combine)
+    private var heroButton: some View {
+        Button { heroTapped() } label: {
+            HStack(spacing: 8) {
+                if loading { ProgressView().tint(Pulse.onFill) }
+                else { Image(systemName: "sparkles").font(.pulse(size: 15, weight: .semibold)) }
+                Text(verbatim: heroTitle).font(.pulse(size: 17, weight: .semibold))
             }
+            .foregroundColor(Pulse.onFill)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(Pulse.ai, in: Capsule())
+        }
+        .disabled(loading)
+    }
 
+    private var heroTitle: String {
+        if loading { return Tr.t("Asking your experts…") }
+        if !aiOn { return Tr.t("Turn on AI feedback") }
+        return message?.source == "ai" ? Tr.t("Refresh AI roadmap") : Tr.t("Get AI roadmap now")
+    }
+
+    private var statusText: String {
+        guard aiOn else { return Tr.t("Rule-based (private, offline)") }
+        return Tr.t("AI feedback") + " · " + Tr.f("%lld of %lld AI messages left this month", AIQuota.shared.remaining, AIQuota.shared.limit)
+    }
+
+    private func heroTapped() {
+        Haptics.select()
+        failure = nil
+        guard aiOn else { showExplainer = true; return }
+        guard SupabaseClient.shared.isSignedIn else {
+            failure = AIFailureMapper.fromMessage("Not signed in", tr: Tr.t)
+            return
+        }
+        if model.askBeforeSend { showSend = true } else { Task { await fetchAI() } }
+    }
+
+    // MARK: Priorities (tap one to read it; one open at a time)
+
+    private func priorities(_ m: GymRoadmapMessage) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Your 3 priorities for the next 2 weeks").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
+                .padding(.bottom, 2)
+            ForEach(Array(m.priorities.enumerated()), id: \.offset) { i, p in
+                VStack(alignment: .leading, spacing: 4) {
+                    Button {
+                        withAnimation(reduceMotion ? nil : Pulse.Motion.standard) { openPriority = (openPriority == i) ? nil : i }
+                        Haptics.select()
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: icon(p.kind)).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText).frame(width: 24)
+                            Text(verbatim: p.title).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                .multilineTextAlignment(.leading)
+                            Spacer()
+                            Image(systemName: openPriority == i ? "minus" : "plus").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
+                        }
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityValue(openPriority == i ? Tr.t("Expanded") : Tr.t("Collapsed"))
+                    if openPriority == i {
+                        Text(verbatim: p.detail).font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.leading, 34).padding(.bottom, 6)
+                    }
+                }
+            }
+        }
+    }
+
+    private func phasesGroup(_ m: GymRoadmapMessage) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
             Button {
                 withAnimation(reduceMotion ? nil : Pulse.Motion.standard) { showPhases.toggle() }
                 Haptics.select()
             } label: {
-                HStack {
+                HStack(spacing: 10) {
+                    Image(systemName: "flag.checkered").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText).frame(width: 24)
                     Text("Your roadmap").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.down").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
@@ -179,36 +255,6 @@ struct GymRoadmapCard: View {
         }
     }
 
-    private var footer: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(verbatim: aiOn ? Tr.t("AI feedback") : Tr.t("Rule-based (private, offline)"))
-                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
-                Spacer()
-                Button { refresh() } label: {
-                    Label("Refresh", systemImage: "arrow.clockwise")
-                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
-                        .frame(minWidth: 44, minHeight: 44)
-                }
-                .disabled(loading)
-            }
-            if !model.isOn {
-                Text("Turn on the Daily health consultant in Settings to add AI advice.")
-                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary).fixedSize(horizontal: false, vertical: true)
-            }
-            HStack {
-                Text("Advice only. You decide what to change. Estimate, not medical.")
-                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary).fixedSize(horizontal: false, vertical: true)
-                Spacer()
-                if aiOn {
-                    Button { showShares = true } label: {
-                        Text("What Paya shares").font(.pulse(.caption)).foregroundColor(Pulse.aiText).frame(minHeight: 44)
-                    }
-                }
-            }
-        }
-    }
-
     // MARK: Loading
 
     private func load() async {
@@ -216,34 +262,30 @@ struct GymRoadmapCard: View {
         let r = GymRoadmapTemplates.build(s, tr: Tr.t)
         rules = r
         if aiOn, let cached = GymRoadmapStore.load() { message = cached } else { message = r }
-        // Once a week, on its own: only Pro people who allowed AI, with allowance left.
-        if message?.source != "ai", aiOn, PurchaseManager.shared.isPro, !AIQuota.shared.isFull,
-           !s.isEmpty, !GymRoadmapStore.autoTriedThisWeek {
+        // Once a week, on its own: only when the automatic switch is on, for Pro people, signed in.
+        if message?.source != "ai", aiOn, model.autoDaily, PurchaseManager.shared.isPro, SupabaseClient.shared.isSignedIn,
+           !AIQuota.shared.isFull, !s.isEmpty, !GymRoadmapStore.autoTriedThisWeek {
             GymRoadmapStore.markAutoTried()
-            await fetchAI(force: false)
+            await fetchAI()
         }
     }
 
-    private func refresh() {
-        if aiOn { confirmAI = true } else { Task { await load() } }
-    }
-
-    private func fetchAI(force: Bool) async {
+    private func fetchAI() async {
         guard aiOn else { return }          // switch off or AI withdrawn: no call
         let s = await GymRoadmapService.buildSummary(context: modelContext, appState: appState)
-        guard !s.isEmpty else { return }
-        loading = true; note = nil
+        guard !s.isEmpty else { failure = AIFailureMapper.map(status: 400, detail: "", tr: Tr.t); return }
+        loading = true; failure = nil
         defer { loading = false }
         do {
             let text = try await AIQuota.shared.askCoach(summary: s.payload())
-            if let m = GymRoadmapMessage.fromServerJSON(text) {
+            if let m = GymRoadmapMessage.fromServerJSON(text, fill: rules) {
                 message = m
                 GymRoadmapStore.save(m)
-            } else { note = AICoachFailure.note(nil) }
+            } else { failure = AIFailureMapper.unreadable(tr: Tr.t) }
         } catch is AIQuota.QuotaError {
-            note = AIQuota.shared.calmMessage
+            failure = AIFailure(kind: .quota, text: AIQuota.shared.calmMessage, code: "quota")
         } catch {
-            note = AICoachFailure.note(error)
+            failure = AICoachFailure.describe(error)
         }
     }
 }

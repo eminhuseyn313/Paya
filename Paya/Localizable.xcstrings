@@ -82636,6 +82636,586 @@
           }
         }
       }
+    },
+    "You have used all your AI messages for this month." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu ay bütün AI mesajlarınızı istifadə etmisiniz."
+          }
+        }
+      }
+    },
+    "There is not enough logged yet for the AI. Log a meal, sleep or a workout first." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI üçün hələ kifayət qədər qeyd yoxdur. Əvvəlcə yemək, yuxu və ya məşq qeyd edin."
+          }
+        }
+      }
+    },
+    "The AI server has no AI key yet. Tell the Paya team." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI serverində hələ AI açarı yoxdur. Paya komandasına deyin."
+          }
+        }
+      }
+    },
+    "The AI answered, but not in a form Paya can use. Try again in a moment." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI cavab verdi, amma Payanın istifadə edə biləcəyi formada deyil. Bir azdan yenidən cəhd edin."
+          }
+        }
+      }
+    },
+    "Google's AI did not answer. Try again in a minute." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Google AI cavab vermədi. Bir dəqiqəyə yenidən cəhd edin."
+          }
+        }
+      }
+    },
+    "AI needs a free Paya account. Sign in to use it." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI üçün pulsuz Paya hesabı lazımdır. İstifadə etmək üçün daxil olun."
+          }
+        }
+      }
+    },
+    "Share a summary with the AI coach?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xülasə AI məşqçi ilə paylaşılsın?"
+          }
+        }
+      }
+    },
+    "Ask me before each send" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hər göndərişdən əvvəl məndən soruş"
+          }
+        }
+      }
+    },
+    "Share and get feedback" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paylaş və rəy al"
+          }
+        }
+      }
+    },
+    "Allow and share" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İcazə ver və paylaş"
+          }
+        }
+      }
+    },
+    "Sign in" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daxil ol"
+          }
+        }
+      }
+    },
+    "Test AI connection" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI bağlantısını yoxla"
+          }
+        }
+      }
+    },
+    "This checks each step in plain words. No health data is sent." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu, hər addımı sadə sözlərlə yoxlayır. Heç bir sağlamlıq məlumatı göndərilmir."
+          }
+        }
+      }
+    },
+    "Passed" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keçdi"
+          }
+        }
+      }
+    },
+    "Run the test again" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Testi yenidən işlət"
+          }
+        }
+      }
+    },
+    "Run the test" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Testi işlət"
+          }
+        }
+      }
+    },
+    "Full test (uses 1 AI message)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tam test (1 AI mesajı işlədir)"
+          }
+        }
+      }
+    },
+    "Copied" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kopyalandı"
+          }
+        }
+      }
+    },
+    "Copy details" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Təfərrüatı kopyala"
+          }
+        }
+      }
+    },
+    "Daily health consultant is on" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gündəlik sağlamlıq məsləhətçisi açıqdır"
+          }
+        }
+      }
+    },
+    "On." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Açıqdır."
+          }
+        }
+      }
+    },
+    "Turn it on in Settings > Daily health consultant." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ayarlar > Gündəlik sağlamlıq məsləhətçisində açın."
+          }
+        }
+      }
+    },
+    "AI sharing is allowed" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI ilə paylaşmağa icazə verilib"
+          }
+        }
+      }
+    },
+    "Allowed." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İcazə verilib."
+          }
+        }
+      }
+    },
+    "Not allowed yet. Press Get AI feedback now and choose Share." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hələ icazə verilməyib. AI rəyi al düyməsini basın və Paylaş seçin."
+          }
+        }
+      }
+    },
+    "Signed in to a Paya account" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya hesabına daxil olunub"
+          }
+        }
+      }
+    },
+    "Signed in." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daxil olunub."
+          }
+        }
+      }
+    },
+    "Phone can reach the server" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Telefon servera çata bilir"
+          }
+        }
+      }
+    },
+    "Connected." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qoşulub."
+          }
+        }
+      }
+    },
+    "No answer. Check Wi-Fi or mobile data." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cavab yoxdur. Wi-Fi və ya mobil interneti yoxlayın."
+          }
+        }
+      }
+    },
+    "Server answers" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Server cavab verir"
+          }
+        }
+      }
+    },
+    "The AI answered." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI cavab verdi."
+          }
+        }
+      }
+    },
+    "Paya can read the answer" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya cavabı oxuya bilir"
+          }
+        }
+      }
+    },
+    "Readable." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oxunur."
+          }
+        }
+      }
+    },
+    "The answer could not be read. Send me the details code." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cavab oxuna bilmədi. Təfərrüat kodunu mənə göndərin."
+          }
+        }
+      }
+    },
+    "The AI server is up and accepts your sign-in." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI serveri işləyir və girişinizi qəbul edir."
+          }
+        }
+      }
+    },
+    "Skipped until you sign in." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daxil olana qədər keçildi."
+          }
+        }
+      }
+    },
+    "AI messages left" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qalan AI mesajları"
+          }
+        }
+      }
+    },
+    "%lld of %lld left this month" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu ay %lld/%lld qalıb"
+          }
+        }
+      }
+    },
+    "Only rounded totals are sent: sleep, steps, water, protein, calories, training minutes, energy, recovery band, wristband signals. No names, dates or raw logs." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yalnız yuvarlaqlaşdırılmış cəmlər göndərilir: yuxu, addımlar, su, zülal, kalori, məşq dəqiqələri, enerji, bərpa səviyyəsi, bilərzik siqnalları. Ad, tarix və xam qeyd yoxdur."
+          }
+        }
+      }
+    },
+    "Sends a rounded summary to the AI coach." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuvarlaqlaşdırılmış xülasəni AI məşqçiyə göndərir."
+          }
+        }
+      }
+    },
+    "Opens the AI feedback choice." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI rəyi seçimini açır."
+          }
+        }
+      }
+    },
+    "Asking your experts…" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mütəxəssislərinizdən soruşulur…"
+          }
+        }
+      }
+    },
+    "Refresh AI feedback" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI rəyini yenilə"
+          }
+        }
+      }
+    },
+    "Get AI feedback now" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI rəyini indi al"
+          }
+        }
+      }
+    },
+    "automatic each day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "hər gün avtomatik"
+          }
+        }
+      }
+    },
+    "%lld of %lld AI messages left this month" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu ay %lld/%lld AI mesajı qalıb"
+          }
+        }
+      }
+    },
+    "Notes from your experts" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mütəxəssislərinizdən qeydlər"
+          }
+        }
+      }
+    },
+    "Answer" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cavab"
+          }
+        }
+      }
+    },
+    "Get AI weekly review" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI həftəlik icmalını al"
+          }
+        }
+      }
+    },
+    "Only rounded weekly totals are sent: sleep, steps, water, protein, calories, training minutes, wristband signals. No names, dates or raw logs." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yalnız yuvarlaqlaşdırılmış həftəlik cəmlər göndərilir: yuxu, addımlar, su, zülal, kalori, məşq dəqiqələri, bilərzik siqnalları. Ad, tarix və xam qeyd yoxdur."
+          }
+        }
+      }
+    },
+    "synced" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sinxronlaşıb"
+          }
+        }
+      }
+    },
+    "Connect your wristband" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bilərziyinizi qoşun"
+          }
+        }
+      }
+    },
+    "Refresh AI roadmap" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI yol xəritəsini yenilə"
+          }
+        }
+      }
+    },
+    "Get AI roadmap now" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI yol xəritəsini indi al"
+          }
+        }
+      }
+    },
+    "Get AI feedback automatically each day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "AI rəyini hər gün avtomatik al"
+          }
+        }
+      }
+    },
+    "Uses one AI message a day. Off by default." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gündə bir AI mesajı işlədir. Standart olaraq söndürülüb."
+          }
+        }
+      }
+    },
+    "Free plan: 5 AI messages a month. Use the Get AI feedback now button when you want one." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pulsuz plan: ayda 5 AI mesajı. İstədiyiniz zaman AI rəyini indi al düyməsindən istifadə edin."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

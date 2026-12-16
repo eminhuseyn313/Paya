@@ -34,6 +34,11 @@ final class DailyConsultant {
     /// Health feedback (daily card + weekly) and Gym roadmap can be switched separately.
     /// Both default to ON once the consultant is on (stored as "off" flags so the default is on).
     var healthOn = true { didSet { if !loading { save("healthOff", !healthOn) } } }
+    /// "Get AI feedback automatically each day": off by default. Only Pro people get the automatic call
+    /// (free people have 5 AI messages a month, so they use the button).
+    var autoDaily = false { didSet { if !loading { save("autoAI", autoDaily) } } }
+    /// Show the "Share a summary?" sheet before each manual send. On by default.
+    var askBeforeSend = true { didSet { if !loading { save("noAsk", !askBeforeSend) } } }
     var roadmapOn = true { didSet { if !loading { save("roadmapOff", !roadmapOn) } } }
 
     private init() {
@@ -60,6 +65,7 @@ final class DailyConsultant {
         shareCondition = read("cond"); shareCycle = read("cycle")
         reminderOn = read("remind"); weeklyOn = read("weekly")
         healthOn = !read("healthOff"); roadmapOn = !read("roadmapOff")
+        autoDaily = read("autoAI"); askBeforeSend = !read("noAsk")
         reminderMinutes = (UserDefaults.standard.object(forKey: key("remindAt")) as? Int) ?? 8 * 60
         loading = false
         syncNotifications()
@@ -249,6 +255,7 @@ struct DailyConsultantSettingsRows: View {
     @State private var model = DailyConsultant.shared
     @State private var showExplainer = false
     @State private var showShares = false
+    @State private var showTest = false
 
     private var reminderTime: Binding<Date> {
         Binding(
@@ -289,12 +296,35 @@ struct DailyConsultantSettingsRows: View {
             Toggle("Sunday week summary", isOn: Binding(get: { model.weeklyOn }, set: { model.setWeekly($0) }))
                 .tint(Pulse.positive)
                 .frame(minHeight: 44)
-            Toggle("Health feedback", isOn: Binding(get: { model.healthOn }, set: { model.healthOn = $0 }))
-                .tint(Pulse.positive)
-                .frame(minHeight: 44)
-            Toggle("Gym roadmap", isOn: Binding(get: { model.roadmapOn }, set: { model.roadmapOn = $0 }))
-                .tint(Pulse.positive)
-                .frame(minHeight: 44)
+            Group {
+                Toggle("Health feedback", isOn: Binding(get: { model.healthOn }, set: { model.healthOn = $0 }))
+                    .tint(Pulse.positive)
+                    .frame(minHeight: 44)
+                Toggle("Gym roadmap", isOn: Binding(get: { model.roadmapOn }, set: { model.roadmapOn = $0 }))
+                    .tint(Pulse.positive)
+                    .frame(minHeight: 44)
+                if PurchaseManager.shared.isPro {
+                    Toggle(isOn: Binding(get: { model.autoDaily }, set: { model.autoDaily = $0 })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Get AI feedback automatically each day")
+                            Text("Uses one AI message a day. Off by default.")
+                                .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                        }
+                    }
+                    .tint(Pulse.positive)
+                    .frame(minHeight: 44)
+                } else {
+                    Text("Free plan: 5 AI messages a month. Use the Get AI feedback now button when you want one.")
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Toggle("Ask me before each send", isOn: Binding(get: { model.askBeforeSend }, set: { model.askBeforeSend = $0 }))
+                    .tint(Pulse.positive)
+                    .frame(minHeight: 44)
+                Button("Test AI connection") { showTest = true }
+                    .frame(minHeight: 44)
+                    .sheet(isPresented: $showTest) { AIConnectionTestSheet() }
+            }
             if appState.flareEngineEnabled {
                 Toggle(isOn: Binding(get: { model.shareCondition }, set: { model.shareCondition = $0 })) {
                     VStack(alignment: .leading, spacing: 2) {

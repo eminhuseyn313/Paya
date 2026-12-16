@@ -129,3 +129,6 @@ Master switch, then "Health feedback" and "Gym roadmap" (both default on).
 ### Tests
 `tools/daily_coach_test/run.sh` (Linux Swift) and `node --experimental-strip-types tools/daily_coach_test/expert_prompt_test.mts`. Neither compiles the SwiftUI files.
 
+## Round 3: redesign and AI diagnostics
+See docs/design/20_consultant_ux_review.md. Short version: summary-first card with one hero button, bottom send sheet, automatic daily AI is an opt-in for Pro, tolerant AI answer reading on phone and server, and "Test AI connection". The test never sends health data: the quick test is an empty request (server answers 400 before counting anything); the full test sends a made-up sample (sleep 7.5 h, 8000 steps) and uses one AI message.
+

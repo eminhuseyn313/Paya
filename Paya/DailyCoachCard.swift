@@ -3,15 +3,14 @@ import SwiftData
 
 // MARK: - Daily health consultant: card, storage, "What Paya shares"
 //
-// Card order: "Today's feedback" caps label, one headline, up to 2 wins, ONE focus,
-// then three tap-to-open rows (Food, Training, Recovery), "Ask a follow-up" (5 preset
-// questions, no free chat), "Your week in short", and a quiet footer
-// (thumbs, refresh, what is shared, mode, "Estimate, not medical.").
+// Summary-first card (see docs/design/20_consultant_ux_review.md): headline, team summary, ONE
+// hero button ("Get AI feedback now"), one status line, then quiet rows: expert notes (accordion),
+// follow-up chips, week in short (sheet), wristband status.
 //
 // The rule-based note (DailyCoachTemplates) is always built first, so the card is useful
 // with AI off, offline, out of allowance or with the server not deployed. AI results are
-// cached once per day per profile. The AI runs on its own only for Pro people who allowed
-// AI in the explainer; every other AI call goes through `.aiConsentDialog`.
+// cached once per day per profile. Sending goes through the bottom sheet (AISendSheet);
+// every failure shows its real reason (AICoachFailure) and a "Test AI connection" button.
 
 // MARK: Storage (UserDefaults, per profile)
 
@@ -107,6 +106,11 @@ enum DailyCoachService {
 }
 
 // MARK: - The card
+//
+// Summary first. Collapsed by default: one headline, ONE team summary, ONE hero button.
+// Everything else is one tap away: expert notes (accordion, one open at a time), follow-up
+// chips (the answer appears right under the chips), the weekly review (its own sheet) and a small
+// wristband status row. One clear line says the mode and how many AI messages are left.
 
 struct DailyCoachCard: View {
     @Environment(\.modelContext) private var modelContext
@@ -116,42 +120,38 @@ struct DailyCoachCard: View {
     @State private var model = DailyConsultant.shared
     @State private var message: DailyCoachMessage?
     @State private var rules: DailyCoachMessage?
-    @State private var weekly: DailyCoachMessage?
     @State private var loading = false
-    @State private var note: String?
-    @State private var open: Set<String> = []
+    @State private var failure: AIFailure?
+    @State private var showExperts = false
+    @State private var openRole: DailyCoachRole?
     @State private var thumb = 0
     @State private var showShares = false
-    @State private var confirmAI = false
+    @State private var showSend = false
+    @State private var showExplainer = false
+    @State private var showWeekly = false
+    @State private var showTest = false
     @State private var pending: Pending = .refresh
     @State private var asked: DailyCoachQuestion?
     @State private var answer: String?
 
-    private enum Pending: Equatable { case refresh, weekly, ask(DailyCoachQuestion) }
+    private enum Pending: Equatable { case refresh, ask(DailyCoachQuestion) }
 
     private var aiOn: Bool { model.aiActive(consent: appState.hasConsentedToExternalAI) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Label("Today's feedback", systemImage: "heart.text.square")
-                .font(.pulse(size: 13, weight: .semibold))
-                .foregroundColor(Pulse.aiText)
-                .textCase(.uppercase)
-
+        VStack(alignment: .leading, spacing: 12) {
+            header
             if let m = message {
-                hero(m)
-                ForEach(m.experts, id: \.role) { e in
-                    row(e.role.rawValue, icon: e.role.icon, title: Tr.t(e.role.title), text: e.note)
-                }
-                Text("Your own doctor has the final say.")
-                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(verbatim: m.question)
-                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                WristbandLine()
+                summary(m)
+                heroButton
+                statusLine
+                if let failure { AIFailureBox(failure: failure) }
+                expertsGroup(m)
                 followUp
-                weeklyRow
+                weekRow
+                WristbandStatusRow()
+                Text("Estimate, not medical.")
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             } else {
                 HStack(spacing: 10) {
                     ProgressView()
@@ -159,42 +159,53 @@ struct DailyCoachCard: View {
                 }
                 .frame(minHeight: 44)
             }
-
-            if let note {
-                Text(verbatim: note).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            footer
         }
         .pulseCard(tint: Pulse.ai, radius: 24, padding: 16)
         .accessibilityElement(children: .contain)
         .aiQuotaPaywall()
-        .aiConsentDialog(
-            isPresented: $confirmAI,
-            sendTitle: Tr.t("Send a summary to the AI coach?"),
-            sendLabel: Tr.t("Send summary"),
-            detail: Tr.t("Only rounded totals are sent: sleep, steps, water, protein, calories, training minutes, energy, recovery band. No names, dates or raw logs."),
+        .aiSendSheet(
+            isPresented: $showSend,
+            detail: Tr.t("Only rounded totals are sent: sleep, steps, water, protein, calories, training minutes, energy, recovery band, wristband signals. No names, dates or raw logs."),
             onDecline: { fallbackToRules() }
         ) { runPending() }
         .sheet(isPresented: $showShares) { DailyCoachSharesSheet() }
+        .sheet(isPresented: $showWeekly) { WeeklyReviewSheet() }
+        .sheet(isPresented: $showExplainer) { DailyConsultantExplainerSheet() }
+        .sheet(isPresented: $showTest) { AIConnectionTestSheet() }
         .task(id: model.isOn) { await load() }
     }
 
-    // MARK: Hero
+    // MARK: Header
 
-    private func hero(_ m: DailyCoachMessage) -> some View {
+    private var header: some View {
+        HStack {
+            Label("Today's feedback", systemImage: "heart.text.square")
+                .font(.pulse(size: 13, weight: .semibold))
+                .foregroundColor(Pulse.aiText)
+                .textCase(.uppercase)
+            Spacer()
+            Menu {
+                Button { showTest = true } label: { Label("Test AI connection", systemImage: "checkmark.shield") }
+                Button { showShares = true } label: { Label("What Paya shares", systemImage: "hand.raised") }
+                Button { setThumb(1) } label: { Label("Helpful", systemImage: thumb == 1 ? "hand.thumbsup.fill" : "hand.thumbsup") }
+                Button { setThumb(-1) } label: { Label("Not helpful", systemImage: thumb == -1 ? "hand.thumbsdown.fill" : "hand.thumbsdown") }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .font(.pulse(size: 20, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                    .frame(width: 44, height: 44)
+            }
+            .accessibilityLabel("More")
+        }
+    }
+
+    // MARK: Summary and hero
+
+    private func summary(_ m: DailyCoachMessage) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(verbatim: m.headline)
                 .font(.pulse(size: 20, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-            ForEach(m.wins, id: \.self) { w in
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "checkmark.circle.fill").foregroundColor(Pulse.positive).font(.pulse(size: 15, weight: .semibold))
-                    Text(verbatim: w).font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
             VStack(alignment: .leading, spacing: 4) {
                 Text("Team summary: do this today").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
                 Text(verbatim: m.focus).font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textPrimary)
@@ -203,147 +214,163 @@ struct DailyCoachCard: View {
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Pulse.ai.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .accessibilityElement(children: .combine)
         }
     }
 
-    // MARK: Expandable rows
+    private var heroButton: some View {
+        Button { heroTapped() } label: {
+            HStack(spacing: 8) {
+                if loading { ProgressView().tint(Pulse.onFill) }
+                else { Image(systemName: "sparkles").font(.pulse(size: 15, weight: .semibold)) }
+                Text(verbatim: heroTitle).font(.pulse(size: 17, weight: .semibold))
+            }
+            .foregroundColor(Pulse.onFill)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(Pulse.ai, in: Capsule())
+        }
+        .disabled(loading)
+        .accessibilityHint(aiOn ? Tr.t("Sends a rounded summary to the AI coach.") : Tr.t("Opens the AI feedback choice."))
+    }
 
-    private func toggle(_ id: String) {
+    private var heroTitle: String {
+        if loading { return Tr.t("Asking your experts…") }
+        if !aiOn { return Tr.t("Turn on AI feedback") }
+        return message?.source == "ai" ? Tr.t("Refresh AI feedback") : Tr.t("Get AI feedback now")
+    }
+
+    /// One clear line: the mode and how many AI messages are left.
+    private var statusLine: some View {
+        Text(verbatim: statusText)
+            .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var statusText: String {
+        guard aiOn else { return Tr.t("Rule-based (private, offline)") }
+        var s = Tr.t("AI feedback")
+        if model.autoDaily && PurchaseManager.shared.isPro { s += " · " + Tr.t("automatic each day") }
+        return s + " · " + Tr.f("%lld of %lld AI messages left this month", AIQuota.shared.remaining, AIQuota.shared.limit)
+    }
+
+    private func heroTapped() {
+        Haptics.select()
+        failure = nil
+        guard aiOn else { showExplainer = true; return }
+        guard SupabaseClient.shared.isSignedIn else {
+            failure = AIFailureMapper.fromMessage("Not signed in", tr: Tr.t)
+            return
+        }
+        pending = .refresh
+        if model.askBeforeSend { showSend = true } else { runPending() }
+    }
+
+    // MARK: Experts (accordion, one open at a time)
+
+    private func toggleExperts() {
         withAnimation(reduceMotion ? nil : Pulse.Motion.standard) {
-            if open.contains(id) { open.remove(id) } else { open.insert(id) }
+            showExperts.toggle()
+            if !showExperts { openRole = nil }
         }
         Haptics.select()
     }
 
-    private func row(_ id: String, icon: String, title: String, text: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Button { toggle(id) } label: {
+    private func expertsGroup(_ m: DailyCoachMessage) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { toggleExperts() } label: {
                 HStack(spacing: 10) {
-                    Image(systemName: icon).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText).frame(width: 24)
-                    Text(verbatim: title).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    Image(systemName: "person.3").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText).frame(width: 24)
+                    Text("Notes from your experts").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Image(systemName: "chevron.down").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
-                        .rotationEffect(.degrees(open.contains(id) ? 180 : 0))
+                        .rotationEffect(.degrees(showExperts ? 180 : 0))
                 }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                .frame(minHeight: 44).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityValue(open.contains(id) ? Tr.t("Expanded") : Tr.t("Collapsed"))
-            if open.contains(id) {
-                Text(verbatim: text).font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
+            .accessibilityValue(showExperts ? Tr.t("Expanded") : Tr.t("Collapsed"))
+            if showExperts {
+                ForEach(m.experts, id: \.role) { e in expertRow(e) }
+                Text("Your own doctor has the final say.")
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                    .padding(.top, 4)
+            }
+        }
+    }
+
+    private func expertRow(_ e: DailyCoachExpert) -> some View {
+        let isOpen = openRole == e.role
+        return VStack(alignment: .leading, spacing: 4) {
+            Button {
+                withAnimation(reduceMotion ? nil : Pulse.Motion.standard) { openRole = isOpen ? nil : e.role }
+                Haptics.select()
+            } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: e.role.icon).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText).frame(width: 24)
+                    Text(verbatim: Tr.t(e.role.title)).font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
+                    Spacer()
+                    Image(systemName: isOpen ? "minus" : "plus").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
+                }
+                .frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(isOpen ? Tr.t("Expanded") : Tr.t("Collapsed"))
+            if isOpen {
+                Text(verbatim: e.note).font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.leading, 34)
+                    .padding(.leading, 34).padding(.bottom, 6)
                     .transition(reduceMotion ? .identity : .opacity)
             }
         }
+        .padding(.leading, 8)
     }
 
-    // MARK: Follow-up (preset questions)
+    // MARK: Follow-up chips (the answer sits directly under them)
 
     private var followUp: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Button { toggle("ask") } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: "questionmark.bubble").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText).frame(width: 24)
-                    Text("Ask a follow-up").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                    Spacer()
-                    Image(systemName: "chevron.down").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
-                        .rotationEffect(.degrees(open.contains("ask") ? 180 : 0))
-                }
-                .frame(minHeight: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            if open.contains("ask") {
-                ForEach(DailyCoachQuestion.allCases) { q in
-                    Button { ask(q) } label: {
-                        Text(verbatim: Tr.t(q.title))
-                            .font(.pulse(.bodySm)).foregroundColor(Pulse.aiText)
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                            .padding(.horizontal, 12)
-                            .background(Pulse.ai.opacity(asked == q ? 0.22 : 0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Ask a follow-up").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(DailyCoachQuestion.allCases) { q in
+                        Button { ask(q) } label: {
+                            Text(verbatim: Tr.t(q.title))
+                                .font(.pulse(size: 15, weight: .semibold))
+                                .foregroundColor(Pulse.aiText)
+                                .padding(.horizontal, 14).frame(minHeight: 44)
+                                .background(Pulse.ai.opacity(asked == q ? 0.30 : 0.14), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(loading)
+                        .accessibilityAddTraits(asked == q ? .isSelected : [])
                     }
-                    .buttonStyle(.plain)
-                    .disabled(loading)
                 }
-                if let answer {
-                    Text(verbatim: answer).font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 2)
-                }
+            }
+            if let answer {
+                Text(verbatim: answer)
+                    .font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Pulse.ai.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .accessibilityLabel(Tr.t("Answer") + ": " + answer)
             }
         }
     }
 
-    // MARK: Weekly
+    // MARK: Weekly row (opens a sheet)
 
-    private var weeklyRow: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Button { toggle("week"); if open.contains("week") { openWeekly() } } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: "calendar").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText).frame(width: 24)
-                    Text("Your week in short").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                    Spacer()
-                    Image(systemName: "chevron.down").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
-                        .rotationEffect(.degrees(open.contains("week") ? 180 : 0))
-                }
-                .frame(minHeight: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            if open.contains("week"), let w = weekly {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(verbatim: w.headline).font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                    ForEach(w.wins, id: \.self) { Text(verbatim: "• " + $0).font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary) }
-                    Text(verbatim: w.focus).font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
-                    ForEach(w.experts, id: \.role) { e in
-                        Text(verbatim: Tr.t(e.role.title) + ": " + e.note).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
-                    }
-                    if model.roadmapOn {
-                        Text("Gym roadmap: see the card below for this week's training priorities.")
-                            .font(.pulse(.caption)).foregroundColor(Pulse.aiText)
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.leading, 34)
-            }
-        }
-    }
-
-    // MARK: Footer
-
-    private var footer: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 4) {
-                Button { setThumb(1) } label: {
-                    Image(systemName: thumb == 1 ? "hand.thumbsup.fill" : "hand.thumbsup")
-                        .font(.pulse(size: 17, weight: .semibold)).foregroundColor(thumb == 1 ? Pulse.positive : Pulse.textSecondary)
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel("Helpful")
-                Button { setThumb(-1) } label: {
-                    Image(systemName: thumb == -1 ? "hand.thumbsdown.fill" : "hand.thumbsdown")
-                        .font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textSecondary)
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel("Not helpful")
+    private var weekRow: some View {
+        Button { showWeekly = true; Haptics.select() } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "calendar").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText).frame(width: 24)
+                Text("Your week in short").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                 Spacer()
-                Button { refresh() } label: {
-                    Label("Refresh", systemImage: "arrow.clockwise")
-                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
-                        .frame(minWidth: 44, minHeight: 44)
-                }
-                .disabled(loading)
+                Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
             }
-            HStack {
-                Text(verbatim: model.modeText(consent: appState.hasConsentedToExternalAI))
-                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
-                Spacer()
-                Button { showShares = true } label: {
-                    Text("What Paya shares").font(.pulse(.caption)).foregroundColor(Pulse.aiText).frame(minHeight: 44)
-                }
-            }
-            Text("Estimate, not medical.").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+            .frame(minHeight: 44).contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
     }
 
     private func setThumb(_ v: Int) {
@@ -359,37 +386,30 @@ struct DailyCoachCard: View {
         let s = await DailyCoachService.buildSummary(context: modelContext, appState: appState)
         let r = DailyCoachTemplates.daily(s, tr: Tr.t)
         rules = r
-        weekly = DailyCoachStore.load("weekly") ?? DailyCoachTemplates.weekly(s, tr: Tr.t)
         if let cached = DailyCoachStore.load("daily"), cached.source == "ai", aiOn { message = cached } else { message = r }
         thumb = DailyCoachStore.feedback()
-        // One automatic AI call a day, only for Pro people who allowed AI in the explainer.
-        if message?.source != "ai", aiOn, PurchaseManager.shared.isPro, !AIQuota.shared.isFull,
-           !s.isEmpty, !DailyCoachStore.autoTriedToday {
+        // Automatic daily AI feedback: only when the person switched it on, and only for Pro people.
+        if message?.source != "ai", aiOn, model.autoDaily, PurchaseManager.shared.isPro, SupabaseClient.shared.isSignedIn,
+           !AIQuota.shared.isFull, !s.isEmpty, !DailyCoachStore.autoTriedToday {
             DailyCoachStore.markAutoTried()
             await fetchDaily(s)
         }
     }
 
-    private func refresh() {
-        if aiOn { pending = .refresh; confirmAI = true }
-        else { Task { await load() } }
-    }
-
-    private func openWeekly() {
-        guard aiOn, DailyCoachStore.load("weekly") == nil else { return }
-        pending = .weekly; confirmAI = true
-    }
-
     private func ask(_ q: DailyCoachQuestion) {
         asked = q
-        if aiOn { pending = .ask(q); confirmAI = true }
-        else { answer = DailyCoachTemplates.answer(q, message: rules ?? message ?? DailyCoachTemplates.daily(DailyCoachSummary(), tr: Tr.t), tr: Tr.t) }
+        answer = ruleAnswer(q)               // an answer is always there at once; AI may replace it
+        guard aiOn, SupabaseClient.shared.isSignedIn else { return }
+        pending = .ask(q)
+        if model.askBeforeSend { showSend = true } else { runPending() }
+    }
+
+    private func ruleAnswer(_ q: DailyCoachQuestion) -> String {
+        DailyCoachTemplates.answer(q, message: rules ?? message ?? DailyCoachTemplates.daily(DailyCoachSummary(), tr: Tr.t), tr: Tr.t)
     }
 
     private func fallbackToRules() {
-        if case .ask(let q) = pending {
-            answer = DailyCoachTemplates.answer(q, message: rules ?? message ?? DailyCoachTemplates.daily(DailyCoachSummary(), tr: Tr.t), tr: Tr.t)
-        }
+        if case .ask(let q) = pending { answer = ruleAnswer(q) }
     }
 
     private func runPending() {
@@ -399,58 +419,255 @@ struct DailyCoachCard: View {
             let s = await DailyCoachService.buildSummary(context: modelContext, appState: appState)
             switch p {
             case .refresh: await fetchDaily(s)
-            case .weekly: await fetchWeekly(s)
             case .ask(let q): await fetchAnswer(q, s)
             }
         }
     }
 
-    private func friendlyFail(_ error: Error? = nil) { note = AICoachFailure.note(error) }
+    private func quotaFailure() -> AIFailure {
+        AIFailure(kind: .quota, text: AIQuota.shared.calmMessage, code: "quota")
+    }
 
     private func fetchDaily(_ s: DailyCoachSummary) async {
-        guard aiOn, !s.isEmpty else { return }
-        loading = true; note = nil
+        guard aiOn else { return }
+        guard !s.isEmpty else {
+            failure = AIFailureMapper.map(status: 400, detail: "", tr: Tr.t)
+            return
+        }
+        loading = true; failure = nil
         defer { loading = false }
         do {
             let text = try await AIQuota.shared.askCoach(summary: s.payload(task: "daily"))
-            if let m = DailyCoachMessage.fromServerJSON(text) {
+            if let m = DailyCoachMessage.fromServerJSON(text, fill: rules) {
                 message = m
                 DailyCoachStore.save(m, "daily")
-            } else { friendlyFail(nil) }
+            } else { failure = AIFailureMapper.unreadable(tr: Tr.t) }
         } catch is AIQuota.QuotaError {
-            note = AIQuota.shared.calmMessage
-        } catch { friendlyFail(error) }
-    }
-
-    private func fetchWeekly(_ s: DailyCoachSummary) async {
-        guard aiOn, !s.isEmpty else { return }
-        loading = true; note = nil
-        defer { loading = false }
-        do {
-            let text = try await AIQuota.shared.askCoach(summary: s.payload(task: "weekly"))
-            if let m = DailyCoachMessage.fromServerJSON(text) {
-                weekly = m
-                DailyCoachStore.save(m, "weekly")
-            } else { friendlyFail(nil) }
-        } catch is AIQuota.QuotaError {
-            note = AIQuota.shared.calmMessage
-        } catch { friendlyFail(error) }
+            failure = quotaFailure()
+        } catch { failure = AICoachFailure.describe(error) }
     }
 
     private func fetchAnswer(_ q: DailyCoachQuestion, _ s: DailyCoachSummary) async {
-        let ruleAnswer = DailyCoachTemplates.answer(q, message: rules ?? DailyCoachTemplates.daily(s, tr: Tr.t), tr: Tr.t)
-        guard aiOn, !s.isEmpty else { answer = ruleAnswer; return }
-        loading = true; note = nil
+        guard aiOn, !s.isEmpty else { return }
+        loading = true; failure = nil
         defer { loading = false }
         do {
             let text = try await AIQuota.shared.askCoach(summary: s.payload(task: "followup", question: q.rawValue))
-            answer = DailyCoachMessage.answerFromServerJSON(text) ?? ruleAnswer
+            if let a = DailyCoachMessage.answerFromServerJSON(text) { answer = a }
+            else { failure = AIFailureMapper.unreadable(tr: Tr.t) }
         } catch is AIQuota.QuotaError {
-            note = AIQuota.shared.calmMessage
-            answer = ruleAnswer
-        } catch {
-            friendlyFail(error)
-            answer = ruleAnswer
+            failure = quotaFailure()
+        } catch { failure = AICoachFailure.describe(error) }
+    }
+}
+
+// MARK: - Weekly review (its own sheet)
+
+struct WeeklyReviewSheet: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(AppState.self) private var appState
+    @Environment(\.dismiss) private var dismiss
+    @State private var model = DailyConsultant.shared
+    @State private var weekly: DailyCoachMessage?
+    @State private var rules: DailyCoachMessage?
+    @State private var roadmapLine: String?
+    @State private var loading = false
+    @State private var failure: AIFailure?
+    @State private var showSend = false
+
+    private var aiOn: Bool { model.aiActive(consent: appState.hasConsentedToExternalAI) }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Your week in short").font(.pulse(.title)).foregroundColor(Pulse.textPrimary)
+                    if let w = weekly {
+                        Text(verbatim: w.headline).font(.pulse(size: 20, weight: .bold, design: .rounded))
+                            .foregroundColor(Pulse.textPrimary).fixedSize(horizontal: false, vertical: true)
+                        ForEach(w.wins, id: \.self) { win in
+                            HStack(alignment: .top, spacing: 8) {
+                                Image(systemName: "checkmark.circle.fill").foregroundColor(Pulse.positive).font(.pulse(size: 15, weight: .semibold))
+                                Text(verbatim: win).font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Team summary: do this today").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
+                            Text(verbatim: w.focus).font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Pulse.ai.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        ForEach(w.experts, id: \.role) { e in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Label(Tr.t(e.role.title), systemImage: e.role.icon)
+                                    .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
+                                Text(verbatim: e.note).font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                        if let roadmapLine {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Label("Gym roadmap", systemImage: "map")
+                                    .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
+                                Text(verbatim: roadmapLine).font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                        Text("Your own doctor has the final say.").font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                    } else {
+                        ProgressView().frame(minHeight: 44)
+                    }
+                    if let failure { AIFailureBox(failure: failure) }
+                    Button { tapped() } label: {
+                        HStack(spacing: 8) {
+                            if loading { ProgressView().tint(Pulse.onFill) }
+                            Text(verbatim: aiOn ? Tr.t("Get AI weekly review") : Tr.t("Turn on AI feedback"))
+                                .font(.pulse(size: 17, weight: .semibold))
+                        }
+                        .foregroundColor(Pulse.onFill)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .background(Pulse.ai, in: Capsule())
+                    }
+                    .disabled(loading || !aiOn)
+                    Text(verbatim: aiOn ? Tr.f("%lld of %lld AI messages left this month", AIQuota.shared.remaining, AIQuota.shared.limit) : Tr.t("Rule-based (private, offline)"))
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                    Text("Estimate, not medical.").font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                }
+                .padding(20)
+            }
+            .background(Pulse.canvasFallback.ignoresSafeArea())
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() }.frame(minHeight: 44) } }
+        }
+        .aiSendSheet(
+            isPresented: $showSend,
+            detail: Tr.t("Only rounded weekly totals are sent: sleep, steps, water, protein, calories, training minutes, wristband signals. No names, dates or raw logs.")
+        ) { Task { await fetch() } }
+        .presentationDetents([.large])
+        .task { await load() }
+    }
+
+    private func load() async {
+        let s = await DailyCoachService.buildSummary(context: modelContext, appState: appState)
+        let r = DailyCoachTemplates.weekly(s, tr: Tr.t)
+        rules = r
+        weekly = DailyCoachStore.load("weekly") ?? r
+        if model.roadmapOn {
+            let rs = await GymRoadmapService.buildSummary(context: modelContext, appState: appState)
+            if !rs.isEmpty { roadmapLine = (GymRoadmapStore.load() ?? GymRoadmapTemplates.build(rs, tr: Tr.t)).whereYouAre }
+        }
+    }
+
+    private func tapped() {
+        failure = nil
+        guard aiOn else { return }
+        guard SupabaseClient.shared.isSignedIn else { failure = AIFailureMapper.fromMessage("Not signed in", tr: Tr.t); return }
+        if model.askBeforeSend { showSend = true } else { Task { await fetch() } }
+    }
+
+    private func fetch() async {
+        guard aiOn else { return }
+        let s = await DailyCoachService.buildSummary(context: modelContext, appState: appState)
+        guard !s.isEmpty else { failure = AIFailureMapper.map(status: 400, detail: "", tr: Tr.t); return }
+        loading = true; failure = nil
+        defer { loading = false }
+        do {
+            let text = try await AIQuota.shared.askCoach(summary: s.payload(task: "weekly"))
+            if let m = DailyCoachMessage.fromServerJSON(text, fill: rules) {
+                weekly = m
+                DailyCoachStore.save(m, "weekly")
+            } else { failure = AIFailureMapper.unreadable(tr: Tr.t) }
+        } catch is AIQuota.QuotaError {
+            failure = AIFailure(kind: .quota, text: AIQuota.shared.calmMessage, code: "quota")
+        } catch { failure = AICoachFailure.describe(error) }
+    }
+}
+
+// MARK: - Wristband: a small status row (device and last sync). Tap for details.
+
+struct WristbandStatusRow: View {
+    @State private var showDetail = false
+    @State private var showConnect = false
+
+    private struct Line: Identifiable { let id: String; let device: String; let signals: String; let synced: Date }
+
+    private static func label(_ t: BiometricType) -> String? {
+        switch t {
+        case .sleepHours, .sleepDeep, .sleepREM: return Tr.t("sleep")
+        case .restingHR: return Tr.t("heart rate")
+        case .steps: return Tr.t("steps")
+        case .activeEnergy: return Tr.t("active energy")
+        case .respiratoryRate: return Tr.t("breathing")
+        case .bloodOxygen: return Tr.t("oxygen")
+        case .wristTemp: return Tr.t("wrist temperature")
+        default: return nil
+        }
+    }
+
+    private var lines: [Line] {
+        var bySource: [BiometricSource: (names: [String], last: Date)] = [:]
+        for (type, o) in BiometricStore.shared.signalOrigins {
+            guard o.source != .manual, o.source != .unknown, let name = Self.label(type) else { continue }
+            var cur = bySource[o.source] ?? ([], o.lastDate)
+            if !cur.names.contains(name) { cur.names.append(name) }
+            if o.lastDate > cur.last { cur.last = o.lastDate }
+            bySource[o.source] = cur
+        }
+        return bySource.map { Line(id: $0.key.rawValue, device: $0.key.displayName, signals: $0.value.names.sorted().joined(separator: ", "), synced: $0.value.last) }
+            .sorted { $0.device < $1.device }
+    }
+
+    private func ago(_ d: Date) -> String {
+        let f = RelativeDateTimeFormatter()
+        f.unitsStyle = .short
+        return f.localizedString(for: d, relativeTo: Date())
+    }
+
+    var body: some View {
+        let ls = lines
+        let devices = ls.filter { $0.id != BiometricSource.iPhone.rawValue }
+        Button { if devices.isEmpty { showConnect = true } else { showDetail = true } } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "applewatch").font(.pulse(size: 15, weight: .semibold))
+                    .foregroundColor(devices.isEmpty ? Pulse.warning : Pulse.positive).frame(width: 24)
+                if let first = devices.first {
+                    let latest = devices.map { $0.synced }.max() ?? first.synced
+                    Text(verbatim: first.device + " · " + Tr.t("synced") + " " + ago(latest))
+                        .font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
+                } else {
+                    Text("Connect your wristband").font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
+            }
+            .frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(devices.isEmpty ? Tr.t("Connect your wristband") : Tr.t("Your wristband"))
+        .sheet(isPresented: $showConnect) { ConnectWearableView(biometrics: BiometricStore.shared) }
+        .sheet(isPresented: $showDetail) {
+            NavigationStack {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Your wristband").font(.pulse(.title)).foregroundColor(Pulse.textPrimary)
+                        ForEach(ls) { l in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: l.device).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                Text(verbatim: l.signals).font(.pulse(.bodySm)).foregroundColor(Pulse.textSecondary)
+                                Text(verbatim: Tr.t("Last sync") + " " + ago(l.synced)).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                    .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .background(Pulse.canvasFallback.ignoresSafeArea())
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { showDetail = false }.frame(minHeight: 44) } }
+            }
+            .presentationDetents([.medium, .large])
         }
     }
 }
@@ -492,73 +709,6 @@ struct DailyConsultantStack: View {
                     .pulseCard(tint: Pulse.ai, radius: 24, padding: 16)
             }
         }
-    }
-}
-
-// MARK: - "Your wristband": which device gave which signal, and when it last synced
-
-struct WristbandLine: View {
-    @State private var showConnect = false
-
-    private struct Line: Identifiable { let id: String; let device: String; let signals: String; let synced: Date }
-
-    private static func label(_ t: BiometricType) -> String? {
-        switch t {
-        case .sleepHours, .sleepDeep, .sleepREM: return Tr.t("sleep")
-        case .restingHR: return Tr.t("heart rate")
-        case .steps: return Tr.t("steps")
-        case .activeEnergy: return Tr.t("active energy")
-        case .respiratoryRate: return Tr.t("breathing")
-        case .bloodOxygen: return Tr.t("oxygen")
-        case .wristTemp: return Tr.t("wrist temperature")
-        default: return nil
-        }
-    }
-
-    private var lines: [Line] {
-        var bySource: [BiometricSource: (names: [String], last: Date)] = [:]
-        for (type, o) in BiometricStore.shared.signalOrigins {
-            guard o.source != .manual, o.source != .unknown, let name = Self.label(type) else { continue }
-            var cur = bySource[o.source] ?? ([], o.lastDate)
-            if !cur.names.contains(name) { cur.names.append(name) }
-            if o.lastDate > cur.last { cur.last = o.lastDate }
-            bySource[o.source] = cur
-        }
-        return bySource.map { Line(id: $0.key.rawValue, device: $0.key.displayName, signals: $0.value.names.sorted().joined(separator: ", "), synced: $0.value.last) }
-            .sorted { $0.device < $1.device }
-    }
-
-    private func ago(_ d: Date) -> String {
-        let f = RelativeDateTimeFormatter()
-        f.unitsStyle = .full
-        return f.localizedString(for: d, relativeTo: Date())
-    }
-
-    var body: some View {
-        let ls = lines
-        let hasDevice = ls.contains { $0.id != BiometricSource.iPhone.rawValue }
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Your wristband").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
-            if hasDevice {
-                ForEach(ls) { l in
-                    Text(verbatim: l.device + ": " + l.signals + ". " + Tr.t("Last sync") + " " + ago(l.synced))
-                        .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            } else {
-                Text("Connect your wristband to get feedback from your own sleep, heart rate and steps.")
-                    .font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(verbatim: Tr.t("Fitbit Air: Google Health app → Apps and services → Apple Health → allow steps, sleep, workouts and heart rate. HRV is not shared yet, so Paya uses resting heart rate and sleep for recovery."))
-                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button { showConnect = true } label: {
-                    Text("Show me how").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText)
-                        .frame(minHeight: 44)
-                }
-            }
-        }
-        .sheet(isPresented: $showConnect) { ConnectWearableView(biometrics: BiometricStore.shared) }
     }
 }
 
@@ -623,28 +773,5 @@ struct DailyCoachSharesSheet: View {
             let r = await GymRoadmapService.buildSummary(context: modelContext, appState: appState)
             roadmapText = r.previewText()
         }
-    }
-}
-
-
-/// One place that turns "the AI call failed" into a plain reason for the person.
-enum AICoachFailure {
-    static func note(_ error: Error?) -> String {
-        let text = (error as? LocalizedError)?.errorDescription ?? ""
-        let reason: String
-        if text.contains("Not signed in") {
-            reason = Tr.t("Sign in to your Paya account (Settings > Account) to use AI feedback.")
-        } else if text.contains("AI server error 401") || text.contains("AI server error 403") {
-            reason = Tr.t("Your sign-in has expired. Sign out and sign in again (Settings > Account).")
-        } else if text.contains("AI server error 404") {
-            reason = Tr.t("The AI server is not set up yet.")
-        } else if text.contains("AI server error") {
-            reason = Tr.t("The AI server had a problem. Try again later.")
-        } else if error is URLError {
-            reason = Tr.t("Cannot reach the AI server. Check your connection and try again.")
-        } else {
-            reason = Tr.t("AI is not available right now.")
-        }
-        return reason + " " + Tr.t("Showing your private note.")
     }
 }
