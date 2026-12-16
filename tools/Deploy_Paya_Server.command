@@ -166,15 +166,16 @@ else
     echo ""
     printf "\033[33mSTOP. %s locks down who can read your data.\n" "$RLS_FILE"
     echo "It MUST be reviewed first. A wrong rule can lock users out or leak data."
-    printf "Type YES (capital letters) to apply it. Anything else skips it.\033[0m\n"
+    echo "Recommended now: SKIP it (press Enter). Nobody has checked it against your real tables yet."
+    printf "To apply it anyway, type exactly: APPLY-RLS\033[0m\n"
     read -r -p "> " ANS
-    if [ "$ANS" != "YES" ]; then
+    if [ "$ANS" != "APPLY-RLS" ]; then
       RLS_HELD="$(mktemp)"
       mv "$REPO/supabase/migrations/$RLS_FILE" "$RLS_HELD"
       echo "Skipping the RLS file. (It stays in the repo.)"
     fi
   fi
-  if supabase db push --include-all; then
+  if supabase db push --remote --include-all || supabase db push --linked --include-all; then
     if [ -n "$RLS_HELD" ]; then green "Database updated (RLS file SKIPPED on purpose)"; else green "Database updated"; fi
   else
     red "Database update failed. Read the message above."
