@@ -12,7 +12,9 @@
 import {
   buildSystemPrompt, DAILY_TASKS, sanitizeInput, validateOutput,
 } from "./expert_prompt.ts"; // hidden Daily consultant prompt: server only
-const MODEL = "gemini-2.0-flash"; // change to the model you have access to
+// Tried in order. Older models get retired, so we fall through to the next one.
+// Optional: set a GEMINI_MODEL secret to try that model first.
+const MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest", "gemini-2.0-flash"];
 const MAX_BODY_BYTES = 8 * 1024;          // S-03: request size cap
 const MAX_PAGE_BYTES = 1_000_000;         // S-06: page download cap
 const ALLOWED_TASKS = new Set(["recipe", "menu", "health", "program", "session", "daily", "weekly", "followup", "roadmap"]);
@@ -329,26 +331,36 @@ Deno.serve(async (req) => {
 });
 
 async function callGemini(key: string, prompt: string, json: boolean, system?: string, temperature?: number): Promise<string | null> {
-  try {
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({
-          ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: json
-            ? { responseMimeType: "application/json", maxOutputTokens: system ? 2000 : 800, ...(temperature !== undefined ? { temperature } : {}) }
-            : { maxOutputTokens: 600 },
-        }),
-        signal: AbortSignal.timeout(30000),
-      },
-    );
-    if (!r.ok) return null;
-    const j = await r.json();
-    return String(j?.candidates?.[0]?.content?.parts?.[0]?.text ?? "");
-  } catch (_) {
-    return null;
+  const first = Deno.env.get("GEMINI_MODEL");
+  const list = first ? [first, ...MODELS.filter((m) => m !== first)] : MODELS;
+  const body = JSON.stringify({
+    ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: json
+      ? { responseMimeType: "application/json", maxOutputTokens: system ? 2000 : 800, ...(temperature !== undefined ? { temperature } : {}) }
+      : { maxOutputTokens: 600 },
+  });
+  for (const model of list) {
+    try {
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body,
+          signal: AbortSignal.timeout(30000),
+        },
+      );
+      if (!r.ok) {
+        console.error(`gemini ${model} status ${r.status}`); // status only, no user data
+        continue;
+      }
+      const j = await r.json();
+      const text = String(j?.candidates?.[0]?.content?.parts?.[0]?.text ?? "");
+      if (text) return text;
+    } catch (_) {
+      console.error(`gemini ${model} failed`);
+    }
   }
+  return null;
 }
