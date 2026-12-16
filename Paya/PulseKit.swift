@@ -80,6 +80,9 @@ struct PulseScoreRing: View {
     let caption: String
     let tint: Color
     var size: CGFloat = 92
+    /// False = the ring still fills, but the 0-100 number is replaced by an icon. The caption word says the state.
+    var showNumber = true
+    var centerIcon = "bolt.heart"
 
     var body: some View {
         VStack(spacing: 8) {
@@ -92,8 +95,13 @@ struct PulseScoreRing: View {
                         .frame(width: size - 6, height: size - 6)
                         .rotationEffect(.degrees(-90))
                         .shadow(color: tint.opacity(0.5), radius: 6)
-                    Text("\(value)").font(.pulse(size: max(13, size * 0.32), weight: .bold, design: .rounded))
-                        .foregroundColor(Pulse.textPrimary).monospacedDigit()
+                    if showNumber {
+                        Text("\(value)").font(.pulse(size: max(13, size * 0.32), weight: .bold, design: .rounded))
+                            .foregroundColor(Pulse.textPrimary).monospacedDigit()
+                    } else {
+                        Image(systemName: centerIcon).font(.pulse(size: max(13, size * 0.30), weight: .bold))
+                            .foregroundColor(Pulse.textPrimary)
+                    }
                 } else {
                     Text("–").font(.pulse(size: max(13, size * 0.32), weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textTertiary)
@@ -107,7 +115,7 @@ struct PulseScoreRing: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label) \(value.map(String.init) ?? "no data")")
+        .accessibilityLabel(showNumber ? "\(label) \(value.map(String.init) ?? "no data")" : "\(label), \(caption)")
     }
 }
 

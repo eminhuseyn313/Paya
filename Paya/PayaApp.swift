@@ -59,6 +59,8 @@ struct PayaApp: App {
                             context: ModelContext(SharedModelContainer.shared)
                         )
                     }
+                    // Morning Brief: start listening for new sleep in Apple Health (does nothing while off).
+                    MorningBrief.shared.startObserving()
                     StepMilestoneObserver.start()
                     InactivityNudge.startObserving()
 

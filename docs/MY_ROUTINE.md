@@ -42,3 +42,7 @@ Click the red error in Xcode, copy the message and the file name. Paste both to 
 - Get new code: double-click **"1 Update Paya.command"** in the Paya folder (closes Xcode, updates, reopens).
 - Send to TestFlight: double-click **"2 Send to TestFlight.command"** (only when you tell me to go).
 First time only, if macOS blocks it: right-click → Open.
+
+## Morning Brief (one-time Xcode step)
+Xcode > click the Paya target > Signing & Capabilities > HealthKit > tick "Background Delivery".
+Without this the brief still works when you open Paya, but it cannot wake up by itself when your band's sleep arrives.

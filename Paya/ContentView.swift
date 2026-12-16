@@ -152,6 +152,8 @@ struct ContentView: View {
             switch newPhase {
             case .active:
                 applyPendingIntentNavigation()
+                // Morning Brief: look for fresh sleep every time the app opens (does nothing while off).
+                Task { await MorningBrief.shared.refresh(.foreground) }
                 // Re-check Pro access on every foreground — catches cases where
                 // the developer email check didn't fire during initial launch
                 PurchaseManager.shared.checkDeveloperAccess()

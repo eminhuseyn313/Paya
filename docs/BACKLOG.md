@@ -250,3 +250,16 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - OWNER MUST: redeploy the coach function (index.ts + expert_prompt.ts) so the server stops answering 502 for real model output. Build and paste errors. Open Settings > Daily health consultant > Test AI connection and send me the Details line if anything fails.
 - OPEN: other AI cards still use the old dialog; tr/ru strings; remove unused old az strings.
 
+
+## Morning Brief + My journey (docs/design/21_morning_brief_research.md, 22_morning_brief_spec.md)
+- DONE IN CODE, NOT BUILT, NOT SEEN ON A SCREEN (no Swift compiler for iPhone code here):
+  - Morning Brief (opt-in, OFF by default, needs the Daily health consultant ON): when your band's sleep lands in Apple Health, Paya finds the main sleep and the wake time (WakeDetector.swift, no fixed clock: night owls and shift workers work). One quiet local notification "Your morning brief is ready." (no health numbers, no sound, not Time Sensitive). Frequency rules: one per wake, 18 h apart, earliest time (default 06:30, or "Any time I wake up"), optional quiet hours, never if you already looked, never for naps.
+  - Home: a hero card "Open your brief" replaces the consultant card until you open the brief. Then the normal card returns (its "..." menu has "Open Morning Brief").
+  - Morning Brief screen: how you slept (vs your own usual, stages bar), how today is likely to feel (words + icon, never a number), do this today, coming up today (+ "Open today's plan"), food focus, your experts (existing consultant card, AI only through the existing consent / allowance / send sheet), one-tap check-in. Rule-based without AI. Works offline.
+  - Settings > Daily health consultant > Morning brief rows (switch, earliest time, any time, quiet hours, notification-blocked help).
+  - Train: "My journey" row on the Train tab and in the "..." menu. Screen: coach line, next milestone, strength per main lift (words + tiny chart), muscles vs target range, PR timeline, consistency in weeks (a missed week pauses the run, never "lost"), body weight (only if logged), milestones. MyJourneyData.swift reads SwiftData; JourneyEngine.swift is the pure maths.
+  - Home Today card: the 0-100 Recovery number is hidden (ring + word + icon instead).
+  - Privacy text (website + docs identical) updated. 92 az strings, needs_review. Logic tests: `SWIFT_BIN=<swift>/usr/bin tools/morning_brief_test/run.sh` (all pass on Linux).
+- OWNER MUST (Xcode, once): select the Paya target > Signing & Capabilities > HealthKit > tick "Background Delivery". The entitlement line is already in Paya.entitlements, but the capability must also be ticked so the App ID has it. Then build, paste errors, native check of az, phone test with the Fitbit Air (sync the band app, then see the hero + notification).
+- HONEST LIMITS: iOS cannot tell when the phone is unlocked or the alarm stopped. The brief is ready only after sleep data reaches Apple Health (the band's own app must sync first). iOS decides when to wake Paya in the background: it can be late, and never happens after a force-quit. Opening Paya always checks, so the Home hero still appears.
+- OPEN: Apply / Keep-my-plan buttons (advice only for now); tr/ru strings; milestone "first time you lifted X kg"; two people on one phone share one Apple Health.

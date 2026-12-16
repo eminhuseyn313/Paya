@@ -83216,6 +83216,926 @@
           }
         }
       }
+    },
+    "Your morning brief is ready." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səhər xülasəniz hazırdır."
+          }
+        }
+      }
+    },
+    "You slept %@." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ yatdınız."
+          }
+        }
+      }
+    },
+    "From %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mənbə: %@"
+          }
+        }
+      }
+    },
+    "Morning brief" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səhər xülasəsi"
+          }
+        }
+      }
+    },
+    "Open your brief" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xülasəni aç"
+          }
+        }
+      }
+    },
+    "Opens your morning brief" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səhər xülasənizi açır"
+          }
+        }
+      }
+    },
+    "A short rest" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qısa istirahət"
+          }
+        }
+      }
+    },
+    "How you slept" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Necə yatdınız"
+          }
+        }
+      }
+    },
+    "Your night's sleep has not arrived. This was a short rest of %@." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gecə yuxunuz hələ gəlməyib. Bu, %@ davam edən qısa istirahət idi."
+          }
+        }
+      }
+    },
+    "In bed %@ to %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yataqda %@ – %@"
+          }
+        }
+      }
+    },
+    "From your iPhone. A wristband adds sleep stages." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iPhone-dan. Bilərzik yuxu mərhələlərini əlavə edir."
+          }
+        }
+      }
+    },
+    "No stage detail from this device." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu cihazdan mərhələ təfsilatı yoxdur."
+          }
+        }
+      }
+    },
+    "How today is likely to feel" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün özünüzü necə hiss edəcəksiniz"
+          }
+        }
+      }
+    },
+    "Do this today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün bunu edin"
+          }
+        }
+      }
+    },
+    "Coming up today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün nə var"
+          }
+        }
+      }
+    },
+    "Today: %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün: %@"
+          }
+        }
+      }
+    },
+    "Open today's plan" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bugünkü plana bax"
+          }
+        }
+      }
+    },
+    "Food focus" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qida diqqəti"
+          }
+        }
+      }
+    },
+    "Your experts" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ekspertləriniz"
+          }
+        }
+      }
+    },
+    "Health feedback is off. Turn it on in Settings, Daily health consultant." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sağlamlıq rəyi söndürülüb. Ayarlar, Gündəlik sağlamlıq məsləhətçisi bölməsindən yandırın."
+          }
+        }
+      }
+    },
+    "Saved. Thank you." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yadda saxlandı. Təşəkkürlər."
+          }
+        }
+      }
+    },
+    "How do you feel?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Özünüzü necə hiss edirsiniz?"
+          }
+        }
+      }
+    },
+    "Great" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əla"
+          }
+        }
+      }
+    },
+    "Okay" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Normal"
+          }
+        }
+      }
+    },
+    "Tired" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yorğun"
+          }
+        }
+      }
+    },
+    "More detail" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Daha ətraflı"
+          }
+        }
+      }
+    },
+    "Morning brief is off" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səhər xülasəsi söndürülüb"
+          }
+        }
+      }
+    },
+    "Your sleep is still arriving" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxu məlumatınız hələ gəlir"
+          }
+        }
+      }
+    },
+    "Your sleep has not arrived yet" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxu məlumatınız hələ gəlməyib"
+          }
+        }
+      }
+    },
+    "Turn it on in Settings, Daily health consultant, Morning brief." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ayarlar, Gündəlik sağlamlıq məsləhətçisi, Səhər xülasəsi bölməsindən yandırın."
+          }
+        }
+      }
+    },
+    "Give it a few minutes. Your band may still be sending the night." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir neçə dəqiqə gözləyin. Bilərzik gecəni hələ göndərə bilər."
+          }
+        }
+      }
+    },
+    "Open your band's app so it can sync to Apple Health. Then check again." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bilərziyin tətbiqini açın ki, Apple Health ilə sinxron olsun. Sonra yenidən yoxlayın."
+          }
+        }
+      }
+    },
+    "Check again" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yenidən yoxla"
+          }
+        }
+      }
+    },
+    "A short note when your sleep reaches Apple Health. Off by default." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxunuz Apple Health-ə çatanda qısa qeyd. Susmaya görə söndürülüb."
+          }
+        }
+      }
+    },
+    "Any time I wake up (shift work)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nə vaxt oyansam (növbəli iş)"
+          }
+        }
+      }
+    },
+    "Earliest time to notify me" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bildiriş üçün ən erkən vaxt"
+          }
+        }
+      }
+    },
+    "From" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Başlanğıc"
+          }
+        }
+      }
+    },
+    "Until" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bitmə"
+          }
+        }
+      }
+    },
+    "Paya only reads your sleep to find out when you woke up. Your band's app must sync to Apple Health first, so the brief can come a little after you wake." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya yuxunuzu yalnız nə vaxt oyandığınızı bilmək üçün oxuyur. Bilərziyin tətbiqi əvvəlcə Apple Health ilə sinxron olmalıdır, ona görə xülasə oyandıqdan bir az sonra gələ bilər."
+          }
+        }
+      }
+    },
+    "Notifications are off for Paya. The brief still shows on Home." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya üçün bildirişlər söndürülüb. Xülasə yenə Ana səhifədə görünür."
+          }
+        }
+      }
+    },
+    "Open iPhone Settings" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iPhone Ayarlarını aç"
+          }
+        }
+      }
+    },
+    "%lld h" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld saat"
+          }
+        }
+      }
+    },
+    "%lld h %lld min" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld saat %lld dəq"
+          }
+        }
+      }
+    },
+    "Welcome back" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xoş gördük"
+          }
+        }
+      }
+    },
+    "About %@ more than your usual" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adi vaxtınızdan təxminən %@ çox"
+          }
+        }
+      }
+    },
+    "About the same as your usual" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adi vaxtınıza yaxın"
+          }
+        }
+      }
+    },
+    "A little shorter than your usual, about %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adi vaxtınızdan bir az qısa, təxminən %@"
+          }
+        }
+      }
+    },
+    "Paya is learning your usual sleep. A few more nights and it can compare." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Paya adi yuxunuzu öyrənir. Bir neçə gecə sonra müqayisə edə biləcək."
+          }
+        }
+      }
+    },
+    "Good to push" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Güc göstərmək üçün yaxşı gün"
+          }
+        }
+      }
+    },
+    "A steady day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sabit gün"
+          }
+        }
+      }
+    },
+    "Take it a bit easier" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir az yüngül keçin"
+          }
+        }
+      }
+    },
+    "Getting to know you" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sizi tanıyırıq"
+          }
+        }
+      }
+    },
+    "Your sleep and body signals look good against your own normal. A strong day for a harder session." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxu və bədən siqnallarınız öz normanıza görə yaxşı görünür. Daha ağır məşq üçün güclü gündür."
+          }
+        }
+      }
+    },
+    "Nothing stands out. Train and eat as planned." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Diqqət çəkən bir şey yoxdur. Planlaşdırdığınız kimi məşq edin və yeyin."
+          }
+        }
+      }
+    },
+    "Your body may want a gentler day. A lighter session or a walk is a good win." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bədəniniz daha sakit gün istəyə bilər. Yüngül məşq və ya gəzinti yaxşı nəticədir."
+          }
+        }
+      }
+    },
+    "A few more nights of sleep data and Paya can say how today may feel." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yuxu məlumatı bir neçə gecə də toplandıqda Paya bu günün necə olacağını deyə biləcək."
+          }
+        }
+      }
+    },
+    "Train light today: lighter weights, skip the hardest sets. Paya may lower your suggested weights a little." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bu gün yüngül məşq edin: yüngül çəkilər, ən ağır setləri keçin. Paya təklif olunan çəkiləri bir az azalda bilər."
+          }
+        }
+      }
+    },
+    "Up %lld%% in 8 weeks" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "8 həftədə %lld%% artım"
+          }
+        }
+      }
+    },
+    "A bit lower, which can happen in a lighter week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bir az aşağıdır, yüngül həftədə belə ola bilər"
+          }
+        }
+      }
+    },
+    "New. Keep logging to see the trend" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yenidir. Tendensiyanı görmək üçün qeyd etməyə davam edin"
+          }
+        }
+      }
+    },
+    "Not trained in the last 4 weeks" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son 4 həftədə məşq olunmayıb"
+          }
+        }
+      }
+    },
+    "Room to add" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Əlavə etməyə yer var"
+          }
+        }
+      }
+    },
+    "Building" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Qurulur"
+          }
+        }
+      }
+    },
+    "A lot" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çox"
+          }
+        }
+      }
+    },
+    "%lld weeks in a row" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ardıcıl %lld həftə"
+          }
+        }
+      }
+    },
+    "%lld weeks in a row. This week is still open." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ardıcıl %lld həftə. Bu həftə hələ açıqdır."
+          }
+        }
+      }
+    },
+    "Welcome back. Your run restarts this week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xoş gördük. Seriyanız bu həftə yenidən başlayır."
+          }
+        }
+      }
+    },
+    "A fresh start is one session away." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Təzə başlanğıc bir məşq uzaqlıqdadır."
+          }
+        }
+      }
+    },
+    "Your first workout" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İlk məşqiniz"
+          }
+        }
+      }
+    },
+    "%lld workouts" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld məşq"
+          }
+        }
+      }
+    },
+    "Your first record" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İlk rekordunuz"
+          }
+        }
+      }
+    },
+    "Your weight is holding steady." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çəkiniz sabit qalır."
+          }
+        }
+      }
+    },
+    "Moving the way you planned: %@ over 4 weeks." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Planlaşdırdığınız istiqamətdə gedir: 4 həftədə %@."
+          }
+        }
+      }
+    },
+    "Your weight changed by %@ over 4 weeks. Small swings are normal." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çəkiniz 4 həftədə %@ dəyişdi. Kiçik dəyişikliklər normaldır."
+          }
+        }
+      }
+    },
+    "Your journey starts with one session. Log it and your progress will show here." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yolunuz bir məşqlə başlayır. Onu qeyd edin, irəliləyişiniz burada görünəcək."
+          }
+        }
+      }
+    },
+    "You set %lld new records in the last month. That is real progress." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son ayda %lld yeni rekord qoydunuz. Bu, real irəliləyişdir."
+          }
+        }
+      }
+    },
+    "%@ is up %lld%% in 8 weeks. Keep it going." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 8 həftədə %lld%% artıb. Davam edin."
+          }
+        }
+      }
+    },
+    "You have trained %lld weeks in a row. That is the base of all progress." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ardıcıl %lld həftədir məşq edirsiniz. Bütün irəliləyişin əsası budur."
+          }
+        }
+      }
+    },
+    "Welcome back. One session this week and you are on your way." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Xoş gördük. Bu həftə bir məşq və yoldasınız."
+          }
+        }
+      }
+    },
+    "Your %@ has room to grow. Adding 2 sets a week is a good next step." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ bölgənizin inkişaf üçün yeri var. Həftədə 2 set əlavə etmək yaxşı növbəti addımdır."
+          }
+        }
+      }
+    },
+    "My journey" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mənim yolum"
+          }
+        }
+      }
+    },
+    "Your journey" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sizin yolunuz"
+          }
+        }
+      }
+    },
+    "Next milestone" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Növbəti mərhələ"
+          }
+        }
+      }
+    },
+    "%lld of %lld" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld / %lld"
+          }
+        }
+      }
+    },
+    "Estimated one-rep max. Warm-up sets are not counted." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Təxmini bir təkrar maksimumu. İsinmə setləri sayılmır."
+          }
+        }
+      }
+    },
+    "%lld sets a week. Good range: %lld to %lld." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Həftədə %lld set. Yaxşı aralıq: %lld – %lld."
+          }
+        }
+      }
+    },
+    "Average over the last 4 weeks." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son 4 həftənin ortalaması."
+          }
+        }
+      }
+    },
+    "Trained in %lld of the last 8 weeks." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Son 8 həftənin %lld-də məşq etdiniz."
+          }
+        }
+      }
+    },
+    "Milestones reached" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Çatılan mərhələlər"
+          }
+        }
+      }
+    },
+    "See how you are growing" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Necə inkişaf etdiyinizi görün"
+          }
+        }
+      }
+    },
+    "Opens your progress over time" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zaman üzrə irəliləyişinizi açır"
+          }
+        }
+      }
+    },
+    "Open Morning Brief" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Səhər xülasəsini aç"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

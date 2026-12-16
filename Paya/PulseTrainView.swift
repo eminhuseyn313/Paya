@@ -53,6 +53,7 @@ struct PulseTrainView: View {
     @State private var showRetroactiveLog = false
     @State private var showProgramCheckup = false
     @State private var showRoadmap = false
+    @State private var showJourney = false
     @State private var section: TrainSection = .workout
     @State private var showPlanSheet = false
     @State private var expandedExerciseIds: Set<String> = []
@@ -223,6 +224,7 @@ struct PulseTrainView: View {
                                         onOpen: { showPlanSheet = true }
                                     )
                                     TidyDaysBanner(vm: vm, onOpen: { showTidyDays = true })
+                                    MyJourneyRow(onOpen: { showJourney = true })
                                 }
 
                                 }   // end workout section
@@ -343,6 +345,9 @@ struct PulseTrainView: View {
                                 Label("Discard session", systemImage: "xmark.circle")
                             }
                             Divider()
+                        }
+                        Button { showJourney = true } label: {
+                            Label("My journey", systemImage: "chart.line.uptrend.xyaxis")
                         }
                         Button { showProgramCheckup = true } label: {
                             Label("Program Check-up", systemImage: "wand.and.stars")
@@ -481,6 +486,7 @@ struct PulseTrainView: View {
             }
             .sheet(isPresented: $showProgramCheckup) { ProgramCheckupView() }
             .sheet(isPresented: $showRoadmap) { GymRoadmapSheet() }
+            .sheet(isPresented: $showJourney) { MyJourneyView() }
             .sheet(isPresented: $showSessionEditor) {
                 if let vm = vm {
                     SessionComposerView(

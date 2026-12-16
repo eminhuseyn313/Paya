@@ -51,6 +51,8 @@ struct PulseDashboardView: View {
     @State private var showHealthProfileSummary = false
     @State private var showFoodQuickPicker = false
     @State private var showAskPaya = false
+    @State private var showMorningBrief = false
+    @State private var brief = MorningBrief.shared
     @State private var weeklyStreak: Int = 0
 
     private var readinessScore: Int {
@@ -212,7 +214,15 @@ struct PulseDashboardView: View {
                             primaryAction
 
                             // 3b. Daily health consultant (opt-in; shows nothing while the switch is off)
-                            if DailyConsultant.shared.isOn { DailyCoachCard() }
+                            // While a fresh Morning Brief is waiting, its hero takes this place.
+                            // After it was opened, the normal consultant card comes back.
+                            if DailyConsultant.shared.isOn {
+                                if brief.status.showsHero {
+                                    MorningBriefHeroCard { showMorningBrief = true }
+                                } else {
+                                    DailyCoachCard()
+                                }
+                            }
                         }
 
                         Group {
@@ -319,6 +329,7 @@ struct PulseDashboardView: View {
             .sheet(isPresented: $showAskPaya) {
                 AskPayaView()
             }
+            .sheet(isPresented: $showMorningBrief) { MorningBriefView() }
             .sheet(isPresented: $showWeeklyReview) { WeeklyReviewView() }
             .sheet(isPresented: $showTrainingCalendar) { TrainingCalendarSheet() }
             .sheet(isPresented: $showWaterSheet) {

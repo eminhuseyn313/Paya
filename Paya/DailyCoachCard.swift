@@ -113,6 +113,11 @@ enum DailyCoachService {
 // wristband status row. One clear line says the mode and how many AI messages are left.
 
 struct DailyCoachCard: View {
+    /// Inside the Morning Brief: no header, no "do this today" box (the brief shows it higher up),
+    /// no wristband row (the brief has its own) and no week row. Everything else, including the
+    /// AI consent, allowance and send sheet, is the same.
+    var embedded = false
+
     @Environment(\.modelContext) private var modelContext
     @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -130,6 +135,7 @@ struct DailyCoachCard: View {
     @State private var showExplainer = false
     @State private var showWeekly = false
     @State private var showTest = false
+    @State private var showBrief = false
     @State private var pending: Pending = .refresh
     @State private var asked: DailyCoachQuestion?
     @State private var answer: String?
@@ -140,7 +146,7 @@ struct DailyCoachCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            header
+            if !embedded { header }
             if let m = message {
                 summary(m)
                 heroButton
@@ -148,8 +154,10 @@ struct DailyCoachCard: View {
                 if let failure { AIFailureBox(failure: failure) }
                 expertsGroup(m)
                 followUp
-                weekRow
-                WristbandStatusRow()
+                if !embedded {
+                    weekRow
+                    WristbandStatusRow()
+                }
                 Text("Estimate, not medical.")
                     .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             } else {
@@ -172,6 +180,7 @@ struct DailyCoachCard: View {
         .sheet(isPresented: $showWeekly) { WeeklyReviewSheet() }
         .sheet(isPresented: $showExplainer) { DailyConsultantExplainerSheet() }
         .sheet(isPresented: $showTest) { AIConnectionTestSheet() }
+        .sheet(isPresented: $showBrief) { MorningBriefView() }
         .task(id: model.isOn) { await load() }
     }
 
@@ -185,6 +194,9 @@ struct DailyCoachCard: View {
                 .textCase(.uppercase)
             Spacer()
             Menu {
+                if MorningBrief.shared.status.canOpen {
+                    Button { showBrief = true } label: { Label("Open Morning Brief", systemImage: "sun.horizon") }
+                }
                 Button { showTest = true } label: { Label("Test AI connection", systemImage: "checkmark.shield") }
                 Button { showShares = true } label: { Label("What Paya shares", systemImage: "hand.raised") }
                 Button { setThumb(1) } label: { Label("Helpful", systemImage: thumb == 1 ? "hand.thumbsup.fill" : "hand.thumbsup") }
@@ -206,15 +218,17 @@ struct DailyCoachCard: View {
                 .font(.pulse(size: 20, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Team summary: do this today").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
-                Text(verbatim: m.focus).font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
+            if !embedded {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Team summary: do this today").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
+                    Text(verbatim: m.focus).font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Pulse.ai.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .accessibilityElement(children: .combine)
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Pulse.ai.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .accessibilityElement(children: .combine)
         }
     }
 
@@ -441,6 +455,7 @@ struct DailyCoachCard: View {
             if let m = DailyCoachMessage.fromServerJSON(text, fill: rules) {
                 message = m
                 DailyCoachStore.save(m, "daily")
+                NotificationCenter.default.post(name: .payaDailyCoachUpdated, object: nil)
             } else { failure = AIFailureMapper.unreadable(tr: Tr.t) }
         } catch is AIQuota.QuotaError {
             failure = quotaFailure()

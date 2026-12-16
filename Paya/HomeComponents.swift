@@ -89,7 +89,8 @@ struct HomeTodayHero: View {
             Button(action: onRecovery) {
                 PulseScoreRing(value: readiness, label: Tr.t("Recovery"),
                                caption: readiness.map { Pulse.state(.recovery, Double($0)).label } ?? Tr.t("No data yet"),
-                               tint: Pulse.scoreTint(.recovery, Double(readiness ?? 60)), size: 104)
+                               tint: Pulse.scoreTint(.recovery, Double(readiness ?? 60)), size: 104,
+                               showNumber: false, centerIcon: "bolt.heart")
             }
             .buttonStyle(PulsePress())
             PulseScoreRing(value: sleepScore, label: Tr.t("Sleep"),

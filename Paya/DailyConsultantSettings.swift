@@ -22,7 +22,7 @@ final class DailyConsultant {
     private var loading = false
     private var pid = "none"
 
-    var isOn = false { didSet { if !loading { save("on", isOn); syncNotifications() } } }
+    var isOn = false { didSet { if !loading { save("on", isOn); syncNotifications(); MorningBrief.shared.settingsChanged() } } }
     /// The person said "Allow" in the explainer (AI feedback wanted). False = rule-based.
     var aiChoice = false { didSet { if !loading { save("ai", aiChoice) } } }
     var explainerSeen = false { didSet { if !loading { save("seen", explainerSeen) } } }
@@ -286,6 +286,7 @@ struct DailyConsultantSettingsRows: View {
                     .frame(minHeight: 44)
                     .sheet(isPresented: $showExplainer) { DailyConsultantExplainerSheet() }
             }
+            MorningBriefSettingsRows()
             Toggle("Morning reminder", isOn: Binding(get: { model.reminderOn }, set: { model.setReminder($0) }))
                 .tint(Pulse.positive)
                 .frame(minHeight: 44)
