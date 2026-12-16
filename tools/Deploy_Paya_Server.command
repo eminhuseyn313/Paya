@@ -77,7 +77,24 @@ green "Logged in to Supabase"
 
 # 3. Link
 say "Connecting to your Paya project. It may ask for your database password (from Supabase > Settings > Database)."
-supabase link --project-ref "$REF" || stop_now "Could not connect to the Paya project."
+if ! supabase link --project-ref "$REF"; then
+  say "That Supabase login cannot open the Paya project. It is probably a different Supabase account."
+  echo "Projects this login CAN see:"
+  supabase projects list 2>/dev/null
+  echo ""
+  echo "Your Paya project is the one with reference: $REF"
+  echo "Test: open https://supabase.com/dashboard/project/$REF in your browser."
+  echo "If that page opens, note which email you are signed in with there."
+  read -r -p "Log out and sign in again with the right account now? (Y/n): " R
+  if [ "$R" != "n" ] && [ "$R" != "N" ]; then
+    supabase logout --yes >/dev/null 2>&1 || supabase logout </dev/null >/dev/null 2>&1
+    echo "In the browser page that opens, use the SAME account/email that owns the Paya project."
+    supabase login || stop_now "Login failed."
+    supabase link --project-ref "$REF" || stop_now "Still cannot open the Paya project. The account that owns it must log in, or add you as a team member (Supabase > Organization > Team)."
+  else
+    stop_now "Could not connect to the Paya project."
+  fi
+fi
 green "Connected to Paya project"
 
 # 4. Secrets
