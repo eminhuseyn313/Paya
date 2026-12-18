@@ -53,5 +53,11 @@
 			<string>com.paya.auth</string>
 		</dict>
 	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>instagram-stories</string>
+	</array>
+	<key>PayaFacebookAppID</key>
+	<string></string>
 </dict>
 </plist>

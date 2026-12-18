@@ -90,6 +90,7 @@ struct SessionShareSheet: View {
                     } else {
                         ProgressView().frame(height: 300)
                     }
+                    ShareCardGallery(session: session, summary: data)
                     BodyHeatmapCard(session: session)
                 }
                 .padding(20)
