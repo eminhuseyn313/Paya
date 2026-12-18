@@ -136,8 +136,48 @@ enum ShareCardsWave5 {
 
     static var cards: [ShareCardSpec] { [
         ShareCardSpec(id: "8", name: Tr.t("Muscle map"), wave: 5, needs: [.workout], extra: { !$0.muscleSets.isEmpty }) { s, d, _ in s == .a ? muscle8A(d) : muscle8B(d) },
+        ShareCardSpec(id: "44", name: Tr.t("Protein today"), wave: 5, needs: [.food], extra: { ($0.proteinG ?? 0) > 0 }) { s, d, _ in s == .a ? protein44A(d) : protein44B(d) },
         ShareCardSpec(id: "10", name: Tr.t("Moving story"), wave: 5, needs: [.workout, .hr]) { s, d, _ in s == .a ? story10A(d) : story10B(d) },
     ] }
+
+    // MARK: 44 Protein today (grams vs your own target; shown only when food was logged)
+
+    static func proteinShare(_ d: ShareCardData) -> Double {
+        guard let p = d.proteinG, let t = d.proteinTargetG, t > 0 else { return 0 }
+        return min(1, p / t)
+    }
+    static func protein44A(_ d: ShareCardData) -> AnyView {
+        let r = proteinShare(d)
+        return scCard(Tr.t("Protein today"), bg: scBG(SC.ink)) {
+            VStack(spacing: 14) {
+                Spacer()
+                ZStack {
+                    Circle().stroke(Color.white.opacity(0.12), lineWidth: 22).frame(width: 230)
+                    Circle().trim(from: 0, to: r).stroke(SC.lime, style: StrokeStyle(lineWidth: 22, lineCap: .round)).frame(width: 230).rotationEffect(.degrees(-90))
+                    VStack { Text(d.n("\(Int(d.proteinG ?? 0))")).font(SC.big(64)).foregroundColor(.white); Text(Tr.t("g protein")).font(SC.mono(12)).foregroundColor(SC.lime) }
+                }
+                if let t = d.proteinTargetG { Text(d.hideNumbers ? Tr.t("Goal") : Tr.f("of %@ g goal", "\(Int(t))")).font(SC.body(16)).foregroundColor(.white.opacity(0.75)) }
+                Spacer()
+            }
+        }
+    }
+    static func protein44B(_ d: ShareCardData) -> AnyView {
+        let r = proteinShare(d)
+        return scCard(Tr.t("Protein today"), dark: false, bg: scBG(SC.coral)) {
+            VStack(alignment: .leading, spacing: 12) {
+                Spacer()
+                Text(r >= 1 ? Tr.t("Protein goal: done.") : r >= 0.75 ? Tr.t("Protein goal: almost.") : Tr.t("Protein goal: in progress.")).font(SC.big(34)).foregroundColor(SC.ink)
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(SC.ink.opacity(0.15))
+                        Capsule().fill(SC.ink).frame(width: g.size.width * CGFloat(r))
+                    }
+                }.frame(height: 22)
+                Text(d.n("\(Int(d.proteinG ?? 0)) g")).font(SC.big(48)).foregroundColor(SC.ink)
+                Spacer()
+            }
+        }
+    }
 
     // MARK: 8 Muscle map: sets per muscle. (A body drawing is not built; bars show the same thing.)
 
