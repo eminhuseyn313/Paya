@@ -472,9 +472,9 @@ struct DailyCoachCard: View {
     private func ask(_ q: DailyCoachQuestion) {
         asked = q
         answer = ruleAnswer(q)               // an answer is always there at once; AI may replace it
-        guard aiOn, SupabaseClient.shared.isSignedIn else { return }
+        guard onDevice else { return }
         pending = .ask(q)
-        if model.askBeforeSend { showSend = true } else { runPending() }
+        runPending()
     }
 
     private func ruleAnswer(_ q: DailyCoachQuestion) -> String {
@@ -511,26 +511,15 @@ struct DailyCoachCard: View {
         defer { loading = false }
         if onDevice, let t = await OnDeviceCoach.daily(s),
            let m = DailyCoachMessage.fromServerJSON(t, fill: rules),
-           m.headline.rangeOfCharacter(from: .decimalDigits) == nil {   // a headline with numbers means the small model echoed the data
+           m.headline.rangeOfCharacter(from: .decimalDigits) == nil,   // a headline with numbers means the small model echoed the data
+           OnDeviceCoach.looksRight(m.headline + " " + m.focus, language: OnDeviceCoach.currentLanguage) {
             message = m
             DailyCoachStore.save(m, "daily")
             NotificationCenter.default.post(name: .payaDailyCoachUpdated, object: nil)
             return
         }
-        guard aiOn, SupabaseClient.shared.isSignedIn else {
-            failure = AIFailureMapper.unreadable(tr: Tr.t)
-            return
-        }
-        do {
-            let text = try await AIQuota.shared.askCoach(summary: s.payload(task: "daily"))
-            if let m = DailyCoachMessage.fromServerJSON(text, fill: rules) {
-                message = m
-                DailyCoachStore.save(m, "daily")
-                NotificationCenter.default.post(name: .payaDailyCoachUpdated, object: nil)
-            } else { failure = AIFailureMapper.unreadable(tr: Tr.t) }
-        } catch is AIQuota.QuotaError {
-            failure = quotaFailure()
-        } catch { failure = AICoachFailure.describe(error) }
+        failure = AIFailure(kind: .unusable, text: OnDeviceCoach.cannotWriteMessage, code: "lang")
+        return
     }
 
     private func fetchAnswer(_ q: DailyCoachQuestion, _ s: DailyCoachSummary) async {
@@ -538,18 +527,9 @@ struct DailyCoachCard: View {
         loading = true; failure = nil
         defer { loading = false }
         if onDevice, let t = await OnDeviceCoach.answer(q, s),
-           let a = DailyCoachMessage.answerFromServerJSON(t) { answer = a; return }
-        guard aiOn, SupabaseClient.shared.isSignedIn else {
-            failure = AIFailureMapper.unreadable(tr: Tr.t)
-            return
-        }
-        do {
-            let text = try await AIQuota.shared.askCoach(summary: s.payload(task: "followup", question: q.rawValue))
-            if let a = DailyCoachMessage.answerFromServerJSON(text) { answer = a }
-            else { failure = AIFailureMapper.unreadable(tr: Tr.t) }
-        } catch is AIQuota.QuotaError {
-            failure = quotaFailure()
-        } catch { failure = AICoachFailure.describe(error) }
+           let a = DailyCoachMessage.answerFromServerJSON(t),
+           OnDeviceCoach.looksRight(a, language: OnDeviceCoach.currentLanguage) { answer = a; return }
+        failure = AIFailure(kind: .unusable, text: OnDeviceCoach.cannotWriteMessage, code: "lang")
     }
 }
 
@@ -625,7 +605,7 @@ struct WeeklyReviewSheet: View {
                         .background(Pulse.ai, in: Capsule())
                     }
                     .disabled(loading || !aiOn)
-                    Text(verbatim: aiOn ? Tr.f("%lld of %lld AI messages left this month", AIQuota.shared.remaining, AIQuota.shared.limit) : Tr.t("Rule-based (private, offline)"))
+                    Text(verbatim: aiOn ? Tr.t("Apple Intelligence · on this iPhone") : Tr.t("Rule-based (private, offline)"))
                         .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     Text("Estimate, not medical.").font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                 }
@@ -656,8 +636,7 @@ struct WeeklyReviewSheet: View {
     private func tapped() {
         failure = nil
         guard aiOn else { return }
-        guard SupabaseClient.shared.isSignedIn else { failure = AIFailureMapper.fromMessage("Not signed in", tr: Tr.t); return }
-        if model.askBeforeSend { showSend = true } else { Task { await fetch() } }
+        Task { await fetch() }
     }
 
     private func fetch() async {

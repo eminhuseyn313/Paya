@@ -72,9 +72,9 @@ enum AskPayaEngine {
             apiKey: appState.anthropicAPIKey,
             requiresReasoning: true
         )
-        if let result { return result }
-        // Apple's small on-device model cannot write this language, and free questions have no cloud route yet.
-        if !OnDeviceCoach.supports(language: OnDeviceCoach.currentLanguage), appState.anthropicAPIKey.isEmpty {
+        if let result {
+            if OnDeviceCoach.looksRight(result, language: OnDeviceCoach.currentLanguage) { return result }
+            // The small model answered in English: do not show it.
             return Tr.t("I can't answer free questions in this language yet. Ask \"what am I missing?\" or use the buttons on Today's feedback.")
         }
         return AIService.shared.lastError

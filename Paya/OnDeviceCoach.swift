@@ -53,8 +53,27 @@ enum OnDeviceCoach {
         return false
     }
 
-    /// True when Apple Intelligence is ready AND can write in the app language.
-    static var isUsable: Bool { isAvailable && supports(language: currentLanguage) }
+    /// True when Apple Intelligence is ready (the only AI Paya uses).
+    static var isUsable: Bool { isAvailable }
+
+    struct Failure: LocalizedError {
+        let errorDescription: String?
+    }
+
+    /// Cheap check that the small model really wrote in the app language (it sometimes answers in English).
+    /// Azerbaijani and Turkish text almost always contains their special letters.
+    static func looksRight(_ text: String, language: String) -> Bool {
+        let t = text.lowercased()
+        switch language {
+        case "az": return t.contains(where: { "əışçğöü".contains($0) })
+        case "tr": return t.contains(where: { "ışçğöü".contains($0) })
+        default: return true
+        }
+    }
+
+    static var cannotWriteMessage: String {
+        Tr.t("Apple Intelligence could not write this in your language this time. Showing Paya's own notes.")
+    }
 
     private static let languageName: [String: String] = ["en": "English", "az": "Azerbaijani", "tr": "Turkish"]
 
@@ -66,7 +85,7 @@ enum OnDeviceCoach {
         You only get rounded numbers about one person. Use ONLY those numbers. Never diagnose, never give medical advice, \
         never mention pills or doses. Be warm, short, plain and positive. Never lead with a negative number. \
         Never use the words: lapse, danger, optimal, immediately, overreaching, risk, safe. \
-        If a number is missing, say nothing about it. Write in \(lang).
+        If a number is missing, say nothing about it. Write in \(lang).\(language == "az" ? " Cavabı YALNIZ Azərbaycan dilində yaz, ingilis dilində yox." : "")
         """
     }
 
@@ -105,6 +124,38 @@ enum OnDeviceCoach {
         Reply with ONLY one JSON object: {"answer": "max 40 words, plain, specific to the numbers"}
         """
         return await respond(system: system(language: summary.language), prompt: prompt)
+    }
+
+    /// Any other coach task (weekly review, program review, session advice, health brief, roadmap).
+    /// Daily-style JSON for the card tasks, plain short text for the rest. Nil if it could not write well.
+    static func generic(task: String, payload: [String: Any]) async -> String? {
+        let lang = (payload["language"] as? String).flatMap { ["en", "az", "tr"].contains($0) ? $0 : nil } ?? currentLanguage
+        let data = json(payload)
+        let jsonTasks: Set<String> = ["weekly", "daily"]
+        let prompt: String
+        if jsonTasks.contains(task) {
+            prompt = """
+            Here are the rounded numbers (JSON): \(data)
+
+            Reply with ONLY one JSON object, no other text, with exactly these keys:
+            {"headline": "max 8 words, no numbers",
+             "team_summary": "one sentence, max 25 words",
+             "wins": ["one short real win from the numbers"],
+             "panel": [
+               {"role": "nutritionist", "note": "max 25 words"},
+               {"role": "strength coach", "note": "max 25 words"},
+               {"role": "sleep and recovery coach", "note": "max 25 words"},
+               {"role": "wellness note", "note": "max 25 words, remind them their own doctor has the final say"},
+               {"role": "habit coach", "note": "max 25 words"}],
+             "question_for_tomorrow": "one short question"}
+            """
+        } else if task == "followup" {
+            prompt = "Here are the rounded numbers (JSON): \(data)\n\nReply with ONLY one JSON object: {\"answer\": \"max 40 words, plain, specific to the numbers\"}"
+        } else {
+            prompt = "Here are the rounded numbers (JSON): \(data)\n\nWrite a short, practical review for this person in plain sentences (max 90 words, no lists, no medical advice)."
+        }
+        guard let out = await respond(system: system(language: lang), prompt: prompt), looksRight(out, language: lang) else { return nil }
+        return out
     }
 
     private static func respond(system: String, prompt: String) async -> String? {

@@ -86604,6 +86604,22 @@
           }
         }
       }
+    },
+    "Apple Intelligence could not write this in your language this time. Showing Paya's own notes." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence bu dəfə bunu sənin dilində yaza bilmədi. Payanın öz qeydləri göstərilir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence bu sefer bunu senin dilinde yazamadı. Paya'nın kendi notları gösteriliyor."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

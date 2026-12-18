@@ -128,7 +128,7 @@ struct AIFailureBox: View {
                             .background(Pulse.ai, in: Capsule())
                     }
                 }
-                if failure.kind != .quota {
+                if failure.kind != .quota && failure.code != "lang" {
                     Button { showTest = true } label: {
                         Text("Test AI connection")
                             .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText)

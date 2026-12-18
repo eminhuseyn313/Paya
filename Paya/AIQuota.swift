@@ -111,6 +111,16 @@ final class AIQuota {
     // MARK: The one door for AI coach calls
 
     func askCoach(summary: [String: Any]) async throws -> String {
+        // Apple Intelligence on this iPhone is the only coach AI. Food import (recipe / menu) is the one
+        // exception: it reads web pages on the server, which a phone model cannot do.
+        let task = summary["task"] as? String ?? "session"
+        if task != "recipe" && task != "menu" {
+            guard OnDeviceCoach.isAvailable else { throw OnDeviceCoach.Failure(errorDescription: OnDeviceCoach.unavailableReason) }
+            guard let t = await OnDeviceCoach.generic(task: task, payload: summary) else {
+                throw OnDeviceCoach.Failure(errorDescription: OnDeviceCoach.cannotWriteMessage)
+            }
+            return t
+        }
         if monthKey != Self.currentMonthKey() { reload() }
         if isFull {
             limitHitTick += 1

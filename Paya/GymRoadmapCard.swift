@@ -161,18 +161,14 @@ struct GymRoadmapCard: View {
 
     private var statusText: String {
         guard aiOn else { return Tr.t("Rule-based (private, offline)") }
-        return Tr.t("AI feedback") + " · " + Tr.f("%lld of %lld AI messages left this month", AIQuota.shared.remaining, AIQuota.shared.limit)
+        return Tr.t("Apple Intelligence · on this iPhone")
     }
 
     private func heroTapped() {
         Haptics.select()
         failure = nil
         guard aiOn else { showExplainer = true; return }
-        guard SupabaseClient.shared.isSignedIn else {
-            failure = AIFailureMapper.fromMessage("Not signed in", tr: Tr.t)
-            return
-        }
-        if model.askBeforeSend { showSend = true } else { Task { await fetchAI() } }
+        Task { await fetchAI() }
     }
 
     // MARK: Priorities (tap one to read it; one open at a time)
@@ -263,8 +259,7 @@ struct GymRoadmapCard: View {
         rules = r
         if aiOn, let cached = GymRoadmapStore.load() { message = cached } else { message = r }
         // Once a week, on its own: only when the automatic switch is on, for Pro people, signed in.
-        if message?.source != "ai", aiOn, model.autoDaily, PurchaseManager.shared.isPro, SupabaseClient.shared.isSignedIn,
-           !AIQuota.shared.isFull, !s.isEmpty, !GymRoadmapStore.autoTriedThisWeek {
+        if message?.source != "ai", aiOn, model.autoDaily, !s.isEmpty, !GymRoadmapStore.autoTriedThisWeek {
             GymRoadmapStore.markAutoTried()
             await fetchAI()
         }

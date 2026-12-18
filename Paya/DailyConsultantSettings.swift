@@ -76,7 +76,7 @@ final class DailyConsultant {
     /// AI is used only when: the feature is on, the person chose AI, the app ships AI,
     /// and the shared consent is still on (turning off "Allow External AI" switches this to rules).
     func aiActive(consent: Bool) -> Bool {
-        isOn && aiChoice && FeatureFlags.externalAI && consent
+        isOn && aiChoice && OnDeviceCoach.isAvailable   // Apple Intelligence on this iPhone only: no cloud, no consent needed
     }
 
     func modeText(consent: Bool) -> String {

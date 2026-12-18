@@ -82,7 +82,7 @@ struct ProgramAIReviewCard: View {
             // Auto-start only after consent. Without it, show the consent dialog instead of sending.
             if autoStart, !started {
                 started = true
-                if appState.hasConsentedToExternalAI { await run() } else { confirming = true }
+                await run()
             }
         }
     }
@@ -105,11 +105,11 @@ struct ProgramAIReviewCard: View {
                 Image(systemName: "sparkles").foregroundColor(Pulse.textTertiary)
                 Text(Tr.t("AI review unavailable right now")).font(.system(size: 15)).foregroundColor(Pulse.textSecondary)
                 Spacer()
-                Button(Tr.t("Retry")) { confirming = true }.font(.system(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText).frame(minHeight: 44)
+                Button(Tr.t("Retry")) { Task { await run() } }.font(.system(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText).frame(minHeight: 44)
             }
         } else {
             VStack(alignment: .leading, spacing: 10) {
-                Button { confirming = true } label: {
+                Button { Task { await run() } } label: {
                     Label(Tr.t("Analyze with AI"), systemImage: "sparkles")
                         .font(.system(size: 17, weight: .semibold)).foregroundColor(Pulse.onFill)
                         .frame(maxWidth: .infinity, minHeight: 48).background(Pulse.ai, in: Capsule())
