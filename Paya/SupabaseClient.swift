@@ -293,12 +293,19 @@ final class SupabaseClient {
     /// One quick retry on a brand-new connection when the first try times out or the connection drops.
     /// (A stuck connection on a flaky network often works on the second go.)
     private func dataWithRetry(for request: URLRequest) async throws -> (Data, URLResponse) {
-        do { return try await session.data(for: request) }
+        // Hard limits so a screen never spins for minutes: about 20 s, then one 15 s retry (35 s at most).
+        var first = request
+        first.timeoutInterval = min(request.timeoutInterval, 20)
+        do { return try await session.data(for: first) }
         catch let e as URLError where [.timedOut, .networkConnectionLost, .cannotConnectToHost].contains(e.code) {
             let cfg = URLSessionConfiguration.ephemeral
-            cfg.timeoutIntervalForRequest = 20
+            cfg.timeoutIntervalForRequest = 15
             cfg.waitsForConnectivity = false
-            return try await URLSession(configuration: cfg).data(for: request)
+            // The log shows stuck QUIC packets: do not assume HTTP/3 on the retry, so it goes over plain TCP.
+            var second = request
+            second.assumesHTTP3Capable = false
+            second.timeoutInterval = 15
+            return try await URLSession(configuration: cfg).data(for: second)
         }
     }
 
