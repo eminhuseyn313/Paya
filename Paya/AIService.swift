@@ -83,7 +83,7 @@ class AIService {
         }
 
         // Try Apple Intelligence first (on-device — no consent needed)
-        if isAppleIntelligenceAvailable {
+        if isAppleIntelligenceAvailable, OnDeviceCoach.supports(language: OnDeviceCoach.currentLanguage) {
             if let result = await generateWithAppleIntelligence(
                 system: system,
                 userMessage: userMessage

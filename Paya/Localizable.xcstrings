@@ -7454,7 +7454,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son 4 həftədə həftədə təxminən %.1f məşqdə bu hərəkət olub."
+            "value" : "Son 4 həftə ərzində həftədə təxminən %.1f məşqdə bu hərəkət olub."
           }
         }
       }
@@ -81875,7 +81875,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Son 4 həftədə həftədə təxminən %.1f gün məşq etdiniz. %lld əsas hərəkətinizdən %lld artdı."
+            "value" : "Son 4 həftə ərzində həftədə təxminən %.1f gün məşq etdiniz. %lld əsas hərəkətinizdən %lld artdı."
           }
         }
       }
@@ -84133,6 +84133,2458 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Səhər xülasəsini aç"
+          }
+        }
+      }
+    },
+    "On this iPhone (Apple Intelligence) · private, no limit" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu iPhone-da (Apple Intelligence) · gizli, limitsiz"
+          }
+        }
+      }
+    },
+    "This iPhone does not support Apple Intelligence." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu iPhone Apple Intelligence-i dəstəkləmir."
+          }
+        }
+      }
+    },
+    "Turn on Apple Intelligence in iPhone Settings." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone Ayarlarında Apple Intelligence-i aç."
+          }
+        }
+      }
+    },
+    "Apple Intelligence is still getting ready. Try again later." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence hələ hazırlanır. Bir azdan yenidən cəhd et."
+          }
+        }
+      }
+    },
+    "Apple Intelligence is not available." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence əlçatan deyil."
+          }
+        }
+      }
+    },
+    "Needs iOS 26 or newer." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 26 və ya daha yeni lazımdır."
+          }
+        }
+      }
+    },
+    "More cards" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha çox kart"
+          }
+        }
+      }
+    },
+    "Cards appear here when Paya has the numbers for them." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya-da rəqəmlər olanda kartlar burada görünür."
+          }
+        }
+      }
+    },
+    "Hide numbers" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rəqəmləri gizlət"
+          }
+        }
+      }
+    },
+    "Feed" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lent"
+          }
+        }
+      }
+    },
+    "My Paya card" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mənim Paya kartım"
+          }
+        }
+      }
+    },
+    "Share card" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartı paylaş"
+          }
+        }
+      }
+    },
+    "Instagram Stories" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instagram Stories"
+          }
+        }
+      }
+    },
+    "Share cards" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşım kartları"
+          }
+        }
+      }
+    },
+    "Sleep, steps, food, your week and more" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuxu, addımlar, yemək, həftən və daha çoxu"
+          }
+        }
+      }
+    },
+    "Add your photo" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şəklini əlavə et"
+          }
+        }
+      }
+    },
+    "Stats sticker" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistika stikeri"
+          }
+        }
+      }
+    },
+    "I lifted a..." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mən qaldırdım..."
+          }
+        }
+      }
+    },
+    "New PR" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni rekord"
+          }
+        }
+      }
+    },
+    "Workout receipt" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məşq qəbzi"
+          }
+        }
+      }
+    },
+    "Session label" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məşq etiketi"
+          }
+        }
+      }
+    },
+    "Heart-rate signature" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nəbz imzası"
+          }
+        }
+      }
+    },
+    "Milestone" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mərhələ"
+          }
+        }
+      }
+    },
+    "time" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vaxt"
+          }
+        }
+      }
+    },
+    "avg bpm" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "orta nəbz"
+          }
+        }
+      }
+    },
+    "peak" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "maksimum"
+          }
+        }
+      }
+    },
+    "tonnes lifted" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ton qaldırıldı"
+          }
+        }
+      }
+    },
+    "I lifted %lld %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mən %lld %@ qaldırdım"
+          }
+        }
+      }
+    },
+    "I lifted a lot" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mən çox qaldırdım"
+          }
+        }
+      }
+    },
+    "NEW PERSONAL BEST" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YENİ ŞƏXSİ REKORD"
+          }
+        }
+      }
+    },
+    "was %@ kg" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "əvvəl %@ kq idi"
+          }
+        }
+      }
+    },
+    "TOTAL KG" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CƏMİ KQ"
+          }
+        }
+      }
+    },
+    "AVG BPM" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ORTA NƏBZ"
+          }
+        }
+      }
+    },
+    "PAID IN SWEAT" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TƏRLƏ ÖDƏNİLİB"
+          }
+        }
+      }
+    },
+    "%@ workouts this week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu həftə %@ məşq"
+          }
+        }
+      }
+    },
+    "%@ weeks in a row" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ardıcıl %@ həftə"
+          }
+        }
+      }
+    },
+    "This month" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ay"
+          }
+        }
+      }
+    },
+    "%@ sessions" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ məşq"
+          }
+        }
+      }
+    },
+    "Longest run: %@ days" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ən uzun seriya: %@ gün"
+          }
+        }
+      }
+    },
+    "High volume" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yüksək həcm"
+          }
+        }
+      }
+    },
+    "Long session" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzun məşq"
+          }
+        }
+      }
+    },
+    "Short rests" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qısa istirahət"
+          }
+        }
+      }
+    },
+    "Long rests" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzun istirahət"
+          }
+        }
+      }
+    },
+    "New record" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni rekord"
+          }
+        }
+      }
+    },
+    "Fast pace" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürətli tempo"
+          }
+        }
+      }
+    },
+    "The Record Breaker" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekordçu"
+          }
+        }
+      }
+    },
+    "The Grinder" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Əzmkar"
+          }
+        }
+      }
+    },
+    "The Sprinter" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürətçi"
+          }
+        }
+      }
+    },
+    "The Technician" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Texnik"
+          }
+        }
+      }
+    },
+    "The Early Lifter" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Səhər qaldırıcısı"
+          }
+        }
+      }
+    },
+    "The Night Shift" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gecə növbəsi"
+          }
+        }
+      }
+    },
+    "The Steady One" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabit olan"
+          }
+        }
+      }
+    },
+    "TODAY YOU WERE" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BU GÜN SƏN"
+          }
+        }
+      }
+    },
+    "lifted in total" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cəmi qaldırıldı"
+          }
+        }
+      }
+    },
+    "Texts from my body" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bədənimdən mesajlar"
+          }
+        }
+      }
+    },
+    "Gym bingo" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zal binqosu"
+          }
+        }
+      }
+    },
+    "Patch notes" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniləmə qeydləri"
+          }
+        }
+      }
+    },
+    "Guess my number" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rəqəmimi tap"
+          }
+        }
+      }
+    },
+    "Ready battery" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enerji batareyası"
+          }
+        }
+      }
+    },
+    "Sleep strip" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuxu zolağı"
+          }
+        }
+      }
+    },
+    "Plate sticker" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boşqab stikeri"
+          }
+        }
+      }
+    },
+    "Walk as a journey" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeriş bir səyahət kimi"
+          }
+        }
+      }
+    },
+    "My sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuxum"
+          }
+        }
+      }
+    },
+    "we slept %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "biz %@ yatdıq"
+          }
+        }
+      }
+    },
+    "My heart" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ürəyim"
+          }
+        }
+      }
+    },
+    "resting heart rate is up %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "istirahət nəbzi %@ artıb"
+          }
+        }
+      }
+    },
+    "resting heart rate is down. thanks." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "istirahət nəbzi düşüb. sağ ol."
+          }
+        }
+      }
+    },
+    "My legs" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayaqlarım"
+          }
+        }
+      }
+    },
+    "and you did LEG DAY??" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "və sən AYAQ GÜNÜ etdin??"
+          }
+        }
+      }
+    },
+    "so we are lifting today?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bəs bu gün qaldırırıq?"
+          }
+        }
+      }
+    },
+    "that coffee after 3pm. we noticed." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "o saat 15:00-dan sonrakı qəhvə. biz gördük."
+          }
+        }
+      }
+    },
+    "My stomach" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mədəm"
+          }
+        }
+      }
+    },
+    "midnight snack. bold." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gecə qəlyanaltısı. cəsarətlidir."
+          }
+        }
+      }
+    },
+    "My feet" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayaqlarım"
+          }
+        }
+      }
+    },
+    "10,000 steps. we are tired but proud." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 000 addım. yorğunuq, amma fəxr edirik."
+          }
+        }
+      }
+    },
+    "Trained today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu gün məşq etdim"
+          }
+        }
+      }
+    },
+    "Leg day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayaq günü"
+          }
+        }
+      }
+    },
+    "10k steps" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 min addım"
+          }
+        }
+      }
+    },
+    "Slept 8h" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 saat yatdım"
+          }
+        }
+      }
+    },
+    "Hit protein" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zülal hədəfi"
+          }
+        }
+      }
+    },
+    "Gym before 8" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat 8-dən əvvəl zal"
+          }
+        }
+      }
+    },
+    "3 workouts" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 məşq"
+          }
+        }
+      }
+    },
+    "Midnight snack" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gecə qəlyanaltısı"
+          }
+        }
+      }
+    },
+    "No 4pm coffee" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "16:00 qəhvəsi yoxdur"
+          }
+        }
+      }
+    },
+    "Streak 4 weeks" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 həftəlik seriya"
+          }
+        }
+      }
+    },
+    "60+ minutes" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "60+ dəqiqə"
+          }
+        }
+      }
+    },
+    "Heavy day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağır gün"
+          }
+        }
+      }
+    },
+    "Logged food" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yemək qeyd etdim"
+          }
+        }
+      }
+    },
+    "Evening lift" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Axşam məşqi"
+          }
+        }
+      }
+    },
+    "%@ of 16 done" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "16-dan %@ tamam"
+          }
+        }
+      }
+    },
+    "Row %lld complete" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-ci sıra tamamdır"
+          }
+        }
+      }
+    },
+    "New personal best: %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni şəxsi rekord: %@"
+          }
+        }
+      }
+    },
+    "Çay tracking added" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çay izləmə əlavə olundu"
+          }
+        }
+      }
+    },
+    "Protein target met on %@ days" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zülal hədəfi %@ gün tamamlandı"
+          }
+        }
+      }
+    },
+    "Steps above 8,000 restored" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 000-dən çox addım bərpa olundu"
+          }
+        }
+      }
+    },
+    "Training streak stabilised" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məşq seriyası sabitləşdi"
+          }
+        }
+      }
+    },
+    "Late coffee after 3pm" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat 15:00-dan sonra qəhvə"
+          }
+        }
+      }
+    },
+    "Midnight snacks: %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gecə qəlyanaltıları: %@"
+          }
+        }
+      }
+    },
+    "None found this week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu həftə tapılmadı"
+          }
+        }
+      }
+    },
+    "Showed up again" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenə gəldi"
+          }
+        }
+      }
+    },
+    "Consistency improvements" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davamlılıq yaxşılaşdı"
+          }
+        }
+      }
+    },
+    "What's New" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nə yenidir"
+          }
+        }
+      }
+    },
+    "How many steps did I walk this week?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu həftə neçə addım atdım?"
+          }
+        }
+      }
+    },
+    "Add Instagram's quiz sticker here" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instagram-ın sual stikerini bura əlavə et"
+          }
+        }
+      }
+    },
+    "The answer" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cavab"
+          }
+        }
+      }
+    },
+    "steps in 7 days" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 gündə addım"
+          }
+        }
+      }
+    },
+    "asleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yuxuda"
+          }
+        }
+      }
+    },
+    "Protein goal hit" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zülal hədəfi tamamdır"
+          }
+        }
+      }
+    },
+    "Estimate from steps" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Addımlardan təxmin"
+          }
+        }
+      }
+    },
+    "Weekly report card" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Həftəlik hesabat kartı"
+          }
+        }
+      }
+    },
+    "Sleep bank" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuxu bankı"
+          }
+        }
+      }
+    },
+    "Çay counter" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çay sayğacı"
+          }
+        }
+      }
+    },
+    "Strength stock" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güc səhmi"
+          }
+        }
+      }
+    },
+    "Sleep forecast" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuxu proqnozu"
+          }
+        }
+      }
+    },
+    "Sleep animal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuxu heyvanı"
+          }
+        }
+      }
+    },
+    "Heartbeat counter" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ürək döyüntüsü sayğacı"
+          }
+        }
+      }
+    },
+    "Snack confession" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qəlyanaltı etirafı"
+          }
+        }
+      }
+    },
+    "Sleep boarding pass" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuxu uçuş bileti"
+          }
+        }
+      }
+    },
+    "Body dashboard" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bədən paneli"
+          }
+        }
+      }
+    },
+    "Late snacks" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gec qəlyanaltılar"
+          }
+        }
+      }
+    },
+    "Report card" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabat kartı"
+          }
+        }
+      }
+    },
+    "Excellent week. Keep it up." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Əla həftə. Belə davam et."
+          }
+        }
+      }
+    },
+    "Great %@. See me about %@." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Əla %@. %@ barədə mənimlə danış."
+          }
+        }
+      }
+    },
+    "SLEEP ACCOUNT" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YUXU HESABI"
+          }
+        }
+      }
+    },
+    "Night %lld" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-ci gecə"
+          }
+        }
+      }
+    },
+    "BALANCE" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BALANS"
+          }
+        }
+      }
+    },
+    "Sleep balance: in credit" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuxu balansı: artıqdır"
+          }
+        }
+      }
+    },
+    "Insufficient sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuxu çatmır"
+          }
+        }
+      }
+    },
+    "glasses of çay this month" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bu ay stəkan çay"
+          }
+        }
+      }
+    },
+    "Best day: %@ glasses" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ən yaxşı gün: %@ stəkan"
+          }
+        }
+      }
+    },
+    "%@ glasses" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ stəkan"
+          }
+        }
+      }
+    },
+    "OPEN" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AÇIQ"
+          }
+        }
+      }
+    },
+    "HIGH" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YÜKSƏK"
+          }
+        }
+      }
+    },
+    "Q4 EARNINGS REPORT" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Q4 MƏNFƏƏT HESABATI"
+          }
+        }
+      }
+    },
+    "We are pleased with our lifts." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qaldırışlarımızdan razıyıq."
+          }
+        }
+      }
+    },
+    "Cloudy" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buludlu"
+          }
+        }
+      }
+    },
+    "Foggy" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dumanlı"
+          }
+        }
+      }
+    },
+    "Slept" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yatdım"
+          }
+        }
+      }
+    },
+    "Dolphin" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delfin"
+          }
+        }
+      }
+    },
+    "Koala" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koala"
+          }
+        }
+      }
+    },
+    "Owl" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bayquş"
+          }
+        }
+      }
+    },
+    "Bear" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayı"
+          }
+        }
+      }
+    },
+    "Cat" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pişik"
+          }
+        }
+      }
+    },
+    "Last night I slept like a" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dünən gecə mən belə yatdım:"
+          }
+        }
+      }
+    },
+    "Wake-ups" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oyanmalar"
+          }
+        }
+      }
+    },
+    "heartbeats during this workout" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bu məşqdə ürək döyüntüsü"
+          }
+        }
+      }
+    },
+    "Approximate" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Təxmini"
+          }
+        }
+      }
+    },
+    "beats in this workout (approx.)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bu məşqdə döyüntü (təxmini)"
+          }
+        }
+      }
+    },
+    "Dear diary," : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Əziz gündəlik,"
+          }
+        }
+      }
+    },
+    "this week: %@ midnight snacks. %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bu həftə: %@ gecə qəlyanaltısı. %@"
+          }
+        }
+      }
+    },
+    "No regrets." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peşmançılıq yoxdur."
+          }
+        }
+      }
+    },
+    "THE USUAL SUSPECTS" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MƏLUM ŞÜBHƏLİLƏR"
+          }
+        }
+      }
+    },
+    "BED" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YATAQ"
+          }
+        }
+      }
+    },
+    "ZZZ" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZZZ"
+          }
+        }
+      }
+    },
+    "TURBULENCE" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TURBULENT"
+          }
+        }
+      }
+    },
+    "DELAY" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GECİKMƏ"
+          }
+        }
+      }
+    },
+    "DEPARTURES" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YOLA SALMA"
+          }
+        }
+      }
+    },
+    "SLEEP" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YUXU"
+          }
+        }
+      }
+    },
+    "LANDED" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ENDİ"
+          }
+        }
+      }
+    },
+    "WAKE-UPS" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OYANMALAR"
+          }
+        }
+      }
+    },
+    "SMOOTH" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SAKİT"
+          }
+        }
+      }
+    },
+    "LIVELY" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CANLI"
+          }
+        }
+      }
+    },
+    "DEEP" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DƏRİN"
+          }
+        }
+      }
+    },
+    "ON TIME" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VAXTINDA"
+          }
+        }
+      }
+    },
+    "Calm heart" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sakit ürək"
+          }
+        }
+      }
+    },
+    "Smart caffeine" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağıllı kofein"
+          }
+        }
+      }
+    },
+    "Hydrated" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su kifayətdir"
+          }
+        }
+      }
+    },
+    "Slept well" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaxşı yatdım"
+          }
+        }
+      }
+    },
+    "READY" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HAZIR"
+          }
+        }
+      }
+    },
+    "Cruising at %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uçuş səviyyəsi: %@"
+          }
+        }
+      }
+    },
+    "Achievement" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nailiyyət"
+          }
+        }
+      }
+    },
+    "Nutrition facts of me" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mənim qida faktlarım"
+          }
+        }
+      }
+    },
+    "Food charts" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yemək qrafikləri"
+          }
+        }
+      }
+    },
+    "Review of my week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Həftəmin icmalı"
+          }
+        }
+      }
+    },
+    "Front page" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ön səhifə"
+          }
+        }
+      }
+    },
+    "Tasting menu" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dequstasiya menyusu"
+          }
+        }
+      }
+    },
+    "Touched grass" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Təbiətə çıxdım"
+          }
+        }
+      }
+    },
+    "10,000 steps on %lld days this week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu həftə %lld gün 10 000 addım"
+          }
+        }
+      }
+    },
+    "Habit formed" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vərdiş yarandı"
+          }
+        }
+      }
+    },
+    "Trained before 7am" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat 7-dən əvvəl məşq"
+          }
+        }
+      }
+    },
+    "Ten tonnes" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On ton"
+          }
+        }
+      }
+    },
+    "10,000 kg in one session" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir məşqdə 10 000 kq"
+          }
+        }
+      }
+    },
+    "A real milestone" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Əsl mərhələ"
+          }
+        }
+      }
+    },
+    "ACHIEVEMENT UNLOCKED" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NAİLİYYƏT AÇILDI"
+          }
+        }
+      }
+    },
+    "LEVEL UP!" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SƏVİYYƏ ARTDI!"
+          }
+        }
+      }
+    },
+    "Nutrition Facts" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qida faktları"
+          }
+        }
+      }
+    },
+    "Serving size 1 %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porsiya ölçüsü 1 %@"
+          }
+        }
+      }
+    },
+    "Steps (avg)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Addımlar (orta)"
+          }
+        }
+      }
+    },
+    "Sleep (avg)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuxu (orta)"
+          }
+        }
+      }
+    },
+    "Patience" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Səbr"
+          }
+        }
+      }
+    },
+    "INGREDIENTS" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TƏRKİBİ"
+          }
+        }
+      }
+    },
+    "TOP FOODS · %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ƏN ÇOX YEDİKLƏRİM · %@"
+          }
+        }
+      }
+    },
+    "Most logged in %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ayında ən çox qeyd olunan"
+          }
+        }
+      }
+    },
+    "A breakthrough third act: a new personal best." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üçüncü pərdədə irəliləyiş: yeni şəxsi rekord."
+          }
+        }
+      }
+    },
+    "Relentless pacing. Four sessions and no fear." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayanmayan tempo. Dörd məşq və qorxu yoxdur."
+          }
+        }
+      }
+    },
+    "A solid, steady week with real commitment." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möhkəm, sabit və əzmkar bir həftə."
+          }
+        }
+      }
+    },
+    "A quiet week, but the hero showed up." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sakit həftə idi, amma qəhrəman gəldi."
+          }
+        }
+      }
+    },
+    "★ Review: “My Week %lld”" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "★ İcmal: “Mənim %lld-ci həftəm”"
+          }
+        }
+      }
+    },
+    "MY WEEK %lld" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MƏNİM %lld-Cİ HƏFTƏM"
+          }
+        }
+      }
+    },
+    "Local person lifts %@ kg in %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yerli sakin %@ ərzində %@ kq qaldırdı"
+          }
+        }
+      }
+    },
+    "Local person moves %@ tonnes" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yerli sakin %@ ton yük tərpətdi"
+          }
+        }
+      }
+    },
+    "The Paya Times" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya Qəzeti"
+          }
+        }
+      }
+    },
+    "Session lasted %@. Sources say it was heavy." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məşq %@ çəkdi. Mənbələr deyir ki, ağır idi."
+          }
+        }
+      }
+    },
+    "%lld sets completed, no complaints filed." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld set tamamlandı, şikayət yoxdur."
+          }
+        }
+      }
+    },
+    "THE PAYA" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAYA"
+          }
+        }
+      }
+    },
+    "SHOCK AS HE DOES LEG DAY" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ŞOK: O, AYAQ GÜNÜ ETDİ"
+          }
+        }
+      }
+    },
+    "SHOCK AS HE ACTUALLY SHOWS UP" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ŞOK: O, DOĞRUDAN DA GƏLDİ"
+          }
+        }
+      }
+    },
+    "%@ kg moved. Experts amazed." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kq yük tərpədildi. Ekspertlər heyrətdə."
+          }
+        }
+      }
+    },
+    "Menu du jour" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günün menyusu"
+          }
+        }
+      }
+    },
+    "Today's specials" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu günün təklifləri"
+          }
+        }
+      }
+    },
+    "Weekly recap" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Həftəlik yekun"
+          }
+        }
+      }
+    },
+    "Player card" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oyunçu kartı"
+          }
+        }
+      }
+    },
+    "Your 2026 in Paya" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya-da 2026-n"
+          }
+        }
+      }
+    },
+    "WEEK %lld" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-Cİ HƏFTƏ"
+          }
+        }
+      }
+    },
+    "Sleep avg" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orta yuxu"
+          }
+        }
+      }
+    },
+    "%@ weeks" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ həftə"
+          }
+        }
+      }
+    },
+    "%@ sessions." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ məşq."
+          }
+        }
+      }
+    },
+    "%@ tonnes lifted." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ton qaldırıldı."
+          }
+        }
+      }
+    },
+    "%@ steps." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ addım."
+          }
+        }
+      }
+    },
+    "Next to work on: %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Növbəti hədəf: %@"
+          }
+        }
+      }
+    },
+    "Your %lld in Paya" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya-da %lld-n"
+          }
+        }
+      }
+    },
+    "in Paya" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya-da"
+          }
+        }
+      }
+    },
+    "Tonnes" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton"
+          }
+        }
+      }
+    },
+    "Top lift" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ən yaxşı hərəkət"
+          }
+        }
+      }
+    },
+    "You were" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sən idin"
+          }
+        }
+      }
+    },
+    "Longest streak: %@ weeks" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ən uzun seriya: %@ həftə"
+          }
+        }
+      }
+    },
+    "Muscle map" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Əzələ xəritəsi"
+          }
+        }
+      }
+    },
+    "Moving story" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hərəkət hekayəsi"
+          }
+        }
+      }
+    },
+    "g protein" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "q zülal"
+          }
+        }
+      }
+    },
+    "of %@ g goal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hədəf %@ q"
+          }
+        }
+      }
+    },
+    "Protein goal: done." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zülal hədəfi: tamam."
+          }
+        }
+      }
+    },
+    "Protein goal: almost." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zülal hədəfi: az qalıb."
+          }
+        }
+      }
+    },
+    "Protein goal: in progress." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zülal hədəfi: davam edir."
+          }
+        }
+      }
+    },
+    "SETS PER MUSCLE" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ƏZƏLƏ ÜZRƏ SETLƏR"
+          }
+        }
+      }
+    },
+    "Cool-down" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soyuma"
+          }
+        }
+      }
+    },
+    "Apple Intelligence · on this iPhone" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence · bu iPhone-da"
+          }
+        }
+      }
+    },
+    "Experts, questions and your week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekspertlər, suallar və həftən"
+          }
+        }
+      }
+    },
+    "steady" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sabit"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sabit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ровный"
+          }
+        }
+      }
+    },
+    "easy" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yüngül"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kolay"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "лёгкий"
+          }
+        }
+      }
+    },
+    "light" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "çox yüngül"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hafif"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "очень лёгкий"
+          }
+        }
+      }
+    },
+    "I can't answer free questions in this language yet. Ask \"what am I missing?\" or use the buttons on Today's feedback." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu dildə sərbəst suallara hələ cavab verə bilmirəm. \"Nəyim əksikdir?\" soruş və ya Bugünkü rəy kartındakı düymələrdən istifadə et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu dilde serbest sorulara henüz cevap veremiyorum. \"Neyim eksik?\" diye sor veya Bugünkü geri bildirim kartındaki düğmeleri kullan."
           }
         }
       }

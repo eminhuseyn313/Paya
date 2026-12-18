@@ -36,6 +36,26 @@ enum OnDeviceCoach {
         return Tr.t("Needs iOS 26 or newer.")
     }
 
+    /// The app language the card should write in (en / az / tr).
+    static var currentLanguage: String {
+        let raw = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+        var code = ["en", "az", "tr"].contains(raw) ? raw : (Locale.current.language.languageCode?.identifier ?? "en")
+        if !["en", "az", "tr"].contains(code) { code = "en" }
+        return code
+    }
+
+    /// Apple's small model only writes well in languages Apple supports. Azerbaijani is not one of them,
+    /// so in Azerbaijani the card uses the built-in Azerbaijani notes (or the cloud coach) instead.
+    static func supports(language: String) -> Bool {
+        #if canImport(FoundationModels)
+        if #available(iOS 26.0, *) { return SystemLanguageModel.default.supportsLocale(Locale(identifier: language)) }
+        #endif
+        return false
+    }
+
+    /// True when Apple Intelligence is ready AND can write in the app language.
+    static var isUsable: Bool { isAvailable && supports(language: currentLanguage) }
+
     private static let languageName: [String: String] = ["en": "English", "az": "Azerbaijani", "tr": "Turkish"]
 
     private static func system(language: String) -> String {

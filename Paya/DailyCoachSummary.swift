@@ -350,7 +350,8 @@ enum DailyCoachGather {
             var d = DailyCoachDay()
             let ss = sessions.filter { inDay($0.date) && GymWeek.isGym($0) }
             d.sessions = ss.count
-            d.trainingMinutes = sessions.filter { inDay($0.date) }.reduce(0) { $0 + $1.durationMinutes }
+            // A session left open overnight can show 1000+ minutes; anything over 5 hours is not a real session length.
+            d.trainingMinutes = sessions.filter { inDay($0.date) }.reduce(0) { $0 + ($1.durationMinutes <= 300 ? $1.durationMinutes : 0) }
             d.heartRateRecovery = ss.compactMap { $0.hrRecovery60 }.map(Double.init).first
             let h = health.filter { inDay($0.date) }
             let b = bio.first { inDay($0.date) }

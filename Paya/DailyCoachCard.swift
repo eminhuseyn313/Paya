@@ -145,15 +145,15 @@ struct DailyCoachCard: View {
 
     private var aiOn: Bool { model.aiActive(consent: appState.hasConsentedToExternalAI) }
     /// Apple Intelligence on this iPhone: no server, no sign-in, no limit, data never leaves the phone.
-    private var onDevice: Bool { OnDeviceCoach.isAvailable }
+    private var onDevice: Bool { OnDeviceCoach.isUsable }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if !embedded { header }
             if let m = message {
                 summary(m)
-                heroButton
-                statusLine
+                if !aiOn && !onDevice { heroButton }
+                footerRow
                 if let failure { AIFailureBox(failure: failure) }
                 moreRow
                 if showMore {
@@ -220,16 +220,50 @@ struct DailyCoachCard: View {
     // MARK: Summary and hero
 
     private func summary(_ m: DailyCoachMessage) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             Text(verbatim: m.headline)
-                .font(.pulse(size: 20, weight: .bold, design: .rounded))
+                .font(.pulse(size: 22, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             if !embedded {
-                Text(verbatim: m.focus)
-                    .font(.pulse(size: 17, weight: .regular))
-                    .foregroundColor(Pulse.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "scope").font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.aiText).padding(.top, 2)
+                    Text(verbatim: m.focus)
+                        .font(.pulse(size: 16, weight: .regular))
+                        .foregroundColor(Pulse.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Pulse.ai.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+        }
+    }
+
+    /// Where the note came from (small, quiet) and a compact refresh. The big button only shows
+    /// when AI is off, because then it is the one thing to do.
+    private var footerRow: some View {
+        HStack(spacing: 8) {
+            Image(systemName: message?.source == "ai" ? "sparkles" : "lock.shield")
+                .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+            Text(verbatim: statusText)
+                .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            if aiOn || onDevice {
+                Button { heroTapped() } label: {
+                    HStack(spacing: 6) {
+                        if loading { ProgressView().controlSize(.small) }
+                        else { Image(systemName: "arrow.clockwise").font(.pulse(size: 13, weight: .semibold)) }
+                        Text("Refresh").font(.pulse(size: 15, weight: .semibold))
+                    }
+                    .foregroundColor(Pulse.aiText)
+                    .padding(.horizontal, 14).frame(minHeight: 44)
+                    .background(Pulse.ai.opacity(0.16), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(loading)
+                .accessibilityLabel(heroTitle)
             }
         }
     }
@@ -282,7 +316,7 @@ struct DailyCoachCard: View {
     }
 
     private var statusText: String {
-        if onDevice { return Tr.t("On this iPhone (Apple Intelligence) · private, no limit") }
+        if onDevice { return Tr.t("Apple Intelligence · on this iPhone") }
         guard aiOn else { return Tr.t("Rule-based (private, offline)") }
         var s = Tr.t("AI feedback")
         if model.autoDaily && PurchaseManager.shared.isPro { s += " · " + Tr.t("automatic each day") }
@@ -425,7 +459,7 @@ struct DailyCoachCard: View {
         let s = await DailyCoachService.buildSummary(context: modelContext, appState: appState)
         let r = DailyCoachTemplates.daily(s, tr: Tr.t)
         rules = r
-        if let cached = DailyCoachStore.load("daily"), cached.source == "ai", aiOn { message = cached } else { message = r }
+        if let cached = DailyCoachStore.load("daily"), cached.source == "ai", aiOn || onDevice { message = cached } else { message = r }
         thumb = DailyCoachStore.feedback()
         // Automatic daily AI feedback: only when the person switched it on, and only for Pro people.
         if message?.source != "ai", aiOn, model.autoDaily, PurchaseManager.shared.isPro, SupabaseClient.shared.isSignedIn,
@@ -476,7 +510,8 @@ struct DailyCoachCard: View {
         loading = true; failure = nil
         defer { loading = false }
         if onDevice, let t = await OnDeviceCoach.daily(s),
-           let m = DailyCoachMessage.fromServerJSON(t, fill: rules) {
+           let m = DailyCoachMessage.fromServerJSON(t, fill: rules),
+           m.headline.rangeOfCharacter(from: .decimalDigits) == nil {   // a headline with numbers means the small model echoed the data
             message = m
             DailyCoachStore.save(m, "daily")
             NotificationCenter.default.post(name: .payaDailyCoachUpdated, object: nil)
