@@ -144,6 +144,8 @@ struct DailyCoachCard: View {
     private enum Pending: Equatable { case refresh, ask(DailyCoachQuestion) }
 
     private var aiOn: Bool { model.aiActive(consent: appState.hasConsentedToExternalAI) }
+    /// Apple Intelligence on this iPhone: no server, no sign-in, no limit, data never leaves the phone.
+    private var onDevice: Bool { OnDeviceCoach.isAvailable }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -268,7 +270,7 @@ struct DailyCoachCard: View {
 
     private var heroTitle: String {
         if loading { return Tr.t("Asking your experts…") }
-        if !aiOn { return Tr.t("Turn on AI feedback") }
+        if !aiOn && !onDevice { return Tr.t("Turn on AI feedback") }
         return message?.source == "ai" ? Tr.t("Refresh AI feedback") : Tr.t("Get AI feedback now")
     }
 
@@ -280,6 +282,7 @@ struct DailyCoachCard: View {
     }
 
     private var statusText: String {
+        if onDevice { return Tr.t("On this iPhone (Apple Intelligence) · private, no limit") }
         guard aiOn else { return Tr.t("Rule-based (private, offline)") }
         var s = Tr.t("AI feedback")
         if model.autoDaily && PurchaseManager.shared.isPro { s += " · " + Tr.t("automatic each day") }
@@ -289,6 +292,7 @@ struct DailyCoachCard: View {
     private func heroTapped() {
         Haptics.select()
         failure = nil
+        if onDevice { pending = .refresh; runPending(); return }
         guard aiOn else { showExplainer = true; return }
         guard SupabaseClient.shared.isSignedIn else {
             failure = AIFailureMapper.fromMessage("Not signed in", tr: Tr.t)
@@ -448,7 +452,7 @@ struct DailyCoachCard: View {
     }
 
     private func runPending() {
-        guard aiOn else { fallbackToRules(); return }   // switch is off or AI was withdrawn: no call
+        guard aiOn || onDevice else { fallbackToRules(); return }   // switch is off or AI was withdrawn: no call
         let p = pending
         Task {
             let s = await DailyCoachService.buildSummary(context: modelContext, appState: appState)
@@ -464,13 +468,24 @@ struct DailyCoachCard: View {
     }
 
     private func fetchDaily(_ s: DailyCoachSummary) async {
-        guard aiOn else { return }
+        guard aiOn || onDevice else { return }
         guard !s.isEmpty else {
             failure = AIFailureMapper.map(status: 400, detail: "", tr: Tr.t)
             return
         }
         loading = true; failure = nil
         defer { loading = false }
+        if onDevice, let t = await OnDeviceCoach.daily(s),
+           let m = DailyCoachMessage.fromServerJSON(t, fill: rules) {
+            message = m
+            DailyCoachStore.save(m, "daily")
+            NotificationCenter.default.post(name: .payaDailyCoachUpdated, object: nil)
+            return
+        }
+        guard aiOn, SupabaseClient.shared.isSignedIn else {
+            failure = AIFailureMapper.unreadable(tr: Tr.t)
+            return
+        }
         do {
             let text = try await AIQuota.shared.askCoach(summary: s.payload(task: "daily"))
             if let m = DailyCoachMessage.fromServerJSON(text, fill: rules) {
@@ -484,9 +499,15 @@ struct DailyCoachCard: View {
     }
 
     private func fetchAnswer(_ q: DailyCoachQuestion, _ s: DailyCoachSummary) async {
-        guard aiOn, !s.isEmpty else { return }
+        guard aiOn || onDevice, !s.isEmpty else { return }
         loading = true; failure = nil
         defer { loading = false }
+        if onDevice, let t = await OnDeviceCoach.answer(q, s),
+           let a = DailyCoachMessage.answerFromServerJSON(t) { answer = a; return }
+        guard aiOn, SupabaseClient.shared.isSignedIn else {
+            failure = AIFailureMapper.unreadable(tr: Tr.t)
+            return
+        }
         do {
             let text = try await AIQuota.shared.askCoach(summary: s.payload(task: "followup", question: q.rawValue))
             if let a = DailyCoachMessage.answerFromServerJSON(text) { answer = a }

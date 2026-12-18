@@ -281,3 +281,5 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Today's review card: collapsed by default (headline, one line, one button, one status line, one "Experts, questions and your week" row). Follow-up questions are a vertical list (no cut-off chips). Not built, not seen.
 - Share cards no longer need a workout: "Share cards" row at the bottom of Home, Health, Nutrition and Progress opens sleep, steps, food, week and health cards (ShareCardsRow / ShareCardsSheet). Workout-only cards still need a workout. Readiness is wired.
 - Added card 44 Protein today (ring and bar, needs food logged).
+
+- Dec 18: Daily consultant can run on Apple Intelligence on the iPhone (OnDeviceCoach.swift). iOS 26 + supported iPhone only. Google stays as backup. Not compiled.
