@@ -21,3 +21,11 @@ Judged against Spotify Wrapped, Strava, Oura, Apple Fitness share art. Not seen 
 
 ## QA rules (every card)
 One hero number or picture. Nothing under 11pt. No red for wellness. No invented numbers (hidden if missing). "Estimate" shown where it is one.
+
+## Round 4 (illustrations, fonts, designer pass)
+- Drawn as vectors: sleep cat, koala, owl, bear, dolphin; tea pot; bus; clear / partly cloudy / cloudy / fog. Previewed in a browser here before adding. They live in Assets.xcassets as SVG.
+- Fonts: Anton for big numbers, DM Serif Display for serif text. Both free for apps (SIL Open Font License, licence files are in Paya/Fonts). If the font file is not found the card falls back to the system font, so nothing breaks.
+- Card 38 (Body dashboard): amber warning triangles and "Short sleep" broke the "never lead with a negative" rule. Now green check lights that glow when a part of your day went well; parts without data are left out.
+- Card 34: "BUMPY" -> "LIVELY".
+- Cards 12, 13, 34: reviewed, already one hero number. Left as they are.
+- Still needs your eyes: colours and spacing on a real phone.

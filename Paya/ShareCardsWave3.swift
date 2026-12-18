@@ -138,7 +138,7 @@ enum ShareCardsWave3 {
         scCard(Tr.t("Çay counter"), dark: false, bg: scBG(Color(hex: "F2E3CF"))) {
             VStack(spacing: 14) {
                 Spacer()
-                SCHero(emoji: "🫖", size: 110, glow: Color(hex: "B3541E"))
+                SCArt(name: "cay_teapot", fallback: "🫖", size: 190, glow: Color(hex: "B3541E"))
                 Text(Tr.f("%@ glasses", d.n("\(d.teaGlassesMonth)"))).font(SC.big(34)).foregroundColor(SC.ink)
                 Text(tally(d.teaGlassesMonth)).font(SC.big(24)).foregroundColor(SC.ink.opacity(0.6)).multilineTextAlignment(.center)
                 Spacer()
@@ -195,6 +195,14 @@ enum ShareCardsWave3 {
     static func mood(_ h: Double) -> (word: String, icon: String) {
         h >= 7.5 ? (Tr.t("Clear"), "sun.max.fill") : h >= 6.5 ? (Tr.t("Partly cloudy"), "cloud.sun.fill") : h >= 5.5 ? (Tr.t("Cloudy"), "cloud.fill") : (Tr.t("Foggy"), "cloud.fog.fill")
     }
+    static func forecastArt(_ symbol: String) -> String {
+        switch symbol {
+        case "sun.max.fill": return "wx_clear"
+        case "cloud.sun.fill": return "wx_partly"
+        case "cloud.fill": return "wx_cloudy"
+        default: return "wx_fog"
+        }
+    }
     static func forecastEmoji(_ symbol: String) -> String {
         switch symbol {
         case "sun.max.fill": return "☀️"
@@ -208,7 +216,7 @@ enum ShareCardsWave3 {
         return scCard(Tr.t("Sleep forecast"), bg: scBG([Color(hex: "2B5FA8"), Color(hex: "0E2347")])) {
             VStack(spacing: 8) {
                 Spacer()
-                SCHero(emoji: forecastEmoji(m.icon), size: 64, glow: .white)
+                SCArt(name: forecastArt(m.icon), fallback: forecastEmoji(m.icon), size: 120, glow: .white)
                 Text(d.hideNumbers ? m.word : "\(Int(((d.sleepHours ?? 0) / d.sleepTargetHours * 100).rounded()))°").font(SC.big(80))
                 Text(m.word).font(SC.big(22))
                 HStack(spacing: 10) {
@@ -241,14 +249,14 @@ enum ShareCardsWave3 {
 
     static func animal(_ d: ShareCardData) -> (name: String, icon: String) {
         let h = d.sleepHours ?? 0
-        if (d.awakenings ?? 0) >= 4 || (d.wasoMin ?? 0) >= 45 { return (Tr.t("Dolphin"), "🐬") }
-        if h >= 8.5 { return (Tr.t("Koala"), "🐨") }
-        if h < 6 { return (Tr.t("Owl"), "🦉") }
-        if h >= 7.5 { return (Tr.t("Bear"), "🐻") }
-        return (Tr.t("Cat"), "🐱")
+        if (d.awakenings ?? 0) >= 4 || (d.wasoMin ?? 0) >= 45 { return (Tr.t("Dolphin"), "sleep_dolphin") }
+        if h >= 8.5 { return (Tr.t("Koala"), "sleep_koala") }
+        if h < 6 { return (Tr.t("Owl"), "sleep_owl") }
+        if h >= 7.5 { return (Tr.t("Bear"), "sleep_bear") }
+        return (Tr.t("Cat"), "sleep_cat")
     }
     static func animalFor(_ v: Double?, _ d: ShareCardData) -> (name: String, icon: String) {
-        guard let v else { return (Tr.t("No data"), "❔") }
+        guard let v else { return (Tr.t("No data"), "") }
         var t = d; t.sleepHours = v; t.awakenings = nil; t.wasoMin = nil
         return animal(t)
     }
@@ -258,7 +266,7 @@ enum ShareCardsWave3 {
             VStack(spacing: 14) {
                 Spacer()
                 Text(Tr.t("Last night I slept like a")).font(SC.mono(12)).opacity(0.7)
-                SCHero(emoji: a.icon, size: 110, glow: SC.lime)
+                SCArt(name: a.icon, fallback: "😴", size: 190, glow: SC.lime)
                 Text(a.name).font(SC.big(56))
                 HStack(spacing: 16) {
                     SCTile(label: Tr.t("Asleep"), value: d.hideNumbers ? "–" : hmm(d.sleepHours ?? 0))
@@ -273,7 +281,7 @@ enum ShareCardsWave3 {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 12) {
                 ForEach(Array(d.weekSleep.suffix(6).enumerated()), id: \.offset) { _, v in
                     let a = animalFor(v, d)
-                    VStack(spacing: 6) { Text(a.icon).font(.system(size: 44)); Text(a.name).font(SC.big(16)) }
+                    VStack(spacing: 6) { Group { if UIImage(named: a.icon) != nil { Image(a.icon).resizable().scaledToFit() } else { Text("–") } }.frame(width: 58, height: 58); Text(a.name).font(SC.big(16)) }
                         .frame(maxWidth: .infinity).padding(.vertical, 18).background(.white.opacity(0.7)).clipShape(RoundedRectangle(cornerRadius: 16))
                 }
             }.foregroundColor(SC.ink)
@@ -365,7 +373,7 @@ enum ShareCardsWave3 {
                 Spacer()
                 Text(Tr.t("DEPARTURES")).font(SC.mono(14)).foregroundColor(Color(hex: "FFB84D"))
                 row(Tr.t("SLEEP"), d.hideNumbers ? "–" : hmm(d.sleepHours ?? 0), Tr.t("LANDED"))
-                if let w = d.awakenings { row(Tr.t("WAKE-UPS"), d.n("\(w)"), w <= 1 ? Tr.t("SMOOTH") : Tr.t("BUMPY")) }
+                if let w = d.awakenings { row(Tr.t("WAKE-UPS"), d.n("\(w)"), w <= 1 ? Tr.t("SMOOTH") : Tr.t("LIVELY")) }
                 if let x = d.deepHours { row(Tr.t("DEEP"), d.hideNumbers ? "–" : hmm(x), Tr.t("ON TIME")) }
                 if let x = d.remHours { row(Tr.t("REM"), d.hideNumbers ? "–" : hmm(x), Tr.t("ON TIME")) }
                 Spacer()
@@ -380,9 +388,14 @@ enum ShareCardsWave3 {
 
     // MARK: 38 Body dashboard (lights glow only when true)
 
+    /// Positive lights: each one glows when that part of your day went well. Unknown parts are left out.
     static func lights(_ d: ShareCardData) -> [(String, Bool)] {
-        [(Tr.t("Resting HR up"), (d.restingHRChange ?? 0) >= 3), (Tr.t("Late coffee"), d.lateCaffeine),
-         (Tr.t("Low water"), (d.waterMl ?? 9999) < 1500 && d.waterMl != nil), (Tr.t("Short sleep"), (d.sleepHours ?? 9) < 6.5)]
+        var l: [(String, Bool)] = []
+        if let c = d.restingHRChange { l.append((Tr.t("Calm heart"), c < 3)) }
+        if d.has(.food) { l.append((Tr.t("Smart caffeine"), !d.lateCaffeine)) }
+        if let w = d.waterMl { l.append((Tr.t("Hydrated"), w >= 1500)) }
+        if let h = d.sleepHours { l.append((Tr.t("Slept well"), h >= 6.5)) }
+        return l
     }
     static func dash38A(_ d: ShareCardData) -> AnyView {
         scCard(Tr.t("Body dashboard"), bg: scBG(Color(hex: "0B0D12"))) {
@@ -394,9 +407,9 @@ enum ShareCardsWave3 {
                 }
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
                     ForEach(Array(lights(d).enumerated()), id: \.offset) { _, l in
-                        Label(l.0, systemImage: "exclamationmark.triangle.fill").font(SC.mono(11)).frame(maxWidth: .infinity).padding(8)
-                            .foregroundColor(l.1 ? Color(hex: "FFB84D") : .white.opacity(0.25))
-                            .background(l.1 ? Color(hex: "FFB84D").opacity(0.18) : Color.white.opacity(0.04)).clipShape(RoundedRectangle(cornerRadius: 10))
+                        Label(l.0, systemImage: l.1 ? "checkmark.circle.fill" : "circle").font(SC.mono(12)).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity).padding(10)
+                            .foregroundColor(l.1 ? SC.lime : .white.opacity(0.35))
+                            .background(l.1 ? SC.lime.opacity(0.16) : Color.white.opacity(0.05)).clipShape(RoundedRectangle(cornerRadius: 12))
                     }
                 }
                 Spacer()

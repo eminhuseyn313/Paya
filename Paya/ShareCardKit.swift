@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import CoreText
 import UniformTypeIdentifiers
 
 // MARK: - Share cards: the shared system
@@ -22,11 +23,31 @@ enum SC {
     static let z5 = Color(hex: "FF5A5F")
     static let zones = [z12, z12, z3, z4, z5]
 
-    static func big(_ s: CGFloat) -> Font { .system(size: s, weight: .heavy, design: .rounded) }
+    /// Big numbers and headlines use Anton (free, bundled); small text stays rounded system.
+    static func big(_ s: CGFloat) -> Font {
+        s >= 40 && SCFonts.ready ? .custom("Anton-Regular", fixedSize: s * 1.08) : .system(size: s, weight: .heavy, design: .rounded)
+    }
     static func mono(_ s: CGFloat) -> Font { .system(size: s, weight: .semibold, design: .monospaced) }
     static func body(_ s: CGFloat) -> Font { .system(size: s, weight: .medium) }
-    static func serif(_ s: CGFloat) -> Font { .system(size: s, weight: .regular, design: .serif) }
+    static func serif(_ s: CGFloat) -> Font {
+        SCFonts.ready ? .custom("DMSerifDisplay-Regular", fixedSize: s) : .system(size: s, weight: .regular, design: .serif)
+    }
     static func hand(_ s: CGFloat) -> Font { .custom("Noteworthy-Bold", size: s) }
+}
+
+/// Registers the bundled card fonts once (Anton and DM Serif Display, SIL Open Font License).
+enum SCFonts {
+    static let ready: Bool = {
+        var ok = false
+        let urls = (Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: nil) ?? [])
+            + (Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: "Fonts") ?? [])
+        for u in urls where u.lastPathComponent == "Anton-Regular.ttf" || u.lastPathComponent == "DMSerifDisplay-Regular.ttf" {
+            var err: Unmanaged<CFError>?
+            if CTFontManagerRegisterFontsForURL(u as CFURL, .process, &err) { ok = true }
+            else if UIFont(name: u.deletingPathExtension().lastPathComponent, size: 12) != nil { ok = true }
+        }
+        return ok
+    }()
 }
 
 // MARK: What a card needs
@@ -280,6 +301,26 @@ struct SCHero: View {
             Text(emoji).font(.system(size: size)).shadow(color: .black.opacity(0.35), radius: size * 0.08, y: size * 0.05)
         }
         .frame(height: size * 1.6)
+    }
+}
+
+/// Custom vector illustration (Assets.xcassets) on a soft glow, with a colour-emoji fallback.
+struct SCArt: View {
+    let name: String
+    var fallback: String = ""
+    var size: CGFloat = 170
+    var glow: Color = SC.lime
+    var body: some View {
+        ZStack {
+            Circle().fill(RadialGradient(colors: [glow.opacity(0.5), glow.opacity(0)], center: .center, startRadius: 0, endRadius: size * 0.8))
+                .frame(width: size * 1.6, height: size * 1.6)
+            if UIImage(named: name) != nil {
+                Image(name).resizable().scaledToFit().frame(width: size, height: size)
+            } else {
+                Text(fallback).font(.system(size: size * 0.7))
+            }
+        }
+        .frame(height: size * 1.1)
     }
 }
 

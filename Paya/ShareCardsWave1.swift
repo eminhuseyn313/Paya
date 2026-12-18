@@ -91,7 +91,7 @@ enum ShareCardsWave1 {
         return scCard(Tr.t("I lifted a..."), dark: false, bg: scBG(SC.paper)) {
             VStack(spacing: 10) {
                 Spacer()
-                SCHero(emoji: "🚌", size: 110, glow: SC.coral)
+                SCArt(name: "lift_bus", fallback: "🚌", size: 190, glow: SC.coral)
                 Text("\(d.v(d.volumeKg)) kg").font(SC.big(44)).foregroundColor(SC.ink)
                 Text(t.map { "≈ \($0.count) \($0.count == 1 ? $0.name : $0.plural)" } ?? "")
                     .font(SC.mono(15)).foregroundColor(SC.ink.opacity(0.7))

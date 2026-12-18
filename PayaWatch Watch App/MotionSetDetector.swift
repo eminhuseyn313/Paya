@@ -245,7 +245,7 @@ final class MotionSetDetector {
         if breathActive { breathing.reset(); restBreathing = nil; breathActive = false }
         let now = Date()
         let wasInSet = detector.isInSet
-        let result = detector.feed(x, y, z)
+        let result = detector.feed(x, y, z, gyro: rot, gravity: grav)
         isInSet = detector.isInSet
 
         if !wasInSet && isInSet {
