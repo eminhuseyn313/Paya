@@ -86588,6 +86588,22 @@
           }
         }
       }
+    },
+    "Taking longer than usual. Your internet may be slow. It stops by itself after 30 seconds." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adətindən uzun çəkir. İnternetin yavaş ola bilər. 30 saniyədən sonra özü dayanır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normalden uzun sürüyor. İnternetin yavaş olabilir. 30 saniye sonra kendiliğinden durur."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

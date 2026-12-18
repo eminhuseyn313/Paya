@@ -63,6 +63,7 @@ struct ProgramAIReviewCard: View {
     @State private var failed = false
     @State private var started = false
     @State private var quotaNote: String?
+    @State private var slow = false
 
     var body: some View {
         content
@@ -93,7 +94,10 @@ struct ProgramAIReviewCard: View {
                 Text(verbatim: text).font(.system(size: 15)).fixedSize(horizontal: false, vertical: true)
             }
         } else if loading {
-            HStack(spacing: 10) { ProgressView(); Text("Analyzing your last 4 weeks…").font(.system(size: 15)).foregroundColor(Pulse.textSecondary) }
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 10) { ProgressView(); Text("Analyzing your last 4 weeks…").font(.system(size: 15)).foregroundColor(Pulse.textSecondary) }
+                if slow { Text("Taking longer than usual. Your internet may be slow. It stops by itself after 30 seconds.").font(.system(size: 13)).foregroundColor(Pulse.textSecondary) }
+            }
         } else if let quotaNote {
             Text(verbatim: quotaNote).font(.system(size: 15)).foregroundColor(Pulse.textSecondary).fixedSize(horizontal: false, vertical: true)
         } else if failed {
@@ -119,8 +123,18 @@ struct ProgramAIReviewCard: View {
         loading = true; failed = false; quotaNote = nil
         defer { loading = false }
         let s = ProgramAIReview.summary(context: modelContext, goal: appState.profile.goal, sessions: sessions)
+        slow = false
+        let slowTimer = Task { try? await Task.sleep(for: .seconds(10)); if !Task.isCancelled { slow = true } }
+        defer { slowTimer.cancel(); slow = false }
         do {
-            text = try await AIQuota.shared.askCoach(summary: s)
+            // Hard 30 s limit, whatever the network does: the spinner can never run forever.
+            text = try await withThrowingTaskGroup(of: String.self) { group in
+                group.addTask { try await AIQuota.shared.askCoach(summary: s) }
+                group.addTask { try await Task.sleep(for: .seconds(30)); throw URLError(.timedOut) }
+                let first = try await group.next() ?? ""
+                group.cancelAll()
+                return first
+            }
             ProgramAIReview.markDone()
         } catch is AIQuota.QuotaError {
             quotaNote = AIQuota.shared.calmMessage
