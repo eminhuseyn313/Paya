@@ -4,7 +4,7 @@ import PhotosUI
 
 /// All the extra share cards in one place. Only cards Paya has real data for are shown.
 struct ShareCardGallery: View {
-    let session: TrainingSession
+    var session: TrainingSession? = nil
     var summary: SessionSummaryData? = nil
 
     @Environment(AppState.self) private var appState
@@ -87,9 +87,12 @@ struct ShareCardGallery: View {
 
     @MainActor private func load() async {
         guard data == nil else { return }
-        let d0 = summary ?? SessionSummaryData.build(session: session, context: modelContext, profile: appState.profile, includeNext: false)
+        let d0: SessionSummaryData? = session.map { summary ?? SessionSummaryData.build(session: $0, context: modelContext, profile: appState.profile, includeNext: false) }
+        let store = BiometricStore.shared
+        if store.history.isEmpty { await store.loadHistory(daysBack: 30) }
+        let ready = ReadinessEngine.compute(store: store, context: modelContext)?.score
         let built = await ShareCardDataBuilder.build(session: session, data: d0, context: modelContext,
-                                                     prefersLbs: appState.profile.prefersLbs, name: appState.profile.name, readiness: nil)
+                                                     prefersLbs: appState.profile.prefersLbs, name: appState.profile.name, readiness: ready)
         data = built
         specs = ShareCardRegistry.available(for: built)
         selected = specs.first?.id ?? ""
@@ -100,5 +103,47 @@ struct ShareCardGallery: View {
         guard var d = data, let s = spec else { image = nil; return }
         d.hideNumbers = hide
         image = ShareCardRenderer.image(spec: s, style: style, data: d, photo: photo, feed: feed)
+    }
+}
+
+
+/// Share cards that are NOT about one workout: sleep, food, steps, week, health. Reached from
+/// the Health, Nutrition and Progress tabs, so sharing never needs a workout first.
+struct ShareCardsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                ShareCardGallery().padding(20)
+            }
+            .background(Pulse.canvasFallback.ignoresSafeArea())
+            .navigationTitle("Share cards")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
+        }
+        .preferredColorScheme(.dark)
+    }
+}
+
+/// A calm, full-width row that opens the share cards. Drop it anywhere.
+struct ShareCardsRow: View {
+    @State private var show = false
+    var body: some View {
+        Button { show = true; Haptics.select() } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "square.and.arrow.up").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.hydration).frame(width: 24)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Share cards").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    Text("Sleep, steps, food, your week and more").font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
+            }
+            .padding(14).frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .background(Pulse.surfaceFallback, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .sheet(isPresented: $show) { ShareCardsSheet() }
     }
 }

@@ -252,6 +252,7 @@ struct PulseDashboardView: View {
                         // 9. Everything else, one tap deeper
                         moreToday
 
+                        ShareCardsRow()
                         Spacer().frame(height: 56)
                     }
                     .padding(.horizontal, 20)

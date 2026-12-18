@@ -170,6 +170,7 @@ struct PulseHealthView: View {
                         moreSections
 
                         // Floating tab bar (~96pt) must never cover the last card.
+                        ShareCardsRow()
                         Spacer().frame(height: 120)
                     }
                     .padding(.horizontal, 16)

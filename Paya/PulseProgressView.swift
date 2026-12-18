@@ -165,6 +165,7 @@ struct PulseProgressView: View {
                         }
 
                         // Tab-bar-safe bottom space.
+                        ShareCardsRow()
                         Spacer().frame(height: 96)
                     }
                     .padding(.horizontal, 16)

@@ -7,52 +7,56 @@ import SwiftData
 enum ShareCardDataBuilder {
 
     @MainActor
-    static func build(session: TrainingSession, data: SessionSummaryData, context: ModelContext,
+    static func build(session: TrainingSession?, data: SessionSummaryData?, day: Date? = nil, context: ModelContext,
                       prefersLbs: Bool, name: String, readiness: Int?) async -> ShareCardData {
         var d = ShareCardData()
+        let ref = day ?? session?.date ?? Date()
         let cal = GymWeek.calendar
         let pid = ActiveProfile.id
         let factor = prefersLbs ? WeightUnit.lbPerKg : 1.0
         _ = factor   // cards show kg; the unit switch lives in the existing share cards
 
         d.name = name
-        d.title = SessionTitle.name(for: session)
-        d.dateText = session.date.formatted(.dateTime.day().month(.abbreviated).year())
-        d.weekday = session.date.formatted(.dateTime.weekday(.wide))
-        d.dayNumber = cal.component(.day, from: session.date)
-        d.monthName = session.date.formatted(.dateTime.month(.wide))
-        d.weekNumber = cal.component(.weekOfYear, from: session.date)
-        d.year = cal.component(.year, from: session.date)
-        d.hour = cal.component(.hour, from: session.date)
+        d.title = session.map { SessionTitle.name(for: $0) } ?? ""
+        d.dateText = ref.formatted(.dateTime.day().month(.abbreviated).year())
+        d.weekday = ref.formatted(.dateTime.weekday(.wide))
+        d.dayNumber = cal.component(.day, from: ref)
+        d.monthName = ref.formatted(.dateTime.month(.wide))
+        d.weekNumber = cal.component(.weekOfYear, from: ref)
+        d.year = cal.component(.year, from: ref)
+        d.hour = cal.component(.hour, from: ref)
 
-        // MARK: workout
-        d.hasWorkout = true
-        d.durationSec = data.durationSec
-        d.volumeKg = data.volumeKg
-        d.sets = data.completedSets
-        d.reps = data.totalReps
-        d.avgHR = data.watch?.avgHR
-        d.exerciseLines = session.exercises.sorted { $0.orderIndex < $1.orderIndex }.compactMap { ex in
-            let done = ex.sets.filter { $0.isCompleted && !$0.isWarmUp }
-            guard !done.isEmpty else { return nil }
-            let total = done.reduce(0) { $0 + $1.volumeKg }
-            let top = done.map(\.weightKg).max() ?? 0
-            let reps = done.map(\.reps).max() ?? 0
-            return ShareCardData.Line(name: ex.exerciseName, sets: done.count, reps: reps, kg: top, total: total)
-        }
-        d.peakHR = session.exercises.flatMap(\.sets).compactMap(\.peakHR).max()
-        let rests = session.exercises.flatMap(\.sets).compactMap(\.restBeforeSeconds)
-        if rests.count >= 3 { d.restRatio = Double(rests.reduce(0, +)) / Double(rests.count) }
+        // MARK: workout (only when a workout was given)
+        if let session, let data {
+            d.hasWorkout = true
+            d.durationSec = data.durationSec
+            d.volumeKg = data.volumeKg
+            d.sets = data.completedSets
+            d.reps = data.totalReps
+            d.avgHR = data.watch?.avgHR
+            d.exerciseLines = session.exercises.sorted { $0.orderIndex < $1.orderIndex }.compactMap { ex in
+                let done = ex.sets.filter { $0.isCompleted && !$0.isWarmUp }
+                guard !done.isEmpty else { return nil }
+                let total = done.reduce(0) { $0 + $1.volumeKg }
+                let top = done.map(\.weightKg).max() ?? 0
+                let reps = done.map(\.reps).max() ?? 0
+                return ShareCardData.Line(name: ex.exerciseName, sets: done.count, reps: reps, kg: top, total: total)
+            }
+            d.peakHR = session.exercises.flatMap(\.sets).compactMap(\.peakHR).max()
+            let rests = session.exercises.flatMap(\.sets).compactMap(\.restBeforeSeconds)
+            if rests.count >= 3 { d.restRatio = Double(rests.reduce(0, +)) / Double(rests.count) }
 
-        var muscle: [String: Int] = [:]
-        for ex in session.exercises where !ex.muscleGroup.isEmpty {
-            muscle[ex.muscleGroup, default: 0] += ex.sets.filter { $0.isCompleted && !$0.isWarmUp }.count
-        }
-        d.muscleSets = muscle.sorted { $0.value > $1.value }.map { (muscle: $0.key, sets: $0.value) }
+            var muscle: [String: Int] = [:]
+            for ex in session.exercises where !ex.muscleGroup.isEmpty {
+                muscle[ex.muscleGroup, default: 0] += ex.sets.filter { $0.isCompleted && !$0.isWarmUp }.count
+            }
+            d.muscleSets = muscle.sorted { $0.value > $1.value }.map { (muscle: $0.key, sets: $0.value) }
 
-        // PRs from the summary (new best estimated max vs the earlier best)
-        d.prs = data.prs.map { p in
-            ShareCardData.PR(name: p.name, newKg: p.e1rmKg, oldKg: p.previousKg, e1rm: p.e1rmKg, trend: [])
+            // PRs from the summary (new best estimated max vs the earlier best)
+            d.prs = data.prs.map { p in
+                ShareCardData.PR(name: p.name, newKg: p.e1rmKg, oldKg: p.previousKg, e1rm: p.e1rmKg, trend: [])
+            }
+
         }
 
         // MARK: history
@@ -66,8 +70,8 @@ enum ShareCardDataBuilder {
         d.lifetimeSessions = gym.count
         d.lifetimeVolumeKg = gym.reduce(0) { $0 + vol($1) }
 
-        let weekStart = GymWeek.start(of: session.date)
-        let weekEnd = cal.date(byAdding: .day, value: 7, to: weekStart) ?? session.date
+        let weekStart = GymWeek.start(of: ref)
+        let weekEnd = cal.date(byAdding: .day, value: 7, to: weekStart) ?? ref
         let weekGym = gym.filter { $0.date >= weekStart && $0.date < weekEnd }
         for s in weekGym {
             let idx = (cal.component(.weekday, from: s.date) + 5) % 7
@@ -77,8 +81,8 @@ enum ShareCardDataBuilder {
         d.weekVolumeKg = weekGym.reduce(0) { $0 + vol($1) }
 
         // month heat-map + longest run of consecutive trained days
-        if let month = cal.dateInterval(of: .month, for: session.date) {
-            d.daysInMonth = cal.range(of: .day, in: .month, for: session.date)?.count ?? 30
+        if let month = cal.dateInterval(of: .month, for: ref) {
+            d.daysInMonth = cal.range(of: .day, in: .month, for: ref)?.count ?? 30
             d.monthTrained = Set(gym.filter { month.contains($0.date) }.map { cal.component(.day, from: $0.date) })
         }
         let trainedDays = Set(gym.map { cal.startOfDay(for: $0.date) }).sorted()
@@ -90,7 +94,7 @@ enum ShareCardDataBuilder {
         d.longestRunDays = best
 
         let weeks = Set(gym.map { cal.dateInterval(of: .weekOfYear, for: $0.date)?.start ?? $0.date })
-        var cursor = cal.dateInterval(of: .weekOfYear, for: session.date)?.start ?? session.date
+        var cursor = cal.dateInterval(of: .weekOfYear, for: ref)?.start ?? ref
         while weeks.contains(cursor) {
             d.streakWeeks += 1
             guard let p = cal.date(byAdding: .weekOfYear, value: -1, to: cursor) else { break }
@@ -98,7 +102,7 @@ enum ShareCardDataBuilder {
         }
 
         // year totals + top lift
-        if let yr = cal.dateInterval(of: .year, for: session.date) {
+        if let yr = cal.dateInterval(of: .year, for: ref) {
             let yg = gym.filter { yr.contains($0.date) }
             d.yearSessions = yg.count
             d.yearVolumeKg = yg.reduce(0) { $0 + vol($1) }
@@ -128,22 +132,25 @@ enum ShareCardDataBuilder {
         }
 
         // MARK: heart rate series for this session (from Apple Health)
-        let end = session.date.addingTimeInterval(Double(max(data.durationSec, 60)))
-        let samples = await HealthKitManager.shared.fetchHeartRateSamples(since: session.date, until: end)
-        if samples.count >= 8 {
-            let bpm = samples.map { $0.bpm }
-            d.hrSeries = downsample(bpm, to: 64)
-            d.peakHR = Int((bpm.max() ?? 0).rounded())
-            if d.avgHR == nil { d.avgHR = Int((bpm.reduce(0, +) / Double(bpm.count)).rounded()) }
-            let maxHR = max(190.0, bpm.max() ?? 190)
-            var z = [Double](repeating: 0, count: 5)
-            for i in 0..<samples.count {
-                let dt = i + 1 < samples.count ? samples[i + 1].date.timeIntervalSince(samples[i].date) : 5
-                let p = samples[i].bpm / maxHR
-                let k = p < 0.6 ? 0 : p < 0.7 ? 1 : p < 0.8 ? 2 : p < 0.9 ? 3 : 4
-                z[k] += min(dt, 120) / 60
+        if let session, let data {
+            let end = session.date.addingTimeInterval(Double(max(data.durationSec, 60)))
+            let samples = await HealthKitManager.shared.fetchHeartRateSamples(since: session.date, until: end)
+            if samples.count >= 8 {
+                let bpm = samples.map { $0.bpm }
+                d.hrSeries = downsample(bpm, to: 64)
+                d.peakHR = Int((bpm.max() ?? 0).rounded())
+                if d.avgHR == nil { d.avgHR = Int((bpm.reduce(0, +) / Double(bpm.count)).rounded()) }
+                let maxHR = max(190.0, bpm.max() ?? 190)
+                var z = [Double](repeating: 0, count: 5)
+                for i in 0..<samples.count {
+                    let dt = i + 1 < samples.count ? samples[i + 1].date.timeIntervalSince(samples[i].date) : 5
+                    let p = samples[i].bpm / maxHR
+                    let k = p < 0.6 ? 0 : p < 0.7 ? 1 : p < 0.8 ? 2 : p < 0.9 ? 3 : 4
+                    z[k] += min(dt, 120) / 60
+                }
+                d.zoneMinutes = z
             }
-            d.zoneMinutes = z
+
         }
 
         // MARK: sleep + activity (BiometricStore = Apple Health, incl. the wristband)
@@ -168,7 +175,7 @@ enum ShareCardDataBuilder {
         d.readiness = readiness
 
         // MARK: food + drinks
-        let dayStart = cal.startOfDay(for: session.date)
+        let dayStart = cal.startOfDay(for: ref)
         let nutrition = (try? context.fetch(FetchDescriptor<NutritionLog>(
             predicate: #Predicate<NutritionLog> { $0.profileId == pid }))) ?? []
         if let today = nutrition.first(where: { cal.isDate($0.date, inSameDayAs: dayStart) }) {
@@ -189,8 +196,8 @@ enum ShareCardDataBuilder {
             if h < 4 { d.lateSnacks.append(m.food.isEmpty ? m.name : m.food) }
         } }
         // most logged foods this month vs last month
-        if let month = cal.dateInterval(of: .month, for: session.date),
-           let prevMonth = cal.dateInterval(of: .month, for: cal.date(byAdding: .month, value: -1, to: session.date) ?? session.date) {
+        if let month = cal.dateInterval(of: .month, for: ref),
+           let prevMonth = cal.dateInterval(of: .month, for: cal.date(byAdding: .month, value: -1, to: ref) ?? ref) {
             func counts(_ r: DateInterval) -> [String: Int] {
                 var c: [String: Int] = [:]
                 for n in nutrition where r.contains(n.date) { for m in n.meals {
@@ -206,7 +213,7 @@ enum ShareCardDataBuilder {
         let drinks = (try? context.fetch(FetchDescriptor<WaterEventLog>(
             predicate: #Predicate<WaterEventLog> { $0.profileId == pid }))) ?? []
         let teaTypes: Set<String> = [DrinkType.tea.rawValue, DrinkType.greenTea.rawValue]
-        if let month = cal.dateInterval(of: .month, for: session.date) {
+        if let month = cal.dateInterval(of: .month, for: ref) {
             let tea = drinks.filter { month.contains($0.date) && teaTypes.contains($0.drinkTypeRaw) }
             d.teaGlassesMonth = tea.count
             d.teaPeakDay = Dictionary(grouping: tea) { cal.startOfDay(for: $0.date) }.values.map(\.count).max() ?? 0
