@@ -30,7 +30,7 @@ enum DailyCoachStore {
         return String(format: "%04d-W%02d", c.yearForWeekOfYear ?? 0, c.weekOfYear ?? 0)
     }
     private static func stamp(_ kind: String) -> String { kind == "weekly" ? weekStamp() : dayStamp() }
-    private static func key(_ kind: String) -> String { "dailyCoach_\(kind)_\(pid)" }
+    private static func key(_ kind: String) -> String { "dailyCoach_v2_\(kind)_\(pid)" }   // v2: drops old English on-device notes
 
     /// Today's cached AI message (daily) or this week's (weekly). One key per kind and profile.
     static func load(_ kind: String) -> DailyCoachMessage? {
