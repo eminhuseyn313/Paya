@@ -290,6 +290,18 @@ final class SupabaseClient {
     /// Asks the `coach` Edge Function (AI session coach) for short suggestions.
     /// Sends ONLY the aggregate summary from SessionAdvisor.aiSummary. Throws if the
     /// function is not deployed or the user is not signed in.
+    /// One quick retry on a brand-new connection when the first try times out or the connection drops.
+    /// (A stuck connection on a flaky network often works on the second go.)
+    private func dataWithRetry(for request: URLRequest) async throws -> (Data, URLResponse) {
+        do { return try await session.data(for: request) }
+        catch let e as URLError where [.timedOut, .networkConnectionLost, .cannotConnectToHost].contains(e.code) {
+            let cfg = URLSessionConfiguration.ephemeral
+            cfg.timeoutIntervalForRequest = 20
+            cfg.waitsForConnectivity = false
+            return try await URLSession(configuration: cfg).data(for: request)
+        }
+    }
+
     func askCoach(summary: [String: Any]) async throws -> String {
         // S-04: server-side AI stays off until the AI feature flag is on
         // (and the consent dialog from the privacy work is in place).
@@ -305,7 +317,7 @@ final class SupabaseClient {
         request.setValue(anonKey, forHTTPHeaderField: "apikey")
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.httpBody = try JSONSerialization.data(withJSONObject: summary)
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await dataWithRetry(for: request)
         guard let http = response as? HTTPURLResponse else { throw SyncError.networkError }
         if http.statusCode == 429 { throw SyncError.download("quota reached") }
         guard http.statusCode < 400 else {
@@ -347,7 +359,7 @@ final class SupabaseClient {
             : ["task": "daily"]
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
         do {
-            let (data, response) = try await session.data(for: request)
+            let (data, response) = try await dataWithRetry(for: request)
             guard let http = response as? HTTPURLResponse else { return CoachPing(status: nil, detail: "no http", body: "") }
             let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
             let err = (obj?["error"] as? String) ?? (obj?["message"] as? String) ?? ""
