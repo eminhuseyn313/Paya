@@ -123,6 +123,12 @@ struct ProgramGapCard: View {
 
     private func loadGaps() async {
         guard let profile = ProfileStore.current(context: modelContext) else { return }
-        gaps = ProgramGapEngine.gaps(for: dayCode, context: modelContext, profile: profile)
+        let forDay = ProgramGapEngine.gaps(for: dayCode, context: modelContext, profile: profile)
+        // Nothing lands on this day? Still show the worst gaps of the whole week, each says which day to add to.
+        gaps = forDay.isEmpty
+            ? Array(ProgramGapEngine.analyze(context: modelContext, profile: profile)
+                .sorted { ($0.currentSets, $0.currentSets - $0.targetSets) < ($1.currentSets, $1.currentSets - $1.targetSets) }
+                .prefix(3))
+            : forDay
     }
 }

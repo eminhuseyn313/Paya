@@ -42,6 +42,16 @@ struct ShareCardGallery: View {
                         }
                     }
                 }
+                Button {
+                    guard !specs.isEmpty else { return }
+                    selected = specs.randomElement()?.id ?? selected
+                    style = ShareCardStyle.allCases.randomElement() ?? style
+                    Haptics.select()
+                    render()
+                } label: {
+                    Label("Surprise me", systemImage: "dice").font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
+                        .frame(maxWidth: .infinity, minHeight: 44).background(Pulse.surfaceFallback).clipShape(RoundedRectangle(cornerRadius: 12))
+                }
                 Picker("Style", selection: $style) { ForEach(ShareCardStyle.allCases) { Text("Style \($0.rawValue)").tag($0) } }
                     .pickerStyle(.segmented).onChange(of: style) { _, _ in render() }
                 HStack {
@@ -93,8 +103,9 @@ struct ShareCardGallery: View {
         let ready = ReadinessEngine.compute(store: store, context: modelContext)?.score
         let built = await ShareCardDataBuilder.build(session: session, data: d0, context: modelContext,
                                                      prefersLbs: appState.profile.prefersLbs, name: appState.profile.name, readiness: ready)
-        data = built
-        specs = ShareCardRegistry.available(for: built)
+        let checked = ShareCardQA.clean(built)
+        data = checked.data
+        specs = ShareCardRegistry.available(for: checked.data)
         selected = specs.first?.id ?? ""
         render()
     }

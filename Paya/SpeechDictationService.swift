@@ -145,7 +145,9 @@ final class SpeechDictationService: NSObject {
         task = nil
         request = nil
         isRecording = false
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        DispatchQueue.global(qos: .utility).async {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
     }
 
     /// Was hardcoded to en-US regardless of what language the user actually

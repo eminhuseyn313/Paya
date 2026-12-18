@@ -283,3 +283,5 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Added card 44 Protein today (ring and bar, needs food logged).
 
 - Dec 18: Daily consultant can run on Apple Intelligence on the iPhone (OnDeviceCoach.swift). iOS 26 + supported iPhone only. Google stays as backup. Not compiled.
+
+- Dec 18 (round 2): Ask Paya now replies in the app language, knows sets per muscle + program gaps, and answers "what am I missing" instantly from the program check. Program gap card falls back to the worst gaps of the week. Share cards: "Surprise me" button + data check (ShareCardQA drops impossible numbers). Mic audio session switched off the main thread. Watch motion/rep detection already exists (MotionSetDetector, RepDetector); needs a real-workout debug log to tune. Not compiled.
