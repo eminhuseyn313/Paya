@@ -1,6 +1,6 @@
 import Foundation
 
-// MARK: - Bundled common foods (about 270 world staples)
+// MARK: - Bundled common foods (about 270 world staples, plus ExtraFoodsData.swift)
 //
 // Per 100 g (or per 100 ml for drinks). Energy, protein, carbohydrate, fat and fibre are the
 // typical USDA FoodData Central values (SR Legacy / Foundation, public domain). A few branded or
@@ -289,5 +289,5 @@ margarine|Margarine|🧈|Fats|717|0.2|0.7|80.5|0|||tbsp=14;tsp=5|margarine
 coconut_oil|Coconut oil|🥥|Fats|862|0|0|100|0||L|tbsp=13.6;tsp=4.5|coconut oil
 """
 
-    static let all: [CommonFood] = CommonFoodCatalog.parse(rows: rows)
+    static let all: [CommonFood] = CommonFoodCatalog.parse(rows: rows + "\n" + ExtraFoodsData.rows)
 }

@@ -5,5 +5,5 @@ set -e
 cd "$(dirname "$0")/../.."
 OUT="${TMPDIR:-/tmp}/paya_food_test"
 mkdir -p "$OUT"
-"${SWIFT_BIN:-}/swiftc" -O -o "$OUT/t_food" Paya/FoodQuickLogic.swift Paya/CommonFoodsData.swift tools/food_logic_test/main.swift
+"${SWIFT_BIN:-}/swiftc" -O -o "$OUT/t_food" Paya/FoodQuickLogic.swift Paya/CommonFoodsData.swift Paya/ExtraFoodsData.swift tools/food_logic_test/main.swift
 "$OUT/t_food"

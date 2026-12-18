@@ -508,28 +508,17 @@ struct LoggedMealsCard: View {
                     ForEach(group.meals) { meal in
                     Button { selectedMeal = meal } label: {
                         HStack(alignment: .top, spacing: 10) {
-                            VStack(alignment: .leading, spacing: 3) {
+                            VStack(alignment: .leading, spacing: 6) {
                                 Text(meal.food)
-                                    .font(.pulse(size: 15, weight: .semibold))
+                                    .font(.pulse(size: 16, weight: .semibold))
                                     .foregroundColor(Pulse.textPrimary)
                                     .multilineTextAlignment(.leading)
-                                HStack(spacing: 6) {
-                                    Text(meal.name)
-                                        .font(.pulse(.caption))
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 2)
-                                        .background(Pulse.positive.opacity(0.12))
-                                        .foregroundColor(Pulse.positive)
-                                        .clipShape(Capsule())
-                                    Text("\(meal.loggedAt.formatted(date: .omitted, time: .shortened)) · \(nutritionMacroText(protein: meal.protein, calories: meal.calories))")
-                                        .font(.pulse(.caption))
-                                        .foregroundColor(Pulse.textTertiary)
-                                    if meal.fatG > 0 || meal.carbsG > 0 {
-                                        Text(Tr.f("· %lld g fat · %lld g carbs", Int(meal.fatG), Int(meal.carbsG)))
-                                            .font(.pulse(.caption))
-                                            .foregroundColor(Pulse.textTertiary)
-                                    }
-                                }
+                                    .lineLimit(2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text("\(meal.name) · \(meal.loggedAt.formatted(date: .omitted, time: .shortened))")
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.textTertiary)
+                                MealMacroLine(meal: meal)
                             }
                             Spacer()
                             Menu {
@@ -1438,5 +1427,33 @@ struct DrinkQuickCard: View {
         waterMl = WaterStore.addWater(ml, drinkType: selectedDrink, context: modelContext)
         WatchSessionManager.shared.pushWaterTotal(waterMl)
         Haptics.light()
+    }
+}
+
+
+/// One calm line of numbers under a logged meal: calories first, then protein / carbs / fat.
+/// Same layout for every row, so the eye can scan the list. No coloured pills.
+struct MealMacroLine: View {
+    let meal: MealLog
+    var body: some View {
+        HStack(spacing: 14) {
+            if meal.calories > 0 {
+                Text(Tr.f("%lld kcal", Int(meal.calories)))
+                    .font(.pulse(size: 14, weight: .bold)).foregroundColor(Pulse.textPrimary)
+            }
+            macro(Int(meal.protein), Tr.t("protein"), Pulse.nutrition)
+            if meal.carbsG > 0 || meal.fatG > 0 {
+                macro(Int(meal.carbsG), Tr.t("carbs"), Pulse.textSecondary)
+                macro(Int(meal.fatG), Tr.t("fat"), Pulse.textSecondary)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+    }
+    private func macro(_ g: Int, _ label: String, _ tint: Color) -> some View {
+        HStack(spacing: 4) {
+            Circle().fill(tint).frame(width: 6, height: 6)
+            Text("\(g) g \(label)").font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+        }
     }
 }

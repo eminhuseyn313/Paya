@@ -128,6 +128,7 @@ struct DailyCoachCard: View {
     @State private var loading = false
     @State private var failure: AIFailure?
     @State private var showExperts = false
+    @State private var showMore = false
     @State private var openRole: DailyCoachRole?
     @State private var thumb = 0
     @State private var showShares = false
@@ -152,11 +153,15 @@ struct DailyCoachCard: View {
                 heroButton
                 statusLine
                 if let failure { AIFailureBox(failure: failure) }
-                expertsGroup(m)
-                followUp
-                if !embedded {
-                    weekRow
-                    WristbandStatusRow()
+                moreRow
+                if showMore {
+                    Divider().overlay(Pulse.ai.opacity(0.25))
+                    expertsGroup(m)
+                    followUp
+                    if !embedded {
+                        weekRow
+                        WristbandStatusRow()
+                    }
                 }
                 Text("Estimate, not medical.")
                     .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
@@ -219,17 +224,31 @@ struct DailyCoachCard: View {
                 .foregroundColor(Pulse.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             if !embedded {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Team summary: do this today").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
-                    Text(verbatim: m.focus).font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Pulse.ai.opacity(0.14), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .accessibilityElement(children: .combine)
+                Text(verbatim: m.focus)
+                    .font(.pulse(size: 17, weight: .regular))
+                    .foregroundColor(Pulse.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    /// One quiet row that opens everything else, so the card stays short by default.
+    private var moreRow: some View {
+        Button {
+            withAnimation(reduceMotion ? nil : Pulse.Motion.standard) { showMore.toggle() }
+            Haptics.select()
+        } label: {
+            HStack(spacing: 10) {
+                Text(showMore ? "Show less" : "Experts, questions and your week")
+                    .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText)
+                Spacer()
+                Image(systemName: "chevron.down").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
+                    .rotationEffect(.degrees(showMore ? 180 : 0))
+            }
+            .frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(showMore ? Tr.t("Expanded") : Tr.t("Collapsed"))
     }
 
     private var heroButton: some View {
@@ -344,20 +363,22 @@ struct DailyCoachCard: View {
     private var followUp: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Ask a follow-up").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(DailyCoachQuestion.allCases) { q in
-                        Button { ask(q) } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(DailyCoachQuestion.allCases) { q in
+                    Button { ask(q) } label: {
+                        HStack {
                             Text(verbatim: Tr.t(q.title))
                                 .font(.pulse(size: 15, weight: .semibold))
                                 .foregroundColor(Pulse.aiText)
-                                .padding(.horizontal, 14).frame(minHeight: 44)
-                                .background(Pulse.ai.opacity(asked == q ? 0.30 : 0.14), in: Capsule())
+                                .multilineTextAlignment(.leading)
+                            Spacer(minLength: 8)
                         }
-                        .buttonStyle(.plain)
-                        .disabled(loading)
-                        .accessibilityAddTraits(asked == q ? .isSelected : [])
+                        .padding(.horizontal, 14).frame(maxWidth: .infinity, minHeight: 44)
+                        .background(Pulse.ai.opacity(asked == q ? 0.30 : 0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
+                    .buttonStyle(.plain)
+                    .disabled(loading)
+                    .accessibilityAddTraits(asked == q ? .isSelected : [])
                 }
             }
             if let answer {

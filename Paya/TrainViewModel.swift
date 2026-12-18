@@ -45,6 +45,10 @@ class TrainViewModel {
     /// every rebuild loses all previous weight history and the user sees
     /// template start weights instead of their actual last-used weights.
     private var previousSessionDataByName: [String: PreviousExerciseData] = [:]
+    /// For an exercise with NO history of its own: the closest exercise the person HAS done
+    /// (same muscle, same equipment, similar move). Only a starting point, never "last time".
+    struct SimilarHistory { var name: String; var kg: Double; var reps: Int; var startKg: Double }
+    private(set) var similarHistory: [String: SimilarHistory] = [:]
     var previousSessionVolume: Double = 0
     var appStateRef: AppState?
     var recoveryContext: RecoveryContext = .empty
@@ -821,6 +825,12 @@ class TrainViewModel {
         let prefersLbs = appStateRef?.profile.prefersLbs ?? false
 
         guard let prev = previousData(for: exercise) else {
+            if let sim = similarHistory[exercise.id] {
+                let w = applyReadiness(sim.startKg, multiplier: readiness, assisted: assisted, step: step)
+                let reason = Tr.f("New move. Based on %@: %@. Start here, adjust after set 1.", sim.name, suggestionWeightText(sim.kg))
+                let simFirst = ExerciseSuggestion(weight: w, reps: Self.defaultReps, reason: reason, lastWeight: nil)
+                return Array(repeating: simFirst, count: count)
+            }
             let w = applyReadiness(exercise.startWeightKg, multiplier: readiness, assisted: assisted, step: step)
             let reason = exercise.startWeightKg > 0
                 ? Tr.t("First time: start light, then adjust after set 1")
@@ -1152,6 +1162,7 @@ class TrainViewModel {
             )
         }
 
+        fillSimilarHistory(pid: pid, context: context)
         buildExerciseStates()
 
         // Build dynamic exercise order from the user's actual completion
@@ -1266,6 +1277,52 @@ class TrainViewModel {
                 found.insert(normalized)
             }
             if found.count >= needSetExact.count { break } // all found
+        }
+    }
+
+    // MARK: - Similar-exercise fallback
+
+    private static let moveWords = ["pushdown", "pressdown", "extension", "curl", "press", "row", "raise", "fly", "pulldown", "squat", "lunge", "deadlift", "crunch", "kickback", "shrug"]
+    private static func moveWord(_ name: String) -> String? {
+        let n = name.lowercased()
+        return moveWords.first { n.contains($0) }
+    }
+
+    /// Exercises with no history of their own borrow the closest one the person has really done
+    /// (same muscle group, same equipment). The suggestion says so plainly and starts lighter
+    /// when the move is different (an overhead extension is lighter than a pushdown).
+    private func fillSimilarHistory(pid: UUID?, context: ModelContext) {
+        similarHistory = [:]
+        guard let pid else { return }
+        let missing = effectiveExercises.filter { previousData(for: $0) == nil && $0.startWeightKg > 0 }
+        guard !missing.isEmpty else { return }
+        let cutoff = Calendar.current.date(byAdding: .day, value: -180, to: .now) ?? .now
+        let descriptor = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate { $0.isCompleted == true && $0.profileId == pid && $0.date >= cutoff },
+            sortBy: [SortDescriptor(\.date, order: .reverse)]
+        )
+        guard let sessions = try? context.fetch(descriptor) else { return }
+        for def in missing {
+            let tag = def.equipmentTag
+            let word = Self.moveWord(def.name)
+            var best: (log: ExerciseLog, score: Int)?
+            outer: for session in sessions {
+                for log in session.exercises where log.exerciseName.lowercased() != def.name.lowercased() {
+                    guard !log.muscleGroup.isEmpty, log.muscleGroup == def.muscleGroup,
+                          ExerciseEquipmentTag.classify(log.exerciseName) == tag,
+                          log.sets.contains(where: { $0.isCompleted && !$0.isWarmUp && $0.weightKg > 0 }) else { continue }
+                    let score = (word != nil && Self.moveWord(log.exerciseName) == word) ? 2 : 1
+                    if best == nil || score > best!.score { best = (log, score) }
+                    if score == 2 { break outer }
+                }
+            }
+            guard let log = best?.log else { continue }
+            let work = log.sets.filter { $0.isCompleted && !$0.isWarmUp && $0.weightKg > 0 }
+            guard let top = work.max(by: { $0.weightKg < $1.weightKg }) else { continue }
+            let factor = best!.score == 2 ? 1.0 : 0.7
+            let step = max(def.stepKg, 0.5)
+            let start = max(step, (top.weightKg * factor / step).rounded() * step)
+            similarHistory[def.id] = SimilarHistory(name: log.exerciseName, kg: top.weightKg, reps: top.reps, startKg: start)
         }
     }
 
