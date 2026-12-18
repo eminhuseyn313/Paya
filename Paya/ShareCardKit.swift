@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 // MARK: - Share cards: the shared system
 //
@@ -193,7 +194,12 @@ struct SCCanvas<Content: View>: View {
     var body: some View {
         ZStack {
             background
-            if grain { SCGrain().opacity(0.12).blendMode(dark ? .screen : .multiply) }
+            // Soft light from the top and a gentle edge falloff give the flat colour some depth.
+            LinearGradient(colors: [.white.opacity(dark ? 0.10 : 0.35), .clear], startPoint: .top, endPoint: .center)
+                .allowsHitTesting(false)
+            RadialGradient(colors: [.clear, .black.opacity(dark ? 0.28 : 0.08)], center: .center, startRadius: 180, endRadius: 480)
+                .allowsHitTesting(false)
+            if grain { SCGrain().opacity(0.07).blendMode(dark ? .screen : .multiply) }
             VStack(spacing: 0) {
                 content().frame(maxWidth: .infinity, maxHeight: .infinity)
                 SCFooter(name: cardName, dark: dark).padding(.top, 8)
@@ -216,7 +222,7 @@ struct SCFooter: View {
                 Circle().fill(SC.coral).frame(width: 5, height: 5).offset(y: 3)
             }
             Spacer()
-            Text(name.uppercased()).font(SC.mono(10)).opacity(0.65)
+            Text(name.uppercased()).font(SC.mono(11)).opacity(0.7).lineLimit(1).minimumScaleFactor(0.7)
         }
         .foregroundColor(dark ? .white : SC.ink)
     }
@@ -256,6 +262,34 @@ struct SCPhoto: View {
             }
         }
         .clipped()
+    }
+}
+
+// MARK: Hero picture (colour emoji on a glowing disc: crisp at 1080 x 1920, no flat icon)
+
+struct SCHero: View {
+    let emoji: String
+    var size: CGFloat = 110
+    var glow: Color = SC.lime
+    var body: some View {
+        ZStack {
+            Circle().fill(RadialGradient(colors: [glow.opacity(0.55), glow.opacity(0)], center: .center, startRadius: 0, endRadius: size * 1.05))
+                .frame(width: size * 2.1, height: size * 2.1)
+            Circle().stroke(glow.opacity(0.35), lineWidth: 1.5).frame(width: size * 1.45, height: size * 1.45)
+            Circle().stroke(glow.opacity(0.18), lineWidth: 1).frame(width: size * 1.8, height: size * 1.8)
+            Text(emoji).font(.system(size: size)).shadow(color: .black.opacity(0.35), radius: size * 0.08, y: size * 0.05)
+        }
+        .frame(height: size * 1.6)
+    }
+}
+
+/// Exports the card as a full-size PNG file so the share sheet never shrinks it.
+struct ShareCardPNG: Transferable {
+    let image: UIImage
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .png) { card in
+            card.image.pngData() ?? Data()
+        }
     }
 }
 
@@ -333,7 +367,7 @@ struct SCTile: View {
     var dark = true
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label.uppercased()).font(SC.mono(10)).opacity(0.65)
+            Text(label.uppercased()).font(SC.mono(11)).opacity(0.7).lineLimit(1).minimumScaleFactor(0.7)
             Text(value).font(SC.big(26)).minimumScaleFactor(0.6).lineLimit(1)
         }
         .foregroundColor(dark ? .white : SC.ink)

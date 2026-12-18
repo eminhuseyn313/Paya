@@ -91,7 +91,7 @@ enum ShareCardsWave1 {
         return scCard(Tr.t("I lifted a..."), dark: false, bg: scBG(SC.paper)) {
             VStack(spacing: 10) {
                 Spacer()
-                Image(systemName: "bus.fill").font(.system(size: 120)).foregroundColor(SC.coral)
+                SCHero(emoji: "🚌", size: 110, glow: SC.coral)
                 Text("\(d.v(d.volumeKg)) kg").font(SC.big(44)).foregroundColor(SC.ink)
                 Text(t.map { "≈ \($0.count) \($0.count == 1 ? $0.name : $0.plural)" } ?? "")
                     .font(SC.mono(15)).foregroundColor(SC.ink.opacity(0.7))
@@ -144,7 +144,7 @@ enum ShareCardsWave1 {
         let sum = d.exerciseLines.reduce(0) { $0 + $1.total }
         let paper = VStack(alignment: .leading, spacing: 5) {
             Text("PAYA").font(SC.mono(18)).frame(maxWidth: .infinity)
-            Text(d.dateText.uppercased()).font(SC.mono(10)).frame(maxWidth: .infinity)
+            Text(d.dateText.uppercased()).font(SC.mono(11)).frame(maxWidth: .infinity)
             Divider().overlay(SC.ink)
             ForEach(lines) { l in
                 HStack {
@@ -153,7 +153,7 @@ enum ShareCardsWave1 {
                     Text(d.n(Int(l.total).formatted()))
                 }.font(SC.mono(tilted ? 9 : 11))
             }
-            if d.exerciseLines.count > lines.count { Text("+ \(d.exerciseLines.count - lines.count) …").font(SC.mono(10)) }
+            if d.exerciseLines.count > lines.count { Text("+ \(d.exerciseLines.count - lines.count) …").font(SC.mono(11)) }
             Divider().overlay(SC.ink)
             HStack { Text("TOTAL KG"); Spacer(); Text(d.n(Int(sum).formatted())) }.font(SC.mono(13))
             HStack { Text("TIME"); Spacer(); Text(d.clock) }.font(SC.mono(11))
@@ -199,7 +199,7 @@ enum ShareCardsWave1 {
                     ForEach(1...max(28, d.daysInMonth), id: \.self) { day in
                         RoundedRectangle(cornerRadius: 6).fill(d.monthTrained.contains(day) ? SC.lime : Color.white.opacity(0.08))
                             .frame(height: 34)
-                            .overlay(Text("\(day)").font(SC.mono(9)).foregroundColor(d.monthTrained.contains(day) ? SC.ink : .white.opacity(0.4)))
+                            .overlay(Text("\(day)").font(SC.mono(11)).foregroundColor(d.monthTrained.contains(day) ? SC.ink : .white.opacity(0.4)))
                     }
                 }
                 Text(Tr.f("%@ sessions", d.n("\(d.monthTrained.count)"))).font(SC.big(28)).foregroundColor(.white)
@@ -279,7 +279,7 @@ enum ShareCardsWave1 {
                                 .frame(width: max(6, 300 * CGFloat(d.zoneMinutes[i] / max(1, d.zoneMinutes.reduce(0, +)))), height: 10)
                         }
                     }
-                    HStack { ForEach(0..<5, id: \.self) { i in Text("Z\(i + 1) " + d.n("\(Int(d.zoneMinutes[i].rounded()))")).font(SC.mono(9)).foregroundColor(.white.opacity(0.7)); if i < 4 { Spacer() } } }
+                    HStack { ForEach(0..<5, id: \.self) { i in Text("Z\(i + 1) " + d.n("\(Int(d.zoneMinutes[i].rounded()))")).font(SC.mono(11)).foregroundColor(.white.opacity(0.7)); if i < 4 { Spacer() } } }
                 }
                 HStack(spacing: 16) {
                     if let a = d.avgHR { stat(d.n("\(a)"), Tr.t("avg bpm")) }
@@ -358,7 +358,7 @@ enum ShareCardsWave1 {
     // MARK: shared bits
 
     private static func stat(_ v: String, _ l: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) { Text(v).font(SC.big(22)); Text(l.uppercased()).font(SC.mono(9)).opacity(0.7) }
+        VStack(alignment: .leading, spacing: 1) { Text(v).font(SC.big(22)); Text(l.uppercased()).font(SC.mono(11)).opacity(0.7) }
     }
     static func photoBG(_ photo: UIImage?, tint: Color = .black) -> some View {
         SCPhoto(image: photo, tint: tint)

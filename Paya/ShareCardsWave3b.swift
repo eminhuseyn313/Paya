@@ -36,7 +36,7 @@ enum ShareCardsWave3b {
                 HStack(spacing: 12) {
                     Image(systemName: "trophy.fill").font(.system(size: 30)).foregroundColor(Color(hex: "FFD166"))
                     VStack(alignment: .leading) {
-                        Text(Tr.t("ACHIEVEMENT UNLOCKED")).font(SC.mono(10)).opacity(0.7)
+                        Text(Tr.t("ACHIEVEMENT UNLOCKED")).font(SC.mono(11)).opacity(0.7)
                         Text(a?.title ?? "").font(SC.big(20)); Text(a?.detail ?? "").font(SC.body(13)).opacity(0.85)
                     }
                     Spacer()
@@ -214,7 +214,7 @@ enum ShareCardsWave3b {
                 Text(Tr.t("Menu du jour")).font(SC.serif(32)).foregroundColor(SC.ink).padding(.top, 8)
                 ForEach(Array(items.enumerated()), id: \.offset) { i, f in
                     VStack(spacing: 2) {
-                        Text(courseNames[min(i, courseNames.count - 1)].uppercased()).font(SC.mono(9)).opacity(0.6)
+                        Text(courseNames[min(i, courseNames.count - 1)].uppercased()).font(SC.mono(11)).opacity(0.6)
                         Text(f.name).font(SC.serif(18)).multilineTextAlignment(.center).lineLimit(2)
                         Text(d.n("\(Int(f.protein)) g protein")).font(SC.serif(12)).italic().opacity(0.7)
                     }.foregroundColor(SC.ink)

@@ -42,7 +42,7 @@ enum ShareCardsWave2 {
                 Spacer()
                 ForEach(Array(bs.prefix(4).enumerated()), id: \.offset) { i, m in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(m.from.uppercased()).font(SC.mono(9)).opacity(0.5)
+                        Text(m.from.uppercased()).font(SC.mono(11)).opacity(0.5)
                         Text(m.text).font(SC.body(16)).padding(.horizontal, 12).padding(.vertical, 8)
                             .background(Color.white.opacity(0.14)).clipShape(RoundedRectangle(cornerRadius: 16))
                     }.frame(maxWidth: .infinity, alignment: .leading)
@@ -276,7 +276,7 @@ enum ShareCardsWave2 {
     }
     private static func legend(_ n: String, _ h: Double, _ hex: String, _ d: ShareCardData) -> some View {
         VStack(alignment: .leading) {
-            HStack(spacing: 4) { Circle().fill(Color(hex: hex)).frame(width: 8, height: 8); Text(Tr.t(n)).font(SC.mono(10)) }
+            HStack(spacing: 4) { Circle().fill(Color(hex: hex)).frame(width: 8, height: 8); Text(Tr.t(n)).font(SC.mono(11)) }
             Text(d.hideNumbers ? "–" : hm(h)).font(SC.body(14))
         }.foregroundColor(.white.opacity(0.8))
     }
@@ -322,9 +322,9 @@ enum ShareCardsWave2 {
         VStack(alignment: .leading, spacing: 6) {
             Text(d.n("\(Int(d.calories ?? 0))") + " kcal").font(SC.big(30))
             HStack(spacing: 16) {
-                VStack(alignment: .leading) { Text(Tr.t("PROTEIN")).font(SC.mono(9)); Text(d.n("\(Int(d.proteinG ?? 0)) g")).font(SC.big(20)) }
-                VStack(alignment: .leading) { Text(Tr.t("CARBS")).font(SC.mono(9)); Text(d.n("\(Int(d.carbsG ?? 0)) g")).font(SC.big(20)) }
-                VStack(alignment: .leading) { Text(Tr.t("FAT")).font(SC.mono(9)); Text(d.n("\(Int(d.fatG ?? 0)) g")).font(SC.big(20)) }
+                VStack(alignment: .leading) { Text(Tr.t("PROTEIN")).font(SC.mono(11)); Text(d.n("\(Int(d.proteinG ?? 0)) g")).font(SC.big(20)) }
+                VStack(alignment: .leading) { Text(Tr.t("CARBS")).font(SC.mono(11)); Text(d.n("\(Int(d.carbsG ?? 0)) g")).font(SC.big(20)) }
+                VStack(alignment: .leading) { Text(Tr.t("FAT")).font(SC.mono(11)); Text(d.n("\(Int(d.fatG ?? 0)) g")).font(SC.big(20)) }
             }
             if let p = d.proteinG, let t = d.proteinTargetG, p >= t * 0.9 { Text(Tr.t("Protein goal hit")).font(SC.mono(11)).foregroundColor(SC.lime) }
         }.foregroundColor(.white)

@@ -120,7 +120,7 @@ enum ShareCardsWave4 {
         return scCard(Tr.f("Your %lld in Paya", d.year), dark: false, bg: scBG(SC.lime)) {
             VStack(spacing: 14) {
                 Spacer()
-                Image(systemName: "clock.fill").font(.system(size: 70))
+                SCHero(emoji: "⏱️", size: 64, glow: SC.ink)
                 Text(Tr.t("You were")).font(SC.mono(13))
                 Text(label).font(SC.big(40)).multilineTextAlignment(.center)
                 if d.streakWeeks > 1 { Text(Tr.f("Longest streak: %@ weeks", d.n("\(d.streakWeeks)"))).font(SC.body(15)) }

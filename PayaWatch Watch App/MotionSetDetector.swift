@@ -69,6 +69,12 @@ final class MotionSetDetector {
         }
     }
 
+    /// Breaths per minute estimated from wrist stillness while resting between sets (nil = no clear reading).
+    private(set) var restBreathing: BreathingEstimator.Reading?
+    private var breathing = BreathingEstimator(inputRate: 25)
+    private var lastBreathLog = Date.distantPast
+    private var breathActive = false
+
     private let motion = CMMotionManager()
     private var detector = RepDetector(sampleRate: 25)
 
@@ -223,7 +229,20 @@ final class MotionSetDetector {
     }
 
     private func handle(_ x: Double, _ y: Double, _ z: Double, rot: [Double] = [0, 0, 0], grav: [Double] = [0, 0, 0]) {
-        guard !suspended else { return }
+        guard !suspended else {
+            breathActive = true
+            // Resting: the arm is usually still, so tiny gravity wobble tells us how fast you breathe.
+            breathing.feed(gravity: grav, accelMagnitude: (x * x + y * y + z * z).squareRoot())
+            let reading = breathing.latest
+            if reading != restBreathing { restBreathing = reading }
+            let t = Date()
+            if let r = reading, t.timeIntervalSince(lastBreathLog) >= 15 {
+                lastBreathLog = t
+                DebugLog.log("breath", "rest \(r.perMinute)/min q=\(String(format: "%.2f", r.quality))")
+            }
+            return
+        }
+        if breathActive { breathing.reset(); restBreathing = nil; breathActive = false }
         let now = Date()
         let wasInSet = detector.isInSet
         let result = detector.feed(x, y, z)

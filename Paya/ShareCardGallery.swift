@@ -74,7 +74,7 @@ struct ShareCardGallery: View {
                     Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 460)
                         .clipShape(RoundedRectangle(cornerRadius: 18)).shadow(color: .black.opacity(0.35), radius: 16, y: 8)
                         .frame(maxWidth: .infinity)
-                    ShareLink(item: Image(uiImage: image), preview: SharePreview(Tr.t("My Paya card"), image: Image(uiImage: image))) {
+                    ShareLink(item: ShareCardPNG(image: image), preview: SharePreview(Tr.t("My Paya card"), image: Image(uiImage: image))) {
                         Label("Share card", systemImage: "square.and.arrow.up").font(.subheadline.weight(.semibold)).foregroundColor(Pulse.onFill)
                             .frame(maxWidth: .infinity, minHeight: 48).background(Pulse.hydration).clipShape(RoundedRectangle(cornerRadius: 14))
                     }

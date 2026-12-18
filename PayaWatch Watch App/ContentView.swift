@@ -1394,6 +1394,12 @@ struct RestingView: View {
                 }
             }
 
+            if let b = MotionSetDetector.shared.restBreathing {
+                Text("Breathing ~\(b.perMinute)/min")
+                    .font(.pulse(size: 13, weight: .medium, design: .rounded))
+                    .foregroundColor(WatchPulse.textSecondary)
+            }
+
             Text(verbatim: status.text)
                 .font(.pulse(size: 13, weight: .semibold, design: .rounded))
                 .foregroundColor(status.color)
