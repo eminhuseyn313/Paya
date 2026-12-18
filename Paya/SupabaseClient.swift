@@ -293,19 +293,21 @@ final class SupabaseClient {
     /// One quick retry on a brand-new connection when the first try times out or the connection drops.
     /// (A stuck connection on a flaky network often works on the second go.)
     private func dataWithRetry(for request: URLRequest) async throws -> (Data, URLResponse) {
-        // Hard limits so a screen never spins for minutes: about 20 s, then one 15 s retry (35 s at most).
+        // Two different routes, so one stuck connection type cannot block the AI:
+        //  1) fresh plain-TCP connection (no HTTP/3): the log shows stuck QUIC packets on this network,
+        //  2) the normal session (HTTP/3 allowed) in case TCP is the blocked one.
+        // Hard limits: 20 s + 15 s, so a screen never spins for minutes.
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.timeoutIntervalForRequest = 20
+        cfg.waitsForConnectivity = false
         var first = request
-        first.timeoutInterval = min(request.timeoutInterval, 20)
-        do { return try await session.data(for: first) }
+        first.assumesHTTP3Capable = false
+        first.timeoutInterval = 20
+        do { return try await URLSession(configuration: cfg).data(for: first) }
         catch let e as URLError where [.timedOut, .networkConnectionLost, .cannotConnectToHost].contains(e.code) {
-            let cfg = URLSessionConfiguration.ephemeral
-            cfg.timeoutIntervalForRequest = 15
-            cfg.waitsForConnectivity = false
-            // The log shows stuck QUIC packets: do not assume HTTP/3 on the retry, so it goes over plain TCP.
             var second = request
-            second.assumesHTTP3Capable = false
             second.timeoutInterval = 15
-            return try await URLSession(configuration: cfg).data(for: second)
+            return try await session.data(for: second)
         }
     }
 
