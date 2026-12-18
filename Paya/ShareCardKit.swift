@@ -314,7 +314,7 @@ struct SCArt: View {
         ZStack {
             Circle().fill(RadialGradient(colors: [glow.opacity(0.5), glow.opacity(0)], center: .center, startRadius: 0, endRadius: size * 0.8))
                 .frame(width: size * 1.6, height: size * 1.6)
-            if UIImage(named: name) != nil {
+            if !name.isEmpty, UIImage(named: name) != nil {
                 Image(name).resizable().scaledToFit().frame(width: size, height: size)
             } else {
                 Text(fallback).font(.system(size: size * 0.7))

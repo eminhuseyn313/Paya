@@ -281,7 +281,7 @@ enum ShareCardsWave3 {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 2), spacing: 12) {
                 ForEach(Array(d.weekSleep.suffix(6).enumerated()), id: \.offset) { _, v in
                     let a = animalFor(v, d)
-                    VStack(spacing: 6) { Group { if UIImage(named: a.icon) != nil { Image(a.icon).resizable().scaledToFit() } else { Text("–") } }.frame(width: 58, height: 58); Text(a.name).font(SC.big(16)) }
+                    VStack(spacing: 6) { Group { if !a.icon.isEmpty, UIImage(named: a.icon) != nil { Image(a.icon).resizable().scaledToFit() } else { Text("–") } }.frame(width: 58, height: 58); Text(a.name).font(SC.big(16)) }
                         .frame(maxWidth: .infinity).padding(.vertical, 18).background(.white.opacity(0.7)).clipShape(RoundedRectangle(cornerRadius: 16))
                 }
             }.foregroundColor(SC.ink)
