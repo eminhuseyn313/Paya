@@ -35,8 +35,8 @@ struct ExerciseLibraryView: View {
             VStack(spacing: 0) {
 
                 Picker("", selection: $byBody) {
-                    Text(Tr.t("List")).tag(false)
-                    Text(Tr.t("Body")).tag(true)
+                    Text(Tr.t("Muscle cards")).tag(false)
+                    Text(Tr.t("Body map")).tag(true)
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 16).padding(.top, 8)

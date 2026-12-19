@@ -333,3 +333,6 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 ## Round 14 — Exercise library, advanced
 - Muscle picker is now colour cards with exercise counts (swipe, snap, auto-centre). Picking a muscle shows only that muscle's exercises as big cards.
 - Big card plays the two database photos (start/end) as a looping fade with progress dots. Real GIFs do not exist in the exercise database; this is the closest. Real GIF/video needs a licensed media set (open item).
+
+## Round 15 — Library: A default + B (body map) as the alternative to the filter
+- Library top switch: "Muscle cards" (A, default) / "Body map" (B). Body map results are now the same big animated cards.
