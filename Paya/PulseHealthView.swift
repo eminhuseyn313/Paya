@@ -179,12 +179,12 @@ struct PulseHealthView: View {
 
                         // Floating tab bar (~96pt) must never cover the last card.
                         ShareCardsRow()
-                        Spacer().frame(height: 120)
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
                 }
                 .scrollDismissesKeyboard(.interactively)
+                .contentMargins(.bottom, 80, for: .scrollContent)   // last card always clear of the tab bar
                 }
             }
             .navigationBarTitleDisplayMode(.inline)

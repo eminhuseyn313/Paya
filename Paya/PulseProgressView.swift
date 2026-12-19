@@ -166,11 +166,11 @@ struct PulseProgressView: View {
 
                         // Tab-bar-safe bottom space.
                         ShareCardsRow()
-                        Spacer().frame(height: 96)
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
                 }
+                .contentMargins(.bottom, 80, for: .scrollContent)   // last card always clear of the tab bar
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
