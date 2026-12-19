@@ -329,3 +329,7 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Live workout (B): rest card more compact (smaller buttons, thin bar); est. 1RM and heart rate only on the last done set; RPE only on the last set (already).
 - Exercise library: swipe muscle bar + "Big cards / Compact list" toggle; big card = large picture per exercise.
 - Home scroll has bottom margin for the tab bar.
+
+## Round 14 — Exercise library, advanced
+- Muscle picker is now colour cards with exercise counts (swipe, snap, auto-centre). Picking a muscle shows only that muscle's exercises as big cards.
+- Big card plays the two database photos (start/end) as a looping fade with progress dots. Real GIFs do not exist in the exercise database; this is the closest. Real GIF/video needs a licensed media set (open item).

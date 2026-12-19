@@ -13,6 +13,7 @@ struct ExerciseLibraryView: View {
     @State private var prefetchedThumbnailURLs: Set<URL> = []
     @State private var byBody = false
     @AppStorage("paya_library_big_cards") private var bigCards = true
+    @State private var muscleCounts: [String: Int] = [:]
 
     func recomputeResults() {
         recomputeTask?.cancel()
@@ -59,7 +60,7 @@ struct ExerciseLibraryView: View {
                     .padding(.bottom, 4)
 
                 // Swipe left / right to pick the muscle, then browse its exercises below.
-                MuscleSwipeBar(muscles: db.allMuscles, selected: $filter.muscle)
+                MuscleSwipeBar(muscles: db.allMuscles, selected: $filter.muscle, counts: muscleCounts)
                     .padding(.bottom, 4)
 
                 Picker("", selection: $bigCards) {
@@ -160,6 +161,14 @@ struct ExerciseLibraryView: View {
         .onAppear {
                     db.loadIfNeeded()
                     recomputeResults()
+                }
+                .task {
+                    var c: [String: Int] = [:]
+                    for m in db.allMuscles {
+                        var f = ExerciseDatabase.Filter(); f.muscle = m
+                        c[m] = db.filtered(f).count
+                    }
+                    muscleCounts = c
                 }
                 .onChange(of: filter) { _, _ in
                     recomputeResults()
@@ -485,6 +494,7 @@ struct LibraryEmptyState: View {
 struct MuscleSwipeBar: View {
     let muscles: [String]
     @Binding var selected: String?
+    var counts: [String: Int] = [:]
 
     private func icon(_ m: String) -> String {
         let k = m.lowercased()
@@ -497,23 +507,46 @@ struct MuscleSwipeBar: View {
         return "figure.mixed.cardio"
     }
 
-    private func tile(_ title: String, _ symbol: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+    /// Each muscle gets its own colour so the cards are easy to tell apart at a glance.
+    private func tint(_ m: String) -> Color {
+        let k = m.lowercased()
+        if k.contains("chest") || k.contains("pector") { return Pulse.vitals }
+        if k.contains("shoulder") || k.contains("delt") { return Pulse.energy }
+        if k.contains("bicep") || k.contains("tricep") || k.contains("forearm") { return Pulse.ai }
+        if k.contains("quad") || k.contains("ham") || k.contains("glute") || k.contains("calf") || k.contains("calves") { return Pulse.nutrition }
+        if k.contains("ab") || k.contains("core") { return Pulse.warning }
+        return Pulse.hydration
+    }
+
+    private func card(_ title: String, _ symbol: String, count: Int?, color: Color, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button(action: { Haptics.select(); action() }) {
-            VStack(spacing: 6) {
-                ZStack {
-                    Circle().fill(isOn ? Pulse.ai.opacity(0.25) : Pulse.surfaceFallback)
-                    Circle().stroke(isOn ? Pulse.ai : Color.clear, lineWidth: 2)
-                    Image(systemName: symbol)
-                        .font(.pulse(size: 22, weight: .semibold))
-                        .foregroundColor(isOn ? Pulse.aiText : Pulse.textSecondary)
-                }
-                .frame(width: 60, height: 60)
+            VStack(alignment: .leading, spacing: 8) {
+                Image(systemName: symbol)
+                    .font(.pulse(size: 24, weight: .semibold))
+                    .foregroundColor(isOn ? Pulse.onFill : color)
+                Spacer(minLength: 0)
                 Text(verbatim: title)
-                    .font(.pulse(size: 13, weight: .semibold))
-                    .foregroundColor(isOn ? Pulse.textPrimary : Pulse.textSecondary)
+                    .font(.pulse(size: 16, weight: .bold, design: .rounded))
+                    .foregroundColor(isOn ? Pulse.onFill : Pulse.textPrimary)
                     .lineLimit(1).minimumScaleFactor(0.7)
+                if let count {
+                    Text(verbatim: "\(count)")
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(isOn ? Pulse.onFill.opacity(0.7) : Pulse.textSecondary)
+                }
             }
-            .frame(width: 76, minHeight: 44)
+            .padding(12)
+            .frame(width: 116, height: 112, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(isOn ? AnyShapeStyle(color) : AnyShapeStyle(color.opacity(0.14)))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .stroke(color.opacity(isOn ? 0 : 0.35), lineWidth: 1)
+            )
+            .scaleEffect(isOn ? 1.0 : 0.96)
+            .animation(.spring(response: 0.3, dampingFraction: 0.75), value: isOn)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: title))
@@ -523,11 +556,11 @@ struct MuscleSwipeBar: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: 8) {
-                    tile(Tr.t("All"), "square.grid.2x2", isOn: selected == nil) { selected = nil }
+                LazyHStack(spacing: 10) {
+                    card(Tr.t("All"), "square.grid.2x2", count: nil, color: Pulse.textSecondary, isOn: selected == nil) { selected = nil }
                         .id("all")
                     ForEach(muscles, id: \.self) { m in
-                        tile(Tr.t(m.capitalized), icon(m), isOn: selected == m) { selected = m }
+                        card(Tr.t(m.capitalized), icon(m), count: counts[m], color: tint(m), isOn: selected == m) { selected = m }
                             .id(m)
                     }
                 }
@@ -545,19 +578,47 @@ struct MuscleSwipeBar: View {
 struct ExerciseBigCard: View {
     let exercise: Exercise
     var onTap: () -> Void
+    @State private var frame = 0
+    private let ticker = Timer.publish(every: 0.9, on: .main, in: .common).autoconnect()
+
+    /// The exercise database has two photos per move (start and end position).
+    /// Fading between them every ~1 s shows the movement. They are photos, not a real GIF.
+    private var urls: [URL] { Array(exercise.imageURLs.prefix(2)) }
+
+    @ViewBuilder private var demo: some View {
+        ZStack {
+            if urls.isEmpty {
+                CachedAsyncImage(url: nil, contentMode: .fill, targetSize: CGSize(width: 800, height: 500),
+                                 localAssetName: exercise.localIllustrationAssetName)
+            } else {
+                ForEach(Array(urls.enumerated()), id: \.offset) { i, u in
+                    CachedAsyncImage(url: u, contentMode: .fill, targetSize: CGSize(width: 800, height: 500))
+                        .opacity(i == frame % urls.count ? 1 : 0)
+                }
+            }
+            if urls.count > 1 {
+                VStack {
+                    Spacer()
+                    HStack(spacing: 5) {
+                        ForEach(0..<urls.count, id: \.self) { i in
+                            Capsule().fill(Color.white.opacity(i == frame % urls.count ? 0.95 : 0.35))
+                                .frame(width: i == frame % urls.count ? 18 : 6, height: 6)
+                        }
+                    }
+                    .padding(.bottom, 10)
+                }
+            }
+        }
+        .animation(.easeInOut(duration: 0.35), value: frame)
+    }
 
     var body: some View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 0) {
-                CachedAsyncImage(
-                    url: exercise.thumbnailURL,
-                    contentMode: .fill,
-                    targetSize: CGSize(width: 800, height: 500),
-                    localAssetName: exercise.localIllustrationAssetName
-                )
-                .frame(maxWidth: .infinity)
-                .frame(height: 190)
-                .clipped()
+                demo
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 230)
+                    .clipped()
 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 6) {
@@ -592,5 +653,6 @@ struct ExerciseBigCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .onReceive(ticker) { _ in if urls.count > 1 { frame += 1 } }
     }
 }
