@@ -58,10 +58,15 @@ extension TrainViewModel {
         if let cached = coachHistoryCache[ex.id] { return cached }
         var h = CoachHistory()
         if let context = coachContext {
-            let id = ex.id, name = ex.name
-            let descriptor = FetchDescriptor<ExerciseLog>(
-                predicate: #Predicate<ExerciseLog> { $0.exerciseId == id || $0.exerciseName == name })
-            for log in (try? context.fetch(descriptor)) ?? [] {
+            let id = ex.id
+            let wanted = TrainViewModel.normalizeExerciseName(ex.name)
+            let pid = ActiveProfile.id
+            // Profile-scoped sessions, matched by id OR similar name (Butterfly = Pec Deck).
+            let sDescriptor = FetchDescriptor<TrainingSession>(
+                predicate: #Predicate<TrainingSession> { $0.isCompleted && $0.profileId == pid })
+            let logs = ((try? context.fetch(sDescriptor)) ?? []).flatMap { $0.exercises }
+                .filter { $0.exerciseId == id || TrainViewModel.normalizeExerciseName($0.exerciseName) == wanted }
+            for log in logs {
                 for s in log.sets where s.isCompleted && !s.isWarmUp && s.reps > 0 {
                     h.hasHistory = true
                     let r = UnilateralFlow.progressionReps(left: s.reps, right: s.repsRight)

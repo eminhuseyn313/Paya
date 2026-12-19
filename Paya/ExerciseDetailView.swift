@@ -303,8 +303,9 @@ struct ExerciseDetailView: View {
 
     private func loadHistory() {
         let exerciseName = exercise.name
+        let pid = ActiveProfile.id
         let descriptor = FetchDescriptor<TrainingSession>(
-            predicate: #Predicate<TrainingSession> { $0.isCompleted },
+            predicate: #Predicate<TrainingSession> { $0.isCompleted && $0.profileId == pid },
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
         guard let sessions = try? modelContext.fetch(descriptor) else { return }

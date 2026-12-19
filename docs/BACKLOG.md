@@ -318,3 +318,8 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - "Hərəkət 13/13" showed the position of the opened exercise, not progress. Now `LiveProgress.position` = finished exercises (+1 while current is open). "Then: X" now names the next unfinished exercise AFTER the current one (before: always the first unfinished in the whole list, so EZ Bar Curl showed at 8/8 and 13/13).
 - Home resume mismatch (banner "II" vs button "III gün"): both read the same label, so the difference is likely in the translated text; not confirmed, needs a screenshot with the English UI.
 - Live rest screen: 3 mocks (X thin bar, Y compact summary, Z bottom sheet) waiting for the owner's pick.
+
+## Round 12 — Open items closed
+- Profile filter added to exercise PR + exercise detail history. Coach history now profile-scoped and matches id OR similar name.
+- Mock page now labels every choice A/B/C (AI card, rest screen, muscle picker).
+- Home resume mismatch ("II" vs "III gün"): both texts read `activeSessionLabel` in code and "III gün" is not in the string catalog, so cause is not found from code; needs a screenshot.
