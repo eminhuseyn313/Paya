@@ -515,7 +515,7 @@ struct LoggedMealsCard: View {
                                     .multilineTextAlignment(.leading)
                                     .lineLimit(2)
                                     .fixedSize(horizontal: false, vertical: true)
-                                Text("\(meal.name) · \(meal.loggedAt.formatted(date: .omitted, time: .shortened))")
+                                Text(verbatim: "\(Tr.t(meal.name)) · \(meal.loggedAt.formatted(date: .omitted, time: .shortened))")
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                 MealMacroLine(meal: meal)
@@ -589,7 +589,7 @@ struct MealNutrientDetailView: View {
                         Text(meal.food)
                             .font(.title3.weight(.bold))
                         HStack(spacing: 8) {
-                            Text(meal.name)
+                            Text(verbatim: Tr.t(meal.name))
                                 .font(.pulse(.caption))
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
@@ -892,7 +892,7 @@ struct FoodSearchSheet: View {
                                                 dismiss()
                                             } label: {
                                                 VStack(alignment: .leading, spacing: 4) {
-                                                    Text(meal.name)
+                                                    Text(verbatim: Tr.t(meal.name))
                                                         .font(.pulse(size: 15, weight: .semibold))
                                                         .foregroundColor(Pulse.textPrimary)
                                                     Text(nutritionMacroText(protein: meal.protein, calories: meal.calories))
@@ -1436,24 +1436,32 @@ struct DrinkQuickCard: View {
 struct MealMacroLine: View {
     let meal: MealLog
     var body: some View {
-        HStack(spacing: 14) {
+        // Compact "P 31 · F 21 · C 48" with a coloured dot each; calories sit on the right.
+        // May use two lines: nothing is cut or scaled down.
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            HStack(spacing: 10) {
+                macro(Tr.t("P"), Int(meal.protein), Pulse.nutrition)
+                if meal.carbsG > 0 || meal.fatG > 0 {
+                    macro(Tr.t("F"), Int(meal.fatG), Pulse.energy)
+                    macro(Tr.t("C"), Int(meal.carbsG), Pulse.hydration)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 6)
             if meal.calories > 0 {
                 Text(Tr.f("%lld kcal", Int(meal.calories)))
                     .font(.pulse(size: 14, weight: .bold)).foregroundColor(Pulse.textPrimary)
-            }
-            macro(Int(meal.protein), Tr.t("protein"), Pulse.nutrition)
-            if meal.carbsG > 0 || meal.fatG > 0 {
-                macro(Int(meal.carbsG), Tr.t("carbs"), Pulse.textSecondary)
-                macro(Int(meal.fatG), Tr.t("fat"), Pulse.textSecondary)
+                    .lineLimit(1)
             }
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(Tr.t("protein")) \(Int(meal.protein)) g, \(Tr.t("fat")) \(Int(meal.fatG)) g, \(Tr.t("carbs")) \(Int(meal.carbsG)) g, \(Int(meal.calories)) kcal"))
     }
-    private func macro(_ g: Int, _ label: String, _ tint: Color) -> some View {
+    private func macro(_ letter: String, _ g: Int, _ tint: Color) -> some View {
         HStack(spacing: 4) {
-            Circle().fill(tint).frame(width: 6, height: 6)
-            Text("\(g) g \(label)").font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+            Circle().fill(tint).frame(width: 7, height: 7)
+            Text(verbatim: "\(letter) \(g)").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                .lineLimit(1)
         }
     }
 }

@@ -319,13 +319,18 @@ struct DailyCoachCard: View {
     /// Where the note came from (small, quiet) and a compact refresh. The big button only shows
     /// when AI is off, because then it is the one thing to do.
     private var footerRow: some View {
-        HStack(spacing: 8) {
-            Image(systemName: message?.source == "ai" ? "sparkles" : "lock.shield")
-                .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
-            Text(verbatim: statusText)
-                .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 4)
+        // The source label gets its own full-width line; the refresh button sits below it,
+        // so the label is never cut by the button.
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: message?.source == "ai" ? "sparkles" : "lock.shield")
+                    .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                    .padding(.top, 2)
+                Text(verbatim: statusText)
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
             if aiOn || onDevice {
                 Button { heroTapped() } label: {
                     HStack(spacing: 6) {
