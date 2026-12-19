@@ -220,7 +220,7 @@ struct PulseDashboardView: View {
                                 if brief.status.showsHero {
                                     MorningBriefHeroCard { showMorningBrief = true }
                                 } else {
-                                    DailyCoachCard()
+                                    DailyCoachCard(holdBack: flareNeeded)
                                 }
                             }
                         }

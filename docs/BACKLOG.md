@@ -306,3 +306,10 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Home "Bugünkü rəy" card: new look = headline, ring row of yesterday (sleep/steps/water/protein), "Do this today" accent block, compact footer. Old card was only text boxes, so it looked the same.
 - Exercise history views (PR, detail, history sheet, SmartProgramEngine) matched by exact name only; now use the same normalized-name match as the prefill (Butterfly = Pec Deck, DB = Dumbbell). `normalizeExerciseName` is now nonisolated.
 - Known, NOT done: full screen-by-screen visual audit (needs a build/screenshots); profile filter missing in ExerciseCardView/ExerciseDetailView history queries; CoachFeedbackBridge history matches id/exact name only.
+
+## Round 10 — Home fixes from screenshot (Dec 19)
+- AI card: rings + "Do this today" now also in the embedded card (Morning Brief); AI quota line only shows when 10 or fewer messages are left.
+- AI card never says "ready for a good day" while Home's flare card says go easy (Home passes holdBack).
+- Duplicate resume: the top "In progress" bar is hidden on Home (Home has its own Resume button).
+- Mocks for 3 AI card looks (A rings, B day plan, C big number) + muscle-picker exercise list (swipe chips + list/card toggle) published as a page for the owner to pick.
+- NOT done yet: build the picked card look; build the muscle picker (waiting for pick); tab-bar overlap sweep (cannot see it here; needs screenshots); profile filter in two history queries; coach history exact-name match.

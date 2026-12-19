@@ -298,7 +298,7 @@ struct ContentView: View {
             // The session bar sits ABOVE the tabs in a VStack, so tab content starts
             // below it (an overlay slid over the first card on every tab).
             VStack(spacing: 0) {
-                if appState.isSessionActive && selectedTab != 1 {
+                if appState.isSessionActive && selectedTab != 1 && selectedTab != 0 {   // Home has its own Resume button
                     FloatingSessionBar(
                         appState: state,
                         selectedTab: $selectedTab

@@ -138,6 +138,8 @@ struct DailyCoachCard: View {
     @State private var showTest = false
     @State private var showBrief = false
     @State private var vitals: [Vital] = []
+    /// Home passes true when its flare card says to go easy, so this card never says "ready for a good day" next to it.
+    var holdBack = false
     @State private var pending: Pending = .refresh
     @State private var asked: DailyCoachQuestion?
     @State private var answer: String?
@@ -288,14 +290,14 @@ struct DailyCoachCard: View {
                 .font(.pulse(size: 24, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-            if !embedded && !vitals.isEmpty {
+            if !vitals.isEmpty {
                 HStack(alignment: .top, spacing: 4) {
                     ForEach(vitals.prefix(4)) { vitalTile($0) }
                 }
                 .padding(.vertical, 12).padding(.horizontal, 6)
                 .background(Pulse.textPrimary.opacity(0.05), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
-            if !embedded {
+            do {
                 HStack(alignment: .top, spacing: 12) {
                     Capsule().fill(Pulse.ai).frame(width: 4)
                     VStack(alignment: .leading, spacing: 4) {
@@ -393,7 +395,10 @@ struct DailyCoachCard: View {
         guard aiOn else { return Tr.t("Rule-based (private, offline)") }
         var s = Tr.t("AI feedback")
         if model.autoDaily && PurchaseManager.shared.isPro { s += " · " + Tr.t("automatic each day") }
-        return s + " · " + Tr.f("%lld of %lld AI messages left this month", AIQuota.shared.remaining, AIQuota.shared.limit)
+        if AIQuota.shared.remaining <= 10 {
+            s += " · " + Tr.f("%lld of %lld AI messages left this month", AIQuota.shared.remaining, AIQuota.shared.limit)
+        }
+        return s
     }
 
     private func heroTapped() {
@@ -529,11 +534,15 @@ struct DailyCoachCard: View {
 
     private func load() async {
         guard model.isOn else { return }
-        let s = await DailyCoachService.buildSummary(context: modelContext, appState: appState)
+        var s = await DailyCoachService.buildSummary(context: modelContext, appState: appState)
+        if holdBack { s.flareDay = true }
         let r = DailyCoachTemplates.daily(s, tr: Tr.t)
         rules = r
         vitals = Self.makeVitals(s)
-        if let cached = DailyCoachStore.load("daily"), cached.source == "ai", aiOn || onDevice { message = cached } else { message = r }
+        if var cached = DailyCoachStore.load("daily"), cached.source == "ai", aiOn || onDevice {
+            if holdBack { cached.headline = r.headline }   // keep it consistent with the flare card
+            message = cached
+        } else { message = r }
         thumb = DailyCoachStore.feedback()
         // Automatic daily AI feedback: only when the person switched it on, and only for Pro people.
         if message?.source != "ai", aiOn, model.autoDaily, PurchaseManager.shared.isPro, SupabaseClient.shared.isSignedIn,
