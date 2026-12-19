@@ -129,7 +129,7 @@ struct LiveDock: View {
     }
 
     private var nextExerciseNeedingWork: ExerciseDefinition? {
-        visible.first { $0.id != activeId && vm.exerciseStates[$0.id]?.allSetsCompleted != true }
+        LiveProgress.next(vm: vm, visible: visible, activeId: activeId)
     }
 
     var body: some View {
@@ -488,7 +488,7 @@ struct ExerciseCounterChip: View {
     }
 
     var body: some View {
-        let index = (visible.firstIndex { $0.id == activeId } ?? 0) + 1
+        let index = LiveProgress.position(vm: vm, visible: visible, activeId: activeId)
         Button(action: action) {
             HStack(spacing: 6) {
                 ZStack {
@@ -598,5 +598,27 @@ struct PulseSlimExerciseRow: View {
         }
         .buttonStyle(PulsePress())
         .accessibilityLabel(Tr.exercise(exercise.name))
+    }
+}
+
+/// One source of truth for "where am I" in a live workout, so the counter shows real progress
+/// (exercises finished) and "Then:" names the exercise that really comes next.
+enum LiveProgress {
+    /// Finished exercises, plus the current one while it is still open. Never jumps to 13/13
+    /// just because the last exercise in the list was opened first.
+    @MainActor static func position(vm: TrainViewModel, visible: [ExerciseDefinition], activeId: String?) -> Int {
+        let done = visible.filter { vm.exerciseStates[$0.id]?.allSetsCompleted == true }.count
+        let activeOpen = visible.contains { $0.id == activeId && vm.exerciseStates[$0.id]?.allSetsCompleted != true }
+        return min(max(1, done + (activeOpen ? 1 : 0)), max(1, visible.count))
+    }
+
+    /// First unfinished exercise AFTER the active one in list order; if none, the first unfinished before it.
+    @MainActor static func next(vm: TrainViewModel, visible: [ExerciseDefinition], activeId: String?) -> ExerciseDefinition? {
+        let open = { (e: ExerciseDefinition) in e.id != activeId && vm.exerciseStates[e.id]?.allSetsCompleted != true }
+        if let i = visible.firstIndex(where: { $0.id == activeId }) {
+            if let after = visible[(i + 1)...].first(where: open) { return after }
+            return visible[..<i].first(where: open)
+        }
+        return visible.first(where: open)
     }
 }

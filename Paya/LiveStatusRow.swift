@@ -14,8 +14,8 @@ struct LiveStatusRow: View {
     private var hr: LiveHRManager { .shared }
 
     var body: some View {
-        let index = (visible.firstIndex { $0.id == activeId } ?? 0) + 1
-        let next = visible.first { $0.id != activeId && vm.exerciseStates[$0.id]?.allSetsCompleted != true }
+        let index = LiveProgress.position(vm: vm, visible: visible, activeId: activeId)
+        let next = LiveProgress.next(vm: vm, visible: visible, activeId: activeId)
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Image(systemName: "heart.fill")

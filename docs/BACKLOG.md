@@ -313,3 +313,8 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Duplicate resume: the top "In progress" bar is hidden on Home (Home has its own Resume button).
 - Mocks for 3 AI card looks (A rings, B day plan, C big number) + muscle-picker exercise list (swipe chips + list/card toggle) published as a page for the owner to pick.
 - NOT done yet: build the picked card look; build the muscle picker (waiting for pick); tab-bar overlap sweep (cannot see it here; needs screenshots); profile filter in two history queries; coach history exact-name match.
+
+## Round 11 — Live workout counter bug
+- "Hərəkət 13/13" showed the position of the opened exercise, not progress. Now `LiveProgress.position` = finished exercises (+1 while current is open). "Then: X" now names the next unfinished exercise AFTER the current one (before: always the first unfinished in the whole list, so EZ Bar Curl showed at 8/8 and 13/13).
+- Home resume mismatch (banner "II" vs button "III gün"): both read the same label, so the difference is likely in the translated text; not confirmed, needs a screenshot with the English UI.
+- Live rest screen: 3 mocks (X thin bar, Y compact summary, Z bottom sheet) waiting for the owner's pick.
