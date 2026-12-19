@@ -10,6 +10,7 @@ struct MonthWrappedCard: View {
     @State private var monthOffset = 0          // 0 = this month, -1 = last month ...
     @State private var filterCode: String? = nil
     @State private var days: [DaySnapshot] = []
+    @State private var showStory = false
 
     private var cal: Calendar { Calendar.current }
 
@@ -97,7 +98,7 @@ struct MonthWrappedCard: View {
                     .font(.pulse(size: 15, weight: .bold, design: .rounded))
                     .foregroundColor(Pulse.textPrimary)
                 Spacer()
-                ShareLink(item: shareText) {
+                Button { showStory = true } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "square.and.arrow.up")
                         Text(Tr.t("Share"))
@@ -173,6 +174,9 @@ struct MonthWrappedCard: View {
             .foregroundColor(Pulse.textSecondary)
 
             storyHeader
+                .sheet(isPresented: $showStory) {
+                    MonthStoryView(sessions: sessions, monthStart: monthStart, shareText: shareText)
+                }
 
             bubbleGrid
 

@@ -13,8 +13,28 @@ nonisolated enum Tr {
         return .main
     }
     static func t(_ key: String) -> String {
-        bundle.localizedString(forKey: key, value: key, table: nil)
+        let out = bundle.localizedString(forKey: key, value: key, table: nil)
+        #if DEBUG
+        noteMissing(key, result: out)
+        #endif
+        return out
     }
+
+    #if DEBUG
+    /// Debug builds only: when the app language is not English and a string comes back unchanged,
+    /// print it once ("L10N MISSING"). Filter the Xcode console on that to find English leaks.
+    /// Exercise names, numbers and one-word proper names are skipped on purpose.
+    nonisolated(unsafe) private static var reported = Set<String>()
+    private static func noteMissing(_ key: String, result: String) {
+        let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+        let effective = lang == "system" ? (Locale.preferredLanguages.first ?? "en") : lang
+        guard !effective.hasPrefix("en"), result == key, key.count > 3,
+              key.contains(" ") || key.first?.isUppercase == true,
+              !reported.contains(key) else { return }
+        reported.insert(key)
+        print("L10N MISSING [\(effective)]: \(key)")
+    }
+    #endif
     /// Display-only exercise name: translated when Localizable has an entry, else the English
     /// seed name. Never use the result as a data key (history matches on the English name).
     static func exercise(_ name: String) -> String { t(name) }

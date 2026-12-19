@@ -345,3 +345,19 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Resume mismatch (item 1): both Home button and top bar now format the day name the same way (`DayText.name`). Cause is not proven; if it still differs, send a screenshot.
 - Not done (need outside input): real GIFs (source), real-wrist watch test, breathing during a set, Apple Intelligence Azerbaijani check on phone, server reachability test, Facebook App ID, RLS (waiting for the check result), full UI sweep (screenshots).
 - TR/RU: 740 strings added since build 51 have Azerbaijani only; the app shows English for them in TR/RU. Not translated yet.
+
+## Round 18 — Dec 19 brief (P0 → P1 → P2)
+P0
+- Duplicate sessions: re-entry guard in `completeSession`, single-flight + re-check in the Apple Fitness import, backup import skips near-duplicates, new `SessionDedup` clean-up at app start (keeps the session with most completed sets). Cloud copies are not removed (sync has no delete).
+- Calories: target = burn + goal offset (cut −500, muscle +350, strength +150). Shows eaten / target / to go. Gain goals never told to eat lighter.
+- Azerbaijani number order fixed (10 strings, positional). "Left side"/"Right side" separate from "Left" (Qalan).
+- One shared `TodayState` (Home, Health, flare card, AI card agree; flare day = whole AI message is rules-based).
+- Nutrients: "no data" instead of 0%; incomplete rows never shown as low.
+- Live workout: readiness cut limited to one plate step, history refilled when adding/swapping, coach line weight × reps, 1RM for reps 1–15, compact rest pill.
+P1
+- Month calendar (Other chip, one PR per lift per day), library (muscle placeholders, Recommended badge, translated values), Workout tools sheet, Home AI card footer, compact meal macros "P · F · C", tab bar bottom margins, localisation gap fill (az/tr/ru) + DEBUG missing-string log.
+P2
+- Month story (`MonthStoryView`): 5 slides (cover, calendar by volume with streak, strongest moment with +kg, muscle ranking, next-month goal stepper), rarity badge from the user's own months, honest weight comparison, per-slide PNG share, optional Instagram Stories, text share kept.
+Open / not verified
+- Nothing compiled here. Needs phone check: tab bar margins, rest pill, TodayState, dedup on real data, auto-collapse of finished exercise, month story look.
+- Not done: flare card merged into AI card, meal slot enum, template micros from food DB, TR/RU for the 740 older strings, real GIFs, watch/sensor tests, sticker (transparent) export, RLS (needs "go"), TestFlight (needs "go"), Facebook App ID.
