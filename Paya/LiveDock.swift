@@ -306,10 +306,10 @@ struct LiveDock: View {
         let skipIsQuiet = (advice != nil && !ready && !overdue)
         let stateIcon = ready ? "checkmark.circle.fill" : (overdue ? "clock.badge.exclamationmark" : "clock")
         let stateColor: Color = ready ? Pulse.positive : (overdue ? Pulse.warning : Pulse.textPrimary)
-        return VStack(spacing: 8) {
+        return VStack(spacing: 6) {
             HStack(alignment: .center, spacing: 10) {
                 Text(String(format: "%d:%02d", mins, secs))
-                    .font(.pulse(.timer))
+                    .font(.pulse(size: 34, weight: .bold, design: .rounded)).monospacedDigit()
                     .foregroundColor(ready ? Pulse.positive : Pulse.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -334,7 +334,7 @@ struct LiveDock: View {
                             .animation(.linear(duration: 1), value: rest.secondsRemaining)
                     }
                 }
-                .frame(height: 8)
+                .frame(height: 5)
             }
 
             HStack(spacing: 8) {
@@ -365,7 +365,7 @@ struct LiveDock: View {
                     Text(ready ? "Start set" : "Skip rest")
                         .font(.pulse(size: 17, weight: .bold))
                         .foregroundColor(skipIsQuiet ? Pulse.textPrimary : Pulse.onFill)
-                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .frame(maxWidth: .infinity, minHeight: 46)
                         .background(skipIsQuiet ? Pulse.surfaceFallback : tint)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .overlay(
@@ -384,7 +384,7 @@ struct LiveDock: View {
                 .font(.pulse(size: 17, weight: .bold))
                 .monospacedDigit()
                 .foregroundColor(Pulse.textPrimary)
-                .frame(width: 72, height: 52)
+                .frame(width: 64, height: 46)
                 .background(Color.white.opacity(0.08))
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }

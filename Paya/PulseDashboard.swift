@@ -257,6 +257,7 @@ struct PulseDashboardView: View {
                     }
                     .padding(.horizontal, 20)
                 }
+                .contentMargins(.bottom, 20, for: .scrollContent)   // keeps the last card clear of the tab bar
                 // Scroll-edge protection: content scrolls under the status
                 // bar (navigationBarHidden removes the normal opaque nav-bar
                 // backing that would otherwise sit behind it), so without

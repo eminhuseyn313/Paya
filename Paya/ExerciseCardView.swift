@@ -1877,14 +1877,14 @@ struct LiveSetView: View {
                                     .foregroundColor(Pulse.textTertiary)
                             }
                             Spacer(minLength: 4)
-                            if let est = SetStatText.estimatedOneRM(weightKg: setState.weightKg, reps: recordReps, showsWeight: showsWeight && !isAssistedLift, useLbs: useLbs) {
+                            if isLastCompleted || rpeOpen, let est = SetStatText.estimatedOneRM(weightKg: setState.weightKg, reps: recordReps, showsWeight: showsWeight && !isAssistedLift, useLbs: useLbs) {
                                 Text(verbatim: est)
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textSecondary)
                                     .lineLimit(1)
                             }
                         }
-                        if let hr = SetStatText.heartRateLine(peak: setState.peakHR, avg: setState.avgHR) {
+                        if isLastCompleted || rpeOpen, let hr = SetStatText.heartRateLine(peak: setState.peakHR, avg: setState.avgHR) {
                             Text(verbatim: hr)
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)

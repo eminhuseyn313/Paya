@@ -224,13 +224,14 @@ struct DailyCoachCard: View {
 
     // MARK: Summary and hero
 
-    /// One small ring of "yesterday" with a number, so the card is a picture first, text second.
+    /// One row of yesterday: icon, name, a plain number, and a calm status word.
     struct Vital: Identifiable {
         let id: String
         let icon: String
         let label: String
-        let value: String
+        let detail: String
         let progress: Double
+        var good: Bool { progress >= 0.85 }
     }
 
     static func makeVitals(_ s: DailyCoachSummary) -> [Vital] {
@@ -242,76 +243,75 @@ struct DailyCoachCard: View {
         }
         if let h = y["sleepHours"] {
             out.append(Vital(id: "sleep", icon: "moon.zzz.fill", label: Tr.t("Sleep"),
-                             value: trim(h), progress: min(1, h / 8)))
+                             detail: trim(h) + " " + Tr.t("hours"), progress: min(1, h / 7.5)))
         }
         if let st = y["steps"] {
             out.append(Vital(id: "steps", icon: "figure.walk", label: Tr.t("Steps"),
-                             value: st >= 1000 ? trim(st / 1000) + "k" : "\(Int(st))",
-                             progress: min(1, st / 8000)))
+                             detail: (st >= 1000 ? trim(st / 1000) + "k" : "\(Int(st))") + " " + Tr.t("steps"),
+                             progress: min(1, st / 7000)))
         }
         if let w = y["waterMl"] {
             let goal = s.targets["waterTargetMl"] ?? 2000
             out.append(Vital(id: "water", icon: "drop.fill", label: Tr.t("Water"),
-                             value: trim(w / 1000) + "L", progress: min(1, w / max(goal, 1))))
+                             detail: trim(w / 1000) + " L / " + trim(goal / 1000) + " L", progress: min(1, w / max(goal, 1))))
         }
         if let p = y["proteinG"] {
             let goal = s.targets["proteinTargetG"] ?? 100
             out.append(Vital(id: "protein", icon: "fork.knife", label: Tr.t("Protein"),
-                             value: "\(Int(p))g", progress: min(1, p / max(goal, 1))))
+                             detail: "\(Int(p)) g / \(Int(goal)) g", progress: min(1, p / max(goal, 1))))
         }
         return out
     }
 
-    private func vitalTile(_ v: Vital) -> some View {
-        VStack(spacing: 6) {
-            ZStack {
-                Circle().stroke(Pulse.ai.opacity(0.18), lineWidth: 5)
-                Circle().trim(from: 0, to: max(0.04, v.progress))
-                    .stroke(Pulse.ai, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                Image(systemName: v.icon).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText)
+    private func vitalRow(_ v: Vital) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: v.icon)
+                .font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.aiText)
+                .frame(width: 40, height: 40)
+                .background(Pulse.ai.opacity(0.16), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: v.label).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                Text(verbatim: v.detail).font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
             }
-            .frame(width: 46, height: 46)
-            Text(verbatim: v.value)
-                .font(.pulse(size: 15, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
-                .lineLimit(1).minimumScaleFactor(0.7)
-            Text(verbatim: v.label)
-                .font(.pulse(size: 13, weight: .regular)).foregroundColor(Pulse.textSecondary)
-                .lineLimit(1).minimumScaleFactor(0.7)
+            Spacer(minLength: 8)
+            Text(v.good ? Tr.t("Good") : Tr.t("Add more"))
+                .font(.pulse(size: 13, weight: .semibold))
+                .foregroundColor(v.good ? Pulse.positive : Pulse.warning)
+                .padding(.horizontal, 10).padding(.vertical, 5)
+                .background((v.good ? Pulse.positive : Pulse.warning).opacity(0.16), in: Capsule())
         }
-        .frame(maxWidth: .infinity)
+        .frame(minHeight: 52)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(v.label) \(v.value)"))
+        .accessibilityLabel(Text(verbatim: "\(v.label), \(v.detail), \(v.good ? Tr.t("Good") : Tr.t("Add more"))"))
     }
 
     private func summary(_ m: DailyCoachMessage) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 14) {
             Text(verbatim: m.headline)
                 .font(.pulse(size: 24, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             if !vitals.isEmpty {
-                HStack(alignment: .top, spacing: 4) {
-                    ForEach(vitals.prefix(4)) { vitalTile($0) }
-                }
-                .padding(.vertical, 12).padding(.horizontal, 6)
-                .background(Pulse.textPrimary.opacity(0.05), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            }
-            do {
-                HStack(alignment: .top, spacing: 12) {
-                    Capsule().fill(Pulse.ai).frame(width: 4)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Do this today")
-                            .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
-                            .textCase(.uppercase)
-                        Text(verbatim: m.focus)
-                            .font(.pulse(size: 17, weight: .medium))
-                            .foregroundColor(Pulse.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 0) {
+                    ForEach(Array(vitals.prefix(3).enumerated()), id: \.element.id) { idx, v in
+                        if idx > 0 { Divider().overlay(Color.white.opacity(0.06)) }
+                        vitalRow(v)
                     }
                 }
-                .fixedSize(horizontal: false, vertical: true)
             }
+            HStack(alignment: .top, spacing: 12) {
+                Capsule().fill(Pulse.ai).frame(width: 4)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Do this today")
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
+                        .textCase(.uppercase)
+                    Text(verbatim: m.focus)
+                        .font(.pulse(size: 17, weight: .medium))
+                        .foregroundColor(Pulse.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 

@@ -12,6 +12,7 @@ struct ExerciseLibraryView: View {
     @State private var recomputeTask: Task<Void, Never>? = nil
     @State private var prefetchedThumbnailURLs: Set<URL> = []
     @State private var byBody = false
+    @AppStorage("paya_library_big_cards") private var bigCards = true
 
     func recomputeResults() {
         recomputeTask?.cancel()
@@ -55,7 +56,18 @@ struct ExerciseLibraryView: View {
 
                 // Filter chips
                 LibraryFilterChips(filter: $filter, db: db)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, 4)
+
+                // Swipe left / right to pick the muscle, then browse its exercises below.
+                MuscleSwipeBar(muscles: db.allMuscles, selected: $filter.muscle)
+                    .padding(.bottom, 4)
+
+                Picker("", selection: $bigCards) {
+                    Text(Tr.t("Big cards")).tag(true)
+                    Text(Tr.t("Compact list")).tag(false)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 16).padding(.bottom, 6)
 
                 // Header
                 HStack {
@@ -92,10 +104,14 @@ struct ExerciseLibraryView: View {
                     )
                 } else {
                     ScrollView {
-                                            LazyVStack(spacing: 8) {
+                                            LazyVStack(spacing: bigCards ? 14 : 8) {
                                                 ForEach(Array(results.enumerated()), id: \.element.id) { index, exercise in
-                                                    ExerciseRow(exercise: exercise) {
-                                                        selectedExercise = exercise
+                                                    Group {
+                                                        if bigCards {
+                                                            ExerciseBigCard(exercise: exercise) { selectedExercise = exercise }
+                                                        } else {
+                                                            ExerciseRow(exercise: exercise) { selectedExercise = exercise }
+                                                        }
                                                     }
                                                     .onAppear {
                                                         // Prefetch thumbnails for the next 10 rows
@@ -460,5 +476,121 @@ struct LibraryEmptyState: View {
             Spacer()
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+
+// MARK: - Muscle picker (swipe left / right) and big exercise card
+
+struct MuscleSwipeBar: View {
+    let muscles: [String]
+    @Binding var selected: String?
+
+    private func icon(_ m: String) -> String {
+        let k = m.lowercased()
+        if k.contains("chest") || k.contains("pector") { return "figure.strengthtraining.traditional" }
+        if k.contains("shoulder") || k.contains("delt") { return "figure.arms.open" }
+        if k.contains("bicep") || k.contains("tricep") || k.contains("forearm") { return "figure.boxing" }
+        if k.contains("quad") || k.contains("ham") || k.contains("glute") || k.contains("calf") || k.contains("calves") || k.contains("abduct") || k.contains("adduct") { return "figure.run" }
+        if k.contains("ab") || k.contains("core") { return "figure.core.training" }
+        if k.contains("lat") || k.contains("back") || k.contains("trap") { return "figure.rower" }
+        return "figure.mixed.cardio"
+    }
+
+    private func tile(_ title: String, _ symbol: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: { Haptics.select(); action() }) {
+            VStack(spacing: 6) {
+                ZStack {
+                    Circle().fill(isOn ? Pulse.ai.opacity(0.25) : Pulse.surfaceFallback)
+                    Circle().stroke(isOn ? Pulse.ai : Color.clear, lineWidth: 2)
+                    Image(systemName: symbol)
+                        .font(.pulse(size: 22, weight: .semibold))
+                        .foregroundColor(isOn ? Pulse.aiText : Pulse.textSecondary)
+                }
+                .frame(width: 60, height: 60)
+                Text(verbatim: title)
+                    .font(.pulse(size: 13, weight: .semibold))
+                    .foregroundColor(isOn ? Pulse.textPrimary : Pulse.textSecondary)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(width: 76, minHeight: 44)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: title))
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 8) {
+                    tile(Tr.t("All"), "square.grid.2x2", isOn: selected == nil) { selected = nil }
+                        .id("all")
+                    ForEach(muscles, id: \.self) { m in
+                        tile(Tr.t(m.capitalized), icon(m), isOn: selected == m) { selected = m }
+                            .id(m)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.viewAligned)
+            .onChange(of: selected) { _, new in
+                withAnimation { proxy.scrollTo(new ?? "all", anchor: .center) }
+            }
+        }
+    }
+}
+
+struct ExerciseBigCard: View {
+    let exercise: Exercise
+    var onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            VStack(alignment: .leading, spacing: 0) {
+                CachedAsyncImage(
+                    url: exercise.thumbnailURL,
+                    contentMode: .fill,
+                    targetSize: CGSize(width: 800, height: 500),
+                    localAssetName: exercise.localIllustrationAssetName
+                )
+                .frame(maxWidth: .infinity)
+                .frame(height: 190)
+                .clipped()
+
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        if exercise.isRecommended {
+                            Image(systemName: "star.fill").font(.pulse(size: 13)).foregroundColor(Pulse.warning)
+                        }
+                        Text(exercise.name)
+                            .font(.pulse(size: 18, weight: .bold, design: .rounded))
+                            .foregroundColor(Pulse.textPrimary)
+                            .multilineTextAlignment(.leading)
+                            .lineLimit(2)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
+                    }
+                    HStack(spacing: 8) {
+                        Text(exercise.primaryMusclesLabel)
+                            .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+                        if let eq = exercise.equipment {
+                            Text("·").foregroundColor(Pulse.textTertiary)
+                            Text(eq.capitalized)
+                                .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                        LevelBadge(level: exercise.level)
+                    }
+                }
+                .padding(14)
+            }
+            .background(Pulse.surfaceFallback)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }

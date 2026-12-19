@@ -323,3 +323,9 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 - Profile filter added to exercise PR + exercise detail history. Coach history now profile-scoped and matches id OR similar name.
 - Mock page now labels every choice A/B/C (AI card, rest screen, muscle picker).
 - Home resume mismatch ("II" vs "III gün"): both texts read `activeSessionLabel` in code and "III gün" is not in the string catalog, so cause is not found from code; needs a screenshot.
+
+## Round 13 — Owner picks built (AI card B, rest screen B, big exercise cards)
+- AI card B: headline + 3 rows (sleep/steps/water or protein) with Good/Add more + "Do this today" line.
+- Live workout (B): rest card more compact (smaller buttons, thin bar); est. 1RM and heart rate only on the last done set; RPE only on the last set (already).
+- Exercise library: swipe muscle bar + "Big cards / Compact list" toggle; big card = large picture per exercise.
+- Home scroll has bottom margin for the tab bar.
