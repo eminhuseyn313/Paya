@@ -1110,14 +1110,16 @@ class TrainViewModel {
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
 
-        guard let sessions = try? context.fetch(descriptor),
-              let lastSession = sessions.first else { return }
+        let sameDaySessions = (try? context.fetch(descriptor)) ?? []
 
         previousSessionData = [:]
         previousSessionDataByName = [:]
         previousSessionVolume = 0
 
-        for exerciseLog in lastSession.exercises {
+        // No earlier session of this day type must NOT stop the lookup:
+        // the all-history fallback below still finds each exercise's last weights.
+        for exerciseLog in (sameDaySessions.first?.exercises ?? []) {
+            guard let lastSession = sameDaySessions.first else { break }
             let completedSets = exerciseLog.sets.filter { $0.isCompleted }
             guard !completedSets.isEmpty else { continue }
 
@@ -1140,6 +1142,7 @@ class TrainViewModel {
             previousSessionData[exerciseLog.exerciseId] = data
             // Also index by name (lowercased) for cross-ID-format lookups
             previousSessionDataByName[exerciseLog.exerciseName.lowercased()] = data
+            previousSessionDataByName[Self.normalizeExerciseName(exerciseLog.exerciseName)] = data
             previousSessionVolume += data.volume
         }
 
@@ -1233,16 +1236,20 @@ class TrainViewModel {
         context: ModelContext
     ) {
         guard let pid else { return }
-        let cutoff = Calendar.current.date(byAdding: .day, value: -60, to: .now) ?? .now
-        let descriptor = FetchDescriptor<TrainingSession>(
-            predicate: #Predicate { $0.isCompleted == true && $0.profileId == pid && $0.date >= cutoff },
+        // Whole history (newest first, capped), not just 60 days: a weight done
+        // three months ago is still the best starting point.
+        var descriptor = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate { $0.isCompleted == true && $0.profileId == pid },
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
+        descriptor.fetchLimit = 400
         guard let sessions = try? context.fetch(descriptor) else { return }
 
         let needSetExact = Set(exerciseNames.map { $0.lowercased() })
         let needSetNormalized = Set(exerciseNames.map { Self.normalizeExerciseName($0) })
+        let needIds = Set(effectiveExercises.filter { needSetExact.contains($0.name.lowercased()) }.map { $0.id })
         var found = Set<String>()
+        var foundExercises = 0
 
         for session in sessions {
             for exerciseLog in session.exercises {
@@ -1251,6 +1258,7 @@ class TrainViewModel {
                 // Match by exact name OR normalized name (handles DB/Dumbbell, parentheses, etc.)
                 let matchedName = needSetExact.contains(key) ? key
                     : needSetNormalized.contains(normalized) ? normalized
+                    : needIds.contains(exerciseLog.exerciseId) ? key
                     : nil
                 guard matchedName != nil, !found.contains(key), !found.contains(normalized) else { continue }
 
@@ -1275,8 +1283,9 @@ class TrainViewModel {
                 previousSessionDataByName[normalized] = data
                 found.insert(key)
                 found.insert(normalized)
+                foundExercises += 1
             }
-            if found.count >= needSetExact.count { break } // all found
+            if foundExercises >= needSetExact.count { break } // all found
         }
     }
 
