@@ -28,8 +28,19 @@ struct MonthWrappedCard: View {
         inMonth(cal.date(byAdding: .month, value: -1, to: monthStart) ?? monthStart)
     }
 
+    /// Sessions that are not one of the user's program days: Apple Fitness imports, the watch,
+    /// manual logs. They get one neutral colour and their own legend chip ("Other").
+    static let otherCode = "__other__"
+    private static let otherHex = "94A3B8"
+
+    private func isProgramCode(_ code: String) -> Bool { days.contains { $0.code == code } }
+
     private func colorHex(_ code: String) -> String {
-        days.first { $0.code == code }?.colorHex ?? "4A9BFF"
+        days.first { $0.code == code }?.colorHex ?? Self.otherHex
+    }
+
+    private var hasOtherSessions: Bool {
+        !days.isEmpty && thisMonth.contains { !isProgramCode($0.sessionType) }
     }
 
     private var monthTitle: String { monthStart.formatted(.dateTime.month(.wide).year()) }
@@ -47,8 +58,11 @@ struct MonthWrappedCard: View {
 
     private var monthPRCount: Int {
         guard let end = cal.date(byAdding: .month, value: 1, to: monthStart) else { return 0 }
-        return ProgressAnalytics.recentPRs(sessions: sessions, daysBack: 800)
-            .filter { $0.date >= monthStart && $0.date < end }.count
+        // One record per lift per day (weight, 1RM and volume PRs of the same lift on the same
+        // day used to count as three).
+        let events = ProgressAnalytics.recentPRs(sessions: sessions, daysBack: 800)
+            .filter { $0.date >= monthStart && $0.date < end }
+        return Set(events.map { "\($0.exerciseName)|\(cal.startOfDay(for: $0.date).timeIntervalSince1970)" }).count
     }
 
     private var monthVolumeKg: Double {
@@ -162,9 +176,27 @@ struct MonthWrappedCard: View {
 
             bubbleGrid
 
-            if days.count > 1 {
+            if days.count > 1 || hasOtherSessions {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
+                        if hasOtherSessions {
+                            let on = filterCode == Self.otherCode
+                            Button {
+                                filterCode = on ? nil : Self.otherCode
+                                Haptics.select()
+                            } label: {
+                                HStack(spacing: 6) {
+                                    Circle().fill(Color(hex: Self.otherHex)).frame(width: 10, height: 10)
+                                    Text(Tr.t("Other"))
+                                        .font(.pulse(size: 13, weight: .semibold))
+                                }
+                                .foregroundColor(on ? Pulse.textPrimary : Pulse.textSecondary)
+                                .padding(.horizontal, 12)
+                                .frame(minHeight: 44)
+                                .background(on ? Color(hex: Self.otherHex).opacity(0.22) : Pulse.surfaceElevatedFallback)
+                                .clipShape(Capsule())
+                            }
+                        }
                         ForEach(days, id: \.code) { d in
                             let on = filterCode == d.code
                             Button {
@@ -215,7 +247,11 @@ struct MonthWrappedCard: View {
 
     @ViewBuilder
     private func bubble(day: Int?, sessions: [TrainingSession]) -> some View {
-        let filtered = filterCode == nil ? sessions : sessions.filter { $0.sessionType == filterCode }
+        let filtered: [TrainingSession] = {
+            guard let code = filterCode else { return sessions }
+            if code == Self.otherCode { return sessions.filter { !isProgramCode($0.sessionType) } }
+            return sessions.filter { $0.sessionType == code }
+        }()
         ZStack {
             if let day {
                 if let s = filtered.first {

@@ -39,8 +39,9 @@ extension TrainViewModel {
         // Assisted lifts: the working weight is the LEAST help used, and progress means LESS help.
         let top = (isAssisted ? sets.map(\.weight).min() : sets.map(\.weight).max()) ?? 0
         let allCompleted = sets.count >= plannedSets
-        let allHitTop = sets.filter { isAssisted ? $0.weight <= top + 0.001 : $0.weight >= top - 0.001 }
-            .allSatisfy { $0.reps >= repMax }
+        // EVERY working set must reach the top of the range. Checking only the heaviest sets said
+        // "all sets hit the top, add weight" after a 10/6/5 session where only set 1 did.
+        let allHitTop = !sets.isEmpty && sets.allSatisfy { $0.reps >= repMax }
         guard allCompleted && allHitTop else { return (top, false) }
         return (isAssisted ? max(0, top - increment) : top + increment, true)
     }
@@ -75,7 +76,7 @@ extension TrainViewModel {
                 }
             }
         }
-        if previousData(for: ex) != nil { h.hasHistory = true }
+        if previousData(for: ex) != nil || h.bestE1RM > 0 || h.bestReps > 0 { h.hasHistory = true }
         coachHistoryCache[ex.id] = h
         return h
     }
@@ -126,7 +127,8 @@ extension TrainViewModel {
         guard CoachSettings.isEnabled, let st = exerciseStates[exerciseId],
               st.sets.indices.contains(setIndex) else { return }
         coachPublishComment(for: st, setIndex: setIndex)
-        if st.allSetsCompleted { coachBuildSummary(for: st) }
+        // Rebuild on every change once a summary exists, so an extra or edited set is never dropped.
+        if st.allSetsCompleted || coachSummaries[exerciseId] != nil { coachBuildSummary(for: st) }
     }
 
     /// Called when the user un-logs a set (undo / toggle off).
@@ -146,7 +148,7 @@ extension TrainViewModel {
         guard CoachSettings.isEnabled, let st = exerciseStates[exerciseId],
               st.sets.indices.contains(setIndex), st.sets[setIndex].isCompleted else { return }
         coachPublishComment(for: st, setIndex: setIndex)
-        if st.allSetsCompleted { coachBuildSummary(for: st) }
+        if st.allSetsCompleted || coachSummaries[exerciseId] != nil { coachBuildSummary(for: st) }
     }
 
     private func coachPublishComment(for st: ExerciseState, setIndex: Int) {

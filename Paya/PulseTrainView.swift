@@ -51,6 +51,7 @@ struct PulseTrainView: View {
     @State private var hasTodaysMobilityCheckIn = false
     @State private var hasAppeared = false
     @State private var showRetroactiveLog = false
+    @State private var showTools = false
     @State private var showProgramCheckup = false
     @State private var showRoadmap = false
     @State private var showJourney = false
@@ -334,8 +335,9 @@ struct PulseTrainView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        if liveActive {
+                    if liveActive {
+                        // During a workout: only things that belong to THIS workout.
+                        Menu {
                             if appState.flareEngineEnabled {
                                 Button { showFlareToggle = true } label: {
                                     Label(appState.isFlareDay ? "Flare day on" : "Flare day", systemImage: appState.isFlareDay ? "flame.fill" : "flame")
@@ -344,60 +346,25 @@ struct PulseTrainView: View {
                             Button(role: .destructive) { showDiscardConfirm = true } label: {
                                 Label("Discard session", systemImage: "xmark.circle")
                             }
-                            Divider()
-                        }
-                        Button { showJourney = true } label: {
-                            Label("My journey", systemImage: "chart.line.uptrend.xyaxis")
-                        }
-                        Button { showProgramCheckup = true } label: {
-                            Label("Program Check-up", systemImage: "wand.and.stars")
-                        }
-                        Button { showRoadmap = true } label: {
-                            Label("Gym roadmap", systemImage: "map")
-                        }
-                        Divider()
-                        Button { showProgramPicker = true } label: {
-                            Label("Choose a Program", systemImage: "list.clipboard")
-                        }
-                        .disabled(vm?.isSessionActive == true)
-                        Button { showDaysManager = true } label: {
-                            Label("Manage Training Days", systemImage: "calendar.badge.plus")
-                        }
-                        .disabled(vm?.isSessionActive == true)
-                        Button { showSessionEditor = true } label: {
-                            Label("Customize Exercises", systemImage: "slider.horizontal.3")
-                        }
-                        .disabled(vm?.isSessionActive == true)
-                        Button { showTidyDays = true } label: {
-                            Label("Tidy my days", systemImage: "sparkles")
-                        }
-                        .disabled(vm?.isSessionActive == true)
-                        if TidyDaysStore.hasBackup {
-                            Button {
-                                if let vm, TidyDaysStore.undo(vm: vm, context: modelContext) { TidyDaysStore.syncWatch(vm: vm); showTidyToast = false; Haptics.success() }
-                            } label: {
-                                Label("Undo tidy", systemImage: "arrow.uturn.backward")
-                            }
-                            .disabled(vm?.isSessionActive == true)
-                        }
-                        Button { showLibrary = true } label: {
-                            Label("Exercise Library", systemImage: "books.vertical")
-                        }
-                        Divider()
-                        Button { showRetroactiveLog = true } label: {
-                            Label("Log Past Workout", systemImage: "clock.arrow.circlepath")
-                        }
-                        .disabled(vm?.isSessionActive == true)
-                    } label: {
-                        HStack(spacing: 5) {
+                        } label: {
                             Image(systemName: "ellipsis.circle")
                                 .font(.pulse(size: 18, weight: .semibold))
+                                .foregroundColor(Pulse.textPrimary)
+                                .padding(.horizontal, 4)
+                                .frame(minWidth: 44, minHeight: 44)
                         }
-                        .foregroundColor(Pulse.textPrimary)
-                        .padding(.horizontal, 4)
-                        .frame(minWidth: 44, minHeight: 44)
+                        .accessibilityLabel("Workout options")
+                    } else {
+                        // Outside a workout: one sheet with three clear groups instead of a 12-item menu.
+                        Button { showTools = true; Haptics.light() } label: {
+                            Image(systemName: "ellipsis.circle")
+                                .font(.pulse(size: 18, weight: .semibold))
+                                .foregroundColor(Pulse.textPrimary)
+                                .padding(.horizontal, 4)
+                                .frame(minWidth: 44, minHeight: 44)
+                        }
+                        .accessibilityLabel("Workout tools")
                     }
-                    .accessibilityLabel("Program options")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     if appState.flareEngineEnabled && !liveActive {
@@ -539,6 +506,30 @@ struct PulseTrainView: View {
                     }
                     .presentationDetents([.large])
                 }
+            }
+            .sheet(isPresented: $showTools) {
+                TrainToolsSheet(sessionActive: vm?.isSessionActive == true, hasUndoTidy: TidyDaysStore.hasBackup) { tool in
+                    showTools = false
+                    // Let the sheet finish closing before the next one opens.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                        switch tool {
+                        case .chooseProgram: showProgramPicker = true
+                        case .manageDays: showDaysManager = true
+                        case .tidyDays: showTidyDays = true
+                        case .undoTidy:
+                            if let vm, TidyDaysStore.undo(vm: vm, context: modelContext) {
+                                TidyDaysStore.syncWatch(vm: vm); showTidyToast = false; Haptics.success()
+                            }
+                        case .library: showLibrary = true
+                        case .customize: showSessionEditor = true
+                        case .logPast: showRetroactiveLog = true
+                        case .journey: showJourney = true
+                        case .checkup: showProgramCheckup = true
+                        case .roadmap: showRoadmap = true
+                        }
+                    }
+                }
+                .presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $showTrainingCoach) {
                 if let coachProfile {

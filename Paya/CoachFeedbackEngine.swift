@@ -358,7 +358,7 @@ enum CoachFeedbackEngine {
             let weights = Set(sets.map { (($0.weightKg * 100).rounded()) })
             setsLine = weights.count == 1
                 ? "\(w(sets[0].weightKg)) × \(reps)"
-                : sets.map { "\($0.reps)×\(num(s.useLbs ? $0.weightKg * WeightUnit.lbPerKg : $0.weightKg))" }.joined(separator: ", ")
+                : sets.map { "\(w($0.weightKg)) × \($0.reps)" }.joined(separator: ", ")   // "40 kg × 7": weight first, as everywhere else
         case .bodyweight: setsLine = Tr.f("%@ reps", reps)
         case .timed: setsLine = Tr.f("%@ s", reps)
         }
@@ -384,7 +384,7 @@ enum CoachFeedbackEngine {
         var isPR = false
         switch s.measure {
         case .weighted:
-            let eligible = sets.filter { $0.weightKg > 0 && (1...12).contains($0.reps) }
+            let eligible = sets.filter { $0.weightKg > 0 && (1...15).contains($0.reps) }
             if let top = eligible.map({ epley($0.weightKg, $0.reps) }).max() {
                 if s.bestE1RMBefore > 0 {
                     isPR = top > s.bestE1RMBefore + 0.01
@@ -392,6 +392,9 @@ enum CoachFeedbackEngine {
                 } else {
                     bestLine = Tr.f("Best set: est. 1RM %@", w(top))
                 }
+            } else if sets.contains(where: { $0.weightKg > 0 }) {
+                // Never leave the line blank without a reason.
+                bestLine = Tr.t("1RM estimate: needs a set of 15 reps or fewer")
             }
         case .bodyweight, .timed:
             if let top = sets.map(\.reps).max() {
@@ -409,7 +412,8 @@ enum CoachFeedbackEngine {
         // Verdict: one sentence.
         let topW = sets.map(\.weightKg).max() ?? 0
         let prevTopW = s.previousSets.map(\.weightKg).max() ?? 0
-        let hasPrev = !s.previousSets.isEmpty
+        // A recorded best from before counts as "has history" even when the per-set list is empty.
+        let hasPrev = !s.previousSets.isEmpty || s.bestE1RMBefore > 0 || s.bestRepsBefore > 0
         let repsAtTop = sets.filter { $0.weightKg >= topW - 0.001 }.map(\.reps).reduce(0, +)
         let prevRepsAtTop = s.previousSets.filter { $0.weightKg >= prevTopW - 0.001 }.map(\.reps).reduce(0, +)
         var verdict: String

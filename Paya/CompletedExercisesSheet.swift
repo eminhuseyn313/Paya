@@ -67,7 +67,7 @@ struct LiveExercisesSheet: View {
                                 .monospacedDigit()
                             Spacer()
                             if let eta = vm.estimatedTimeRemaining {
-                                Text(verbatim: Tr.f("~%@ remaining", eta))
+                                Text(verbatim: "~" + eta)   // eta already reads "54 min left"
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }

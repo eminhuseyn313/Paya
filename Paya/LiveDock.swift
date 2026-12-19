@@ -107,7 +107,8 @@ struct LiveDock: View {
     var onFinish: () -> Void
     var onAddExercise: () -> Void
 
-    @State var showRestInfo = false
+    /// The person tapped the pill to see the full rest card while the effort (RPE) row is still open.
+    @State private var restExpanded = false
 
     private enum Mode { case start, ready, resting, between, finish }
 
@@ -296,7 +297,72 @@ struct LiveDock: View {
     }
 
     /// Timer + one status word, next set, one message line, then the buttons.
+    /// True while the newest logged set still has no effort rating. The effort buttons sit in the
+    /// list right under that set, so the dock shrinks to a slim pill and never covers them.
+    private var effortRowPending: Bool {
+        guard !vm.isSimpleMode, let ex = activeExercise, let st = vm.exerciseStates[ex.id],
+              let last = st.sets.last(where: { $0.isCompleted }) else { return false }
+        return last.rpe == 0
+    }
+
+    private var completedInActive: Int {
+        guard let ex = activeExercise else { return 0 }
+        return vm.exerciseStates[ex.id]?.completedSetsCount ?? 0
+    }
+
+    @ViewBuilder
     private var restingCard: some View {
+        if effortRowPending && !restExpanded {
+            restingPill
+                .onChange(of: completedInActive) { _, _ in restExpanded = false }
+        } else {
+            restingFullCard
+                .onChange(of: completedInActive) { _, _ in restExpanded = false }
+        }
+    }
+
+    /// 56 pt pill: timer, one status word, skip. Tap anywhere else to open the full card.
+    private var restingPill: some View {
+        let mins = rest.secondsRemaining / 60
+        let secs = rest.secondsRemaining % 60
+        let ready = (SmartRestCoach.shared.isTracking ? SmartRestCoach.shared.advice : nil)?.state == .ready
+        return HStack(spacing: 12) {
+            Button { restExpanded = true; Haptics.light() } label: {
+                HStack(spacing: 10) {
+                    Text(String(format: "%d:%02d", mins, secs))
+                        .font(.pulse(size: 26, weight: .bold, design: .rounded)).monospacedDigit()
+                        .foregroundColor(ready ? Pulse.positive : Pulse.textPrimary)
+                    Text(verbatim: ready ? Tr.t("Ready") : Tr.t("Resting"))
+                        .font(.pulse(size: 15, weight: .semibold))
+                        .foregroundColor(ready ? Pulse.positive : Pulse.textSecondary)
+                    Image(systemName: "chevron.up")
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.textTertiary)
+                    Spacer(minLength: 0)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Tr.t("Show rest details"))
+            Button {
+                SmartRestCoach.shared.userStartedNextSet()
+                rest.skip()
+                Haptics.light()
+            } label: {
+                Text(ready ? "Start set" : "Skip rest")
+                    .font(.pulse(size: 15, weight: .bold))
+                    .foregroundColor(Pulse.onFill)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 44)
+                    .background(ready ? Pulse.positive : color)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .buttonStyle(PulsePress())
+        }
+    }
+
+    private var restingFullCard: some View {
         let mins = rest.secondsRemaining / 60
         let secs = rest.secondsRemaining % 60
         let advice = SmartRestCoach.shared.isTracking ? SmartRestCoach.shared.advice : nil

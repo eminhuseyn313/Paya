@@ -61,7 +61,7 @@ struct ExerciseLibraryView: View {
 
                 // Swipe left / right to pick the muscle, then browse its exercises below.
                 MuscleSwipeBar(muscles: db.allMuscles, selected: $filter.muscle, counts: muscleCounts)
-                    .padding(.bottom, 4)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Picker("", selection: $bigCards) {
                     Text(Tr.t("Big cards")).tag(true)
@@ -77,7 +77,9 @@ struct ExerciseLibraryView: View {
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.criticalText)
                     } else {
-                        Text("\(results.count) exercise\(results.count == 1 ? "" : "s")")
+                        // One count line: "58 exercises · Biceps".
+                        Text(verbatim: filter.muscle.map { Tr.f("%lld exercises · %@", results.count, LibraryText.value($0)) }
+                             ?? Tr.f("%lld exercises", results.count))
                             .font(.pulse(size: 13, weight: .semibold))
                             .foregroundColor(Pulse.textTertiary)
                     }
@@ -194,11 +196,9 @@ struct RecommendedToggleRow: View {
                 Haptics.light()
             } label: {
                 HStack(spacing: 6) {
-                    Image(systemName: db.showOnlyRecommended
-                          ? "star.fill"
-                          : "star")
+                    Image(systemName: db.showOnlyRecommended ? "checkmark.seal.fill" : "checkmark.seal")
                         .font(.pulse(.caption))
-                    Text(db.showOnlyRecommended ? "Recommended only" : "Show all exercises")
+                    Text(db.showOnlyRecommended ? Tr.t("Recommended only") : Tr.t("Show all exercises"))
                         .font(.pulse(size: 13, weight: .semibold))
                 }
                 .foregroundColor(db.showOnlyRecommended ? Pulse.onFill : .primary)
@@ -213,8 +213,8 @@ struct RecommendedToggleRow: View {
 
             if db.isLoaded {
                 Text(db.showOnlyRecommended
-                     ? "\(db.recommendedCount) essentials"
-                     : "\(db.totalCuratedCount) total")
+                     ? Tr.f("%lld essentials", db.recommendedCount)
+                     : Tr.f("%lld total", db.totalCuratedCount))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
@@ -261,53 +261,53 @@ struct LibraryFilterChips: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 Menu {
-                    Button("All muscles") { filter.muscle = nil }
+                    Button(Tr.t("All muscles")) { filter.muscle = nil }
                     Divider()
                     ForEach(db.allMuscles, id: \.self) { muscle in
-                        Button(muscle.capitalized) { filter.muscle = muscle }
+                        Button(LibraryText.value(muscle)) { filter.muscle = muscle }
                     }
                 } label: {
                     ChipLabel(
-                        text: filter.muscle?.capitalized ?? "Muscle",
+                        text: filter.muscle.map { LibraryText.value($0) } ?? Tr.t("Muscle"),
                         isActive: filter.muscle != nil
                     )
                 }
 
                 Menu {
-                    Button("All equipment") { filter.equipment = nil }
+                    Button(Tr.t("All equipment")) { filter.equipment = nil }
                     Divider()
                     ForEach(db.allEquipment, id: \.self) { eq in
-                        Button(eq.capitalized) { filter.equipment = eq }
+                        Button(LibraryText.value(eq)) { filter.equipment = eq }
                     }
                 } label: {
                     ChipLabel(
-                        text: filter.equipment?.capitalized ?? "Equipment",
+                        text: filter.equipment.map { LibraryText.value($0) } ?? Tr.t("Equipment"),
                         isActive: filter.equipment != nil
                     )
                 }
 
                 Menu {
-                    Button("All levels") { filter.level = nil }
+                    Button(Tr.t("All levels")) { filter.level = nil }
                     Divider()
                     ForEach(db.allLevels, id: \.self) { level in
-                        Button(level.capitalized) { filter.level = level }
+                        Button(LibraryText.value(level)) { filter.level = level }
                     }
                 } label: {
                     ChipLabel(
-                        text: filter.level?.capitalized ?? "Level",
+                        text: filter.level.map { LibraryText.value($0) } ?? Tr.t("Level"),
                         isActive: filter.level != nil
                     )
                 }
 
                 Menu {
-                    Button("All categories") { filter.category = nil }
+                    Button(Tr.t("All categories")) { filter.category = nil }
                     Divider()
                     ForEach(db.allCategories, id: \.self) { cat in
-                        Button(cat.capitalized) { filter.category = cat }
+                        Button(LibraryText.value(cat)) { filter.category = cat }
                     }
                 } label: {
                     ChipLabel(
-                        text: filter.category?.capitalized ?? "Category",
+                        text: filter.category.map { LibraryText.value($0) } ?? Tr.t("Category"),
                         isActive: filter.category != nil
                     )
                 }
@@ -342,27 +342,26 @@ struct ExerciseRow: View {
     let exercise: Exercise
     var isAdded: Bool = false
     var onTap: () -> Void
-    @State private var showMuscles = false
-
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 12) {
-                CachedAsyncImage(
-                                    url: exercise.thumbnailURL,
-                                    contentMode: .fill,
-                                    targetSize: CGSize(width: 60, height: 60),
-                                    localAssetName: exercise.localIllustrationAssetName
-                                )
-                                .frame(width: 60, height: 60)
-                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                Group {
+                    if exercise.thumbnailURL == nil && exercise.localIllustrationAssetName == nil {
+                        MusclePlaceholder(muscle: exercise.primaryMuscles.first ?? "")
+                    } else {
+                        CachedAsyncImage(
+                            url: exercise.thumbnailURL,
+                            contentMode: .fill,
+                            targetSize: CGSize(width: 60, height: 60),
+                            localAssetName: exercise.localIllustrationAssetName
+                        )
+                    }
+                }
+                .frame(width: 60, height: 60)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
 
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 4) {
-                        if exercise.isRecommended {
-                            Image(systemName: "star.fill")
-                                .font(.pulse(.caption))
-                                .foregroundColor(Pulse.warning)
-                        }
+                    HStack(spacing: 6) {
                         Text(exercise.name)
                             .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
@@ -377,8 +376,9 @@ struct ExerciseRow: View {
 
                     HStack(spacing: 4) {
                         LevelBadge(level: exercise.level)
+                        if exercise.isRecommended { RecommendedBadge() }
                         if let eq = exercise.equipment {
-                            Text(eq.capitalized)
+                            Text(LibraryText.value(eq))
                                 .font(.pulse(.caption))
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
@@ -404,19 +404,6 @@ struct ExerciseRow: View {
             .payaCard(padding: 10)
         }
         .buttonStyle(PulsePress())
-        .overlay(alignment: .topTrailing) {
-            Button { showMuscles = true } label: {
-                Image(systemName: "figure.arms.open")
-                    .font(.pulse(.bodySm))
-                    .foregroundColor(Pulse.ai)
-                    .frame(width: 44, height: 44)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Show muscles worked")
-        }
-        .sheet(isPresented: $showMuscles) {
-            ExerciseMuscleSheet(name: exercise.name, muscleGroup: exercise.primaryMuscles.first ?? "")
-        }
     }
 }
 
@@ -433,7 +420,7 @@ struct LevelBadge: View {
     }
 
     var body: some View {
-        Text(level.capitalized)
+        Text(LibraryText.value(level))
             .font(.pulse(size: 13, weight: .bold))
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
@@ -496,27 +483,10 @@ struct MuscleSwipeBar: View {
     @Binding var selected: String?
     var counts: [String: Int] = [:]
 
-    private func icon(_ m: String) -> String {
-        let k = m.lowercased()
-        if k.contains("chest") || k.contains("pector") { return "figure.strengthtraining.traditional" }
-        if k.contains("shoulder") || k.contains("delt") { return "figure.arms.open" }
-        if k.contains("bicep") || k.contains("tricep") || k.contains("forearm") { return "figure.boxing" }
-        if k.contains("quad") || k.contains("ham") || k.contains("glute") || k.contains("calf") || k.contains("calves") || k.contains("abduct") || k.contains("adduct") { return "figure.run" }
-        if k.contains("ab") || k.contains("core") { return "figure.core.training" }
-        if k.contains("lat") || k.contains("back") || k.contains("trap") { return "figure.rower" }
-        return "figure.mixed.cardio"
-    }
+    private func icon(_ m: String) -> String { MuscleStyle.symbol(m) }
 
     /// Each muscle gets its own colour so the cards are easy to tell apart at a glance.
-    private func tint(_ m: String) -> Color {
-        let k = m.lowercased()
-        if k.contains("chest") || k.contains("pector") { return Pulse.vitals }
-        if k.contains("shoulder") || k.contains("delt") { return Pulse.energy }
-        if k.contains("bicep") || k.contains("tricep") || k.contains("forearm") { return Pulse.ai }
-        if k.contains("quad") || k.contains("ham") || k.contains("glute") || k.contains("calf") || k.contains("calves") { return Pulse.nutrition }
-        if k.contains("ab") || k.contains("core") { return Pulse.warning }
-        return Pulse.hydration
-    }
+    private func tint(_ m: String) -> Color { MuscleStyle.tint(m) }
 
     private func card(_ title: String, _ symbol: String, count: Int?, color: Color, isOn: Bool, action: @escaping () -> Void) -> some View {
         Button(action: { Haptics.select(); action() }) {
@@ -560,7 +530,7 @@ struct MuscleSwipeBar: View {
                     card(Tr.t("All"), "square.grid.2x2", count: nil, color: Pulse.textSecondary, isOn: selected == nil) { selected = nil }
                         .id("all")
                     ForEach(muscles, id: \.self) { m in
-                        card(Tr.t(m.capitalized), icon(m), count: counts[m], color: tint(m), isOn: selected == m) { selected = m }
+                        card(LibraryText.value(m), icon(m), count: counts[m], color: tint(m), isOn: selected == m) { selected = m }
                             .id(m)
                     }
                 }
@@ -587,7 +557,9 @@ struct ExerciseBigCard: View {
 
     @ViewBuilder private var demo: some View {
         ZStack {
-            if urls.isEmpty {
+            if urls.isEmpty && exercise.localIllustrationAssetName == nil {
+                MusclePlaceholder(muscle: exercise.primaryMuscles.first ?? "", iconSize: 56)
+            } else if urls.isEmpty {
                 CachedAsyncImage(url: nil, contentMode: .fill, targetSize: CGSize(width: 800, height: 500),
                                  localAssetName: exercise.localIllustrationAssetName)
             } else {
@@ -622,14 +594,12 @@ struct ExerciseBigCard: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 6) {
-                        if exercise.isRecommended {
-                            Image(systemName: "star.fill").font(.pulse(size: 13)).foregroundColor(Pulse.warning)
-                        }
                         Text(exercise.name)
                             .font(.pulse(size: 18, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
                             .multilineTextAlignment(.leading)
                             .lineLimit(2)
+                        if exercise.isRecommended { RecommendedBadge() }
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right")
                             .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
@@ -639,7 +609,7 @@ struct ExerciseBigCard: View {
                             .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
                         if let eq = exercise.equipment {
                             Text("·").foregroundColor(Pulse.textTertiary)
-                            Text(eq.capitalized)
+                            Text(LibraryText.value(eq))
                                 .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
                         }
                         Spacer(minLength: 0)
@@ -654,5 +624,69 @@ struct ExerciseBigCard: View {
         }
         .buttonStyle(.plain)
         .onReceive(ticker) { _ in if urls.count > 1 { frame += 1 } }
+    }
+}
+
+
+// MARK: - Library text (translated values) and silhouette placeholder
+
+/// The exercise database stores level / category / equipment / muscle as raw English words.
+/// Every one of them goes through here so the screen is translated, never half English.
+enum LibraryText {
+    static func value(_ raw: String?) -> String {
+        guard let raw, !raw.isEmpty else { return Tr.t("Unknown") }
+        return Tr.t(raw.capitalized)
+    }
+}
+
+/// One colour and one symbol per muscle group; shared by the swipe cards and the placeholder.
+enum MuscleStyle {
+    static func symbol(_ m: String) -> String {
+        let k = m.lowercased()
+        if k.contains("chest") || k.contains("pector") { return "figure.strengthtraining.traditional" }
+        if k.contains("shoulder") || k.contains("delt") { return "figure.arms.open" }
+        if k.contains("bicep") || k.contains("tricep") || k.contains("forearm") { return "figure.boxing" }
+        if k.contains("quad") || k.contains("ham") || k.contains("glute") || k.contains("calf") || k.contains("calves") || k.contains("abduct") || k.contains("adduct") { return "figure.run" }
+        if k.contains("ab") || k.contains("core") { return "figure.core.training" }
+        if k.contains("lat") || k.contains("back") || k.contains("trap") { return "figure.rower" }
+        return "figure.mixed.cardio"
+    }
+
+    static func tint(_ m: String) -> Color {
+        let k = m.lowercased()
+        if k.contains("chest") || k.contains("pector") { return Pulse.vitals }
+        if k.contains("shoulder") || k.contains("delt") { return Pulse.energy }
+        if k.contains("bicep") || k.contains("tricep") || k.contains("forearm") { return Pulse.ai }
+        if k.contains("quad") || k.contains("ham") || k.contains("glute") || k.contains("calf") || k.contains("calves") { return Pulse.nutrition }
+        if k.contains("ab") || k.contains("core") { return Pulse.warning }
+        return Pulse.hydration
+    }
+}
+
+/// Shown instead of a blank box when an exercise has no photo or drawing.
+struct MusclePlaceholder: View {
+    let muscle: String
+    var iconSize: CGFloat = 28
+
+    var body: some View {
+        ZStack {
+            MuscleStyle.tint(muscle).opacity(0.14)
+            Image(systemName: MuscleStyle.symbol(muscle))
+                .font(.pulse(size: iconSize, weight: .semibold))
+                .foregroundColor(MuscleStyle.tint(muscle))
+        }
+    }
+}
+
+/// Small text badge for "recommended" (a star reads as "favourite", which it is not).
+struct RecommendedBadge: View {
+    var body: some View {
+        Text(Tr.t("Recommended"))
+            .font(.pulse(size: 13, weight: .semibold))
+            .foregroundColor(Pulse.positive)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Pulse.positive.opacity(0.14))
+            .clipShape(Capsule())
     }
 }

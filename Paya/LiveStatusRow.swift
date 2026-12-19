@@ -57,7 +57,7 @@ struct LiveStatusRow: View {
             }
             .lineLimit(1)
             if let next {
-                Text(verbatim: Tr.f("Then: %@", next.name))
+                Text(verbatim: Tr.f("Then: %@", Tr.exercise(next.name)))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                     .lineLimit(1)

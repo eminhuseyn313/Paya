@@ -60,7 +60,7 @@ struct ExerciseDetailView: View {
                         HStack(spacing: 6) {
                             LevelBadge(level: exercise.level)
                             if let category = exercise.category as String? {
-                                Text(category.capitalized)
+                                Text(LibraryText.value(category))
                                     .font(.pulse(.caption))
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
@@ -69,7 +69,7 @@ struct ExerciseDetailView: View {
                                     .clipShape(Capsule())
                             }
                             if let mechanic = exercise.mechanic {
-                                Text(mechanic.capitalized)
+                                Text(LibraryText.value(mechanic))
                                     .font(.pulse(.caption))
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
@@ -78,7 +78,7 @@ struct ExerciseDetailView: View {
                                     .clipShape(Capsule())
                             }
                             if let force = exercise.force {
-                                Text(force.capitalized)
+                                Text(LibraryText.value(force))
                                     .font(.pulse(.caption))
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
@@ -104,7 +104,7 @@ struct ExerciseDetailView: View {
                                         .font(.pulse(size: 13, weight: .bold))
                                         .foregroundColor(Pulse.textTertiary)
                                         .frame(width: 62, alignment: .leading)
-                                    ForEach(Array(Set(exercise.primaryMuscles)).sorted(), id: \.self) { m in                                        Text(m.capitalized)
+                                    ForEach(Array(Set(exercise.primaryMuscles)).sorted(), id: \.self) { m in                                        Text(LibraryText.value(m))
                                             .font(.pulse(size: 13, weight: .bold))
                                             .padding(.horizontal, 8)
                                             .padding(.vertical, 3)
@@ -122,7 +122,7 @@ struct ExerciseDetailView: View {
                                         .foregroundColor(Pulse.textTertiary)
                                         .frame(width: 62, alignment: .leading)
                                     ForEach(exercise.secondaryMuscles, id: \.self) { m in
-                                        Text(m.capitalized)
+                                        Text(LibraryText.value(m))
                                             .font(.pulse(size: 13, weight: .semibold))
                                             .padding(.horizontal, 8)
                                             .padding(.vertical, 3)
@@ -142,7 +142,7 @@ struct ExerciseDetailView: View {
                                     HStack(spacing: 4) {
                                         Image(systemName: "dumbbell")
                                             .font(.pulse(.caption))
-                                        Text(equipment.capitalized)
+                                        Text(LibraryText.value(equipment))
                                             .font(.pulse(size: 13, weight: .semibold))
                                     }
                                     .padding(.horizontal, 8)

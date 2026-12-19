@@ -471,6 +471,10 @@ class TrainViewModel {
             cablePosition: CablePosition.infer(from: definition.name)
         )
 
+        // History for the new move (whole profile, by id or similar name), so it never says
+        // "first time" for something done before.
+        refreshHistory(for: newId, context: context)
+
         // Jump straight to the new exercise so its sets are ready to log.
         focusedExerciseId = newId
         focusIsExplicit = true
@@ -658,6 +662,30 @@ class TrainViewModel {
             cablePosition: CablePosition.infer(from: updated.name)
         )
         previousSessionData[exerciseId] = nil
+        coachHistoryCache[exerciseId] = nil
+        refreshHistory(for: exerciseId, context: nil)
+    }
+
+    /// Looks up an exercise's history (whole profile, id or normalized name) and, if no set is
+    /// done yet, refills the sets from it. Used when an exercise is ADDED or SWAPPED mid-session:
+    /// the day's history lookup ran once at the start and never saw it.
+    func refreshHistory(for exerciseId: String, context: ModelContext?) {
+        guard let ctx = context ?? coachContext,
+              let def = effectiveExercises.first(where: { $0.id == exerciseId }) else { return }
+        coachHistoryCache[exerciseId] = nil
+        fillFromRecentSessions(exerciseNames: [def.name], pid: ActiveProfile.id, context: ctx)
+        guard var state = exerciseStates[exerciseId], !state.sets.contains(where: { $0.isCompleted }) else { return }
+        let list = suggestions(for: def)
+        guard !list.isEmpty else { return }
+        for i in state.sets.indices {
+            let s = list[min(i, list.count - 1)]
+            state.sets[i].weightKg = s.weight
+            state.sets[i].reps = s.reps
+            if def.isUnilateral { state.sets[i].repsRight = s.reps }
+        }
+        state.suggestionReason = list[0].reason
+        state.suggestionLastWeight = list[0].lastWeight
+        exerciseStates[exerciseId] = state
     }
 
     // MARK: - Suggested Weight
@@ -810,7 +838,9 @@ class TrainViewModel {
         if assisted {
             return max(w, (w * (2 - m)).rounded(toNearest: step))
         }
-        return min(w, (w * m).rounded(toNearest: step))
+        // A low-readiness cut is never more than ONE plate step below the target: 9 kg must not
+        // become 8 kg or 7 kg just because the maths rounded down.
+        return min(w, max(w - step, (w * m).rounded(toNearest: step)))
     }
 
     /// One suggestion per planned set. Deterministic for a given history +
@@ -857,7 +887,7 @@ class TrainViewModel {
             let hasLoad = base.weightKg > 0
             var weight = base.weightKg
             var reps = base.reps
-            let reason: String
+            var reason: String
 
             let sameText = hasLoad
                 ? suggestionWeightText(base.weightKg)
@@ -898,7 +928,13 @@ class TrainViewModel {
                 reason = Tr.f("Same as last session: %@", sameText)
             }
 
+            let beforeReadiness = weight
             weight = applyReadiness(weight, multiplier: readiness, assisted: assisted, step: step)
+            if hasLoad, abs(weight - beforeReadiness) > 0.001 {
+                reason += " · " + Tr.f("Readiness is low: %@", suggestionWeightText(weight - beforeReadiness))
+            }
+            // Target reps never start above the range's top (20 reps for a 10-12 target).
+            if hasLoad, !isTimed { reps = min(reps, repMax) }
             // Pound users: a CHANGED weight lands on a real jump (5 lb; 2.5 lb for light dumbbells),
             // not on 2.5 kg = 5.5 lb. Unchanged weights stay exactly as last time.
             if prefersLbs, hasLoad, abs(weight - base.weightKg) > 0.001 {

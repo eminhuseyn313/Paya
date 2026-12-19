@@ -301,10 +301,8 @@ struct SmartRestInfoSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Smart rest is a suggestion, never an order. Your timer keeps running and you decide when to lift.")
-                    Text("It compares your planned rest for this lift, the time elapsed, and your heart rate from Apple Watch or a chest strap: how far it has dropped from the end of the set, whether it is back near your pre-set level, and whether it is still falling.")
-                    Text("Heart rate shows cardiovascular recovery, which is only weak evidence that your muscles and nervous system are ready. So it can only move the suggestion earlier after a minimum rest (about 90 s for heavy compound lifts, about 60 s for lighter ones) and after most of your planned rest. A very hard last set keeps the full plan.")
-                    Text("Longer rests between sets (around 3 minutes versus 1 minute) improved strength and muscle growth in trained men in a study by Schoenfeld and colleagues (2016, Journal of Strength and Conditioning Research). Reviews such as Henselmans and Schoenfeld (2014) point the same way. If you are resting much longer than planned, we nudge you gently, since long gaps stretch a session.")
-                    Text("The cut-offs used here are practical rules of thumb, not published thresholds. Without heart rate data, you simply get the plain timer. You can turn the nudges off in Settings.")
+                    Text("It compares your planned rest, the time passed and your heart rate (Apple Watch or chest strap). Heart rate can only move the suggestion earlier after a minimum rest: about 90 s for heavy lifts, 60 s for lighter ones.")
+                    Text("Longer rests (about 3 minutes versus 1) helped strength and muscle growth in trained men (Schoenfeld 2016). No heart rate data? You simply get the plain timer. You can turn nudges off in Settings.")
                         .foregroundColor(Pulse.textSecondary)
                 }
                 .font(.pulse(size: 15, weight: .regular))

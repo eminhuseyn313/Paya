@@ -61,14 +61,14 @@ struct Exercise: Identifiable, Codable, Hashable {
     // MARK: - Display
 
     var equipmentLabel: String {
-        equipment?.capitalized ?? "Unknown"
+        LibraryText.value(equipment)
     }
 
     var levelLabel: String {
-        level.capitalized
+        LibraryText.value(level)
     }
 
     var primaryMusclesLabel: String {
-        primaryMuscles.map { $0.capitalized }.joined(separator: ", ")
+        primaryMuscles.map { LibraryText.value($0) }.joined(separator: ", ")
     }
 }
