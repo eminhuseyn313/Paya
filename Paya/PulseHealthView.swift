@@ -161,6 +161,14 @@ struct PulseHealthView: View {
                         VStack(spacing: 12) {
                             CareTeamPromptCard()
                             NarrativeCard(narrative: narrative, isLoading: narrativeLoading)
+                            // Same verdict as Home, in one line (never a second opinion).
+                            if appState.todayState.flare {
+                                Text(appState.todayState.planLine)
+                                    .font(.pulse(.footnote))
+                                    .foregroundColor(Pulse.textSecondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.horizontal, 4)
+                            }
                         }
 
                         // ━━━ 4. Glance (vitals) → check in → everything else folded ━━━
@@ -887,6 +895,9 @@ struct PulseHealthView: View {
             : nil
         let forecast = assessment.flatMap { FlareForecastEngine.forecast(biometrics: store, todayAssessment: $0) }
         let wellness = await WellnessCorrelationEngine.analyzeToday(context: modelContext)
+        // Same rule Home uses, so the two tabs can never give opposite advice.
+        appState.publishToday(flare: TodayState.isFlare(assessment: assessment, forecast: forecast,
+                                                         enabled: appState.flareEngineEnabled))
 
         narrative = await DailyNarrativeEngine.build(
             context: modelContext,

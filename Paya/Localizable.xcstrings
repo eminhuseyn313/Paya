@@ -2284,7 +2284,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld gün ərzində %lld məlumat nöqtəsi — hamısı yalnız bu cihazda saxlanılır."
+            "value" : "%2$lld gün ərzində %1$lld məlumat nöqtəsi — hamısı yalnız bu cihazda saxlanılır."
           }
         },
         "en" : {
@@ -2864,7 +2864,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saat %lld:00-dan sonra kofein olan %lld gecə və kofeinsiz %lld gecə. Dərin yuxu %+.0f dəq."
+            "value" : "Saat %2$lld:00-dan sonra kofein olan %1$lld gecə və kofeinsiz %3$lld gecə. Dərin yuxu %4$+.0f dəq."
           }
         }
       }
@@ -2978,7 +2978,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "planlaşdırılmış %lld-dən %lld"
+            "value" : "planlaşdırılmış %2$lld-dən %1$lld"
           }
         }
       }
@@ -2990,7 +2990,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son %lld məşqdən %lld-də 3 saat ərzində yemək olmayıb."
+            "value" : "Son %2$lld məşqdən %1$lld-də 3 saat ərzində yemək olmayıb."
           }
         },
         "en" : {
@@ -17196,7 +17196,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld günlük dövrün %lld-ci günü"
+            "value" : "%2$lld günlük dövrün %1$lld-ci günü"
           }
         },
         "en" : {
@@ -34979,7 +34979,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ üçün hələ %@ şablonu yoxdur — başqa səviyyəyə bax."
+            "value" : "%2$@ üçün hələ %1$@ şablonu yoxdur — başqa səviyyəyə bax."
           }
         },
         "en" : {
@@ -35168,6 +35168,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Məlumat yoxdur"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veri yok"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет данных"
           }
         }
       }
@@ -58223,7 +58235,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öz bədənini %lld set ərzində %lld təkrar hərəkət etdirdin"
+            "value" : "Öz bədənini %2$lld set ərzində %1$lld təkrar hərəkət etdirdin"
           }
         },
         "en" : {
@@ -63293,7 +63305,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ ərzində %d məşq. Güc davamlılıqdan gəlir"
+            "value" : "%2$@ ərzində %1$d məşq. Güc davamlılıqdan gəlir"
           }
         }
       }
@@ -64183,7 +64195,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld gündə %lld məşq"
+            "value" : "%2$lld gündə %1$lld məşq"
           }
         }
       }
@@ -67622,8 +67634,20 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hədəfə çatdınız"
+            "state" : "translated",
+            "value" : "Hədəfə çatdın"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefe ulaştın"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цель достигнута"
           }
         }
       }
@@ -77182,8 +77206,20 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "məlumat yoxdur"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "veri yok"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "нет данных"
           }
         }
       }
@@ -81875,7 +81911,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Son 4 həftə ərzində həftədə təxminən %.1f gün məşq etdiniz. %lld əsas hərəkətinizdən %lld artdı."
+            "value" : "Son 4 həftə ərzində həftədə təxminən %1$.1f gün məşq etdiniz. %3$lld əsas hərəkətinizdən %2$lld-i artdı."
           }
         }
       }
@@ -86732,6 +86768,358 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Карта тела"
+          }
+        }
+      }
+    },
+    "Left side" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sol"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sol"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Левая"
+          }
+        }
+      }
+    },
+    "Right side" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağ"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правая"
+          }
+        }
+      }
+    },
+    "Keep today gentle: easy movement and plenty of rest. If pain lasts, see your doctor." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu gün yumşaq keçin: yüngül hərəkət və bol istirahət. Ağrı davam edərsə, həkimə müraciət et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün yumuşak geç: hafif hareket ve bol dinlenme. Ağrı sürerse doktora başvur."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня спокойно: лёгкое движение и много отдыха. Если боль не проходит, обратись к врачу."
+          }
+        }
+      }
+    },
+    "Plan: take it easy today. Walk or stretch only." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan: bu gün yüngül keç. Yalnız gəzinti və ya stretching."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan: bugün hafif geç. Sadece yürüyüş veya esneme."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План: сегодня полегче. Только прогулка или растяжка."
+          }
+        }
+      }
+    },
+    "Plan: rest day. Train lightly if you want." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan: istirahət günü. İstəsən yüngül məşq et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan: dinlenme günü. İstersen hafif antrenman yap."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План: день отдыха. Хочешь — потренируйся легко."
+          }
+        }
+      }
+    },
+    "Plan: training day." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan: məşq günü."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan: antrenman günü."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План: день тренировки."
+          }
+        }
+      }
+    },
+    "target" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hədəf"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hedef"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "цель"
+          }
+        }
+      }
+    },
+    "kcal to go" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kkal qalıb"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal kaldı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ккал осталось"
+          }
+        }
+      }
+    },
+    "above target" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hədəfdən yuxarı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hedefin üstünde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "выше цели"
+          }
+        }
+      }
+    },
+    "Burn (est.)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanan (təxmini)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakılan (tahmini)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сжигание (оценка)"
+          }
+        }
+      }
+    },
+    "%lld kcal left to reach today's target." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü hədəfə çatmaq üçün %lld kkal qalıb."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü hedefe ulaşmak için %lld kcal kaldı."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До цели на сегодня осталось %lld ккал."
+          }
+        }
+      }
+    },
+    "You reached today's target (%lld kcal). Nothing more to force." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü hədəfə çatdın (%lld kkal). Məcbur etməyə ehtiyac yoxdur."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü hedefe ulaştın (%lld kcal). Zorlamana gerek yok."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цель на сегодня достигнута (%lld ккал). Силой есть не нужно."
+          }
+        }
+      }
+    },
+    "%lld kcal still to eat today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu gün hələ %lld kkal yemək lazımdır"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün hâlâ %lld kcal yemelisin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня осталось съесть %lld ккал"
+          }
+        }
+      }
+    },
+    "Target reached — no need to force more" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hədəfə çatdın — daha çox yeməyə ehtiyac yoxdur"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefe ulaştın — daha fazla yemene gerek yok"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цель достигнута — больше не нужно"
+          }
+        }
+      }
+    },
+    "incomplete" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "natamam"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "eksik"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "неполно"
+          }
+        }
+      }
+    },
+    "+%lld more" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld daha"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld daha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ещё +%lld"
           }
         }
       }

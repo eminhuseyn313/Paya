@@ -21,6 +21,7 @@ class TrainViewModel {
     // MARK: - Session Live State
 
     var isSessionActive: Bool = false
+    private var isFinishingSession = false
     var isSessionPaused: Bool = false
     var isSimpleMode: Bool = false
     var sessionStartTime: Date? = nil
@@ -1687,7 +1688,7 @@ class TrainViewModel {
     }
 
     /// Text for the next-up line: "Left" / "Right" (nil for two-sided work).
-    func sideName(_ side: BodySide) -> String { side == .left ? Tr.t("Left") : Tr.t("Right") }
+    func sideName(_ side: BodySide) -> String { side == .left ? Tr.t("Left side") : Tr.t("Right side") }
 
     /// Logs the FIRST side of a one-sided set. Returns true when it only logged a side
     /// (so the caller must not complete the set or start the rest timer).
@@ -2606,6 +2607,12 @@ class TrainViewModel {
     }
 
     func completeSession(context: ModelContext) {
+        // Re-entry guard: the finish button, the confirm sheet and the watch "end" signal all
+        // call this. A second call used to insert a second copy of the same workout, which
+        // doubled every count, total and calorie number downstream.
+        guard isSessionActive, !isFinishingSession else { return }
+        isFinishingSession = true
+        defer { isFinishingSession = false }
         // Was missing entirely — only discardSession() stopped the rest
         // timer, so finishing a session while a rest countdown was still
         // running (a very normal thing to do — the last set's rest doesn't

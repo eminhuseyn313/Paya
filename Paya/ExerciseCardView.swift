@@ -2296,7 +2296,7 @@ struct ExerciseMoreSheet: View {
                             vm.setFirstSide(exerciseId: exercise.id, side: side)
                             Haptics.light()
                         } label: {
-                            Text(verbatim: Tr.f("Start with %@", Tr.t(side == .left ? "Left" : "Right")))
+                            Text(verbatim: Tr.f("Start with %@", Tr.t(side == .left ? "Left side" : "Right side")))
                                 .font(.pulse(size: 13, weight: selected ? .bold : .semibold))
                                 .foregroundColor(selected ? Pulse.onFill : Pulse.text(on: sessionColor))
                                 .minimumScaleFactor(0.7)

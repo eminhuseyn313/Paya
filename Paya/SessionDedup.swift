@@ -1,0 +1,61 @@
+import Foundation
+import SwiftData
+
+/// Cleans up duplicate TrainingSession rows (the same workout saved twice).
+///
+/// Why this exists: before the re-entry guard in `completeSession` and the single-flight
+/// guard in `ExternalWorkoutImporter`, one workout could be saved several times. Every
+/// total, record, calorie number and the month calendar then counted it several times.
+///
+/// Rule (same profile, same source, same day type, started within 5 minutes of each other,
+/// or the same Apple workout id): keep the copy with the most completed sets and delete
+/// the rest. Runs on every launch; it is cheap and does nothing when there are no copies.
+enum SessionDedup {
+    @discardableResult
+    @MainActor
+    static func run(context: ModelContext) -> Int {
+        let pid = ActiveProfile.id
+        let descriptor = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate<TrainingSession> { $0.profileId == pid },
+            sortBy: [SortDescriptor(\.date)]
+        )
+        guard let all = try? context.fetch(descriptor), all.count > 1 else { return 0 }
+
+        func score(_ s: TrainingSession) -> Int {
+            s.exercises.reduce(0) { $0 + $1.sets.filter(\.isCompleted).count } * 10_000
+                + s.exercises.count * 100
+                + (s.hrSamples?.count ?? 0) / 100
+        }
+
+        var removed = 0
+        var gone = Set<UUID>()
+        for (i, a) in all.enumerated() where !gone.contains(a.id) {
+            var group = [a]
+            var j = i + 1
+            while j < all.count, all[j].date.timeIntervalSince(a.date) <= 300 {
+                let b = all[j]
+                let sameExternal = a.externalWorkoutId != nil && a.externalWorkoutId == b.externalWorkoutId
+                let sameKind = a.sourceRaw == b.sourceRaw && a.sessionType == b.sessionType
+                if !gone.contains(b.id), sameExternal || sameKind { group.append(b) }
+                j += 1
+            }
+            // Same Apple workout id can also be further apart than 5 minutes.
+            if let ext = a.externalWorkoutId {
+                for b in all where b.id != a.id && b.externalWorkoutId == ext && !gone.contains(b.id)
+                    && !group.contains(where: { $0.id == b.id }) { group.append(b) }
+            }
+            guard group.count > 1 else { continue }
+            let keep = group.max { score($0) < score($1) } ?? a
+            for s in group where s.id != keep.id {
+                gone.insert(s.id)
+                context.delete(s)
+                removed += 1
+            }
+        }
+        if removed > 0 {
+            try? context.save()
+            print("SessionDedup: removed \(removed) duplicate session(s)")
+        }
+        return removed
+    }
+}

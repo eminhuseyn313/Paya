@@ -62,9 +62,17 @@ enum NutrientDeficitEngine {
         let weekPercentRDA: Double
         let isSupplemented: Bool
         let supplementName: String?
+        /// Share (0…1) of today's calories from foods that carry NO micronutrient data at all
+        /// (quick-add, templates). Their zeros mean "unknown", not "none".
+        var unknownShare: Double = 0
+        /// More than 30% of today's food has no data for this nutrient: do not show a % at all.
+        var isIncomplete: Bool { unknownShare > 0.3 }
 
+        /// ONE basis for the % and the colour: today's intake. (Before, the % was today's but
+        /// the colour came from the 7-day average, so a row could say 1% and look green.)
         var level: Level {
-            let pct = weekPercentRDA > 0 ? weekPercentRDA : percentRDA
+            if isIncomplete { return .noData }
+            let pct = percentRDA
             switch pct {
             case ..<50: return .critical
             case 50..<80: return .low
@@ -80,9 +88,11 @@ enum NutrientDeficitEngine {
             case adequate = "Good"
             case high = "High"
             case excessive = "Excessive"
+            case noData = "No data"
 
             var color: String {
                 switch self {
+                case .noData: return "A8A29E"
                 // No red for nutrients: low food-database data is not an alarm.
                 case .critical: return "A8A29E"
                 case .low: return "FFB547"
@@ -94,6 +104,7 @@ enum NutrientDeficitEngine {
 
             var icon: String {
                 switch self {
+                case .noData: return "questionmark.circle"
                 case .critical: return "exclamationmark.triangle.fill"
                 case .low: return "arrow.down.circle.fill"
                 case .adequate: return "checkmark.circle.fill"
@@ -173,6 +184,21 @@ enum NutrientDeficitEngine {
         let allTargets = targets(age: age, sex: sex)
         var nutrients: [NutrientStatus] = []
 
+        // Quick-add and the meal templates only fill calories, macros and (sometimes) fibre.
+        // Their iron / calcium / vitamin zeros mean "unknown", not "none".
+        func hasMinerals(_ m: MealLog) -> Bool {
+            m.ironMg > 0 || m.calciumMg > 0 || m.magnesiumMg > 0 || m.zincMg > 0
+                || m.vitaminDMcg > 0 || m.potassiumMg > 0 || m.vitaminCMg > 0
+        }
+        let todayKcal = todaysMeals.reduce(0.0) { $0 + max(0, $1.calories) }
+        func unknownShare(for id: String) -> Double {
+            guard todayKcal > 0, !["protein", "fat", "carbs"].contains(id) else { return 0 }
+            let unknown = todaysMeals.filter { m in
+                id == "fiber" ? m.fiberG <= 0 : !hasMinerals(m)
+            }.reduce(0.0) { $0 + max(0, $1.calories) }
+            return unknown / todayKcal
+        }
+
         for target in allTargets {
             let todayTotal = todaysMeals.reduce(0.0) { $0 + target.keyPath($1) }
             let weekTotal = weekMeals.reduce(0.0) { $0 + target.keyPath($1) }
@@ -194,11 +220,15 @@ enum NutrientDeficitEngine {
                 percentRDA: pctToday,
                 weekPercentRDA: pctWeek,
                 isSupplemented: matchedSupplement != nil,
-                supplementName: matchedSupplement?.name
+                supplementName: matchedSupplement?.name,
+                unknownShare: unknownShare(for: target.id)
             ))
         }
 
-        let deficits = nutrients.filter { $0.level == .critical || $0.level == .low }
+        // Sodium is only ever "too much" and incomplete rows have no real %, so neither is a deficit.
+        let deficits = nutrients.filter {
+            ($0.level == .critical || $0.level == .low) && $0.target.id != "sodium"
+        }
 
         var recommendations: [SupplementRec] = []
         var stopSuggestions: [SupplementStop] = []

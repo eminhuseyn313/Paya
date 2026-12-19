@@ -91,8 +91,9 @@ struct PulseDashboardView: View {
     private enum NextAction { case flare, checkIn, weekly, focus }
 
     private var flareNeeded: Bool {
-        guard appState.flareEngineEnabled, let a = viewModel.flareAssessment else { return false }
-        return a.level != .low || viewModel.flareForecast?.trajectory == .worsening
+        TodayState.isFlare(assessment: viewModel.flareAssessment,
+                           forecast: viewModel.flareForecast,
+                           enabled: appState.flareEngineEnabled)
     }
 
     private var checkInDue: Bool {
@@ -369,6 +370,7 @@ struct PulseDashboardView: View {
             }
         }
         .onChange(of: appState.dataRefreshTrigger) { _, _ in loadData() }
+        .onChange(of: flareNeeded) { _, now in appState.publishToday(flare: now) }
         .onChange(of: appState.pendingNotificationRoute) { _, route in handlePendingRoute(route) }
         .onAppear { handlePendingRoute(appState.pendingNotificationRoute) }
         // Coming back to the app re-pushes the readiness score (and the rest of the
@@ -517,7 +519,8 @@ struct PulseDashboardView: View {
                 HomePrimaryButton(title: Tr.t("Log food"), icon: "fork.knife", tint: Pulse.nutrition) {
                     showFoodQuickPicker = true
                 }
-                HomeLinkButton(title: Tr.t("Train anyway")) { showAdHocPicker = true }
+                // One line instead of "No session planned" + a separate "Train anyway".
+                HomeLinkButton(title: appState.todayState.planLine) { showAdHocPicker = true }
             }
         }
         .confirmationDialog("Pick a session", isPresented: $showAdHocPicker) {
@@ -856,6 +859,7 @@ struct PulseDashboardView: View {
 
         viewModel.load(context: modelContext)
         todayTrainingDay = TrainingDayStore.today(context: modelContext)
+        appState.publishToday(restDay: todayTrainingDay == nil && !appState.isTrainingDay)
         Task {
             todaysPicture = await viewModel.loadDashboardSnapshot(context: modelContext, profile: appState.profile)
             if appState.flareEngineEnabled,

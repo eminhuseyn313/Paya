@@ -87,7 +87,7 @@ enum DailyCoachService {
             profile: profile,
             goal: appState.profile.goal,
             recoveryScore: score,
-            flareToday: appState.isFlareDay,
+            flareToday: appState.isFlareDay || appState.todayState.flare,
             shareCondition: model.shareCondition,
             cyclePhase: phase)
         return DailyCoachSummary.build(from: raw)
@@ -192,6 +192,7 @@ struct DailyCoachCard: View {
         .sheet(isPresented: $showTest) { AIConnectionTestSheet() }
         .sheet(isPresented: $showBrief) { MorningBriefView() }
         .task(id: model.isOn) { await load() }
+        .onChange(of: appState.todayState.flare) { _, _ in Task { await load() } }
     }
 
     // MARK: Header
@@ -535,17 +536,20 @@ struct DailyCoachCard: View {
     private func load() async {
         guard model.isOn else { return }
         var s = await DailyCoachService.buildSummary(context: modelContext, appState: appState)
-        if holdBack { s.flareDay = true }
+        // One shared verdict (TodayState). On a flare day the WHOLE message is rebuilt from
+        // rules. Before, only the headline was swapped, so the body of a cached AI message could
+        // still say "good day, drink water" under a flare card that said "rest".
+        let hold = holdBack || appState.todayState.flare
+        if hold { s.flareDay = true }
         let r = DailyCoachTemplates.daily(s, tr: Tr.t)
         rules = r
         vitals = Self.makeVitals(s)
-        if var cached = DailyCoachStore.load("daily"), cached.source == "ai", aiOn || onDevice {
-            if holdBack { cached.headline = r.headline }   // keep it consistent with the flare card
+        if !hold, let cached = DailyCoachStore.load("daily"), cached.source == "ai", aiOn || onDevice {
             message = cached
         } else { message = r }
         thumb = DailyCoachStore.feedback()
         // Automatic daily AI feedback: only when the person switched it on, and only for Pro people.
-        if message?.source != "ai", aiOn, model.autoDaily, PurchaseManager.shared.isPro, SupabaseClient.shared.isSignedIn,
+        if !hold, message?.source != "ai", aiOn, model.autoDaily, PurchaseManager.shared.isPro, SupabaseClient.shared.isSignedIn,
            !AIQuota.shared.isFull, !s.isEmpty, !DailyCoachStore.autoTriedToday {
             DailyCoachStore.markAutoTried()
             await fetchDaily(s)

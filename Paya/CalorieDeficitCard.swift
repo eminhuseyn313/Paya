@@ -24,7 +24,26 @@ enum CalorieDeficitEngine {
         let balance: Double          // negative = deficit, positive = surplus
         let isOnTarget: Bool
         let targetDescription: String
+        /// What to eat today = estimated burn + the goal's offset (+350 for muscle gain, −500
+        /// for fat loss). The card shows this, not "eaten minus burned".
+        var targetKcal: Double = 0
+        /// targetKcal − eaten. Positive = still to eat, negative = above target.
+        var remainingKcal: Double = 0
     }
+
+    /// Daily calories above (+) or below (−) the estimated burn that the goal asks for.
+    static func goalOffset(_ goal: TrainingGoal) -> Double {
+        switch goal {
+        case .fatLoss:     return -500
+        case .hypertrophy: return 350     // midpoint of +200…+500
+        case .strength:    return 150
+        case .stayFit, .endurance: return 0
+        }
+    }
+
+    /// One session can never be worth more than this. A bad HR average or a duplicate
+    /// row used to push the day's "burn" past 5000 kcal.
+    static let sessionKcalCap: Double = 900
 
     struct StreakReport {
         let today: DayResult
@@ -69,15 +88,15 @@ enum CalorieDeficitEngine {
             let daySessions = sessions.filter { calendar.isDate($0.date, inSameDayAs: dayDate) }
             let trainingKcal = daySessions.reduce(0.0) { total, session in
                 guard let avgHR = session.sessionAvgHR, avgHR > 0 else {
-                    return total + Double(session.durationMinutes) * 5
+                    return total + min(sessionKcalCap, Double(session.durationMinutes) * 5)
                 }
-                return total + TDEEEngine.sessionActivityKcal(
+                return total + min(sessionKcalCap, TDEEEngine.sessionActivityKcal(
                     avgHR: avgHR,
                     durationMinutes: session.durationMinutes,
                     bodyWeightKg: profile.currentWeightKg,
                     age: profile.age,
                     sexRaw: profile.sexRaw
-                )
+                ))
             }
             let neat = bmr * 0.2
             let caloriesOut = bmr + neat + trainingKcal
@@ -89,13 +108,16 @@ enum CalorieDeficitEngine {
                 caloriesIn: caloriesIn
             )
 
+            let targetKcal = caloriesOut + goalOffset(profile.goal)
             results.append(DayResult(
                 date: dayDate,
                 caloriesIn: caloriesIn,
                 caloriesOut: caloriesOut,
                 balance: balance,
                 isOnTarget: onTarget,
-                targetDescription: targetDesc
+                targetDescription: targetDesc,
+                targetKcal: targetKcal,
+                remainingKcal: targetKcal - caloriesIn
             ))
         }
 
@@ -153,9 +175,16 @@ enum CalorieDeficitEngine {
                 body = Tr.f("Calorie balance: %lld kcal — right where it should be for %@.", Int(balance), profile.goal.displayName.lowercased())
             }
         } else {
-            if balance > 0 {
+            if report.today.remainingKcal > 0 {
+                // Still below today's target (for muscle gain that means "eat more", not "you overate").
+                title = Tr.t("Calorie check")
+                body = Tr.f("%lld kcal left to reach today's target.", Int(report.today.remainingKcal))
+            } else if balance > 0 && profile.goal != .hypertrophy {
                 title = Tr.t("Over target today")
                 body = Tr.f("You're %lld kcal over your estimated expenditure. %@.", Int(balance), report.today.targetDescription)
+            } else if balance > 0 {
+                title = Tr.t("Target reached")
+                body = Tr.f("You reached today's target (%lld kcal). Nothing more to force.", Int(report.today.targetKcal))
             } else {
                 title = Tr.t("Calorie check")
                 body = Tr.f("You are %lld kcal under your burn. %@.", Int(abs(balance)), report.today.targetDescription)
@@ -248,10 +277,12 @@ struct CalorieDeficitCard: View {
         let inVal = Int(day.caloriesIn)
         let outVal = Int(day.caloriesOut)
 
+        let targetVal = Int(day.targetKcal)
+        let leftVal = Int(day.remainingKcal)
         VStack(spacing: 10) {
             HStack(spacing: 0) {
                 VStack(spacing: 2) {
-                    Text("\(inVal)")
+                    Text(inVal == 0 ? "—" : "\(inVal)")
                         .font(.pulse(size: 20, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.positive)
                     Text(Tr.t("eaten"))
@@ -260,31 +291,22 @@ struct CalorieDeficitCard: View {
                 }
                 .frame(maxWidth: .infinity)
 
-                Text("−")
-                    .font(.pulse(size: 16, weight: .bold))
-                    .foregroundColor(Pulse.textTertiary)
-
                 VStack(spacing: 2) {
-                    Text("\(outVal)")
+                    Text("\(targetVal)")
                         .font(.pulse(size: 20, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
-                    Text(Tr.t("burned (est.)"))
+                    Text(Tr.t("target"))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
 
-                Text("=")
-                    .font(.pulse(size: 16, weight: .bold))
-                    .foregroundColor(Pulse.textTertiary)
-
                 VStack(spacing: 2) {
-                    // Nothing eaten yet → "−2200 deficit" would just be the
-                    // estimated burn echoed back as if it were a result.
-                    Text(inVal == 0 ? "—" : "\(abs(bal))")
+                    // Nothing eaten yet: show the target, never a negative number.
+                    Text(inVal == 0 ? "—" : "\(abs(leftVal))")
                         .font(.pulse(size: 20, weight: .bold, design: .rounded))
                         .foregroundColor(balanceColor(day))
-                    Text(inVal == 0 ? Tr.t("log food") : (bal >= 0 ? Tr.t("over burn") : Tr.t("under burn")))
+                    Text(inVal == 0 ? Tr.t("log food") : (leftVal >= 0 ? Tr.t("kcal to go") : Tr.t("above target")))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -293,7 +315,7 @@ struct CalorieDeficitCard: View {
 
             if inVal > 0 {
                 GeometryReader { geo in
-                    let frac = min(1.0, day.caloriesIn / max(1.0, day.caloriesOut))
+                    let frac = min(1.0, day.caloriesIn / max(1.0, day.targetKcal))
                     ZStack(alignment: .leading) {
                         RoundedRectangle(cornerRadius: 4)
                             .fill(Pulse.surfaceElevatedFallback)
@@ -327,10 +349,19 @@ struct CalorieDeficitCard: View {
     private func balanceInsight(_ day: CalorieDeficitEngine.DayResult) -> String {
         if day.caloriesIn == 0 { return Tr.t("No food logged yet") }
         if day.isOnTarget { return Tr.t("On track — within target range") }
-        if day.balance > 300 { return Tr.t("Over target — consider lighter next meal") }
-        if day.balance > 0 { return Tr.t("Slightly over — still close") }
-        return Tr.f("%lld kcal room left today", abs(Int(day.balance)))
+        // Advice follows the goal: a person building muscle is never told to eat lighter
+        // just because they are above their burn.
+        if day.remainingKcal >= 0 {
+            return profile_goalIsGain
+                ? Tr.f("%lld kcal still to eat today", Int(day.remainingKcal))
+                : Tr.f("%lld kcal room left today", Int(day.remainingKcal))
+        }
+        if profile_goalIsGain { return Tr.t("Target reached — no need to force more") }
+        if day.remainingKcal < -300 { return Tr.t("Over target — consider lighter next meal") }
+        return Tr.t("Slightly over — still close")
     }
+
+    private var profile_goalIsGain: Bool { appState.profile.goal == .hypertrophy || appState.profile.goal == .strength }
 
     private func loadReport() {
         report = CalorieDeficitEngine.analyze(
@@ -417,12 +448,12 @@ struct CalorieDeficitDetailView: View {
                         .stroke(balanceColor(today).opacity(0.2), lineWidth: 8)
                         .frame(width: 64, height: 64)
                     Circle()
-                        .trim(from: 0, to: today.caloriesIn > 0 ? min(1, today.caloriesIn / max(1, today.caloriesOut)) : 0)
+                        .trim(from: 0, to: today.caloriesIn > 0 ? min(1, today.caloriesIn / max(1, today.targetKcal)) : 0)
                         .stroke(balanceColor(today), style: StrokeStyle(lineWidth: 8, lineCap: .round))
                         .frame(width: 64, height: 64)
                         .rotationEffect(.degrees(-90))
                     VStack(spacing: 0) {
-                        Text("\(abs(Int(today.balance)))")
+                        Text(today.caloriesIn > 0 ? "\(abs(Int(today.remainingKcal)))" : "\(Int(today.targetKcal))")
                             .font(.pulse(size: 18, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
                         Text("kcal")
@@ -448,7 +479,7 @@ struct CalorieDeficitDetailView: View {
                             Text("\(Int(today.caloriesOut))")
                                 .font(.pulse(size: 15, weight: .bold))
                                 .foregroundColor(Pulse.energyText)
-                            Text(Tr.t("Calories out"))
+                            Text(Tr.t("Burn (est.)"))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }

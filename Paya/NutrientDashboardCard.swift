@@ -31,6 +31,7 @@ struct NutrientDashboardCard: View {
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         } else if let report {
+                            // The headline count is exactly the rows listed below.
                             let defCount = report.deficits.count
                             Text(defCount == 0 ? Tr.t("All nutrients on track") : Tr.f(defCount == 1 ? "%lld nutrient running low" : "%lld nutrients running low", defCount))
                                 .font(.pulse(size: 13))
@@ -78,9 +79,14 @@ struct NutrientDashboardCard: View {
 
     @ViewBuilder
     private func nutrientPreviewBars(_ report: NutrientDeficitEngine.Report) -> some View {
-        let key = report.nutrients.filter { $0.target.id != "sodium" }.prefix(6)
+        // Show exactly the nutrients that are low (same list as the headline count).
+        // When nothing is low, show up to 4 nutrients we simply have no data for.
+        let low = Array(report.deficits.prefix(6))
+        let noData = report.nutrients.filter { $0.isIncomplete && $0.target.id != "sodium" }
+        let key: [NutrientDeficitEngine.NutrientStatus] = low.isEmpty ? Array(noData.prefix(4)) : low
+        let hidden = max(0, report.deficits.count - low.count)
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-            ForEach(Array(key)) { nutrient in
+            ForEach(key) { nutrient in
                 HStack(spacing: 6) {
                     Circle()
                         .fill(Color(hex: nutrient.level.color))
@@ -90,12 +96,18 @@ struct NutrientDashboardCard: View {
                         .foregroundColor(Pulse.textPrimary)
                         .lineLimit(1)
                     Spacer()
-                    Text(nutrient.percentRDA > 100 ? Tr.t("Above target") : "\(Int(nutrient.percentRDA))%")
-                        .font(.pulse(size: 13, weight: .bold, design: .monospaced))
+                    Text(nutrient.isIncomplete ? Tr.t("no data")
+                         : (nutrient.percentRDA > 100 ? Tr.t("Above target") : "\(Int(nutrient.percentRDA))%"))
+                        .font(.pulse(size: 13, weight: .bold))
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .foregroundColor(Color(hex: nutrient.level.color))
                 }
             }
+        }
+        if hidden > 0 {
+            Text(Tr.f("+%lld more", hidden))
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textTertiary)
         }
     }
 }
@@ -152,8 +164,9 @@ struct NutrientDetailView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(Tr.t("Daily Nutrient Balance"))
                         .font(.pulse(.headline))
-                    let ok = report.nutrients.filter { $0.level == .adequate }.count
-                    Text(Tr.f("%lld/%lld nutrients at adequate levels", ok, report.nutrients.count))
+                    let known = report.nutrients.filter { !$0.isIncomplete }
+                    let ok = known.filter { $0.level == .adequate }.count
+                    Text(Tr.f("%lld/%lld nutrients at adequate levels", ok, known.count))
                         .font(.pulse(size: 13))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -352,9 +365,9 @@ struct NutrientRow: View {
                         }
 
                         VStack(alignment: .trailing, spacing: 1) {
-                            Text("\(formatted(nutrient.todayIntake))/\(formatted(nutrient.target.rda))\(nutrient.target.unit)")
-                                .font(.pulse(size: 13, weight: .semibold, design: .monospaced))
-                            Text(nutrient.percentRDA > 100 ? Tr.t("Above target") : Tr.f("%lld%% of RDA", Int(nutrient.percentRDA)))
+                            Text(nutrient.isIncomplete ? Tr.t("incomplete") : "\(formatted(nutrient.todayIntake))/\(formatted(nutrient.target.rda))\(nutrient.target.unit)")
+                                .font(.pulse(size: 13, weight: .semibold))
+                            Text(nutrient.isIncomplete ? Tr.t("no data") : (nutrient.percentRDA > 100 ? Tr.t("Above target") : Tr.f("%lld%% of RDA", Int(nutrient.percentRDA))))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Color(hex: nutrient.level.color))
                         }
@@ -438,7 +451,7 @@ struct NutrientRow: View {
 
                                     VStack(alignment: .trailing, spacing: 1) {
                                         Text("\(formatted(item.amount))\(item.unit)")
-                                            .font(.pulse(size: 13, weight: .semibold, design: .monospaced))
+                                            .font(.pulse(size: 13, weight: .semibold))
                                             .foregroundColor(Pulse.textPrimary)
                                         let pct = nutrient.target.rda > 0 ? (item.amount / nutrient.target.rda) * 100 : 0
                                         Text(pct > 100 ? Tr.t("Above target") : Tr.f("%lld%% of RDA", Int(pct)))

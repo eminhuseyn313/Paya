@@ -32,8 +32,15 @@ enum ExternalWorkoutImporter {
         "\(reviewedWorkoutPrefix)_\(profileId.uuidString)_\(workoutId)"
     }
 
+    /// Single-flight: launch, scene changes and data refreshes all call importRecent. Two
+    /// overlapping runs both saw "not imported yet" and both inserted the same HKWorkout.
+    @MainActor private static var isImporting = false
+
     @MainActor
     static func importRecent(daysBack: Int = 14, context: ModelContext) async {
+        guard !isImporting else { return }
+        isImporting = true
+        defer { isImporting = false }
         let workouts = await HealthKitManager.shared.fetchRecentExternalWorkouts(daysBack: daysBack)
         guard !workouts.isEmpty else { return }
 
@@ -51,6 +58,11 @@ enum ExternalWorkoutImporter {
             guard !existingIds.contains(workoutId) else { continue }
 
             let hr = await averageHeartRateAsync(for: workout)
+            // Re-check after the await: another path may have inserted it meanwhile.
+            let again = FetchDescriptor<TrainingSession>(
+                predicate: #Predicate<TrainingSession> { $0.externalWorkoutId == workoutId && $0.profileId == pid }
+            )
+            if let found = try? context.fetch(again), !found.isEmpty { continue }
             let durationMinutes = workout.duration > 0
                 ? max(1, Int((workout.duration / 60).rounded()))
                 : 0

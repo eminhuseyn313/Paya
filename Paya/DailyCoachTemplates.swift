@@ -290,7 +290,7 @@ enum DailyCoachTemplates {
     /// Team summary: the ONE thing to do today.
     static func focus(_ s: DailyCoachSummary, _ tr: Translate) -> String {
         if s.isEmpty { return tr("Log your sleep, a meal or a walk today. One log is enough.") }
-        if s.flareDay { return tr("Keep today gentle: easy movement and plenty of rest. If it stays hard, talk with your care team.") }
+        if s.flareDay { return tr("Keep today gentle: easy movement and plenty of rest. If pain lasts, see your doctor.") }
         if strain(s) { return tr("Your body shows signs of strain. Keep training light today and go to bed early.") }
         if let sl = sleepYesterday(s), sl < 6 { return tr("Aim for an earlier night tonight. Even 30 minutes helps.") }
         if lowBand(s) { return tr("Keep today light: a walk or easy stretching, and let your body catch up.") }

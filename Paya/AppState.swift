@@ -246,6 +246,8 @@ class AppState {
     // Bumped whenever the user switches tabs so dashboards reload fresh data
 
     var dataRefreshTrigger: UUID = UUID()
+    /// One shared verdict for today (see TodayState.swift). Cards read it, loaders publish it.
+    var todayState = TodayState()
     /// Deep-link target requested by a tapped notification; consumed by the Home screen.
     var pendingNotificationRoute: String? = nil
 

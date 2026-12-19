@@ -209,7 +209,15 @@ enum DataBackupManager {
         let pid = ActiveProfile.id
         var count = 0
 
+        // Skip sessions already on this device (same start time within 60 s and same day type),
+        // so importing the same backup twice no longer doubles the history.
+        let existingSessions: [TrainingSession] = (try? context.fetch(FetchDescriptor<TrainingSession>(
+            predicate: #Predicate<TrainingSession> { $0.profileId == pid }))) ?? []
+
         for s in backup.sessions {
+            if existingSessions.contains(where: {
+                $0.sessionType == s.sessionType && abs($0.date.timeIntervalSince(s.date)) < 60
+            }) { continue }
             let session = TrainingSession(
                 sessionType: s.sessionType, date: s.date, durationMinutes: s.durationMinutes,
                 isCompleted: true, notes: s.notes, isFlareDay: s.isFlareDay,
