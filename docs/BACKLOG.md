@@ -336,3 +336,6 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 
 ## Round 15 — Library: A default + B (body map) as the alternative to the filter
 - Library top switch: "Muscle cards" (A, default) / "Body map" (B). Body map results are now the same big animated cards.
+
+## Round 16 — RLS (item 13)
+- Added a READ-ONLY check (`supabase/check_security.sql`, `check_policies.sql`) and launcher "5 Check Database Security". The baseline RLS script stays NOT applied until the owner sends the result and says go.

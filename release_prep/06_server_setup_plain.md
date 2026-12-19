@@ -28,3 +28,10 @@ Green means done. Red means that step failed. Read the line above it.
 - [ ] Google AI Studio: set a monthly spend cap on the Gemini key
 
 It is safe to run again.
+
+## Step: check database security (READ-ONLY) — S-01
+1. Double-click "5 Check Database Security".
+2. In Supabase: click the white box, Cmd+V, click RUN.
+3. Screenshot the result table and send it to Claude.
+4. Claude reads it, then prepares the fix from `supabase/migrations/20261211000100_rls_baseline.sql` (NOT run yet). Nothing changes until the owner says "go".
+Columns: `rls_on` must be true on every table. `anon_can_read` must be false. Any `false` in rls_on is a hole.
