@@ -137,6 +137,7 @@ struct DailyCoachCard: View {
     @State private var showWeekly = false
     @State private var showTest = false
     @State private var showBrief = false
+    @State private var vitals: [Vital] = []
     @State private var pending: Pending = .refresh
     @State private var asked: DailyCoachQuestion?
     @State private var answer: String?
@@ -195,10 +196,12 @@ struct DailyCoachCard: View {
 
     private var header: some View {
         HStack {
-            Label("Today's feedback", systemImage: "heart.text.square")
-                .font(.pulse(size: 13, weight: .semibold))
-                .foregroundColor(Pulse.aiText)
-                .textCase(.uppercase)
+            HStack(spacing: 8) {
+                Image(systemName: "sparkles").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.onFill)
+                    .frame(width: 26, height: 26).background(Pulse.ai, in: Circle())
+                Text("Today's feedback")
+                    .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+            }
             Spacer()
             Menu {
                 if MorningBrief.shared.status.canOpen {
@@ -219,23 +222,93 @@ struct DailyCoachCard: View {
 
     // MARK: Summary and hero
 
+    /// One small ring of "yesterday" with a number, so the card is a picture first, text second.
+    struct Vital: Identifiable {
+        let id: String
+        let icon: String
+        let label: String
+        let value: String
+        let progress: Double
+    }
+
+    static func makeVitals(_ s: DailyCoachSummary) -> [Vital] {
+        var out: [Vital] = []
+        let y = s.yesterday
+        func trim(_ v: Double) -> String {
+            let t = String(format: "%.1f", v)
+            return t.hasSuffix(".0") ? String(t.dropLast(2)) : t
+        }
+        if let h = y["sleepHours"] {
+            out.append(Vital(id: "sleep", icon: "moon.zzz.fill", label: Tr.t("Sleep"),
+                             value: trim(h), progress: min(1, h / 8)))
+        }
+        if let st = y["steps"] {
+            out.append(Vital(id: "steps", icon: "figure.walk", label: Tr.t("Steps"),
+                             value: st >= 1000 ? trim(st / 1000) + "k" : "\(Int(st))",
+                             progress: min(1, st / 8000)))
+        }
+        if let w = y["waterMl"] {
+            let goal = s.targets["waterTargetMl"] ?? 2000
+            out.append(Vital(id: "water", icon: "drop.fill", label: Tr.t("Water"),
+                             value: trim(w / 1000) + "L", progress: min(1, w / max(goal, 1))))
+        }
+        if let p = y["proteinG"] {
+            let goal = s.targets["proteinTargetG"] ?? 100
+            out.append(Vital(id: "protein", icon: "fork.knife", label: Tr.t("Protein"),
+                             value: "\(Int(p))g", progress: min(1, p / max(goal, 1))))
+        }
+        return out
+    }
+
+    private func vitalTile(_ v: Vital) -> some View {
+        VStack(spacing: 6) {
+            ZStack {
+                Circle().stroke(Pulse.ai.opacity(0.18), lineWidth: 5)
+                Circle().trim(from: 0, to: max(0.04, v.progress))
+                    .stroke(Pulse.ai, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Image(systemName: v.icon).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText)
+            }
+            .frame(width: 46, height: 46)
+            Text(verbatim: v.value)
+                .font(.pulse(size: 15, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text(verbatim: v.label)
+                .font(.pulse(size: 13, weight: .regular)).foregroundColor(Pulse.textSecondary)
+                .lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(v.label) \(v.value)"))
+    }
+
     private func summary(_ m: DailyCoachMessage) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 16) {
             Text(verbatim: m.headline)
-                .font(.pulse(size: 22, weight: .bold, design: .rounded))
+                .font(.pulse(size: 24, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-            if !embedded {
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: "scope").font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.aiText).padding(.top, 2)
-                    Text(verbatim: m.focus)
-                        .font(.pulse(size: 16, weight: .regular))
-                        .foregroundColor(Pulse.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
+            if !embedded && !vitals.isEmpty {
+                HStack(alignment: .top, spacing: 4) {
+                    ForEach(vitals.prefix(4)) { vitalTile($0) }
                 }
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Pulse.ai.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .padding(.vertical, 12).padding(.horizontal, 6)
+                .background(Pulse.textPrimary.opacity(0.05), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
+            if !embedded {
+                HStack(alignment: .top, spacing: 12) {
+                    Capsule().fill(Pulse.ai).frame(width: 4)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Do this today")
+                            .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
+                            .textCase(.uppercase)
+                        Text(verbatim: m.focus)
+                            .font(.pulse(size: 17, weight: .medium))
+                            .foregroundColor(Pulse.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -459,6 +532,7 @@ struct DailyCoachCard: View {
         let s = await DailyCoachService.buildSummary(context: modelContext, appState: appState)
         let r = DailyCoachTemplates.daily(s, tr: Tr.t)
         rules = r
+        vitals = Self.makeVitals(s)
         if let cached = DailyCoachStore.load("daily"), cached.source == "ai", aiOn || onDevice { message = cached } else { message = r }
         thumb = DailyCoachStore.feedback()
         // Automatic daily AI feedback: only when the person switched it on, and only for Pro people.

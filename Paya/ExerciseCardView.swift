@@ -315,7 +315,7 @@ struct ExerciseInfoSheet: View {
         var count = 0
 
         for session in sessions {
-            for log in session.exercises where log.exerciseName == name {
+            for log in session.exercises where TrainViewModel.normalizeExerciseName(log.exerciseName) == TrainViewModel.normalizeExerciseName(name) {
                 count += 1
                 for set in log.sets where set.isCompleted {
                     if set.weightKg > bestWeight || (set.weightKg == bestWeight && set.reps > bestReps) {

@@ -65,7 +65,7 @@ struct ExerciseHistorySheet: View {
         )
         var out: [Entry] = []
         for s in (try? modelContext.fetch(d)) ?? [] where out.count < 10 {
-            for log in s.exercises where log.exerciseName == exerciseName && log.sets.contains(where: \.isCompleted) {
+            for log in s.exercises where TrainViewModel.normalizeExerciseName(log.exerciseName) == TrainViewModel.normalizeExerciseName(exerciseName) && log.sets.contains(where: \.isCompleted) {
                 out.append(Entry(id: log.id, date: s.date, sets: log.sets, note: log.note))
             }
         }

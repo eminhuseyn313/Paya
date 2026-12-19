@@ -1342,7 +1342,7 @@ class TrainViewModel {
     /// Wide" all resolve to the same key. This catches the most frequent
     /// reasons progressive overload data goes "missing" after a program
     /// rebuild or exercise rename.
-    static func normalizeExerciseName(_ name: String) -> String {
+    nonisolated static func normalizeExerciseName(_ name: String) -> String {
         var n = name.lowercased()
         // Expand common abbreviations
         let abbreviations: [(String, String)] = [

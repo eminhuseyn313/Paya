@@ -281,7 +281,7 @@ enum SmartProgramEngine {
         // Detect plateaued exercises (same weight ± 3% across 4+ sessions)
         for exercise in exercises where exercise.measurement.showsWeightField {
             let logs = sessions.flatMap { s in
-                s.exercises.filter { $0.exerciseName == exercise.name }
+                s.exercises.filter { TrainViewModel.normalizeExerciseName($0.exerciseName) == TrainViewModel.normalizeExerciseName(exercise.name) }
             }
             guard logs.count >= 4 else { continue }
 
@@ -333,7 +333,7 @@ enum SmartProgramEngine {
         // Detect exercises ready for weight increase
         for exercise in exercises where exercise.measurement.showsWeightField {
             let recentLogs = sessions.prefix(2).flatMap { s in
-                s.exercises.filter { $0.exerciseName == exercise.name }
+                s.exercises.filter { TrainViewModel.normalizeExerciseName($0.exerciseName) == TrainViewModel.normalizeExerciseName(exercise.name) }
             }
             guard let lastLog = recentLogs.first else { continue }
             let completed = lastLog.sets.filter(\.isCompleted)

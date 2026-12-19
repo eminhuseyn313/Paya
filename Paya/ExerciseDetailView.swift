@@ -311,7 +311,7 @@ struct ExerciseDetailView: View {
 
         var entries: [ExerciseHistoryEntry] = []
         for session in sessions {
-            for exerciseLog in session.exercises where exerciseLog.exerciseName == exerciseName {
+            for exerciseLog in session.exercises where TrainViewModel.normalizeExerciseName(exerciseLog.exerciseName) == TrainViewModel.normalizeExerciseName(exerciseName) {
                 let completedSets = exerciseLog.sets.filter { $0.isCompleted }
                 guard !completedSets.isEmpty else { continue }
                 let best = completedSets.max(by: { $0.weightKg < $1.weightKg })!

@@ -301,3 +301,8 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 ## Round 8 — Old weights lost (Butterfly 20 kg bug)
 - Cause: history lookup stopped when no earlier session of the same day existed; only 60 days back; same-day lookup did not store the "normalized" name (Butterfly = Pec Deck), id not used in the fallback; early-stop counted wrongly.
 - Fix (TrainViewModel.loadPreviousSession / fillFromRecentSessions): always run the all-history fallback (up to 400 sessions), match by id + name + normalized name. No data was changed, so old history stays and is found again.
+
+## Round 9 — Audit pass (logic + Home AI card)
+- Home "Bugünkü rəy" card: new look = headline, ring row of yesterday (sleep/steps/water/protein), "Do this today" accent block, compact footer. Old card was only text boxes, so it looked the same.
+- Exercise history views (PR, detail, history sheet, SmartProgramEngine) matched by exact name only; now use the same normalized-name match as the prefill (Butterfly = Pec Deck, DB = Dumbbell). `normalizeExerciseName` is now nonisolated.
+- Known, NOT done: full screen-by-screen visual audit (needs a build/screenshots); profile filter missing in ExerciseCardView/ExerciseDetailView history queries; CoachFeedbackBridge history matches id/exact name only.
