@@ -339,3 +339,9 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 
 ## Round 16 — RLS (item 13)
 - Added a READ-ONLY check (`supabase/check_security.sql`, `check_policies.sql`) and launcher "5 Check Database Security". The baseline RLS script stays NOT applied until the owner sends the result and says go.
+
+## Round 17 — "do all" pass
+- Cloud sync (item 12): exercise/set uploads now include equipment, load entry, one-sided flag, cable factor, warm-up flag, set type, right-side reps, body weight, rest, completed time; cloud restore reads them back (before: restoring dropped warm-up flags and left reps). New columns need `supabase/migrations/20261219000000_sync_new_exercise_fields.sql` (adds nullable columns only). Until it is run the app falls back to the old upload (no failure).
+- Resume mismatch (item 1): both Home button and top bar now format the day name the same way (`DayText.name`). Cause is not proven; if it still differs, send a screenshot.
+- Not done (need outside input): real GIFs (source), real-wrist watch test, breathing during a set, Apple Intelligence Azerbaijani check on phone, server reachability test, Facebook App ID, RLS (waiting for the check result), full UI sweep (screenshots).
+- TR/RU: 740 strings added since build 51 have Azerbaijani only; the app shows English for them in TR/RU. Not translated yet.

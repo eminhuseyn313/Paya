@@ -114,6 +114,12 @@ enum CloudRestore {
             if let v = r.int("order_index") { e.orderIndex = v }
             if let v = r.str("muscle_group") { e.muscleGroup = v }
             if let v = r.str("note") { e.note = v }
+            if let v = r.str("equipment_raw") { e.equipmentRaw = v }
+            if let v = r.str("load_entry_raw") { e.loadEntryRaw = v }
+            if let v = r.bool("is_unilateral") { e.isUnilateral = v }
+            if let v = r.double("cable_factor") { e.cableFactor = v }
+            e.cableAttachment = r.str("cable_attachment")
+            e.cablePosition = r.str("cable_position")
             e.session = parent
             return e
         }
@@ -129,6 +135,12 @@ enum CloudRestore {
             s.peakHR = r.int("peak_hr")
             s.avgHR = r.int("avg_hr")
             s.endHR = r.int("end_hr")
+            s.restBeforeSeconds = r.int("rest_before_seconds")
+            s.completedAt = r.date("completed_at")
+            if let v = r.bool("is_warm_up") { s.isWarmUp = v }
+            if let v = r.str("set_type_raw") { s.setTypeRaw = v }
+            if let v = r.int("reps_right") { s.repsRight = v }
+            if let v = r.double("body_kg") { s.bodyKg = v }
             s.exercise = parent
             return s
         }

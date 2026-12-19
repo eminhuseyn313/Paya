@@ -45,7 +45,7 @@ struct FloatingSessionBar: View {
                                 .foregroundColor(Pulse.textPrimary)
                             Text("·")
                                 .foregroundColor(Pulse.textTertiary)
-                            Text(appState.activeSessionLabel)
+                            Text(verbatim: DayText.name(appState.activeSessionLabel))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.text(on: appState.activeSessionColor))
                                 .lineLimit(1)

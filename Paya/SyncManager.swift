@@ -164,9 +164,16 @@ final class SyncManager {
                 "order_index": e.orderIndex,
                 "muscle_group": e.muscleGroup,
                 "note": e.note,
+                "equipment_raw": e.equipmentRaw,
+                "load_entry_raw": e.loadEntryRaw,
+                "is_unilateral": e.isUnilateral,
+                "cable_factor": e.cableFactor,
+                "cable_attachment": e.cableAttachment as Any,
+                "cable_position": e.cablePosition as Any,
             ]
         }
-        try await upsertJSON(table: "exercise_logs", rows: rows)
+        try await upsertJSON(table: "exercise_logs", rows: rows,
+                             optionalKeys: ["equipment_raw", "load_entry_raw", "is_unilateral", "cable_factor", "cable_attachment", "cable_position"])
     }
 
     private func syncSetLogs(context: ModelContext, userId: UUID) async throws {
@@ -185,9 +192,16 @@ final class SyncManager {
                 "peak_hr": s.peakHR as Any,
                 "avg_hr": s.avgHR as Any,
                 "end_hr": s.endHR as Any,
+                "rest_before_seconds": s.restBeforeSeconds as Any,
+                "completed_at": s.completedAt.map { iso($0) } as Any,
+                "is_warm_up": s.isWarmUp,
+                "set_type_raw": s.setTypeRaw,
+                "reps_right": s.repsRight,
+                "body_kg": s.bodyKg,
             ]
         }
-        try await upsertJSON(table: "set_logs", rows: rows)
+        try await upsertJSON(table: "set_logs", rows: rows,
+                             optionalKeys: ["rest_before_seconds", "completed_at", "is_warm_up", "set_type_raw", "reps_right", "body_kg"])
     }
 
     private func syncNutritionLogs(context: ModelContext, userId: UUID) async throws {
@@ -664,6 +678,22 @@ final class SyncManager {
     /// New approach: collect the union of all keys across the batch, then ensure
     /// every row has every key (defaulting to NSNull). This is resilient to any
     /// sync method that forgets to include an optional column.
+    /// `optionalKeys` are newer columns. If the server table does not have them yet, the first
+    /// upload fails; we then upload without them (and remember, so we do not try twice every time).
+    /// Run `supabase/migrations/20261219000000_sync_new_exercise_fields.sql` to turn them on.
+    private func upsertJSON(table: String, rows: [[String: Any]], optionalKeys: [String]) async throws {
+        let flag = "paya_sync_noextra_\(table)"
+        if UserDefaults.standard.bool(forKey: flag) {
+            return try await upsertJSON(table: table, rows: rows.map { $0.filter { !optionalKeys.contains($0.key) } })
+        }
+        do {
+            try await upsertJSON(table: table, rows: rows)
+        } catch {
+            try await upsertJSON(table: table, rows: rows.map { $0.filter { !optionalKeys.contains($0.key) } })
+            UserDefaults.standard.set(true, forKey: flag)
+        }
+    }
+
     private func upsertJSON(table: String, rows: [[String: Any]]) async throws {
         guard !rows.isEmpty else { return }
 

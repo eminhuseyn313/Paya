@@ -502,7 +502,7 @@ struct PulseDashboardView: View {
                 HomePrimaryButton(
                     title: appState.activeSessionLabel.isEmpty
                         ? Tr.t("Resume workout")
-                        : Tr.f("Resume %@", Tr.t(appState.activeSessionLabel)),
+                        : Tr.f("Resume %@", DayText.name(appState.activeSessionLabel)),
                     icon: "play.fill", tint: Pulse.energy
                 ) { selectedTab = 1 }
             } else if let day {
