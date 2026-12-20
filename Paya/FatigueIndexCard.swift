@@ -161,9 +161,9 @@ struct FatigueIndexCard: View {
         let frequencyScore = min(30, Double(sessionCount) * 6)
         score += frequencyScore
         if sessionCount >= 5 {
-            factorList.append(FatigueFactor(icon: "calendar", text: "\(sessionCount) sessions this week", color: Pulse.warning))
+            factorList.append(FatigueFactor(icon: "calendar", text: Tr.f("%lld sessions this week", sessionCount), color: Pulse.warning))
         } else if sessionCount >= 3 {
-            factorList.append(FatigueFactor(icon: "calendar", text: "\(sessionCount) sessions this week", color: Pulse.nutrition))
+            factorList.append(FatigueFactor(icon: "calendar", text: Tr.f("%lld sessions this week", sessionCount), color: Pulse.nutrition))
         }
 
         let totalVolume = thisWeek.reduce(0.0) { total, session in

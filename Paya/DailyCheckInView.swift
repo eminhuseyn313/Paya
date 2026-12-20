@@ -57,9 +57,9 @@ struct DailyCheckInView: View {
                         subtitle: Tr.t("How does your body feel?"),
                         value: $soreness,
                         options: [
-                            (1, "😣", "Wrecked"),
+                            (1, "😣", "Very sore"),
                             (2, "😕", "Sore"),
-                            (3, "😐", "Tight"),
+                            (3, "😐", "Tense"),
                             (4, "🙂", "Good"),
                             (5, "💪", "Fresh")
                         ]
@@ -71,11 +71,11 @@ struct DailyCheckInView: View {
                         subtitle: Tr.t("How's your energy right now?"),
                         value: $energy,
                         options: [
-                            (1, "🪫", "Empty"),
+                            (1, "🪫", "Drained"),
                             (2, "😴", "Low"),
                             (3, "⚡", "Normal"),
                             (4, "🔋", "Good"),
-                            (5, "🚀", "Wired")
+                            (5, "🚀", "Very high")
                         ]
                     )
 
@@ -85,11 +85,11 @@ struct DailyCheckInView: View {
                         subtitle: Tr.t("How'd you sleep?"),
                         value: $sleep,
                         options: [
-                            (1, "💀", "Awful"),
-                            (2, "😩", "Rough"),
-                            (3, "😶", "OK"),
+                            (1, "💀", "Very poor"),
+                            (2, "😩", "Poor"),
+                            (3, "😶", "Normal"),
                             (4, "😊", "Good"),
-                            (5, "😴", "Great")
+                            (5, "😴", "Excellent")
                         ]
                     )
 
@@ -99,11 +99,11 @@ struct DailyCheckInView: View {
                         subtitle: Tr.t("Mental load today?"),
                         value: $stress,
                         options: [
-                            (1, "🧘", "Calm"),
-                            (2, "😌", "Light"),
-                            (3, "😐", "Normal"),
+                            (5, "🤯", "Very high"),
                             (4, "😤", "High"),
-                            (5, "🤯", "Maxed")
+                            (3, "😐", "Normal"),
+                            (2, "😌", "Low"),
+                            (1, "🧘", "None")
                         ]
                     )
 
@@ -374,13 +374,13 @@ struct MoodRow: View {
                         Haptics.light()
                     } label: {
                         VStack(spacing: 4) {
-                            Text(opt.emoji)
-                                .font(.pulse(size: isSelected ? 28 : 22))
-                                .scaleEffect(isSelected ? 1.15 : 1.0)
-                                .shadow(color: isSelected ? accentColor.opacity(0.4) : .clear, radius: 8)
-                            Text(opt.label)
+                            Text(verbatim: Tr.t(opt.label))
                                 .font(.pulse(size: 13, weight: isSelected ? .bold : .medium))
                                 .foregroundColor(isSelected ? Pulse.textPrimary : Pulse.textTertiary)
+                                .multilineTextAlignment(.center)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.7)
+                                .frame(minHeight: 36)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)

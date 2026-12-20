@@ -25,6 +25,7 @@ import Combine
 
 enum TrainSection: String, CaseIterable, Identifiable {
     case workout = "Workout"
+    case program = "Program"
     case history = "History"
     var id: String { rawValue }
 }
@@ -177,6 +178,8 @@ struct PulseTrainView: View {
 
                                 if section == .history && !vm.isSessionActive {
                                     SessionHistoryCardV2()
+                                } else if section == .program && !vm.isSessionActive {
+                                    programSection(vm: vm)
                                 } else {
 
                                 // ━━━ Pre-Session: Day Hero ━━━
@@ -231,15 +234,6 @@ struct PulseTrainView: View {
                                     exerciseOverview(vm: vm, visible: visible, activeId: activeId, scrollProxy: scrollProxy)
                                 }
 
-                                // Tools sit under the plan: the workout comes first.
-                                if !vm.isSessionActive {
-                                    PlanAndCoachRow(
-                                        needsMobility: !hasTodaysMobilityCheckIn,
-                                        onOpen: { showPlanSheet = true }
-                                    )
-                                    TidyDaysBanner(vm: vm, onOpen: { showTidyDays = true })
-                                    MyJourneyRow(onOpen: { showJourney = true })
-                                }
 
                                 }   // end workout section
 
@@ -749,6 +743,41 @@ struct PulseTrainView: View {
     }
 
     // MARK: - Day Hero Card
+
+    /// "Program" tab: plan, coach, warm-up check, roadmap, tidy days, journey and the library in one place.
+    private func programSection(vm: TrainViewModel) -> some View {
+        VStack(spacing: Pulse.homeGap) {
+            ProgramGapCard(
+                dayCode: vm.selectedDay.code,
+                onAdded: { vm.buildExerciseStates(context: modelContext) }
+            )
+            PreSessionContextSection(
+                vm: vm,
+                hasMobilityCheckIn: hasTodaysMobilityCheckIn,
+                coachProfile: coachProfile,
+                onMobilityOpen: { showMobilityCheckIn = true },
+                onCoachOpen: { showTrainingCoach = true },
+                onRebuilt: { vm.reloadDays(context: modelContext) }
+            )
+            if DailyConsultant.shared.isOn && DailyConsultant.shared.roadmapOn {
+                GymRoadmapCard()
+            }
+            TidyDaysBanner(vm: vm, onOpen: { showTidyDays = true })
+            MyJourneyRow(onOpen: { showJourney = true })
+            Button { showLibrary = true } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "books.vertical.fill").foregroundColor(Pulse.hydration)
+                    Text(verbatim: Tr.t("Exercise library")).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
+                }
+                .padding(.horizontal, 16)
+                .frame(minHeight: 52)
+                .pulseSurface(padding: 0)
+            }
+            .buttonStyle(PulsePress())
+        }
+    }
 
     private func pulseDayHero(vm: TrainViewModel) -> some View {
         let exercises = Array(vm.orderedExercises.prefix(exerciseCap))

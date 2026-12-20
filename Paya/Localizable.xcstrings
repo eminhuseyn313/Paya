@@ -3472,6 +3472,18 @@
             "state" : "translated",
             "value" : "Bu həftə %lld məşq"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hafta %lld antrenman"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этой неделе %lld тренировок"
+          }
         }
       }
     },
@@ -6065,6 +6077,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "8 həftəlik orta: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 haftalık ortalama: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Среднее за 8 недель: %@"
           }
         }
       }
@@ -19115,6 +19139,18 @@
             "state" : "translated",
             "value" : "Yorğun"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitkin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Истощён"
+          }
         }
       }
     },
@@ -22671,6 +22707,18 @@
             "state" : "translated",
             "value" : "Hiss olunan"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hissedilen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ощущалось"
+          }
         }
       }
     },
@@ -23787,6 +23835,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Təzə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinç"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свежий"
           }
         }
       }
@@ -37932,6 +37992,18 @@
             "state" : "translated",
             "value" : "Yoxdur"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yok"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет"
+          }
         }
       }
     },
@@ -40232,6 +40304,18 @@
             "state" : "translated",
             "value" : "%lld gün ərzində kəşf edilmiş qanunauyğunluq"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld günde keşfedilen örüntüler"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закономерности за %lld дн."
+          }
         }
       }
     },
@@ -41064,6 +41148,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld göstəricidən istənilən ikisini seç və səpələnmə qrafikinə bax"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ölçümden iki tanesini seç ve dağılım grafiğini gör"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите любые два из %lld показателей и посмотрите график"
           }
         }
       }
@@ -47153,6 +47249,18 @@
             "state" : "translated",
             "value" : "Bütün %lld qanunauyğunluğa bax"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld örüntünün tümünü gör"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все закономерности (%lld)"
+          }
         }
       }
     },
@@ -48597,6 +48705,18 @@
             "state" : "translated",
             "value" : "Daha az göstər"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha az göster"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать меньше"
+          }
         }
       }
     },
@@ -49874,6 +49994,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ağrılı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağrılı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Болит"
           }
         }
       }
@@ -54677,6 +54809,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cəmi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toplam"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всего"
           }
         }
       }
@@ -68297,6 +68441,18 @@
             "state" : "needs_review",
             "value" : "Çox yüksək"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çok yüksek"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очень высокая"
+          }
         }
       }
     },
@@ -79026,6 +79182,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Çox ağrıyır"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çok ağrılı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очень болит"
           }
         }
       }
@@ -97558,6 +97726,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "т"
+          }
+        }
+      }
+    },
+    "Condition log" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vəziyyət jurnalı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durum günlüğü"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Журнал самочувствия"
+          }
+        }
+      }
+    },
+    "Devices and reminders" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cihazlar və xatırlatmalar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cihazlar ve hatırlatmalar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройства и напоминания"
+          }
+        }
+      }
+    },
+    "Add a heart-rate strap" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nəbz kəməri qoş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nabız kemeri ekle"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить нагрудный пульсометр"
+          }
+        }
+      }
+    },
+    "Focus mode during workouts" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məşqdə diqqət rejimi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenmanda odak modu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим фокуса на тренировке"
+          }
+        }
+      }
+    },
+    "Exercise library" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hərəkət kitabxanası"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egzersiz kütüphanesi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Библиотека упражнений"
+          }
+        }
+      }
+    },
+    "Tense" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gərgin"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gergin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напряжён"
+          }
+        }
+      }
+    },
+    "Very poor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çox pis"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çok kötü"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очень плохо"
+          }
+        }
+      }
+    },
+    "Poor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pis"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kötü"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плохо"
           }
         }
       }

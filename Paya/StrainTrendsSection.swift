@@ -332,7 +332,7 @@ struct SessionBaselinesCard: View {
                                     .foregroundColor(Pulse.textTertiary)
                             } else {
                                 HStack(spacing: 6) {
-                                    Text("Avg TRIMP \(Int(baseline.avgTrimp))")
+                                    Text(verbatim: Tr.f("Avg TRIMP %lld", Int(baseline.avgTrimp)))
                                         .font(.pulse(.caption))
                                     Text("·")
                                         .foregroundColor(Pulse.textTertiary)
@@ -426,7 +426,7 @@ struct FeltVsMeasuredCard: View {
                             .font(.pulse(size: 20, weight: .bold))
                             .foregroundColor(Pulse.aiText)
                             .monospacedDigit()
-                        Text("Felt")
+                        Text(verbatim: Tr.t("Felt"))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         Text("Your rating")

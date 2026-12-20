@@ -450,3 +450,19 @@ Built
 - Progress: 4 tabs (Overview, Strength, Load, Discoveries), rest under More. Load summary no longer contradicts the load card.
 Not built yet (needs a design pass on a real device)
 - Single DailySummary store feeding every screen; Light/Full workout switch and 8-exercise cap; Program tab merge; Nutrition timeline by hour and supplements row; Devices and reminders sheet; Discoveries filter (|r| >= 0.5); Week sheet merge of 4 summaries; String catalog sweep of bug-33 English; deletion of old screens.
+
+## Round 28 — redesign build, phases 3-7 (Dec 20)
+Built
+- Week sheet (`WeekSheet`) from the Home week card replaces the weekly review card; `DayTotals` computes week workouts, tonnage, protein days, sleep in one place.
+- Train: Light/Full switch (follows today's call), 5/8 exercise cap (fixed at session start); new Program tab (plan, coach, warm-up check, roadmap, tidy days, journey, library); Workout tab no longer carries the tool rows.
+- Nutrition: meals as an hour timeline ("15:00 · 775 kcal · P 41 g"), supplements in their own row and never counted as meals; glucose, meal-timing and digestion cards moved here from Health.
+- Health: food-plan section removed, "Condition log" (was Health notes), "Devices and reminders" (Apple Health, heart-rate strap, focus mode).
+- Discoveries: only |r| >= 0.5 and 14+ days; statistics stripped from sentences.
+- Check-in: text buttons (no emoji), stress ordered worst to best.
+- English sweep: check-in labels, fatigue factor, discovery counts, volume average, felt, total.
+- Old screens deleted: TodayView.swift, TrainView, HealthView, NutritionView structs (helper cards kept).
+Still open
+- Whey logged as food does not tick the supplement checklist (bug 39) and other supplement double-count edge cases.
+- Stale device message (bug 14), infinite spinners (bug 17), chart label overlap (26, 27), popover to sheet (28), Close button placement (29), notification clean-up (34).
+- Home: sleep/steps "usual" comparison not wired (shows no comparison yet).
+- Plan generator cap is a display cap, not a generator fix (bug 9 root cause not found).

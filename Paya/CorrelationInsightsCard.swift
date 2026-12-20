@@ -68,8 +68,9 @@ struct CorrelationInsightsCard: View {
         .task {
             days = await CorrelationEngine.gatherDailyMetrics(context: modelContext)
             sampleDays = days.count
-            insights = CorrelationEngine.discoverInsights(from: days)
-            laggedInsights = CorrelationEngine.discoverLaggedInsights(from: days)
+            // Only strong, well-supported findings reach the screen (|r| >= 0.5, 14+ days).
+            insights = CorrelationEngine.discoverInsights(from: days).filter { abs($0.r) >= 0.5 && $0.sampleSize >= 14 }
+            laggedInsights = CorrelationEngine.discoverLaggedInsights(from: days).filter { abs($0.r) >= 0.5 && $0.sampleSize >= 14 }
             isLoading = false
         }
         .sheet(isPresented: $showDetail) {
@@ -182,7 +183,7 @@ struct CorrelationDetailView: View {
                         size: 28,
                         color: accentPurple
                     )
-                    Text("patterns discovered across \(sampleDays) days")
+                    Text(verbatim: Tr.f("patterns discovered across %lld days", sampleDays))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -317,7 +318,7 @@ struct CorrelationDetailView: View {
                 }
             }
 
-            Text(insight.text)
+            Text(verbatim: plainFinding(insight.text))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -525,7 +526,7 @@ struct CorrelationDetailView: View {
                     .foregroundColor(barColor(lagged.r))
             }
 
-            Text(lagged.text)
+            Text(verbatim: plainFinding(lagged.text))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -556,7 +557,7 @@ struct CorrelationDetailView: View {
                     Text("Build your own")
                         .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
-                    Text("Pick any two of \(CorrelationEngine.metrics.count) metrics and see the scatter plot")
+                    Text(verbatim: Tr.f("Pick any two of %lld metrics and see the scatter plot", CorrelationEngine.metrics.count))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -612,4 +613,10 @@ struct CorrelationDetailView: View {
         default: return Tr.t("Weak")
         }
     }
+}
+
+
+/// Removes "(r=0.62, 14 days)" style statistics from a finding; they live under "How it works".
+func plainFinding(_ text: String) -> String {
+    text.replacingOccurrences(of: #"\s*\([^)]*\br\s?=[^)]*\)"#, with: "", options: .regularExpression)
 }

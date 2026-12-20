@@ -645,6 +645,9 @@ struct PulseNutritionView: View {
                 .requiresPro()
             SymptomDietCard(profile: profile, onOpen: { showSymptomDiet = true })
         }
+        GlucoseInsightsCard()
+        ChronoNutritionCard()
+        DigestivePatternCard()
         MealSuggestionCard(vm: vm, dietPreference: lifestyleProfile?.dietPreference ?? .omnivore, modelContext: modelContext)
         if FeatureFlags.externalAI {
             AISuggestionCard(vm: vm, apiKey: appState.anthropicAPIKey, profile: appState.profile)

@@ -126,7 +126,7 @@ struct WeeklyVolumeTrendCard: View {
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     Spacer()
-                    Text("8-week avg: \(formatVolume(weeklyData.map(\.value).reduce(0, +) / max(1, Double(weeklyData.filter { $0.value > 0 }.count))))")
+                    Text(verbatim: Tr.f("8-week avg: %@", formatVolume(weeklyData.map(\.value).reduce(0, +) / max(1, Double(weeklyData.filter { $0.value > 0 }.count)))))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }

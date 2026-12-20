@@ -164,7 +164,7 @@ struct BehaviorRecoveryCard: View {
                     Button {
                         withAnimation { showAllInsights.toggle() }
                     } label: {
-                        Text(showAllInsights ? "Show less" : "See all \(insights.count) patterns")
+                        Text(verbatim: showAllInsights ? Tr.t("Show less") : Tr.f("See all %lld patterns", insights.count))
                             .font(.pulse(size: 13, weight: .semibold))
                             .foregroundColor(Pulse.aiText)
                             .frame(maxWidth: .infinity)

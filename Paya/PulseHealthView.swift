@@ -805,58 +805,8 @@ struct PulseHealthView: View {
                 NotesCard(vm: vm, notesText: $notesText, modelContext: modelContext)
             }
 
-            PulseCollapsible(title: "Food plan", icon: "leaf.fill", color: Pulse.nutrition) {
-            // Quick-access: AI diet plan — surfaced here so it's not buried
-            if profile?.healthJourneyCompleted == true {
-                Button { showSymptomDiet = true } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: "leaf.fill")
-                            .font(.pulse(.bodySm))
-                            .foregroundColor(Pulse.nutrition)
-                        Text("Your diet plan")
-                            .font(.pulse(size: 15, weight: .semibold))
-                            .foregroundColor(Pulse.textPrimary)
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.pulse(.caption))
-                            .foregroundColor(Pulse.textTertiary)
-                    }
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 48)
-                    .background(Pulse.nutrition.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(Pulse.nutrition.opacity(0.14), lineWidth: 0.5)
-                    )
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PulsePress())
-            }
-
-                // AI diet plan — symptom-driven anti-inflammatory guidance
-                if let profile {
-                    SymptomDietCard(profile: profile, onOpen: { showSymptomDiet = true })
-                }
-                // CGM glucose response — post-meal curves, food rankings,
-                // pre-workout glucose × performance (Zeevi 2015, Battelino 2019,
-                // Cockcroft 2020, Monnier 2003, Danne 2017)
-                GlucoseInsightsCard()
-                // Chrononutrition — meal timing × sleep/HRV correlations
-                // (Crispim 2011, St-Onge 2016, Iao 2021, Wirth 2020)
-                ChronoNutritionCard()
-                // Digestive patterns — food → gut outcome lag mapping
-                // (Koloski 2019, Böhn 2013, Lewis & Heaton 1997)
-                DigestivePatternCard()
-                if FeatureFlags.externalAI {
-                    SupplementAdviceCard(vm: vm, apiKey: appState.anthropicAPIKey, condition: profile?.chronicCondition ?? .rheumatoidArthritis)
-                        .requiresPro()
-                }
-            }
-
-            PulseCollapsible(title: "Health notes", icon: "cross.case.fill", color: Pulse.critical) {
+            PulseCollapsible(title: "Condition log", icon: "cross.case.fill", color: Pulse.critical) {
                 moreLink("Trend journal", icon: "book.fill") { showTrendJournal = true }
-                moreLink("My week", icon: "square.and.arrow.up") { showRecap = true }
                 FlareRiskFactorsCard()
                 MedicalDisclaimerFooter(kind: .flare)
                 ConditionInsightsCard()
@@ -866,6 +816,32 @@ struct PulseHealthView: View {
                     .requiresPro()
                 // Closed-loop tracking — did what you tried actually work.
                 ExperimentsCard()
+            }
+
+            PulseCollapsible(title: "Devices and reminders", icon: "applewatch", color: Pulse.recovery) {
+                AppleHealthCard(vm: vm)
+                NavigationLink { HeartRateMonitorView() } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "heart.circle").foregroundColor(Pulse.hydration)
+                        Text(verbatim: Tr.t("Add a heart-rate strap")).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
+                    }
+                    .frame(minHeight: 48)
+                    .padding(.horizontal, 14)
+                    .pulseSurface(padding: 0)
+                }
+                NavigationLink { FocusModeSettingsView() } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "moon.fill").foregroundColor(Pulse.aiText)
+                        Text(verbatim: Tr.t("Focus mode during workouts")).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
+                    }
+                    .frame(minHeight: 48)
+                    .padding(.horizontal, 14)
+                    .pulseSurface(padding: 0)
+                }
             }
         }
     }
