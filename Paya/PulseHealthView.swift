@@ -148,26 +148,12 @@ struct PulseHealthView: View {
                         // ━━━ 2. Sleep, then stress, then recovery ━━━
                         SleepScoreCard()
 
-                        if hasAnyWellnessInput {
-                            wellnessHero
-                        } else {
-                            wellnessEmptyHero
-                        }
+                        // (The third "recovery score" hero was removed: recovery lives in "Why" on the call card.)
 
                         // ━━━ 3. The one insight worth reading (synthesis layer) ━━━
                         // Proactive care-team prompt only appears when data warrants it.
-                        VStack(spacing: 12) {
-                            CareTeamPromptCard()
-                            NarrativeCard(narrative: narrative, isLoading: narrativeLoading)
-                            // Same verdict as Home, in one line (never a second opinion).
-                            if appState.todayState.flare {
-                                Text(appState.todayState.planLine)
-                                    .font(.pulse(.caption))
-                                    .foregroundColor(Pulse.textSecondary)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.horizontal, 4)
-                            }
-                        }
+                        // Only the care-team prompt stays; the story card gave a second verdict.
+                        CareTeamPromptCard()
 
                         // ━━━ 4. Glance (vitals) → check in → everything else folded ━━━
                         vitalsSection

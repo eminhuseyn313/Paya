@@ -36,9 +36,9 @@ private enum PulseProgressSection: String, CaseIterable, Identifiable {
         case .strength: return Tr.t("Strength")
         case .body: return Tr.t("Body")
         case .records: return Tr.t("Records")
-        case .load: return Tr.t("Training load")
+        case .load: return Tr.t("Load")
         case .history: return Tr.t("History")
-        case .insights: return Tr.t("Patterns")
+        case .insights: return Tr.t("Discoveries")
         }
     }
 
@@ -219,8 +219,8 @@ struct PulseProgressView: View {
     // MARK: - Pane picker (segmented chips, 44pt targets)
 
     private var progressSectionPicker: some View {
-        let core: [PulseProgressSection] = [.overview, .strength, .body]
-        let more: [PulseProgressSection] = [.records, .load, .history, .insights]
+        let core: [PulseProgressSection] = [.overview, .strength, .load, .insights]
+        let more: [PulseProgressSection] = [.body, .records, .history]
         let moreSelected = more.contains(section)
         return HStack(spacing: 8) {
             ForEach(core) { s in
@@ -887,10 +887,10 @@ struct PulseProgressView: View {
         let sentence: String
         if ss.isEmpty {
             sentence = Tr.t("No workouts in this period yet. One session starts your trend.")
-        } else if perWeek >= 3 {
-            sentence = Tr.t("Steady training. Keep one easy day each week.")
         } else {
-            sentence = Tr.t("A gentle pace. Add one more session when you feel ready.")
+            // Frequency only: the "is this week too much?" verdict lives in the load card below,
+            // so the two can never disagree.
+            sentence = Tr.f("You trained about %@ times a week in this period.", String(format: "%.1f", perWeek))
         }
         return VStack(alignment: .leading, spacing: 12) {
             Text(sentence)

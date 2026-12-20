@@ -441,3 +441,12 @@ Still open
 - Live workout re-checked in code: already one active exercise card + one bottom dock + one top bar. No duplicate cards found; nothing to cut.
 - Exercise detail sheet: shorter demo (200 pt), same card gap, "Target RPE" replaced by "Target effort — Hard (about 2 reps left)".
 - Settings: already a hub with 12 grouped sections; left as is.
+
+## Round 27 — redesign build, phases 0-2 partly (Dec 20)
+Built
+- Phase 0: workout dedupe window 10 min; weight outlier guard (asks at logging + fix/delete card at top of Progress > Strength); meal "saved twice?" card in Nutrition; one calorie target (profile) in Calorie balance; 24-hour time everywhere (`Date.clock24`).
+- Phase 2: Home = greeting + Ask pill + bell dot (no count), today's call, main action, week, sleep/protein/steps rows, quick log (Meal, Water +250, Weight, Feeling); rings, coach, stress, AI card, share row moved under "More for today". Call card "Why" now lists the 4 signals (flare, recovery, stress, training week). Check-in title by clock. Week dots no longer show dates.
+- Health: removed third recovery hero and the story card (second verdict). Sleep source label no longer says Apple Watch.
+- Progress: 4 tabs (Overview, Strength, Load, Discoveries), rest under More. Load summary no longer contradicts the load card.
+Not built yet (needs a design pass on a real device)
+- Single DailySummary store feeding every screen; Light/Full workout switch and 8-exercise cap; Program tab merge; Nutrition timeline by hour and supplements row; Devices and reminders sheet; Discoveries filter (|r| >= 0.5); Week sheet merge of 4 summaries; String catalog sweep of bug-33 English; deletion of old screens.

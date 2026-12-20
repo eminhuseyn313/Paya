@@ -41,7 +41,31 @@ struct TodayVerdictCard: View {
         }
         .buttonStyle(PulsePress())
         .accessibilityLabel(Tr.f("Today: %@. %@", call.word, call.sentence))
-        .sheet(isPresented: $showWhy) { why.presentationDetents([.medium]) }
+        .sheet(isPresented: $showWhy) { why.presentationDetents([.medium, .large]) }
+    }
+
+    private var recoveryWord: (String, Bool) {
+        switch appState.todayState.readiness {
+        case .primed?: return (Tr.t("Excellent"), true)
+        case .steady?: return (Tr.t("Good"), true)
+        case .caution?: return (Tr.t("Lower than usual"), false)
+        case .recover?: return (Tr.t("Low"), false)
+        case nil: return (Tr.t("Still learning your normal"), true)
+        }
+    }
+
+    private func signalRow(_ title: String, _ value: String, ok: Bool) -> some View {
+        HStack {
+            Text(verbatim: title).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+            Spacer()
+            Text(verbatim: value)
+                .font(.pulse(size: 13, weight: .semibold))
+                .foregroundColor(ok ? Pulse.positive : Pulse.warning)
+                .padding(.horizontal, 10).padding(.vertical, 4)
+                .background((ok ? Pulse.positive : Pulse.warning).opacity(0.14))
+                .clipShape(Capsule())
+        }
+        .frame(minHeight: 48)
     }
 
     private var why: some View {
@@ -52,6 +76,17 @@ struct TodayVerdictCard: View {
                 Label { Text(verbatim: r).font(.pulse(size: 16)).foregroundColor(Pulse.textPrimary) }
                     icon: { Image(systemName: "circle.fill").font(.system(size: 6)).foregroundColor(tint) }
             }
+            VStack(spacing: 0) {
+                signalRow(Tr.t("Flare risk"), appState.todayState.flare ? Tr.t("Higher today") : Tr.t("No flare signs"), ok: !appState.todayState.flare)
+                Divider().overlay(Color.white.opacity(0.06))
+                signalRow(Tr.t("Recovery"), recoveryWord.0, ok: recoveryWord.1)
+                Divider().overlay(Color.white.opacity(0.06))
+                signalRow(Tr.t("Body stress"), appState.todayState.stressHigh ? Tr.t("High") : Tr.t("Usual"), ok: !appState.todayState.stressHigh)
+                Divider().overlay(Color.white.opacity(0.06))
+                signalRow(Tr.t("Training week"), appState.todayState.deloadDue ? Tr.t("Time for a lighter week") : Tr.t("On track"), ok: !appState.todayState.deloadDue)
+            }
+            .padding(.horizontal, 14)
+            .pulseSurface(padding: 0)
             Text(Tr.t("Order of importance: flare risk, recovery, body stress, lighter week, your plan. Not medical advice."))
                 .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
             Spacer()
