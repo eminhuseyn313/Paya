@@ -89,6 +89,9 @@ struct AdaptiveSetupView: View {
         loaded = true
         if let existing = AdaptiveStore.loadReal() { draft = existing }
         draft.days = appState.profile.trainingDays
+        if AdaptiveStore.loadReal() == nil, BiometricStore.shared.sourcesDetected.contains(.fitbit) {
+            draft.fitbit = true      // never switch off a source that is already delivering data
+        }
         if let p = ProfileStore.current(context: modelContext) {
             switch p.goal {
             case .strength: draft.goal = .strength
@@ -132,6 +135,7 @@ struct AdaptiveSetupView: View {
         p.setupDone = true
         if AdaptiveStore.loadReal() == nil { p.createdAt = Date() }
         AdaptiveStore.saveReal(p)
+        Task { await BiometricStore.shared.loadHistory() }
         // Write back to the training plan so the program follows what was chosen.
         appState.profile.trainingDays = p.days
         if let prof = ProfileStore.current(context: modelContext) {
@@ -318,7 +322,7 @@ struct KnowsYouView: View {
                     ForEach(rules) { r in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(verbatim: Tr.t(r.observation)).font(.pulse(size: 16, weight: .semibold))
-                            Text(verbatim: r.evidence).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                            Text(verbatim: r.evidenceN.map { Tr.f(r.evidence, $0) } ?? Tr.t(r.evidence)).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
                             Text(verbatim: r.undone ? Tr.t("Undone") : Tr.t(r.change))
                                 .font(.pulse(size: 14, weight: .semibold))
                                 .foregroundColor(r.undone ? Pulse.textTertiary : Pulse.warning)
@@ -341,6 +345,8 @@ struct KnowsYouView: View {
                         ForEach(AdaptiveLevel.allCases, id: \.self) { Text(verbatim: Tr.t(levelName($0))).tag($0) }
                     }
                     Toggle(Tr.t("Track pain or a condition"), isOn: $profile.trackFlare)
+                    Toggle(Tr.t("Apple Health"), isOn: $profile.appleHealth)
+                    Toggle(Tr.t("Fitbit"), isOn: $profile.fitbit)
                     Picker(Tr.t("Food logging"), selection: $profile.food) {
                         Text(verbatim: Tr.t("Every day")).tag(FoodLogging.daily)
                         Text(verbatim: Tr.t("Sometimes")).tag(FoodLogging.sometimes)
@@ -365,6 +371,7 @@ struct KnowsYouView: View {
             .onChange(of: profile) { _, new in
                 var p = new; p.setupDone = true
                 if AdaptiveStore.personaName.isEmpty { AdaptiveStore.saveReal(p) }
+                Task { await BiometricStore.shared.loadHistory() }
                 onChanged()
             }
             .confirmationDialog(Tr.t("Reset everything Paya learned"), isPresented: $confirmReset, titleVisibility: .visible) {
@@ -562,6 +569,7 @@ struct AdaptiveWorkoutNote: View {
                 note("flame", "Cutting phase",
                      "Keep your heavy sets the same. Do one set fewer on small exercises.")
             }
+            note("target", "Set target", AdaptiveCopy.setTarget(level: p.level))
         }
     }
     private func note(_ icon: String, _ title: String, _ text: String) -> some View {
@@ -575,5 +583,149 @@ struct AdaptiveWorkoutNote: View {
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
         .background(Pulse.surfaceFallback).clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+// MARK: - Progress, missed day, level-up (copy by experience)
+
+enum AdaptiveProgress {
+    struct Line { var text: String }
+
+    /// One line about progress, worded for the person's level. nil when there is nothing true to say.
+    @MainActor
+    static func line(context: ModelContext, level: AdaptiveLevel) -> String? {
+        let cal = Calendar.current
+        let now = Date()
+        guard let monthStart = cal.dateInterval(of: .month, for: now)?.start,
+              let prevStart = cal.date(byAdding: .month, value: -1, to: monthStart) else { return nil }
+        let pid = ActiveProfile.id
+        let d = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate<TrainingSession> { $0.profileId == pid && $0.date >= prevStart && $0.isCompleted })
+        let sessions = (try? context.fetch(d)) ?? []
+        let thisMonth = sessions.filter { $0.date >= monthStart }
+        if level == .beginner {
+            guard !thisMonth.isEmpty else { return nil }
+            return Tr.f("You did %lld workouts this month.", thisMonth.count)
+        }
+        // Best lift change: top working weight (or estimated max for advanced) this month vs last month.
+        func best(_ list: [TrainingSession]) -> [String: Double] {
+            var out: [String: Double] = [:]
+            for s in list {
+                for e in s.exercises {
+                    for st in e.sets where st.isCompleted && !st.isWarmUp && st.weightKg > 0 && st.reps > 0 {
+                        let v = level == .advanced ? st.weightKg * (1 + Double(min(st.reps, 12)) / 30) : st.weightKg
+                        out[e.exerciseName] = max(out[e.exerciseName] ?? 0, v)
+                    }
+                }
+            }
+            return out
+        }
+        let cur = best(thisMonth), prev = best(sessions.filter { $0.date < monthStart })
+        var top: (String, Double, Double)? = nil
+        for (name, v) in cur {
+            guard let p = prev[name], v - p >= 1 else { continue }
+            if top == nil || v - p > top!.1 - top!.2 { top = (name, v, p) }
+        }
+        guard let t = top else { return nil }
+        if level == .advanced {
+            return Tr.f("%@ estimated max: %lld → %lld kg", Tr.exercise(t.0), Int(t.2.rounded()), Int(t.1.rounded()))
+        }
+        return Tr.f("%@ this month: +%lld kg", Tr.exercise(t.0), Int((t.1 - t.2).rounded()))
+    }
+
+    /// Planned days that already passed this week without a workout.
+    static func missedPlanned(days: [Int], done: Int, now: Date = Date()) -> Int {
+        let cal = Calendar.current
+        let today = cal.component(.weekday, from: now)
+        // Monday-first order index
+        func idx(_ wd: Int) -> Int { (wd + 5) % 7 }
+        let passed = days.filter { idx($0) < idx(today) }.count
+        return max(0, passed - done)
+    }
+
+    /// 8 steady weeks = at least 80% of planned sessions in each of the last 8 weeks.
+    @MainActor
+    static func steadyEightWeeks(context: ModelContext, planned: Int) -> Bool {
+        guard planned > 0 else { return false }
+        let cal = Calendar.current
+        guard let start = cal.date(byAdding: .day, value: -56, to: cal.startOfDay(for: Date())) else { return false }
+        let pid = ActiveProfile.id
+        let d = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate<TrainingSession> { $0.profileId == pid && $0.date >= start && $0.isCompleted })
+        let sessions = (try? context.fetch(d)) ?? []
+        guard sessions.count >= 8 else { return false }
+        let need = Int((Double(planned) * 0.8).rounded(.up))
+        for w in 0..<8 {
+            let a = cal.date(byAdding: .day, value: w * 7, to: start)!, b = cal.date(byAdding: .day, value: (w + 1) * 7, to: start)!
+            if sessions.filter({ $0.date >= a && $0.date < b }).count < need { return false }
+        }
+        return true
+    }
+}
+
+/// Under the week strip: one quiet line (grey, never red) about progress or a slid plan.
+struct AdaptiveWeekNote: View {
+    @Environment(\.modelContext) private var modelContext
+    let profile: AdaptiveProfile
+    let doneThisWeek: Int
+    @State private var progress: String?
+
+    var body: some View {
+        let missed = AdaptiveProgress.missedPlanned(days: profile.days, done: doneThisWeek)
+        VStack(alignment: .leading, spacing: 4) {
+            if missed > 0 {
+                Text(verbatim: Tr.t(AdaptiveCopy.missedDay(level: profile.level)))
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+            }
+            if let progress {
+                Text(verbatim: progress).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+        .task { progress = AdaptiveProgress.line(context: modelContext, level: profile.level) }
+    }
+}
+
+/// After 8 steady weeks Paya asks, never assumes.
+struct AdaptiveLevelUpCard: View {
+    @Environment(\.modelContext) private var modelContext
+    let profile: AdaptiveProfile
+    var onChanged: () -> Void
+    @State private var show = false
+    static let askedKey = "adaptive_levelup_asked_v1"
+
+    private var next: AdaptiveLevel? {
+        switch profile.level { case .beginner: return .intermediate; case .intermediate: return .advanced; case .advanced: return nil }
+    }
+    var body: some View {
+        Group {
+            if show, let n = next {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label(Tr.t("8 steady weeks"), systemImage: "arrow.up.forward.circle.fill")
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.positive)
+                    Text(verbatim: Tr.f("Ready to move to: %@?", Tr.t(levelName(n))))
+                        .font(.pulse(size: 17, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                    Text(verbatim: Tr.t("You trained steadily for 8 weeks. Bigger sessions and fewer explanations may fit you now."))
+                        .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+                    HStack {
+                        Button(Tr.t("Yes, level up")) {
+                            var p = profile; p.level = n; AdaptiveStore.saveReal(p)
+                            UserDefaults.standard.set(Date(), forKey: Self.askedKey); show = false; onChanged()
+                        }.font(.pulse(size: 15, weight: .bold)).frame(minHeight: 44)
+                        Button(Tr.t("Not now")) {
+                            UserDefaults.standard.set(Date(), forKey: Self.askedKey); show = false
+                        }.frame(minHeight: 44)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .pulseSurface(padding: 16)
+            }
+        }
+        .task {
+            guard AdaptiveStore.personaName.isEmpty, next != nil else { return }
+            if let last = UserDefaults.standard.object(forKey: Self.askedKey) as? Date,
+               Date().timeIntervalSince(last) < 56 * 86_400 { return }
+            show = AdaptiveProgress.steadyEightWeeks(context: modelContext, planned: profile.weeklyPlanned)
+        }
     }
 }

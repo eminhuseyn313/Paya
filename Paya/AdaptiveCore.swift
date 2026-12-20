@@ -101,6 +101,7 @@ struct LearnedRule: Codable, Identifiable, Equatable {
     var change: String          // "Feeling is now first"
     var created: Date
     var undone: Bool = false
+    var evidenceN: Int? = nil   // number for the evidence sentence (formatted by the view)
 }
 
 enum LearnedRules {
@@ -148,8 +149,8 @@ enum AdaptiveLearner {
                 if late >= 6 {
                     let r = LearnedRule(key: "lateWorkouts",
                                         observation: "You train in the evening",
-                                        evidence: "\(late) of your last 8 workouts started after 19:00",
-                                        change: "Workout reminder moved to 19:00", created: now)
+                                        evidence: "%lld of your last 8 workouts started after 19:00",
+                                        change: "Workout reminder moved to 19:00", created: now, evidenceN: late)
                     rules.append(r); LearnedRules.save(rules); return r
                 }
             }
@@ -160,10 +161,12 @@ enum AdaptiveLearner {
             let uses = defaultQuick.map { BehaviourLog.count(events, kind: "quickLog", id: $0, lastDays: 14, now: now) }
             if uses.reduce(0, +) >= 8, let top = order.first, top != defaultQuick[0] {
                 let n = BehaviourLog.count(events, kind: "quickLog", id: top, lastDays: 14, now: now)
+                let label = ["food": "meals", "water": "water", "weight": "your weight", "feel": "how you feel"][top] ?? top
+                let first = ["food": "Meals", "water": "Water", "weight": "Weight", "feel": "Feeling"][top] ?? top
                 let r = LearnedRule(key: "quickLogOrder",
-                                    observation: "You log \(top) most",
-                                    evidence: "\(n) taps in the last 14 days",
-                                    change: "\(top) is now first in Log", created: now)
+                                    observation: "You log \(label) most",
+                                    evidence: "%lld taps in the last 14 days",
+                                    change: "\(first) is now first in Log", created: now, evidenceN: n)
                 rules.append(r); LearnedRules.save(rules); return r
             }
         }
@@ -293,7 +296,7 @@ enum AdaptiveComposer {
     // Slot 1 why: only uses what is connected.
     static func callWhy(_ i: AdaptiveInputs) -> String {
         if i.hasWatchData { return "Based on your sleep, recovery and training load." }
-        if let d = i.daysSinceWorkout { return "Based on \(d) days since your last workout and your check-in." }
+        if i.daysSinceWorkout != nil { return "Based on days since your last workout and your check-in." }
         return "Based on your check-in and plan."
     }
 
@@ -424,3 +427,4 @@ enum AdaptiveCopy {
         }
     }
 }
+

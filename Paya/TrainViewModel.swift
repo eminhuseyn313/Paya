@@ -355,7 +355,9 @@ class TrainViewModel {
             // progression, readiness) — set i gets suggestion i so ascending
             // pyramids stay ascending instead of every set using the top weight.
             let suggestionList = suggestions(for: exercise)
-            let sets = (1...exercise.sets).map { (i: Int) -> SetState in
+            // Beginners do 2 working sets per exercise.
+            let setCount = AdaptiveStore.current()?.level == .beginner ? min(exercise.sets, 2) : exercise.sets
+            let sets = (1...max(1, setCount)).map { (i: Int) -> SetState in
                 let s = suggestionList[min(i - 1, suggestionList.count - 1)]
                 var st = SetState(
                     setNumber: i,

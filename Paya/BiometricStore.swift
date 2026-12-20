@@ -253,52 +253,52 @@ class BiometricStore {
         let steadiness = await steadinessSamples
 
         // Aggregate per day
-        for sample in hr {
+        for sample in hr where SourcePrefs.isOn(sample.source) {
             var s = daySummary(for: sample.date)
             s.restingHR = sample.value
             s.sources.insert(sample.source)
             sourcesDetected.insert(sample.source)
             store(s)
         }
-        for sample in hrv {
+        for sample in hrv where SourcePrefs.isOn(sample.source) {
             var s = daySummary(for: sample.date)
             s.hrv = sample.value
             s.sources.insert(sample.source)
             sourcesDetected.insert(sample.source)
             store(s)
         }
-        for sample in resp {
+        for sample in resp where SourcePrefs.isOn(sample.source) {
             var s = daySummary(for: sample.date)
             s.respiratoryRate = sample.value
             s.sources.insert(sample.source)
             sourcesDetected.insert(sample.source)
             store(s)
         }
-        for sample in spo2 {
+        for sample in spo2 where SourcePrefs.isOn(sample.source) {
             var s = daySummary(for: sample.date)
             s.bloodOxygen = sample.value * 100
             s.sources.insert(sample.source)
             sourcesDetected.insert(sample.source)
             store(s)
         }
-        for sample in weight {
+        for sample in weight where SourcePrefs.isOn(sample.source) {
             var s = daySummary(for: sample.date)
             s.weight = sample.value
             s.sources.insert(sample.source)
             sourcesDetected.insert(sample.source)
             store(s)
         }
-        for (dayStart, stepCount) in aggregateDaily(steps) {
+        for (dayStart, stepCount) in aggregateDaily(steps.filter { SourcePrefs.isOn($0.source) }) {
             var s = summaries[dayStart] ?? DailySummary(date: dayStart)
             s.steps = Int(stepCount)
             store(s)
         }
-        for (dayStart, kcal) in aggregateDaily(energy) {
+        for (dayStart, kcal) in aggregateDaily(energy.filter { SourcePrefs.isOn($0.source) }) {
             var s = summaries[dayStart] ?? DailySummary(date: dayStart)
             s.activeEnergy = kcal
             store(s)
         }
-        for (dayStart, sleepInfo) in sleep {
+        for (dayStart, sleepInfo) in sleep where sleepInfo.sources.isEmpty || sleepInfo.sources.contains(where: { SourcePrefs.isOn($0) }) {
             var s = summaries[dayStart] ?? DailySummary(date: dayStart)
             s.sleepHours = sleepInfo.total
             s.sleepDeep = sleepInfo.deep
@@ -312,14 +312,14 @@ class BiometricStore {
             }
             store(s)
         }
-        for sample in wristTemp {
+        for sample in wristTemp where SourcePrefs.isOn(sample.source) {
             var s = daySummary(for: sample.date)
             s.wristTemp = sample.value
             s.sources.insert(sample.source)
             sourcesDetected.insert(sample.source)
             store(s)
         }
-        for sample in steadiness {
+        for sample in steadiness where SourcePrefs.isOn(sample.source) {
             var s = daySummary(for: sample.date)
             s.walkingSteadiness = sample.value * 100
             s.sources.insert(sample.source)

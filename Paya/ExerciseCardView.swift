@@ -76,7 +76,8 @@ struct ExerciseInfoSheet: View {
                             } else {
                                 InfoRow(label: "Load", value: exercise.measurement == .timed ? Tr.t("Bodyweight — hold for time") : Tr.t("Bodyweight — no added load"))
                             }
-                            InfoRow(label: "Target effort", value: Tr.t("Hard (about 2 reps left)"))
+                            InfoRow(label: "Target effort",
+                                    value: AdaptiveStore.current().map { Tr.t(AdaptiveCopy.setTarget(level: $0.level)) } ?? Tr.t("Hard (about 2 reps left)"))
                             InfoRow(label: "Rest", value: "\(RestTimerManager.defaultRest(for: exercise))s")
                         }
                         .payaCard(padding: 12)
@@ -747,6 +748,18 @@ struct ExerciseCardView: View {
                             .background(Pulse.ai.opacity(0.12))
                             .clipShape(Capsule())
                             .accessibilityLabel(Tr.t("Superset"))
+                    }
+                    if AdaptiveStore.current()?.level == .beginner {
+                        // No demo videos exist yet: the tag opens the how-to sheet (figure, muscles, tips).
+                        Button { showInfoSheet = true } label: {
+                            Label(Tr.t("How"), systemImage: "play.circle.fill")
+                                .font(.pulse(size: 13, weight: .bold))
+                                .foregroundColor(Pulse.aiText)
+                                .padding(.horizontal, 8).frame(minHeight: 28)
+                                .background(Pulse.ai.opacity(0.12))
+                                .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
                 HStack(spacing: 6) {

@@ -98,7 +98,7 @@ struct PulseDashboardView: View {
     private var flareNeeded: Bool {
         TodayState.isFlare(assessment: viewModel.flareAssessment,
                            forecast: viewModel.flareForecast,
-                           enabled: appState.flareEngineEnabled)
+                           enabled: appState.flareEngineEnabled && AdaptiveStore.flareAllowed(isFlareDay: appState.isFlareDay))
     }
 
     private var checkInDue: Bool {
@@ -673,8 +673,12 @@ struct PulseDashboardView: View {
             }
             .onAppear { AdaptiveState.markInviteShown() }
         case .weekStrip:
-            HomeWeekCard(days: weekDayStatuses, done: weekDoneCount, planned: weekPlannedCount,
-                         weeklyStreak: weeklyStreak, lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true })
+            VStack(spacing: 8) {
+                AdaptiveLevelUpCard(profile: adaptiveProfile) { adaptiveTick += 1 }
+                HomeWeekCard(days: weekDayStatuses, done: weekDoneCount, planned: weekPlannedCount,
+                             weeklyStreak: weeklyStreak, lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true })
+                AdaptiveWeekNote(profile: adaptiveProfile, doneThisWeek: weekDoneCount)
+            }
         case .weekFirst:
             Button { showWeekSheet = true } label: {
                 HStack {

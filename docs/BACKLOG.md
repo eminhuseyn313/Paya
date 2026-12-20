@@ -488,3 +488,12 @@ Built (code only, not compiled in Xcode; AdaptiveCore.swift IS compiled and self
 - Settings > Developer: Test as Emin / Nigar / Murad (layout only).
 - Copy by experience: call line. Beginner: 5-exercise cap, "how to choose weight" note, lesson card. Cutting: note.
 Not done: set-target and progress/missed-day copy variants (strings exist in AdaptiveCopy, not placed on screens); beginner 2 sets and video tags; flare tracking off does not hide flare/pain (kept on for safety); experience level-up suggestion after 8 weeks; Fitbit toggle is stored only; rule/why strings with numbers are English only; unit-test target does not exist, self-check script used instead.
+
+## Round 31 — adaptive layer, the rest
+- Set-target copy by level on the exercise info sheet and as a note on the workout tab; progress line (month workouts / best lift / estimated max) and missed-day line under the week strip (grey, no guilt).
+- Beginner: 2 working sets per exercise (TrainViewModel), "How" tag on each live row (opens how-to sheet; there are NO demo videos in the app yet), "How to choose your weight" note.
+- 8-week level-up: card asks (Yes / Not now), never assumes; re-asks no sooner than 8 weeks.
+- Fitbit switch is real: Fitbit-tagged samples are left out of every card and the daily call when it is off (SourcePrefs). Not switched off before setup, and prefilled ON when Fitbit data already exists. Apple Health toggle is stored only (all data comes through it).
+- Flare tracking off: pain input, flare toggle, flare risk card and flare reason in today's call are hidden, unless a flare day was flagged by the person (AdaptiveStore.flareAllowed). "Real flare data" is approximated by that flag.
+- All why / rule / copy strings now in the String Catalog (az, tr, ru).
+- Unit-test target NOT added: hand-editing the Xcode project file could break the build. Logic is checked by scripts/adaptive_selfcheck_main.swift (compile with swiftc together with AdaptiveCore.swift).

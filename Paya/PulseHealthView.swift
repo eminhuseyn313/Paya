@@ -733,8 +733,10 @@ struct PulseHealthView: View {
             sectionHeader("Check in today", icon: "square.and.pencil", color: Pulse.ai)
 
             SleepTrackerCard(vm: vm, appState: appState, modelContext: modelContext)
-            JointPainCard(vm: vm, appState: appState, modelContext: modelContext)
-            if appState.flareEngineEnabled {
+            if AdaptiveStore.flareAllowed(isFlareDay: appState.isFlareDay) {
+                JointPainCard(vm: vm, appState: appState, modelContext: modelContext)
+            }
+            if appState.flareEngineEnabled && AdaptiveStore.flareAllowed(isFlareDay: appState.isFlareDay) {
                 FlareDayToggle(vm: vm, appState: appState, modelContext: modelContext)
             }
         }
@@ -807,8 +809,10 @@ struct PulseHealthView: View {
 
             PulseCollapsible(title: "Condition log", icon: "cross.case.fill", color: Pulse.critical) {
                 moreLink("Trend journal", icon: "book.fill") { showTrendJournal = true }
-                FlareRiskFactorsCard()
-                MedicalDisclaimerFooter(kind: .flare)
+                if AdaptiveStore.flareAllowed(isFlareDay: appState.isFlareDay) {
+                    FlareRiskFactorsCard()
+                    MedicalDisclaimerFooter(kind: .flare)
+                }
                 ConditionInsightsCard()
                 SymptomLogCard()
                 MedicationsCard()
@@ -894,14 +898,14 @@ struct PulseHealthView: View {
         let doseLogs = (try? modelContext.fetch(FetchDescriptor<MedicationDoseLog>(
             predicate: #Predicate<MedicationDoseLog> { $0.profileId == pid }
         ))) ?? []
-        let assessment = appState.flareEngineEnabled
+        let assessment = (appState.flareEngineEnabled && AdaptiveStore.flareAllowed(isFlareDay: appState.isFlareDay))
             ? FlareDetectionEngine.shared.assess(biometrics: store, healthLogs: healthLogs, recentSessions: recentSessions, medications: medications, medicationDoseLogs: doseLogs)
             : nil
         let forecast = assessment.flatMap { FlareForecastEngine.forecast(biometrics: store, todayAssessment: $0) }
         let wellness = await WellnessCorrelationEngine.analyzeToday(context: modelContext)
         // Same rule Home uses, so the two tabs can never give opposite advice.
         appState.publishToday(flare: TodayState.isFlare(assessment: assessment, forecast: forecast,
-                                                         enabled: appState.flareEngineEnabled))
+                                                         enabled: appState.flareEngineEnabled && AdaptiveStore.flareAllowed(isFlareDay: appState.isFlareDay)))
 
         narrative = await DailyNarrativeEngine.build(
             context: modelContext,
