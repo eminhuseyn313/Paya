@@ -34,17 +34,13 @@ struct DailyCheckInView: View {
 
                     // MARK: - Header
                     VStack(spacing: 10) {
-                        Text(greetingEmoji)
-                            .font(.pulse(size: 56))
-                            .id(greetingEmoji)
-                            .transition(.scale.combined(with: .opacity))
-                            .shadow(color: Pulse.recovery.opacity(0.3), radius: 20)
-                        Text(greetingText)
+                        Text(Tr.t("How are you feeling today?"))
                             .font(.pulse(size: 22, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
-                        Text("Takes 10 seconds · shapes your readiness score")
-                            .font(.pulse(.caption))
-                            .foregroundColor(Pulse.textTertiary)
+                            .multilineTextAlignment(.center)
+                        Text(Tr.t("10 seconds · sharpens today's plan"))
+                            .font(.pulse(size: 13))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                     .padding(.top, 16)
                     .opacity(hasAppeared ? 1 : 0)

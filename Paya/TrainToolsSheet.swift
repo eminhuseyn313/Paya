@@ -33,7 +33,7 @@ struct TrainToolsSheet: View {
             .navigationTitle(Tr.t("Workout tools"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(Tr.t("Done")) { dismiss() } }
+                ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } }
             }
         }
     }

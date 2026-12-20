@@ -24,6 +24,7 @@ struct PulseHealthView: View {
     @State private var vm = HealthViewModel()
     @State private var notesText: String = ""
     @State private var showHealthActivities = false
+    @State private var showBodyMeasures = false
     @State private var showSymptomDiet = false
     @State private var showReadinessDetail = false
     @State private var showAppleHealth = false
@@ -163,8 +164,6 @@ struct PulseHealthView: View {
                             .id("healthCheckIn")
                         moreSections
 
-                        // Floating tab bar (~96pt) must never cover the last card.
-                        ShareCardsRow()
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
@@ -212,6 +211,7 @@ struct PulseHealthView: View {
         .sheet(isPresented: $showTrendJournal) { TrendJournalView() }
         .sheet(isPresented: $showRecap) { WeeklyHealthRecapView(history: history, workouts: workoutsThisWeek()) }
         .sheet(isPresented: $showHealthActivities) { HealthActivitiesView() }
+        .sheet(isPresented: $showBodyMeasures) { BodyMeasuresView() }
         .sheet(isPresented: $showAppleHealth) { appleHealthSheet }
         .sheet(item: $whyItem) { item in
             WhySheet(item: item).presentationDetents([.medium, .large])
@@ -799,6 +799,7 @@ struct PulseHealthView: View {
             }
 
             PulseCollapsible(title: "Body", icon: "figure.arms.open", color: Pulse.warning) {
+                moreLink("Body measurements", icon: "scalemass.fill") { showBodyMeasures = true }
                 BloodPressureCard()
                 // Cycle-aware adaptation — menstrual phase × training/nutrition
                 // (McNulty 2020, Oosthuyse 2010, Hewett 2007, Barr 1995)
@@ -823,6 +824,7 @@ struct PulseHealthView: View {
             }
 
             PulseCollapsible(title: "Devices and reminders", icon: "applewatch", color: Pulse.recovery) {
+                DailyActionCard()
                 AppleHealthCard(vm: vm)
                 NavigationLink { HeartRateMonitorView() } label: {
                     HStack(spacing: 10) {

@@ -75,7 +75,7 @@ struct GlossarySheet: View {
             .background(Pulse.surfaceFallback.ignoresSafeArea())
             .navigationTitle(Tr.t("What do these mean?"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(Tr.t("Done")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
     }

@@ -479,7 +479,7 @@ enum CorrelationEngine {
 
                 let direction = Tr.t(r > 0 ? "higher" : "lower")
                 let lagLabel = lag == 1 ? Tr.t("the next day") : Tr.f("%lld days later", lag)
-                let text = Tr.f("When your %1$@ is higher, your %2$@ tends to be %3$@ %4$@ (r=%5$@, %6$lld days). This suggests a delayed effect worth watching.", Tr.t(cause.label).lowercased(), Tr.t(effect.label).lowercased(), direction, lagLabel, String(format: "%.2f", r), pairs.count)
+                let text = Tr.f("When your %1$@ is higher, your %2$@ tends to be %3$@ %4$@. Worth watching — based on %5$lld days.", Tr.t(cause.label).lowercased(), Tr.t(effect.label).lowercased(), direction, lagLabel, pairs.count)
                 results.append(LaggedInsight(
                     cause: cause, effect: effect, lagDays: lag,
                     r: r, sampleSize: pairs.count, text: text

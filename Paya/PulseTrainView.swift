@@ -584,7 +584,7 @@ struct PulseTrainView: View {
                         .background(Pulse.canvasFallback.ignoresSafeArea())
                         .navigationTitle(Tr.exercise(ex.name))
                         .navigationBarTitleDisplayMode(.inline)
-                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button(Tr.t("Done")) { detailExerciseId = nil } } }
+                        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { detailExerciseId = nil } } }
                     }
                     .presentationDetents([.large])
                 }
@@ -1040,6 +1040,39 @@ struct PulseTrainView: View {
                     totalExercises: exercises.count
                 )
                 .id(activeId)
+
+                // Next-exercise preview (Hevy/Strong pattern): name, target, last result. One tap jumps to it.
+                if let next = exercises.dropFirst(index + 1).first(where: { vm.exerciseStates[$0.id]?.allSetsCompleted != true }) {
+                    Button {
+                        Haptics.light()
+                        vm.focusExercise(exerciseId: next.id)
+                    } label: {
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(Tr.t("Next up"))
+                                    .font(.pulse(size: 13, weight: .semibold))
+                                    .foregroundColor(Pulse.textSecondary)
+                                Text(Tr.exercise(next.name))
+                                    .font(.pulse(size: 16, weight: .semibold))
+                                    .foregroundColor(Pulse.textPrimary)
+                                    .lineLimit(1)
+                                if let prev = vm.previousData(for: next) {
+                                    Text(Tr.f("Last: %@", LiveFormat.setValue(weightKg: prev.weightKg, reps: prev.reps, exercise: next, vm: vm, useLbs: appState.profile.prefersLbs)))
+                                        .font(.pulse(size: 13))
+                                        .foregroundColor(Pulse.textSecondary)
+                                }
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundColor(Pulse.textTertiary)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .pulseSurface()
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Tr.f("Next up: %@", Tr.exercise(next.name)))
+                }
             }
         }
         // Whenever the active exercise changes — tapping a grid tile, or

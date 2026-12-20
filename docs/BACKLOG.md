@@ -515,3 +515,9 @@ Not done: set-target and progress/missed-day copy variants (strings exist in Ada
 - Part 4: AZ day letters (B.e Ç.a Ç C.a C Ş B) on share cards and heatmap; Style A/B → Üslub A/B; Story/Card names; ~350 food names in Azerbaijani (original shown under the name in the portion sheet; tr/ru fall back to English); extra catalog strings. Exercise names stay English.
 - Part 5: self-audit NOT possible line by line — no BUILD-BRIEF file exists in the repo. Send the file and it will be checked.
 - Known open: HealthKitManager warnings (unused try?), FoodQuickLogic `stem` main-actor warning. Nothing here was compiled (no SwiftUI compiler); parse-checked only.
+
+## Round 35 — brief copied and audited
+- Brief + addendum saved in docs/. Audit table: docs/BRIEF_AUDIT.md (matches / fixed / gap).
+- Built: next-exercise preview (live workout); post-workout PR guard; Home "More for today" removed and every card given a home; Progress cut to 4 tabs; Body measurements moved to Health; "Bağla" top right on 13 more sheets; check-in headline; greeting by clock; duration instead of end clock; no r= in delayed-effect text; food names in TR and RU.
+- Share after workout and library (muscle cards + body map) were already wired.
+- Gaps: see BRIEF_AUDIT.md (single DailySummary/TodayCall types, component renames, Cihazlar as sheet, items 11–16, 21–23, 31–32, 38).

@@ -84,7 +84,6 @@ struct PulseDashboardView: View {
     @State private var showWeeklyReview = false
     @State private var showTrainingCalendar = false
     @State private var showWeekSheet = false
-    @AppStorage("home_more_expanded") private var moreExpanded = false
 
     // MARK: - One next action
     // Home answers one question first — "what should I do right now?" — with a
@@ -140,52 +139,6 @@ struct PulseDashboardView: View {
         )
     }
 
-    private var moreToday: some View {
-        VStack(spacing: 16) {
-            Button {
-                withAnimation(Pulse.Motion.standard) { moreExpanded.toggle() }
-                Haptics.select()
-            } label: {
-                HStack {
-                    Text("More for today")
-                        .font(.pulse(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(Pulse.textPrimary)
-                    Spacer()
-                    Image(systemName: "chevron.down")
-                        .font(.pulse(size: 13, weight: .bold))
-                        .foregroundColor(Pulse.textSecondary)
-                        .rotationEffect(.degrees(moreExpanded ? 180 : 0))
-                }
-                .padding(.horizontal, 16)
-                .frame(minHeight: 52)
-                .pulseCard(tint: Pulse.ai, radius: 24, padding: 0)
-            }
-            .buttonStyle(PulsePress())
-            .accessibilityLabel("More for today")
-            .accessibilityValue(moreExpanded ? "Expanded" : "Collapsed")
-            .accessibilityHint("Shows insights, daily actions and health shortcuts")
-
-            if moreExpanded {
-                VStack(spacing: Pulse.homeGap) {
-                    if nextAction != .focus { nextActionCard }
-                    if DailyConsultant.shared.isOn && !brief.status.showsHero {
-                        DailyCoachCard(holdBack: flareNeeded)
-                    }
-                    HomeCoachCard(text: coachText) { showAskPaya = true }
-                    StressCard()
-                    if nextAction != .checkIn && appState.morningCheckInEnabled && !viewModel.hasCheckedInToday {
-                        checkInCard
-                    }
-                    DailyActionCard()
-                    LifestyleInsightsCard()
-                    healthSummaryEntry
-                    ShareCardsRow()
-                }
-                .transition(.opacity.combined(with: .move(edge: .top)))
-            }
-        }
-    }
-
     // MARK: - Coach text (always names one of the user's numbers, or is hidden)
 
     private var coachText: String? {
@@ -232,8 +185,9 @@ struct PulseDashboardView: View {
                             slotView(item)
                         }
 
-                        // 8. Everything else, one tap deeper (coach, stress, daily actions, sharing)
-                        moreToday
+                        // One gentle check-in prompt (before noon, once a day). Everything that used to hide
+                        // under "More for today" now lives on its own tab (brief section 5).
+                        if checkInDue { checkInCard }
 
                         Spacer().frame(height: 56)
                     }
@@ -913,8 +867,8 @@ struct PulseDashboardView: View {
 
     private var greetingText: String {
         let hour = Calendar.current.component(.hour, from: .now)
-        if hour < 12 { return Tr.t("Good morning,") }
-        if hour < 17 { return Tr.t("Good afternoon,") }
+        if hour >= 5 && hour < 12 { return Tr.t("Good morning,") }
+        if hour >= 12 && hour < 18 { return Tr.t("Good afternoon,") }
         return Tr.t("Good evening,")
     }
 

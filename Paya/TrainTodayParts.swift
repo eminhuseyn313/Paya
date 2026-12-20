@@ -148,8 +148,9 @@ struct TodayMuscleMap: View {
     }
 }
 
-/// "Done by about 19:40" from now + the estimate.
+/// Duration only ("About 1 h 10 min"), never a clock end time: a clock reads like a length ("0:13").
 func finishEstimateText(minutes: Int) -> String {
-    let end = Date().addingTimeInterval(Double(minutes) * 60)
-    return Tr.f("Done by about %@", end.clock24)
+    let m = max(5, Int((Double(minutes) / 5).rounded()) * 5)
+    if m >= 60 { return Tr.f("About %lld h %lld min", m / 60, m % 60) }
+    return Tr.f("About %lld min", m)
 }

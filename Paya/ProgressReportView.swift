@@ -70,8 +70,8 @@ struct ProgressReportView: View {
             .navigationTitle(Tr.t("Progress report"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(Tr.t("Done")) { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
             .task(id: range) { await build() }

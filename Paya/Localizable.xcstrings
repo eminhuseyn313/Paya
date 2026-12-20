@@ -66164,8 +66164,20 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Növbəti: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Далее: %@"
           }
         }
       }
@@ -101572,6 +101584,18 @@
             "state" : "translated",
             "value" : "Yumurta, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yumurta, haşlanmış"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Яйцо вареное"
+          }
         }
       }
     },
@@ -101581,6 +101605,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yumurta, qızardılmış"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yumurta, kızartılmış"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Яйцо жареное"
           }
         }
       }
@@ -101592,6 +101628,18 @@
             "state" : "translated",
             "value" : "Yumurta, qayğanaq"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yumurta, çırpılmış"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Яичница-болтунья"
+          }
         }
       }
     },
@@ -101601,6 +101649,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yumurta ağı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yumurta akı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Яичный белок"
           }
         }
       }
@@ -101612,6 +101672,18 @@
             "state" : "translated",
             "value" : "Yumurta sarısı"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yumurta sarısı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Яичный желток"
+          }
         }
       }
     },
@@ -101621,6 +101693,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bildirçin yumurtası"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bıldırcın yumurtası"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перепелиное яйцо"
           }
         }
       }
@@ -101632,6 +101716,18 @@
             "state" : "translated",
             "value" : "Toyuq döşü, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk göğsü, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриная грудка, приготовленная"
+          }
         }
       }
     },
@@ -101641,6 +101737,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toyuq döşü, çiy"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk göğsü, çiğ"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриная грудка, сырая"
           }
         }
       }
@@ -101652,6 +101760,18 @@
             "state" : "translated",
             "value" : "Toyuq budu, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk but, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриное бедро, приготовленное"
+          }
         }
       }
     },
@@ -101661,6 +101781,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toyuq, dərili qovrulmuş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk, derili fırında"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Курица запеченная с кожей"
           }
         }
       }
@@ -101672,6 +101804,18 @@
             "state" : "translated",
             "value" : "Toyuq ciyəri, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk ciğeri, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриная печень, приготовленная"
+          }
         }
       }
     },
@@ -101681,6 +101825,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hind döşü, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi göğsü, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Грудка индейки, приготовленная"
           }
         }
       }
@@ -101692,6 +101848,18 @@
             "state" : "translated",
             "value" : "Mal qiyməsi 85%, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dana kıyma %85, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Говяжий фарш 85%, приготовленный"
+          }
         }
       }
     },
@@ -101701,6 +101869,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mal bifşteksi, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dana biftek, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Говяжий стейк, приготовленный"
           }
         }
       }
@@ -101712,6 +101892,18 @@
             "state" : "translated",
             "value" : "Quzu əti, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuzu eti, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баранина, приготовленная"
+          }
         }
       }
     },
@@ -101721,6 +101913,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Donuz kotleti, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domuz pirzola, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свиная отбивная, приготовленная"
           }
         }
       }
@@ -101732,6 +101936,18 @@
             "state" : "translated",
             "value" : "Bekon, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pastırma (domuz), pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бекон, приготовленный"
+          }
         }
       }
     },
@@ -101741,6 +101957,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vetçina, dilimlənmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jambon, dilimlenmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ветчина, нарезанная"
           }
         }
       }
@@ -101752,6 +101980,18 @@
             "state" : "translated",
             "value" : "Sosis, donuz, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sosis, domuz, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сосиска свиная, приготовленная"
+          }
         }
       }
     },
@@ -101761,6 +102001,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salami"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salam"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Салями"
           }
         }
       }
@@ -101772,6 +102024,18 @@
             "state" : "translated",
             "value" : "Hot-doq"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sosisli"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хот-дог"
+          }
         }
       }
     },
@@ -101781,6 +102045,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qurudulmuş mal əti"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurutulmuş dana eti"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вяленая говядина"
           }
         }
       }
@@ -101792,6 +102068,18 @@
             "state" : "translated",
             "value" : "Tuna, suda konserv"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton balığı, suda konserve"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тунец в собственном соку, консервы"
+          }
         }
       }
     },
@@ -101801,6 +102089,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tuna, yağda konserv"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton balığı, yağda konserve"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тунец в масле, консервы"
           }
         }
       }
@@ -101812,6 +102112,18 @@
             "state" : "translated",
             "value" : "Qızılbalıq, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somon, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лосось, приготовленный"
+          }
         }
       }
     },
@@ -101821,6 +102133,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qızılbalıq, çiy"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somon, çiğ"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лосось, сырой"
           }
         }
       }
@@ -101832,6 +102156,18 @@
             "state" : "translated",
             "value" : "Qızılbalıq, hisə verilmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somon, füme"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лосось копченый"
+          }
         }
       }
     },
@@ -101841,6 +102177,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treska, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morina, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Треска, приготовленная"
           }
         }
       }
@@ -101852,6 +102200,18 @@
             "state" : "translated",
             "value" : "Tilapiya, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilapya, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тилапия, приготовленная"
+          }
         }
       }
     },
@@ -101861,6 +102221,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alabalıq, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alabalık, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Форель, приготовленная"
           }
         }
       }
@@ -101872,6 +102244,18 @@
             "state" : "translated",
             "value" : "Sazan, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sazan, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карп, приготовленный"
+          }
         }
       }
     },
@@ -101881,6 +102265,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sardina, yağda konserv"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sardalya, yağda konserve"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сардины в масле, консервы"
           }
         }
       }
@@ -101892,6 +102288,18 @@
             "state" : "translated",
             "value" : "Skumbriya, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uskumru, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скумбрия, приготовленная"
+          }
         }
       }
     },
@@ -101901,6 +102309,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Krevet, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karides, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Креветки, приготовленные"
           }
         }
       }
@@ -101912,6 +102332,18 @@
             "state" : "translated",
             "value" : "İkra"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havyar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Икра"
+          }
         }
       }
     },
@@ -101921,6 +102353,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tofu, bərk"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tofu, sert"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тофу, плотный"
           }
         }
       }
@@ -101932,6 +102376,18 @@
             "state" : "translated",
             "value" : "Zülal tozu (sirvotka)"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein tozu (whey)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сывороточный протеин"
+          }
         }
       }
     },
@@ -101941,6 +102397,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Süd, yağlı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süt, tam yağlı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Молоко цельное"
           }
         }
       }
@@ -101952,6 +102420,18 @@
             "state" : "translated",
             "value" : "Süd, 2%"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süt, %2"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Молоко 2%"
+          }
         }
       }
     },
@@ -101961,6 +102441,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Süd, yağsız"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süt, yağsız"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Молоко обезжиренное"
           }
         }
       }
@@ -101972,6 +102464,18 @@
             "state" : "translated",
             "value" : "Soya südü, şəkərsiz"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soya sütü, şekersiz"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соевое молоко, без сахара"
+          }
         }
       }
     },
@@ -101981,6 +102485,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Badam südü, şəkərsiz"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Badem sütü, şekersiz"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Миндальное молоко, без сахара"
           }
         }
       }
@@ -101992,6 +102508,18 @@
             "state" : "translated",
             "value" : "Yulaf südü"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yulaf sütü"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Овсяное молоко"
+          }
         }
       }
     },
@@ -102001,6 +102529,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yoqurt, sadə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoğurt, sade"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Йогурт натуральный"
           }
         }
       }
@@ -102012,6 +102552,18 @@
             "state" : "translated",
             "value" : "Yunan yoqurtu, yağsız"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yunan yoğurdu, yağsız"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Греческий йогурт, обезжиренный"
+          }
         }
       }
     },
@@ -102021,6 +102573,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yunan yoqurtu, yağlı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yunan yoğurdu, tam yağlı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Греческий йогурт, жирный"
           }
         }
       }
@@ -102032,6 +102596,18 @@
             "state" : "translated",
             "value" : "Kefir"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kefir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кефир"
+          }
         }
       }
     },
@@ -102041,6 +102617,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kətə pendiri"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süzme peynir (cottage)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Творог (зернистый)"
           }
         }
       }
@@ -102052,6 +102640,18 @@
             "state" : "translated",
             "value" : "Çedar pendiri"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çedar peyniri"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сыр чеддер"
+          }
         }
       }
     },
@@ -102061,6 +102661,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Motsarella"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mozzarella"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Моцарелла"
           }
         }
       }
@@ -102072,6 +102684,18 @@
             "state" : "translated",
             "value" : "Feta / ağ pendir"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feta / beyaz peynir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фета / белый сыр"
+          }
         }
       }
     },
@@ -102081,6 +102705,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parmezan"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parmesan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пармезан"
           }
         }
       }
@@ -102092,6 +102728,18 @@
             "state" : "translated",
             "value" : "Krem pendir"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krem peynir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сливочный сыр"
+          }
         }
       }
     },
@@ -102101,6 +102749,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rikotta"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricotta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рикотта"
           }
         }
       }
@@ -102112,6 +102772,18 @@
             "state" : "translated",
             "value" : "Halum"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hellim"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Халуми"
+          }
         }
       }
     },
@@ -102121,6 +102793,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kərə yağı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tereyağı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сливочное масло"
           }
         }
       }
@@ -102132,6 +102816,18 @@
             "state" : "translated",
             "value" : "Qaymaq (yağlı krem)"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krema"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сливки жирные"
+          }
         }
       }
     },
@@ -102141,6 +102837,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Xama"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekşi krema"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сметана"
           }
         }
       }
@@ -102152,6 +102860,18 @@
             "state" : "translated",
             "value" : "Qatılaşdırılmış süd"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoğunlaştırılmış süt"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сгущенное молоко"
+          }
         }
       }
     },
@@ -102161,6 +102881,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dondurma, vanilli"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dondurma, vanilyalı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мороженое ванильное"
           }
         }
       }
@@ -102172,6 +102904,18 @@
             "state" : "translated",
             "value" : "Ağ düyü, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beyaz pirinç, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Белый рис, приготовленный"
+          }
         }
       }
     },
@@ -102181,6 +102925,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qəhvəyi düyü, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esmer pirinç, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бурый рис, приготовленный"
           }
         }
       }
@@ -102192,6 +102948,18 @@
             "state" : "translated",
             "value" : "Düyü, çiy"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pirinç, çiğ"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рис, сырой"
+          }
         }
       }
     },
@@ -102201,6 +102969,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Makaron, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makarna, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макароны, приготовленные"
           }
         }
       }
@@ -102212,6 +102992,18 @@
             "state" : "translated",
             "value" : "Tam taxıl makaron, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam buğday makarna, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цельнозерновые макароны, приготовленные"
+          }
         }
       }
     },
@@ -102221,6 +103013,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Makaron, quru"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makarna, kuru"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макароны, сухие"
           }
         }
       }
@@ -102232,6 +103036,18 @@
             "state" : "translated",
             "value" : "Yumurtalı əriştə, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yumurtalı erişte, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Яичная лапша, приготовленная"
+          }
         }
       }
     },
@@ -102241,6 +103057,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yulaf ezmesi (quru)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yulaf ezmesi (kuru)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Овсяные хлопья (сухие)"
           }
         }
       }
@@ -102252,6 +103080,18 @@
             "state" : "translated",
             "value" : "Yulaf sıyığı, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yulaf lapası, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Овсяная каша, приготовленная"
+          }
         }
       }
     },
@@ -102261,6 +103101,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ağ çörək"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beyaz ekmek"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Белый хлеб"
           }
         }
       }
@@ -102272,6 +103124,18 @@
             "state" : "translated",
             "value" : "Tam taxıl çörəyi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam buğday ekmeği"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цельнозерновой хлеб"
+          }
         }
       }
     },
@@ -102281,6 +103145,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çovdar çörəyi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çavdar ekmeği"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ржаной хлеб"
           }
         }
       }
@@ -102292,6 +103168,18 @@
             "state" : "translated",
             "value" : "Baget"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baget"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Багет"
+          }
         }
       }
     },
@@ -102301,6 +103189,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pita çörəyi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pide ekmeği"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лепешка пита"
           }
         }
       }
@@ -102312,6 +103212,18 @@
             "state" : "translated",
             "value" : "Un tortilya"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tortilla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мучная тортилья"
+          }
         }
       }
     },
@@ -102321,6 +103233,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beygel"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simit tipi halka (bagel)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бейгл"
           }
         }
       }
@@ -102332,6 +103256,18 @@
             "state" : "translated",
             "value" : "Kruassan"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kruvasan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Круассан"
+          }
         }
       }
     },
@@ -102341,6 +103277,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kinoa, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kinoa, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Киноа, приготовленная"
           }
         }
       }
@@ -102352,6 +103300,18 @@
             "state" : "translated",
             "value" : "Bulqur, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulgur, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Булгур, приготовленный"
+          }
         }
       }
     },
@@ -102361,6 +103321,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kuskus, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuskus, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кускус, приготовленный"
           }
         }
       }
@@ -102372,6 +103344,18 @@
             "state" : "translated",
             "value" : "Qarabaşaq, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karabuğday, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гречка, приготовленная"
+          }
         }
       }
     },
@@ -102381,6 +103365,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arpa, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arpa, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ячмень, приготовленный"
           }
         }
       }
@@ -102392,6 +103388,18 @@
             "state" : "translated",
             "value" : "Darı, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darı, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пшено, приготовленное"
+          }
         }
       }
     },
@@ -102401,6 +103409,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qarğıdalı lopaları"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mısır gevreği"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кукурузные хлопья"
           }
         }
       }
@@ -102412,6 +103432,18 @@
             "state" : "translated",
             "value" : "Qranola"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Granola"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гранола"
+          }
         }
       }
     },
@@ -102421,6 +103453,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Düyü çörəkciyi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pirinç patlağı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисовые хлебцы"
           }
         }
       }
@@ -102432,6 +103476,18 @@
             "state" : "translated",
             "value" : "Krekerlər"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kraker"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крекеры"
+          }
         }
       }
     },
@@ -102441,6 +103497,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pretzel"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pretzel"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Претцель"
           }
         }
       }
@@ -102452,6 +103520,18 @@
             "state" : "translated",
             "value" : "Pankek"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pankek"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Панкейк"
+          }
         }
       }
     },
@@ -102461,6 +103541,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buğda unu"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buğday unu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пшеничная мука"
           }
         }
       }
@@ -102472,6 +103564,18 @@
             "state" : "translated",
             "value" : "Kartof, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patates, haşlanmış"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Картофель вареный"
+          }
         }
       }
     },
@@ -102481,6 +103585,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kartof, sobada"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patates, fırında"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Картофель запеченный"
           }
         }
       }
@@ -102492,6 +103608,18 @@
             "state" : "translated",
             "value" : "Kartof püresi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patates püresi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Картофельное пюре"
+          }
         }
       }
     },
@@ -102501,6 +103629,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kartof fri"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patates kızartması"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Картофель фри"
           }
         }
       }
@@ -102512,6 +103652,18 @@
             "state" : "translated",
             "value" : "Şirin kartof, sobada"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tatlı patates, fırında"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Батат запеченный"
+          }
         }
       }
     },
@@ -102521,6 +103673,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kartof çipsi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patates cipsi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Картофельные чипсы"
           }
         }
       }
@@ -102532,6 +103696,18 @@
             "state" : "translated",
             "value" : "Popkorn"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patlamış mısır"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попкорн"
+          }
         }
       }
     },
@@ -102541,6 +103717,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pizza, pendirli"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pizza, peynirli"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пицца с сыром"
           }
         }
       }
@@ -102552,6 +103740,18 @@
             "state" : "translated",
             "value" : "Hamburger"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hamburger"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гамбургер"
+          }
         }
       }
     },
@@ -102561,6 +103761,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çizburger"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çizburger"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чизбургер"
           }
         }
       }
@@ -102572,6 +103784,18 @@
             "state" : "translated",
             "value" : "Toyuq naggetsi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk nugget"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриные наггетсы"
+          }
         }
       }
     },
@@ -102581,6 +103805,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qızardılmış düyü"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kızarmış pirinç"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жареный рис"
           }
         }
       }
@@ -102592,6 +103828,18 @@
             "state" : "translated",
             "value" : "Pendirli makaron"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peynirli makarna"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Макароны с сыром"
+          }
         }
       }
     },
@@ -102601,6 +103849,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Falafel"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falafel"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фалафель"
           }
         }
       }
@@ -102612,6 +103872,18 @@
             "state" : "translated",
             "value" : "Vetçina və pendirli sendviç"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jambonlu peynirli sandviç"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сэндвич с ветчиной и сыром"
+          }
         }
       }
     },
@@ -102621,6 +103893,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mərcimək, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mercimek, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чечевица, приготовленная"
           }
         }
       }
@@ -102632,6 +103916,18 @@
             "state" : "translated",
             "value" : "Mərcimək, quru"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mercimek, kuru"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чечевица, сухая"
+          }
         }
       }
     },
@@ -102641,6 +103937,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noxud, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nohut, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нут, приготовленный"
           }
         }
       }
@@ -102652,6 +103960,18 @@
             "state" : "translated",
             "value" : "Noxud, quru"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nohut, kuru"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нут, сухой"
+          }
         }
       }
     },
@@ -102661,6 +103981,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qara lobya, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siyah fasulye, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Черная фасоль, приготовленная"
           }
         }
       }
@@ -102672,6 +104004,18 @@
             "state" : "translated",
             "value" : "Qırmızı lobya, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kırmızı fasulye, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Красная фасоль, приготовленная"
+          }
         }
       }
     },
@@ -102681,6 +104025,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ağ lobya, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beyaz fasulye, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Белая фасоль, приготовленная"
           }
         }
       }
@@ -102692,6 +104048,18 @@
             "state" : "translated",
             "value" : "Bişmiş lobya, konserv"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fırın fasulye, konserve"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Печеная фасоль, консервы"
+          }
         }
       }
     },
@@ -102701,6 +104069,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maş, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maş fasulyesi, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маш, приготовленный"
           }
         }
       }
@@ -102712,6 +104092,18 @@
             "state" : "translated",
             "value" : "Edamame, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edamame, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эдамаме, приготовленный"
+          }
         }
       }
     },
@@ -102721,6 +104113,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Humus"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Humus"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хумус"
           }
         }
       }
@@ -102732,6 +104136,18 @@
             "state" : "translated",
             "value" : "Yaşıl noxud, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeşil bezelye, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зеленый горошек, приготовленный"
+          }
         }
       }
     },
@@ -102741,6 +104157,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaju"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaju"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кешью"
           }
         }
       }
@@ -102752,6 +104180,18 @@
             "state" : "translated",
             "value" : "Püstə"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antep fıstığı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фисташки"
+          }
         }
       }
     },
@@ -102761,6 +104201,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fıstıq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yer fıstığı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Арахис"
           }
         }
       }
@@ -102772,6 +104224,18 @@
             "state" : "translated",
             "value" : "Fıstıq yağı"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fıstık ezmesi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Арахисовая паста"
+          }
         }
       }
     },
@@ -102781,6 +104245,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qoz-fındıq qarışığı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karışık kuruyemiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ореховая смесь"
           }
         }
       }
@@ -102792,6 +104268,18 @@
             "state" : "translated",
             "value" : "Günəbaxan toxumu"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ay çekirdeği"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Семечки подсолнечника"
+          }
         }
       }
     },
@@ -102801,6 +104289,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çia toxumu"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chia tohumu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Семена чиа"
           }
         }
       }
@@ -102812,6 +104312,18 @@
             "state" : "translated",
             "value" : "Kətan toxumu"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keten tohumu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Семена льна"
+          }
         }
       }
     },
@@ -102821,6 +104333,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tahin"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тахини"
           }
         }
       }
@@ -102832,6 +104356,18 @@
             "state" : "translated",
             "value" : "Fındıqlı şokolad pastası"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fındık kreması (çikolatalı)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шоколадно-ореховая паста"
+          }
         }
       }
     },
@@ -102841,6 +104377,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tünd şokolad"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitter çikolata"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Темный шоколад"
           }
         }
       }
@@ -102852,6 +104400,18 @@
             "state" : "translated",
             "value" : "Südlü şokolad"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sütlü çikolata"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Молочный шоколад"
+          }
         }
       }
     },
@@ -102861,6 +104421,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Naringi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mandalina"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мандарин"
           }
         }
       }
@@ -102872,6 +104444,18 @@
             "state" : "translated",
             "value" : "Qreypfrut"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Greyfurt"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Грейпфрут"
+          }
         }
       }
     },
@@ -102881,6 +104465,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limon"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limon"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимон"
           }
         }
       }
@@ -102892,6 +104488,18 @@
             "state" : "translated",
             "value" : "Laym"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misket limonu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лайм"
+          }
         }
       }
     },
@@ -102901,6 +104509,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Üzüm"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üzüm"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виноград"
           }
         }
       }
@@ -102912,6 +104532,18 @@
             "state" : "translated",
             "value" : "Mavi giləmeyvə"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaban mersini"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Черника"
+          }
         }
       }
     },
@@ -102921,6 +104553,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Böyürtkən"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Böğürtlen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ежевика"
           }
         }
       }
@@ -102932,6 +104576,18 @@
             "state" : "translated",
             "value" : "Mərsin giləmeyvəsi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kızılcık"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клюква"
+          }
         }
       }
     },
@@ -102941,6 +104597,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tut"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dut"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шелковица"
           }
         }
       }
@@ -102952,6 +104620,18 @@
             "state" : "translated",
             "value" : "Qarpız"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karpuz"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Арбуз"
+          }
         }
       }
     },
@@ -102961,6 +104641,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yemiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kavun"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дыня"
           }
         }
       }
@@ -102972,6 +104664,18 @@
             "state" : "translated",
             "value" : "Armud"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armut"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Груша"
+          }
         }
       }
     },
@@ -102981,6 +104685,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şaftalı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şeftali"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Персик"
           }
         }
       }
@@ -102992,6 +104708,18 @@
             "state" : "translated",
             "value" : "Nektarin"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nektarin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нектарин"
+          }
         }
       }
     },
@@ -103001,6 +104729,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ərik"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayısı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Абрикос"
           }
         }
       }
@@ -103012,6 +104752,18 @@
             "state" : "translated",
             "value" : "Gavalı"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erik"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слива"
+          }
         }
       }
     },
@@ -103021,6 +104773,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nar dənəsi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nar tanesi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зерна граната"
           }
         }
       }
@@ -103032,6 +104796,18 @@
             "state" : "translated",
             "value" : "Manqo"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mango"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Манго"
+          }
         }
       }
     },
@@ -103041,6 +104817,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ananas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ananas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ананас"
           }
         }
       }
@@ -103052,6 +104840,18 @@
             "state" : "translated",
             "value" : "Papaya"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papaya"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Папайя"
+          }
         }
       }
     },
@@ -103061,6 +104861,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Əncir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İncir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Инжир"
           }
         }
       }
@@ -103072,6 +104884,18 @@
             "state" : "translated",
             "value" : "Xurma"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hurma"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хурма"
+          }
         }
       }
     },
@@ -103081,6 +104905,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hindistan cevizi, çiy"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindistan cevizi, çiğ"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кокос, сырой"
           }
         }
       }
@@ -103092,6 +104928,18 @@
             "state" : "translated",
             "value" : "Xurma, medjul"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hurma (medjool)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Финики (меджуль)"
+          }
         }
       }
     },
@@ -103101,6 +104949,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuru üzüm"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изюм"
           }
         }
       }
@@ -103112,6 +104972,18 @@
             "state" : "translated",
             "value" : "Qurudulmuş ərik"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuru kayısı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Курага"
+          }
         }
       }
     },
@@ -103121,6 +104993,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qurudulmuş gavalı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuru erik"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чернослив"
           }
         }
       }
@@ -103132,6 +105016,18 @@
             "state" : "translated",
             "value" : "Qurudulmuş əncir"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuru incir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сушеный инжир"
+          }
         }
       }
     },
@@ -103141,6 +105037,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pomidor"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domates"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помидор"
           }
         }
       }
@@ -103152,6 +105060,18 @@
             "state" : "translated",
             "value" : "Xiyar"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salatalık"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Огурец"
+          }
         }
       }
     },
@@ -103161,6 +105081,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kahı, romen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marul, romaine"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Салат романо"
           }
         }
       }
@@ -103172,6 +105104,18 @@
             "state" : "translated",
             "value" : "Yerkökü"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havuç"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Морковь"
+          }
         }
       }
     },
@@ -103181,6 +105125,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Soğan"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soğan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лук"
           }
         }
       }
@@ -103192,6 +105148,18 @@
             "state" : "translated",
             "value" : "Bolqar bibəri, qırmızı"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kırmızı biber"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сладкий перец, красный"
+          }
         }
       }
     },
@@ -103201,6 +105169,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yaşıl bibər"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeşil biber"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зеленый перец"
           }
         }
       }
@@ -103212,6 +105192,18 @@
             "state" : "translated",
             "value" : "Brokkoli, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brokoli, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Брокколи, приготовленная"
+          }
         }
       }
     },
@@ -103221,6 +105213,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gül kələm"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karnabahar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цветная капуста"
           }
         }
       }
@@ -103232,6 +105236,18 @@
             "state" : "translated",
             "value" : "Kələm"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lahana"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Капуста"
+          }
         }
       }
     },
@@ -103241,6 +105257,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qırmızı kələm"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kırmızı lahana"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Краснокочанная капуста"
           }
         }
       }
@@ -103252,6 +105280,18 @@
             "state" : "translated",
             "value" : "Kələm (kale)"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kale (yaprak lahana)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кале"
+          }
         }
       }
     },
@@ -103261,6 +105301,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kabaçka"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kabak"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кабачок"
           }
         }
       }
@@ -103272,6 +105324,18 @@
             "state" : "translated",
             "value" : "Badımcan, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patlıcan, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баклажан, приготовленный"
+          }
         }
       }
     },
@@ -103281,6 +105345,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Göbələk"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Грибы"
           }
         }
       }
@@ -103292,6 +105368,18 @@
             "state" : "translated",
             "value" : "Yaşıl lobya, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeşil fasulye, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стручковая фасоль, приготовленная"
+          }
         }
       }
     },
@@ -103301,6 +105389,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qarğıdalı, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mısır, haşlanmış"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кукуруза вареная"
           }
         }
       }
@@ -103312,6 +105412,18 @@
             "state" : "translated",
             "value" : "Çuğundur, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pancar, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свекла вареная"
+          }
         }
       }
     },
@@ -103321,6 +105433,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kərəviz"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kereviz"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сельдерей"
           }
         }
       }
@@ -103332,6 +105456,18 @@
             "state" : "translated",
             "value" : "Sarımsaq"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sarımsak"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чеснок"
+          }
         }
       }
     },
@@ -103341,6 +105477,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boranı (balqabaq), bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balkabağı, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тыква, приготовленная"
           }
         }
       }
@@ -103352,6 +105500,18 @@
             "state" : "translated",
             "value" : "Qulançar, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuşkonmaz, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спаржа, приготовленная"
+          }
         }
       }
     },
@@ -103361,6 +105521,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turp"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turp"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Редис"
           }
         }
       }
@@ -103372,6 +105544,18 @@
             "state" : "translated",
             "value" : "Pırasa"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pırasa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порей"
+          }
         }
       }
     },
@@ -103381,6 +105565,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bamya, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bamya, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бамия, приготовленная"
           }
         }
       }
@@ -103392,6 +105588,18 @@
             "state" : "translated",
             "value" : "Brüssel kələmi, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brüksel lahanası, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Брюссельская капуста, приготовленная"
+          }
         }
       }
     },
@@ -103401,6 +105609,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Artişok, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enginar, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Артишок, приготовленный"
           }
         }
       }
@@ -103412,6 +105632,18 @@
             "state" : "translated",
             "value" : "Ispanaq, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ispanak, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шпинат, приготовленный"
+          }
         }
       }
     },
@@ -103421,6 +105653,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zeytun"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeytin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оливки"
           }
         }
       }
@@ -103432,6 +105676,18 @@
             "state" : "translated",
             "value" : "Turşu xiyar"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salatalık turşusu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маринованный огурец"
+          }
         }
       }
     },
@@ -103441,6 +105697,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cəfəri"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maydanoz"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Петрушка"
           }
         }
       }
@@ -103452,6 +105720,18 @@
             "state" : "translated",
             "value" : "Quakamole"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guakamole"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гуакамоле"
+          }
         }
       }
     },
@@ -103461,6 +105741,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salsa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salsa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сальса"
           }
         }
       }
@@ -103472,6 +105764,18 @@
             "state" : "translated",
             "value" : "Zeytun yağı"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeytinyağı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оливковое масло"
+          }
         }
       }
     },
@@ -103481,6 +105785,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mayonez"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mayonez"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Майонез"
           }
         }
       }
@@ -103492,6 +105808,18 @@
             "state" : "translated",
             "value" : "Ketçup"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ketçap"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кетчуп"
+          }
         }
       }
     },
@@ -103501,6 +105829,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Xardal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hardal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Горчица"
           }
         }
       }
@@ -103512,6 +105852,18 @@
             "state" : "translated",
             "value" : "Soya sousu"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soya sosu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соевый соус"
+          }
         }
       }
     },
@@ -103521,6 +105873,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pomidor pastası"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domates salçası"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Томатная паста"
           }
         }
       }
@@ -103532,6 +105896,18 @@
             "state" : "translated",
             "value" : "Makaron sousu"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makarna sosu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соус для пасты"
+          }
         }
       }
     },
@@ -103541,6 +105917,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мед"
           }
         }
       }
@@ -103552,6 +105940,18 @@
             "state" : "translated",
             "value" : "Mürəbbə"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reçel"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Джем"
+          }
         }
       }
     },
@@ -103561,6 +105961,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şokolad parçalı peçenye"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çikolata parçalı kurabiye"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Печенье с шоколадной крошкой"
           }
         }
       }
@@ -103572,6 +105984,18 @@
             "state" : "translated",
             "value" : "Krem örtüklü tort"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kremalı pasta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Торт с кремом"
+          }
         }
       }
     },
@@ -103581,6 +106005,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çizkeyk"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheesecake"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чизкейк"
           }
         }
       }
@@ -103592,6 +106028,18 @@
             "state" : "translated",
             "value" : "Alma piroqu"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elmalı turta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Яблочный пирог"
+          }
         }
       }
     },
@@ -103601,6 +106049,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Donat, qlazurlu"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donut, şekerli"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пончик глазированный"
           }
         }
       }
@@ -103612,6 +106072,18 @@
             "state" : "translated",
             "value" : "Maffin"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muffin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маффин"
+          }
         }
       }
     },
@@ -103621,6 +106093,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paxlava"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baklava"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пахлава"
           }
         }
       }
@@ -103632,6 +106116,18 @@
             "state" : "translated",
             "value" : "Marşmelou"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marshmallow"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маршмеллоу"
+          }
         }
       }
     },
@@ -103641,6 +106137,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qəhvə, qara"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kahve, sade"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кофе черный"
           }
         }
       }
@@ -103652,6 +106160,18 @@
             "state" : "translated",
             "value" : "Latte"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latte"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Латте"
+          }
         }
       }
     },
@@ -103661,6 +106181,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kapuçino"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cappuccino"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Капучино"
           }
         }
       }
@@ -103672,6 +106204,18 @@
             "state" : "translated",
             "value" : "Çay, şəkərsiz"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çay, şekersiz"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чай без сахара"
+          }
         }
       }
     },
@@ -103681,6 +106225,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Portağal şirəsi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portakal suyu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Апельсиновый сок"
           }
         }
       }
@@ -103692,6 +106248,18 @@
             "state" : "translated",
             "value" : "Alma şirəsi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elma suyu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Яблочный сок"
+          }
         }
       }
     },
@@ -103701,6 +106269,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kola"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kola"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кола"
           }
         }
       }
@@ -103712,6 +106292,18 @@
             "state" : "translated",
             "value" : "Enerji içkisi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enerji içeceği"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Энергетический напиток"
+          }
         }
       }
     },
@@ -103721,6 +106313,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hindistan cevizi suyu"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindistan cevizi suyu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кокосовая вода"
           }
         }
       }
@@ -103732,6 +106336,18 @@
             "state" : "translated",
             "value" : "Şokoladlı süd"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çikolatalı süt"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шоколадное молоко"
+          }
         }
       }
     },
@@ -103741,6 +106357,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pivə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bira"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пиво"
           }
         }
       }
@@ -103752,6 +106380,18 @@
             "state" : "translated",
             "value" : "Qırmızı şərab"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kırmızı şarap"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Красное вино"
+          }
         }
       }
     },
@@ -103761,6 +106401,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ağ şərab"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beyaz şarap"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Белое вино"
           }
         }
       }
@@ -103772,6 +106424,18 @@
             "state" : "translated",
             "value" : "Araq / viski / spirtli içki"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votka / viski / sert içki"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Водка / виски / крепкий алкоголь"
+          }
         }
       }
     },
@@ -103781,6 +106445,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ördək, qovrulmuş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ördek, fırında"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утка запеченная"
           }
         }
       }
@@ -103792,6 +106468,18 @@
             "state" : "translated",
             "value" : "Mal ciyəri, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dana ciğer, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Говяжья печень, приготовленная"
+          }
         }
       }
     },
@@ -103801,6 +106489,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Xərçəng, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yengeç, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Краб, приготовленный"
           }
         }
       }
@@ -103812,6 +106512,18 @@
             "state" : "translated",
             "value" : "Midiya, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Midye, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мидии, приготовленные"
+          }
         }
       }
     },
@@ -103821,6 +106533,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ahtapot, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahtapot, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осьминог, приготовленный"
           }
         }
       }
@@ -103832,6 +106556,18 @@
             "state" : "translated",
             "value" : "Toyuq qanadı, qovrulmuş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk kanadı, fırında"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриные крылья запеченные"
+          }
         }
       }
     },
@@ -103841,6 +106577,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keçi pendiri, yumşaq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keçi peyniri, yumuşak"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Козий сыр, мягкий"
           }
         }
       }
@@ -103852,6 +106600,18 @@
             "state" : "translated",
             "value" : "İsveçrə pendiri"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İsviçre peyniri"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швейцарский сыр"
+          }
         }
       }
     },
@@ -103861,6 +106621,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meyvəli yoqurt"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meyveli yoğurt"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фруктовый йогурт"
           }
         }
       }
@@ -103872,6 +106644,18 @@
             "state" : "translated",
             "value" : "Skyr"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skyr"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скир"
+          }
         }
       }
     },
@@ -103881,6 +106665,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Polenta, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polenta, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Полента, приготовленная"
           }
         }
       }
@@ -103892,6 +106688,18 @@
             "state" : "translated",
             "value" : "Düyü əriştəsi, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pirinç eriştesi, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рисовая лапша, приготовленная"
+          }
         }
       }
     },
@@ -103901,6 +106709,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qarğıdalı tortilyası"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mısır tortillası"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кукурузная тортилья"
           }
         }
       }
@@ -103912,6 +106732,18 @@
             "state" : "translated",
             "value" : "Qarışıq tərəvəz, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karışık sebze, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Овощная смесь, приготовленная"
+          }
         }
       }
     },
@@ -103921,6 +106753,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zəncəfil"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zencefil"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имбирь"
           }
         }
       }
@@ -103932,6 +106776,18 @@
             "state" : "translated",
             "value" : "Acı bibər"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acı biber"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Острый перец чили"
+          }
         }
       }
     },
@@ -103941,6 +106797,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alma püresi, şəkərsiz"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elma püresi, şekersiz"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Яблочное пюре, без сахара"
           }
         }
       }
@@ -103952,6 +106820,18 @@
             "state" : "translated",
             "value" : "Liçi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liçi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Личи"
+          }
         }
       }
     },
@@ -103961,6 +106841,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heyva"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayva"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Айва"
           }
         }
       }
@@ -103972,6 +106864,18 @@
             "state" : "translated",
             "value" : "Limonad"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limonata"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимонад"
+          }
         }
       }
     },
@@ -103981,6 +106885,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İdman içkisi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sporcu içeceği"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спортивный напиток"
           }
         }
       }
@@ -103992,6 +106908,18 @@
             "state" : "translated",
             "value" : "Diyet qazlı içki / zero kola"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diyet gazlı içecek / zero kola"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Диетическая газировка / зеро кола"
+          }
         }
       }
     },
@@ -104001,6 +106929,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pomidor şirəsi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domates suyu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Томатный сок"
           }
         }
       }
@@ -104012,6 +106952,18 @@
             "state" : "translated",
             "value" : "Nar şirəsi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nar suyu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гранатовый сок"
+          }
         }
       }
     },
@@ -104021,6 +106973,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yerkökü şirəsi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Havuç suyu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Морковный сок"
           }
         }
       }
@@ -104032,6 +106996,18 @@
             "state" : "translated",
             "value" : "Üzüm şirəsi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üzüm suyu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виноградный сок"
+          }
         }
       }
     },
@@ -104041,6 +107017,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marqarin"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Margarin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маргарин"
           }
         }
       }
@@ -104052,6 +107040,18 @@
             "state" : "translated",
             "value" : "Hindistan cevizi yağı"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindistan cevizi yağı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кокосовое масло"
+          }
         }
       }
     },
@@ -104061,6 +107061,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toyuq budu, dərisiz, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk but, derisiz, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриное бедро без кожи, приготовленное"
           }
         }
       }
@@ -104072,6 +107084,18 @@
             "state" : "translated",
             "value" : "Toyuq baldırı, dərili, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk baget, derili, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриная голень с кожей, приготовленная"
+          }
         }
       }
     },
@@ -104081,6 +107105,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toyuq baldırı, dərisiz, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk baget, derisiz, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриная голень без кожи, приготовленная"
           }
         }
       }
@@ -104092,6 +107128,18 @@
             "state" : "translated",
             "value" : "Toyuq qanadı, dərili, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk kanadı, derili, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриное крыло с кожей, приготовленное"
+          }
         }
       }
     },
@@ -104101,6 +107149,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toyuq döşü, dərili qovrulmuş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk göğsü, derili fırında"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриная грудка запеченная с кожей"
           }
         }
       }
@@ -104112,6 +107172,18 @@
             "state" : "translated",
             "value" : "Toyuq ürəyi, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk kalbi, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриное сердце, приготовленное"
+          }
         }
       }
     },
@@ -104121,6 +107193,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toyuq mədəsi, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk taşlığı, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриные желудки, приготовленные"
           }
         }
       }
@@ -104132,6 +107216,18 @@
             "state" : "translated",
             "value" : "Toyuq qiyməsi, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk kıyma, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриный фарш, приготовленный"
+          }
         }
       }
     },
@@ -104141,6 +107237,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toyuq fileto, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk fileto, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриное филе, приготовленное"
           }
         }
       }
@@ -104152,6 +107260,18 @@
             "state" : "translated",
             "value" : "Hind qiyməsi, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi kıyma, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фарш из индейки, приготовленный"
+          }
         }
       }
     },
@@ -104161,6 +107281,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hind budu, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi but, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бедро индейки, приготовленное"
           }
         }
       }
@@ -104172,6 +107304,18 @@
             "state" : "translated",
             "value" : "Ördək, dərili qovrulmuş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ördek, derili fırında"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утка запеченная с кожей"
+          }
         }
       }
     },
@@ -104181,6 +107325,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qaz, qovrulmuş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaz, fırında"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гусь запеченный"
           }
         }
       }
@@ -104192,6 +107348,18 @@
             "state" : "translated",
             "value" : "Dovşan əti, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavşan eti, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кролик, приготовленный"
+          }
         }
       }
     },
@@ -104201,6 +107369,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mal rib-ay bifşteksi, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dana antrikot, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рибай стейк, приготовленный"
           }
         }
       }
@@ -104212,6 +107392,18 @@
             "state" : "translated",
             "value" : "Mal ürəyi, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dana kalbi, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Говяжье сердце, приготовленное"
+          }
         }
       }
     },
@@ -104221,6 +107413,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mal dili, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dana dili, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Говяжий язык, приготовленный"
           }
         }
       }
@@ -104232,6 +107436,18 @@
             "state" : "translated",
             "value" : "Mal böyrəyi, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dana böbrek, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Говяжьи почки, приготовленные"
+          }
         }
       }
     },
@@ -104241,6 +107457,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dana əti, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buzağı eti, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Телятина, приготовленная"
           }
         }
       }
@@ -104252,6 +107480,18 @@
             "state" : "translated",
             "value" : "Quzu kotleti, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuzu pirzola, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бараньи ребрышки, приготовленные"
+          }
         }
       }
     },
@@ -104261,6 +107501,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quzu ciyəri, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuzu ciğeri, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баранья печень, приготовленная"
           }
         }
       }
@@ -104272,6 +107524,18 @@
             "state" : "translated",
             "value" : "Levrek, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levrek, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сибас, приготовленный"
+          }
         }
       }
     },
@@ -104281,6 +107545,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siyənək, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ringa, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сельдь, приготовленная"
           }
         }
       }
@@ -104292,6 +107568,18 @@
             "state" : "translated",
             "value" : "Hamsı, konserv"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hamsi, konserve"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анчоусы, консервы"
+          }
         }
       }
     },
@@ -104301,6 +107589,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nərə balığı, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mersin balığı, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осетр, приготовленный"
           }
         }
       }
@@ -104312,6 +107612,18 @@
             "state" : "translated",
             "value" : "Süd balığı (sudak), bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzun levrek (sudak), pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Судак, приготовленный"
+          }
         }
       }
     },
@@ -104321,6 +107633,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kalmar, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalamar, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кальмар, приготовленный"
           }
         }
       }
@@ -104332,6 +107656,18 @@
             "state" : "translated",
             "value" : "Xərçəng çubuqları (surimi)"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yengeç çubukları (surimi)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крабовые палочки (сурими)"
+          }
         }
       }
     },
@@ -104341,6 +107677,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Basmati düyüsü, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basmati pirinç, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рис басмати, приготовленный"
           }
         }
       }
@@ -104352,6 +107700,18 @@
             "state" : "translated",
             "value" : "Yasəmən düyüsü, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yasemin pirinci, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жасминовый рис, приготовленный"
+          }
         }
       }
     },
@@ -104361,6 +107721,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qara düyü, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siyah pirinç, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Черный рис, приготовленный"
           }
         }
       }
@@ -104372,6 +107744,18 @@
             "state" : "translated",
             "value" : "Vəhşi düyü, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yabani pirinç, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дикий рис, приготовленный"
+          }
         }
       }
     },
@@ -104381,6 +107765,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qırmızı düyü, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kırmızı pirinç, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Красный рис, приготовленный"
           }
         }
       }
@@ -104392,6 +107788,18 @@
             "state" : "translated",
             "value" : "Bölünmüş noxud, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kırık bezelye, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Колотый горох, приготовленный"
+          }
         }
       }
     },
@@ -104401,6 +107809,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paxla, bişmiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakla, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бобы, приготовленные"
           }
         }
       }
@@ -104412,6 +107832,18 @@
             "state" : "translated",
             "value" : "Qaragöz lobya, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börülce, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фасоль «черный глаз», приготовленная"
+          }
         }
       }
     },
@@ -104421,6 +107853,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mərcimək şorbası"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mercimek çorbası"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чечевичный суп"
           }
         }
       }
@@ -104432,6 +107876,18 @@
             "state" : "translated",
             "value" : "Toyuq şorbası"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk çorbası"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриный суп"
+          }
         }
       }
     },
@@ -104441,6 +107897,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pomidor şorbası"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Domates çorbası"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Томатный суп"
           }
         }
       }
@@ -104452,6 +107920,18 @@
             "state" : "translated",
             "value" : "Şaurma / donər dürməyi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şavurma / döner dürüm"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шаурма / донер-ролл"
+          }
         }
       }
     },
@@ -104461,6 +107941,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şüyüd, təzə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dereotu, taze"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укроп свежий"
           }
         }
       }
@@ -104472,6 +107964,18 @@
             "state" : "translated",
             "value" : "Keşniş, təzə"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişniş, taze"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кинза свежая"
+          }
         }
       }
     },
@@ -104481,6 +107985,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nanə, təzə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nane, taze"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мята свежая"
           }
         }
       }
@@ -104492,6 +108008,18 @@
             "state" : "translated",
             "value" : "Reyhan, təzə"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fesleğen, taze"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Базилик свежий"
+          }
         }
       }
     },
@@ -104501,6 +108029,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yaşıl soğan"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taze soğan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зеленый лук"
           }
         }
       }
@@ -104512,6 +108052,18 @@
             "state" : "translated",
             "value" : "Şalğam, bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şalgam, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Репа, приготовленная"
+          }
         }
       }
     },
@@ -104521,6 +108073,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kələm-şalğam"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alabaş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кольраби"
           }
         }
       }
@@ -104532,6 +108096,18 @@
             "state" : "translated",
             "value" : "Çuğundur yarpağı (səlmə), bişmiş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pazı, pişmiş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мангольд, приготовленный"
+          }
         }
       }
     },
@@ -104541,6 +108117,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turşəng"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuzukulağı (turşeng)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щавель"
           }
         }
       }
@@ -104552,6 +108140,18 @@
             "state" : "translated",
             "value" : "Kimçi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimçi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кимчи"
+          }
         }
       }
     },
@@ -104561,6 +108161,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Günəşdə qurudulmuş pomidor"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güneşte kurutulmuş domates"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вяленые томаты"
           }
         }
       }
@@ -104572,6 +108184,18 @@
             "state" : "translated",
             "value" : "Zoğal"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kızılcık (zoğal)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кизил"
+          }
         }
       }
     },
@@ -104581,6 +108205,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alça"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiraz eriği (alça)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Алыча"
           }
         }
       }
@@ -104592,6 +108228,18 @@
             "state" : "translated",
             "value" : "Vişnə"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vişne"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вишня"
+          }
         }
       }
     },
@@ -104601,6 +108249,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qara qarağat"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siyah frenk üzümü"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Черная смородина"
           }
         }
       }
@@ -104612,6 +108272,18 @@
             "state" : "translated",
             "value" : "Motal (qarağat-üzüm)"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bektaşi üzümü"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крыжовник"
+          }
         }
       }
     },
@@ -104621,6 +108293,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pomelo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomelo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помело"
           }
         }
       }
@@ -104632,6 +108316,18 @@
             "state" : "translated",
             "value" : "Qurudulmuş alma"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuru elma"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сушеное яблоко"
+          }
         }
       }
     },
@@ -104641,6 +108337,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Günəbaxan yağı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayçiçek yağı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подсолнечное масло"
           }
         }
       }
@@ -104652,6 +108360,18 @@
             "state" : "translated",
             "value" : "Ərinmiş kərə yağı"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sade yağ (ghee)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Топленое масло гхи"
+          }
         }
       }
     },
@@ -104661,6 +108381,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sirkə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sirke"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уксус"
           }
         }
       }
@@ -104672,6 +108404,18 @@
             "state" : "translated",
             "value" : "Qara istiot"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karabiber"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Черный перец"
+          }
         }
       }
     },
@@ -104681,6 +108425,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Darçın"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarçın"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Корица"
           }
         }
       }
@@ -104692,6 +108448,18 @@
             "state" : "translated",
             "value" : "Kakao tozu"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kakao tozu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какао-порошок"
+          }
         }
       }
     },
@@ -104701,6 +108469,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qarğıdalı nişastası"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mısır nişastası"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кукурузный крахмал"
           }
         }
       }
@@ -104712,6 +108492,18 @@
             "state" : "translated",
             "value" : "Ağcaqayın şərbəti"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akçaağaç şurubu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кленовый сироп"
+          }
         }
       }
     },
@@ -104721,6 +108513,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hindistan cevizi südü, konserv"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindistan cevizi sütü, konserve"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кокосовое молоко, консервы"
           }
         }
       }
@@ -104732,6 +108536,18 @@
             "state" : "translated",
             "value" : "Lokum"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokum"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лукум"
+          }
         }
       }
     },
@@ -104741,6 +108557,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Halva (tahin)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helva (tahin)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Халва (тахинная)"
           }
         }
       }
@@ -104752,6 +108580,18 @@
             "state" : "translated",
             "value" : "Şəkərli çay (stəkana ~1 kub)"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şekerli çay (bardağa ~1 küp)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чай с сахаром (~1 кусочек на стакан)"
+          }
         }
       }
     },
@@ -104761,6 +108601,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çay, 2 kub şəkərlə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çay, 2 küp şekerli"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чай с 2 кусочками сахара"
           }
         }
       }
@@ -104772,6 +108624,18 @@
             "state" : "translated",
             "value" : "Kompot"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komposto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Компот"
+          }
         }
       }
     },
@@ -104781,6 +108645,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kvas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Квас"
           }
         }
       }
@@ -104792,6 +108668,18 @@
             "state" : "translated",
             "value" : "Qatıq"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katık (ekşi yoğurt)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Катык (кислый йогурт)"
+          }
         }
       }
     },
@@ -104801,6 +108689,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Süzmə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süzme yoğurt (labne)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Процеженный йогурт (лабне)"
           }
         }
       }
@@ -104812,6 +108712,18 @@
             "state" : "translated",
             "value" : "Lor"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lor peyniri"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лор (творожный сыр)"
+          }
         }
       }
     },
@@ -104821,6 +108733,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Brinza (duzlu pendir)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beyaz salamura peynir (brynza)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Брынза"
           }
         }
       }
@@ -104832,6 +108756,18 @@
             "state" : "translated",
             "value" : "Kaşar pendiri"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaşar peyniri"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сыр кашар"
+          }
         }
       }
     },
@@ -104841,6 +108777,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qaymaq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaymak"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каймак"
           }
         }
       }
@@ -104852,6 +108800,18 @@
             "state" : "translated",
             "value" : "Quzu əti ilə plov (tipik)"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuzu etli pilav (tipik)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плов с бараниной (типичный)"
+          }
         }
       }
     },
@@ -104861,6 +108821,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toyuqlu plov (tipik)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuklu pilav (tipik)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Плов с курицей (типичный)"
           }
         }
       }
@@ -104872,6 +108844,18 @@
             "state" : "translated",
             "value" : "Yarpaq dolması, ətli (tipik)"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et dolmalı yaprak sarma (tipik)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Долма в виноградных листьях с мясом (типичная)"
+          }
         }
       }
     },
@@ -104881,6 +108865,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kələm dolması (tipik)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lahana sarma (tipik)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Голубцы (типичные)"
           }
         }
       }
@@ -104892,6 +108888,18 @@
             "state" : "translated",
             "value" : "Badımcan/bibər/pomidor dolması (tipik)"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolma, patlıcan/biber/domates (tipik)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Долма: баклажан/перец/помидор (типичная)"
+          }
         }
       }
     },
@@ -104901,6 +108909,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lülə kabab"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lüle kebap"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Люля-кебаб"
           }
         }
       }
@@ -104912,6 +108932,18 @@
             "state" : "translated",
             "value" : "Quzu kababı (tikə), qrilldə"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuzu şiş, ızgara"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шашлык из баранины, на гриле"
+          }
         }
       }
     },
@@ -104921,6 +108953,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toyuq kababı, qrilldə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk kebap, ızgara"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куриный кебаб, на гриле"
           }
         }
       }
@@ -104932,6 +108976,18 @@
             "state" : "translated",
             "value" : "Toyuq tabaka"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tavuk tabaka (tavada)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цыпленок табака"
+          }
         }
       }
     },
@@ -104941,6 +108997,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ətli qutab"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etli gutab"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кутаб с мясом"
           }
         }
       }
@@ -104952,6 +109020,18 @@
             "state" : "translated",
             "value" : "Göyərtili qutab"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otlu gutab"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кутаб с зеленью"
+          }
         }
       }
     },
@@ -104961,6 +109041,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Düşbərə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düşbere (küçük mantı)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дюшбара (мелкие пельмени)"
           }
         }
       }
@@ -104972,6 +109064,18 @@
             "state" : "translated",
             "value" : "Piti"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piti (kuzu güveç)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пити"
+          }
         }
       }
     },
@@ -104981,6 +109085,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dovğa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovğa (yoğurtlu ot çorbası)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Довга (йогуртовый суп с зеленью)"
           }
         }
       }
@@ -104992,6 +109108,18 @@
             "state" : "translated",
             "value" : "Bozbaş"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bozbaş (kuzu nohut çorbası)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бозбаш (суп из баранины с нутом)"
+          }
         }
       }
     },
@@ -105001,6 +109129,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Badımcan salatı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patlıcan salatası"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Салат из баклажанов"
           }
         }
       }
@@ -105012,6 +109152,18 @@
             "state" : "translated",
             "value" : "Lavangi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavangi (cevizli tavuk)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лавенги (курица с ореховой начинкой)"
+          }
         }
       }
     },
@@ -105021,6 +109173,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Şəkərbura"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şekerbura"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шекербура"
           }
         }
       }
@@ -105032,6 +109196,18 @@
             "state" : "translated",
             "value" : "Şor-qoğal"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şor gogal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шор-гогал"
+          }
         }
       }
     },
@@ -105041,6 +109217,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qurabiyyə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurabiye (tereyağlı)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Курабье (масляное)"
           }
         }
       }
@@ -105052,6 +109240,18 @@
             "state" : "translated",
             "value" : "Paxlava"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baklava (Azerbaycan usulü)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пахлава (по-азербайджански)"
+          }
         }
       }
     },
@@ -105061,6 +109261,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lavaş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavaş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лаваш"
           }
         }
       }
@@ -105072,6 +109284,18 @@
             "state" : "translated",
             "value" : "Tandır çörəyi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tandır ekmeği"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хлеб из тандыра"
+          }
         }
       }
     },
@@ -105081,6 +109305,172 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Simit"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Симит"
+          }
+        }
+      }
+    },
+    "Next up" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Növbəti"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Далее"
+          }
+        }
+      }
+    },
+    "How are you feeling today?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu gün özünü necə hiss edirsən?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün kendini nasıl hissediyorsun?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как ты себя чувствуешь сегодня?"
+          }
+        }
+      }
+    },
+    "10 seconds · sharpens today's plan" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 saniyə · bu günün planını dəqiqləşdirir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 saniye · bugünün planını netleştirir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 секунд · уточняет план на сегодня"
+          }
+        }
+      }
+    },
+    "Body measurements" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bədən ölçüləri"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vücut ölçüleri"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Замеры тела"
+          }
+        }
+      }
+    },
+    "About %lld min" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%lld dəq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%lld dk"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%lld мин"
+          }
+        }
+      }
+    },
+    "About %lld h %lld min" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%lld s %lld dəq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%lld sa %lld dk"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%lld ч %lld мин"
+          }
+        }
+      }
+    },
+    "When your %1$@ is higher, your %2$@ tends to be %3$@ %4$@. Worth watching — based on %5$lld days." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ yüksək olanda %2$@ adətən %4$@ %3$@ olur. İzləməyə dəyər — %5$lld günə əsasən."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ yüksek olduğunda %2$@ genelde %4$@ %3$@ olur. İzlemeye değer — %5$lld güne dayanıyor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда %1$@ выше, %2$@ обычно %3$@ %4$@. Стоит наблюдать — по данным за %5$lld дн."
           }
         }
       }

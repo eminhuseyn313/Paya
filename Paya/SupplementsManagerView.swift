@@ -52,7 +52,7 @@ struct SupplementsManagerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") {
+                    Button(Tr.t("Close")) {
                         onSave()
                         dismiss()
                     }

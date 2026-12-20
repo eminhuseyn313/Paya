@@ -100,8 +100,8 @@ struct QuickAddView: View {
             .navigationTitle(Tr.t("Add food"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(Tr.t("Done")) { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                         .frame(minHeight: 44)
                 }
                 ToolbarItem(placement: .topBarTrailing) {

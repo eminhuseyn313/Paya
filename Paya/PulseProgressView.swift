@@ -152,20 +152,16 @@ struct PulseProgressView: View {
 
                             Group {
                                 switch section {
-                                case .overview: overviewPane
-                                case .strength: strengthPane
-                                case .body: bodyPane
-                                case .records: recordsPane
+                                case .overview: overviewPane; historyPane
+                                case .strength, .records: strengthPane; recordsPane
                                 case .load: loadPane
-                                case .history: historyPane
-                                case .insights: insightsPane
+                                case .history: overviewPane; historyPane
+                                case .body: strengthPane
+                                case .insights: insightsPane; LifestyleInsightsCard()
                                 }
                             }
                             .transition(.opacity)
                         }
-
-                        // Tab-bar-safe bottom space.
-                        ShareCardsRow()
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
@@ -220,8 +216,7 @@ struct PulseProgressView: View {
 
     private var progressSectionPicker: some View {
         let core: [PulseProgressSection] = [.overview, .strength, .load, .insights]
-        let more: [PulseProgressSection] = [.body, .records, .history]
-        let moreSelected = more.contains(section)
+        let moreSelected = false
         return HStack(spacing: 8) {
             ForEach(core) { s in
                 Button {
@@ -234,15 +229,6 @@ struct PulseProgressView: View {
                 .accessibilityAddTraits(section == s ? .isSelected : [])
             }
             Menu {
-                ForEach(more) { s in
-                    Button {
-                        withAnimation(Pulse.Motion.standard) { section = s }
-                        Haptics.select()
-                    } label: {
-                        Label(s.title, systemImage: s.icon)
-                    }
-                }
-                Divider()
                 Button {
                     Haptics.select()
                     showShareReport = true

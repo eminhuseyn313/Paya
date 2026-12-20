@@ -146,7 +146,7 @@ struct LifestyleInsightsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { Haptics.light(); dismiss() }
+                    Button(Tr.t("Close")) { Haptics.light(); dismiss() }
                         .frame(minHeight: 44)
                 }
             }

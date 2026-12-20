@@ -160,15 +160,25 @@ struct SessionSummaryData {
         }
         var out: [PR] = []
         for ex in session.exercises {
-            guard let best = ex.sets.compactMap(e1rm).max() else { continue }
             let exId = ex.exerciseId
             let desc = FetchDescriptor<ExerciseLog>(predicate: #Predicate<ExerciseLog> { $0.exerciseId == exId })
             let logs = (try? context.fetch(desc)) ?? []
-            var prior = 0.0
+            // Best e1RM of each earlier session; a lone typo (>1.6x the next best) is ignored.
+            var tops: [Double] = []
             for log in logs {
                 guard let s = log.session, s.id != session.id, s.date < session.date, s.isCompleted else { continue }
-                prior = max(prior, log.sets.compactMap(e1rm).max() ?? 0)
+                if let t = log.sets.compactMap(e1rm).max() { tops.append(t) }
             }
+            tops.sort(by: >)
+            if tops.count >= 2, tops[0] > tops[1] * 1.6 { tops.removeFirst() }
+            let prior = tops.first ?? 0
+            // Current sets that fail the outlier guard never count as a record.
+            let okSets = ex.sets.filter { set in
+                guard set.isCompleted else { return false }
+                return SetOutlierGuard.check(weightKg: set.weightKg, exerciseName: ex.exerciseName,
+                                             previousBestKg: prior > 0 ? prior : nil) == nil
+            }
+            guard let best = okSets.compactMap(e1rm).max() else { continue }
             if prior > 0, best > prior + 0.01 {
                 out.append(PR(name: ex.exerciseName, e1rmKg: best, previousKg: prior))
             }

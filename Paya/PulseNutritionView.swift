@@ -91,7 +91,6 @@ struct PulseNutritionView: View {
                             insightsSection
                         }
 
-                        ShareCardsRow()
                         Spacer().frame(height: Pulse.tabBarClearance - 24) // clear the floating tab bar
                     }
                     .padding(.horizontal, 16)
