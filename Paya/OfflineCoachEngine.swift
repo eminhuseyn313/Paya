@@ -53,11 +53,7 @@ struct OfflineCoachCard: View {
                         .foregroundColor(Pulse.textTertiary)
                 }
 
-                Text(s.message)
-                    .font(.pulse(.bodySm))
-                    .foregroundColor(Pulse.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .lineSpacing(1.5)
+                ClippedAIText(text: s.message, size: 15)
 
                 if let source = s.source {
                     HStack(spacing: 3) {

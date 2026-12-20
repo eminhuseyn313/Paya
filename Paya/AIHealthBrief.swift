@@ -103,7 +103,7 @@ struct AIHealthBriefCard: View {
                 Text("Your week, connected").font(.pulse(size: 15, weight: .bold))
             }
             if let text, !text.isEmpty {
-                Text(verbatim: text).font(.pulse(.caption)).fixedSize(horizontal: false, vertical: true)
+                ClippedAIText(text: text, size: 15)
                 Button { confirming = true } label: {
                     Label("Refresh", systemImage: "arrow.clockwise").font(.pulse(.caption))
                 }

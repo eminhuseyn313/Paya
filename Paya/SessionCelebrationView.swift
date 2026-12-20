@@ -181,10 +181,26 @@ struct SessionCelebrationView: View {
                                : Self.dateLine(session.date))
                 .font(.pulse(size: 15, weight: .semibold))
                 .foregroundColor(Pulse.textSecondary)
+            statStrip(d)
+                .padding(.top, 10)
         }
         .frame(maxWidth: .infinity)
         .opacity(showContent ? 1 : 0)
         .offset(y: showContent ? 0 : 12)
+    }
+
+    /// Three numbers at a glance: time, total weight, records.
+    private func statStrip(_ d: SessionSummaryData) -> some View {
+        let minutes = max(d.durationSec / 60, 0)
+        let time = minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min"
+        return HStack(spacing: 0) {
+            if d.durationSec > 0 { StatPill(label: "Time", value: time) }
+            if d.volumeKg > 0 { StatPill(label: "Total lifted", value: VolumeText.text(kg: d.volumeKg, useLbs: useLbs)) }
+            StatPill(label: "Records", value: "\(d.prs.count)")
+        }
+        .padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Color.white.opacity(0.08)))
+        .padding(.horizontal, 20)
     }
 
     @ViewBuilder

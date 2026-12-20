@@ -43994,6 +43994,18 @@
             "state" : "translated",
             "value" : "Rekordlar"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekorlar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рекорды"
+          }
         }
       }
     },
@@ -54096,7 +54108,19 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vaxt"
+            "value" : "Müddət"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süre"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время"
           }
         }
       }
@@ -109769,6 +109793,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld ч выше 70 дБ"
+          }
+        }
+      }
+    },
+    "Total lifted" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qaldırılan çəki"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaldırılan toplam"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поднято всего"
+          }
+        }
+      }
+    },
+    "3D muscle map. Drag to turn." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D əzələ xəritəsi. Çevirmək üçün sürüşdür."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D kas haritası. Çevirmek için sürükle."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D-карта мышц. Проведи пальцем, чтобы повернуть."
           }
         }
       }

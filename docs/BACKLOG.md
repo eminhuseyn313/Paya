@@ -535,3 +535,9 @@ Not done: set-target and progress/missed-day copy variants (strings exist in Ada
 - Body map in the library 230 → 520 high (uses the existing anatomy artwork). NOT done: new vector muscle artwork, 3D. 3D (SceneKit/RealityKit) needs a licensed rigged muscle model + per-muscle meshes: about 2–3 weeks incl. asset.
 - Library: "Recommended" is now a blue seal chip (green = beginner); muscle icon sits under every image so a blank image is never an empty box.
 - NOT done: visual-first pass over every Home/Health/AI card (paragraph cards), AI text cap.
+
+## Round 39 (3D body, AI text cap, review header)
+- DONE (not compiled): `Body3DView.swift` (SceneKit viewer, drag to turn, tap a muscle, heat colour, front/back turn, flat figure fallback) used in the library body map. Needs `BodyMuscles.usdz` — see `docs/3D_MODEL.md`.
+- DONE: `ClippedAIText` — AI text shows 2 sentences, rest on "More". Used in AIHealthBrief, OfflineCoach, TrainingCoach, expert notes, monthly narrative.
+- DONE: session review header strip: time, total lifted, records.
+- NOT DONE: visual-first rewrite of every Home / Health / Progress card (ring + number + one line); Home card count not audited.

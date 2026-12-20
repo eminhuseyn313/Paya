@@ -480,8 +480,7 @@ struct DailyCoachCard: View {
             .buttonStyle(.plain)
             .accessibilityValue(isOpen ? Tr.t("Expanded") : Tr.t("Collapsed"))
             if isOpen {
-                Text(verbatim: e.note).font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
+                ClippedAIText(text: e.note, size: 15)
                     .padding(.leading, 34).padding(.bottom, 6)
                     .transition(reduceMotion ? .identity : .opacity)
             }

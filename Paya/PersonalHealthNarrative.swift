@@ -59,7 +59,8 @@ struct PersonalHealthNarrativeCard: View {
                 .padding(.vertical, 12)
             } else if let narrative = narrative {
                 VStack(alignment: .leading, spacing: 6) {
-                    let displayText = isExpanded ? narrative : String(narrative.prefix(200)) + "…"
+                    let clipped = ShortText.clip(narrative, sentences: 2)
+                    let displayText = (isExpanded || !clipped.cut) ? narrative : clipped.short
                     Text(displayText)
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textPrimary)

@@ -113,10 +113,7 @@ struct TrainingCoachView: View {
                                 Text("Training review")
                                     .font(.subheadline.weight(.bold))
                             }
-                            Text(recommendation)
-                                .font(.pulse(.bodySm))
-                                .foregroundColor(Pulse.textPrimary)
-                                .fixedSize(horizontal: false, vertical: true)
+                            ClippedAIText(text: recommendation, size: 15)
                         }
                         .payaCard(padding: 14)
 
