@@ -24,7 +24,7 @@ struct ExerciseInfoSheet: View {
                     .opacity(0.3)
 
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: Pulse.homeGap) {
 
                     // Hero demo area
                     VStack(alignment: .leading, spacing: 10) {
@@ -33,7 +33,7 @@ struct ExerciseInfoSheet: View {
                             urlString: exercise.gifURL,
                             muscleGroup: exercise.muscleGroup,
                             sessionColor: sessionColor,
-                            height: 240
+                            height: 200
                         )
                         .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.md))
                         .overlay(
@@ -76,7 +76,7 @@ struct ExerciseInfoSheet: View {
                             } else {
                                 InfoRow(label: "Load", value: exercise.measurement == .timed ? Tr.t("Bodyweight — hold for time") : Tr.t("Bodyweight — no added load"))
                             }
-                            InfoRow(label: "Target RPE", value: Tr.t("8 (2 reps left in tank)"))
+                            InfoRow(label: "Target effort", value: Tr.t("Hard (about 2 reps left)"))
                             InfoRow(label: "Rest", value: "\(RestTimerManager.defaultRest(for: exercise))s")
                         }
                         .payaCard(padding: 12)

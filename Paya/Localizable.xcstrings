@@ -95861,6 +95861,50 @@
           }
         }
       }
+    },
+    "Target effort" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hədəf çətinlik"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef zorluk"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Целевая сложность"
+          }
+        }
+      }
+    },
+    "Hard (about 2 reps left)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çətin (təxminən 2 təkrar qalır)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zor (yaklaşık 2 tekrar kalır)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тяжело (осталось около 2 повторов)"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

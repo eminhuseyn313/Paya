@@ -436,3 +436,8 @@ Still open
 - Progress overview: month card, habit grid and weekly card folded into one "Month, habits and week" row.
 - Audited: font floor (only share/PDF canvases use <13 pt on purpose), tab bar clearance on all 5 tabs, card gap.
 - Not re-laid out (cannot be judged without seeing it on a phone): live workout, Settings list (already grouped in 12 sections).
+
+## Round 26 — live workout and Settings check (Dec 20)
+- Live workout re-checked in code: already one active exercise card + one bottom dock + one top bar. No duplicate cards found; nothing to cut.
+- Exercise detail sheet: shorter demo (200 pt), same card gap, "Target RPE" replaced by "Target effort — Hard (about 2 reps left)".
+- Settings: already a hub with 12 grouped sections; left as is.
