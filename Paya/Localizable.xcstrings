@@ -403,7 +403,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keçən həftədən %.0f%% çox həcm. Kəskin:xroniki yük nisbəti yüksəkdir — yorğunluğu idarə etmək üçün RPE-ni mülayim saxla."
+            "value" : "Keçən həftədən %.0f%% çox həcm. Kəskin:xroniki yük nisbəti yüksəkdir — yorğunluğu idarə etmək üçün çətinliyi mülayim saxla."
           }
         }
       }
@@ -1032,7 +1032,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ e1RM +%lld%%"
+            "value" : "%@ təxmini maksimum +%lld%%"
           }
         }
       }
@@ -1128,7 +1128,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ bu gün geri çəkir — məşqi saxla, intensivliyi bir pillə azalt (RPE −1)."
+            "value" : "%@ bu gün geri çəkir — məşqi saxla, intensivliyi bir pillə azalt (çətinlik −1)."
           }
         }
       }
@@ -2060,7 +2060,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld / 100 — HRV, istirahət nəbzi və yuxuya əsasən"
+            "value" : "%lld / 100 — ürək bərpası, istirahət nəbzi və yuxuya əsasən"
           }
         }
       }
@@ -2260,7 +2260,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ardıcıl %lld məşq günü. Bu gün RPE 8-dən çox hiss olunsa, həddindən artıq məşqdən qaçmaq üçün hər hərəkətdə 1-2 seti azalt. Sabah istirahət gününü düşün."
+            "value" : "Ardıcıl %lld məşq günü. Bu gün çətinlik 8-dən çox hiss olunsa, həddindən artıq məşqdən qaçmaq üçün hər hərəkətdə 1-2 seti azalt. Sabah istirahət gününü düşün."
           }
         }
       }
@@ -2739,6 +2739,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld dəq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dk"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld мин"
           }
         }
       }
@@ -3421,7 +3433,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld məşq, son TRIMP %lld"
+            "value" : "%lld məşq, son məşq yükü %lld"
           }
         },
         "en" : {
@@ -4966,7 +4978,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qeyd etdiyin qəhvə/çaydan bu gün ~%lldmq kofein — bu gecə yuxu və ya HRV pis görünsə, nəzərə al."
+            "value" : "Qeyd etdiyin qəhvə/çaydan bu gün ~%lldmq kofein — bu gecə yuxu və ya ürək bərpası pis görünsə, nəzərə al."
           }
         }
       }
@@ -5488,7 +5500,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1.5 təkrar üslubu — tam açılma, yarım təkrar, tam təkrar, RPE 10"
+            "value" : "1.5 təkrar üslubu — tam açılma, yarım təkrar, tam təkrar, çətinlik 10"
           }
         }
       }
@@ -5584,7 +5596,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuxarı setdə dərinlikdə 2 san fasilə, RPE 9"
+            "value" : "Yuxarı setdə dərinlikdə 2 san fasilə, çətinlik 9"
           }
         }
       }
@@ -5596,7 +5608,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aşağıda 2 san fasilə, RPE 8"
+            "value" : "Aşağıda 2 san fasilə, çətinlik 8"
           }
         }
       }
@@ -5704,7 +5716,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hər təkrarda 3 san eksentrik, RPE 9"
+            "value" : "Hər təkrarda 3 san eksentrik, çətinlik 9"
           }
         }
       }
@@ -5836,7 +5848,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 günlük lnRMSSD: %.2f (baza: %.2f ± %.2f). Normandan %.1f SD yuxarıdır — sinir sistemin yaxşı bərpa olunub. İstəyə bağlı intensivlik artımı açılıb (Kiviniemi 2025: HRV-yönümlü proqramla VO2max-da 3.7%% yaxşılaşma)."
+            "value" : "7 günlük lnRMSSD: %.2f (baza: %.2f ± %.2f). Normandan %.1f SD yuxarıdır — sinir sistemin yaxşı bərpa olunub. İstəyə bağlı intensivlik artımı açılıb (Kiviniemi 2025: ürək bərpası yönümlü proqramla VO2max-da 3.7%% yaxşılaşma)."
           }
         }
       }
@@ -6291,7 +6303,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "30° maili, RPE 8"
+            "value" : "30° maili, çətinlik 8"
           }
         }
       }
@@ -7704,7 +7716,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son 7 gün ərzində həcm, tezlik və RPE-dən yığılan məşq stresi. 70-dən yuxarı olarsa, deload kömək edə bilər."
+            "value" : "Son 7 gün ərzində həcm, tezlik və çətinlikdən yığılan məşq stresi. 70-dən yuxarı olarsa, yüngül həftə kömək edə bilər."
           }
         }
       }
@@ -9101,7 +9113,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu gün spirtli içki: sabah HRV-nizin adidən təxminən %lld ms aşağı olmasını gözləyin. Gözlənilən bərpa: %@."
+            "value" : "Bu gün spirtli içki: sabah ürək bərpanızın adidən təxminən %lld ms aşağı olmasını gözləyin. Gözlənilən bərpa: %@."
           }
         }
       }
@@ -9125,7 +9137,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dünən spirtli içki: bu gün HRV-nizin adidən təxminən %lld ms aşağı olmasını gözləyin. Gözlənilən bərpa: %@."
+            "value" : "Dünən spirtli içki: bu gün ürək bərpanızın adidən təxminən %lld ms aşağı olmasını gözləyin. Gözlənilən bərpa: %@."
           }
         }
       }
@@ -10746,7 +10758,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orta RPE yüksəkdir"
+            "value" : "Orta çətinlik yüksəkdir"
           }
         }
       }
@@ -10985,7 +10997,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orta RPE %.1f"
+            "value" : "Orta çətinlik %.1f"
           }
         }
       }
@@ -10997,7 +11009,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orta RPE %.1f (yüksək)"
+            "value" : "Orta çətinlik %.1f (yüksək)"
           }
         }
       }
@@ -11033,7 +11045,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orta TRIMP %lld"
+            "value" : "Orta məşq yükü %lld"
           }
         }
       }
@@ -11057,7 +11069,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orta: %.1f RPE"
+            "value" : "Orta: %.1f çətinlik"
           }
         }
       }
@@ -12437,7 +12449,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ən yaxşı set: təxmini 1RM %@"
+            "value" : "Ən yaxşı set: təxmini maksimum %@"
           }
         }
       }
@@ -12449,7 +12461,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ən yaxşı set: təxmini 1RM %@ (əvvəl: %@)"
+            "value" : "Ən yaxşı set: təxmini maksimum %@ (əvvəl: %@)"
           }
         }
       }
@@ -12545,7 +12557,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beta-blokatorlar nəbzi basdırır. Məşq intensivliyini ölçmək üçün nəbz zonaları əvəzinə RPE (qəbul edilən səy dərəcəsi) istifadə et."
+            "value" : "Beta-blokatorlar nəbzi basdırır. Məşq intensivliyini ölçmək üçün nəbz zonaları əvəzinə çətinlik (qəbul edilən səy dərəcəsi) istifadə et."
           }
         }
       }
@@ -13091,7 +13103,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Həm HRV, həm də istirahət nəbzi tendensiyaları bərpa gücünün azaldığını göstərir."
+            "value" : "Həm ürək bərpası, həm də istirahət nəbzi tendensiyaları bərpa gücünün azaldığını göstərir."
           }
         }
       }
@@ -13714,7 +13726,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kabelin arxada olması aşağıda gərginliyi saxlayır, RPE 9-10"
+            "value" : "Kabelin arxada olması aşağıda gərginliyi saxlayır, çətinlik 9-10"
           }
         }
       }
@@ -15311,7 +15323,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV tendensiyasını, istirahət nəbzini, yuxunu, temperaturu və məşq yükünü vahid ümumi xalda birləşdirir"
+            "value" : "ürək bərpası tendensiyasını, istirahət nəbzini, yuxunu, temperaturu və məşq yükünü vahid ümumi xalda birləşdirir"
           }
         }
       }
@@ -15574,7 +15586,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Özünün qiymətləndirdiyi səyi (RPE) nəbzinin real ölçdüyü ilə müqayisə edir. Məşqləri ardıcıl olaraq nəbzin göstərdiyindən ağır qiymətləndirmək natamam bərpa və ya hiss olunan və real intensivlik arasında uyğunsuzluq demək ola bilər — hər ikisi diqqətə layiqdir."
+            "value" : "Özünün qiymətləndirdiyi səyi nəbzinin real ölçdüyü ilə müqayisə edir. Məşqləri ardıcıl olaraq nəbzin göstərdiyindən ağır qiymətləndirmək natamam bərpa və ya hiss olunan və real intensivlik arasında uyğunsuzluq demək ola bilər — hər ikisi diqqətə layiqdir."
           }
         }
       }
@@ -16144,7 +16156,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deload düşün"
+            "value" : "yüngül həftə düşün"
           }
         }
       }
@@ -16782,7 +16794,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brakialis zirvəsi üçün çarpaz bədən yolu, son sette RPE 10"
+            "value" : "Brakialis zirvəsi üçün çarpaz bədən yolu, son sette çətinlik 10"
           }
         }
       }
@@ -17992,7 +18004,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deload həftəsi — qəsdən yüngül"
+            "value" : "yüngül həftə həftəsi — qəsdən yüngül"
           }
         }
       }
@@ -18923,7 +18935,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "e1RM"
+            "value" : "təxmini maksimum"
           }
         }
       }
@@ -18935,7 +18947,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "e1RM %@"
+            "value" : "təxmini maksimum %@"
           }
         }
       }
@@ -18947,7 +18959,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "e1RM %@ %@"
+            "value" : "təxmini maksimum %@ %@"
           }
         },
         "en" : {
@@ -18991,7 +19003,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hər amil əhali ortalamasına görə yox, SƏNİN son 30 günlük bazanla z-skor (ortandan standart kənarlaşma) vasitəsilə qiymətləndirilir — WHOOP Recovery və Oura Readiness balları ilə eyni metodologiya. Çəkilər: HRV 40%, İstirahət nəbzi 25%, Yuxu 25%, Məşq yükü 10%, Yoxlama 15%. Qeyd edilmiş simptom biometrikadan asılı olmayaraq zolağı məhdudlaşdırır."
+            "value" : "Hər amil əhali ortalamasına görə yox, SƏNİN son 30 günlük bazanla z-skor (ortandan standart kənarlaşma) vasitəsilə qiymətləndirilir — WHOOP Recovery və Oura Readiness balları ilə eyni metodologiya. Çəkilər: ürək bərpası 40%, İstirahət nəbzi 25%, Yuxu 25%, Məşq yükü 10%, Yoxlama 15%. Qeyd edilmiş simptom biometrikadan asılı olmayaraq zolağı məhdudlaşdırır."
           }
         }
       }
@@ -19454,7 +19466,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Səy (RPE)"
+            "value" : "Səy"
           }
         }
       }
@@ -19860,7 +19872,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuxu, nəbz, HRV və addımları burada görmək üçün Apple Health-i aç."
+            "value" : "Yuxu, nəbz, ürək bərpası və addımları burada görmək üçün Apple Health-i aç."
           }
         }
       }
@@ -19943,7 +19955,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma ehtimalınin aşkarlanmasını və alovlanma günü yük azaldılmasını aktivləşdirir — artrit, lupus, fibromiyalgiya, ME/CFS və digərlərində HRV, yuxu və oynaq ağrısını izləyir."
+            "value" : "Alovlanma ehtimalınin aşkarlanmasını və alovlanma günü yük azaldılmasını aktivləşdirir — artrit, lupus, fibromiyalgiya, ME/CFS və digərlərində ürək bərpası, yuxu və oynaq ağrısını izləyir."
           }
         }
       }
@@ -20277,7 +20289,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Təxmini 1RM"
+            "value" : "Təxmini maksimum"
           }
         }
       }
@@ -20301,7 +20313,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Təxmini 1RM %@ (Epley)."
+            "value" : "Təxmini maksimum %@ (Epley)."
           }
         }
       }
@@ -20410,7 +20422,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Təxmini 1RM izləyicisi"
+            "value" : "Təxmini maksimum izləyicisi"
           }
         }
       }
@@ -20422,7 +20434,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Təxmini 1RM Epley düsturu ilə hesablanır."
+            "value" : "Təxmini maksimum Epley düsturu ilə hesablanır."
           }
         }
       }
@@ -20434,7 +20446,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Başladığından bəri təxmini 1RM %.0f→%.0f kg oldu."
+            "value" : "Başladığından bəri təxmini maksimum %.0f→%.0f kg oldu."
           }
         }
       }
@@ -20474,7 +20486,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estrogen və progesteron ən aşağı səviyyədədir. Orta yüklərlə texnikaya əsaslanan işə fokuslan. Enerji aşağıdırsa deload et — bu fizioloji olaraq normaldır, zəiflik deyil (McNulty et al. 2020, Sports Med)."
+            "value" : "Estrogen və progesteron ən aşağı səviyyədədir. Orta yüklərlə texnikaya əsaslanan işə fokuslan. Enerji aşağıdırsa yüngül həftə et — bu fizioloji olaraq normaldır, zəiflik deyil (McNulty et al. 2020, Sports Med)."
           }
         }
       }
@@ -21321,7 +21333,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daha yüksək RPE gözlə"
+            "value" : "Daha yüksək çətinlik gözlə"
           }
         }
       }
@@ -21799,7 +21811,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "yorğunluq göstəriciləri (nəbz, RPE, nəbz bərpası)"
+            "value" : "yorğunluq göstəriciləri (nəbz, çətinlik, nəbz bərpası)"
           }
         }
       }
@@ -21979,7 +21991,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kvadriseps vurğusu üçün ayaqlar aşağıda və yaxın, RPE 9"
+            "value" : "Kvadriseps vurğusu üçün ayaqlar aşağıda və yaxın, çətinlik 9"
           }
         }
       }
@@ -22834,7 +22846,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orta səviyyə qazancını tükətmiş məşqçilər üçün: 5 gün, hər əzələyə həftədə 16-20 set, izolyasiyalar RPE 9-10-a qədər, geniş təkrar aralıqları (5-20). Yaxşı bərpa tələb edir — yuxu və qida mütləqdir."
+            "value" : "Orta səviyyə qazancını tükətmiş məşqçilər üçün: 5 gün, hər əzələyə həftədə 16-20 set, izolyasiyalar çətinlik 9-10-a qədər, geniş təkrar aralıqları (5-20). Yaxşı bərpa tələb edir — yuxu və qida mütləqdir."
           }
         }
       }
@@ -22846,7 +22858,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hipertrofiya səviyyəsində yorğunluq olmadan strukturlaşdırılmış bölgü istəyən təcrübəli məşqçi üçün. İki yuxarı, iki aşağı, RPE 7-8, qurduğun hər şeyi saxlamaq üçün kifayət həcm."
+            "value" : "Hipertrofiya səviyyəsində yorğunluq olmadan strukturlaşdırılmış bölgü istəyən təcrübəli məşqçi üçün. İki yuxarı, iki aşağı, çətinlik 7-8, qurduğun hər şeyi saxlamaq üçün kifayət həcm."
           }
         }
       }
@@ -23732,7 +23744,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir səhifəlik xülasə yaradır — alovlanma tezliyi, yuxu/HRV trendləri, məşq yükü, dərman riayəti və məlumatlarında görünən güclü qanunauyğunluqlar — cədvəl kimi yox, revmatoloq və ya ailə həkimi qəbulu üçün formatlanıb."
+            "value" : "Bir səhifəlik xülasə yaradır — alovlanma tezliyi, yuxu/ürək bərpası trendləri, məşq yükü, dərman riayəti və məlumatlarında görünən güclü qanunauyğunluqlar — cədvəl kimi yox, revmatoloq və ya ailə həkimi qəbulu üçün formatlanıb."
           }
         }
       }
@@ -25271,7 +25283,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV"
+            "value" : "ürək bərpası"
           }
         },
         "en" : {
@@ -25591,7 +25603,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nəbz yükü (TRIMP) %lld oldu — qiymət: “%@”."
+            "value" : "Nəbz yükü %lld oldu — qiymət: “%@”."
           }
         }
       }
@@ -25627,7 +25639,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dünən adidən ağır idi (TRIMP %lld)"
+            "value" : "Dünən adidən ağır idi (məşq yükü %lld)"
           }
         }
       }
@@ -25675,7 +25687,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ağır spesifiklik: 2-5 təkrarda RPE 8-9 yuxarı setlər və geri çəkilmə həcmi. Texnikasına yiyələnmiş, e1RM rekordları qovan məşqçilər üçün."
+            "value" : "Ağır spesifiklik: 2-5 təkrarda çətinlik 8-9 yuxarı setlər və geri çəkilmə həcmi. Texnikasına yiyələnmiş, təxmini maksimum rekordları qovan məşqçilər üçün."
           }
         }
       }
@@ -25749,7 +25761,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Helms et al. (2016). \\\"Application of the Repetitions in Reserve-Based Rating of Perceived Exertion Scale for Resistance Training.\\\" Strength & Conditioning Journal. — İntensivliyi avtotənzimləmək üçün RPE/RIR şkalası."
+            "value" : "Helms et al. (2016). \\\"Application of the Repetitions in Reserve-Based Rating of Perceived Exertion Scale for Resistance Training.\\\" Strength & Conditioning Journal. — İntensivliyi avtotənzimləmək üçün çətinlik şkalası."
           }
         }
       }
@@ -25904,7 +25916,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yüksək HRV dəyişkənliyi məşqin bərpadan öndə getdiyini göstərir."
+            "value" : "Yüksək ürək bərpası dəyişkənliyi məşqin bərpadan öndə getdiyini göstərir."
           }
         }
       }
@@ -26024,7 +26036,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aşağı sinə üçün yuxarıdan aşağıya yol, dərin uzanma, RPE 9"
+            "value" : "Aşağı sinə üçün yuxarıdan aşağıya yol, dərin uzanma, çətinlik 9"
           }
         }
       }
@@ -26072,7 +26084,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yüksək HRV = daha yaxşı məşq qabiliyyəti"
+            "value" : "Yüksək ürək bərpası = daha yaxşı məşq qabiliyyəti"
           }
         }
       }
@@ -26993,7 +27005,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV"
+            "value" : "ürək bərpası"
           }
         }
       }
@@ -27005,7 +27017,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV %@ ms"
+            "value" : "ürək bərpası %@ ms"
           }
         }
       }
@@ -27017,7 +27029,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV bazanızın %lld%%-indən yuxarıdır"
+            "value" : "ürək bərpası bazanızın %lld%%-indən yuxarıdır"
           }
         }
       }
@@ -27029,7 +27041,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV bazanızın %lld%%-ni təşkil edir"
+            "value" : "ürək bərpası bazanızın %lld%%-ni təşkil edir"
           }
         }
       }
@@ -27041,7 +27053,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV bazanızın %lld%%-indən aşağıdır"
+            "value" : "ürək bərpası bazanızın %lld%%-indən aşağıdır"
           }
         }
       }
@@ -27053,7 +27065,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV enerji səviyyələrini proqnozlaşdırır"
+            "value" : "ürək bərpası enerji səviyyələrini proqnozlaşdırır"
           }
         }
       }
@@ -27065,7 +27077,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV trendi"
+            "value" : "ürək bərpası trendi"
           }
         }
       }
@@ -27077,7 +27089,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV tendensiyası bazadan aşağıdır (%@)"
+            "value" : "ürək bərpası tendensiyası bazadan aşağıdır (%@)"
           }
         }
       }
@@ -27089,7 +27101,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV (şəxsi bazanıza nisbətən)"
+            "value" : "ürək bərpası (şəxsi bazanıza nisbətən)"
           }
         }
       }
@@ -27309,7 +27321,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu templə davam etsə: 4 həftəyə ~%@kq e1RM, 8 həftəyə ~%@kq. Xətti təxmindir, zəmanət deyil."
+            "value" : "Bu templə davam etsə: 4 həftəyə ~%@kq təxmini maksimum, 8 həftəyə ~%@kq. Xətti təxmindir, zəmanət deyil."
           }
         },
         "en" : {
@@ -27483,7 +27495,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma başlamazdan əvvəlki 2 gündə HRV-niz adətən normalınızdan aşağı idi."
+            "value" : "Alovlanma başlamazdan əvvəlki 2 gündə ürək bərpanız adətən normalınızdan aşağı idi."
           }
         }
       }
@@ -28400,7 +28412,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "kq e1RM"
+            "value" : "kq təxmini maksimum"
           }
         }
       }
@@ -30100,7 +30112,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bunu görmək üçün məşq qeyd et — yorğunluq son həcm, tezlik və RPE-dən hesablanır."
+            "value" : "Bunu görmək üçün məşq qeyd et — yorğunluq son həcm, tezlik və çətinlikdən hesablanır."
           }
         }
       }
@@ -31083,7 +31095,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "aşağı HRV"
+            "value" : "aşağı ürək bərpası"
           }
         }
       }
@@ -31095,7 +31107,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aşağı HRV avtonom sinir sisteminin tam bərpa olunmadığını göstərir. Bu gün daha yüngül intensivliyi düşün, bu gecə yuxuya üstünlük ver, spirt və kofeini məhdudlaşdır."
+            "value" : "Aşağı ürək bərpası avtonom sinir sisteminin tam bərpa olunmadığını göstərir. Bu gün daha yüngül intensivliyi düşün, bu gecə yuxuya üstünlük ver, spirt və kofeini məhdudlaşdır."
           }
         }
       }
@@ -31442,7 +31454,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lüteal faza — daha yüksək RPE gözlənilir"
+            "value" : "Lüteal faza — daha yüksək çətinlik gözlənilir"
           }
         }
       }
@@ -33065,7 +33077,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daha çox içki ertəsi səhər HRV-nin daha çox düşməsi ilə yanaşı getdi (hər əlavə içkiyə təxminən %@ ms)."
+            "value" : "Daha çox içki ertəsi səhər ürək bərpasının daha çox düşməsi ilə yanaşı getdi (hər əlavə içkiyə təxminən %@ ms)."
           }
         }
       }
@@ -33270,7 +33282,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Səhər HRV-si etibarlı hazırlıq siqnalıdır. Çətin işi yüksək HRV günlərinə planlaşdır."
+            "value" : "Səhər ürək bərpası etibarlı hazırlıq siqnalıdır. Çətin işi yüksək ürək bərpası günlərinə planlaşdır."
           }
         }
       }
@@ -34369,7 +34381,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "14+ günlük HRV məlumatı lazımdır"
+            "value" : "14+ günlük ürək bərpası məlumatı lazımdır"
           }
         }
       }
@@ -34419,7 +34431,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "~14 günlük Apple Watch HRV və istirahət nəbzi lazımdır (dəqiq təxmin üçün 30+). Bunu qurmaq üçün saatı tax."
+            "value" : "~14 günlük Apple Watch ürək bərpası və istirahət nəbzi lazımdır (dəqiq təxmin üçün 30+). Bunu qurmaq üçün saatı tax."
           }
         }
       }
@@ -34491,7 +34503,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setlərdə səy (RPE) və məşq müddəti qeyd edilməlidir. Yuxuya gecikmə yataqda keçən vaxta görə təxmin edilir və dəqiq deyil."
+            "value" : "Setlərdə səy və məşq müddəti qeyd edilməlidir. Yuxuya gecikmə yataqda keçən vaxta görə təxmin edilir və dəqiq deyil."
           }
         }
       }
@@ -34527,7 +34539,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yuxarıda neytral tutuş, sinədə 2 san fasilə, RPE 8"
+            "value" : "Yuxarıda neytral tutuş, sinədə 2 san fasilə, çətinlik 8"
           }
         }
       }
@@ -34539,7 +34551,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neytral tutuş aşağı latları vurğulayır, RPE 9"
+            "value" : "Neytral tutuş aşağı latları vurğulayır, çətinlik 9"
           }
         }
       }
@@ -34563,7 +34575,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neytral tutuş, yuxarı set RPE 9, geri çəkilmələr -10%"
+            "value" : "Neytral tutuş, yuxarı set çətinlik 9, geri çəkilmələr -10%"
           }
         }
       }
@@ -34707,7 +34719,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeni şəxsi rekord: %@ (təxmini 1RM %@)."
+            "value" : "Yeni şəxsi rekord: %@ (təxmini maksimum %@)."
           }
         }
       }
@@ -35223,7 +35235,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Növbəti: təxminən %lld həftədir fasiləsiz məşq edirsən — tezliklə yüngül deload həftəsi planla (yüklər təxminən 35%% yüngül)."
+            "value" : "Növbəti: təxminən %lld həftədir fasiləsiz məşq edirsən — tezliklə yüngül yüngül həftə həftəsi planla (yüklər təxminən 35%% yüngül)."
           }
         }
       }
@@ -35235,7 +35247,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Növbəti: %@ üzrə setlərin orta RPE-si %@ oldu, yəni ehtiyat qalıb — gələn dəfə hər sete bir təkrar əlavə et və ya ən kiçik çəki addımını sına."
+            "value" : "Növbəti: %@ üzrə setlərin orta çətinliyi %@ oldu, yəni ehtiyat qalıb — gələn dəfə hər sete bir təkrar əlavə et və ya ən kiçik çəki addımını sına."
           }
         }
       }
@@ -35747,7 +35759,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nəbz məlumatı və ya set RPE qeyd olunmayıb, ona görə səyi qiymətləndirmək mümkün deyil. Növbəti dəfə nəbz monitoru qoş və ya setləri qiymətləndir."
+            "value" : "Nəbz məlumatı və ya set çətinlik qeyd olunmayıb, ona görə səyi qiymətləndirmək mümkün deyil. Növbəti dəfə nəbz monitoru qoş və ya setləri qiymətləndir."
           }
         }
       }
@@ -35759,7 +35771,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nəbz məlumatı qeyd olunmayıb, ona görə səy yalnız set RPE-nə əsaslanır."
+            "value" : "Nəbz məlumatı qeyd olunmayıb, ona görə səy yalnız set çətinliyə əsaslanır."
           }
         }
       }
@@ -35819,7 +35831,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu gün xəstəlik əlaməti yoxdur: istirahət ürək dərəcəniz, HRV, tənəffüs və temperaturunuz normalınıza yaxındır."
+            "value" : "Bu gün xəstəlik əlaməti yoxdur: istirahət ürək dərəcəniz, ürək bərpası, tənəffüs və temperaturunuz normalınıza yaxındır."
           }
         }
       }
@@ -36037,7 +36049,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ hərəkətində ardıcıl %2$lld məşqdir irəliləyiş yoxdur — və bu hərəkətdə nəbzin aşağı olub (maksimumun ~%3$lld%%-i). Deload və ya variasiya lazım olduğunu düşünməzdən əvvəl daha az ehtiyat saxlamağa dəyər."
+            "value" : "%1$@ hərəkətində ardıcıl %2$lld məşqdir irəliləyiş yoxdur — və bu hərəkətdə nəbzin aşağı olub (maksimumun ~%3$lld%%-i). yüngül həftə və ya variasiya lazım olduğunu düşünməzdən əvvəl daha az ehtiyat saxlamağa dəyər."
           }
         }
       }
@@ -36049,7 +36061,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ hərəkətində həqiqətən zorlamağına baxmayaraq (maks. nəbzin ~%3$lld%%-i) ardıcıl %2$lld məşqdir irəliləyiş yoxdur — bu, səy problemi deyil, real uyğunlaşma durğunluğuna bənzəyir. Bir neçə həftəlik eyni hərəkətin variantını sına və ya deload vaxtının gəlib-gəlmədiyini yoxla."
+            "value" : "%1$@ hərəkətində həqiqətən zorlamağına baxmayaraq (maks. nəbzin ~%3$lld%%-i) ardıcıl %2$lld məşqdir irəliləyiş yoxdur — bu, səy problemi deyil, real uyğunlaşma durğunluğuna bənzəyir. Bir neçə həftəlik eyni hərəkətin variantını sına və ya yüngül həftə vaxtının gəlib-gəlmədiyini yoxla."
           }
         }
       }
@@ -36656,7 +36668,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Normaldır — amma ağrı 3+ gün 3/5-dən yuxarı qalırsa, çox yorğunluq yığırsan. Yüngül (deload) həftəni düşün."
+            "value" : "Normaldır — amma ağrı 3+ gün 3/5-dən yuxarı qalırsa, çox yorğunluq yığırsan. Yüngül həftəni düşün."
           }
         }
       }
@@ -39143,7 +39155,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paya məşq, bərpa və qidalanmanı fərdiləşdirmək üçün yuxunu, nəbzi, HRV-ni, addımları, çəkini və məşqləri oxuyur. Geri yalnız çəkini və tamamlanmış məşqləri yazır. Məlumatın cihazında qalır və heç vaxt satılmır."
+            "value" : "Paya məşq, bərpa və qidalanmanı fərdiləşdirmək üçün yuxunu, nəbzi, ürək bərpasını, addımları, çəkini və məşqləri oxuyur. Geri yalnız çəkini və tamamlanmış məşqləri yazır. Məlumatın cihazında qalır və heç vaxt satılmır."
           }
         }
       }
@@ -39926,7 +39938,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Baldırları işə salmaq üçün barmaqları içəri çevir, RPE 9"
+            "value" : "Baldırları işə salmaq üçün barmaqları içəri çevir, çətinlik 9"
           }
         }
       }
@@ -41965,7 +41977,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nisbətlər əhali normasına əsaslanan güc standartlarına görədir. e1RM Epley düsturu ilə."
+            "value" : "Nisbətlər əhali normasına əsaslanan güc standartlarına görədir. təxmini maksimum Epley düsturu ilə."
           }
         }
       }
@@ -42312,7 +42324,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayanmış hərəkətlərini, əzələ başına həftəlik həcmi və deload vəziyyətini oxuyur — tətbiqin qalanını idarə edən eyni məlumatlara əsaslanır."
+            "value" : "Dayanmış hərəkətlərini, əzələ başına həftəlik həcmi və yüngül həftə vəziyyətini oxuyur — tətbiqin qalanını idarə edən eyni məlumatlara əsaslanır."
           }
         }
       }
@@ -42677,7 +42689,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bərpa %lld/100 · HRV + nəbz + yuxu"
+            "value" : "Bərpa %lld/100 · ürək bərpası + nəbz + yuxu"
           }
         }
       }
@@ -43234,7 +43246,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "6 hərəkət qəlibi üzrə nisbi güc. Təxmini 1RM-ə (Epley) əsaslanır. Balanslı altıbucaqlı balanslı inkişaf deməkdir."
+            "value" : "6 hərəkət qəlibi üzrə nisbi güc. Təxmini maksimuma (Epley) əsaslanır. Balanslı altıbucaqlı balanslı inkişaf deməkdir."
           }
         }
       }
@@ -44410,7 +44422,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RPE"
+            "value" : "çətinlik"
           }
         }
       }
@@ -44422,7 +44434,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RPE %.1f"
+            "value" : "çətinlik %.1f"
           }
         }
       }
@@ -44434,7 +44446,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RPE %+.1f"
+            "value" : "çətinlik %+.1f"
           }
         }
       }
@@ -44446,7 +44458,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RPE %d = təxminən %d təkrar ehtiyat qalıb."
+            "value" : "çətinlik %d = təxminən %d təkrar ehtiyat qalıb."
           }
         }
       }
@@ -44458,7 +44470,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RPE %lld"
+            "value" : "çətinlik %lld"
           }
         }
       }
@@ -44470,7 +44482,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RPE %lld/10 · %lld hərəkət"
+            "value" : "çətinlik %lld/10 · %lld hərəkət"
           }
         },
         "en" : {
@@ -44488,7 +44500,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RPE 6 və ya aşağı = ehtiyatda 4+ təkrar (Zourdos 2016)."
+            "value" : "çətinlik 6 və ya aşağı = ehtiyatda 4+ təkrar (Zourdos 2016)."
           }
         }
       }
@@ -44500,7 +44512,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RPE 8"
+            "value" : "çətinlik 8"
           }
         }
       }
@@ -44512,7 +44524,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RPE 8, dərin"
+            "value" : "çətinlik 8, dərin"
           }
         }
       }
@@ -44524,7 +44536,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RPE 8, dirsəklər yığılmış"
+            "value" : "çətinlik 8, dirsəklər yığılmış"
           }
         }
       }
@@ -44536,7 +44548,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RPE 10 = ehtiyatda 0 təkrar (Zourdos 2016)."
+            "value" : "çətinlik 10 = ehtiyatda 0 təkrar (Zourdos 2016)."
           }
         }
       }
@@ -44548,7 +44560,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RPE 10: ehtiyatda heç nə qalmayıb."
+            "value" : "çətinlik 10: ehtiyatda heç nə qalmayıb."
           }
         }
       }
@@ -44560,7 +44572,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RPE setin nə qədər çətin hiss olunduğunu 1-dən 10-a qədər qiymətləndirir: 10 — heç bir təkrar qalmayıb, 8 — təxminən iki təkrar ehtiyatda (Zourdos 2016)."
+            "value" : "çətinlik setin nə qədər çətin hiss olunduğunu 1-dən 10-a qədər qiymətləndirir: 10 — heç bir təkrar qalmayıb, 8 — təxminən iki təkrar ehtiyatda (Zourdos 2016)."
           }
         }
       }
@@ -44572,7 +44584,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "RPE trendi"
+            "value" : "çətinlik trendi"
           }
         }
       }
@@ -44619,7 +44631,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "30 gün spirtsiz keçirin, sonra HRV, istirahət ürək döyüntüsü və REM göstəricilərinizi bu ayın nümunəsi ilə müqayisə edin."
+            "value" : "30 gün spirtsiz keçirin, sonra ürək bərpası, istirahət ürək döyüntüsü və REM göstəricilərinizi bu ayın nümunəsi ilə müqayisə edin."
           }
         }
       }
@@ -44631,7 +44643,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "4 həftə ərzində orta RPE %.1f. Yenidən zorlamazdan əvvəl yorğunluğu aradan qaldırmaq üçün yüngül (deload) həftəni düşün (həcmi 40-50%% azalt, intensivliyi saxla)."
+            "value" : "4 həftə ərzində orta çətinlik %.1f. Yenidən zorlamazdan əvvəl yorğunluğu aradan qaldırmaq üçün yüngül həftəni düşün (həcmi 40-50%% azalt, intensivliyi saxla)."
           }
         }
       }
@@ -44775,7 +44787,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paya-dakı məşq yükü ilə eyni TRIMP metodu (Banister 1991). İntensivlik diapazonları ACSM-ə uyğundur (Garber 2011). Öz puls diapazonunuza nisbidir, tibbi ölçü deyil."
+            "value" : "Paya-dakı məşq yükü ilə eyni məşq yükü metodu (Banister 1991). İntensivlik diapazonları ACSM-ə uyğundur (Garber 2011). Öz puls diapazonunuza nisbidir, tibbi ölçü deyil."
           }
         }
       }
@@ -45895,7 +45907,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Məşqdən sonrakı qiymətləndirməndən məşq RPE-si. Davamlı RPE > 9 zədə riskini artırır."
+            "value" : "Məşqdən sonrakı qiymətləndirməndən məşq çətinliyi. Davamlı çətinlik > 9 zədə riskini artırır."
           }
         }
       }
@@ -46241,7 +46253,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set RPE"
+            "value" : "Set çətinlik"
           }
         }
       }
@@ -48436,7 +48448,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Açılışda ipi geniş ayır, dirsəklər sabit, son sette RPE 10"
+            "value" : "Açılışda ipi geniş ayır, dirsəklər sabit, son sette çətinlik 10"
           }
         }
       }
@@ -51114,7 +51126,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hədəf RPE"
+            "value" : "Hədəf çətinlik"
           }
         }
       }
@@ -51500,7 +51512,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orta səviyyənin ən yaxşı nöqtəsi: yuxarı/aşağı ×2, hər əzələyə həftədə 10-16 set, RPE 7-9, ikiqat irəliləyiş. Hər əzələ həftədə iki dəfə məşq olunur — meta-analizlərin üstün tutduğu tezlik."
+            "value" : "Orta səviyyənin ən yaxşı nöqtəsi: yuxarı/aşağı ×2, hər əzələyə həftədə 10-16 set, çətinlik 7-9, ikiqat irəliləyiş. Hər əzələ həftədə iki dəfə məşq olunur — meta-analizlərin üstün tutduğu tezlik."
           }
         }
       }
@@ -51572,7 +51584,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spirtli içkidən sonrakı səhər HRV-niz adi halınızdan təxminən %lld ms aşağı olur."
+            "value" : "Spirtli içkidən sonrakı səhər ürək bərpanız adi halınızdan təxminən %lld ms aşağı olur."
           }
         }
       }
@@ -51632,7 +51644,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sübut olunmuş başlanğıc nöqtəsi: trenajor və qantellərlə 3 tam bədən günü, hər hərəkətə RPE 6-8-də 2-3 set. Yeni başlayan qazancların ağır işi görərkən hərəkət nümunələrini öyrən."
+            "value" : "Sübut olunmuş başlanğıc nöqtəsi: trenajor və qantellərlə 3 tam bədən günü, hər hərəkətə çətinlik 6-8-də 2-3 set. Yeni başlayan qazancların ağır işi görərkən hərəkət nümunələrini öyrən."
           }
         }
       }
@@ -51656,7 +51668,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eyni hərəkət bir neçə məşq əvvələ nisbətən indi təxminən %.1f RPE daha ağır hiss olunur (%.1f və %.1f)."
+            "value" : "Eyni hərəkət bir neçə məşq əvvələ nisbətən indi təxminən %.1f çətinlik daha ağır hiss olunur (%.1f və %.1f)."
           }
         }
       }
@@ -52185,7 +52197,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Üç tam bədən günü, hər biri BİR əsas aşağı bədən nümunəsi ilə — çömbəlmə günü, menteşə günü, təkayaqlı gün — heç vaxt çömbəlmə və ağır menteşə birlikdə deyil. RPE 6-8-də orta həcm, qollar və baldırlar həftə ərzində növbələşir ki, heç nə buraxılmasın; həftədə 3× tam bədəndə əsas məqam hərəkət sayı deyil, tezlikdir."
+            "value" : "Üç tam bədən günü, hər biri BİR əsas aşağı bədən nümunəsi ilə — çömbəlmə günü, menteşə günü, təkayaqlı gün — heç vaxt çömbəlmə və ağır menteşə birlikdə deyil. çətinlik 6-8-də orta həcm, qollar və baldırlar həftə ərzində növbələşir ki, heç nə buraxılmasın; həftədə 3× tam bədəndə əsas məqam hərəkət sayı deyil, tezlikdir."
           }
         }
       }
@@ -52579,7 +52591,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bugünkü HRV, istirahət nəbzi və yuxu başqa insanlarla yox, sənin öz son baza göstəricilərinlə müqayisə olunur. Sonra məşq yükü və yoxlaman nəticəni dəqiqləşdirir."
+            "value" : "Bugünkü ürək bərpası, istirahət nəbzi və yuxu başqa insanlarla yox, sənin öz son baza göstəricilərinlə müqayisə olunur. Sonra məşq yükü və yoxlaman nəticəni dəqiqləşdirir."
           }
         }
       }
@@ -52749,7 +52761,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hər kateqoriyanı AÇ et — Paya yuxu, nəbz, HRV və addımlarla ən yaxşı işləyir."
+            "value" : "Hər kateqoriyanı AÇ et — Paya yuxu, nəbz, ürək bərpası və addımlarla ən yaxşı işləyir."
           }
         }
       }
@@ -52978,7 +52990,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son 6 həftə üzrə həftəlik ümumi məşq yükü (TRIMP) — böyük sıçrayışlar olmadan sabit həftəlik yük, bir həftə çox, bir həftə az olan yükdən daha az zədə riski ilə forma qurur (kəskin:xroniki yük ədəbiyyatı)."
+            "value" : "Son 6 həftə üzrə həftəlik ümumi məşq yükü — böyük sıçrayışlar olmadan sabit həftəlik yük, bir həftə çox, bir həftə az olan yükdən daha az zədə riski ilə forma qurur (kəskin:xroniki yük ədəbiyyatı)."
           }
         }
       }
@@ -53125,7 +53137,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Məşqdən əvvəl HRV-ni izlə — yüksək HRV günləri həcmi artırmaq vaxtıdır. Aşağı HRV günləri: daha yüngül iş."
+            "value" : "Məşqdən əvvəl ürək bərpasını izlə — yüksək ürək bərpası günləri həcmi artırmaq vaxtıdır. Aşağı ürək bərpası günləri: daha yüngül iş."
           }
         }
       }
@@ -53173,7 +53185,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Epley düsturundan (çəki × (1 + təkrar/30)) istifadə edərək hər hərəkət üzrə təxmini 1 təkrarlıq maksimumu (e1RM) zamanla izləyir — beləliklə, 5 təkrarlıq ağır set və 12 təkrarlıq yüngül set, heç biri real 1 təkrarlıq cəhd olmasa da, eyni şkalada müqayisə oluna bilər."
+            "value" : "Epley düsturundan (çəki × (1 + təkrar/30)) istifadə edərək hər hərəkət üzrə təxmini 1 təkrarlıq maksimumu zamanla izləyir — beləliklə, 5 təkrarlıq ağır set və 12 təkrarlıq yüngül set, heç biri real 1 təkrarlıq cəhd olmasa da, eyni şkalada müqayisə oluna bilər."
           }
         }
       }
@@ -53549,7 +53561,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "məşq yükü (TRIMP)"
+            "value" : "məşq yükü"
           }
         }
       }
@@ -53561,7 +53573,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Məşq yükü balanslıdır. Periodizasiyanı düşün: 3 həftə tədricən artan yük, ardınca 1 yüngül (deload) həftə."
+            "value" : "Məşq yükü balanslıdır. Periodizasiyanı düşün: 3 həftə tədricən artan yük, ardınca 1 yüngül həftə."
           }
         }
       }
@@ -53995,7 +54007,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TRIMP"
+            "value" : "məşq yükü"
           }
         }
       }
@@ -54007,7 +54019,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TRIMP (Məşq impulsu) hər məşqin ürək-damar yükünü nəbz zonaları və müddətə görə qiymətləndirir — qısa intensiv məşqi uzun yüngül məşqlə eyni şkalada müqayisə etmək üsuludur. Rəng = məşq növün (A/B/C)."
+            "value" : "məşq yükü (Məşq impulsu) hər məşqin ürək-damar yükünü nəbz zonaları və müddətə görə qiymətləndirir — qısa intensiv məşqi uzun yüngül məşqlə eyni şkalada müqayisə etmək üsuludur. Rəng = məşq növün (A/B/C)."
           }
         }
       }
@@ -54019,7 +54031,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dünən TRIMP %.0f"
+            "value" : "Dünən məşq yükü %.0f"
           }
         }
       }
@@ -54031,7 +54043,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "TRIMP məşq boyu nəbzin nə qədər uzun və maksimumuna nə qədər yaxın qaldığını toplayır — nəbz yükü üçün tək rəqəm. Dözümlülük idmanı üçün hazırlanıb (Banister 1991), ona görə ağırlıq məşqində yalnız öz digər məşqlərinlə müqayisə üçün istifadə et."
+            "value" : "məşq yükü məşq boyu nəbzin nə qədər uzun və maksimumuna nə qədər yaxın qaldığını toplayır — nəbz yükü üçün tək rəqəm. Dözümlülük idmanı üçün hazırlanıb (Banister 1991), ona görə ağırlıq məşqində yalnız öz digər məşqlərinlə müqayisə üçün istifadə et."
           }
         }
       }
@@ -54315,7 +54327,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İki gün sonra da HRV-niz hələ təxminən %lld ms aşağıdır."
+            "value" : "İki gün sonra da ürək bərpanız hələ təxminən %lld ms aşağıdır."
           }
         }
       }
@@ -54933,7 +54945,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nəbz zonaları əvəzinə RPE istifadə et"
+            "value" : "Nəbz zonaları əvəzinə çətinlik istifadə et"
           }
         }
       }
@@ -57823,7 +57835,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geniş pronasiyalı tutuş, yuxarı set RPE 9"
+            "value" : "Geniş pronasiyalı tutuş, yuxarı set çətinlik 9"
           }
         }
       }
@@ -57979,7 +57991,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adidən çox yuxu borcu olanda eyni məşqdə setləriniz daha ağır hiss olunur (daha yüksək RPE)."
+            "value" : "Adidən çox yuxu borcu olanda eyni məşqdə setləriniz daha ağır hiss olunur (daha yüksək çətinlik)."
           }
         }
       }
@@ -58833,7 +58845,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siz bunu RPE %lld qiymətləndirdiniz, amma son təkrarlar demək olar ki, ilk təkrarlar qədər sürətli idi. Hiss etdiyinizdən daha çox ehtiyat təkrar ola bilərdi."
+            "value" : "Siz bunu çətinlik %lld qiymətləndirdiniz, amma son təkrarlar demək olar ki, ilk təkrarlar qədər sürətli idi. Hiss etdiyinizdən daha çox ehtiyat təkrar ola bilərdi."
           }
         }
       }
@@ -58845,7 +58857,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siz bunu RPE %lld qiymətləndirdiniz, amma təkrarlar sonda xeyli yavaşladı. Hiss etdiyinizdən tükənməyə daha yaxın ola bilərdi."
+            "value" : "Siz bunu çətinlik %lld qiymətləndirdiniz, amma təkrarlar sonda xeyli yavaşladı. Hiss etdiyinizdən tükənməyə daha yaxın ola bilərdi."
           }
         }
       }
@@ -59025,7 +59037,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yüngül (deload) mərhələsindəsən — həcm və intensivlik azalıb. Bərpaya, yuxuya və qidalanmaya diqqət et. 3-5 gündən sonra normal məşqə qayıt."
+            "value" : "Yüngül mərhələsindəsən — həcm və intensivlik azalıb. Bərpaya, yuxuya və qidalanmaya diqqət et. 3-5 gündən sonra normal məşqə qayıt."
           }
         }
       }
@@ -59097,7 +59109,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ardıcıl %lld həftədir məşq edirsən. Yüngül (deload) həftə (~35%% daha yüngül) yorğunluğu aradan qaldırır ki, irəliləyiş davam etsin — və oynaqlarını qoruyur."
+            "value" : "Ardıcıl %lld həftədir məşq edirsən. Yüngül həftə (~35%% daha yüngül) yorğunluğu aradan qaldırır ki, irəliləyiş davam etsin — və oynaqlarını qoruyur."
           }
         }
       }
@@ -59481,7 +59493,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "3 həftədə e1RM-ləriniz %.1f%% düşüb, bu müddətdə isə həftədə bədən çəkinizin %.1f%%-ni itirirsiniz."
+            "value" : "3 həftədə təxmini maksimumlarınız %.1f%% düşüb, bu müddətdə isə həftədə bədən çəkinizin %.1f%%-ni itirirsiniz."
           }
         }
       }
@@ -59661,7 +59673,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV-n azalır — yığılmış stress əlamətidir."
+            "value" : "ürək bərpanız azalır — yığılmış stress əlamətidir."
           }
         }
       }
@@ -59673,7 +59685,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV-n normandan aşağıdır və real əzələ ağrısı bildirirsən — hər iki siqnal üst-üstə düşür, bu həqiqətən bərpa günüdür."
+            "value" : "ürək bərpanız normandan aşağıdır və real əzələ ağrısı bildirirsən — hər iki siqnal üst-üstə düşür, bu həqiqətən bərpa günüdür."
           }
         }
       }
@@ -59685,7 +59697,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV-n sabitdir."
+            "value" : "ürək bərpanız sabitdir."
           }
         }
       }
@@ -59697,7 +59709,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Özünü yaxşı hiss etsən də HRV-n aşağıdır — bu gün daha yüngül məşq etməyə dəyər; subyektiv hiss obyektiv bərpadan geri qala bilər."
+            "value" : "Özünü yaxşı hiss etsən də ürək bərpanız aşağıdır — bu gün daha yüngül məşq etməyə dəyər; subyektiv hiss obyektiv bərpadan geri qala bilər."
           }
         }
       }
@@ -59709,7 +59721,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV-n artır — yaxşı avtonom bərpa."
+            "value" : "ürək bərpanız artır — yaxşı avtonom bərpa."
           }
         }
       }
@@ -59721,7 +59733,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV-n normaldır, amma ağrı hiss edirsən — özünü necə hiss etməyin rəqəmlər qədər önəmlidir, ona görə bu da nəzərə alınır."
+            "value" : "ürək bərpanız normaldır, amma ağrı hiss edirsən — özünü necə hiss etməyin rəqəmlər qədər önəmlidir, ona görə bu da nəzərə alınır."
           }
         }
       }
@@ -59733,7 +59745,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV tendensiyan bazandan aşağıdır — bugünkü məşq bərpanı dəstəkləmək üçün daha yüngüldür."
+            "value" : "ürək bərpası tendensiyan bazandan aşağıdır — bugünkü məşq bərpanı dəstəkləmək üçün daha yüngüldür."
           }
         }
       }
@@ -59745,7 +59757,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV tendensiyan aşağı, lakin dəyişkəndir — mülayim azalma tətbiq olunub. Daha yaxşı tövsiyə üçün saatı daha ardıcıl tax."
+            "value" : "ürək bərpası tendensiyan aşağı, lakin dəyişkəndir — mülayim azalma tətbiq olunub. Daha yaxşı tövsiyə üçün saatı daha ardıcıl tax."
           }
         }
       }
@@ -59757,7 +59769,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV tendensiyan normal diapazondadır — bu gün standart proqram."
+            "value" : "ürək bərpası tendensiyan normal diapazondadır — bu gün standart proqram."
           }
         }
       }
@@ -60272,7 +60284,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sənin RPE"
+            "value" : "Sənin çətinlik"
           }
         }
       }
@@ -60344,7 +60356,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setlərin orta RPE-si %@ oldu — %@."
+            "value" : "Setlərin orta çətinliyi %@ oldu — %@."
           }
         }
       }
@@ -60524,7 +60536,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hər məşq növü üçün tipik məşq yükün (TRIMP) və müddətin, öz tarixçəndən qurulub. \"Son\" həmin növün ən son məşqini ortalamanla müqayisə edir — yuxarı və ya aşağı böyük sıçrayış diqqətə layiqdir."
+            "value" : "Hər məşq növü üçün tipik məşq yükün və müddətin, öz tarixçəndən qurulub. \"Son\" həmin növün ən son məşqini ortalamanla müqayisə edir — yuxarı və ya aşağı böyük sıçrayış diqqətə layiqdir."
           }
         }
       }
@@ -60766,7 +60778,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zourdos et al. (2016). \\\"Novel Resistance Training-Specific Rating of Perceived Exertion Scale.\\\" J Strength Cond Res. — Güc məşqi üçün təsdiqlənmiş RPE şkalası."
+            "value" : "Zourdos et al. (2016). \\\"Novel Resistance Training-Specific Rating of Perceived Exertion Scale.\\\" J Strength Cond Res. — Güc məşqi üçün təsdiqlənmiş çətinlik şkalası."
           }
         }
       }
@@ -64309,7 +64321,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "HRV və istirahət pulsunun öz normalınla müqayisəsinə əsaslanır. Bu təxmindir, tibbi ölçmə deyil."
+            "value" : "ürək bərpası və istirahət pulsunun öz normalınla müqayisəsinə əsaslanır. Bu təxmindir, tibbi ölçmə deyil."
           }
         }
       }
@@ -64359,7 +64371,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Apple Health-dən bir neçə günlük HRV lazımdır. Saatı tax."
+            "value" : "Apple Health-dən bir neçə günlük ürək bərpası lazımdır. Saatı tax."
           }
         }
       }
@@ -64609,7 +64621,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ürək bərpası (HRV)"
+            "value" : "Ürək bərpası"
           }
         }
       }
@@ -65249,7 +65261,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hiss: \\(rpe)/10"
+            "value" : "Hiss: \\(çətinlik)/10"
           }
         }
       }
@@ -65631,7 +65643,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bu templə davam etsə: 4 həftəyə ~%.0f kq e1RM, 8 həftəyə ~%.0f kq. Düz xətt təxminidir, zəmanət deyil."
+            "value" : "Bu templə davam etsə: 4 həftəyə ~%.0f kq təxmini maksimum, 8 həftəyə ~%.0f kq. Düz xətt təxminidir, zəmanət deyil."
           }
         }
       }
@@ -68673,7 +68685,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "HRV meylin yuxarı gedir."
+            "value" : "ürək bərpası meylin yuxarı gedir."
           }
         }
       }
@@ -69143,7 +69155,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "HRV dünənə nisbətən %lld%% azalıb"
+            "value" : "ürək bərpası dünənə nisbətən %lld%% azalıb"
           }
         }
       }
@@ -69153,7 +69165,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "HRV %lldms, dünən %lldms idi. Bu, stress, pis yuxu və ya həddindən artıq məşq əlaməti ola bilər. Bu gün daha yüngül məşq et."
+            "value" : "ürək bərpası %lldms, dünən %lldms idi. Bu, stress, pis yuxu və ya həddindən artıq məşq əlaməti ola bilər. Bu gün daha yüngül məşq et."
           }
         }
       }
@@ -71433,7 +71445,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yemək pəncərəsi ≤10 saat olan günlər: orta %.1f saat yuxu. Pəncərə >13 saat olan günlər: orta %.1f saat. Wirth və b. 2020: vaxt məhdudiyyətli qidalanma (≤12 saat) kardiometabolik göstəriciləri, o cümlədən HRV-ni yaxşılaşdıra bilər."
+            "value" : "Yemək pəncərəsi ≤10 saat olan günlər: orta %.1f saat yuxu. Pəncərə >13 saat olan günlər: orta %.1f saat. Wirth və b. 2020: vaxt məhdudiyyətli qidalanma (≤12 saat) kardiometabolik göstəriciləri, o cümlədən ürək bərpasını yaxşılaşdıra bilər."
           }
         }
       }
@@ -71513,7 +71525,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Erkən şam yeməyi səhər HRV-nizi yaxşılaşdırır"
+            "value" : "Erkən şam yeməyi səhər ürək bərpanızı yaxşılaşdırır"
           }
         }
       }
@@ -71763,7 +71775,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "HRV bərpası"
+            "value" : "ürək bərpası bərpası"
           }
         }
       }
@@ -71963,7 +71975,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yemək vaxtının HRV-nizə təsiri məhduddur"
+            "value" : "Yemək vaxtının ürək bərpasınizə təsiri məhduddur"
           }
         }
       }
@@ -72013,7 +72025,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Erkən şam yeməyindən sonra ertəsi səhər HRV: %.0f ms. Gec yeməkdən sonra: %.0f ms (%+.0f%%). Iao və b. 2021: gec yemək 23 tədqiqatda bərpa göstəricilərinin pisləşməsi ilə əlaqələndirilib."
+            "value" : "Erkən şam yeməyindən sonra ertəsi səhər ürək bərpası: %.0f ms. Gec yeməkdən sonra: %.0f ms (%+.0f%%). Iao və b. 2021: gec yemək 23 tədqiqatda bərpa göstəricilərinin pisləşməsi ilə əlaqələndirilib."
           }
         }
       }
@@ -72803,7 +72815,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Bu həftə RPE qeyd olunmayıb — məşqdən sonra RPE əlavə et"
+            "value" : "Bu həftə çətinlik qeyd olunmayıb — məşqdən sonra çətinlik əlavə et"
           }
         }
       }
@@ -72813,7 +72825,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld/%lld məşq RPE 7-9 aralığında"
+            "value" : "%lld/%lld məşq çətinlik 7-9 aralığında"
           }
         }
       }
@@ -72833,7 +72845,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "TRIMP %lld / hədəf %lld"
+            "value" : "məşq yükü %lld / hədəf %lld"
           }
         }
       }
@@ -73813,7 +73825,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yeni başlayan kimi RPE 6-7-də qal (tükənməyə 2-3 təkrar qalmış). Yeni olanda böyümə üçün stimul həddi aşağıdır — bu mərhələdə texnikanın keyfiyyəti tükənməyə yaxınlıqdan daha vacibdir."
+            "value" : "Yeni başlayan kimi çətinlik 6-7-də qal (tükənməyə 2-3 təkrar qalmış). Yeni olanda böyümə üçün stimul həddi aşağıdır — bu mərhələdə texnikanın keyfiyyəti tükənməyə yaxınlıqdan daha vacibdir."
           }
         }
       }
@@ -73823,7 +73835,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Setlərin çoxunda RPE 7-8-də işlə (ehtiyatda 1-2 təkrar). Tədqiqatlar əzələ böyüməsinin əsasən bu aralıqda baş verdiyini göstərir — hər setdə tam tükənməyə getmək böyümə ilə mütənasib olmayan yorğunluq əlavə edir."
+            "value" : "Setlərin çoxunda çətinlik 7-8-də işlə (ehtiyatda 1-2 təkrar). Tədqiqatlar əzələ böyüməsinin əsasən bu aralıqda baş verdiyini göstərir — hər setdə tam tükənməyə getmək böyümə ilə mütənasib olmayan yorğunluq əlavə edir."
           }
         }
       }
@@ -73833,7 +73845,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Son 1-2 seti RPE 9-10-a qədər apar (tükənməyə yaxın və ya tükənmə). İrəli səviyyəli idmançılar uyğunlaşma üçün daha yüksək nisbi səy tələb edir. Tədqiqatlar tükənmə məşqini hər sette yox, seçici istifadə etməyi dəstəkləyir — onu tükənmənin ən təhlükəsiz olduğu izolyasiya və trenajor hərəkətlərində et."
+            "value" : "Son 1-2 seti çətinlik 9-10-a qədər apar (tükənməyə yaxın və ya tükənmə). İrəli səviyyəli idmançılar uyğunlaşma üçün daha yüksək nisbi səy tələb edir. Tədqiqatlar tükənmə məşqini hər sette yox, seçici istifadə etməyi dəstəkləyir — onu tükənmənin ən təhlükəsiz olduğu izolyasiya və trenajor hərəkətlərində et."
           }
         }
       }
@@ -74893,7 +74905,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "RPE bələdçisi"
+            "value" : "çətinlik bələdçisi"
           }
         }
       }
@@ -74903,7 +74915,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Helms et al. (2016). \"Application of the Repetitions in Reserve-Based Rating of Perceived Exertion Scale for Resistance Training.\" Strength & Conditioning Journal. — intensivliyi özünütənzimləmək üçün RPE/RIR şkalası."
+            "value" : "Helms et al. (2016). \"Application of the Repetitions in Reserve-Based Rating of Perceived Exertion Scale for Resistance Training.\" Strength & Conditioning Journal. — intensivliyi özünütənzimləmək üçün çətinlik şkalası."
           }
         }
       }
@@ -74913,7 +74925,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zourdos et al. (2016). \"Novel Resistance Training-Specific Rating of Perceived Exertion Scale.\" J Strength Cond Res. — Güc məşqi üçün təsdiqlənmiş RPE şkalası."
+            "value" : "Zourdos et al. (2016). \"Novel Resistance Training-Specific Rating of Perceived Exertion Scale.\" J Strength Cond Res. — Güc məşqi üçün təsdiqlənmiş çətinlik şkalası."
           }
         }
       }
@@ -75393,7 +75405,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Son seti RPE 9-10-a qədər çək"
+            "value" : "Son seti çətinlik 9-10-a qədər çək"
           }
         }
       }
@@ -75513,7 +75525,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Soyuğa məruz qalma vaqal aktivləşmə yolu ilə HRV-ni yaxşılaşdıra bilər"
+            "value" : "Soyuğa məruz qalma vaqal aktivləşmə yolu ilə ürək bərpasını yaxşılaşdıra bilər"
           }
         }
       }
@@ -75533,7 +75545,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "İstiyə məruz qalma nəbzi qısa müddətə qaldırır, amma ertəsi gün HRV-ni yaxşılaşdıra bilər"
+            "value" : "İstiyə məruz qalma nəbzi qısa müddətə qaldırır, amma ertəsi gün ürək bərpasını yaxşılaşdıra bilər"
           }
         }
       }
@@ -75553,7 +75565,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Orta miqdarda alkoqol da HRV-ni aşağı salır və dərin yuxunu pozur"
+            "value" : "Orta miqdarda alkoqol da ürək bərpasını aşağı salır və dərin yuxunu pozur"
           }
         }
       }
@@ -75623,7 +75635,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Mindfulness təcrübəsi HRV-ni yaxşılaşdırır və kortizolu azaldır"
+            "value" : "Mindfulness təcrübəsi ürək bərpasını yaxşılaşdırır və kortizolu azaldır"
           }
         }
       }
@@ -75633,7 +75645,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Psixoloji stress HRV-ni aşağı salır və bərpanı pozur"
+            "value" : "Psixoloji stress ürək bərpasını aşağı salır və bərpanı pozur"
           }
         }
       }
@@ -76113,7 +76125,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Maksimum əzələ artımı. RPE 7-9 ilə daha çox məşq həcmi, kalori artıqlığı, zülal 2 q/kq."
+            "value" : "Maksimum əzələ artımı. çətinlik 7-9 ilə daha çox məşq həcmi, kalori artıqlığı, zülal 2 q/kq."
           }
         }
       }
@@ -76163,7 +76175,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Həcm artımı · RPE 7-9 · setlərin tamamlanması"
+            "value" : "Həcm artımı · çətinlik 7-9 · setlərin tamamlanması"
           }
         }
       }
@@ -76173,7 +76185,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yük artımı · əsas setlərdə RPE 7-9"
+            "value" : "Yük artımı · əsas setlərdə çətinlik 7-9"
           }
         }
       }
@@ -76183,7 +76195,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Defisitə əməl · gündəlik addım · həftəlik TRIMP"
+            "value" : "Defisitə əməl · gündəlik addım · həftəlik məşq yükü"
           }
         }
       }
@@ -76203,7 +76215,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Zona 2-3 dəqiqələri · həftəlik TRIMP"
+            "value" : "Zona 2-3 dəqiqələri · həftəlik məşq yükü"
           }
         }
       }
@@ -76933,7 +76945,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Son 6 həftə üçün həftəlik ümumi məşq yükü (TRIMP) — böyük sıçrayışsız sabit artım əksər insanlar üçün yaxşı işləyir."
+            "value" : "Son 6 həftə üçün həftəlik ümumi məşq yükü — böyük sıçrayışsız sabit artım əksər insanlar üçün yaxşı işləyir."
           }
         }
       }
@@ -76973,7 +76985,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Orta HRV: %.0f ms"
+            "value" : "Orta ürək bərpası: %.0f ms"
           }
         }
       }
@@ -79911,7 +79923,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fitbit Air: Google Health tətbiqi → Apps and services → Apple Health → addımlar, yuxu, məşqlər və ürək döyüntüsünə icazə verin. HRV hələ paylaşılmır, ona görə Paya bərpa üçün istirahət ürək döyüntüsü və yuxudan istifadə edir."
+            "value" : "Fitbit Air: Google Health tətbiqi → Apps and services → Apple Health → addımlar, yuxu, məşqlər və ürək döyüntüsünə icazə verin. ürək bərpası hələ paylaşılmır, ona görə Paya bərpa üçün istirahət ürək döyüntüsü və yuxudan istifadə edir."
           }
         }
       }
@@ -84235,8 +84247,20 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%lld saat"
+            "state" : "translated",
+            "value" : "%lld s"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ч"
           }
         }
       }
@@ -87743,7 +87767,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1RM təxmini: 15 və ya az təkrarlıq set lazımdır"
+            "value" : "təxmini maksimum təxmini: 15 və ya az təkrarlıq set lazımdır"
           }
         },
         "tr" : {
@@ -88645,7 +88669,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ardıcıl %lld məşq günü. Bu gün RPE 8-dən yüksək hiss olunarsa, hər hərəkətdə 1-2 set azalt. Sabah istirahət gününü düşün."
+            "value" : "Ardıcıl %lld məşq günü. Bu gün çətinlik 8-dən yüksək hiss olunarsa, hər hərəkətdə 1-2 set azalt. Sabah istirahət gününü düşün."
           }
         },
         "tr" : {
@@ -91232,6 +91256,256 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Записать мочеиспускание"
+          }
+        }
+      }
+    },
+    "Estimated max %@ (was %@)" : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Təxmini maksimum %@ (əvvəl: %@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmini maksimum %@ (önce: %@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расчётный максимум %@ (было: %@)"
+          }
+        }
+      }
+    },
+    "Estimated max %@" : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Təxmini maksimum %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmini maksimum %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расчётный максимум %@"
+          }
+        }
+      }
+    },
+    "New personal best: %@ (estimated max %@)." : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni şəxsi rekord: %@ (təxmini maksimum %@)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni kişisel rekor: %@ (tahmini maksimum %@)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый личный рекорд: %@ (расчётный максимум %@)."
+          }
+        }
+      }
+    },
+    "Estimated max %@." : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Təxmini maksimum %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmini maksimum %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расчётный максимум %@."
+          }
+        }
+      }
+    },
+    "Why?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niyə?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neden?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почему?"
+          }
+        }
+      }
+    },
+    "%1$lld h %2$lld min" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld s %2$lld dəq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld sa %2$lld dk"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld ч %2$lld мин"
+          }
+        }
+      }
+    },
+    "Target %lld kcal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hədəf %lld kkal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef %lld kkal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цель %lld ккал"
+          }
+        }
+      }
+    },
+    "%lld kcal left" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kkal qalıb"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kkal kaldı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось %lld ккал"
+          }
+        }
+      }
+    },
+    "%lld kcal over target" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hədəfi %lld kkal keçdin"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefi %lld kkal geçtin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выше цели на %lld ккал"
+          }
+        }
+      }
+    },
+    "Log food to see what is left" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nə qaldığını görmək üçün yemək qeyd et"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne kaldığını görmek için yemek kaydet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запишите еду, чтобы увидеть остаток"
+          }
+        }
+      }
+    },
+    "Eaten %lld · Target %lld" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeyilib %1$lld · Hədəf %2$lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenen %1$lld · Hedef %2$lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Съедено %1$lld · Цель %2$lld"
           }
         }
       }

@@ -280,38 +280,18 @@ struct CalorieDeficitCard: View {
         let targetVal = Int(day.targetKcal)
         let leftVal = Int(day.remainingKcal)
         VStack(spacing: 10) {
-            HStack(spacing: 0) {
-                VStack(spacing: 2) {
-                    Text(inVal == 0 ? "—" : "\(inVal)")
-                        .font(.pulse(size: 20, weight: .bold, design: .rounded))
-                        .foregroundColor(Pulse.positive)
-                    Text(Tr.t("eaten"))
-                        .font(.pulse(.caption))
-                        .foregroundColor(Pulse.textTertiary)
-                }
-                .frame(maxWidth: .infinity)
-
-                VStack(spacing: 2) {
-                    Text("\(targetVal)")
-                        .font(.pulse(size: 20, weight: .bold, design: .rounded))
-                        .foregroundColor(Pulse.textPrimary)
-                    Text(Tr.t("target"))
-                        .font(.pulse(.caption))
-                        .foregroundColor(Pulse.textTertiary)
-                }
-                .frame(maxWidth: .infinity)
-
-                VStack(spacing: 2) {
-                    // Nothing eaten yet: show the target, never a negative number.
-                    Text(inVal == 0 ? "—" : "\(abs(leftVal))")
-                        .font(.pulse(size: 20, weight: .bold, design: .rounded))
-                        .foregroundColor(balanceColor(day))
-                    Text(inVal == 0 ? Tr.t("log food") : (leftVal >= 0 ? Tr.t("kcal to go") : Tr.t("above target")))
-                        .font(.pulse(.caption))
-                        .foregroundColor(Pulse.textTertiary)
-                }
-                .frame(maxWidth: .infinity)
+            // Headline first: the one number that matters, in words. Never negative.
+            VStack(spacing: 4) {
+                Text(inVal == 0 ? Tr.f("Target %lld kcal", targetVal)
+                     : (leftVal >= 0 ? Tr.f("%lld kcal left", leftVal) : Tr.f("%lld kcal over target", abs(leftVal))))
+                    .font(.pulse(size: 24, weight: .bold, design: .rounded))
+                    .foregroundColor(balanceColor(day))
+                Text(inVal == 0 ? Tr.t("Log food to see what is left")
+                     : Tr.f("Eaten %lld · Target %lld", inVal, targetVal))
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
             }
+            .frame(maxWidth: .infinity)
 
             if inVal > 0 {
                 GeometryReader { geo in

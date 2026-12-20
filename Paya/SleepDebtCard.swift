@@ -73,7 +73,7 @@ struct SleepDebtCard: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text(String(format: "%.1fh", abs(sleepDebt)))
+                    Text(DurationText.hm(abs(sleepDebt)))
                         .font(.pulse(size: 20, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                     Text(sleepDebt <= 0 ? Tr.t("ahead") : Tr.t("to catch up"))

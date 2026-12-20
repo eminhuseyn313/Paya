@@ -16,6 +16,7 @@ nonisolated enum Tr {
         let out = bundle.localizedString(forKey: key, value: key, table: nil)
         #if DEBUG
         noteMissing(key, result: out)
+        checkJargon(out)
         #endif
         return out
     }
@@ -33,6 +34,16 @@ nonisolated enum Tr {
               !reported.contains(key) else { return }
         reported.insert(key)
         print("L10N MISSING [\(effective)]: \(key)")
+    }
+
+    /// Debug only: technical words that must never reach a card face (see Glossary.md).
+    /// Prints "JARGON" once per string shown to the user; filter the console on it.
+    nonisolated(unsafe) private static var jargonSeen = Set<String>()
+    static let jargon = ["HRV", "RPE", "RIR", "TRIMP", "1RM", "e1RM", "deload", "Deload", "allostatic", "lnRMSSD", "baseline", "REM"]
+    static func checkJargon(_ shown: String) {
+        guard !jargonSeen.contains(shown), jargon.contains(where: { shown.contains($0) }) else { return }
+        jargonSeen.insert(shown)
+        print("JARGON on screen: \(shown)")
     }
     #endif
     /// Display-only exercise name: translated when Localizable has an entry, else the English

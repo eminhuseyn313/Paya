@@ -122,7 +122,7 @@ struct OutdoorTimeCard: View {
 
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(todayMinutes >= 60 ? String(format: "%.1fh", todayMinutes / 60) : "\(Int(todayMinutes))m")
+                        Text(DurationText.minutes(todayMinutes))
                             .font(.title3.bold())
                             .monospacedDigit()
                         Text(verbatim: Tr.f("of %lldm goal", Int(targetMinutes)))

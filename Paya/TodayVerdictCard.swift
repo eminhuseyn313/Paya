@@ -28,8 +28,10 @@ struct TodayVerdictCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(Tr.t("TODAY")).font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
                     Text(verbatim: call.word).font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
-                    Text(verbatim: call.sentence).font(.pulse(size: 14)).foregroundColor(Pulse.textPrimary)
+                    Text(verbatim: appState.todayState.reasons.first ?? call.sentence)
+                        .font(.pulse(size: 14)).foregroundColor(Pulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
+                    Text(Tr.t("Why?")).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textTertiary)
@@ -45,6 +47,7 @@ struct TodayVerdictCard: View {
     private var why: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(Tr.t("Why this call")).font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
+            Text(verbatim: call.sentence).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
             ForEach(appState.todayState.reasons, id: \.self) { r in
                 Label { Text(verbatim: r).font(.pulse(size: 16)).foregroundColor(Pulse.textPrimary) }
                     icon: { Image(systemName: "circle.fill").font(.system(size: 6)).foregroundColor(tint) }
@@ -63,4 +66,16 @@ extension Pulse {
     /// Bottom space so the last card scrolls fully above the tab bar (bar is ~96 pt tall).
     /// One value for every tab; change it here only.
     static let tabBarClearance: CGFloat = 124
+}
+
+/// "7 h 48 min" (az: "7 s 48 dəq"), never "7.8h".
+enum DurationText {
+    static func hm(_ hours: Double) -> String {
+        let total = Int((abs(hours) * 60).rounded())
+        let h = total / 60, m = total % 60
+        if h == 0 { return Tr.f("%lld min", m) }
+        if m == 0 { return Tr.f("%lld h", h) }
+        return Tr.f("%1$lld h %2$lld min", h, m)
+    }
+    static func minutes(_ mins: Double) -> String { hm(mins / 60) }
 }

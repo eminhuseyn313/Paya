@@ -134,7 +134,7 @@ struct AppleHealthCard: View {
                     HealthMetricCard(
                         icon: "moon.fill",
                         label: Tr.t("Sleep"),
-                        value: vm.applHealthSleepHours.map { String(format: "%.1fh", $0) } ?? "—",
+                        value: vm.applHealthSleepHours.map { DurationText.hm($0) } ?? "—",
                         color: Pulse.ai
                     )
                     HealthMetricCard(
@@ -302,7 +302,7 @@ struct SleepTrackerCard: View {
                 Text("Sleep last night")
                     .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
-                Text(verbatim: String(format: "%.1fh", sleepHours))
+                Text(verbatim: DurationText.hm(sleepHours))
                     .font(.pulse(size: 17, weight: .bold, design: .rounded))
                     .foregroundColor(Pulse.textPrimary)
             }

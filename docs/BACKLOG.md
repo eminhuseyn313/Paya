@@ -371,3 +371,14 @@ Built
 Not done
 - Unit test table for verdict (no test target run here), Home verdict card (Home keeps its plan line, now driven by the same verdict), "Early estimate" stress under 7 days, second "Alovlanma yoxdur" source (not found in code, needs screenshot), collapsible headers as plain rows, full lint for English literals (~121), P3: day-7 result card, weekly recap share, watch morning check-in, source sheet, Apply on roadmap priorities.
 - Nothing compiled. Needs phone check: verdict card, tab bar clearance on every tab, daylight/burned tiles.
+
+## Round 20 — Understandability pass (Dec 20 addendum)
+Built
+- Jargon sweep in az strings: HRV, RPE, TRIMP, 1RM/e1RM, deload replaced by plain words (194 strings); "estimated max" strings renamed; duplicate "təxmini" cleaned.
+- `Paya/Glossary.md` and DEBUG check (`Tr.checkJargon`, prints "JARGON on screen").
+- Today verdict card: one word, one reason, "Why?" link; sentence and inputs live in the sheet.
+- Calorie card: headline "650 kcal left" / "120 kcal over target" (never negative), small "Eaten · Target" line.
+- Durations as "7 h 48 min" (sleep, daylight, stages, debt).
+- Set rows: the 1RM "needs a set of 15 reps" filler line removed.
+Not done
+- Citations still inside some on-screen text (117); RPE input Easy/Medium/Hard; stress word-first card; vitals "N off" card; sleep card sentence; daylight "38 / 60 min" copy; nutrients "% of daily need" wording; month legend/rarity text; library level words; Tools sheet subtitles; Home AI card ring labels; meals legend row; readiness detail wording; tr/ru versions of the sweep (only az changed).

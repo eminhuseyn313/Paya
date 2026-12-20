@@ -506,7 +506,7 @@ struct StatusHeader: View {
     private var biometricChips: some View {
         HStack(spacing: 8) {
             if let sleep = viewModel.appleHealthSleep {
-                biometricChip(icon: "moon.fill", value: String(format: "%.1fh", sleep), color: "8B5CF6")
+                biometricChip(icon: "moon.fill", value: DurationText.hm(sleep), color: "8B5CF6")
             }
             if let hr = viewModel.appleHealthHR {
                 biometricChip(icon: "heart.fill", value: "\(hr) bpm", color: "DC2626")

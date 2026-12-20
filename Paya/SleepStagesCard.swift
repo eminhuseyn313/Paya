@@ -46,7 +46,7 @@ struct SleepStagesCard: View {
                     if let deepHours, let deepPercent {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(alignment: .lastTextBaseline, spacing: 3) {
-                                Text(String(format: "%.1fh", deepHours))
+                                Text(DurationText.hm(deepHours))
                                     .font(.pulse(size: 20, weight: .bold))
                                 Text("(\(deepPercent)%)")
                                     .font(.pulse(.caption))
@@ -60,7 +60,7 @@ struct SleepStagesCard: View {
                     if let remHours, let remPercent {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(alignment: .lastTextBaseline, spacing: 3) {
-                                Text(String(format: "%.1fh", remHours))
+                                Text(DurationText.hm(remHours))
                                     .font(.pulse(size: 20, weight: .bold))
                                 Text("(\(remPercent)%)")
                                     .font(.pulse(.caption))

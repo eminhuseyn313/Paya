@@ -212,7 +212,7 @@ struct BiologicalAgeCard: View {
             ageAdjustments.append(sleepImpact)
             components.append(BioAgeComponent(
                 id: "sleep", label: "Sleep", icon: "moon.fill",
-                colorHex: "2563EB", valueText: String(format: "%.1fh", sleep),
+                colorHex: "2563EB", valueText: DurationText.hm(sleep),
                 impact: sleepImpact, weight: 0.2
             ))
         }

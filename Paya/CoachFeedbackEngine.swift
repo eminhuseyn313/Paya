@@ -167,7 +167,7 @@ enum CoachFeedbackEngine {
             var parts: [String] = []
             if let source { parts.append(source) }
             if e1rm, i.measure == .weighted, i.weightKg > 0, (1...12).contains(i.reps) {
-                parts.append(Tr.f("Est. 1RM %@ (Epley).", w(epley(i.weightKg, i.reps))))
+                parts.append(Tr.f("Estimated max %@.", w(epley(i.weightKg, i.reps))))
             }
             if i.rpe > 0 { parts.append(Tr.f("RPE %d = about %d reps left.", i.rpe, max(0, 10 - i.rpe))) }
             return parts.isEmpty ? nil : parts.joined(separator: " ")
@@ -210,7 +210,7 @@ enum CoachFeedbackEngine {
                 if e1 > max(i.bestE1RM, sessionBest) + 0.01 {
                     let head = i.level == .beginner
                         ? Tr.f("New personal best: %@!", value(cur))
-                        : Tr.f("New personal best: %@ (est. 1RM %@).", value(cur), w(e1))
+                        : Tr.f("New personal best: %@ (estimated max %@).", value(cur), w(e1))
                     return make(.personalBest, .positive, head, defaultAction(), 8,
                                 source: Tr.t("Estimated 1RM uses the Epley formula."), e1rm: false)
                 }
@@ -388,13 +388,10 @@ enum CoachFeedbackEngine {
             if let top = eligible.map({ epley($0.weightKg, $0.reps) }).max() {
                 if s.bestE1RMBefore > 0 {
                     isPR = top > s.bestE1RMBefore + 0.01
-                    bestLine = Tr.f("Best set: est. 1RM %@ (before: %@)", w(top), w(s.bestE1RMBefore))
+                    bestLine = Tr.f("Estimated max %@ (was %@)", w(top), w(s.bestE1RMBefore))
                 } else {
-                    bestLine = Tr.f("Best set: est. 1RM %@", w(top))
+                    bestLine = Tr.f("Estimated max %@", w(top))
                 }
-            } else if sets.contains(where: { $0.weightKg > 0 }) {
-                // Never leave the line blank without a reason.
-                bestLine = Tr.t("1RM estimate: needs a set of 15 reps or fewer")
             }
         case .bodyweight, .timed:
             if let top = sets.map(\.reps).max() {
