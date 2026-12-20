@@ -389,6 +389,7 @@ struct SleepScoreCard: View {
 /// Baseline = mean and spread of the last 7 valid days. Shown value = mean of today and the 2 days before.
 enum StressEngine {
     static let minDays = 7
+    static let earlyMinDays = 3     // 3-6 valid days: shown as an early estimate
 
     static func index(zHRV: Double?, zRHR: Double?) -> Int? {
         guard zHRV != nil || zRHR != nil else { return nil }
@@ -396,6 +397,16 @@ enum StressEngine {
         let zr = max(-2.5, min(2.5, zRHR ?? 0))
         let v = 40 - 18 * zh + 12 * zr
         return Int(max(0, min(100, v)).rounded())
+    }
+    /// Five plain steps on the card face.
+    static func plainWord(_ v: Int) -> String {
+        switch v {
+        case ..<25: return Tr.t("Very calm")
+        case 25..<40: return Tr.t("Calm")
+        case 40..<55: return Tr.t("Normal")
+        case 55..<70: return Tr.t("A bit high")
+        default: return Tr.t("High")
+        }
     }
     static func label(_ v: Int) -> String { Pulse.state(.bodyStress, Double(v)).label }
     static func color(_ v: Int) -> Color { Pulse.scoreTint(.bodyStress, Double(v)) }
@@ -410,6 +421,7 @@ enum StressEngine {
     struct Reading {
         let validDays: Int                       // valid HRV days in the last 14
         let value: Int?                          // smoothed score, nil while locked
+        var early = false                        // fewer than 7 valid days: show as an early estimate
         let week: [(date: Date, value: Int)]     // daily scores, oldest first
     }
 
@@ -421,7 +433,8 @@ enum StressEngine {
             .filter { $0.date >= cutoff }
             .sorted { $0.date < $1.date }
         let valid = days.filter { $0.hrv != nil }
-        guard valid.count >= minDays else { return Reading(validDays: valid.count, value: nil, week: []) }
+        guard valid.count >= earlyMinDays else { return Reading(validDays: valid.count, value: nil, week: []) }
+        let isEarly = valid.count < minDays
 
         let base = Array(valid.suffix(minDays))
         let hrvStats = meanSD(base.compactMap { $0.hrv })
@@ -443,7 +456,7 @@ enum StressEngine {
         }
         let recent = daily.suffix(3).map { Double($0.value) }
         let smooth = Int((recent.reduce(0, +) / Double(recent.count)).rounded())
-        return Reading(validDays: valid.count, value: smooth, week: Array(daily.suffix(7)))
+        return Reading(validDays: valid.count, value: smooth, early: isEarly, week: Array(daily.suffix(7)))
     }
 }
 
@@ -451,28 +464,32 @@ struct StressCard: View {
     @Environment(AppState.self) private var appState
     @State private var today: Int?
     @State private var validDays = 0
+    @State private var early = false
     @State private var week: [(date: Date, value: Int)] = []
 
     var body: some View {
         Group {
             if let v = today {
                 let st = Pulse.state(.bodyStress, Double(v))
-                VStack(alignment: .leading, spacing: 14) {
-                    Label(Tr.t("Body stress (estimate)"), systemImage: "brain.head.profile")
+                VStack(alignment: .leading, spacing: 12) {
+                    Label(Tr.t("Body stress"), systemImage: "brain.head.profile")
                         .font(.pulse(.label))
                         .foregroundColor(Pulse.textSecondary)
                         .textCase(.uppercase)
+                    // Word first, number second.
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text("\(v)")
-                            .font(.pulse(.value))
-                            .foregroundColor(Pulse.textPrimary)
-                        PulseStateChip(state: st)
+                        Text(verbatim: StressEngine.plainWord(v))
+                            .font(.pulse(size: 26, weight: .bold, design: .rounded))
+                            .foregroundColor(st.color)
+                        Text(verbatim: "\(v) / 100")
+                            .font(.pulse(size: 13))
+                            .foregroundColor(Pulse.textSecondary)
                     }
-                    weekBars
-                    Text(Tr.t("Compares today's heart rate variability and resting heart rate with your own recent normal. Sleep, illness, alcohol and hard training also change it. An estimate, not a medical measure."))
-                        .font(.pulse(.caption))
+                    Text(verbatim: early ? Tr.f("Early estimate · %lld of 7 days", validDays) : Tr.t("Compared with your usual heart recovery and resting pulse"))
+                        .font(.pulse(size: 13))
                         .foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    weekBars
                 }
                 .pulseCard(tint: st.color, radius: 24, padding: 16)
             } else if validDays < StressEngine.minDays {
@@ -511,6 +528,7 @@ struct StressCard: View {
         validDays = r.validDays
         today = r.value
         week = r.week
+        early = r.early
         appState.publishToday(stressHigh: (r.value ?? 0) >= 65)
     }
 }

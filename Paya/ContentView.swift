@@ -130,6 +130,9 @@ struct ContentView: View {
             WatchHealthPush.pushQuickMeals(context: modelContext)
             refreshWatchPlan()
             WatchSessionManager.shared.pushWaterTotal(WaterStore.todayTotal(context: modelContext))
+            #if DEBUG
+            TodayState.debugVerify()
+            #endif
             SessionDedup.run(context: modelContext)   // merge copies of the same workout before anything is counted
             Task { await ExternalWorkoutImporter.importRecent(context: modelContext) }
             applyPendingIntentNavigation()

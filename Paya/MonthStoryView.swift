@@ -79,8 +79,10 @@ struct MonthStoryData {
         let mine = perMonth[monthStart]?.count ?? 0
         let others = perMonth.filter { $0.key != monthStart }.map { $0.value.count }
         guard mine > 0 else { return (Tr.t("Common"), "🥉") }
-        if !others.isEmpty, mine > (others.max() ?? 0) { return (Tr.t("Legendary"), "🏆") }
-        if mine >= 12 || (!others.isEmpty && mine >= (others.max() ?? 0)) { return (Tr.t("Rare"), "🥇") }
+        let better = others.filter { $0 > mine }.count
+        let total = others.count + 1
+        if !others.isEmpty, better == 0, mine > (others.max() ?? 0) { return (Tr.t("Legendary: your best month so far"), "🏆") }
+        if total >= 3, better <= max(0, total / 3 - 1) { return (Tr.f("Rare: your #%lld of %lld months", better + 1, total), "🥇") }
         return (Tr.t("Common"), "🥉")
     }
 

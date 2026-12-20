@@ -128,3 +128,24 @@ extension TodayState.Readiness {
         }
     }
 }
+
+#if DEBUG
+extension TodayState {
+    /// DEBUG self-check, run once at launch: every input combination gives exactly one call,
+    /// and the priority order (flare > recover > stress/caution/lighter week > no plan > go) holds.
+    static func debugVerify() {
+        func s(_ f: Bool, _ r: Readiness?, _ st: Bool, _ dl: Bool, _ rest: Bool) -> Call {
+            var t = TodayState(); t.flare = f; t.readiness = r; t.stressHigh = st; t.deloadActive = dl; t.restDay = rest; return t.call
+        }
+        assert(s(true, .primed, false, false, false) == .rest, "flare must win")
+        assert(s(false, .recover, false, false, false) == .rest)
+        assert(s(false, .steady, true, false, false) == .easy)
+        assert(s(false, .caution, false, false, false) == .easy)
+        assert(s(false, .steady, false, true, false) == .easy)
+        assert(s(false, .steady, false, false, true) == .rest)
+        assert(s(false, .primed, false, false, false) == .push)
+        assert(s(false, .steady, false, false, false) == .asPlanned)
+        assert(s(false, nil, false, false, false) == .asPlanned)
+    }
+}
+#endif

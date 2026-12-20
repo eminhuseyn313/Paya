@@ -15,6 +15,7 @@ struct ExperimentsCard: View {
     @State private var passive: [ExperimentEngine.PassiveExperiment] = []
     @State private var healthLogs: [HealthLog] = []
     @State private var showAdd = false
+    @State private var dismissed: Set<String> = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -45,6 +46,7 @@ struct ExperimentsCard: View {
                                 ExperimentStore.end(exp, context: modelContext)
                                 load()
                             }
+                            day7(exp, cmp)
                         }
                     }
                     ForEach(passive) { p in
@@ -57,6 +59,34 @@ struct ExperimentsCard: View {
         .onAppear { load() }
         .sheet(isPresented: $showAdd) {
             AddExperimentSheet { load() }
+        }
+    }
+
+    /// Day 7: a plain verdict with Keep going / Stop. Shown once per experiment until answered.
+    @ViewBuilder
+    private func day7(_ exp: Experiment, _ cmp: ExperimentEngine.Comparison) -> some View {
+        let days = Calendar.current.dateComponents([.day], from: exp.startDate, to: Date()).day ?? 0
+        let key = "exp_day7_done_\(exp.id.uuidString)"
+        if days >= 7, cmp.isReady, !UserDefaults.standard.bool(forKey: key), !dismissed.contains(key) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(Tr.t("Day 7 result")).font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.aiText)
+                Text(verbatim: abs(cmp.percentChange) < 5
+                     ? Tr.t("No clear change yet. One week is short, so this is a first look only.")
+                     : (cmp.isImprovement ? Tr.f("Better by %lld%% than before. One week is short, so keep watching.", Int(abs(cmp.percentChange)))
+                        : Tr.f("Worse by %lld%% than before. One week is short, so keep watching.", Int(abs(cmp.percentChange)))))
+                    .font(.pulse(size: 14)).foregroundColor(Pulse.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 10) {
+                    Button(Tr.t("Keep going")) { UserDefaults.standard.set(true, forKey: key); dismissed.insert(key) }
+                        .frame(minHeight: 44)
+                    Button(Tr.t("Stop")) { UserDefaults.standard.set(true, forKey: key); ExperimentStore.end(exp, context: modelContext); load() }
+                        .frame(minHeight: 44)
+                }
+                .font(.pulse(size: 15, weight: .semibold))
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Pulse.ai.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
     }
 

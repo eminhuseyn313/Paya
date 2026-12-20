@@ -125,10 +125,14 @@ struct OutdoorTimeCard: View {
                         Text(DurationText.minutes(todayMinutes))
                             .font(.title3.bold())
                             .monospacedDigit()
-                        Text(verbatim: Tr.f("of %lldm goal", Int(targetMinutes)))
+                        Text(verbatim: todayMinutes >= targetMinutes
+                             ? Tr.f("Goal reached · %lld min", Int(targetMinutes))
+                             : Tr.f("of %lld min · %lld min left", Int(targetMinutes), Int(targetMinutes - todayMinutes)))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                     }
+                    Text(Tr.t("Daylight helps sleep and mood"))
+                        .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
                 }
                 Spacer()
             }
@@ -166,7 +170,7 @@ struct OutdoorTimeCard: View {
                     Image(systemName: "sun.max.trianglebadge.exclamationmark.fill")
                         .font(.pulse(.caption))
                         .foregroundColor(Color(hex: "D97706"))
-                    Text("UV \(Int(uv)) today — \(uv >= 8 ? "very high, " : "")sun protection recommended if you're out around midday.")
+                    Text(Tr.t("Strong sun today. Use sun protection around midday."))
                         .font(.pulse(.caption))
                         .foregroundColor(Color(hex: "D97706"))
                         .fixedSize(horizontal: false, vertical: true)

@@ -12,8 +12,44 @@ nonisolated enum Tr {
            let b = Bundle(path: path) { return b }
         return .main
     }
+    /// Author-year citations like "(Plews et al. 2024)" never belong on a card face. They are
+    /// removed from every runtime string; the info sheets that show sources use `Tr.source`.
+    private static let citation = try! NSRegularExpression(pattern: #"\s*\((?:[^()]*?\b(?:19|20)\d\d[a-z]?[^()]*?)\)"#)
+    static func stripCitations(_ s: String) -> String {
+        guard s.contains("19") || s.contains("20") else { return s }
+        let r = NSRange(s.startIndex..., in: s)
+        return citation.stringByReplacingMatches(in: s, range: r, withTemplate: "")
+    }
+    /// Same lookup, citations kept. Use only in "why" / info sheets.
+    static func source(_ key: String) -> String {
+        bundle.localizedString(forKey: key, value: key, table: nil)
+    }
+
+    /// Technical words → plain words for the active language (see Glossary.md). Catches strings
+    /// that fall back to English and any term a translator left in.
+    private static let jargonRegex = try! NSRegularExpression(pattern: #"\b(HRV|RPE/RIR|RPE|TRIMP|e?1RM|[Dd]eload)\b"#)
+    private static let plain: [String: [String: String]] = [
+        "en": ["hrv": "heart recovery", "rpe": "effort", "rpe/rir": "effort", "trimp": "training load", "1rm": "estimated max", "e1rm": "estimated max", "deload": "lighter week"],
+        "tr": ["hrv": "kalp toparlanması", "rpe": "zorluk", "rpe/rir": "zorluk", "trimp": "antrenman yükü", "1rm": "tahmini maksimum", "e1rm": "tahmini maksimum", "deload": "hafif hafta"],
+        "ru": ["hrv": "восстановление сердца", "rpe": "сложность", "rpe/rir": "сложность", "trimp": "тренировочная нагрузка", "1rm": "расчётный максимум", "e1rm": "расчётный максимум", "deload": "лёгкая неделя"],
+        "az": ["hrv": "ürək bərpası", "rpe": "çətinlik", "rpe/rir": "çətinlik", "trimp": "məşq yükü", "1rm": "təxmini maksimum", "e1rm": "təxmini maksimum", "deload": "yüngül həftə"],
+    ]
+    private static func plainWords(_ s: String) -> String {
+        guard s.contains("HRV") || s.contains("RPE") || s.contains("TRIMP") || s.contains("1RM") || s.lowercased().contains("deload") else { return s }
+        let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+        let eff = lang == "system" ? String((Locale.preferredLanguages.first ?? "en").prefix(2)) : String(lang.prefix(2))
+        guard let map = plain[eff] ?? plain["en"] else { return s }
+        var out = s
+        let matches = jargonRegex.matches(in: s, range: NSRange(s.startIndex..., in: s)).reversed()
+        for m in matches {
+            guard let r = Range(m.range, in: out) else { continue }
+            out.replaceSubrange(r, with: map[String(out[r]).lowercased()] ?? String(out[r]))
+        }
+        return out
+    }
+
     static func t(_ key: String) -> String {
-        let out = bundle.localizedString(forKey: key, value: key, table: nil)
+        let out = plainWords(stripCitations(bundle.localizedString(forKey: key, value: key, table: nil)))
         #if DEBUG
         noteMissing(key, result: out)
         checkJargon(out)

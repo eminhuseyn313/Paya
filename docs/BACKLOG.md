@@ -382,3 +382,19 @@ Built
 - Set rows: the 1RM "needs a set of 15 reps" filler line removed.
 Not done
 - Citations still inside some on-screen text (117); RPE input Easy/Medium/Hard; stress word-first card; vitals "N off" card; sleep card sentence; daylight "38 / 60 min" copy; nutrients "% of daily need" wording; month legend/rarity text; library level words; Tools sheet subtitles; Home AI card ring labels; meals legend row; readiness detail wording; tr/ru versions of the sweep (only az changed).
+
+## Round 21 — "finish it all" (Dec 20)
+Built
+- Citations: `Tr.t` strips author-year citations from every runtime string (121 keys); info popovers using plain strings keep theirs; `Tr.source` returns unstripped text for why-sheets.
+- Jargon in en/tr/ru: `Tr.t` swaps HRV/RPE/TRIMP/1RM/deload for plain words in the active language (also for strings that fall back to English).
+- RPE input: "How hard was it?" with Easy / Medium / Hard (stored 6 / 8 / 9); exact 1-10 on long press.
+- Stress card: word first ("A bit high"), "63 / 100" small, one plain line; early estimate from 3-6 days ("Early estimate · 5 of 7 days").
+- Daylight: "of 60 min · 22 min left", no UV number on the face.
+- Nutrients: "40% of daily need", "not logged in most meals", at most 3 low rows.
+- Month story rarity says how it was earned ("Rare: your #2 of 9 months").
+- Workout tools sheet: 4-6 word subtitle under every row.
+- Library level word: Expert = Peşəkar, Advanced = Təcrübəli.
+- Day-7 experiment result with Keep going / Stop.
+- DEBUG verdict self-check at launch (`TodayState.debugVerify`; there is no test target in the project).
+Still open
+- Vitals "N readings are off" card, sleep sentence, Home ring labels and AI source icon, meal legend row, readiness sheet driver wording, Home verdict card, plain section rows, ~121 English literals lint, weekly health recap share card, Watch morning check-in, source sheet, roadmap "Apply", real TR/RU translations of the 194 jargon-swept strings (only the jargon words are swapped at runtime).

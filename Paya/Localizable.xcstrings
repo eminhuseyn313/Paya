@@ -8490,7 +8490,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İrəliləmiş"
+            "value" : "Təcrübəli"
           }
         }
       }
@@ -19304,6 +19304,18 @@
             "state" : "translated",
             "value" : "Asan"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolay"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Легко"
+          }
         }
       }
     },
@@ -24926,7 +24938,19 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ağır"
+            "value" : "Çətin"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тяжело"
           }
         }
       }
@@ -25858,6 +25882,18 @@
             "state" : "translated",
             "value" : "Yüksək"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yüksek"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Высокий"
+          }
         }
       }
     },
@@ -26636,7 +26672,19 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set nə qədər ağır idi? Maks: heç bir təkrar qalmayıb. Ağır: təxminən 1 təkrar qalıb, Orta: təxminən 2, Asan: 3 və ya daha çox. İxtiyaridir: yalnız gələcək təklifləri dəqiqləşdirir."
+            "value" : "Set nə qədər çətin idi? Çətin: təxminən 1 təkrar qalırdı. Orta: təxminən 2. Asan: 3 və ya daha çox. İstəyə bağlıdır, yalnız gələcək təklifləri dəqiqləşdirir. Dəqiq 1–10 üçün düyməni basılı saxla."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set ne kadar zordu? Zor: yaklaşık 1 tekrar kalmıştı. Orta: yaklaşık 2. Kolay: 3 veya daha fazla. İsteğe bağlı, yalnızca gelecek önerileri ayarlar. Tam 1–10 için düğmeye basılı tut."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Насколько тяжёлым был подход? Тяжело: оставалось около 1 повтора. Средне: около 2. Легко: 3 и больше. Необязательно, лишь уточняет подсказки. Для точной оценки 1–10 удерживайте кнопку."
           }
         }
       }
@@ -32264,6 +32312,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Orta"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Средне"
           }
         }
       }
@@ -64660,8 +64720,20 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Bədən stresi"
+            "state" : "translated",
+            "value" : "Bədən stressi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vücut stresi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стресс организма"
           }
         }
       }
@@ -67072,8 +67144,20 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Sakit"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sakin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спокойно"
           }
         }
       }
@@ -67082,8 +67166,20 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
+            "value" : "Adi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Normal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обычно"
           }
         }
       }
@@ -87855,7 +87951,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Təcrübəli"
+            "value" : "Peşəkar"
           }
         },
         "tr" : {
@@ -91506,6 +91602,710 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Съедено %1$lld · Цель %2$lld"
+          }
+        }
+      }
+    },
+    "How hard was it?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nə qədər çətin idi?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne kadar zordu?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Насколько тяжело?"
+          }
+        }
+      }
+    },
+    "Exact: %lld of 10" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dəqiq: 10-dan %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam: 10 üzerinden %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Точно: %lld из 10"
+          }
+        }
+      }
+    },
+    "How hard was the set? Hard: about 1 rep left. Medium: about 2. Easy: 3 or more. Optional. Press and hold for an exact 1-10 value." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set nə qədər çətin idi? Çətin: təxminən 1 təkrar qalırdı. Orta: təxminən 2. Asan: 3 və ya daha çox. İstəyə bağlıdır, yalnız gələcək təklifləri dəqiqləşdirir. Dəqiq 1–10 üçün düyməni basılı saxla."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set ne kadar zordu? Zor: yaklaşık 1 tekrar kalmıştı. Orta: yaklaşık 2. Kolay: 3 veya daha fazla. İsteğe bağlı, yalnızca gelecek önerileri ayarlar. Tam 1–10 için düğmeye basılı tut."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Насколько тяжёлым был подход? Тяжело: оставалось около 1 повтора. Средне: около 2. Легко: 3 и больше. Необязательно, лишь уточняет подсказки. Для точной оценки 1–10 удерживайте кнопку."
+          }
+        }
+      }
+    },
+    "Very calm" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çox sakit"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çok sakin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очень спокойно"
+          }
+        }
+      }
+    },
+    "A bit high" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir az yüksək"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biraz yüksek"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немного повышен"
+          }
+        }
+      }
+    },
+    "Early estimate · %lld of 7 days" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlkin təxmin · 7 gündən %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk tahmin · 7 günün %lld'i"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предварительно · %lld из 7 дней"
+          }
+        }
+      }
+    },
+    "Compared with your usual heart recovery and resting pulse" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adi ürək bərpan və istirahət nəbzinlə müqayisədə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal kalp toparlanman ve dinlenme nabzınla karşılaştırıldı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По сравнению с вашим обычным восстановлением сердца и пульсом покоя"
+          }
+        }
+      }
+    },
+    "of %lld min · %lld min left" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld dəq-dən · %2$lld dəq qalıb"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld dk'dan · %2$lld dk kaldı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "из %1$lld мин · осталось %2$lld мин"
+          }
+        }
+      }
+    },
+    "Goal reached · %lld min" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hədəfə çatdın · %lld dəq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefe ulaştın · %lld dk"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цель достигнута · %lld мин"
+          }
+        }
+      }
+    },
+    "Daylight helps sleep and mood" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gün işığı yuxuya və əhvala kömək edir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gün ışığı uykuya ve ruh haline yardımcı olur"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дневной свет помогает сну и настроению"
+          }
+        }
+      }
+    },
+    "Strong sun today. Use sun protection around midday." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu gün günəş güclüdür. Günorta ətrafı qoruyucu istifadə et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün güneş güçlü. Öğle civarı güneş koruması kullan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня сильное солнце. В полдень используйте защиту."
+          }
+        }
+      }
+    },
+    "%lld%% of daily need" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gündəlik ehtiyacın %lld%%-i"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "günlük ihtiyacın %lld%%'i"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%% суточной нормы"
+          }
+        }
+      }
+    },
+    "not logged in most meals" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "əksər yeməklərdə qeyd olunmayıb"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "çoğu öğünde kaydedilmedi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "не указано в большинстве приёмов пищи"
+          }
+        }
+      }
+    },
+    "YOUR INTAKE VS DAILY NEED" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QƏBUL EDİLƏN VS GÜNDƏLİK EHTİYAC"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ALINAN VS GÜNLÜK İHTİYAÇ"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ПОЛУЧЕНО И СУТОЧНАЯ НОРМА"
+          }
+        }
+      }
+    },
+    "Legendary: your best month so far" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Əfsanəvi: indiyədək ən yaxşı ayın"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efsanevi: şimdiye kadarki en iyi ayın"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Легенда: ваш лучший месяц"
+          }
+        }
+      }
+    },
+    "Rare: your #%lld of %lld months" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadir: %2$lld ayın içində %1$lld-ci yer"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadir: %2$lld ayın %1$lld. sırası"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Редко: место %1$lld из %2$lld месяцев"
+          }
+        }
+      }
+    },
+    "Pick a ready-made plan" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır plan seç"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır bir plan seç"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите готовый план"
+          }
+        }
+      }
+    },
+    "Choose which days you train" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hansı günlər məşq etdiyini seç"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hangi günler antrenman yapacağını seç"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите дни тренировок"
+          }
+        }
+      }
+    },
+    "Clean up days: remove the empty ones" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günləri səliqəyə sal: boşları sil"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günleri toparla: boş olanları sil"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наведите порядок: уберите пустые дни"
+          }
+        }
+      }
+    },
+    "Bring back the days you removed" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sildiyin günləri geri qaytar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sildiğin günleri geri getir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Верните удалённые дни"
+          }
+        }
+      }
+    },
+    "Browse and search every exercise" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün hərəkətlərə bax və axtar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm hareketlere göz at ve ara"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Просмотр и поиск упражнений"
+          }
+        }
+      }
+    },
+    "Swap or edit exercises in your plan" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planındakı hərəkətləri dəyiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planındaki hareketleri değiştir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Замените упражнения в плане"
+          }
+        }
+      }
+    },
+    "Add a workout you forgot to log" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qeyd etməyi unutduğun məşqi əlavə et"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydetmeyi unuttuğun antrenmanı ekle"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте забытую тренировку"
+          }
+        }
+      }
+    },
+    "Your progress over time" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamanla irəliləyişin"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaman içindeki ilerlemen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш прогресс со временем"
+          }
+        }
+      }
+    },
+    "Is your plan balanced?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planın balanslıdır?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planın dengeli mi?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбалансирован ли ваш план?"
+          }
+        }
+      }
+    },
+    "What to focus on next" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Növbəti diqqət nəyə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki odak ne"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На чём сосредоточиться дальше"
+          }
+        }
+      }
+    },
+    "Day 7 result" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7-ci gün nəticəsi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7. gün sonucu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результат 7-го дня"
+          }
+        }
+      }
+    },
+    "No clear change yet. One week is short, so this is a first look only." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hələ aydın dəyişiklik yoxdur. Bir həftə qısadır, bu yalnız ilk baxışdır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz net bir değişiklik yok. Bir hafta kısa, bu sadece ilk bakış."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Явных изменений пока нет. Неделя — это мало, это лишь первый взгляд."
+          }
+        }
+      }
+    },
+    "Better by %lld%% than before. One week is short, so keep watching." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Əvvəlkindən %lld%% yaxşıdır. Bir həftə qısadır, izləməyə davam et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öncekinden %lld%% daha iyi. Bir hafta kısa, izlemeye devam et."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На %lld%% лучше, чем раньше. Неделя — это мало, наблюдайте дальше."
+          }
+        }
+      }
+    },
+    "Worse by %lld%% than before. One week is short, so keep watching." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Əvvəlkindən %lld%% pisdir. Bir həftə qısadır, izləməyə davam et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öncekinden %lld%% daha kötü. Bir hafta kısa, izlemeye devam et."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На %lld%% хуже, чем раньше. Неделя — это мало, наблюдайте дальше."
+          }
+        }
+      }
+    },
+    "Keep going" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davam et"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devam et"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayandır"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durdur"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановить"
           }
         }
       }

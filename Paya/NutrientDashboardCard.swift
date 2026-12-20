@@ -81,7 +81,7 @@ struct NutrientDashboardCard: View {
     private func nutrientPreviewBars(_ report: NutrientDeficitEngine.Report) -> some View {
         // Show exactly the nutrients that are low (same list as the headline count).
         // When nothing is low, show up to 4 nutrients we simply have no data for.
-        let low = Array(report.deficits.prefix(6))
+        let low = Array(report.deficits.prefix(3))
         let noData = report.nutrients.filter { $0.isIncomplete && $0.target.id != "sodium" }
         let key: [NutrientDeficitEngine.NutrientStatus] = low.isEmpty ? Array(noData.prefix(4)) : low
         let hidden = max(0, report.deficits.count - low.count)
@@ -91,16 +91,18 @@ struct NutrientDashboardCard: View {
                     Circle()
                         .fill(Color(hex: nutrient.level.color))
                         .frame(width: 6, height: 6)
-                    Text(Tr.t(nutrient.target.name))
-                        .font(.pulse(size: 13))
-                        .foregroundColor(Pulse.textPrimary)
-                        .lineLimit(1)
-                    Spacer()
-                    Text(nutrient.isIncomplete ? Tr.t("no data")
-                         : (nutrient.percentRDA > 100 ? Tr.t("Above target") : "\(Int(nutrient.percentRDA))%"))
-                        .font(.pulse(size: 13, weight: .bold))
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                        .foregroundColor(Color(hex: nutrient.level.color))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(Tr.t(nutrient.target.name))
+                            .font(.pulse(size: 13, weight: .semibold))
+                            .foregroundColor(Pulse.textPrimary)
+                            .lineLimit(1)
+                        Text(nutrient.isIncomplete ? Tr.t("not logged in most meals")
+                             : (nutrient.percentRDA > 100 ? Tr.t("Above target") : Tr.f("%lld%% of daily need", Int(nutrient.percentRDA))))
+                            .font(.pulse(size: 13))
+                            .foregroundColor(Color(hex: nutrient.level.color))
+                            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
                 }
             }
         }
@@ -194,7 +196,7 @@ struct NutrientDetailView: View {
 
     private var nutrientGrid: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(Tr.t("YOUR INTAKE VS RDA"))
+            Text(Tr.t("YOUR INTAKE VS DAILY NEED"))
                 .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
@@ -367,7 +369,7 @@ struct NutrientRow: View {
                         VStack(alignment: .trailing, spacing: 1) {
                             Text(nutrient.isIncomplete ? Tr.t("incomplete") : "\(formatted(nutrient.todayIntake))/\(formatted(nutrient.target.rda))\(nutrient.target.unit)")
                                 .font(.pulse(size: 13, weight: .semibold))
-                            Text(nutrient.isIncomplete ? Tr.t("no data") : (nutrient.percentRDA > 100 ? Tr.t("Above target") : Tr.f("%lld%% of RDA", Int(nutrient.percentRDA))))
+                            Text(nutrient.isIncomplete ? Tr.t("no data") : (nutrient.percentRDA > 100 ? Tr.t("Above target") : Tr.f("%lld%% of daily need", Int(nutrient.percentRDA))))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Color(hex: nutrient.level.color))
                         }
@@ -454,7 +456,7 @@ struct NutrientRow: View {
                                             .font(.pulse(size: 13, weight: .semibold))
                                             .foregroundColor(Pulse.textPrimary)
                                         let pct = nutrient.target.rda > 0 ? (item.amount / nutrient.target.rda) * 100 : 0
-                                        Text(pct > 100 ? Tr.t("Above target") : Tr.f("%lld%% of RDA", Int(pct)))
+                                        Text(pct > 100 ? Tr.t("Above target") : Tr.f("%lld%% of daily need", Int(pct)))
                                             .font(.pulse(.caption))
                                             .foregroundColor(Color(hex: nutrient.level.color))
                                     }

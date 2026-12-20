@@ -2563,20 +2563,24 @@ struct RPEChipSelector: View {
     // (Zourdos et al., 2016): 10 = no reps left, 9 = about 1, 8 = about 2, 7 = about 3+.
     private struct Option { let label: String; let value: Int; let color: Color }
     private let options: [Option] = [
-        Option(label: "Easy", value: 7, color: Pulse.positive),
-        Option(label: "Solid", value: 8, color: Pulse.nutrition),
-        Option(label: "Hard", value: 9, color: Pulse.energy),
-        Option(label: "Max", value: 10, color: Pulse.vitals)
+        Option(label: "Easy", value: 6, color: Pulse.positive),
+        Option(label: "Medium", value: 8, color: Pulse.nutrition),
+        Option(label: "Hard", value: 9, color: Pulse.energy)
     ]
 
+    /// Three big choices store 6 / 8 / 9. Exact 1-10 values sit behind a long press.
     private func isSelected(_ o: Option) -> Bool {
-        o.value == 7 ? (rpe == 6 || rpe == 7) : rpe == o.value
+        switch o.value {
+        case 6: return rpe >= 1 && rpe <= 7
+        case 8: return rpe == 8
+        default: return rpe >= 9
+        }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 2) {
-                Text(verbatim: Tr.t("Effort (RPE)"))
+                Text(verbatim: Tr.t("How hard was it?"))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                 Button { showWhy = true } label: {
@@ -2589,7 +2593,7 @@ struct RPEChipSelector: View {
                 .accessibilityLabel("What is effort?")
                 // A bottom sheet, so it never covers the sets you are comparing against.
                 .sheet(isPresented: $showWhy) {
-                    Text(verbatim: Tr.t("How hard was the set? Max means no reps left. Hard is about 1 rep left, Solid about 2, Easy 3 or more. Optional: it only tunes future suggestions."))
+                    Text(verbatim: Tr.t("How hard was the set? Hard: about 1 rep left. Medium: about 2. Easy: 3 or more. Optional. Press and hold for an exact 1-10 value."))
                         .font(.pulse(size: 16))
                         .padding(24)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -2613,6 +2617,11 @@ struct RPEChipSelector: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(PulsePress())
+                    .contextMenu {
+                        ForEach([5, 6, 7, 8, 9, 10], id: \.self) { v in
+                            Button(Tr.f("Exact: %lld of 10", v)) { rpe = v; Haptics.light() }
+                        }
+                    }
                 }
             }
         }
