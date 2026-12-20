@@ -214,6 +214,7 @@ struct OutdoorTimeCard: View {
                     .buttonStyle(.plain)
                 }
             }
+            }
 
             if weekData.contains(where: { $0.minutes > 0 }) {
                 Chart(weekData) { bar in
@@ -238,7 +239,6 @@ struct OutdoorTimeCard: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-            }
                 .frame(height: 50)
 
                 Text(weekInsight)
