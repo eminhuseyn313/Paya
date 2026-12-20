@@ -35,7 +35,7 @@ struct BodyExerciseBrowser: View {
                 }
                 .pickerStyle(.segmented)
 
-                BodyFigureView(isFront: showFront, regionColors: colors, fillOpacity: 0.6, height: 230,
+                BodyFigureView(isFront: showFront, regionColors: colors, fillOpacity: 0.6, height: 520,
                                onTapRegion: { r in
                                    region = r
                                    Haptics.select()

@@ -360,12 +360,16 @@ struct ExerciseRow: View {
                     if exercise.thumbnailURL == nil && exercise.localIllustrationAssetName == nil {
                         MusclePlaceholder(muscle: exercise.primaryMuscles.first ?? "")
                     } else {
-                        CachedAsyncImage(
-                            url: exercise.thumbnailURL,
-                            contentMode: .fill,
-                            targetSize: CGSize(width: 60, height: 60),
-                            localAssetName: exercise.localIllustrationAssetName
-                        )
+                        // Muscle icon sits underneath so a failed or blank image is never an empty box.
+                        ZStack {
+                            MusclePlaceholder(muscle: exercise.primaryMuscles.first ?? "")
+                            CachedAsyncImage(
+                                url: exercise.thumbnailURL,
+                                contentMode: .fill,
+                                targetSize: CGSize(width: 60, height: 60),
+                                localAssetName: exercise.localIllustrationAssetName
+                            )
+                        }
                     }
                 }
                 .frame(width: 60, height: 60)
@@ -568,6 +572,9 @@ struct ExerciseBigCard: View {
 
     @ViewBuilder private var demo: some View {
         ZStack {
+            if !(urls.isEmpty && exercise.localIllustrationAssetName == nil) {
+                MusclePlaceholder(muscle: exercise.primaryMuscles.first ?? "", iconSize: 56)
+            }
             if urls.isEmpty && exercise.localIllustrationAssetName == nil {
                 MusclePlaceholder(muscle: exercise.primaryMuscles.first ?? "", iconSize: 56)
             } else if urls.isEmpty {
@@ -704,12 +711,13 @@ struct MusclePlaceholder: View {
 /// Small text badge for "recommended" (a star reads as "favourite", which it is not).
 struct RecommendedBadge: View {
     var body: some View {
-        Text(Tr.t("Recommended"))
+        // Blue seal, not green: green already means "beginner level".
+        Label(Tr.t("Recommended"), systemImage: "checkmark.seal.fill")
             .font(.pulse(size: 13, weight: .semibold))
-            .foregroundColor(Pulse.positive)
+            .foregroundColor(Pulse.aiText)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(Pulse.positive.opacity(0.14))
+            .background(Pulse.ai.opacity(0.16))
             .clipShape(Capsule())
     }
 }

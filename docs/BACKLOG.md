@@ -529,3 +529,9 @@ Not done: set-target and progress/missed-day copy variants (strings exist in Ada
 - One weekly-streak rule (WeekStreak) for Home, finish screen and every share card.
 - Sleep & lifestyle and Condition insights: only findings shown, "N studies in progress" row, no n= / rho / caveat on cards, sources behind "How it works".
 - Check-in: "tagged" counter hidden at 0.
+
+## Round 38 — visual-first (partial)
+- Finished workout / session history: one card per exercise (best set big, "+5 kg" vs last time only when positive, PR badge, bar per set, RPE as coloured dots, sets on tap). Muscle map on the review screen 150 → 210.
+- Body map in the library 230 → 520 high (uses the existing anatomy artwork). NOT done: new vector muscle artwork, 3D. 3D (SceneKit/RealityKit) needs a licensed rigged muscle model + per-muscle meshes: about 2–3 weeks incl. asset.
+- Library: "Recommended" is now a blue seal chip (green = beginner); muscle icon sits under every image so a blank image is never an empty box.
+- NOT done: visual-first pass over every Home/Health/AI card (paragraph cards), AI text cap.
