@@ -466,3 +466,14 @@ Still open
 - Stale device message (bug 14), infinite spinners (bug 17), chart label overlap (26, 27), popover to sheet (28), Close button placement (29), notification clean-up (34).
 - Home: sleep/steps "usual" comparison not wired (shows no comparison yet).
 - Plan generator cap is a display cap, not a generator fix (bug 9 root cause not found).
+
+## Round 29 — finish list (code only, not compiled here)
+- 39 Whey/protein shake logged as food ticks the supplement checklist; meal named "Supplement".
+- 14 Illness card says "device sent only some readings" instead of "no data".
+- 17 Spinners stop after 2 s and show a text.
+- 26/27 Chart labels: fewer axis labels, more room above bars.
+- 28 "Why" popovers are now sheets.
+- 29 Close top right on sheets.
+- 34 Notifications: dot only for alerts under 3 days; opening marks read; over 14 days deleted; "Clear all".
+- Home sleep + steps compared to the 14-day usual.
+- Plan capped at 8 exercises and de-duplicated in TrainViewModel.
