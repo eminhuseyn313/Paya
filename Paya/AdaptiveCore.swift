@@ -137,7 +137,7 @@ enum AdaptiveLearner {
 
     /// Look at the log, add at most one rule. Rule 1: only after the habit repeats.
     @discardableResult
-    static func learn(now: Date, profile: AdaptiveProfile, events: [BehaviourEvent]) -> LearnedRule? {
+    static func learn(now: Date, profile: AdaptiveProfile, events: [BehaviourEvent], lateMin: Int = 6) -> LearnedRule? {
         guard !profile.isLearning(now: now), LearnedRules.canAddVisible(now: now) else { return nil }
         var rules = LearnedRules.all()
 
@@ -146,7 +146,7 @@ enum AdaptiveLearner {
             let starts = events.filter { $0.kind == "workoutStart" }.sorted { $0.at > $1.at }.prefix(8)
             if starts.count >= 8 {
                 let late = starts.filter { Calendar.current.component(.hour, from: $0.at) >= 19 }.count
-                if late >= 6 {
+                if late >= lateMin {
                     let r = LearnedRule(key: "lateWorkouts",
                                         observation: "You train in the evening",
                                         evidence: "%lld of your last 8 workouts started after 19:00",
@@ -204,6 +204,61 @@ enum Slot: Equatable {
     case weekStrip
     case windDown
     case weekFirst                 // Sunday evening: Həftən first
+    case tip(RemoteTip)            // targeted tip from the remote config
+
+    var id: String {
+        switch self {
+        case .checkInPrompt: return "checkInPrompt"
+        case .call: return "call"
+        case .workoutButton: return "workoutButton"
+        case .remainingToday: return "remainingToday"
+        case .statusRows: return "statusRows"
+        case .teaching: return "teaching"
+        case .quickLog: return "quickLog"
+        case .weeklyCheckIn: return "weeklyCheckIn"
+        case .dataInvite: return "dataInvite"
+        case .weekStrip: return "weekStrip"
+        case .windDown: return "windDown"
+        case .weekFirst: return "weekFirst"
+        case .tip: return "tip"
+        }
+    }
+}
+
+// MARK: - Remote config (public file, no health data ever sent)
+
+struct RemoteTip: Codable, Equatable {
+    var id: String
+    var text: [String: String]       // language code -> sentence
+    var goals: [String]? = nil       // AdaptiveGoal raw values; nil = everyone
+    var levels: [String]? = nil
+    var from: Date? = nil
+    var to: Date? = nil
+}
+
+struct RemoteLesson: Codable, Equatable { var title: [String: String]; var text: [String: String] }
+
+struct RemoteConfigData: Codable, Equatable {
+    var version: Int = 0
+    var disabledSlots: [String]? = nil          // switch a card off for everyone (never "call")
+    var copy: [String: [String: String]]? = nil // English source string -> {lang: text}
+    var lessons: [RemoteLesson]? = nil
+    var tips: [RemoteTip]? = nil
+    var lateWorkoutMin: Int? = nil              // learner threshold, default 6 of 8
+}
+
+enum RemoteTips {
+    /// First tip that fits this person today and was not dismissed.
+    static func pick(_ tips: [RemoteTip], profile: AdaptiveProfile, now: Date, dismissed: Set<String>) -> RemoteTip? {
+        tips.first { t in
+            guard !dismissed.contains(t.id) else { return false }
+            if let f = t.from, now < f { return false }
+            if let to = t.to, now > to { return false }
+            if let g = t.goals, !g.contains(profile.goal.rawValue) { return false }
+            if let l = t.levels, !l.contains(profile.level.rawValue) { return false }
+            return true
+        }
+    }
 }
 
 struct SlotItem: Equatable { var slot: Slot; var why: String }
@@ -223,10 +278,16 @@ struct AdaptiveInputs {
     var lessonShownToday: Bool = false
     var quickOrder: [String]? = nil          // only when the "quickLogOrder" rule is active
     var quickUnused14: Set<String> = []      // tiles unused for 14 days
+    var disabledSlots: Set<String> = []      // remote kill switch (cannot hide the call or the wind-down)
+    var tip: RemoteTip? = nil                // already picked by RemoteTips.pick
 }
 
 enum AdaptiveComposer {
     static func compose(_ i: AdaptiveInputs) -> [SlotItem] {
+        compose0(i).filter { $0.slot.id == "call" || $0.slot.id == "windDown" || !i.disabledSlots.contains($0.slot.id) }
+    }
+
+    private static func compose0(_ i: AdaptiveInputs) -> [SlotItem] {
         let cal = Calendar.current
         let hour = cal.component(.hour, from: i.now)
         let weekday = cal.component(.weekday, from: i.now)
@@ -267,6 +328,11 @@ enum AdaptiveComposer {
         // 2. Three status rows by goal, from data the person has.
         let rows = statusRows(i)
         out.append(SlotItem(slot: .statusRows(rows), why: statusWhy(i, rows)))
+
+        // 2b. A targeted tip from the remote config (one at a time).
+        if let t = i.tip {
+            out.append(SlotItem(slot: .tip(t), why: "A short tip chosen for your goal and level."))
+        }
 
         // 3. Teaching card.
         if p.inLessonWindow(now: i.now) && !i.lessonShownToday {

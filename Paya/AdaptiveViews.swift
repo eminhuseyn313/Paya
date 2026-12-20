@@ -6,6 +6,10 @@ import SwiftData
 
 // MARK: - Shared state helpers
 
+/// Text for an English source string: remote copy if the config has one, else the catalog.
+@MainActor func rt(_ key: String) -> String { RemoteConfig.override(key) ?? Tr.t(key) }
+
+
 enum AdaptiveState {
     static let inviteDismissKey = "adaptive_invite_dismissals_v1"
     static let inviteShownKey = "adaptive_invite_shown_v1"
@@ -388,7 +392,7 @@ struct KnowsYouView: View {
 struct AdaptiveWhyLine: View {
     let text: String
     var body: some View {
-        Text(verbatim: Tr.t("Why am I seeing this?") + " " + Tr.t(text))
+        Text(verbatim: Tr.t("Why am I seeing this?") + " " + rt(text))
             .font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 4)
@@ -420,11 +424,18 @@ struct AdaptiveLessonCard: View {
     var onDone: () -> Void
     var body: some View {
         let l = AdaptiveLessons.today(Date())
+        let remote = RemoteConfig.current.lessons.flatMap { list -> (String, String)? in
+            guard !list.isEmpty else { return nil }
+            let day = Calendar.current.ordinality(of: .day, in: .era, for: Date()) ?? 0
+            let r = list[day % list.count]
+            guard let t = RemoteConfig.localized(r.title), let x = RemoteConfig.localized(r.text) else { return nil }
+            return (t, x)
+        }
         VStack(alignment: .leading, spacing: 8) {
             Label(Tr.t("Learn today · 1 min"), systemImage: "lightbulb.fill")
                 .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.ai)
-            Text(verbatim: Tr.t(l.0)).font(.pulse(size: 17, weight: .bold)).foregroundColor(Pulse.textPrimary)
-            Text(verbatim: Tr.t(l.1)).font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary)
+            Text(verbatim: remote?.0 ?? Tr.t(l.0)).font(.pulse(size: 17, weight: .bold)).foregroundColor(Pulse.textPrimary)
+            Text(verbatim: remote?.1 ?? Tr.t(l.1)).font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary)
             Button(Tr.t("Got it")) { Haptics.light(); onDone() }
                 .font(.pulse(size: 15, weight: .semibold)).frame(minHeight: 44)
         }
@@ -727,5 +738,26 @@ struct AdaptiveLevelUpCard: View {
                Date().timeIntervalSince(last) < 56 * 86_400 { return }
             show = AdaptiveProgress.steadyEightWeeks(context: modelContext, planned: profile.weeklyPlanned)
         }
+    }
+}
+
+/// A tip chosen by the remote config for this goal and level. One tap to dismiss for good.
+struct AdaptiveTipCard: View {
+    let tip: RemoteTip
+    var onDismiss: () -> Void
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "sparkles").foregroundColor(Pulse.ai).frame(width: 28)
+            Text(verbatim: RemoteConfig.localized(tip.text) ?? "")
+                .font(.pulse(size: 15)).foregroundColor(Pulse.textPrimary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button { RemoteConfig.dismissTip(tip.id); onDismiss() } label: {
+                Image(systemName: "xmark").frame(width: 44, height: 44)
+            }
+            .foregroundColor(Pulse.textTertiary).accessibilityLabel(Tr.t("Not now"))
+        }
+        .padding(.leading, 14).padding(.trailing, 2).padding(.vertical, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pulseSurface(padding: 0)
     }
 }

@@ -49,5 +49,12 @@ LearnedRules.undo(r!.id); check(!LearnedRules.isActive("quickLogOrder"), "undone
 check(AdaptiveLearner.learn(now: now.addingTimeInterval(20*86400), profile: prof, events: BehaviourLog.all()) == nil, "undone rule not re-created")
 LearnedRules.resetAll(); check(LearnedRules.all().isEmpty, "reset all")
 prof.createdAt = now; check(AdaptiveLearner.learn(now: now, profile: prof, events: []) == nil, "no learning in first week")
+let tip = RemoteTip(id:"t1", text:["en":"x"], goals:["cut"], levels:nil, from:nil, to:nil)
+check(RemoteTips.pick([tip], profile: Persona.murad.profile(now: now), now: now, dismissed: []) != nil, "tip fits cutter")
+check(RemoteTips.pick([tip], profile: Persona.emin.profile(now: now), now: now, dismissed: []) == nil, "tip skips other goal")
+check(RemoteTips.pick([tip], profile: Persona.murad.profile(now: now), now: now, dismissed: ["t1"]) == nil, "dismissed tip gone")
+var ti = Persona.murad.inputs(now: t2, real: base(t2)); ti.tip = tip; ti.disabledSlots = ["weekStrip","call","quickLog"]
+let ts = AdaptiveComposer.compose(ti).map(\.slot.id)
+check(ts.contains("tip") && ts.contains("call") && !ts.contains("weekStrip") && !ts.contains("quickLog"), "kill switch works, call stays")
 print(fails == 0 ? "ALL PASS" : "FAILURES \(fails)")
 exit(fails == 0 ? 0 : 1)

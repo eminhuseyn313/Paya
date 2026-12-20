@@ -497,3 +497,9 @@ Not done: set-target and progress/missed-day copy variants (strings exist in Ada
 - Flare tracking off: pain input, flare toggle, flare risk card and flare reason in today's call are hidden, unless a flare day was flagged by the person (AdaptiveStore.flareAllowed). "Real flare data" is approximated by that flag.
 - All why / rule / copy strings now in the String Catalog (az, tr, ru).
 - Unit-test target NOT added: hand-editing the Xcode project file could break the build. Logic is checked by scripts/adaptive_selfcheck_main.swift (compile with swiftc together with AdaptiveCore.swift).
+
+## Round 32 — remote config (no backend deploy)
+- Judgement: health data stays on the phone. The only "backend" that clearly helps is a public config file, so cards, tips, lessons and copy can change without an app update. It is `docs/adaptive-config.json` on the Paya site (GitHub Pages), downloaded at most every 12 h, plain GET, nothing sent. Guide: `docs/ADAPTIVE_CONFIG.md`.
+- Supports: switch a Today card off for everyone (never the call/wind-down), targeted tip card (goal/level/date, dismissable), replace lessons, replace built-in copy, learner threshold.
+- NOT built: server-side sync of profile/rules between devices (would send personal data), accounts-based rules. No Supabase change was made; live projects untouched.
+- Becomes live only after the branch is merged (Pages serves the default branch).

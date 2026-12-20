@@ -101120,6 +101120,28 @@
           }
         }
       }
+    },
+    "A short tip chosen for your goal and level." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məqsədin və səviyyən üçün seçilmiş qısa məsləhət."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefin ve seviyen için seçilmiş kısa ipucu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Короткий совет для вашей цели и уровня."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

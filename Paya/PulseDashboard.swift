@@ -364,9 +364,11 @@ struct PulseDashboardView: View {
             refreshAdaptiveCache()
             if AdaptiveStore.needsSetup { showSetup = true }
             if let p = AdaptiveStore.current(), AdaptiveStore.personaName.isEmpty {
-                AdaptiveLearner.learn(now: .now, profile: p, events: BehaviourLog.all())
+                AdaptiveLearner.learn(now: .now, profile: p, events: BehaviourLog.all(), lateMin: RemoteConfig.current.lateWorkoutMin ?? 6)
                 adaptiveTick += 1
             }
+            await RemoteConfig.refreshIfStale()
+            adaptiveTick += 1
         }
         .onChange(of: flareNeeded) { _, now in appState.publishToday(flare: now) }
         .onChange(of: appState.pendingNotificationRoute) { _, route in handlePendingRoute(route) }
@@ -593,6 +595,9 @@ struct PulseDashboardView: View {
         i.inviteShownLast7Days = AdaptiveState.inviteShownLast7Days
         i.lessonShownToday = AdaptiveState.lessonShownToday()
         i.quickOrder = learnedOrder
+        let rc = RemoteConfig.current
+        i.disabledSlots = Set(rc.disabledSlots ?? [])
+        i.tip = RemoteTips.pick(rc.tips ?? [], profile: p, now: now, dismissed: RemoteConfig.dismissedTips)
         // A new learner has no history: do not hide tiles in the first 14 days.
         i.quickUnused14 = (p.isLearning(now: now) || events.isEmpty) ? [] : unused
         if let persona = Persona(rawValue: AdaptiveStore.personaName) { i = persona.inputs(now: now, real: i) }
@@ -620,7 +625,7 @@ struct PulseDashboardView: View {
                 if DailyConsultant.shared.isOn && brief.status.showsHero {
                     MorningBriefHeroCard { showMorningBrief = true }
                 }
-                Text(verbatim: Tr.t(AdaptiveCopy.call(adaptiveCall, level: adaptiveProfile.level)))
+                Text(verbatim: rt(AdaptiveCopy.call(adaptiveCall, level: adaptiveProfile.level)))
                     .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
                 if let fresh = LearnedRules.freshChange(now: .now) {
@@ -647,6 +652,8 @@ struct PulseDashboardView: View {
             } else {
                 VStack(spacing: 6) { adaptiveStatusRows(kinds); AdaptiveWhyLine(text: item.why) }
             }
+        case .tip(let t):
+            AdaptiveTipCard(tip: t) { adaptiveTick += 1 }
         case .teaching:
             AdaptiveLessonCard { AdaptiveState.markLessonDone(); adaptiveTick += 1 }
         case .quickLog(let shown, let more):
