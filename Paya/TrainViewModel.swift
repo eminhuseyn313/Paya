@@ -1433,6 +1433,32 @@ class TrainViewModel {
     /// Most recently logged set — drives the "Undo" bar for a few seconds.
     var undoTarget: (exerciseId: String, setIndex: Int, label: String)?
 
+    /// A just-logged set whose weight looks impossible. The Train screen asks the user.
+    struct OutlierPrompt: Identifiable {
+        let id = UUID()
+        let exerciseId: String
+        let setIndex: Int
+        let exerciseName: String
+        let finding: SetOutlierGuard.Finding
+    }
+    var outlierPrompt: OutlierPrompt?
+
+    /// Keep the typed weight (the user confirmed it is real).
+    func keepOutlierWeight() { outlierPrompt = nil }
+
+    /// Replace the typed weight with the suggested one (e.g. 353 -> 35.3).
+    func applyOutlierFix() {
+        guard let p = outlierPrompt, let fix = p.finding.suggestionKg,
+              var st = exerciseStates[p.exerciseId], st.sets.indices.contains(p.setIndex) else {
+            outlierPrompt = nil
+            return
+        }
+        st.sets[p.setIndex].weightKg = fix
+        exerciseStates[p.exerciseId] = st
+        outlierPrompt = nil
+        persistSession()
+    }
+
     // MARK: Set Effort Check (watch-logged sets only; in-memory, suggestion-only)
     /// Wrist signals per logged set, keyed by SetState.id. Never written to the saved session.
     var watchSetSignals: [UUID: SetEffortCheck.Signals] = [:]
@@ -1569,6 +1595,15 @@ class TrainViewModel {
             state.sets[setIndex].peakHR = hr.peak
             state.sets[setIndex].avgHR = hr.avg
             state.sets[setIndex].endHR = hr.current
+
+            // Impossible weight? Ask before it reaches records and load.
+            if !state.sets[setIndex].isWarmup,
+               let f = SetOutlierGuard.check(weightKg: state.sets[setIndex].weightKg,
+                                             exerciseName: state.definition.name,
+                                             previousBestKg: previousData(for: state.definition)?.weightKg) {
+                outlierPrompt = OutlierPrompt(exerciseId: exerciseId, setIndex: setIndex,
+                                              exerciseName: state.definition.name, finding: f)
+            }
 
             // Record when the user first completed a set for this exercise
             // — drives dynamic exercise ordering in future sessions

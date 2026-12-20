@@ -7,7 +7,7 @@ import SwiftData
 /// guard in `ExternalWorkoutImporter`, one workout could be saved several times. Every
 /// total, record, calorie number and the month calendar then counted it several times.
 ///
-/// Rule (same profile, same source, same day type, started within 5 minutes of each other,
+/// Rule (same profile, same source, same day type, started within 10 minutes of each other,
 /// or the same Apple workout id): keep the copy with the most completed sets and delete
 /// the rest. Runs on every launch; it is cheap and does nothing when there are no copies.
 enum SessionDedup {
@@ -32,7 +32,7 @@ enum SessionDedup {
         for (i, a) in all.enumerated() where !gone.contains(a.id) {
             var group = [a]
             var j = i + 1
-            while j < all.count, all[j].date.timeIntervalSince(a.date) <= 300 {
+            while j < all.count, all[j].date.timeIntervalSince(a.date) <= 600 {
                 let b = all[j]
                 let sameExternal = a.externalWorkoutId != nil && a.externalWorkoutId == b.externalWorkoutId
                 let sameKind = a.sourceRaw == b.sourceRaw && a.sessionType == b.sessionType

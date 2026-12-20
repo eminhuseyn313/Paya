@@ -162,6 +162,10 @@ struct PulseDashboardView: View {
 
             if moreExpanded {
                 VStack(spacing: Pulse.homeGap) {
+                    if nextAction != .focus { nextActionCard }
+                    if DailyConsultant.shared.isOn && !brief.status.showsHero {
+                        DailyCoachCard(holdBack: flareNeeded)
+                    }
                     HomeCoachCard(text: coachText) { showAskPaya = true }
                     StressCard()
                     if nextAction != .weekly { WeeklyReviewCard { showWeeklyReview = true } }
@@ -205,15 +209,10 @@ struct PulseDashboardView: View {
 
                         Group {
                             // 1. Greeting
-                            greetingBar
-                                .padding(.top, 8)
 
-                            // 2. HERO: today's rings + ONE decision line
-                            HomeTodayHero(
-                                readiness: hasReadiness ? readinessScore : nil,
-                                band: readinessBand,
-                                onRecovery: { showReadinessDetail = true }
-                            )
+                            // 2. Today's call (the only verdict in the app). The rings are gone:
+                            // recovery lives inside "Why" on the call card.
+                            greetingBar.padding(.top, 0)
                             .onChange(of: viewModel.readiness?.score, initial: true) { _, _ in
                                 // Same readiness feeds the one shared verdict (also published from Health).
                                 if let r = viewModel.readiness {
@@ -231,18 +230,12 @@ struct PulseDashboardView: View {
                             // 3b. Daily health consultant (opt-in; shows nothing while the switch is off)
                             // While a fresh Morning Brief is waiting, its hero takes this place.
                             // After it was opened, the normal consultant card comes back.
-                            if DailyConsultant.shared.isOn {
-                                if brief.status.showsHero {
-                                    MorningBriefHeroCard { showMorningBrief = true }
-                                } else {
-                                    DailyCoachCard(holdBack: flareNeeded)
-                                }
+                            if DailyConsultant.shared.isOn && brief.status.showsHero {
+                                MorningBriefHeroCard { showMorningBrief = true }
                             }
                         }
 
                         Group {
-                            // 4. One next step when something needs attention
-                            if nextAction != .focus { nextActionCard }
 
                         }
 
@@ -256,8 +249,20 @@ struct PulseDashboardView: View {
                             onOpen: { showTrainingCalendar = true }
                         )
 
-                        // 7. Vital tiles (2x2)
-                        vitalsGrid
+                        // 7. Sleep, protein, steps: three rows, one source each
+                        homeStatusRows
+
+                        // 7b. One-tap logging
+                        HomeQuickLog(
+                            onFood: { showFoodQuickPicker = true },
+                            onWater: {
+                                _ = WaterStore.addWater(250, context: modelContext)
+                                Haptics.light()
+                                appState.dataRefreshTrigger = UUID()
+                            },
+                            onWeight: { showWeightEntry = true },
+                            onFeel: { showCheckIn = true }
+                        )
 
                         // 8. Everything else, one tap deeper (coach, stress, daily actions, sharing)
                         moreToday
@@ -463,6 +468,20 @@ struct PulseDashboardView: View {
 
             Spacer()
 
+            // One entry to every coach and Q&A: "Ask"
+            Button { showAskPaya = true } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "sparkles").font(.pulse(size: 14, weight: .semibold))
+                    Text(verbatim: Tr.t("Ask")).font(.pulse(size: 15, weight: .semibold))
+                }
+                .foregroundColor(Pulse.aiText)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .background(Pulse.ai.opacity(0.14))
+                .clipShape(Capsule())
+            }
+            .accessibilityLabel(Tr.t("Ask"))
+
             // Notification bell
             Button { showNotifications = true } label: {
                 ZStack(alignment: .topTrailing) {
@@ -474,14 +493,10 @@ struct PulseDashboardView: View {
                         .clipShape(Circle())
 
                     if unreadNotificationCount > 0 {
-                        Text("\(min(unreadNotificationCount, 99))")
-                            .font(.pulse(size: 13, weight: .bold))
-                            .foregroundColor(Pulse.onFill)
-                            .padding(.horizontal, 4)
-                            .padding(.vertical, 1)
-                            .background(Pulse.hydration)
-                            .clipShape(Capsule())
-                            .offset(x: 4, y: -2)
+                        Circle()
+                            .fill(Pulse.hydration)
+                            .frame(width: 10, height: 10)
+                            .offset(x: -8, y: 8)
                     }
                 }
             }
@@ -542,6 +557,26 @@ struct PulseDashboardView: View {
     }
 
     // MARK: - Vitals grid (tinted tiles, 2 columns)
+
+    private var homeStatusRows: some View {
+        let protein = viewModel.todaysNutrition?.totalProtein ?? 0
+        let proteinTarget = viewModel.todaysNutrition?.proteinTarget ?? appState.profile.proteinTargetG
+        let calories = viewModel.todaysNutrition?.totalCalories ?? 0
+        let calorieTarget = viewModel.todaysNutrition?.calorieTarget
+            ?? (appState.isTrainingDay ? appState.profile.trainingDayCalories : appState.profile.restDayCalories)
+        return HomeStatusRows(
+            sleepHours: viewModel.appleHealthSleep,
+            sleepNormalHours: nil,
+            protein: protein,
+            proteinTarget: Double(proteinTarget),
+            caloriesLeft: calorieTarget > 0 ? Int(Double(calorieTarget) - calories) : nil,
+            steps: viewModel.appleHealthSteps,
+            stepsNormal: nil,
+            onSleep: { selectedTab = 3 },
+            onFood: { selectedTab = 2 },
+            onSteps: { selectedTab = 3 }
+        )
+    }
 
     private var vitalsGrid: some View {
         let protein = viewModel.todaysNutrition?.totalProtein ?? 0

@@ -108,7 +108,10 @@ enum CalorieDeficitEngine {
                 caloriesIn: caloriesIn
             )
 
-            let targetKcal = caloriesOut + goalOffset(profile.goal)
+            // One calorie target for the whole app: the profile's training/rest-day number
+            // (same as the Home and Nutrition rings). The burn-based estimate is only a fallback.
+            let profileTarget = daySessions.isEmpty ? profile.restDayCalories : profile.trainingDayCalories
+            let targetKcal = profileTarget > 0 ? Double(profileTarget) : caloriesOut + goalOffset(profile.goal)
             results.append(DayResult(
                 date: dayDate,
                 caloriesIn: caloriesIn,

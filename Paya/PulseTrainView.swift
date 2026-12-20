@@ -436,6 +436,18 @@ struct PulseTrainView: View {
                 }
             }
             .sheet(isPresented: $showLibrary) { ExerciseLibraryView() }
+            .alert(Tr.t("Check this weight"),
+                   isPresented: Binding(get: { vm?.outlierPrompt != nil },
+                                        set: { if !$0 { vm?.outlierPrompt = nil } }),
+                   presenting: vm?.outlierPrompt) { p in
+                if let fix = p.finding.suggestionKg {
+                    Button(Tr.f("Use %@ kg", String(format: "%.1f", fix))) { vm?.applyOutlierFix() }
+                }
+                Button(Tr.t("Keep it as typed")) { vm?.keepOutlierWeight() }
+            } message: { p in
+                Text(verbatim: Tr.f("%@ looks very heavy. Records and load ignore typos only if you fix them.",
+                                    String(format: "%.1f kg", p.finding.weightKg)))
+            }
             .sheet(isPresented: $showTidyDays) {
                 if let vm { TidyDaysView(vm: vm, onApplied: { withAnimation { showTidyToast = true } }) }
             }

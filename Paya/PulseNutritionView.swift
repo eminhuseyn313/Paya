@@ -82,6 +82,7 @@ struct PulseNutritionView: View {
                         // ━━━ Section Content ━━━
                         switch section {
                         case .today:
+                            MealDuplicateCard(vm: vm)
                             MacroBalanceCard(log: vm.todaysLog)
                             todaySection
                         case .templates:
