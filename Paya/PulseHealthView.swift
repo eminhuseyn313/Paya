@@ -137,22 +137,16 @@ struct PulseHealthView: View {
 
                 ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 24) {
+                    VStack(spacing: Pulse.homeGap) {
 
                         // ━━━ 1. Hero action: log how you feel (+ last night's sleep) ━━━
                         checkInHero(proxy: proxy)
-
-                        // ━━━ 1b. Daily health consultant: the opt-in switch, or today's feedback ━━━
-                        DailyConsultantEntry()
 
                         // ━━━ 1c. The ONE call for today. Every other card shows data only. ━━━
                         TodayVerdictCard()
 
                         // ━━━ 2. Sleep, then stress, then recovery ━━━
-                        VStack(spacing: 16) {
-                            SleepScoreCard()
-                            StressCard()
-                        }
+                        SleepScoreCard()
 
                         if hasAnyWellnessInput {
                             wellnessHero
@@ -177,6 +171,8 @@ struct PulseHealthView: View {
 
                         // ━━━ 4. Glance (vitals) → check in → everything else folded ━━━
                         vitalsSection
+                        StressCard()
+                        DailyConsultantEntry()
                         logTodaySection
                             .id("healthCheckIn")
                         moreSections

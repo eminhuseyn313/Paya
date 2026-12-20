@@ -423,3 +423,10 @@ Built
 Still open
 - Source sheet is not on every number yet (nutrient rows, steps, month story).
 - Watch: check on a real Watch (page opens before noon, labels, answer reaches phone, resets next day).
+
+## Round 24 — layout pass (Dec 20)
+- One card gap (`Pulse.homeGap` = 16) on Home, Health, Nutrition.
+- Home: first screen = greeting, rings, today's call, main action, week, vitals. Coach line, stress, daily actions and share cards moved into "More for today".
+- Health: call, sleep, recovery, vitals first; stress and daily consultant moved below vitals.
+- Nutrition: macro balance card moved into the Today section; same tab-bar clearance as other tabs.
+- Still open: Library body-map layout, live workout re-layout, Progress and Profile screens, full screen list audit.

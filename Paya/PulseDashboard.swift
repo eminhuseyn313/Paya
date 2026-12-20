@@ -161,7 +161,9 @@ struct PulseDashboardView: View {
             .accessibilityHint("Shows insights, daily actions and health shortcuts")
 
             if moreExpanded {
-                VStack(spacing: 24) {
+                VStack(spacing: Pulse.homeGap) {
+                    HomeCoachCard(text: coachText) { showAskPaya = true }
+                    StressCard()
                     if nextAction != .weekly { WeeklyReviewCard { showWeeklyReview = true } }
                     if nextAction != .checkIn && appState.morningCheckInEnabled && !viewModel.hasCheckedInToday {
                         checkInCard
@@ -169,6 +171,7 @@ struct PulseDashboardView: View {
                     DailyActionCard()
                     LifestyleInsightsCard()
                     healthSummaryEntry
+                    ShareCardsRow()
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
@@ -198,7 +201,7 @@ struct PulseDashboardView: View {
                 atmosphericBackground
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 24) {
+                    VStack(spacing: Pulse.homeGap) {
 
                         Group {
                             // 1. Greeting
@@ -241,8 +244,6 @@ struct PulseDashboardView: View {
                             // 4. One next step when something needs attention
                             if nextAction != .focus { nextActionCard }
 
-                            // 5. Coach with a number, plus Ask Paya
-                            HomeCoachCard(text: coachText) { showAskPaya = true }
                         }
 
                         // 6. This week + weekly streak
@@ -258,13 +259,9 @@ struct PulseDashboardView: View {
                         // 7. Vital tiles (2x2)
                         vitalsGrid
 
-                        // 8. Stress
-                        StressCard()
-
-                        // 9. Everything else, one tap deeper
+                        // 8. Everything else, one tap deeper (coach, stress, daily actions, sharing)
                         moreToday
 
-                        ShareCardsRow()
                         Spacer().frame(height: 56)
                     }
                     .padding(.horizontal, 20)

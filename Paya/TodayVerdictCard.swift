@@ -66,6 +66,8 @@ extension Pulse {
     /// Bottom space so the last card scrolls fully above the tab bar (bar is ~96 pt tall).
     /// One value for every tab; change it here only.
     static let tabBarClearance: CGFloat = 124
+    /// Gap between cards on every main tab (was 24 on Home, mixed elsewhere).
+    static let homeGap: CGFloat = 16
 }
 
 /// "7 h 48 min" (az: "7 s 48 dəq"), never "7.8h".

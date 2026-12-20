@@ -65,7 +65,7 @@ struct PulseNutritionView: View {
                 nutritionBackground
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 20) {
+                    VStack(spacing: Pulse.homeGap) {
 
                         // ━━━ Hero: protein ring + calories ━━━
                         heroMacros
@@ -76,15 +76,13 @@ struct PulseNutritionView: View {
                         // ━━━ First meal guidance, or Repeat yesterday + recents ━━━
                         quickLogSection
 
-                        // ━━━ Energy balance + macro donut ━━━
-                        MacroBalanceCard(log: vm.todaysLog)
-
                         // ━━━ Section Picker ━━━
                         pulseSectionPicker
 
                         // ━━━ Section Content ━━━
                         switch section {
                         case .today:
+                            MacroBalanceCard(log: vm.todaysLog)
                             todaySection
                         case .templates:
                             templatesSection
@@ -93,7 +91,7 @@ struct PulseNutritionView: View {
                         }
 
                         ShareCardsRow()
-                        Spacer().frame(height: 120) // clear the floating tab bar
+                        Spacer().frame(height: Pulse.tabBarClearance - 24) // clear the floating tab bar
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
