@@ -74,3 +74,18 @@ enum WeekStreak {
         return weeks
     }
 }
+
+
+/// Weights in plain customer words: "31 800 kg", never "31.8 t" or "klbs".
+enum VolumeText {
+    static func text(kg: Double, useLbs: Bool) -> String {
+        let v = useLbs ? kg * WeightUnit.lbPerKg : kg
+        let f = NumberFormatter()
+        f.numberStyle = .decimal
+        f.groupingSeparator = " "
+        f.usesGroupingSeparator = true
+        f.maximumFractionDigits = 0
+        let n = f.string(from: NSNumber(value: v.rounded())) ?? "\(Int(v.rounded()))"
+        return n + " " + Tr.t(useLbs ? "lbs" : "kg")
+    }
+}

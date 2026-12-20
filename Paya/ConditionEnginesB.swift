@@ -105,7 +105,7 @@ extension ConditionEngines {
                               advice: Tr.t("Treat this as a guide, not a limit. Talk to your clinician or physio before pushing past it."),
                               caveat: (CIFmt.replicationNote(rep) ?? CIFmt.association) + " " + Tr.t("Based on your latest 60 sessions; the window moves as you do."),
                               citation: cite, discuss: true, tone: .caution,
-                              clinicianLine: Tr.f("Next-day joint pain became more likely as session volume rose (rho %1$@, n = %2$lld sessions, q = %3$@).", ConditionStats.fmt(rho), k, ConditionStats.fmt(q)),
+                              clinicianLine: Tr.f("Next-day joint pain became more likely as session volume rose.", ConditionStats.fmt(rho), k, ConditionStats.fmt(q)),
                               rank: q)
             })
         }
@@ -191,7 +191,7 @@ extension ConditionEngines {
                                   advice: Tr.t("The best way to check is a structured 2-3 week experiment, not cutting foods out for good."),
                                   caveat: (CIFmt.replicationNote(rep) ?? "") + " " + Tr.t("Only what you logged is counted; meals can be incomplete."),
                                   discuss: true, tone: .info, experiment: exp,
-                                  clinicianLine: Tr.f("Possible dietary pattern: %1$@ (lag %2$lld d) vs joint pain (rho %3$@, n = %4$lld, q = %5$@).", c.label, lag, ConditionStats.fmt(r.rho), cnt, ConditionStats.fmt(q)),
+                                  clinicianLine: Tr.f("Possible dietary pattern: %1$@ vs joint pain.", c.label, lag, ConditionStats.fmt(r.rho), cnt, ConditionStats.fmt(q)),
                                   rank: q)
                 })
             }
@@ -257,7 +257,7 @@ extension ConditionEngines {
                           advice: Tr.t("Spreading activity evenly, with planned rests, is the usual way to avoid boom and bust. The floor and ceiling are Paya's own rule of thumb."),
                           caveat: CIFmt.replicationNote(rep) ?? CIFmt.association,
                           discuss: true, tone: .caution,
-                          clinicianLine: Tr.f("Pain was higher the day after very high step counts (dz %1$@, %2$lld matched pairs, q = %3$@).", ConditionStats.fmt(dz), k, ConditionStats.fmt(q)),
+                          clinicianLine: Tr.f("Pain was higher the day after very high step counts.", ConditionStats.fmt(dz), k, ConditionStats.fmt(q)),
                           rank: q)
         })
         return part
@@ -393,7 +393,7 @@ extension ConditionEngines {
                               advice: Tr.t("Short, regular wind-down habits on busy days are worth testing. If stress is heavy, discuss support with your clinician."),
                               caveat: (CIFmt.replicationNote(rep) ?? "") + " " + Tr.t("Only the 2 days before onset are used, but early pain could still raise stress, so direction cannot be proven."),
                               citation: nil, discuss: true, tone: .info,
-                              clinicianLine: Tr.f("Stress marker (%1$@) was higher in the 2 days before flare onset (d = %2$@, %3$lld flares, q = %4$@).", p.label, ConditionStats.fmt(df.d), onsets.count, ConditionStats.fmt(q)),
+                              clinicianLine: Tr.f("Stress marker (%1$@) was higher in the 2 days before flare onset.", p.label, ConditionStats.fmt(df.d), onsets.count, ConditionStats.fmt(q)),
                               rank: q)
             })
         }

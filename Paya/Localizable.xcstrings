@@ -1868,54 +1868,6 @@
         }
       }
     },
-    "%1$@ and %2$@ tend to move together: on days with more %3$@, you tend to have %4$@ %5$@ (r=%6$@, %7$lld days). Correlation, not proof of cause." : {
-      "extractionState" : "stale",
-      "generateSymbol" : false,
-      "localizations" : {
-        "az" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ və %2$@ birlikdə dəyişməyə meyllidir: %3$@ daha çox olan günlərdə %5$@ adətən %4$@ olur (r=%6$@, %7$lld gün). Bu korrelyasiyadır, səbəb sübutu deyil."
-          }
-        }
-      }
-    },
-    "%1$@: %2$@ higher in the last 2 days of the dosing interval (d = %3$@, n = %4$lld days, q = %5$@)." : {
-      "extractionState" : "stale",
-      "generateSymbol" : false,
-      "localizations" : {
-        "az" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: dozalar arası aralığın son 2 günündə %2$@ daha yüksək idi (d = %3$@, n = %4$lld gün, q = %5$@)."
-          }
-        }
-      }
-    },
-    "%1$@: %2$@ tracked with days since dose (rho %3$@, n = %4$lld days, q = %5$@)." : {
-      "extractionState" : "stale",
-      "generateSymbol" : false,
-      "localizations" : {
-        "az" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: %2$@ dozadan keçən günlərlə birlikdə dəyişdi (rho %3$@, n = %4$lld gün, q = %5$@)."
-          }
-        }
-      }
-    },
-    "%1$@: dose time tracked with next-day %2$@ (rho %3$@, n = %4$lld doses, q = %5$@)." : {
-      "extractionState" : "stale",
-      "generateSymbol" : false,
-      "localizations" : {
-        "az" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@: doza vaxtı növbəti günün %2$@ ilə birlikdə dəyişdi (rho %3$@, n = %4$lld doza, q = %5$@)."
-          }
-        }
-      }
-    },
     "%1$lld flares in the logged period; median duration %2$@ days (range %3$lld to %4$lld)." : {
       "extractionState" : "stale",
       "generateSymbol" : false,
@@ -13727,18 +13679,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Brokoli"
-          }
-        }
-      }
-    },
-    "Broken sleep (%1$@) tracked with next-day joint pain after controlling for prior-day pain (partial rho %2$@, n = %3$lld nights, q = %4$@)." : {
-      "extractionState" : "stale",
-      "generateSymbol" : false,
-      "localizations" : {
-        "az" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kəsilən yuxu (%1$@) əvvəlki günün ağrısı nəzərə alındıqdan sonra növbəti günün oynaq ağrısı ilə birlikdə dəyişdi (qismən rho %2$@, n = %3$lld gecə, q = %4$@)."
           }
         }
       }
@@ -34684,18 +34624,6 @@
         }
       }
     },
-    "Morning stiffness tracked with %1$@ (rho %2$@, n = %3$lld, q = %4$@)." : {
-      "extractionState" : "stale",
-      "generateSymbol" : false,
-      "localizations" : {
-        "az" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Səhər gərginliyi %1$@ ilə birlikdə dəyişdi (rho %2$@, n = %3$lld, q = %4$@)."
-          }
-        }
-      }
-    },
     "Morning stiffness: about %1$@ min this week, %2$@ min over the 4 weeks before." : {
       "extractionState" : "stale",
       "generateSymbol" : false,
@@ -36430,18 +36358,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Next up: %1$@ %2$@ — %3$@ to go"
-          }
-        }
-      }
-    },
-    "Next-day joint pain became more likely as session volume rose (rho %1$@, n = %2$lld sessions, q = %3$@)." : {
-      "extractionState" : "stale",
-      "generateSymbol" : false,
-      "localizations" : {
-        "az" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seans həcmi artdıqca növbəti gün oynaq ağrısı ehtimalı artdı (rho %1$@, n = %2$lld seans, q = %3$@)."
           }
         }
       }
@@ -40141,30 +40057,6 @@
         }
       }
     },
-    "Pain was higher on pressure-drop days (4 hPa or more) in %1$lld matched pairs (dz = %2$@, q = %3$@)." : {
-      "extractionState" : "stale",
-      "generateSymbol" : false,
-      "localizations" : {
-        "az" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld uyğunlaşdırılmış cütdə ağrı təzyiq düşməsi günlərində (4 hPa və ya daha çox) daha yüksək idi (dz = %2$@, q = %3$@)."
-          }
-        }
-      }
-    },
-    "Pain was higher the day after very high step counts (dz %1$@, %2$lld matched pairs, q = %3$@)." : {
-      "extractionState" : "stale",
-      "generateSymbol" : false,
-      "localizations" : {
-        "az" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çox yüksək addım sayından sonrakı gün ağrı daha yüksək idi (dz %1$@, %2$lld uyğunlaşdırılmış cüt, q = %3$@)."
-          }
-        }
-      }
-    },
     "Pair" : {
       "extractionState" : "stale",
       "generateSymbol" : false,
@@ -41540,18 +41432,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Müsbət"
-          }
-        }
-      }
-    },
-    "Possible dietary pattern: %1$@ (lag %2$lld d) vs joint pain (rho %3$@, n = %4$lld, q = %5$@)." : {
-      "extractionState" : "stale",
-      "generateSymbol" : false,
-      "localizations" : {
-        "az" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mümkün qidalanma qanunauyğunluğu: %1$@ (gecikmə %2$lld gün) ilə oynaq ağrısı (rho %3$@, n = %4$lld, q = %5$@)."
           }
         }
       }
@@ -51531,18 +51411,6 @@
         }
       }
     },
-    "Stress marker (%1$@) was higher in the 2 days before flare onset (d = %2$@, %3$lld flares, q = %4$@)." : {
-      "extractionState" : "stale",
-      "generateSymbol" : false,
-      "localizations" : {
-        "az" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stress göstəricisi (%1$@) alovlanma başlamazdan əvvəlki 2 gündə daha yüksək idi (d = %2$@, %3$lld alovlanma, q = %4$@)."
-          }
-        }
-      }
-    },
     "Stress-day basics" : {
       "extractionState" : "stale",
       "generateSymbol" : false,
@@ -59600,18 +59468,6 @@
         }
       }
     },
-    "When your %1$@ is higher, your %2$@ tends to be %3$@ %4$@ (r=%5$@, %6$lld days). This suggests a delayed effect worth watching." : {
-      "extractionState" : "stale",
-      "generateSymbol" : false,
-      "localizations" : {
-        "az" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ yüksək olanda %2$@ adətən %4$@ %3$@ olur (r=%5$@, %6$lld gün). Bu, izləməyə dəyər gecikmiş təsir ola biləcəyini göstərir."
-          }
-        }
-      }
-    },
     "Whey + Fruit" : {
       "extractionState" : "manual",
       "generateSymbol" : false,
@@ -61516,18 +61372,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fərdi %@ tərkibin itəcək. Daxili V-taper proqramı bərpa olunacaq."
-          }
-        }
-      }
-    },
-    "Your data do not show pressure sensitivity (n = %1$lld matched pairs, p %2$@)." : {
-      "extractionState" : "stale",
-      "generateSymbol" : false,
-      "localizations" : {
-        "az" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Məlumatlarınız təzyiqə həssaslıq göstərmir (n = %1$lld uyğunlaşdırılmış cüt, p %2$@)."
           }
         }
       }
@@ -109549,6 +109393,382 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Как это работает и источники"
+          }
+        }
+      }
+    },
+    "%1$@ and %2$@ tend to move together: on days with more %3$@, you tend to have %4$@ %5$@. Correlation, not proof of cause." : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ və %2$@ birlikdə dəyişməyə meyllidir: %3$@ daha çox olan günlərdə %5$@ adətən %4$@ olur. Bu korrelyasiyadır, səbəb sübutu deyil."
+          }
+        }
+      }
+    },
+    "%1$@: %2$@ higher in the last 2 days of the dosing interval." : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: dozalar arası aralığın son 2 günündə %2$@ daha yüksək idi."
+          }
+        }
+      }
+    },
+    "%1$@: %2$@ tracked with days since dose." : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ dozadan keçən günlərlə birlikdə dəyişdi."
+          }
+        }
+      }
+    },
+    "%1$@: dose time tracked with next-day %2$@." : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: doza vaxtı növbəti günün %2$@ ilə birlikdə dəyişdi."
+          }
+        }
+      }
+    },
+    "Broken sleep (%1$@) tracked with next-day joint pain after controlling for prior-day pain." : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kəsilən yuxu (%1$@) əvvəlki günün ağrısı nəzərə alındıqdan sonra növbəti günün oynaq ağrısı ilə birlikdə dəyişdi."
+          }
+        }
+      }
+    },
+    "Morning stiffness tracked with %1$@." : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Səhər gərginliyi %1$@ ilə birlikdə dəyişdi."
+          }
+        }
+      }
+    },
+    "Next-day joint pain became more likely as session volume rose." : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seans həcmi artdıqca növbəti gün oynaq ağrısı ehtimalı artdı."
+          }
+        }
+      }
+    },
+    "Pain was higher on pressure-drop days (4 hPa or more) in %1$lld matched pairs." : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld uyğunlaşdırılmış cütdə ağrı təzyiq düşməsi günlərində (4 hPa və ya daha çox) daha yüksək idi."
+          }
+        }
+      }
+    },
+    "Pain was higher the day after very high step counts." : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çox yüksək addım sayından sonrakı gün ağrı daha yüksək idi."
+          }
+        }
+      }
+    },
+    "Possible dietary pattern: %1$@ vs joint pain." : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mümkün qidalanma qanunauyğunluğu: %1$@ (gecikmə %2$lld gün) ilə oynaq ağrısı."
+          }
+        }
+      }
+    },
+    "Stress marker (%1$@) was higher in the 2 days before flare onset." : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stress göstəricisi (%1$@) alovlanma başlamazdan əvvəlki 2 gündə daha yüksək idi."
+          }
+        }
+      }
+    },
+    "When your %1$@ is higher, your %2$@ tends to be %3$@ %4$@. This suggests a delayed effect worth watching." : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ yüksək olanda %2$@ adətən %4$@ %3$@ olur. Bu, izləməyə dəyər gecikmiş təsir ola biləcəyini göstərir."
+          }
+        }
+      }
+    },
+    "Your data do not show pressure sensitivity." : {
+      "extractionState" : "stale",
+      "generateSymbol" : false,
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məlumatlarınız təzyiqə həssaslıq göstərmir."
+          }
+        }
+      }
+    },
+    "Plan: %lld this week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan: bu həftə %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan: bu hafta %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План на неделю: %lld"
+          }
+        }
+      }
+    },
+    "%@ — based on your own data. An estimate, not medical advice." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — öz məlumatlarına əsaslanır. Təxmindir, tibbi məsləhət deyil."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — kendi verilerine dayanır. Tahmindir, tıbbi tavsiye değildir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — на основе твоих данных. Оценка, не медицинский совет."
+          }
+        }
+      }
+    },
+    "%lld sessions this month" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ay %lld məşq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ay %lld antrenman"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренировок в этом месяце: %lld"
+          }
+        }
+      }
+    },
+    "%lld signals" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld siqnal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sinyal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сигналов: %lld"
+          }
+        }
+      }
+    },
+    "%lld patterns · %lld triggers" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld qanunauyğunluq · %lld tətikləyici"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld örüntü · %lld tetikleyici"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закономерностей: %lld · триггеров: %lld"
+          }
+        }
+      }
+    },
+    "+%lld more patterns" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld qanunauyğunluq də var"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld örüntü daha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё закономерностей: %lld"
+          }
+        }
+      }
+    },
+    "+%lld more delayed patterns" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld gecikmiş qanunauyğunluq də var"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld gecikmiş örüntü daha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё отложенных закономерностей: %lld"
+          }
+        }
+      }
+    },
+    "Next dose in %lld days" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Növbəti doza: %lld gündən sonra"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki doz: %lld gün sonra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующая доза через %lld дн."
+          }
+        }
+      }
+    },
+    "%lld sunny hours with steps" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günəşli %lld saat addımla"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güneşli %lld saat adım"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Солнечных часов с шагами: %lld"
+          }
+        }
+      }
+    },
+    "%lld hours above 70 dB" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld saat 70 dB-dən yuxarı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld saat 70 dB üzeri"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ч выше 70 дБ"
           }
         }
       }

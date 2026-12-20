@@ -154,7 +154,7 @@ struct TrainingCalendarV2: View {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.positive)
-                Text("\(count) session\(count == 1 ? "" : "s") this month")
+                Text(verbatim: Tr.f("%lld sessions this month", count))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                 Spacer()

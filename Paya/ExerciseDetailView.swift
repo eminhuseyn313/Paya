@@ -217,7 +217,7 @@ struct ExerciseDetailView: View {
                     .font(.pulse(size: 15, weight: .semibold))
                     .foregroundColor(Pulse.textPrimary)
                 Spacer()
-                Text("\(exerciseHistory.count) session\(exerciseHistory.count == 1 ? "" : "s")")
+                Text(verbatim: Tr.f("%lld sessions", exerciseHistory.count))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }

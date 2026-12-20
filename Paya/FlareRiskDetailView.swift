@@ -36,7 +36,7 @@ struct FlareRiskDetailView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Flare Risk · \(Tr.t(assessment.level.displayName))")
                                 .font(.pulse(.headline))
-                            Text("Score \(assessment.score)/100 — \(Tr.t(assessment.confidence.displayName))")
+                            Text(verbatim: Tr.f("Score %lld/100 — %@", assessment.score, Tr.t(assessment.confidence.displayName)))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
@@ -89,7 +89,7 @@ struct FlareRiskDetailView: View {
                         }
                     }
 
-                    Text("\(assessment.confidence.subtitle) — this is pattern-spotting from your own data. Estimate, not medical.")
+                    Text(verbatim: Tr.f("%@ — based on your own data. An estimate, not medical advice.", Tr.t(assessment.confidence.subtitle)))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }

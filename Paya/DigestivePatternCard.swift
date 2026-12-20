@@ -35,7 +35,7 @@ struct DigestivePatternCard: View {
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             } else if let r = report {
-                                Text("\(r.patterns.count) pattern\(r.patterns.count == 1 ? "" : "s") · \(r.topTriggers.count) trigger\(r.topTriggers.count == 1 ? "" : "s")")
+                                Text(verbatim: Tr.f("%lld patterns · %lld triggers", r.patterns.count, r.topTriggers.count))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }

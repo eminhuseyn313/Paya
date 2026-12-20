@@ -56,7 +56,7 @@ struct CorrelationInsightsCard: View {
                         topInsightPreview(top)
                     }
                     if insights.count > 1 {
-                        Text("+\(insights.count - 1) more pattern\(insights.count > 2 ? "s" : "")")
+                        Text(verbatim: Tr.f("+%lld more patterns", insights.count - 1))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
@@ -484,7 +484,7 @@ struct CorrelationDetailView: View {
             }
 
             if laggedInsights.count > 6 {
-                Text("+\(laggedInsights.count - 6) more delayed pattern\(laggedInsights.count > 7 ? "s" : "")")
+                Text(verbatim: Tr.f("+%lld more delayed patterns", laggedInsights.count - 6))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.top, 2)

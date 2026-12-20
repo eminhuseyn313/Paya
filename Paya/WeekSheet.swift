@@ -17,7 +17,7 @@ struct WeekSheet: View {
     }
 
     private func tons(_ kg: Double) -> String {
-        kg >= 1000 ? String(format: "%.1f %@", kg / 1000, Tr.t("t")) : "\(Int(kg)) \(Tr.t("kg"))"
+        VolumeText.text(kg: kg, useLbs: appState.profile.prefersLbs)
     }
 
     private var volumeSub: String {
@@ -50,7 +50,7 @@ struct WeekSheet: View {
                     VStack(spacing: 0) {
                         PStatusRow(icon: "dumbbell.fill", tint: Pulse.energy,
                                    title: Tr.f("%lld of %lld workouts", week.workouts, max(week.plannedWorkouts, week.workouts)),
-                                   sub: Tr.t("Counted once, duplicates removed"), chip: week.workouts >= week.plannedWorkouts && week.plannedWorkouts > 0 ? Tr.t("Done") : nil,
+                                   sub: week.plannedWorkouts > 0 ? Tr.f("Plan: %lld this week", week.plannedWorkouts) : Tr.t("This week"),
                                    action: { detail = .workouts })
                         Divider().overlay(Color.white.opacity(0.06))
                         PStatusRow(icon: "scalemass.fill", tint: Pulse.nutrition, title: tons(week.volumeKg), sub: volumeSub,

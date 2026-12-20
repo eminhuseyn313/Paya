@@ -1165,11 +1165,7 @@ struct WeekSummary: View {
     }
 
     private var volumeLabel: String {
-        let vol = useLbs ? viewModel.thisWeekVolume * WeightUnit.lbPerKg : viewModel.thisWeekVolume
-        if vol >= 1000 {
-            return String(format: "%.1f%@", vol / 1000, useLbs ? "klbs" : "t")
-        }
-        return String(format: "%.0f%@", vol, useLbs ? "lbs" : "kg")
+        VolumeText.text(kg: viewModel.thisWeekVolume, useLbs: useLbs)
     }
 
     private func lastSessionLabel(_ session: TrainingSession) -> String {

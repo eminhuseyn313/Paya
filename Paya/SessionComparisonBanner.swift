@@ -23,11 +23,7 @@ struct SessionComparisonBanner: View {
     }
 
     private func displayVol(_ kg: Double) -> String {
-        let val = useLbs ? kg * WeightUnit.lbPerKg : kg
-        if abs(val) >= 1000 {
-            return String(format: "%.1f%@", val / 1000, useLbs ? "klbs" : "t")
-        }
-        return String(format: "%.0f %@", val, useLbs ? "lbs" : "kg")
+        VolumeText.text(kg: kg, useLbs: useLbs)
     }
 
     private var completedExerciseCount: Int {

@@ -586,7 +586,7 @@ struct ActivitySection: View {
                                 .font(.pulse(.caption))
                         }
                         if overview.sunnyHoursWalked > 0 {
-                            Text("\(overview.sunnyHoursWalked) sunny hour\(overview.sunnyHoursWalked == 1 ? "" : "s") with steps")
+                            Text(verbatim: Tr.f("%lld sunny hours with steps", overview.sunnyHoursWalked))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                         }
@@ -687,7 +687,7 @@ struct EnvironmentSection: View {
                         Spacer()
                         let loud = noiseHours.filter { $0.db >= 70 }.count
                         if loud > 0 {
-                            Text("\(loud) hour\(loud == 1 ? "" : "s") above 70dB")
+                            Text(verbatim: Tr.f("%lld hours above 70 dB", loud))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.warning)
                         }

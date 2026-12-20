@@ -180,7 +180,7 @@ struct DayHeaderCard: View {
                                 .font(.pulse(.caption))
                                 .foregroundColor(adjTint)
                             Spacer()
-                            Text("\(adjustment.reasons.count) signal\(adjustment.reasons.count == 1 ? "" : "s")")
+                            Text(verbatim: Tr.f("%lld signals", adjustment.reasons.count))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                             Image(systemName: recoveryExpanded ? "chevron.up" : "chevron.down")

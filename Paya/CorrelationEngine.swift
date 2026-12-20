@@ -363,7 +363,7 @@ enum CorrelationEngine {
                 guard pairs.count >= minSampleSize, let r = pearsonR(pairs), abs(r) >= minAbsR else { continue }
 
                 let direction = Tr.t(r > 0 ? "more" : "less")
-                let text = Tr.f("%1$@ and %2$@ tend to move together: on days with more %3$@, you tend to have %4$@ %5$@ (r=%6$@, %7$lld days). Correlation, not proof of cause.", Tr.t(a.label), Tr.t(b.label), Tr.t(a.label).lowercased(), direction, Tr.t(b.label).lowercased(), String(format: "%.2f", r), pairs.count)
+                let text = Tr.f("%1$@ and %2$@ tend to move together: on days with more %3$@, you tend to have %4$@ %5$@. Correlation, not proof of cause.", Tr.t(a.label), Tr.t(b.label), Tr.t(a.label).lowercased(), direction, Tr.t(b.label).lowercased(), String(format: "%.2f", r), pairs.count)
                 results.append(Insight(metricA: a, metricB: b, r: r, sampleSize: pairs.count, text: text))
             }
         }

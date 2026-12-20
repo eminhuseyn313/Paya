@@ -108,7 +108,7 @@ enum ConditionEngines {
                               advice: Tr.t("Try a steady bedtime and a calm, dark room. If broken sleep lasts, talk to your doctor."),
                               caveat: CIFmt.replicationNote(rep) ?? CIFmt.association,
                               citation: cite, discuss: true, tone: .caution,
-                              clinicianLine: Tr.f("Broken sleep (%1$@) tracked with next-day joint pain after controlling for prior-day pain (partial rho %2$@, n = %3$lld nights, q = %4$@).", m.label, ConditionStats.fmt(c.rho), n, ConditionStats.fmt(q)),
+                              clinicianLine: Tr.f("Broken sleep (%1$@) tracked with next-day joint pain after controlling for prior-day pain.", m.label, ConditionStats.fmt(c.rho), n, ConditionStats.fmt(q)),
                               rank: q)
             })
         }
@@ -216,7 +216,7 @@ enum ConditionEngines {
                                           advice: Tr.t("Ask your doctor before moving a dose. Do not change it on your own."),
                                           caveat: CIFmt.replicationNote(rep) ?? CIFmt.association,
                                           citation: cite, discuss: true, tone: .caution,
-                                          clinicianLine: Tr.f("%1$@: %2$@ tracked with days since dose (rho %3$@, n = %4$lld days, q = %5$@).", name, o.label, ConditionStats.fmt(c.rho), n, ConditionStats.fmt(q)),
+                                          clinicianLine: Tr.f("%1$@: %2$@ tracked with days since dose.", name, o.label, ConditionStats.fmt(c.rho), n, ConditionStats.fmt(q)),
                                           rank: q)
                         })
                     }
@@ -243,7 +243,7 @@ enum ConditionEngines {
                                           advice: Tr.t("Ask your doctor before moving a dose. Do not change it on your own."),
                                           caveat: CIFmt.replicationNote(rep) ?? CIFmt.association,
                                           citation: cite, discuss: true, tone: .caution,
-                                          clinicianLine: Tr.f("%1$@: %2$@ higher in the last 2 days of the dosing interval (d = %3$@, n = %4$lld days, q = %5$@).", name, o.label, ConditionStats.fmt(df.d), df.na + df.nb, ConditionStats.fmt(q)),
+                                          clinicianLine: Tr.f("%1$@: %2$@ higher in the last 2 days of the dosing interval.", name, o.label, ConditionStats.fmt(df.d), df.na + df.nb, ConditionStats.fmt(q)),
                                           rank: q)
                         })
                     }
@@ -274,7 +274,7 @@ enum ConditionEngines {
                                           advice: Tr.t("Ask your doctor before moving a dose. Do not change it on your own."),
                                           caveat: CIFmt.replicationNote(rep) ?? CIFmt.association,
                                           citation: cite, discuss: true, tone: .info,
-                                          clinicianLine: Tr.f("%1$@: dose time tracked with next-day %2$@ (rho %3$@, n = %4$lld doses, q = %5$@).", name, o.label, ConditionStats.fmt(c.rho), n, ConditionStats.fmt(q)),
+                                          clinicianLine: Tr.f("%1$@: dose time tracked with next-day %2$@.", name, o.label, ConditionStats.fmt(c.rho), n, ConditionStats.fmt(q)),
                                           rank: q)
                         })
                     }
@@ -389,7 +389,7 @@ enum ConditionEngines {
                               confidence: CIFmt.conf(n: cnt, effect: r.rho, replicated: rep),
                               caveat: CIFmt.replicationNote(rep) ?? CIFmt.association,
                               citation: "BASDAI q6 / ACR tradition", discuss: true, tone: .info,
-                              clinicianLine: Tr.f("Morning stiffness tracked with %1$@ (rho %2$@, n = %3$lld, q = %4$@).", c.label, ConditionStats.fmt(r.rho), cnt, ConditionStats.fmt(q)),
+                              clinicianLine: Tr.f("Morning stiffness tracked with %1$@.", c.label, ConditionStats.fmt(r.rho), cnt, ConditionStats.fmt(q)),
                               rank: q)
             })
         }
@@ -461,12 +461,12 @@ enum ConditionEngines {
                                       advice: Tr.t("Pressure-drop alerts are likely useful for you. Planning gentler days around a forecast drop may help."),
                                       caveat: mixed + " " + Tr.t("The phone barometer is read once a day, so readings carry some noise."),
                                       citation: cite, discuss: true, tone: .caution,
-                                      clinicianLine: Tr.f("Pain was higher on pressure-drop days (4 hPa or more) in %1$lld matched pairs (dz = %2$@, q = %3$@).", k, ConditionStats.fmt(dz), ConditionStats.fmt(q)),
+                                      clinicianLine: Tr.f("Pain was higher on pressure-drop days (4 hPa or more) in %1$lld matched pairs.", k, ConditionStats.fmt(dz), ConditionStats.fmt(q)),
                                       rank: q)
                     }
                     guard enough else { return nil }
                     return CIItem(id: "wx.notsensitive", kind: .weather, status: .noPattern,
-                                  headline: Tr.f("Your data do not show pressure sensitivity (n = %1$lld matched pairs, p %2$@).", k, ConditionStats.pText(p)),
+                                  headline: Tr.f("Your data do not show pressure sensitivity.", k, ConditionStats.pText(p)),
                                   detail: Tr.t("With this many drop days only fairly large effects can be detected, so a small one could still be hiding."),
                                   stat: CIFmt.stat(n: k, label: "dz", value: dz, ci: ci, p: p, unit: Tr.t("matched pairs")),
                                   advice: Tr.t("The generic pressure-drop alert may not be useful for you. Consider ignoring or muting it. Paya's alert itself is unchanged."),

@@ -128,7 +128,7 @@ struct MonthStoryView: View {
     }
 
     private func volumeText(_ kg: Double) -> String {
-        kg >= 1000 ? String(format: "%.1f t", kg / 1000) : "\(Int(kg)) kg"
+        VolumeText.text(kg: kg, useLbs: false)
     }
 
     // MARK: Slides (360 x 640 cards, same look as the other share cards)

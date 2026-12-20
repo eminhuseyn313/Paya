@@ -76,7 +76,7 @@ struct GLP1CompanionCard: View {
                         }
 
                         if daysUntilNext > 0 {
-                            Text("Next dose in \(daysUntilNext) day\(daysUntilNext == 1 ? "" : "s")")
+                            Text(verbatim: Tr.f("Next dose in %lld days", daysUntilNext))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         } else {
