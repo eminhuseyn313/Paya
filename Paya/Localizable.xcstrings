@@ -5848,7 +5848,19 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 günlük lnRMSSD: %.2f (baza: %.2f ± %.2f). Normandan %.1f SD yuxarıdır — sinir sistemin yaxşı bərpa olunub. İstəyə bağlı intensivlik artımı açılıb (Kiviniemi 2025: ürək bərpası yönümlü proqramla VO2max-da 3.7%% yaxşılaşma)."
+            "value" : "Ürək bərpan son 7 gündə adidən yüksəkdir. Bədənin yaxşı bərpa olub, istəsən bu gün bir az güclü məşq edə bilərsən."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanman son 7 günde normalinden yüksek. Vücudun iyi toparlanmış, istersen bugün biraz daha güçlü antrenman yapabilirsin."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца за 7 дней выше вашей нормы. Тело хорошо восстановилось, при желании сегодня можно потренироваться сильнее."
           }
         }
       }
@@ -5860,7 +5872,19 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 günlük lnRMSSD: %.2f (baza: %.2f ± %.2f). Şəxsi diapazonun daxilindədir — avtomatik tənzimləmə lazım deyil."
+            "value" : "Ürək bərpan son 7 gündə adi səviyyəndədir. Plana dəyişiklik lazım deyil."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanman son 7 günde normal seviyende. Planı değiştirmeye gerek yok."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца за 7 дней в вашей норме. План менять не нужно."
           }
         }
       }
@@ -5872,7 +5896,19 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7 günlük lnRMSSD: %.2f (sənin bazan: %.2f ± %.2f). Bu, normandan %.1f SD aşağıdır və bir istirahət gününün həll etməyəcəyi yığılmış yorğunluğu göstərir. MSS yükünü azaltmaq üçün partlayıcı hərəkətlər nəzarətli tempo ilə əvəz olunub (Plews et al. 2024)."
+            "value" : "Ürək bərpan son 7 gündə adidən aşağıdır. Bu, bir istirahət gününün həll etməyəcəyi yığılmış yorğunluğu göstərir. Partlayıcı hərəkətlər sakit tempo ilə əvəz olunub."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanman son 7 günde normalinden düşük. Bu, tek bir dinlenme gününün çözemeyeceği birikmiş yorgunluğa işaret eder. Patlayıcı hareketler sakin tempoyla değiştirildi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца за 7 дней ниже вашей нормы. Это накопленная усталость, одного дня отдыха мало. Взрывные движения заменены спокойным темпом."
           }
         }
       }
@@ -12805,7 +12841,19 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qan oksigeni"
+            "value" : "Qanda oksigen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan oksijeni"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кислород в крови"
           }
         }
       }
@@ -17725,6 +17773,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dərin yuxu"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derin uyku"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Глубокий сон"
           }
         }
       }
@@ -31313,6 +31373,18 @@
             "state" : "translated",
             "value" : "daha aşağı"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "daha düşük"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ниже"
+          }
         }
       }
     },
@@ -44053,6 +44125,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İstirahət nəbzi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinlenme nabzı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пульс покоя"
           }
         }
       }
@@ -60918,7 +61002,19 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Aydındır"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Anladım"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Понятно"
           }
         }
       }
@@ -92306,6 +92402,798 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Остановить"
+          }
+        }
+      }
+    },
+    "Breathing" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tənəffüs"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nefes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дыхание"
+          }
+        }
+      }
+    },
+    "Heart, breathing and blood oxygen are all usual" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ürək, tənəffüs və qanda oksigen adidir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp, nefes ve kan oksijeni normal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сердце, дыхание и кислород в норме"
+          }
+        }
+      }
+    },
+    "%lld readings are not usual: %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld göstərici adi deyil: %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld ölçüm normal değil: %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld показателей не в норме: %2$@"
+          }
+        }
+      }
+    },
+    "P = Protein · F = Fat · C = Carbs" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z = Zülal · Y = Yağ · K = Karbohidrat"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P = Protein · Y = Yağ · K = Karbonhidrat"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Б = Белки · Ж = Жиры · У = Углеводы"
+          }
+        }
+      }
+    },
+    "Dream sleep" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Röya yuxusu"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rüya uykusu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сон со сновидениями"
+          }
+        }
+      }
+    },
+    "Yesterday's workout was heavier than usual" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dünən adidən ağır məşq etdin"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dün olağandan ağır antrenman yaptın"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вчера тренировка была тяжелее обычной"
+          }
+        }
+      }
+    },
+    "Yesterday's workout was lighter than usual" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dünən adidən yüngül məşq etdin"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dün olağandan hafif antrenman yaptın"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вчера тренировка была легче обычной"
+          }
+        }
+      }
+    },
+    "Yesterday's workout was about usual" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dünənki məşq adi səviyyədə idi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dünkü antrenman olağan seviyedeydi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вчерашняя тренировка была обычной"
+          }
+        }
+      }
+    },
+    "My week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mənim həftəm"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benim haftam"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Моя неделя"
+          }
+        }
+      }
+    },
+    "MY WEEK" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MƏNİM HƏFTƏM"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BENİM HAFTAM"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "МОЯ НЕДЕЛЯ"
+          }
+        }
+      }
+    },
+    "average sleep a night" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gecədə orta yuxu"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gecelik ortalama uyku"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "в среднем сна за ночь"
+          }
+        }
+      }
+    },
+    "heart recovery vs last week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ürək bərpası keçən həftəyə görə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kalp toparlanması geçen haftaya göre"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "восстановление сердца к прошлой неделе"
+          }
+        }
+      }
+    },
+    "better" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "daha yaxşı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "daha iyi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "лучше"
+          }
+        }
+      }
+    },
+    "about the same" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "təxminən eyni"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yaklaşık aynı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "примерно так же"
+          }
+        }
+      }
+    },
+    "Best night: %@ on %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ən yaxşı gecə: %1$@ (%2$@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En iyi gece: %1$@ (%2$@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лучшая ночь: %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "Share my week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Həftəmi paylaş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftamı paylaş"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поделиться неделей"
+          }
+        }
+      }
+    },
+    "Apple Health (Apple Watch or iPhone)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health (Apple Watch və ya iPhone)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health (Apple Watch veya iPhone)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health (Apple Watch или iPhone)"
+          }
+        }
+      }
+    },
+    "Daily" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gündəlik"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlük"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ежедневно"
+          }
+        }
+      }
+    },
+    "Weekly" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Həftəlik"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalık"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Еженедельно"
+          }
+        }
+      }
+    },
+    "Every 2 weeks" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 həftədən bir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 haftada bir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раз в 2 недели"
+          }
+        }
+      }
+    },
+    "As needed" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lazım olduqda"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerektiğinde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По необходимости"
+          }
+        }
+      }
+    },
+    "Z1 · Recovery" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z1 · Bərpa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z1 · Toparlanma"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z1 · Восстановление"
+          }
+        }
+      }
+    },
+    "Z2 · Endurance" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z2 · Dözümlülük"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z2 · Dayanıklılık"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z2 · Выносливость"
+          }
+        }
+      }
+    },
+    "Z3 · Aerobic" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z3 · Aerob"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z3 · Aerobik"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z3 · Аэробная"
+          }
+        }
+      }
+    },
+    "Z4 · Threshold" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z4 · Hədd"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z4 · Eşik"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z4 · Порог"
+          }
+        }
+      }
+    },
+    "Z5 · Max" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z5 · Maksimum"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z5 · Maksimum"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z5 · Максимум"
+          }
+        }
+      }
+    },
+    "Bloating" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şişkinlik"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şişkinlik"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вздутие"
+          }
+        }
+      }
+    },
+    "Constipation" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qəbizlik"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kabızlık"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запор"
+          }
+        }
+      }
+    },
+    "No appetite" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İştah yoxdur"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İştah yok"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет аппетита"
+          }
+        }
+      }
+    },
+    "Intense" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güclü"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoğun"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Интенсивно"
+          }
+        }
+      }
+    },
+    "Excellent" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Əla"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mükemmel"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отлично"
+          }
+        }
+      }
+    },
+    "No bar" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ştanqsız"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barsız"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без грифа"
+          }
+        }
+      }
+    },
+    "Olympic (20kg)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olimpik (20 kq)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olimpik (20 kg)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Олимпийский (20 кг)"
+          }
+        }
+      }
+    },
+    "Women's (15kg)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qadın (15 kq)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kadın (15 kg)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Женский (15 кг)"
+          }
+        }
+      }
+    },
+    "Training bar (10kg)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məşq ştanqı (10 kq)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman barı (10 kg)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренировочный гриф (10 кг)"
+          }
+        }
+      }
+    },
+    "Still gathering data — check back in a few more days." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hələ məlumat toplanır — bir neçə gündən sonra yenə bax."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hâlâ veri toplanıyor — birkaç gün sonra tekrar bak."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные ещё собираются — загляните через несколько дней."
           }
         }
       }

@@ -398,3 +398,17 @@ Built
 - DEBUG verdict self-check at launch (`TodayState.debugVerify`; there is no test target in the project).
 Still open
 - Vitals "N readings are off" card, sleep sentence, Home ring labels and AI source icon, meal legend row, readiness sheet driver wording, Home verdict card, plain section rows, ~121 English literals lint, weekly health recap share card, Watch morning check-in, source sheet, roadmap "Apply", real TR/RU translations of the 194 jargon-swept strings (only the jargon words are swapped at runtime).
+
+## Round 22 — second "finish it all" (Dec 20)
+Built
+- Vitals: one line ("Heart, breathing and blood oxygen are all usual" / "2 readings are not usual: ..."); tiles shown only when something is off, live HR is on, or Health is not connected.
+- Sleep card: durations "7 h 48 min", "Deep sleep" / "Dream sleep" (no REM).
+- Home AI card: shows the Today call + first reason; AI source label is a small icon, text on tap.
+- Meal legend row "P = Protein · F = Fat · C = Carbs" until dismissed once.
+- Readiness driver: "Yesterday's workout was heavier than usual" instead of "TRIMP 210"; the three expert "lnRMSSD" sentences rewritten in az/tr/ru without numbers.
+- Plain section rows on the Health tab (thin line, no card).
+- Weekly health recap share card ("My week": average sleep, heart recovery in words, workouts, best night), opened from the Health tab list.
+- Source row in every vital's info sheet.
+- English literals: ~100 display strings in 15 files now go through `Tr.t` (+ az/tr/ru for the new keys); `scripts/lint_display_literals.sh` lists the rest (data-key files were left alone on purpose).
+Still open
+- Watch morning check-in (watchOS target, cannot be compiled here), roadmap "Apply" (needs plan-editing API), remaining English literals in data-key enums (Models, ProgramData, ProgramTemplates, CableVariantTracker...), full TR/RU translation of the ~190 long sentences swept for jargon, separate Home verdict card (the verdict now lives inside the Home AI card), tap-any-number source sheet for non-vital cards.

@@ -208,11 +208,11 @@ private enum TrainingPhase {
 
     var label: String {
         switch self {
-        case .accumulation: return "Accumulation"
-        case .intensification: return "Intensification"
-        case .peaking: return "Peaking"
-        case .deload: return "Deload"
-        case .general: return "General"
+        case .accumulation: return Tr.t("Accumulation")
+        case .intensification: return Tr.t("Intensification")
+        case .peaking: return Tr.t("Peaking")
+        case .deload: return Tr.t("Deload")
+        case .general: return Tr.t("General")
         }
     }
 

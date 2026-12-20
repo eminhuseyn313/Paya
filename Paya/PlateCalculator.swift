@@ -23,10 +23,10 @@ enum PlateCalculator {
 
         var label: String {
             switch self {
-            case .olympic: return "Olympic (20kg)"
-            case .womens: return "Women's (15kg)"
-            case .training: return "Training bar (10kg)"
-            case .none: return "No bar"
+            case .olympic: return Tr.t("Olympic (20kg)")
+            case .womens: return Tr.t("Women's (15kg)")
+            case .training: return Tr.t("Training bar (10kg)")
+            case .none: return Tr.t("No bar")
             }
         }
 

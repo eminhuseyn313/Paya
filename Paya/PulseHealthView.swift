@@ -33,6 +33,7 @@ struct PulseHealthView: View {
     @State private var narrative: DailyNarrativeEngine.Narrative? = nil
     @State private var narrativeLoading = true
     @State private var showTrendJournal = false
+    @State private var showRecap = false
 
     // Wellness composite score — integrates biometrics when available.
     //
@@ -227,6 +228,7 @@ struct PulseHealthView: View {
             }
         }
         .sheet(isPresented: $showTrendJournal) { TrendJournalView() }
+        .sheet(isPresented: $showRecap) { WeeklyHealthRecapView(history: history, workouts: workoutsThisWeek()) }
         .sheet(isPresented: $showHealthActivities) { HealthActivitiesView() }
         .sheet(isPresented: $showAppleHealth) { appleHealthSheet }
         .sheet(item: $whyItem) { item in
@@ -574,6 +576,13 @@ struct PulseHealthView: View {
 
     private var history: [DailySummary] { BiometricStore.shared.history }
 
+    private func workoutsThisWeek() -> Int {
+        let pid = ActiveProfile.id
+        let from = Calendar.current.date(byAdding: .day, value: -7, to: Date()) ?? Date()
+        let d = FetchDescriptor<TrainingSession>(predicate: #Predicate<TrainingSession> { $0.profileId == pid && $0.isCompleted == true && $0.date >= from })
+        return (try? modelContext.fetchCount(d)) ?? 0
+    }
+
     private func compact(_ n: Double) -> String {
         n >= 1000 ? String(format: "%.1fk", n / 1000) : String(format: "%.0f", n)
     }
@@ -590,6 +599,7 @@ struct PulseHealthView: View {
             rows.append((Tr.t("Your usual"),
                          Tr.f("Learning your usual — %lld of 7 days", series?.baselineDays ?? 0)))
         }
+        rows.append((Tr.t("Source"), Tr.t("Apple Health (Apple Watch or iPhone)")))
         rows.append((Tr.t("What it means"), Tr.t(meaning)))
         return WhyItem(title: title, value: valueText, rows: rows,
                        note: Tr.t("Compared with your own history, not a population average."))
@@ -611,10 +621,28 @@ struct PulseHealthView: View {
             return nil
         }()
 
+        // Only readings outside your usual range get rows; normal ones fold into one line.
+        func off(_ cur: Double?, _ ser: VitalSeries?) -> Bool {
+            guard let c = cur, let b = ser?.baseline, let band = ser?.band else { return false }
+            return abs(c - b) > band
+        }
+        var offNames: [String] = []
+        if off(vm.applHealthRestingHR.map(Double.init), hrSeries) { offNames.append(Tr.t("Resting heart rate")) }
+        if off(vm.applHealthHRV, hrvSeries) { offNames.append(Tr.t("Heart recovery")) }
+        if off(vm.applHealthBloodOxygen, spo2Series) { offNames.append(Tr.t("Blood oxygen")) }
+        if off(vm.applHealthRespiratoryRate, respSeries) { offNames.append(Tr.t("Breathing")) }
+        let allUsual = offNames.isEmpty
         return VStack(alignment: .leading, spacing: 12) {
             sectionHeader("Vitals", icon: "waveform.path.ecg", color: Pulse.vitals,
                           actionLabel: Tr.t("See all"), action: { showAppleHealth = true })
 
+            Text(verbatim: allUsual
+                 ? Tr.t("Heart, breathing and blood oxygen are all usual")
+                 : Tr.f("%lld readings are not usual: %@", offNames.count, offNames.joined(separator: ", ")))
+                .font(.pulse(size: 14, weight: .semibold))
+                .foregroundColor(allUsual ? Pulse.positive : Pulse.warning)
+
+            if !allUsual || liveBPM != nil || !vm.healthKitAuthorized {
             LazyVGrid(columns: tileColumns, spacing: 12) {
                 if let bpm = liveBPM {
                     HealthVitalTile(
@@ -695,6 +723,7 @@ struct PulseHealthView: View {
                             // Normal adult respiratory rate 12–20 breaths/min (Barrett et al. 2012).
                             meaning: Tr.t("Adults usually breathe 12–20 times a minute at rest. A clear rise above your usual can be an early sign of illness."))
                     })
+            }
             }
 
             if !vm.healthKitAuthorized {
@@ -845,6 +874,7 @@ struct PulseHealthView: View {
 
             PulseCollapsible(title: "Health notes", icon: "cross.case.fill", color: Pulse.critical) {
                 moreLink("Trend journal", icon: "book.fill") { showTrendJournal = true }
+                moreLink("My week", icon: "square.and.arrow.up") { showRecap = true }
                 FlareRiskFactorsCard()
                 MedicalDisclaimerFooter(kind: .flare)
                 ConditionInsightsCard()
@@ -962,13 +992,14 @@ struct PulseCollapsible<Content: View>: View {
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
                 }
-                .frame(minHeight: 48)
-                .padding(.vertical, 6)
-                .padding(.horizontal, 16)
+                .frame(minHeight: 44)
+                .padding(.vertical, 2)
+                .padding(.horizontal, 4)
                 .contentShape(Rectangle())
             }
             .buttonStyle(PulsePress(scale: 0.99))
-            .payaCard(padding: 0)
+            // Plain list row (not a card): a thin line below, so sections read as one list.
+            .overlay(alignment: .bottom) { Rectangle().fill(Color.white.opacity(0.10)).frame(height: 1) }
 
             if isExpanded {
                 VStack(spacing: 12) {

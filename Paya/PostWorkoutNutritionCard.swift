@@ -150,9 +150,9 @@ private enum SessionIntensity {
 
     var label: String {
         switch self {
-        case .light: return "Light"
-        case .moderate: return "Moderate"
-        case .high: return "Intense"
+        case .light: return Tr.t("Light")
+        case .moderate: return Tr.t("Moderate")
+        case .high: return Tr.t("Intense")
         }
     }
 

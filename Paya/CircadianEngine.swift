@@ -259,7 +259,7 @@ private enum Chronotype {
     var label: String {
         switch self {
         case .earlyBird: return Tr.t("Early Bird")
-        case .intermediate: return "Intermediate"
+        case .intermediate: return Tr.t("Intermediate")
         case .nightOwl: return Tr.t("Night Owl")
         }
     }

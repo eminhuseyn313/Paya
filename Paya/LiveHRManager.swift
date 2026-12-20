@@ -14,8 +14,8 @@ class LiveHRManager {
 
         var displayName: String {
             switch self {
-            case .ble:   return "BLE"
-            case .watch: return "Watch"
+            case .ble:   return Tr.t("BLE")
+            case .watch: return Tr.t("Watch")
             case .none:  return "—"
             }
         }
@@ -40,11 +40,11 @@ class LiveHRManager {
 
         var displayName: String {
             switch self {
-            case .one:   return "Z1 · Recovery"
-            case .two:   return "Z2 · Endurance"
-            case .three: return "Z3 · Aerobic"
-            case .four:  return "Z4 · Threshold"
-            case .five:  return "Z5 · Max"
+            case .one:   return Tr.t("Z1 · Recovery")
+            case .two:   return Tr.t("Z2 · Endurance")
+            case .three: return Tr.t("Z3 · Aerobic")
+            case .four:  return Tr.t("Z4 · Threshold")
+            case .five:  return Tr.t("Z5 · Max")
             }
         }
 

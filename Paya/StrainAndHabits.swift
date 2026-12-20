@@ -294,10 +294,7 @@ struct SleepScoreCard: View {
 
     private var score: Int { Pulse.sleepScore(hours: total, deepPct: deepPct, remPct: remPct) }
 
-    private func hm(_ h: Double) -> String {
-        let m = Int((h * 60).rounded())
-        return "\(m / 60)h \(m % 60)m"
-    }
+    private func hm(_ h: Double) -> String { DurationText.hm(h) }
 
     var body: some View {
         Group {
@@ -351,10 +348,10 @@ struct SleepScoreCard: View {
                 .font(.pulse(.title))
                 .foregroundColor(Pulse.textPrimary)
             if let deep = summary?.sleepDeep {
-                row(Tr.t("Deep"), hm(deep), Pulse.ai)
+                row(Tr.t("Deep sleep"), hm(deep), Pulse.ai)
             }
             if let rem = summary?.sleepREM {
-                row(Tr.t("REM"), hm(rem), Pulse.hydration)
+                row(Tr.t("Dream sleep"), hm(rem), Pulse.hydration)
             }
         }
     }

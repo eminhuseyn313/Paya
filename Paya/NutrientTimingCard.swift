@@ -170,8 +170,8 @@ struct NutrientTimingCard: View {
 
         var label: String {
             switch self {
-            case .excellent: return "Excellent"
-            case .good: return "Good"
+            case .excellent: return Tr.t("Excellent")
+            case .good: return Tr.t("Good")
             case .needsWork: return Tr.t("Needs work")
             case .unknown: return ""
             }

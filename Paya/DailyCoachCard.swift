@@ -143,6 +143,7 @@ struct DailyCoachCard: View {
     @State private var pending: Pending = .refresh
     @State private var asked: DailyCoachQuestion?
     @State private var answer: String?
+    @State private var showSource = false
 
     private enum Pending: Equatable { case refresh, ask(DailyCoachQuestion) }
 
@@ -154,6 +155,13 @@ struct DailyCoachCard: View {
         VStack(alignment: .leading, spacing: 12) {
             if !embedded { header }
             if let m = message {
+                // Today's one call, same words as the Health tab (max 2 lines).
+                HStack(spacing: 8) {
+                    Image(systemName: appState.todayState.call.icon).foregroundColor(Pulse.aiText)
+                    Text(verbatim: appState.todayState.call.word + " · " + (appState.todayState.reasons.first ?? ""))
+                        .font(.pulse(size: 15, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                }
                 summary(m)
                 if !aiOn && !onDevice { heroButton }
                 footerRow
@@ -322,15 +330,23 @@ struct DailyCoachCard: View {
         // The source label gets its own full-width line; the refresh button sits below it,
         // so the label is never cut by the button.
         VStack(alignment: .leading, spacing: 8) {
+            Button { withAnimation { showSource.toggle() } } label: {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: message?.source == "ai" ? "sparkles" : "lock.shield")
                     .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
                     .padding(.top, 2)
-                Text(verbatim: statusText)
-                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if showSource {
+                    Text(verbatim: statusText)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Spacer(minLength: 0)
             }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(statusText)
             if aiOn || onDevice {
                 Button { heroTapped() } label: {
                     HStack(spacing: 6) {

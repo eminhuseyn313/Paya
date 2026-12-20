@@ -61,10 +61,10 @@ class BLEHeartRateManager: NSObject {
             }
             var displayName: String {
                 switch self {
-                case .excellent: return "Excellent"
-                case .good:      return "Good"
-                case .fair:      return "Fair"
-                case .poor:      return "Weak"
+                case .excellent: return Tr.t("Excellent")
+                case .good:      return Tr.t("Good")
+                case .fair:      return Tr.t("Fair")
+                case .poor:      return Tr.t("Weak")
                 }
             }
         }

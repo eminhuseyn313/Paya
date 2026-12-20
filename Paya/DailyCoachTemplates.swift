@@ -18,11 +18,11 @@ enum DailyCoachRole: String, CaseIterable, Codable {
     /// English title (the app translates it with Tr.t / the catalog).
     var title: String {
         switch self {
-        case .nutritionist: return "Nutritionist"
-        case .strength: return "Strength coach"
-        case .sleep: return "Sleep and recovery coach"
-        case .wellness: return "Wellness note (not a doctor)"
-        case .habit: return "Habit coach"
+        case .nutritionist: return Tr.t("Nutritionist")
+        case .strength: return Tr.t("Strength coach")
+        case .sleep: return Tr.t("Sleep and recovery coach")
+        case .wellness: return Tr.t("Wellness note (not a doctor)")
+        case .habit: return Tr.t("Habit coach")
         }
     }
     /// Loose match for names a model may use ("Sleep and recovery coach", "sleep_recovery", ...).
@@ -154,11 +154,11 @@ enum DailyCoachQuestion: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .eat: return "What should I eat today?"
-        case .train: return "Should I train today?"
-        case .recover: return "How can I recover better?"
-        case .why: return "Why this focus?"
-        case .tomorrow: return "One small win for tomorrow?"
+        case .eat: return Tr.t("What should I eat today?")
+        case .train: return Tr.t("Should I train today?")
+        case .recover: return Tr.t("How can I recover better?")
+        case .why: return Tr.t("Why this focus?")
+        case .tomorrow: return Tr.t("One small win for tomorrow?")
         }
     }
 }

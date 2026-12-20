@@ -127,12 +127,12 @@ struct RPEBadge: View {
 
     var label: String {
         switch rpe {
-        case 1...2:  return "Very easy"
-        case 3...4:  return "Easy"
-        case 5...6:  return "Moderate"
-        case 7...8:  return "Hard"
-        case 9:      return "Very hard"
-        case 10:     return "Max"
+        case 1...2:  return Tr.t("Very easy")
+        case 3...4:  return Tr.t("Easy")
+        case 5...6:  return Tr.t("Moderate")
+        case 7...8:  return Tr.t("Hard")
+        case 9:      return Tr.t("Very hard")
+        case 10:     return Tr.t("Max")
         default:     return ""
         }
     }
@@ -167,9 +167,9 @@ struct EnergyBadge: View {
 
     var label: String {
         switch energy {
-        case 1: return "Drained"
-        case 2: return "OK"
-        default: return "Energized"
+        case 1: return Tr.t("Drained")
+        case 2: return Tr.t("OK")
+        default: return Tr.t("Energized")
         }
     }
 

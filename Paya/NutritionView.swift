@@ -488,6 +488,8 @@ struct LoggedMealsCard: View {
         return result
     }
 
+    @AppStorage("paya_meal_legend_seen") private var legendSeen = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -499,6 +501,17 @@ struct LoggedMealsCard: View {
                 Text("\(vm.meals.count)")
                     .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.positive)
+            }
+
+            // Legend for the compact "P · F · C" lines: shown until the user dismisses it once.
+            if !legendSeen && !vm.meals.isEmpty {
+                HStack(spacing: 8) {
+                    Text(Tr.t("P = Protein · F = Fat · C = Carbs"))
+                        .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    Spacer(minLength: 0)
+                    Button(Tr.t("Got it")) { legendSeen = true }
+                        .font(.pulse(size: 13, weight: .semibold)).frame(minHeight: 44)
+                }
             }
 
             VStack(spacing: 6) {

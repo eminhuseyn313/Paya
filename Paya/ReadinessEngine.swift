@@ -291,7 +291,9 @@ enum ReadinessEngine {
         let ratio = yesterdayTrimp / max(dailyAvg, 1)
         // ratio 1 (typical day) → 70; 2× typical → 50; 3×+ → 30 floor
         let score = min(100, max(30, 90 - ratio * 20))
-        return (score, Tr.f("TRIMP %.0f yesterday", yesterdayTrimp))
+        let word = ratio >= 1.4 ? Tr.t("Yesterday's workout was heavier than usual")
+                 : (ratio <= 0.7 ? Tr.t("Yesterday's workout was lighter than usual") : Tr.t("Yesterday's workout was about usual"))
+        return (score, word)
     }
 
     // MARK: - Copy

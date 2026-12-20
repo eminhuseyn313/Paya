@@ -162,8 +162,8 @@ struct DayNavigator: View {
     var onChange: () -> Void
 
     private var label: String {
-        if isToday { return "Today" }
-        if Calendar.current.isDateInYesterday(selectedDate) { return "Yesterday" }
+        if isToday { return Tr.t("Today") }
+        if Calendar.current.isDateInYesterday(selectedDate) { return Tr.t("Yesterday") }
         return selectedDate.formatted(date: .abbreviated, time: .omitted)
     }
 

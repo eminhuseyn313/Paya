@@ -251,10 +251,10 @@ enum GLP1Medication: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .ozempic: return "Ozempic"
-        case .wegovy: return "Wegovy"
-        case .mounjaro: return "Mounjaro"
-        case .zepbound: return "Zepbound"
+        case .ozempic: return Tr.t("Ozempic")
+        case .wegovy: return Tr.t("Wegovy")
+        case .mounjaro: return Tr.t("Mounjaro")
+        case .zepbound: return Tr.t("Zepbound")
         }
     }
 }
@@ -266,13 +266,13 @@ enum GLP1SideEffect: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .nausea: return "Nausea"
-        case .fatigue: return "Fatigue"
-        case .constipation: return "Constipation"
-        case .headache: return "Headache"
-        case .dizziness: return "Dizziness"
-        case .appetite_loss: return "No appetite"
-        case .bloating: return "Bloating"
+        case .nausea: return Tr.t("Nausea")
+        case .fatigue: return Tr.t("Fatigue")
+        case .constipation: return Tr.t("Constipation")
+        case .headache: return Tr.t("Headache")
+        case .dizziness: return Tr.t("Dizziness")
+        case .appetite_loss: return Tr.t("No appetite")
+        case .bloating: return Tr.t("Bloating")
         }
     }
 
