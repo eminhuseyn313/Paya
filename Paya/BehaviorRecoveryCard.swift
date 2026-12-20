@@ -26,9 +26,11 @@ struct BehaviorTagPicker: View {
                 Text("Today's behaviors")
                     .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
-                Text("\(activeTags.count) tagged")
-                    .font(.pulse(.caption))
-                    .foregroundColor(Pulse.textTertiary)
+                if !activeTags.isEmpty {
+                    Text(verbatim: Tr.f("%lld tagged", activeTags.count))
+                        .font(.pulse(size: 13))
+                        .foregroundColor(Pulse.textSecondary)
+                }
             }
 
             Text("Tag what you did today — Paya correlates these with your recovery.")

@@ -158,25 +158,8 @@ class DashboardViewModel {
         }
         thisWeekVolume = vol
 
-        // Week streak
-        var weeksWithSession = Set<DateComponents>()
-        for session in completedSessions {
-            weeksWithSession.insert(calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: session.date))
-        }
-        var streak = 0
-        var checkWeekStart = calendar.date(
-            from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date())
-        ) ?? Date()
-        for weekIndex in 0..<104 {
-            let comps = calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: checkWeekStart)
-            if weeksWithSession.contains(comps) {
-                streak += 1
-            } else if weekIndex > 0 {
-                break
-            }
-            checkWeekStart = calendar.date(byAdding: .weekOfYear, value: -1, to: checkWeekStart) ?? checkWeekStart
-        }
-        weekStreak = streak
+        // Week streak: the one shared rule (see WeekStreak)
+        weekStreak = WeekStreak.compute(dates: completedSessions.map { $0.date }, planned: max(1, TrainingDayStore.all(context: context).count), calendar: calendar)
     }
 
     /// Loads the dashboard timeline and wearable metrics together so independent

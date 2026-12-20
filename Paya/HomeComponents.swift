@@ -188,45 +188,6 @@ struct HomeTodayHero: View {
 
 // MARK: Coach card (cites a number, plus Ask Paya)
 
-struct HomeCoachCard: View {
-    let text: String?
-    let onAsk: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label(Tr.t("Virtual Coach"), systemImage: "brain.head.profile")
-                .font(.pulse(size: 13, weight: .bold))
-                .foregroundColor(Pulse.nutrition)
-                .padding(.horizontal, 12)
-                .frame(minHeight: 32)
-                .background(Pulse.nutrition.opacity(0.14))
-                .clipShape(Capsule())
-            Text(verbatim: (text?.isEmpty == false ? text : nil) ?? Tr.t("Ask your health anything"))
-                .font(.pulse(size: 16, weight: .medium))
-                .foregroundColor(Pulse.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-            Button {
-                Haptics.light()
-                onAsk()
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "sparkles")
-                        .font(.pulse(size: 14, weight: .bold))
-                    Text(Tr.t("Ask Paya"))
-                        .font(.pulse(size: 15, weight: .semibold))
-                }
-                .foregroundColor(Pulse.aiText)
-                .padding(.horizontal, 18)
-                .frame(minHeight: 44)
-                .background(Pulse.ai.opacity(0.14))
-                .clipShape(Capsule())
-                .contentShape(Capsule())
-            }
-            .buttonStyle(PulsePress())
-        }
-        .pulseCard(tint: Pulse.nutrition, radius: 24, padding: 16)
-    }
-}
 
 // MARK: This week + weekly streak
 

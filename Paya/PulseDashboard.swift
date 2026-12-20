@@ -3,9 +3,8 @@ import SwiftData
 
 // MARK: - Pulse Dashboard (Home)
 //
-// Order: greeting, Today hero (rings + one decision line), ONE main action,
-// optional next-step card (warning / check-in / weekly review), coach card
-// (+ Ask Paya), this week + weekly streak, 2x2 vital tiles, stress, "More".
+// Order (brief 3.1): greeting + Ask, today's call (the only verdict), three status rows,
+// quick log, this week + streak. Nothing else. The adaptive composer orders the slots.
 // Building blocks live in HomeComponents.swift.
 
 struct WeekDayStatus: Identifiable {
@@ -85,15 +84,6 @@ struct PulseDashboardView: View {
     @State private var showTrainingCalendar = false
     @State private var showWeekSheet = false
 
-    // MARK: - One next action
-    // Home answers one question first — "what should I do right now?" — with a
-    // single card, in priority order: a health warning, then the morning
-    // check-in, then today's training/rest focus. Everything else is one tap
-    // away under "More for today" (progressive disclosure, as Oura's Today tab
-    // and WHOOP's tiered home do) instead of stacking ten cards.
-
-    private enum NextAction { case flare, checkIn, weekly, focus }
-
     private var flareNeeded: Bool {
         TodayState.isFlare(assessment: viewModel.flareAssessment,
                            forecast: viewModel.flareForecast,
@@ -105,29 +95,8 @@ struct PulseDashboardView: View {
             && Calendar.current.component(.hour, from: .now) < 12
     }
 
-    private var nextAction: NextAction {
-        if flareNeeded { return .flare }
-        if checkInDue { return .checkIn }
-        if WeeklyReviewEngine.isDue { return .weekly }
-        return .focus
-    }
 
 
-    @ViewBuilder
-    private var nextActionCard: some View {
-        switch nextAction {
-        case .flare:
-            if let assessment = viewModel.flareAssessment {
-                flareAlert(assessment, forecast: viewModel.flareForecast)
-            }
-        case .checkIn:
-            checkInCard
-        case .weekly:
-            WeeklyReviewCard { showWeeklyReview = true }
-        case .focus:
-            EmptyView()
-        }
-    }
 
     private var checkInCard: some View {
         HeroInsight(
@@ -141,11 +110,6 @@ struct PulseDashboardView: View {
 
     // MARK: - Coach text (always names one of the user's numbers, or is hidden)
 
-    private var coachText: String? {
-        guard hasReadiness, let report = viewModel.readiness else { return nil }
-        _ = report
-        return Tr.f("Recovery is %lld (%@)", readinessScore, readinessBand)
-    }
 
     private var weekDoneCount: Int { viewModel.thisWeekSessions }
     private var weekPlannedCount: Int { max(1, viewModel.thisWeekPossibleSessions) }
@@ -801,48 +765,6 @@ struct PulseDashboardView: View {
 
     // MARK: - Flare Alert
 
-    private func flareAlert(_ assessment: FlareRiskAssessment, forecast: FlareForecastEngine.Forecast?) -> some View {
-        // Today's level can legitimately be .low while the forecast is
-        // worsening — the card's headline and color should track whichever
-        // is more urgent, not just today's snapshot, or the leading-
-        // indicator case would show as a bland "low risk" card.
-        let isForecastLed = assessment.level == .low && forecast?.trajectory == .worsening
-        let color = assessment.level == .high ? Pulse.hydration
-            : (assessment.level == .low && isForecastLed) ? Pulse.warning
-            : Pulse.warning
-
-        return Button { showFlareRiskDetail = true } label: {
-            HStack(spacing: 12) {
-                Image(systemName: isForecastLed ? "chart.line.uptrend.xyaxis" : "exclamationmark.triangle.fill")
-                    .font(.pulse(size: 20))
-                    .foregroundColor(color)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text((isForecastLed ? Tr.t("A flare may be more likely soon") : Tr.t("A flare may be more likely today"))
-                         + (assessment.confidence == .learning ? " · " + Tr.t("early estimate") : ""))
-                        .font(.pulse(size: 15, weight: .bold))
-                        .foregroundColor(Pulse.textPrimary)
-                    Text(isForecastLed
-                         ? (forecast?.summary ?? "")
-                         : (assessment.recommendation.components(separatedBy: ".").first ?? ""))
-                        .font(.pulse(.caption))
-                        .foregroundColor(Pulse.textSecondary)
-                        .lineLimit(2)
-                }
-
-                Spacer()
-
-                Image(systemName: "chevron.right")
-                    .font(.pulse(size: 13, weight: .bold))
-                    .foregroundColor(Pulse.textTertiary)
-            }
-            .pulseSurfaceGlow(
-                color: color,
-                padding: 16
-            )
-        }
-        .buttonStyle(PulsePress())
-    }
 
     // MARK: - Week data (filled by loadData)
 
@@ -883,84 +805,6 @@ struct PulseDashboardView: View {
     //
     // One consolidated card: the most urgent warning, plus up to two nudges.
     // (The old "Complete your Health Journey" banner is gone from Home.)
-    @ViewBuilder
-    private var healthSummaryEntry: some View {
-        if let profile = ProfileStore.current(context: modelContext), profile.healthJourneyCompleted {
-            let report = HealthContraindicationEngine.generate(for: profile)
-            let topWarning = report.allWarnings.sorted(by: { $0.severity > $1.severity }).first
-            let nudges = HealthNudgeEngine.generate(profile: profile, context: modelContext)
-            let visibleNudges = Array(nudges.prefix(2))
-            let extraCount = nudges.count - visibleNudges.count
-            let accentColor: Color = {
-                switch topWarning?.severity {
-                case .critical: return Pulse.critical
-                case .warning:  return Pulse.warning
-                case .caution:  return Pulse.warning
-                default:        return Pulse.ai
-                }
-            }()
-
-            if !report.isEmpty || !visibleNudges.isEmpty {
-                VStack(spacing: 0) {
-                    Button {
-                        showHealthProfileSummary = true
-                    } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: "heart.text.clipboard")
-                                .font(.pulse(size: 16, weight: .semibold))
-                                .foregroundColor(accentColor)
-                                .frame(width: 36, height: 36)
-                                .background(accentColor.opacity(0.12))
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Health")
-                                    .font(.pulse(size: 15, weight: .bold))
-                                    .foregroundColor(Pulse.textPrimary)
-                                Text(topWarning.map { $0.title } ?? Tr.f("%lld personalized rules active", report.totalCount))
-                                    .font(.pulse(.caption))
-                                    .foregroundColor(Pulse.textSecondary)
-                                    .lineLimit(2)
-                            }
-
-                            Spacer()
-
-                            Image(systemName: "chevron.right")
-                                .font(.pulse(size: 13, weight: .bold))
-                                .foregroundColor(Pulse.textTertiary)
-                        }
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-
-                    if !visibleNudges.isEmpty {
-                        Divider().padding(.vertical, 8)
-                        VStack(spacing: 8) {
-                            ForEach(visibleNudges) { nudge in
-                                nudgeCard(nudge)
-                            }
-                            if extraCount > 0 {
-                                Button {
-                                    selectedTab = 3 // Health tab
-                                } label: {
-                                    HStack {
-                                        Text("+\(extraCount) more insight\(extraCount == 1 ? "" : "s")")
-                                            .font(.pulse(.caption))
-                                            .foregroundColor(Pulse.aiText)
-                                        Spacer()
-                                    }
-                                    .frame(minHeight: 44)
-                                    .contentShape(Rectangle())
-                                }
-                            }
-                        }
-                    }
-                }
-                .pulseCard(tint: accentColor, radius: 24, padding: 14)
-            }
-        }
-    }
 
     private func nudgeCard(_ nudge: HealthNudgeEngine.Nudge) -> some View {
         let accentColor = nudgeColor(nudge.priority)
@@ -1256,19 +1100,7 @@ struct PulseDashboardView: View {
             // workout days. Rest days never break it. The current week counts
             // once its goal is hit, and never breaks the streak before then.
             let planned = max(1, viewModel.thisWeekPossibleSessions)
-            func workoutDays(from start: Date) -> Int {
-                var n = 0
-                for i in 0..<7 {
-                    guard let d = streakCalendar.date(byAdding: .day, value: i, to: start) else { continue }
-                    if completed.contains(where: { streakCalendar.isDate($0.date, inSameDayAs: d) }) { n += 1 }
-                }
-                return n
-            }
-            var weeks = workoutDays(from: monday) >= planned ? 1 : 0
-            for back in 1...26 {
-                guard let start = streakCalendar.date(byAdding: .day, value: -7 * back, to: monday) else { break }
-                if workoutDays(from: start) >= planned { weeks += 1 } else { break }
-            }
+            let weeks = WeekStreak.compute(dates: completed.map { $0.date }, planned: planned, calendar: streakCalendar)
             weeklyStreak = weeks
         }
     }

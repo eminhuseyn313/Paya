@@ -11,10 +11,14 @@ struct PStatusRow: View {
     let sub: String
     var chip: String? = nil
     var chipGood: Bool = true
-    var action: () -> Void = {}
+    /// nil = purely informational row: no chevron, not tappable.
+    var action: (() -> Void)? = nil
 
     var body: some View {
-        Button(action: action) {
+        if let action { Button(action: action) { content }.buttonStyle(.plain) } else { content }
+    }
+
+    private var content: some View {
             HStack(spacing: 12) {
                 Image(systemName: icon)
                     .font(.pulse(size: 17, weight: .semibold))
@@ -40,7 +44,7 @@ struct PStatusRow: View {
                         .padding(.horizontal, 10).padding(.vertical, 4)
                         .background((chipGood ? Pulse.positive : Pulse.warning).opacity(0.14))
                         .clipShape(Capsule())
-                } else {
+                } else if action != nil {
                     Image(systemName: "chevron.right")
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
@@ -48,8 +52,6 @@ struct PStatusRow: View {
             }
             .frame(minHeight: 56)
             .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 }
 

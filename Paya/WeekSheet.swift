@@ -8,6 +8,7 @@ struct WeekSheet: View {
     @Environment(AppState.self) private var appState
     @State private var week = DayTotals.Week()
     @State private var showRecap = false
+    @State private var detail: WeekDetail?
 
     private var headline: String {
         if week.plannedWorkouts > 0 && week.workouts >= week.plannedWorkouts { return Tr.t("A strong training week") }
@@ -49,18 +50,22 @@ struct WeekSheet: View {
                     VStack(spacing: 0) {
                         PStatusRow(icon: "dumbbell.fill", tint: Pulse.energy,
                                    title: Tr.f("%lld of %lld workouts", week.workouts, max(week.plannedWorkouts, week.workouts)),
-                                   sub: Tr.t("Counted once, duplicates removed"), chip: week.workouts >= week.plannedWorkouts && week.plannedWorkouts > 0 ? Tr.t("Done") : nil)
+                                   sub: Tr.t("Counted once, duplicates removed"), chip: week.workouts >= week.plannedWorkouts && week.plannedWorkouts > 0 ? Tr.t("Done") : nil,
+                                   action: { detail = .workouts })
                         Divider().overlay(Color.white.opacity(0.06))
-                        PStatusRow(icon: "scalemass.fill", tint: Pulse.nutrition, title: tons(week.volumeKg), sub: volumeSub)
+                        PStatusRow(icon: "scalemass.fill", tint: Pulse.nutrition, title: tons(week.volumeKg), sub: volumeSub,
+                                   action: { detail = .workouts })
                         Divider().overlay(Color.white.opacity(0.06))
                         PStatusRow(icon: "fork.knife", tint: Pulse.nutrition,
                                    title: Tr.f("Protein goal on %lld of %lld days", week.proteinDays, week.loggedFoodDays),
-                                   sub: Tr.t("Days with food logged"))
+                                   sub: Tr.t("Days with food logged"),
+                                   action: { detail = .protein })
                         Divider().overlay(Color.white.opacity(0.06))
                         PStatusRow(icon: "moon.stars.fill", tint: Pulse.recovery,
                                    title: week.avgSleepHours.map { Tr.f("%@ average sleep", DurationText.hm($0)) } ?? Tr.t("No sleep data yet"),
                                    sub: week.avgSleepHours.map { $0 >= 7 ? Tr.t("At or above 7 hours") : Tr.t("Below 7 hours") } ?? Tr.t("Wear your watch tonight"),
-                                   chip: (week.avgSleepHours ?? 0) >= 7 ? Tr.t("Good") : nil, chipGood: true)
+                                   chip: (week.avgSleepHours ?? 0) >= 7 ? Tr.t("Good") : nil, chipGood: true,
+                                   action: { detail = .sleep })
                     }
                     .padding(.horizontal, 16).padding(.vertical, 4)
                     .pulseSurface(padding: 0)
@@ -94,6 +99,7 @@ struct WeekSheet: View {
                     Button(Tr.t("Close")) { dismiss() }.frame(minHeight: 44)
                 }
             }
+            .sheet(item: $detail) { WeekDetailSheet(kind: $0) }
             .sheet(isPresented: $showRecap) {
                 WeeklyHealthRecapView(history: BiometricStore.shared.history, workouts: week.workouts)
             }
@@ -102,6 +108,48 @@ struct WeekSheet: View {
             week = DayTotals.week(context: modelContext,
                                   proteinTarget: appState.profile.proteinTargetG,
                                   plannedPerWeek: max(1, TrainingDayStore.all(context: modelContext).count))
+        }
+        .presentationDetents([.large])
+    }
+}
+
+enum WeekDetail: String, Identifiable {
+    case workouts, protein, sleep
+    var id: String { rawValue }
+}
+
+/// Where a Həftən row leads: the real list behind the number.
+struct WeekDetailSheet: View {
+    let kind: WeekDetail
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+    @State private var nutrition = NutritionViewModel()
+
+    private var title: String {
+        switch kind {
+        case .workouts: return Tr.t("Workouts")
+        case .protein: return Tr.t("Protein")
+        case .sleep: return Tr.t("Sleep")
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: Pulse.homeGap) {
+                    switch kind {
+                    case .workouts: SessionHistoryCardV2()
+                    case .protein: NutritionWeekCard(vm: nutrition, modelContext: modelContext)
+                    case .sleep: SleepHypnogramCard()
+                    }
+                }
+                .padding(16)
+            }
+            .background(Pulse.canvasFallback.ignoresSafeArea())
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() }.frame(minHeight: 44) } }
+            .task { nutrition.load(context: modelContext) }
         }
         .presentationDetents([.large])
     }

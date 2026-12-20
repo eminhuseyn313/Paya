@@ -115,9 +115,11 @@ struct DailyCheckInView: View {
                             Text("Yesterday's behaviors")
                                 .font(.pulse(size: 15, weight: .semibold))
                             Spacer()
-                            Text("\(selectedBehaviors.count) tagged")
-                                .font(.pulse(.caption))
-                                .foregroundColor(Pulse.textTertiary)
+                            if !selectedBehaviors.isEmpty {
+                                Text(verbatim: Tr.f("%lld tagged", selectedBehaviors.count))
+                                    .font(.pulse(size: 13))
+                                    .foregroundColor(Pulse.textSecondary)
+                            }
                         }
 
                         Text("What did you do yesterday? This helps Paya learn what helps your recovery.")

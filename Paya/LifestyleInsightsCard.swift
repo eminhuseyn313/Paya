@@ -128,9 +128,36 @@ struct LifestyleInsightsSheet: View {
                 VStack(spacing: 14) {
                     if let s = store.snapshot {
                         scores(s)
-                        ForEach(order(s.insights)) { ins in
+                        // Only findings that passed the bar get a card. Everything still collecting
+                        // data is one row; sources and method sit behind "How it works".
+                        ForEach(order(s.insights).filter { if case .surfaced = $0.state { return true } else { return false } }) { ins in
                             InsightCard(insight: ins, snapshot: s, started: $started)
                         }
+                        let waiting = s.insights.filter { if case .collecting = $0.state { return true } else { return false } }.count
+                        if waiting > 0 {
+                            HStack(spacing: 12) {
+                                Image(systemName: "hourglass").foregroundColor(Pulse.textSecondary)
+                                Text(verbatim: Tr.f("%lld studies in progress", waiting))
+                                    .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                Spacer()
+                            }
+                            .frame(minHeight: 44)
+                            .pulseSurface()
+                        }
+                        DisclosureGroup {
+                            VStack(alignment: .leading, spacing: 8) {
+                                ForEach(s.insights) { ins in
+                                    Text(verbatim: Tr.f("Association, not cause. Source: %@", ins.kind.source))
+                                        .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                            .padding(.top, 6)
+                        } label: {
+                            Text(verbatim: Tr.t("How it works and sources"))
+                                .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                        }
+                        .pulseSurface()
                     } else {
                         ProgressView().padding(.top, 40)
                     }
@@ -323,18 +350,13 @@ private struct InsightCard: View {
                     Text(verbatim: d).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(verbatim: Tr.f("%@ · %lld days or sessions compared", insight.confidence ?? Tr.t("Early signal"), insight.n))
-                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                Text(verbatim: Tr.f("Based on %lld days or sessions", insight.n))
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
                 if let a = insight.action { actionBlock(a) }
             }
 
             if insight.kind == .alcohol { drinkLogger }
 
-            Text(verbatim: insight.caveat).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: Tr.f("Association, not cause. Source: %@", insight.kind.source))
-                .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .payaCard(padding: 14)

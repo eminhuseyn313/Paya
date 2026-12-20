@@ -3673,7 +3673,19 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld etiketlənib"
+            "value" : "%lld seçildi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld seçildi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрано: %lld"
           }
         }
       }
@@ -109471,6 +109483,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Когда %1$@ выше, %2$@ обычно %3$@ %4$@. Стоит наблюдать — по данным за %5$lld дн."
+          }
+        }
+      }
+    },
+    "%lld studies in progress" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazırlanır · %lld araşdırma"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazırlanıyor · %lld araştırma"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В работе: %lld исследований"
+          }
+        }
+      }
+    },
+    "Based on %lld days or sessions" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld günə və ya məşqə əsasən"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gün veya antrenmana dayanıyor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По данным за %lld дн. или тренировок"
+          }
+        }
+      }
+    },
+    "How it works and sources" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necə işləyir və mənbələr"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nasıl çalışır ve kaynaklar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как это работает и источники"
           }
         }
       }

@@ -30,7 +30,7 @@ enum DayTotals {
         )
         for s in (try? context.fetch(sDesc)) ?? [] {
             let vol = s.exercises.reduce(0.0) { acc, e in
-                acc + e.sets.filter { $0.isCompleted && !$0.isWarmUp }.reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                acc + e.sets.filter { $0.isCompleted && !$0.isWarmUp && !SetOutlierGuard.implausible(weightKg: $0.weightKg, exerciseName: e.exerciseName) }.reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
             }
             if s.date >= interval.start { w.workouts += 1; w.volumeKg += vol } else { w.lastWeekVolumeKg += vol }
         }
@@ -48,5 +48,29 @@ enum DayTotals {
         w.sleepNights = nights.count
         if !nights.isEmpty { w.avgSleepHours = nights.compactMap(\.sleepHours).reduce(0, +) / Double(nights.count) }
         return w
+    }
+}
+
+
+/// The ONE weekly-streak rule used by Home, the finish screen and every share card:
+/// consecutive weeks that reached the planned number of workout days. The current week
+/// counts once its goal is hit and never breaks the streak before then.
+enum WeekStreak {
+    static func compute(dates: [Date], planned: Int, calendar: Calendar = .current, now: Date = Date()) -> Int {
+        let need = max(1, planned)
+        let days = Set(dates.map { calendar.startOfDay(for: $0) })
+        func trainedDays(from start: Date) -> Int {
+            (0..<7).reduce(0) { n, i in
+                guard let d = calendar.date(byAdding: .day, value: i, to: start) else { return n }
+                return days.contains(calendar.startOfDay(for: d)) ? n + 1 : n
+            }
+        }
+        guard let thisWeek = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return 0 }
+        var weeks = trainedDays(from: thisWeek) >= need ? 1 : 0
+        for back in 1...104 {
+            guard let start = calendar.date(byAdding: .day, value: -7 * back, to: thisWeek) else { break }
+            if trainedDays(from: start) >= need { weeks += 1 } else { break }
+        }
+        return weeks
     }
 }

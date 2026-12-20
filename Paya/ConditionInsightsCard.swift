@@ -67,7 +67,7 @@ struct ConditionInsightsCard: View {
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                         if let c = h.confidence {
-                            Text(verbatim: c + (h.stat.map { " - " + $0 } ?? ""))
+                            Text(verbatim: c)
                                 .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                                 .multilineTextAlignment(.leading)
                         }
@@ -116,8 +116,21 @@ struct ConditionInsightsSheet: View {
             ScrollView {
                 VStack(spacing: 14) {
                     if let s = store.snapshot {
+                        // Findings only; anything still collecting data is a single row (brief rule 7).
                         ForEach(CIKind.allCases) { kind in
-                            section(kind, items: s.items(for: kind))
+                            let ready = s.items(for: kind).filter { if case .collecting = $0.status { return false } else { return true } }
+                            if !ready.isEmpty || kind == .illness { section(kind, items: ready) }
+                        }
+                        let waiting = CIKind.allCases.flatMap { s.items(for: $0) }.filter { if case .collecting = $0.status { return true } else { return false } }.count
+                        if waiting > 0 {
+                            HStack(spacing: 12) {
+                                Image(systemName: "hourglass").foregroundColor(Pulse.textSecondary)
+                                Text(verbatim: Tr.f("%lld studies in progress", waiting))
+                                    .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                Spacer()
+                            }
+                            .frame(minHeight: 44)
+                            .pulseSurface()
                         }
                     } else {
                         ProgressView().padding(.top, 40)
@@ -193,17 +206,6 @@ struct ConditionInsightsSheet: View {
                             .padding(.horizontal, 8).padding(.vertical, 3)
                             .background(Pulse.ai.opacity(0.14)).clipShape(Capsule())
                     }
-                    if let s = item.stat {
-                        Text(verbatim: s).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                if let c = item.caveat {
-                    Text(verbatim: c).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let c = item.citation {
-                    Text(verbatim: c).font(.pulse(.caption).italic()).foregroundColor(Pulse.textTertiary)
                 }
             }
         }

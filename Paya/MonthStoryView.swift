@@ -54,7 +54,13 @@ struct MonthStoryData {
 
         // Strongest moment: heaviest single set of the month, and how much it beat the earlier best.
         var top: (String, Double)? = nil
+        // Earlier best per lift, so a typo (353 kg for 35.3) is never the "strongest moment".
+        var earlierBest: [String: Double] = [:]
+        for s in done where s.date < monthStart { for ex in s.exercises {
+            for st in ex.sets where st.isCompleted && !st.isWarmUp { earlierBest[ex.exerciseName] = max(earlierBest[ex.exerciseName] ?? 0, st.weightKg) }
+        } }
         for s in mine { for ex in s.exercises { for st in ex.sets where st.isCompleted && !st.isWarmUp && st.weightKg > 0 {
+            if SetOutlierGuard.check(weightKg: st.weightKg, exerciseName: ex.exerciseName, previousBestKg: earlierBest[ex.exerciseName]) != nil { continue }
             if top == nil || st.weightKg > top!.1 { top = (ex.exerciseName, st.weightKg) }
         } } }
         if let top {

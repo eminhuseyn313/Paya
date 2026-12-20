@@ -521,3 +521,11 @@ Not done: set-target and progress/missed-day copy variants (strings exist in Ada
 - Built: next-exercise preview (live workout); post-workout PR guard; Home "More for today" removed and every card given a home; Progress cut to 4 tabs; Body measurements moved to Health; "Bağla" top right on 13 more sheets; check-in headline; greeting by clock; duration instead of end clock; no r= in delayed-effect text; food names in TR and RU.
 - Share after workout and library (muscle cards + body map) were already wired.
 - Gaps: see BRIEF_AUDIT.md (single DailySummary/TodayCall types, component renames, Cihazlar as sheet, items 11–16, 21–23, 31–32, 38).
+
+## Round 36 — owner's phone test
+- Week sheet rows now open something (workouts and volume → session history, protein → week of protein, sleep → sleep nights). PStatusRow shows a chevron only when it has an action; rows without one are plain.
+- Chevron audit: 101 chevrons checked; all but 5 sit inside a button/link; the 5 are rows whose parent is a button (history row, library row, activity row, old dashboard) or a label with a flag.
+- Home: removed dead code for "More for today", coach card, flare card, health entry, next-action card. Lift gain line ("+318 kg this month") and Month story now skip typo sets; weekly volume skips impossible sets. Typos still in the data are fixed once through the fix card on İrəliləyiş › Qüvvə.
+- One weekly-streak rule (WeekStreak) for Home, finish screen and every share card.
+- Sleep & lifestyle and Condition insights: only findings shown, "N studies in progress" row, no n= / rho / caveat on cards, sources behind "How it works".
+- Check-in: "tagged" counter hidden at 0.

@@ -619,11 +619,14 @@ enum AdaptiveProgress {
             return Tr.f("You did %lld workouts this month.", thisMonth.count)
         }
         // Best lift change: top working weight (or estimated max for advanced) this month vs last month.
-        func best(_ list: [TrainingSession]) -> [String: Double] {
+        func best(_ list: [TrainingSession], reference: [String: Double] = [:]) -> [String: Double] {
             var out: [String: Double] = [:]
             for s in list {
                 for e in s.exercises {
                     for st in e.sets where st.isCompleted && !st.isWarmUp && st.weightKg > 0 && st.reps > 0 {
+                        // Typos (353 kg instead of 35.3) never count as progress.
+                        if SetOutlierGuard.check(weightKg: st.weightKg, exerciseName: e.exerciseName,
+                                                 previousBestKg: reference[e.exerciseName]) != nil { continue }
                         let v = level == .advanced ? st.weightKg * (1 + Double(min(st.reps, 12)) / 30) : st.weightKg
                         out[e.exerciseName] = max(out[e.exerciseName] ?? 0, v)
                     }
@@ -631,7 +634,8 @@ enum AdaptiveProgress {
             }
             return out
         }
-        let cur = best(thisMonth), prev = best(sessions.filter { $0.date < monthStart })
+        let prev = best(sessions.filter { $0.date < monthStart })
+        let cur = best(thisMonth, reference: prev)
         var top: (String, Double, Double)? = nil
         for (name, v) in cur {
             guard let p = prev[name], v - p >= 1 else { continue }

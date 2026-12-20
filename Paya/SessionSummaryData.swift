@@ -104,15 +104,7 @@ struct SessionSummaryData {
         let key = weekKey(session.date)
         d.weekOrdinal = max(1, all.filter { weekKey($0.date) == key && $0.date <= session.date }.count)
         d.weekTarget = max(1, profile.trainingDays.isEmpty ? 3 : profile.trainingDays.count)
-        let weeks = Set(all.map { weekKey($0.date) })
-        var streak = 0
-        var probe = session.date
-        while weeks.contains(weekKey(probe)) {
-            streak += 1
-            guard let prev = cal.date(byAdding: .weekOfYear, value: -1, to: probe) else { break }
-            probe = prev
-        }
-        d.weekStreak = streak
+        d.weekStreak = WeekStreak.compute(dates: all.map { $0.date }, planned: max(1, profile.trainingDays.isEmpty ? 3 : profile.trainingDays.count), calendar: cal, now: session.date)
 
         // What's next (only right after finishing, never when re-reading old sessions).
         if includeNext {

@@ -27,4 +27,12 @@ enum SetOutlierGuard {
         let plausible = tenth > 0 && (prev == 0 || tenth <= prev * 2)
         return Finding(weightKg: weightKg, suggestionKg: plausible ? tenth : nil)
     }
+
+    /// True when a stored set is impossible on its own (no history needed): used to keep typos out of totals.
+    static func implausible(weightKg: Double, exerciseName: String) -> Bool {
+        guard weightKg > 0 else { return false }
+        let name = exerciseName.lowercased()
+        let isIsolation = isolationWords.contains { name.contains($0) }
+        return (isIsolation && weightKg > 300) || weightKg > 600
+    }
 }
