@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import Charts
 
 // MARK: - Exercise Info Sheet
 
@@ -14,6 +15,8 @@ struct ExerciseInfoSheet: View {
     @State private var prReps: Int? = nil
     @State private var prDate: Date? = nil
     @State private var sessionCount: Int = 0
+    @State private var recentTops: [(date: Date, kg: Double)] = []
+    @State private var lastNote: String = ""
 
     var body: some View {
         NavigationStack {
@@ -161,6 +164,28 @@ struct ExerciseInfoSheet: View {
                             .padding(12)
                             .background(Pulse.warning.opacity(0.07))
                             .clipShape(RoundedRectangle(cornerRadius: 10))
+                        }
+                    }
+
+                    // Last 5 sessions: top working weight per session
+                    if recentTops.count >= 2 {
+                        InfoSection(title: "Last 5 sessions") {
+                            Chart(Array(recentTops.enumerated()), id: \.offset) { _, p in
+                                LineMark(x: .value("Date", p.date), y: .value("kg", p.kg))
+                                    .foregroundStyle(sessionColor)
+                                PointMark(x: .value("Date", p.date), y: .value("kg", p.kg))
+                                    .foregroundStyle(sessionColor)
+                            }
+                            .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) }
+                            .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) }
+                            .frame(height: 110)
+                            .payaCard(padding: 12)
+                        }
+                    }
+                    if !lastNote.isEmpty {
+                        InfoSection(title: "Your note") {
+                            Text(verbatim: lastNote).font(.pulse(.bodySm)).foregroundColor(Pulse.textSecondary)
+                                .frame(maxWidth: .infinity, alignment: .leading).payaCard(padding: 12)
                         }
                     }
 
@@ -315,11 +340,20 @@ struct ExerciseInfoSheet: View {
         var bestReps = 0
         var bestDate = Date.distantPast
         var count = 0
+        var tops: [(date: Date, kg: Double)] = []
+        var note = ""
 
         for session in sessions {
             for log in session.exercises where TrainViewModel.normalizeExerciseName(log.exerciseName) == TrainViewModel.normalizeExerciseName(name) {
                 count += 1
+                if tops.count < 5, let top = log.sets.filter({ $0.isCompleted && !$0.isWarmUp && $0.weightKg > 0 }).map(\.weightKg).max(),
+                   SetOutlierGuard.check(weightKg: top, exerciseName: name, previousBestKg: nil) == nil {
+                    tops.append((session.date, top))
+                }
+                if note.isEmpty, !log.note.isEmpty { note = log.note }
                 for set in log.sets where set.isCompleted {
+                    // A mistyped weight is never "your record".
+                    if SetOutlierGuard.check(weightKg: set.weightKg, exerciseName: name, previousBestKg: nil) != nil { continue }
                     if set.weightKg > bestWeight || (set.weightKg == bestWeight && set.reps > bestReps) {
                         bestWeight = set.weightKg
                         bestReps = set.reps
@@ -330,6 +364,8 @@ struct ExerciseInfoSheet: View {
         }
 
         sessionCount = count
+        recentTops = tops.reversed()
+        lastNote = note
         if bestWeight > 0 || bestReps > 0 {
             prWeight = bestWeight
             prReps = bestReps
