@@ -52,8 +52,8 @@ struct ReadinessDetailView: View {
                         .font(.pulse(size: 17, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                 }
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                         .foregroundColor(Pulse.textSecondary)
                 }
             }

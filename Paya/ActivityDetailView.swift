@@ -87,7 +87,7 @@ struct ActivityDetailView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }.fontWeight(.semibold)
+                    Button(Tr.t("Close")) { dismiss() }.fontWeight(.semibold)
                 }
             }
         }
@@ -409,7 +409,7 @@ struct ActivityShareSheet: View {
                 Spacer()
             }
             .background(Pulse.canvas.ignoresSafeArea())
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } } }
         }
         .preferredColorScheme(.dark)
     }

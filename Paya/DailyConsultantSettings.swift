@@ -229,7 +229,7 @@ struct DailyConsultantExplainerSheet: View {
             }
             .background(Pulse.canvasFallback.ignoresSafeArea())
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button("Close") { dismiss() }.frame(minHeight: 44)
                 }
             }

@@ -541,7 +541,9 @@ enum ConditionEngines {
             return CIPart(fallback: baseDays < illnessBaselineNeed
                           ? collecting(.illness, have: baseDays, need: illnessBaselineNeed, unit: Tr.t("days with wearable data"))
                           : CIItem(id: "ill.nodata", kind: .illness, status: .info,
-                                   headline: Tr.t("No fresh wearable data from the last 2 days, so Paya cannot compare today with your normal.")))
+                                   headline: (max(0, n - 2)..<n).contains(where: { signalCount($0) >= 1 })
+                                       ? Tr.t("Your device sent only some readings in the last 2 days. Paya needs 3 of 4 (resting heart rate, heart recovery, breathing, temperature) to compare today with your normal.")
+                                       : Tr.t("No fresh wearable data from the last 2 days, so Paya cannot compare today with your normal.")))
         }
         let base = (max(0, t - 28)..<t).filter { !d[$0].illness }
         func z(_ get: (CIDay) -> Double?, floor: Double) -> (z: Double, delta: Double, have: Int)? {

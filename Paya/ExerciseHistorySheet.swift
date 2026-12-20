@@ -51,7 +51,7 @@ struct ExerciseHistorySheet: View {
             .background(Pulse.canvasFallback.ignoresSafeArea())
             .navigationTitle(exerciseName)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(Tr.t("Close")) { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
         .task { load() }

@@ -98,8 +98,8 @@ struct FlareRiskDetailView: View {
             .navigationTitle("Flare Risk")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
         }

@@ -289,7 +289,7 @@ struct ExerciseInfoSheet: View {
                         .foregroundColor(Pulse.textPrimary)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Close")) { dismiss() }
                         .foregroundColor(Pulse.textSecondary)
                 }
             }
@@ -2149,12 +2149,23 @@ struct LiveSetView: View {
                                 .contentShape(Rectangle())
                         }
                         .accessibilityLabel("Why this weight?")
-                        .popover(isPresented: $showWhy) {
-                            Text(verbatim: reason ?? "")
-                                .font(.pulse(.bodySm))
-                                .padding(16)
-                                .frame(width: 280, alignment: .leading)
-                                .presentationCompactAdaptation(.popover)
+                        .sheet(isPresented: $showWhy) {
+                            NavigationStack {
+                                ScrollView {
+                                    Text(verbatim: reason ?? "")
+                                        .font(.pulse(.bodySm))
+                                        .padding(20)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                }
+                                .navigationTitle(Tr.t("Why this weight?"))
+                                .navigationBarTitleDisplayMode(.inline)
+                                .toolbar {
+                                    ToolbarItem(placement: .topBarTrailing) {
+                                        Button(Tr.t("Close")) { showWhy = false }
+                                    }
+                                }
+                            }
+                            .presentationDetents([.medium])
                         }
                     }
                     Spacer(minLength: 0)
@@ -2542,7 +2553,7 @@ struct ExerciseMoreSheet: View {
             .background(Pulse.canvasFallback.ignoresSafeArea())
             .navigationTitle(Text(verbatim: exercise.name))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } } }
             .sheet(isPresented: $showInfo) {
                 ExerciseInfoSheet(exercise: exercise, sessionColor: sessionColor)
             }

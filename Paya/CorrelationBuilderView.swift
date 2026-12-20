@@ -79,8 +79,7 @@ struct CorrelationBuilderView: View {
                     .payaCard(padding: 14)
 
                     if isLoading {
-                        SwiftUI.ProgressView()
-                            .padding(.top, 40)
+                        TimedSpinner(message: Tr.t("Still gathering your data. This pair needs about 8 days."))
                     } else {
                         resultCard
                     }
@@ -92,8 +91,8 @@ struct CorrelationBuilderView: View {
             .navigationTitle("Build a Correlation")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
         }

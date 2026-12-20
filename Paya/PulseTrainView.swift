@@ -522,7 +522,7 @@ struct PulseTrainView: View {
                         .background(Pulse.canvasFallback.ignoresSafeArea())
                         .navigationTitle("Plan & Coach")
                         .navigationBarTitleDisplayMode(.inline)
-                        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { showPlanSheet = false } } }
+                        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { showPlanSheet = false } } }
                     }
                     .presentationDetents([.large])
                 }

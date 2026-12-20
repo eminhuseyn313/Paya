@@ -153,7 +153,7 @@ struct LiftCollectionSheet: View {
             .background(Pulse.canvasFallback.ignoresSafeArea())
             .navigationTitle(Tr.f("Collection %lld of %lld", have.count, LiftEquivalentEngine.ladder.count))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(Tr.t("Close")) { dismiss() } } }
         }
     }
 }

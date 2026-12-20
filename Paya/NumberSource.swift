@@ -45,3 +45,28 @@ extension View {
         modifier(NumberSourceModifier(info: NumberSourceInfo(title: title, source: source, updated: updated, meaning: meaning)))
     }
 }
+
+/// A spinner that never spins forever: after 2 seconds it becomes a plain message.
+struct TimedSpinner: View {
+    var message: String = Tr.t("Nothing to show yet. Check back after a few more days of data.")
+    @State private var timedOut = false
+
+    var body: some View {
+        Group {
+            if timedOut {
+                Text(verbatim: message)
+                    .font(.pulse(size: 15))
+                    .foregroundColor(Pulse.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+            } else {
+                ProgressView()
+            }
+        }
+        .padding(.top, 40)
+        .task {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            timedOut = true
+        }
+    }
+}

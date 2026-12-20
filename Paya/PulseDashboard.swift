@@ -565,14 +565,23 @@ struct PulseDashboardView: View {
         let calories = viewModel.todaysNutrition?.totalCalories ?? 0
         let calorieTarget = viewModel.todaysNutrition?.calorieTarget
             ?? (appState.isTrainingDay ? appState.profile.trainingDayCalories : appState.profile.restDayCalories)
+        // "Usual" = average of the last 14 days, excluding today (needs 4+ days).
+        let past = BiometricStore.shared.history
+            .filter { !Calendar.current.isDateInToday($0.date) }
+            .sorted { $0.date > $1.date }
+            .prefix(14)
+        let sleeps = past.compactMap { $0.sleepHours }.filter { $0 > 0 }
+        let stepsList = past.compactMap { $0.steps }.filter { $0 > 0 }
+        let sleepUsual: Double? = sleeps.count >= 4 ? sleeps.reduce(0, +) / Double(sleeps.count) : nil
+        let stepsUsual: Int? = stepsList.count >= 4 ? stepsList.reduce(0, +) / stepsList.count : nil
         return HomeStatusRows(
             sleepHours: viewModel.appleHealthSleep,
-            sleepNormalHours: nil,
+            sleepNormalHours: sleepUsual,
             protein: protein,
             proteinTarget: Double(proteinTarget),
             caloriesLeft: calorieTarget > 0 ? Int(Double(calorieTarget) - calories) : nil,
             steps: viewModel.appleHealthSteps,
-            stepsNormal: nil,
+            stepsNormal: stepsUsual,
             onSleep: { selectedTab = 3 },
             onFood: { selectedTab = 2 },
             onSteps: { selectedTab = 3 }
@@ -689,7 +698,9 @@ struct PulseDashboardView: View {
 
     private var unreadNotificationCount: Int {
         guard let profileId = appState.currentProfileId else { return 0 }
-        return notificationRecords.filter { $0.profileId == profileId && $0.readAt == nil }.count
+        // Only recent alerts light the dot; anything older than 3 days is stale.
+        let cutoff = Calendar.current.date(byAdding: .day, value: -3, to: .now) ?? .now
+        return notificationRecords.filter { $0.profileId == profileId && $0.readAt == nil && $0.createdAt >= cutoff }.count
     }
 
     // MARK: - Health Summary Entry

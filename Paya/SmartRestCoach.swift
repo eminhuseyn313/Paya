@@ -310,7 +310,7 @@ struct SmartRestInfoSheet: View {
             }
             .navigationTitle("How is this measured?")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
     }

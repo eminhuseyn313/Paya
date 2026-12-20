@@ -64,7 +64,7 @@ struct ProgramCheckupView: View {
                         .accessibilityLabel(Tr.t("How this works"))
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
             .sheet(isPresented: $showInfo) { CheckupInfoSheet() }
@@ -255,7 +255,7 @@ struct CheckupInfoSheet: View {
             }
             .navigationTitle(Tr.t("How this works"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } } }
         }
     }
 }

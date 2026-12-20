@@ -102,7 +102,7 @@ struct WeeklyVolumeTrendCard: View {
                 .cornerRadius(4)
             }
             .chartYAxis {
-                AxisMarks(position: .leading) { value in
+                AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
                     AxisValueLabel {
                         if let v = value.as(Double.self) {
                             Text(formatAxisValue(v))
@@ -113,12 +113,13 @@ struct WeeklyVolumeTrendCard: View {
                 }
             }
             .chartXAxis {
-                AxisMarks { value in
-                    AxisValueLabel()
+                AxisMarks(values: .automatic(desiredCount: 4)) { value in
+                    AxisValueLabel(collisionResolution: .automatic)
                         .font(.pulse(.caption))
                 }
             }
-            .frame(height: 140)
+            .chartPlotStyle { $0.padding(.top, 6) }
+            .frame(height: 150)
 
             if metric == .volume {
                 HStack {

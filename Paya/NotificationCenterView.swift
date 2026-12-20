@@ -57,19 +57,31 @@ struct NotificationCenterView: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
+            .onAppear {
+                // Old alerts clean themselves up: anything over 14 days goes,
+                // everything seen here counts as read.
+                let cutoff = Calendar.current.date(byAdding: .day, value: -14, to: .now) ?? .now
+                for r in records where r.createdAt < cutoff {
+                    try? NotificationCenterStore.delete(r, context: modelContext)
+                }
+                try? NotificationCenterStore.markAllRead(profileId: profileId, context: modelContext)
+            }
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text("Notifications")
                         .font(.pulse(size: 17, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Mark all read") {
-                        try? NotificationCenterStore.markAllRead(profileId: profileId, context: modelContext)
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(Tr.t("Clear all")) {
+                        for r in records { try? NotificationCenterStore.delete(r, context: modelContext) }
                     }
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.hydrationText)
-                    .disabled(records.allSatisfy { $0.readAt != nil })
+                    .disabled(records.isEmpty)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
         }

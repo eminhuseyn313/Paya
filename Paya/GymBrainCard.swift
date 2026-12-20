@@ -113,7 +113,7 @@ struct GymBrainDetailSheet: View {
                         plateauSection(s)
                         painSection(s)
                     } else {
-                        ProgressView().padding(.top, 40)
+                        TimedSpinner()
                     }
                     Text("These are patterns in your own data. They show association, not proof of cause.")
                         .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)

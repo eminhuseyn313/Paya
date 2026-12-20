@@ -55,7 +55,7 @@ struct DiagnosticsView: View {
             }
             .navigationTitle("Diagnostics")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(Tr.t("Close")) { dismiss() } } }
             .onAppear { prepare() }
         }
     }

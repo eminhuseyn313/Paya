@@ -193,7 +193,7 @@ struct ExerciseDetailView: View {
                         .lineLimit(1)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Close")) { dismiss() }
                         .foregroundColor(Pulse.textSecondary)
                 }
             }

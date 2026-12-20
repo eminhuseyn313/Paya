@@ -118,11 +118,12 @@ struct TrimpTimelineCard: View {
                         .cornerRadius(3)
                     }
                 }
-                .frame(height: 78)
+                .chartPlotStyle { $0.padding(.vertical, 4) }
+                .frame(height: 96)
                 .accessibilityLabel("30 day training load")
                 .accessibilityValue("\(points.count) sessions, latest TRIMP \(Int(points.last?.trimp ?? 0))")
                 .chartXAxis {
-                    AxisMarks(preset: .aligned, values: .stride(by: .day, count: 7)) { value in
+                    AxisMarks(preset: .aligned, values: .stride(by: .day, count: 10)) { value in
                         AxisGridLine()
                         AxisValueLabel {
                             if let date = value.as(Date.self) {
@@ -133,7 +134,7 @@ struct TrimpTimelineCard: View {
                     }
                 }
                 .chartYAxis {
-                    AxisMarks(preset: .aligned, position: .leading) { value in
+                    AxisMarks(preset: .aligned, position: .leading, values: .automatic(desiredCount: 3)) { value in
                         AxisGridLine()
                         AxisValueLabel {
                             if let trimp = value.as(Double.self) {
@@ -239,7 +240,10 @@ struct WeeklyLoadCard: View {
                         }
                     }
                 }
-                .frame(height: 70)
+                .chartPlotStyle { $0.padding(.top, 16) }
+                .frame(height: 100)
+                .padding(.top, 4)
+                .clipped()
                 .accessibilityLabel("Weekly training load")
                 .accessibilityValue(weeklyLoadAccessibilitySummary)
                 .chartXAxis {

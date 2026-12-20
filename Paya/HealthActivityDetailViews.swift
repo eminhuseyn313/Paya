@@ -141,7 +141,7 @@ struct EyeCareDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }.fontWeight(.semibold)
+                    Button(Tr.t("Close")) { dismiss() }.fontWeight(.semibold)
                 }
             }
         }
@@ -283,7 +283,7 @@ struct MorningLightDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }.fontWeight(.semibold)
+                    Button(Tr.t("Close")) { dismiss() }.fontWeight(.semibold)
                 }
             }
         }
@@ -358,7 +358,7 @@ struct HydrationDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }.fontWeight(.semibold)
+                    Button(Tr.t("Close")) { dismiss() }.fontWeight(.semibold)
                 }
             }
         }

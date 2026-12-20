@@ -262,8 +262,8 @@ struct PulseHealthView: View {
                         .font(.pulse(size: 17, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                 }
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { showAppleHealth = false }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { showAppleHealth = false }
                         .foregroundColor(Pulse.textSecondary)
                 }
             }

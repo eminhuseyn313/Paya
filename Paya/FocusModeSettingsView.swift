@@ -37,8 +37,8 @@ struct FocusModeSettingsView: View {
             .navigationTitle("Block Distractions")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
             #if canImport(FamilyControls)

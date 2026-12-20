@@ -44,7 +44,7 @@ struct ReadinessEmptySheet: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Pulse.canvasFallback.ignoresSafeArea())
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } } }
         }
         .presentationDetents([.medium])
     }

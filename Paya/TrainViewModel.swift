@@ -72,6 +72,7 @@ class TrainViewModel {
     }
 
     private(set) var effectiveExercises: [ExerciseDefinition] = []
+    static let maxExercisesPerSession = 8
     private(set) var fullExerciseCountBeforeQuickMode: Int? = nil
 
     /// Maps exercise name (lowercased) → average position from recent
@@ -333,6 +334,13 @@ class TrainViewModel {
             )
             let removedToday = removedTodayIds
             if !removedToday.isEmpty { effectiveExercises.removeAll { removedToday.contains($0.id) } }
+            // A session never holds repeated exercises, and never more than 8 (a 24-exercise,
+            // 76-set "day" came from merged days and duplicates).
+            var seenNames = Set<String>()
+            effectiveExercises = effectiveExercises.filter { seenNames.insert($0.name.lowercased()).inserted }
+            if effectiveExercises.count > Self.maxExercisesPerSession {
+                effectiveExercises = Array(effectiveExercises.prefix(Self.maxExercisesPerSession))
+            }
             applySupersetPreferences()
             fullExerciseCountBeforeQuickMode = nil
         }

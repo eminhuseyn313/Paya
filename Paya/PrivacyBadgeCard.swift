@@ -368,8 +368,8 @@ struct DataExportSheet: View {
             .navigationTitle("Data export")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     ShareLink(item: json, subject: Text("Paya Data Export")) {

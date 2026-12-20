@@ -130,7 +130,7 @@ struct ShareCardsSheet: View {
             .background(Pulse.canvasFallback.ignoresSafeArea())
             .navigationTitle("Share cards")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } } }
         }
         .preferredColorScheme(.dark)
     }

@@ -99,7 +99,7 @@ struct SessionShareSheet: View {
             .navigationTitle("Share workout")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } }
             }
         }
         .preferredColorScheme(.dark)

@@ -133,7 +133,7 @@ struct SetEffortDetailSheet: View {
             }
             .navigationTitle(Text("Set effort check"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(Tr.t("Close")) { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
     }

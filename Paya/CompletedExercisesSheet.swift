@@ -132,7 +132,7 @@ struct LiveExercisesSheet: View {
             .background(Pulse.canvasFallback.ignoresSafeArea())
             .navigationTitle("Exercises")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(Tr.t("Close")) { dismiss() } } }
         }
         .presentationDetents([.large])
     }

@@ -40,7 +40,7 @@ struct TrainingCalendarSheet: View {
             .navigationTitle("Training calendar")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } }
+                ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } }
             }
             .fullScreenCover(item: $sessionToReview) { session in
                 SessionCelebrationView(session: session, mode: .review, onEdit: {

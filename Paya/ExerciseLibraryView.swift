@@ -163,7 +163,7 @@ struct ExerciseLibraryView: View {
                         .foregroundColor(Pulse.textPrimary)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Close")) { dismiss() }
                         .foregroundColor(Pulse.textSecondary)
                 }
             }

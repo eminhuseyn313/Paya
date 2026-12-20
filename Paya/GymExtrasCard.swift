@@ -100,7 +100,7 @@ struct GymExtrasDetailSheet: View {
                             section(insight)
                         }
                     } else {
-                        ProgressView().padding(.top, 40)
+                        TimedSpinner()
                     }
                     Text("These are patterns in your own data. They show association, not proof of cause, and only appear when the sample is large enough and the pattern repeats.")
                         .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)

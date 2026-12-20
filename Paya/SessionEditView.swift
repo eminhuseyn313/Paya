@@ -122,7 +122,7 @@ struct SessionEditView: View {
             .navigationTitle("Edit Session")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") {
                         try? modelContext.save()
                         dismiss()

@@ -275,6 +275,12 @@ class NutritionViewModel {
             potassiumMg: estimate?.potassiumMg ?? source?.potassiumMg ?? 0,
             vitaminCMg: estimate?.vitaminCMg ?? source?.vitaminCMg ?? 0
         )
+        // A supplement typed as food: keep the nutrients but file it under Supplements
+        // and tick the checklist, so it is never counted as a meal or twice.
+        if let supplementName = SupplementFoodLink.match(food: food, context: context) {
+            meal.name = "Supplement"
+            SupplementFoodLink.tick(supplementName, context: context)
+        }
         context.insert(meal)
         meal.nutritionLog = log
         log.meals.append(meal)

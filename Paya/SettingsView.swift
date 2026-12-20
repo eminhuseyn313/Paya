@@ -1532,7 +1532,7 @@ struct NotificationPreferencesView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
         }
@@ -1571,8 +1571,8 @@ struct CSVExportSheet: View {
             .navigationTitle("Export Data")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     ShareLink(item: csv, subject: Text("Paya Data Export")) {

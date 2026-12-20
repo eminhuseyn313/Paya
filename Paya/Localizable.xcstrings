@@ -97908,6 +97908,72 @@
           }
         }
       }
+    },
+    "Your device sent only some readings in the last 2 days. Paya needs 3 of 4 (resting heart rate, heart recovery, breathing, temperature) to compare today with your normal." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cihazın son 2 gündə yalnız bəzi ölçüləri göndərib. Paya bu günü normalınla müqayisə etmək üçün 4-dən 3-nü (istirahət nəbzi, ürək bərpası, nəfəs, temperatur) gözləyir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cihazın son 2 günde yalnızca bazı ölçümleri gönderdi. Paya'nın bugünü normaline göre karşılaştırması için 4'ten 3'ü gerekir (dinlenme nabzı, kalp toparlanması, nefes, sıcaklık)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройство за 2 дня передало лишь часть показателей. Для сравнения с вашей нормой Paya нужно 3 из 4 (пульс покоя, восстановление сердца, дыхание, температура)."
+          }
+        }
+      }
+    },
+    "Nothing to show yet. Check back after a few more days of data." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hələlik göstəriləcək bir şey yoxdur. Bir neçə gün sonra yenə bax."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdilik gösterilecek bir şey yok. Birkaç gün sonra tekrar bak."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока нечего показывать. Загляните через несколько дней."
+          }
+        }
+      }
+    },
+    "Still gathering your data. This pair needs about 8 days." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məlumat hələ yığılır. Bu cüt üçün təxminən 8 gün lazımdır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veriler hâlâ toplanıyor. Bu çift için yaklaşık 8 gün gerekir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные ещё собираются. Для этой пары нужно около 8 дней."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

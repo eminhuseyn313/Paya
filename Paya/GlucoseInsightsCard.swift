@@ -164,8 +164,8 @@ struct GlucoseDetailView: View {
             .navigationTitle("Glucose Insights")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
             .background(Pulse.canvasFallback.ignoresSafeArea())
