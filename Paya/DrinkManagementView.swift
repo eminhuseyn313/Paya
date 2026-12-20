@@ -380,7 +380,7 @@ struct DrinkManagementView: View {
                             Text(type.localizedName)
                                 .font(.pulse(size: 13, weight: .semibold))
                             HStack(spacing: 6) {
-                                Text(event.date.formatted(date: .omitted, time: .shortened))
+                                Text(event.date.clock24)
                                 if type.caffeineMgPer250ml > 0 {
                                     let caffMg = Int(Double(event.ml) / 250.0 * type.caffeineMgPer250ml)
                                     Text(Tr.f("%lld mg caffeine", caffMg))

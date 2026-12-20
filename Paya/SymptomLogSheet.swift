@@ -277,7 +277,7 @@ struct SymptomLogCard: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(option?.label ?? log.tag)
                                 .font(.pulse(.caption))
-                            Text("Started \(log.onsetDate.formatted(date: .omitted, time: .shortened)) · \(["Mild", "Moderate", "Severe"][min(log.severity - 1, 2)])")
+                            Text("Started \(log.onsetDate.clock24) · \(["Mild", "Moderate", "Severe"][min(log.severity - 1, 2)])")
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
@@ -347,7 +347,7 @@ struct SymptomTimelineCard: View {
                             Text(option?.label ?? log.tag)
                                 .font(.pulse(.caption))
                             HStack(spacing: 4) {
-                                Text("Started \(log.onsetDate.formatted(date: .omitted, time: .shortened))")
+                                Text("Started \(log.onsetDate.clock24)")
                                 Text("·")
                                 Text(["Mild", "Moderate", "Severe"][min(log.severity - 1, 2)])
                             }

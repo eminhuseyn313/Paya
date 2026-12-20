@@ -236,7 +236,7 @@ struct MorningBriefView: View {
 
     // MARK: 1. How you slept
 
-    private func clock(_ d: Date) -> String { d.formatted(date: .omitted, time: .shortened) }
+    private func clock(_ d: Date) -> String { d.clock24 }
 
     private var sleepCard: some View {
         VStack(alignment: .leading, spacing: 10) {

@@ -449,7 +449,7 @@ enum PersonalHealthTimelineEngine {
         let onsetHour = earliestOnset.map { Calendar.current.component(.hour, from: $0.onsetDate) }
 
         if let onset = earliestOnset, let hour = onsetHour {
-            let timeStr = onset.onsetDate.formatted(date: .omitted, time: .shortened)
+            let timeStr = onset.onsetDate.clock24
             let symptomName = symptomLabels[onset.tag].map { Tr.t($0) } ?? onset.tag
             notes.append(Tr.f("You logged %@ starting at %@ — scanning what happened in the hours before %@:", symptomName.lowercased(), timeStr, blocks[min(hour, 23)].label))
         } else {

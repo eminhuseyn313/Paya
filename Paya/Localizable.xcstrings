@@ -66008,8 +66008,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Təxminən %@ saatda bitəcək"
+            "state" : "translated",
+            "value" : "Saat %@ ətrafında bitəcək"
           }
         }
       }
@@ -96582,6 +96582,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Оба верны"
+          }
+        }
+      }
+    },
+    "Afternoon check-in" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günorta yoxlaması"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğlen kontrolü"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дневная проверка"
+          }
+        }
+      }
+    },
+    "Evening check-in" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Axşam yoxlaması"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akşam kontrolü"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вечерняя проверка"
+          }
+        }
+      }
+    },
+    "From Health app · edit" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health tətbiqindən · dəyiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağlık uygulamasından · değiştir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из приложения «Здоровье» · изменить"
           }
         }
       }

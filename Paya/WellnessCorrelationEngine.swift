@@ -94,7 +94,7 @@ enum WellnessCorrelationEngine {
             let windowAvg = windowSamples.map(\.bpm).reduce(0, +) / Double(windowSamples.count)
             let delta = windowAvg - baselineHR
             guard delta >= notableHRDeltaBpm else { continue }
-            let time = meal.loggedAt.formatted(date: .omitted, time: .shortened)
+            let time = meal.loggedAt.clock24
             let occurrences = recordAndCountRecurrence(kind: "mealHR", pid: pid, today: startOfDay, context: context)
             let recurrenceNote = occurrences >= 2
                 ? " " + Tr.f("This is the %1$@ time in the last month — starting to look like a real pattern, not noise.", ordinal(occurrences), occurrences)

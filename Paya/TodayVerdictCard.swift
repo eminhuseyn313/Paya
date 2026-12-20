@@ -81,3 +81,13 @@ enum DurationText {
     }
     static func minutes(_ mins: Double) -> String { hm(mins / 60) }
 }
+
+extension Date {
+    /// 24-hour clock text ("08:30"), regardless of the phone's AM/PM setting.
+    var clock24: String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_GB")
+        f.dateFormat = "HH:mm"
+        return f.string(from: self)
+    }
+}

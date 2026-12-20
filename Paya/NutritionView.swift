@@ -528,7 +528,7 @@ struct LoggedMealsCard: View {
                                     .multilineTextAlignment(.leading)
                                     .lineLimit(2)
                                     .fixedSize(horizontal: false, vertical: true)
-                                Text(verbatim: "\(Tr.t(meal.name)) · \(meal.loggedAt.formatted(date: .omitted, time: .shortened))")
+                                Text(verbatim: "\(Tr.t(meal.name)) · \(meal.loggedAt.clock24)")
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                 MealMacroLine(meal: meal)

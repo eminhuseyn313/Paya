@@ -248,7 +248,7 @@ struct DailyCheckInView: View {
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("Morning check-in")
+                    Text(verbatim: checkInTitle)
                         .font(.pulse(size: 17, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                 }
@@ -269,6 +269,13 @@ struct DailyCheckInView: View {
         if let e = energy, e >= 4 { return "🔥" }
         if soreness != nil || energy != nil { return "👋" }
         return "☀️"
+    }
+
+    private var checkInTitle: String {
+        let hour = Calendar.current.component(.hour, from: .now)
+        if hour < 12 { return Tr.t("Morning check-in") }
+        if hour < 17 { return Tr.t("Afternoon check-in") }
+        return Tr.t("Evening check-in")
     }
 
     private var greetingText: String {

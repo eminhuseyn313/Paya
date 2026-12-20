@@ -476,7 +476,7 @@ struct PulseHealthView: View {
         case .notWorn:
             // Only call it "not worn" after 12 h with nothing; before that show the last reading.
             if let ts = watch.watchHeartRateTimestamp, Date().timeIntervalSince(ts) < 12 * 3600 {
-                return SourceState(label: Tr.f("Last reading %@", ts.formatted(date: .omitted, time: .shortened)),
+                return SourceState(label: Tr.f("Last reading %@", ts.clock24),
                                    icon: "applewatch", color: Pulse.textSecondary, live: false)
             }
             return SourceState(label: watch.isWatchAppInstalled ? Tr.t("Watch not worn") : Tr.t("Watch paired"),
@@ -522,7 +522,7 @@ struct PulseHealthView: View {
             : (watch.hasActivated ? watch.connectionLabel : Tr.t("Checking…"))))
         let freshest = [watch.lastWatchSampleDate, watch.watchHeartRateTimestamp].compactMap { $0 }.max()
         if let freshest, let day = HealthFreshness.label(for: freshest) {
-            rows.append((Tr.t("Last watch reading"), "\(day) · \(freshest.formatted(date: .omitted, time: .shortened))"))
+            rows.append((Tr.t("Last watch reading"), "\(day) · \(freshest.clock24)"))
         }
         let note: String? = (!watch.isConnected && !s.live)
             ? Tr.t("Connect Apple Watch or BLE HR monitor for real-time data")

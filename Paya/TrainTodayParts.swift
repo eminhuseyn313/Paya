@@ -84,10 +84,9 @@ struct TrainWeekStrip: View {
                         Image(systemName: "checkmark")
                             .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.onFill)
-                    } else {
-                        Text("\(cal.component(.day, from: date))")
-                            .font(.pulse(size: 13, weight: isToday || isSelected ? .bold : .medium))
-                            .foregroundColor(isSelected ? Pulse.onFill : (isToday ? Pulse.textPrimary : Pulse.textSecondary))
+                    } else if isToday {
+                        // Today: orange-free dot; never a date number inside the circle.
+                        Circle().fill(isSelected ? Pulse.onFill : Pulse.textPrimary).frame(width: 6, height: 6)
                     }
                 }
                 .frame(width: 34, height: 34)
@@ -152,5 +151,5 @@ struct TodayMuscleMap: View {
 /// "Done by about 19:40" from now + the estimate.
 func finishEstimateText(minutes: Int) -> String {
     let end = Date().addingTimeInterval(Double(minutes) * 60)
-    return Tr.f("Done by about %@", end.formatted(date: .omitted, time: .shortened))
+    return Tr.f("Done by about %@", end.clock24)
 }

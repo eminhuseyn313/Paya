@@ -238,7 +238,7 @@ struct MorningLightDetailView: View {
                                 Image(systemName: "sunrise.fill")
                                     .foregroundColor(Color(hex: "D97706"))
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text("Today's sunrise: \(sunrise.formatted(date: .omitted, time: .shortened))")
+                                    Text("Today's sunrise: \(sunrise.clock24)")
                                         .font(.pulse(.caption))
                                     Text("Tap to set your reminder for 30 min after sunrise")
                                         .font(.pulse(.caption))

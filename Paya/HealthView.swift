@@ -308,7 +308,7 @@ struct SleepTrackerCard: View {
             }
             if fromHealth && !editing {
                 Button { editing = true } label: {
-                    Label(Tr.t("Apple Watch · edit"), systemImage: "applewatch")
+                    Label(Tr.t("From Health app · edit"), systemImage: "heart.text.square")
                         .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                         .frame(minHeight: 44, alignment: .leading)
                 }.buttonStyle(.plain)
