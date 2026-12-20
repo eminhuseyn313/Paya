@@ -708,6 +708,8 @@ struct CompleteSessionSheet: View {
             let prevE1RM = LoadMath.e1RM(weight: prev.weightKg, reps: prev.reps)
             return count + state.sets.filter { s in
                 guard s.isCompleted, !s.isWarmup, s.weightKg > 0 else { return false }
+                // A mistyped weight is never a record (same guard as the live set check).
+                if SetOutlierGuard.check(weightKg: s.weightKg, exerciseName: ex.name, previousBestKg: prev.weightKg) != nil { return false }
                 let e1rm = LoadMath.e1RM(weight: s.weightKg, reps: ex.isUnilateral && s.repsRight > 0 ? min(s.reps, s.repsRight) : s.reps)
                 return e1rm > prevE1RM
             }.count

@@ -313,6 +313,19 @@ struct PulseTrainView: View {
                 }
                 // ── Live: slim bar = elapsed + pause | n/N + heart rate | quiet Finish
                 if liveActive, let vm {
+                    ToolbarItem(placement: .principal) {
+                        let list = visibleExercises(vm)
+                        let current = (list.firstIndex { !(vm.exerciseStates[$0.id]?.allSetsCompleted ?? false) } ?? max(0, list.count - 1)) + 1
+                        VStack(spacing: 0) {
+                            Text(verbatim: Tr.f("Exercise %lld / %lld", current, list.count))
+                                .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                                .foregroundColor(Pulse.textPrimary)
+                            Text(verbatim: Tr.f("%lld sets done", vm.totalCompletedSets))
+                                .font(.pulse(size: 12))
+                                .foregroundColor(Pulse.textSecondary)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
                     ToolbarItem(placement: .topBarLeading) {
                         HStack(spacing: 6) {
                             Button {

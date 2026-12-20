@@ -1214,6 +1214,7 @@ class TrainViewModel {
             )
         }
 
+        reconcileWithRecentBest(pid: pid, context: context)
         fillSimilarHistory(pid: pid, context: context)
         buildExerciseStates()
 
@@ -1335,6 +1336,50 @@ class TrainViewModel {
                 foundExercises += 1
             }
             if foundExercises >= needSetExact.count { break } // all found
+        }
+    }
+
+    // MARK: - Last-weight safety net
+
+    /// "First time" / 20 kg must never show when 50-65 kg is in the history. The newest session of the
+    /// same day can be a stray light log (or a name that did not match). Look at the last 5 real
+    /// sessions of each exercise (any day, any name spelling) and, when the data we hold is less than
+    /// half of the person's recent best working weight, use the session that holds that best.
+    /// One freak set cannot win: the best must be within 1.6x of the second best.
+    private func reconcileWithRecentBest(pid: UUID?, context: ModelContext) {
+        guard let pid, !effectiveExercises.isEmpty else { return }
+        var descriptor = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate { $0.isCompleted == true && $0.profileId == pid },
+            sortBy: [SortDescriptor(\.date, order: .reverse)]
+        )
+        descriptor.fetchLimit = 400
+        guard let sessions = try? context.fetch(descriptor) else { return }
+
+        for def in effectiveExercises {
+            let norm = Self.normalizeExerciseName(def.name)
+            var hits: [(log: ExerciseLog, date: Date, top: Double)] = []
+            for session in sessions {
+                for log in session.exercises
+                where Self.normalizeExerciseName(log.exerciseName) == norm || log.exerciseName.lowercased() == def.name.lowercased() {
+                    let work = log.sets.filter { $0.isCompleted && !$0.isWarmUp && $0.weightKg > 0 }
+                    guard let top = work.map(\.weightKg).max() else { continue }
+                    hits.append((log, session.date, top))
+                }
+                if hits.count >= 5 { break }
+            }
+            guard hits.count >= 1 else { continue }
+            let sorted = hits.sorted { $0.top > $1.top }
+            var best = sorted[0]
+            if sorted.count >= 2, sorted[0].top > sorted[1].top * 1.6 { best = sorted[1] }   // lone outlier
+            let current = previousData(for: def)
+            if let c = current, max(c.weightKg, c.rawWeightKg) >= best.top * 0.5 { continue }
+
+            let completed = best.log.sets.filter { $0.isCompleted }
+            let data = Self.makePreviousData(exerciseLog: best.log, completedSets: completed,
+                                             sessionDate: best.date, definition: def, withProgression: false)
+            previousSessionData[def.id] = data
+            previousSessionDataByName[def.name.lowercased()] = data
+            previousSessionDataByName[norm] = data
         }
     }
 
