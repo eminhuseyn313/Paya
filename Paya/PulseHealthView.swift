@@ -168,7 +168,7 @@ struct PulseHealthView: View {
                             // Same verdict as Home, in one line (never a second opinion).
                             if appState.todayState.flare {
                                 Text(appState.todayState.planLine)
-                                    .font(.pulse(.footnote))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textSecondary)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .padding(.horizontal, 4)
@@ -353,7 +353,7 @@ struct PulseHealthView: View {
                 Text(verbatim: Tr.t(wellnessLabel))
                     .font(.pulse(size: 20, weight: .bold, design: .rounded))
                     .foregroundColor(Pulse.text(on: wellnessColor))
-                if let report = readinessReport {
+                if readinessReport != nil {
                     Button { showReadinessDetail = true } label: {
                         Text(verbatim: Tr.t("Sleep, heart rate variability and resting heart rate vs your norm"))
                             .font(.pulse(.caption))
