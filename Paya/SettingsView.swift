@@ -5,45 +5,49 @@ import UniformTypeIdentifiers
 import CoreLocation
 
 enum SettingsGroup: String, CaseIterable, Identifiable {
-    case profile, training, preferences, data, account, about
+    case profile, devices, reminders, notifications, language, data, about
     var id: String { rawValue }
-    var title: LocalizedStringKey {
+    var title: String {
         switch self {
-        case .profile: return "Profile & Health"
-        case .training: return "Training & Devices"
-        case .preferences: return "Notifications & Preferences"
-        case .data: return "Data & Backup"
-        case .account: return "Account & Pro"
-        case .about: return "About & Legal"
+        case .profile: return Tr.t("Profile")
+        case .devices: return Tr.t("Devices")
+        case .reminders: return Tr.t("Reminders")
+        case .notifications: return Tr.t("Notifications")
+        case .language: return Tr.t("Language")
+        case .data: return Tr.t("Data")
+        case .about: return Tr.t("About")
         }
     }
-    var subtitle: LocalizedStringKey {
+    var subtitle: String {
         switch self {
-        case .profile: return "Goal, body targets, health journey"
-        case .training: return "Training days, wearables, heart-rate monitor"
-        case .preferences: return "Reminders, language, haptics"
-        case .data: return "Export, backup, restore, reports"
-        case .account: return "Sign in, Paya Pro, security"
-        case .about: return "Privacy, terms, version"
+        case .profile: return Tr.t("Goal, body, health, how Paya knows you, account")
+        case .devices: return Tr.t("Apple Watch, Fitbit, heart-rate monitor")
+        case .reminders: return Tr.t("Morning check-in, focus, training reminders")
+        case .notifications: return Tr.t("Which alerts Paya may send")
+        case .language: return Tr.t("Language and haptics")
+        case .data: return Tr.t("Export, backup, delete, AI and privacy")
+        case .about: return Tr.t("Privacy, terms, version")
         }
     }
     var icon: String {
         switch self {
         case .profile: return "person.crop.circle.fill"
-        case .training: return "dumbbell.fill"
-        case .preferences: return "bell.badge.fill"
+        case .devices: return "applewatch"
+        case .reminders: return "alarm.fill"
+        case .notifications: return "bell.badge.fill"
+        case .language: return "globe"
         case .data: return "externaldrive.fill"
-        case .account: return "star.circle.fill"
         case .about: return "info.circle.fill"
         }
     }
     var color: Color {
         switch self {
         case .profile: return Color(hex: "2563EB")
-        case .training: return Color(hex: "7C3AED")
-        case .preferences: return Color(hex: "DC2626")
+        case .devices: return Color(hex: "7C3AED")
+        case .reminders: return Color(hex: "D97706")
+        case .notifications: return Color(hex: "DC2626")
+        case .language: return Color(hex: "059669")
         case .data: return Color(hex: "0891B2")
-        case .account: return Color(hex: "D97706")
         case .about: return Color(hex: "6B7280")
         }
     }
@@ -123,8 +127,8 @@ struct SettingsView: View {
                     HStack(spacing: 14) {
                         SettingsIcon(icon: g.icon, color: g.color)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(g.title).font(.body.weight(.semibold))
-                            Text(g.subtitle).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                            Text(verbatim: g.title).font(.body.weight(.semibold))
+                            Text(verbatim: g.subtitle).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                         }
                     }
                     .padding(.vertical, 4)
@@ -230,7 +234,7 @@ struct SettingsView: View {
                 }
 
                 // MARK: - Training
-                if inGroup(.training) {
+                if inGroup(.profile) {
                 Section {
                     TrainingDaysRow()
                     Button {
@@ -256,7 +260,7 @@ struct SettingsView: View {
                 }
 
                 // MARK: - Wearables
-                                if inGroup(.training) {
+                                if inGroup(.devices) {
                                 Section {
                                     Button {
                                         showConnectWearable = true
@@ -320,7 +324,7 @@ struct SettingsView: View {
                                 }
 
                 // MARK: - Feel
-                if inGroup(.preferences) {
+                if inGroup(.profile) {
                 Section {
                     CoachSettingsRows()
                     DailyConsultantSettingsRows()
@@ -328,6 +332,9 @@ struct SettingsView: View {
                     SectionHeader(title: "Coaching", icon: "text.bubble")
                 }
                 .listRowBackground(Pulse.surfaceFallback)
+                }
+
+                if inGroup(.language) {
                 Section {
                     Picker(selection: $language) {
                         Text("System default").tag("system")
@@ -355,7 +362,7 @@ struct SettingsView: View {
 
                 if FeatureFlags.externalAI {
                 // MARK: - AI & Privacy
-                if inGroup(.preferences) {
+                if inGroup(.data) {
                 Section {
                     Toggle(isOn: Bindable(appState).hasConsentedToExternalAI) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -407,10 +414,15 @@ struct SettingsView: View {
                 }
 
                 // MARK: - Notifications & Focus
-                                if inGroup(.preferences) {
+                                if inGroup(.notifications) {
                                 Section {
                                     NotificationRow()
                                     InactivityNudgeCard()
+                                }
+                                .listRowBackground(Pulse.surfaceFallback)
+                                }
+                                if inGroup(.reminders) {
+                                Section {
                                     HStack {
                                         SettingsIcon(icon: "sun.horizon.fill", color: Color(hex: "F59E0B"))
                                         Text("Morning Check-in")
@@ -541,7 +553,7 @@ struct SettingsView: View {
                 }
 
                 // MARK: - Paya Pro
-                if inGroup(.account) {
+                if inGroup(.profile) {
                 Section {
                     SubscriptionSettingsRows(showPaywall: $showPaywall)
                 } header: {
@@ -551,7 +563,7 @@ struct SettingsView: View {
                 }
 
                 // MARK: - Account
-                if inGroup(.account) {
+                if inGroup(.profile) {
                 Section {
                     if SupabaseClient.shared.isGuestMode {
                         // Guest mode — prompt to create an account
@@ -630,8 +642,8 @@ struct SettingsView: View {
                 .listRowBackground(Pulse.surfaceFallback)
                 }
 
-                // MARK: - About & Legal
-                if inGroup(.about) {
+                // MARK: - Personalization (Profile)
+                if inGroup(.profile) {
                 Section {
                     Button { showKnowsYou = true } label: {
                         HStack {
@@ -654,7 +666,10 @@ struct SettingsView: View {
                     SectionHeader(title: "Personalization", icon: "sparkles")
                 }
                 .listRowBackground(Pulse.surfaceFallback)
+                }
 
+                // MARK: - About & Legal
+                if inGroup(.about) {
                 PersonaSwitchSection()
                     .listRowBackground(Pulse.surfaceFallback)
 
@@ -749,7 +764,9 @@ struct SettingsView: View {
                 .listRowBackground(Pulse.surfaceFallback)
                 }
             }
-            .navigationTitle(onlyGroup?.title ?? "Settings")
+            .sheet(isPresented: $showKnowsYou) { KnowsYouView() }
+            .fullScreenCover(isPresented: $showSetupAgain) { AdaptiveSetupView { showSetupAgain = false }.environment(appState) }
+            .navigationTitle(onlyGroup?.title ?? Tr.t("Settings"))
             .navigationBarTitleDisplayMode(onlyGroup == nil ? .large : .inline)
             .scrollContentBackground(.hidden)
             .background(Pulse.canvasFallback)
@@ -824,8 +841,6 @@ struct SettingsView: View {
                         }
                         .sheet(isPresented: $showWhatsNewPreview) { WhatsNewView() }
                         .sheet(isPresented: $showDiagnostics) { DiagnosticsView() }
-                        .sheet(isPresented: $showKnowsYou) { KnowsYouView() }
-                        .fullScreenCover(isPresented: $showSetupAgain) { AdaptiveSetupView { showSetupAgain = false }.environment(appState) }
                         .sheet(isPresented: $showTermsOfService) {
                             TermsOfServiceView()
                         }

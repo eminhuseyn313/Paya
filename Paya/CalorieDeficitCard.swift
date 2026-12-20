@@ -276,9 +276,7 @@ struct CalorieDeficitCard: View {
 
     @ViewBuilder
     private func todayBalance(_ day: CalorieDeficitEngine.DayResult) -> some View {
-        let bal = Int(day.balance)
         let inVal = Int(day.caloriesIn)
-        let outVal = Int(day.caloriesOut)
 
         let targetVal = Int(day.targetKcal)
         let leftVal = Int(day.remainingKcal)

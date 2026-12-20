@@ -307,7 +307,7 @@ class HealthKitManager {
     // heart-rate behavior against when meals/water were actually logged.
 
     func fetchHeartRateSamples(since start: Date, until end: Date = .now) async -> [(date: Date, bpm: Double)] {
-        guard SourcePrefs.appleHealthOn else { return [:] }
+        guard SourcePrefs.appleHealthOn else { return [] }
         guard let hrType = HKObjectType.quantityType(forIdentifier: .heartRate) else { return [] }
 
         let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
@@ -449,7 +449,7 @@ class HealthKitManager {
     /// not to compute a total (BiometricStore/HealthMetricsProvider own
     /// that, with proper multi-source overlap merging).
     func fetchSleepPeriods(for date: Date) async -> [(start: Date, end: Date)] {
-        guard SourcePrefs.appleHealthOn else { return [:] }
+        guard SourcePrefs.appleHealthOn else { return [] }
         guard let sleepType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else { return [] }
         let calendar = Calendar.current
         let dayStart = calendar.date(byAdding: .hour, value: -6, to: calendar.startOfDay(for: date)) ?? date
