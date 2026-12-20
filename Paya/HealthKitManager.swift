@@ -212,7 +212,7 @@ class HealthKitManager {
 
     func fetchDateOfBirth() async -> Date? {
         guard SourcePrefs.appleHealthOn else { return nil }
-        try? healthStore.dateOfBirthComponents().date
+        return try? healthStore.dateOfBirthComponents().date
     }
 
     // MARK: - Biological Sex
