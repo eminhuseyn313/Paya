@@ -79,6 +79,7 @@ struct PulseDashboardView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showWeeklyReview = false
     @State private var showTrainingCalendar = false
+    @State private var showWeekSheet = false
     @AppStorage("home_more_expanded") private var moreExpanded = false
 
     // MARK: - One next action
@@ -168,7 +169,6 @@ struct PulseDashboardView: View {
                     }
                     HomeCoachCard(text: coachText) { showAskPaya = true }
                     StressCard()
-                    if nextAction != .weekly { WeeklyReviewCard { showWeeklyReview = true } }
                     if nextAction != .checkIn && appState.morningCheckInEnabled && !viewModel.hasCheckedInToday {
                         checkInCard
                     }
@@ -246,7 +246,7 @@ struct PulseDashboardView: View {
                             planned: weekPlannedCount,
                             weeklyStreak: weeklyStreak,
                             lastWorkout: lastWorkoutText,
-                            onOpen: { showTrainingCalendar = true }
+                            onOpen: { showWeekSheet = true }
                         )
 
                         // 7. Sleep, protein, steps: three rows, one source each
@@ -348,6 +348,7 @@ struct PulseDashboardView: View {
             .sheet(isPresented: $showMorningBrief) { MorningBriefView() }
             .sheet(isPresented: $showWeeklyReview) { WeeklyReviewView() }
             .sheet(isPresented: $showTrainingCalendar) { TrainingCalendarSheet() }
+            .sheet(isPresented: $showWeekSheet) { WeekSheet() }
             .sheet(isPresented: $showWaterSheet) {
                 WaterQuickSheet()
                     .presentationDetents([.medium, .large])

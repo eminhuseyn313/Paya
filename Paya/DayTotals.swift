@@ -1,0 +1,52 @@
+import Foundation
+import SwiftData
+
+/// One place that answers "how much / how many" for a day or a week, so no screen
+/// computes its own total. (Wearable numbers come from `BiometricStore.history`.)
+enum DayTotals {
+    struct Week {
+        var workouts = 0
+        var plannedWorkouts = 0
+        var volumeKg = 0.0
+        var lastWeekVolumeKg = 0.0
+        var proteinDays = 0          // days at or above ~90% of the protein goal
+        var loggedFoodDays = 0
+        var avgSleepHours: Double? = nil
+        var sleepNights = 0
+    }
+
+    /// Monday-based week start is the user's calendar default (`Calendar.current`).
+    @MainActor
+    static func week(context: ModelContext, proteinTarget: Double, plannedPerWeek: Int) -> Week {
+        let cal = Calendar.current
+        guard let interval = cal.dateInterval(of: .weekOfYear, for: Date()),
+              let lastStart = cal.date(byAdding: .day, value: -7, to: interval.start) else { return Week() }
+        var w = Week()
+        w.plannedWorkouts = plannedPerWeek
+
+        let pid = ActiveProfile.id
+        let sDesc = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate<TrainingSession> { $0.profileId == pid && $0.date >= lastStart && $0.isCompleted }
+        )
+        for s in (try? context.fetch(sDesc)) ?? [] {
+            let vol = s.exercises.reduce(0.0) { acc, e in
+                acc + e.sets.filter { $0.isCompleted && !$0.isWarmUp }.reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+            }
+            if s.date >= interval.start { w.workouts += 1; w.volumeKg += vol } else { w.lastWeekVolumeKg += vol }
+        }
+
+        let start = interval.start
+        let nDesc = FetchDescriptor<NutritionLog>(
+            predicate: #Predicate<NutritionLog> { $0.profileId == pid && $0.date >= start }
+        )
+        for n in (try? context.fetch(nDesc)) ?? [] where n.totalCalories > 0 {
+            w.loggedFoodDays += 1
+            if proteinTarget > 0 && n.totalProtein >= proteinTarget * 0.9 { w.proteinDays += 1 }
+        }
+
+        let nights = BiometricStore.shared.history.filter { $0.date >= start && ($0.sleepHours ?? 0) > 0 }
+        w.sleepNights = nights.count
+        if !nights.isEmpty { w.avgSleepHours = nights.compactMap(\.sleepHours).reduce(0, +) / Double(nights.count) }
+        return w
+    }
+}

@@ -64,6 +64,17 @@ struct PulseTrainView: View {
     @State private var showTidyDays = false
     @State private var showTidyToast = false
     @State private var hiddenExerciseIds: Set<String> = []
+    /// Light/Full choice for today. nil = follow today's call (Light on easy and rest days).
+    @State private var lightChoice: Bool? = nil
+    /// Exercises left out of a running session by the Light/Full cap (fixed when the session starts).
+    @State private var sessionExcluded: Set<String> = []
+
+    private static let fullCap = 8
+    private static let lightCap = 5
+    private var isLight: Bool {
+        lightChoice ?? (appState.todayState.call == .easy || appState.todayState.call == .rest)
+    }
+    private var exerciseCap: Int { isLight ? Self.lightCap : Self.fullCap }
     @State private var dockHeight: CGFloat = 0
 
     let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -75,7 +86,9 @@ struct PulseTrainView: View {
     /// Exercises still part of today. "Remove from today" (exercises sheet) hides an
     /// unstarted exercise here without touching the view model's program data.
     private func visibleExercises(_ vm: TrainViewModel) -> [ExerciseDefinition] {
-        vm.isSessionActive ? vm.orderedExercises.filter { !hiddenExerciseIds.contains($0.id) } : vm.orderedExercises
+        vm.isSessionActive
+            ? vm.orderedExercises.filter { !hiddenExerciseIds.contains($0.id) && !sessionExcluded.contains($0.id) }
+            : Array(vm.orderedExercises.prefix(exerciseCap))
     }
 
     private func activeExerciseId(_ vm: TrainViewModel, _ visible: [ExerciseDefinition]) -> String? {
@@ -255,6 +268,7 @@ struct PulseTrainView: View {
                                     activeId: activeId,
                                     allDone: allVisibleDone(vm, visible),
                                     onStart: {
+                                        sessionExcluded = Set(vm.orderedExercises.dropFirst(exerciseCap).map { $0.id })
                                         vm.isSimpleMode = false
                                         vm.startSession(appState: appState)
                                         Haptics.medium()
@@ -640,7 +654,10 @@ struct PulseTrainView: View {
             withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true }
         }
         .onReceive(timer) { _ in sessionDurationTicker += 1 }
-        .onChange(of: vm?.isSessionActive) { _, _ in hiddenExerciseIds = [] }
+        .onChange(of: vm?.isSessionActive) { _, active in
+                hiddenExerciseIds = []
+                if active != true { sessionExcluded = [] }
+            }
         .onChange(of: appState.dataRefreshTrigger) { _, _ in
             vm?.reloadDays(context: modelContext)
             if let vm { WatchSessionManager.shared.pushPlan(dayName: vm.selectedDay.name, colorHex: vm.selectedDay.colorHex, exercises: vm.watchPlanPayload()) }
@@ -734,7 +751,7 @@ struct PulseTrainView: View {
     // MARK: - Day Hero Card
 
     private func pulseDayHero(vm: TrainViewModel) -> some View {
-        let exercises = vm.orderedExercises
+        let exercises = Array(vm.orderedExercises.prefix(exerciseCap))
         let totalSets = exercises.reduce(0) { $0 + $1.sets }
         let estimatedMin = Int(Double(totalSets) * 2.5)
 
@@ -767,6 +784,15 @@ struct PulseTrainView: View {
                 }
 
                 Spacer()
+            }
+
+            // Light / Full: follows today's call by default, one tap to change.
+            if !vm.isSessionActive && vm.orderedExercises.count > Self.lightCap {
+                Picker("", selection: Binding(get: { isLight }, set: { lightChoice = $0; Haptics.select() })) {
+                    Text(Tr.t("Light")).tag(true)
+                    Text(Tr.t("Full")).tag(false)
+                }
+                .pickerStyle(.segmented)
             }
 
             // Stats: three big tiles (readable at a glance, like Strong / Hevy)

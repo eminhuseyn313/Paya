@@ -468,24 +468,30 @@ struct LoggedMealsCard: View {
 
     @State private var selectedMeal: MealLog?
 
-    /// Meals grouped by time of day, in the order eaten.
+    /// Supplements are tracked in their own row and never counted as meals.
+    private func isSupplement(_ m: MealLog) -> Bool {
+        let n = m.name.lowercased()
+        return n == "supplement" || n == "əlavə" || n.hasPrefix("supplement")
+    }
+    private var foodMeals: [MealLog] { vm.meals.filter { !isSupplement($0) } }
+    private var supplementMeals: [MealLog] { vm.meals.filter { isSupplement($0) } }
+
+    /// Meals grouped by the clock hour they were eaten ("15:00 · 775 kcal · P 41 g"), in order.
     private var timeGroups: [(name: String, meals: [MealLog])] {
-        let ordered = vm.meals.sorted { $0.loggedAt < $1.loggedAt }
-        func bucket(_ d: Date) -> String {
-            let h = Calendar.current.component(.hour, from: d)
-            switch h {
-            case 4..<11: return "Morning"
-            case 11..<16: return "Midday"
-            case 16..<21: return "Evening"
-            default: return "Night"
-            }
-        }
+        let ordered = foodMeals.sorted { $0.loggedAt < $1.loggedAt }
         var result: [(name: String, meals: [MealLog])] = []
         for m in ordered {
-            let b = bucket(m.loggedAt)
-            if let i = result.firstIndex(where: { $0.name == b }) { result[i].meals.append(m) } else { result.append((b, [m])) }
+            let h = Calendar.current.component(.hour, from: m.loggedAt)
+            let key = String(format: "%02d:00", h)
+            if let i = result.firstIndex(where: { $0.name == key }) { result[i].meals.append(m) } else { result.append((key, [m])) }
         }
         return result
+    }
+
+    private func groupSummary(_ g: (name: String, meals: [MealLog])) -> String {
+        let kcal = Int(g.meals.reduce(0) { $0 + $1.calories })
+        let p = Int(g.meals.reduce(0) { $0 + $1.protein })
+        return "\(g.name) · \(kcal) \(Tr.t("kcal")) · \(Tr.t("P")) \(p) \(Tr.t("g"))"
     }
 
     @AppStorage("paya_meal_legend_seen") private var legendSeen = false
@@ -498,7 +504,7 @@ struct LoggedMealsCard: View {
                 Text(Tr.t("Today's meals"))
                     .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
-                Text("\(vm.meals.count)")
+                Text("\(foodMeals.count)")
                     .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.positive)
             }
@@ -516,7 +522,7 @@ struct LoggedMealsCard: View {
 
             VStack(spacing: 6) {
                 ForEach(timeGroups, id: \.name) { group in
-                    Text(LocalizedStringKey(group.name)).font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
+                    Text(verbatim: groupSummary(group)).font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
                     ForEach(group.meals) { meal in
                     Button { selectedMeal = meal } label: {
@@ -558,6 +564,17 @@ struct LoggedMealsCard: View {
                     }
                     .buttonStyle(PulsePress())
                     }
+                }
+                if !supplementMeals.isEmpty {
+                    Divider().overlay(Color.white.opacity(0.06)).padding(.top, 4)
+                    HStack(spacing: 8) {
+                        Image(systemName: "pills.fill").foregroundColor(Pulse.nutrition)
+                        Text(verbatim: Tr.f("Supplements · %lld", supplementMeals.count))
+                            .font(.pulse(size: 15, weight: .semibold))
+                            .foregroundColor(Pulse.textPrimary)
+                        Spacer()
+                    }
+                    .frame(minHeight: 44)
                 }
             }
         }
