@@ -11,7 +11,7 @@ struct SessionShareSheet: View {
     enum Style: String, CaseIterable, Identifiable {
         case story, card
         var id: String { rawValue }
-        var title: String { self == .story ? "Story" : "Card" }
+        var title: String { self == .story ? Tr.t("Story") : Tr.t("Card") }
     }
 
     @Environment(AppState.self) private var appState
@@ -30,7 +30,7 @@ struct SessionShareSheet: View {
             ScrollView {
                 VStack(spacing: 18) {
                     Picker("Style", selection: $style) {
-                        ForEach(Style.allCases) { s in Text(LocalizedStringKey(s.title)).tag(s) }
+                        ForEach(Style.allCases) { s in Text(verbatim: s.title).tag(s) }
                     }
                     .pickerStyle(.segmented)
 

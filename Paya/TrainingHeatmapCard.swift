@@ -83,8 +83,8 @@ struct TrainingHeatmapCard: View {
 
     private var weekdayLabels: some View {
         VStack(spacing: 2) {
-            ForEach(["M","T","W","T","F","S","S"], id: \.self) { label in
-                Text(label)
+            ForEach(Array(Tr.t("M,T,W,T,F,S,S").components(separatedBy: ",").enumerated()), id: \.offset) { _, label in
+                Text(String(label.prefix(1)))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .frame(width: 12, height: cellSize)

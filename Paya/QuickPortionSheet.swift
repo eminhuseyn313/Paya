@@ -74,6 +74,11 @@ struct QuickPortionSheet: View {
                 .font(.pulse(.headline))
                 .foregroundColor(Pulse.textPrimary)
                 .multilineTextAlignment(.center)
+            if !choice.food.original.isEmpty {
+                Text(verbatim: choice.food.original)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textTertiary)
+            }
             if let detail = choice.detail {
                 Text(verbatim: detail)
                     .font(.pulse(.caption))

@@ -171,7 +171,7 @@ enum ShareCardsWave1 {
     // MARK: 9 Week strip
 
     static func week9A(_ d: ShareCardData) -> AnyView {
-        let names = ["M", "T", "W", "T", "F", "S", "S"]
+        let names = Tr.t("M,T,W,T,F,S,S").components(separatedBy: ",")
         return scCard(Tr.t("This week"), dark: false, bg: scBG(SC.lime)) {
             VStack(spacing: 18) {
                 Spacer()

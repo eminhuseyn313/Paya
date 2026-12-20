@@ -55,6 +55,7 @@ struct CommonFood: Identifiable, Hashable {
     let portions: [FoodPortion]    // first one is the default
     let aliases: [String]
     let order: Int                 // position in the bundled list (popular first)
+    var original: String = ""      // English source name when `name` is translated
 
     var defaultPortion: FoodPortion { portions.first ?? FoodPortion(unit: "serving", grams: 100) }
     var unitSuffix: String { isLiquid ? "ml" : "g" }
@@ -66,7 +67,8 @@ struct CommonFood: Identifiable, Hashable {
 
     init(id: String, name: String, emoji: String, category: String, per100: FoodNutrients,
          eachG: Double?, isLiquid: Bool, hasAlcohol: Bool, portions: [FoodPortion],
-         aliases: [String], order: Int) {
+         aliases: [String], order: Int, original: String = "") {
+        self.original = original
         self.id = id; self.name = name; self.emoji = emoji; self.category = category
         self.per100 = per100; self.eachG = eachG; self.isLiquid = isLiquid; self.hasAlcohol = hasAlcohol
         self.portions = portions; self.aliases = aliases; self.order = order
@@ -583,10 +585,10 @@ enum CommonFoodCatalog {
             }
             let aliases = f[12].split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
             out.append(CommonFood(
-                id: f[0], name: f[1], emoji: f[2], category: f[3],
+                id: f[0], name: Tr.t(f[1]), emoji: f[2], category: f[3],
                 per100: FoodNutrients(kcal: kcal, protein: p, carbs: c, fat: fat, fiber: fib),
                 eachG: Double(f[9]), isLiquid: f[10].contains("L"), hasAlcohol: f[10].contains("A"),
-                portions: portions, aliases: aliases, order: out.count))
+                portions: portions, aliases: aliases + (Tr.t(f[1]) == f[1] ? [] : [f[1]]), order: out.count, original: Tr.t(f[1]) == f[1] ? "" : f[1]))
         }
         return out
     }

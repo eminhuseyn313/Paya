@@ -507,3 +507,11 @@ Not done: set-target and progress/missed-day copy variants (strings exist in Ada
 ## Round 33 — Apple Health switch, tests
 - Apple Health switch is real: off = no HealthKit reads (all 28 HealthKitManager fetchers, BiometricStore history, sleep stages, glucose, cycle, step milestones, inactivity nudge, morning brief, allostasis, HRV periodiser). Cards show less. On before setup. Writing weight/workouts back is unchanged.
 - Unit tests: `Packages/AdaptiveCoreTests` (Swift package, symlinked to the app's AdaptiveCore.swift). `swift test` = 8 tests, all pass on Linux. Not an Xcode target on purpose: hand-editing the Xcode project file could break the owner's build.
+
+## Round 34 — "Build the gaps now"
+- Part 1 live workout: header "Exercise 3 / 6 · sets done"; last weight/reps safety net (fixes Butterfly 20 kg "first time" when 50–65 kg exists); PR counts skip outlier sets. Rest timer −15/+15/skip, steppers, per-set done and finish summary already existed. NOT added: next-exercise preview card; finish-screen share not re-checked.
+- Part 2: exercise sheet has last-5-sessions chart and your note. Library/body map from earlier rounds not re-checked.
+- Part 3: Settings in 7 groups (Profile, Devices, Reminders, Notifications, Language, Data, About), Close top right.
+- Part 4: AZ day letters (B.e Ç.a Ç C.a C Ş B) on share cards and heatmap; Style A/B → Üslub A/B; Story/Card names; ~350 food names in Azerbaijani (original shown under the name in the portion sheet; tr/ru fall back to English); extra catalog strings. Exercise names stay English.
+- Part 5: self-audit NOT possible line by line — no BUILD-BRIEF file exists in the repo. Send the file and it will be checked.
+- Known open: HealthKitManager warnings (unused try?), FoodQuickLogic `stem` main-actor warning. Nothing here was compiled (no SwiftUI compiler); parse-checked only.

@@ -228,7 +228,7 @@ enum ShareCardsWave3 {
         }
     }
     static func fore26B(_ d: ShareCardData) -> AnyView {
-        let days = ["M", "T", "W", "T", "F", "S", "S"]
+        let days = Tr.t("M,T,W,T,F,S,S").components(separatedBy: ",")
         return scCard(Tr.t("Sleep forecast"), bg: scBG([Color(hex: "2B5FA8"), Color(hex: "0E2347")])) {
             VStack(spacing: 6) {
                 Spacer()

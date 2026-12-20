@@ -1286,7 +1286,7 @@ struct PulseDashboardView: View {
             let todayWeekday = weekCalendar.component(.weekday, from: Date())
             let mondayOffset = (todayWeekday + 5) % 7
             guard let monday = weekCalendar.date(byAdding: .day, value: -mondayOffset, to: streakCalendar.startOfDay(for: Date())) else { return }
-            let dayLabels = ["M", "T", "W", "T", "F", "S", "S"]
+            let dayLabels = Tr.t("M,T,W,T,F,S,S").components(separatedBy: ",")
             var statuses: [WeekDayStatus] = []
             for i in 0..<7 {
                 guard let day = streakCalendar.date(byAdding: .day, value: i, to: monday) else { continue }

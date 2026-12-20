@@ -177,6 +177,18 @@
             "state" : "translated",
             "value" : "\"Niyə bazar ertəsi özümü pis hiss edirəm?\" · \"Yuxum həqiqətən yaxşılaşır?\" · \"Bu gün məşq etməliyəm?\""
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"Pazartesi neden kendimi kötü hissediyorum?\" · \"Uykum gerçekten iyileşiyor mu?\" · \"Bugün antrenman yapmalı mıyım?\""
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Почему по понедельникам я чувствую себя хуже?» · «Мой сон действительно улучшается?» · «Стоит ли тренироваться сегодня?»"
+          }
         }
       }
     },
@@ -18583,7 +18595,19 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ətraflı qida maddələri yemək \"Yeməyi təsvir et\" və ya foto skan ilə qeyd ediləndə mövcuddur. Əl ilə daxil edilənlərdə yalnız protein və kalori var."
+            "value" : "Ətraflı qida maddələri yemək \"Yeməyi təsvir et\" və ya foto skan ilə əlavə ediləndə görünür. Əllə daxiletmədə yalnız zülal və kalori olur."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayrıntılı besin öğeleri yemek \"Yemeği tarif et\" veya fotoğraf taramasıyla eklendiğinde görünür. Elle girişte yalnızca protein ve kalori olur."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подробные нутриенты доступны, когда еда добавлена через «Описать еду» или скан фото. При ручном вводе — только белок и калории."
           }
         }
       }
@@ -31043,7 +31067,19 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Məkan girişi \"Həmişə\"-dən az təyin olunub — tətbiq bağlı olanda xəbərdarlıqlara icazə vermək üçün Ayarlar → Paya → Məkan bölməsini aç."
+            "value" : "Məkan icazəsi \"Həmişə\" deyil — tətbiq bağlı olanda xəbərdarlıq üçün Ayarlar → Paya → Məkan bölməsində icazə ver."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konum izni \"Her zaman\" değil — uygulama kapalıyken uyarı için Ayarlar → Paya → Konum bölümünden izin ver."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступ к геопозиции не «Всегда» — разрешите в Настройки → Paya → Геопозиция, чтобы получать оповещения при закрытом приложении."
           }
         }
       }
@@ -76160,8 +76196,20 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "B,Ç,Ç,C,C,Ş,B"
+            "state" : "translated",
+            "value" : "B.e,Ç.a,Ç,C.a,C,Ş,B"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "P,S,Ç,P,C,C,P"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "П,В,С,Ч,П,С,В"
           }
         }
       }
@@ -101425,6 +101473,3614 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Экспорт, резервная копия, удаление, ИИ и конфиденциальность"
+          }
+        }
+      }
+    },
+    "Style A" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üslub A"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stil A"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стиль A"
+          }
+        }
+      }
+    },
+    "Style B" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üslub B"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stil B"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стиль B"
+          }
+        }
+      }
+    },
+    "New password (min 8 chars)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni şifrə (ən azı 8 simvol)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni şifre (en az 8 karakter)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый пароль (минимум 8 символов)"
+          }
+        }
+      }
+    },
+    "Renaissance Periodization volume landmarks" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renaissance Periodization həcm hədləri"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renaissance Periodization hacim sınırları"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Объёмные ориентиры Renaissance Periodization"
+          }
+        }
+      }
+    },
+    "Egg, boiled" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yumurta, bişmiş"
+          }
+        }
+      }
+    },
+    "Egg, fried" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yumurta, qızardılmış"
+          }
+        }
+      }
+    },
+    "Egg, scrambled" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yumurta, qayğanaq"
+          }
+        }
+      }
+    },
+    "Egg white" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yumurta ağı"
+          }
+        }
+      }
+    },
+    "Egg yolk" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yumurta sarısı"
+          }
+        }
+      }
+    },
+    "Quail egg" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildirçin yumurtası"
+          }
+        }
+      }
+    },
+    "Chicken breast, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq döşü, bişmiş"
+          }
+        }
+      }
+    },
+    "Chicken breast, raw" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq döşü, çiy"
+          }
+        }
+      }
+    },
+    "Chicken thigh, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq budu, bişmiş"
+          }
+        }
+      }
+    },
+    "Chicken, roasted with skin" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq, dərili qovrulmuş"
+          }
+        }
+      }
+    },
+    "Chicken liver, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq ciyəri, bişmiş"
+          }
+        }
+      }
+    },
+    "Turkey breast, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hind döşü, bişmiş"
+          }
+        }
+      }
+    },
+    "Ground beef 85%, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mal qiyməsi 85%, bişmiş"
+          }
+        }
+      }
+    },
+    "Beef steak, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mal bifşteksi, bişmiş"
+          }
+        }
+      }
+    },
+    "Lamb, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quzu əti, bişmiş"
+          }
+        }
+      }
+    },
+    "Pork chop, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donuz kotleti, bişmiş"
+          }
+        }
+      }
+    },
+    "Bacon, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bekon, bişmiş"
+          }
+        }
+      }
+    },
+    "Ham, sliced" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vetçina, dilimlənmiş"
+          }
+        }
+      }
+    },
+    "Sausage, pork, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sosis, donuz, bişmiş"
+          }
+        }
+      }
+    },
+    "Salami" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salami"
+          }
+        }
+      }
+    },
+    "Hot dog" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hot-doq"
+          }
+        }
+      }
+    },
+    "Beef jerky" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qurudulmuş mal əti"
+          }
+        }
+      }
+    },
+    "Tuna, canned in water" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuna, suda konserv"
+          }
+        }
+      }
+    },
+    "Tuna, canned in oil" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuna, yağda konserv"
+          }
+        }
+      }
+    },
+    "Salmon, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qızılbalıq, bişmiş"
+          }
+        }
+      }
+    },
+    "Salmon, raw" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qızılbalıq, çiy"
+          }
+        }
+      }
+    },
+    "Salmon, smoked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qızılbalıq, hisə verilmiş"
+          }
+        }
+      }
+    },
+    "Cod, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treska, bişmiş"
+          }
+        }
+      }
+    },
+    "Tilapia, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tilapiya, bişmiş"
+          }
+        }
+      }
+    },
+    "Trout, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alabalıq, bişmiş"
+          }
+        }
+      }
+    },
+    "Carp, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sazan, bişmiş"
+          }
+        }
+      }
+    },
+    "Sardines, canned in oil" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sardina, yağda konserv"
+          }
+        }
+      }
+    },
+    "Mackerel, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skumbriya, bişmiş"
+          }
+        }
+      }
+    },
+    "Shrimp, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krevet, bişmiş"
+          }
+        }
+      }
+    },
+    "Caviar" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İkra"
+          }
+        }
+      }
+    },
+    "Tofu, firm" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tofu, bərk"
+          }
+        }
+      }
+    },
+    "Whey protein powder" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zülal tozu (sirvotka)"
+          }
+        }
+      }
+    },
+    "Milk, whole" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süd, yağlı"
+          }
+        }
+      }
+    },
+    "Milk, 2%" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süd, 2%"
+          }
+        }
+      }
+    },
+    "Milk, skim" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süd, yağsız"
+          }
+        }
+      }
+    },
+    "Soy milk, unsweetened" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soya südü, şəkərsiz"
+          }
+        }
+      }
+    },
+    "Almond milk, unsweetened" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Badam südü, şəkərsiz"
+          }
+        }
+      }
+    },
+    "Oat milk" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yulaf südü"
+          }
+        }
+      }
+    },
+    "Yogurt, plain" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoqurt, sadə"
+          }
+        }
+      }
+    },
+    "Greek yogurt, nonfat" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yunan yoqurtu, yağsız"
+          }
+        }
+      }
+    },
+    "Greek yogurt, whole" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yunan yoqurtu, yağlı"
+          }
+        }
+      }
+    },
+    "Kefir" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kefir"
+          }
+        }
+      }
+    },
+    "Cottage cheese" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kətə pendiri"
+          }
+        }
+      }
+    },
+    "Cheddar cheese" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çedar pendiri"
+          }
+        }
+      }
+    },
+    "Mozzarella" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motsarella"
+          }
+        }
+      }
+    },
+    "Feta / white cheese" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feta / ağ pendir"
+          }
+        }
+      }
+    },
+    "Parmesan" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parmezan"
+          }
+        }
+      }
+    },
+    "Cream cheese" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krem pendir"
+          }
+        }
+      }
+    },
+    "Ricotta" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rikotta"
+          }
+        }
+      }
+    },
+    "Halloumi" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halum"
+          }
+        }
+      }
+    },
+    "Butter" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kərə yağı"
+          }
+        }
+      }
+    },
+    "Heavy cream" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qaymaq (yağlı krem)"
+          }
+        }
+      }
+    },
+    "Sour cream" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xama"
+          }
+        }
+      }
+    },
+    "Condensed milk" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qatılaşdırılmış süd"
+          }
+        }
+      }
+    },
+    "Ice cream, vanilla" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dondurma, vanilli"
+          }
+        }
+      }
+    },
+    "White rice, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağ düyü, bişmiş"
+          }
+        }
+      }
+    },
+    "Brown rice, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qəhvəyi düyü, bişmiş"
+          }
+        }
+      }
+    },
+    "Rice, raw" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düyü, çiy"
+          }
+        }
+      }
+    },
+    "Pasta, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makaron, bişmiş"
+          }
+        }
+      }
+    },
+    "Whole wheat pasta, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam taxıl makaron, bişmiş"
+          }
+        }
+      }
+    },
+    "Pasta, dry" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makaron, quru"
+          }
+        }
+      }
+    },
+    "Egg noodles, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yumurtalı əriştə, bişmiş"
+          }
+        }
+      }
+    },
+    "Oats, rolled (dry)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yulaf ezmesi (quru)"
+          }
+        }
+      }
+    },
+    "Oatmeal / porridge, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yulaf sıyığı, bişmiş"
+          }
+        }
+      }
+    },
+    "White bread" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağ çörək"
+          }
+        }
+      }
+    },
+    "Whole wheat bread" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam taxıl çörəyi"
+          }
+        }
+      }
+    },
+    "Rye bread" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çovdar çörəyi"
+          }
+        }
+      }
+    },
+    "Baguette" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baget"
+          }
+        }
+      }
+    },
+    "Pita bread" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pita çörəyi"
+          }
+        }
+      }
+    },
+    "Flour tortilla" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tortilya"
+          }
+        }
+      }
+    },
+    "Bagel" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beygel"
+          }
+        }
+      }
+    },
+    "Croissant" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kruassan"
+          }
+        }
+      }
+    },
+    "Quinoa, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kinoa, bişmiş"
+          }
+        }
+      }
+    },
+    "Bulgur, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bulqur, bişmiş"
+          }
+        }
+      }
+    },
+    "Couscous, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuskus, bişmiş"
+          }
+        }
+      }
+    },
+    "Buckwheat, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qarabaşaq, bişmiş"
+          }
+        }
+      }
+    },
+    "Barley, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arpa, bişmiş"
+          }
+        }
+      }
+    },
+    "Millet, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darı, bişmiş"
+          }
+        }
+      }
+    },
+    "Corn flakes" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qarğıdalı lopaları"
+          }
+        }
+      }
+    },
+    "Granola" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qranola"
+          }
+        }
+      }
+    },
+    "Rice cake" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düyü çörəkciyi"
+          }
+        }
+      }
+    },
+    "Crackers" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krekerlər"
+          }
+        }
+      }
+    },
+    "Pretzels" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pretzel"
+          }
+        }
+      }
+    },
+    "Pancake" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pankek"
+          }
+        }
+      }
+    },
+    "Wheat flour" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buğda unu"
+          }
+        }
+      }
+    },
+    "Potato, boiled" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartof, bişmiş"
+          }
+        }
+      }
+    },
+    "Potato, baked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartof, sobada"
+          }
+        }
+      }
+    },
+    "Mashed potato" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartof püresi"
+          }
+        }
+      }
+    },
+    "French fries" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartof fri"
+          }
+        }
+      }
+    },
+    "Sweet potato, baked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şirin kartof, sobada"
+          }
+        }
+      }
+    },
+    "Potato chips" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kartof çipsi"
+          }
+        }
+      }
+    },
+    "Popcorn" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Popkorn"
+          }
+        }
+      }
+    },
+    "Pizza, cheese" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pizza, pendirli"
+          }
+        }
+      }
+    },
+    "Hamburger" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hamburger"
+          }
+        }
+      }
+    },
+    "Cheeseburger" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çizburger"
+          }
+        }
+      }
+    },
+    "Chicken nuggets" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq naggetsi"
+          }
+        }
+      }
+    },
+    "Fried rice" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qızardılmış düyü"
+          }
+        }
+      }
+    },
+    "Macaroni and cheese" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendirli makaron"
+          }
+        }
+      }
+    },
+    "Falafel" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falafel"
+          }
+        }
+      }
+    },
+    "Ham and cheese sandwich" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vetçina və pendirli sendviç"
+          }
+        }
+      }
+    },
+    "Lentils, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mərcimək, bişmiş"
+          }
+        }
+      }
+    },
+    "Lentils, dry" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mərcimək, quru"
+          }
+        }
+      }
+    },
+    "Chickpeas, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noxud, bişmiş"
+          }
+        }
+      }
+    },
+    "Chickpeas, dry" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noxud, quru"
+          }
+        }
+      }
+    },
+    "Black beans, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qara lobya, bişmiş"
+          }
+        }
+      }
+    },
+    "Kidney beans, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qırmızı lobya, bişmiş"
+          }
+        }
+      }
+    },
+    "White beans, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağ lobya, bişmiş"
+          }
+        }
+      }
+    },
+    "Baked beans, canned" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bişmiş lobya, konserv"
+          }
+        }
+      }
+    },
+    "Mung beans, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maş, bişmiş"
+          }
+        }
+      }
+    },
+    "Edamame, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edamame, bişmiş"
+          }
+        }
+      }
+    },
+    "Hummus" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Humus"
+          }
+        }
+      }
+    },
+    "Green peas, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaşıl noxud, bişmiş"
+          }
+        }
+      }
+    },
+    "Cashews" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaju"
+          }
+        }
+      }
+    },
+    "Pistachios" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Püstə"
+          }
+        }
+      }
+    },
+    "Peanuts" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fıstıq"
+          }
+        }
+      }
+    },
+    "Peanut butter" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fıstıq yağı"
+          }
+        }
+      }
+    },
+    "Trail mix" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qoz-fındıq qarışığı"
+          }
+        }
+      }
+    },
+    "Sunflower seeds" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günəbaxan toxumu"
+          }
+        }
+      }
+    },
+    "Chia seeds" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çia toxumu"
+          }
+        }
+      }
+    },
+    "Flax seeds" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kətan toxumu"
+          }
+        }
+      }
+    },
+    "Tahini" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahin"
+          }
+        }
+      }
+    },
+    "Chocolate hazelnut spread" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fındıqlı şokolad pastası"
+          }
+        }
+      }
+    },
+    "Dark chocolate" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tünd şokolad"
+          }
+        }
+      }
+    },
+    "Milk chocolate" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Südlü şokolad"
+          }
+        }
+      }
+    },
+    "Mandarin / tangerine" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naringi"
+          }
+        }
+      }
+    },
+    "Grapefruit" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qreypfrut"
+          }
+        }
+      }
+    },
+    "Lemon" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limon"
+          }
+        }
+      }
+    },
+    "Lime" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laym"
+          }
+        }
+      }
+    },
+    "Grapes" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üzüm"
+          }
+        }
+      }
+    },
+    "Blueberries" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mavi giləmeyvə"
+          }
+        }
+      }
+    },
+    "Blackberries" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Böyürtkən"
+          }
+        }
+      }
+    },
+    "Cranberries" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mərsin giləmeyvəsi"
+          }
+        }
+      }
+    },
+    "Mulberries" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tut"
+          }
+        }
+      }
+    },
+    "Watermelon" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qarpız"
+          }
+        }
+      }
+    },
+    "Melon" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yemiş"
+          }
+        }
+      }
+    },
+    "Pear" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armud"
+          }
+        }
+      }
+    },
+    "Peach" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şaftalı"
+          }
+        }
+      }
+    },
+    "Nectarine" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nektarin"
+          }
+        }
+      }
+    },
+    "Apricot" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ərik"
+          }
+        }
+      }
+    },
+    "Plum" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gavalı"
+          }
+        }
+      }
+    },
+    "Pomegranate seeds" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nar dənəsi"
+          }
+        }
+      }
+    },
+    "Mango" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manqo"
+          }
+        }
+      }
+    },
+    "Pineapple" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ananas"
+          }
+        }
+      }
+    },
+    "Papaya" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papaya"
+          }
+        }
+      }
+    },
+    "Fig" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Əncir"
+          }
+        }
+      }
+    },
+    "Persimmon" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xurma"
+          }
+        }
+      }
+    },
+    "Coconut, raw" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindistan cevizi, çiy"
+          }
+        }
+      }
+    },
+    "Dates, medjool" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xurma, medjul"
+          }
+        }
+      }
+    },
+    "Raisins" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişmiş"
+          }
+        }
+      }
+    },
+    "Dried apricots" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qurudulmuş ərik"
+          }
+        }
+      }
+    },
+    "Prunes" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qurudulmuş gavalı"
+          }
+        }
+      }
+    },
+    "Dried figs" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qurudulmuş əncir"
+          }
+        }
+      }
+    },
+    "Tomato" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomidor"
+          }
+        }
+      }
+    },
+    "Cucumber" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xiyar"
+          }
+        }
+      }
+    },
+    "Lettuce, romaine" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kahı, romen"
+          }
+        }
+      }
+    },
+    "Carrot" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yerkökü"
+          }
+        }
+      }
+    },
+    "Onion" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soğan"
+          }
+        }
+      }
+    },
+    "Bell pepper, red" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bolqar bibəri, qırmızı"
+          }
+        }
+      }
+    },
+    "Green pepper" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaşıl bibər"
+          }
+        }
+      }
+    },
+    "Broccoli, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brokkoli, bişmiş"
+          }
+        }
+      }
+    },
+    "Cauliflower" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gül kələm"
+          }
+        }
+      }
+    },
+    "Cabbage" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kələm"
+          }
+        }
+      }
+    },
+    "Red cabbage" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qırmızı kələm"
+          }
+        }
+      }
+    },
+    "Kale" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kələm (kale)"
+          }
+        }
+      }
+    },
+    "Zucchini" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kabaçka"
+          }
+        }
+      }
+    },
+    "Eggplant, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Badımcan, bişmiş"
+          }
+        }
+      }
+    },
+    "Mushrooms" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Göbələk"
+          }
+        }
+      }
+    },
+    "Green beans, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaşıl lobya, bişmiş"
+          }
+        }
+      }
+    },
+    "Sweet corn, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qarğıdalı, bişmiş"
+          }
+        }
+      }
+    },
+    "Beetroot, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çuğundur, bişmiş"
+          }
+        }
+      }
+    },
+    "Celery" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kərəviz"
+          }
+        }
+      }
+    },
+    "Garlic" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sarımsaq"
+          }
+        }
+      }
+    },
+    "Pumpkin, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boranı (balqabaq), bişmiş"
+          }
+        }
+      }
+    },
+    "Asparagus, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qulançar, bişmiş"
+          }
+        }
+      }
+    },
+    "Radish" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turp"
+          }
+        }
+      }
+    },
+    "Leek" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pırasa"
+          }
+        }
+      }
+    },
+    "Okra, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bamya, bişmiş"
+          }
+        }
+      }
+    },
+    "Brussels sprouts, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brüssel kələmi, bişmiş"
+          }
+        }
+      }
+    },
+    "Artichoke, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artişok, bişmiş"
+          }
+        }
+      }
+    },
+    "Spinach, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ispanaq, bişmiş"
+          }
+        }
+      }
+    },
+    "Olives" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeytun"
+          }
+        }
+      }
+    },
+    "Pickled cucumber" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turşu xiyar"
+          }
+        }
+      }
+    },
+    "Parsley" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cəfəri"
+          }
+        }
+      }
+    },
+    "Guacamole" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quakamole"
+          }
+        }
+      }
+    },
+    "Salsa" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salsa"
+          }
+        }
+      }
+    },
+    "Olive oil" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeytun yağı"
+          }
+        }
+      }
+    },
+    "Mayonnaise" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mayonez"
+          }
+        }
+      }
+    },
+    "Ketchup" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ketçup"
+          }
+        }
+      }
+    },
+    "Mustard" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xardal"
+          }
+        }
+      }
+    },
+    "Soy sauce" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soya sousu"
+          }
+        }
+      }
+    },
+    "Tomato paste" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomidor pastası"
+          }
+        }
+      }
+    },
+    "Pasta sauce" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makaron sousu"
+          }
+        }
+      }
+    },
+    "Honey" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bal"
+          }
+        }
+      }
+    },
+    "Jam" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mürəbbə"
+          }
+        }
+      }
+    },
+    "Chocolate chip cookie" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şokolad parçalı peçenye"
+          }
+        }
+      }
+    },
+    "Cake with frosting" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krem örtüklü tort"
+          }
+        }
+      }
+    },
+    "Cheesecake" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çizkeyk"
+          }
+        }
+      }
+    },
+    "Apple pie" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alma piroqu"
+          }
+        }
+      }
+    },
+    "Donut, glazed" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donat, qlazurlu"
+          }
+        }
+      }
+    },
+    "Muffin" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maffin"
+          }
+        }
+      }
+    },
+    "Baklava" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paxlava"
+          }
+        }
+      }
+    },
+    "Marshmallow" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marşmelou"
+          }
+        }
+      }
+    },
+    "Coffee, black" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qəhvə, qara"
+          }
+        }
+      }
+    },
+    "Latte" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latte"
+          }
+        }
+      }
+    },
+    "Cappuccino" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapuçino"
+          }
+        }
+      }
+    },
+    "Tea, unsweetened" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çay, şəkərsiz"
+          }
+        }
+      }
+    },
+    "Orange juice" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portağal şirəsi"
+          }
+        }
+      }
+    },
+    "Apple juice" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alma şirəsi"
+          }
+        }
+      }
+    },
+    "Cola" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kola"
+          }
+        }
+      }
+    },
+    "Energy drink" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enerji içkisi"
+          }
+        }
+      }
+    },
+    "Coconut water" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindistan cevizi suyu"
+          }
+        }
+      }
+    },
+    "Chocolate milk" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şokoladlı süd"
+          }
+        }
+      }
+    },
+    "Beer" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pivə"
+          }
+        }
+      }
+    },
+    "Red wine" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qırmızı şərab"
+          }
+        }
+      }
+    },
+    "White wine" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağ şərab"
+          }
+        }
+      }
+    },
+    "Vodka / whisky / spirits" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Araq / viski / spirtli içki"
+          }
+        }
+      }
+    },
+    "Duck, roasted" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ördək, qovrulmuş"
+          }
+        }
+      }
+    },
+    "Beef liver, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mal ciyəri, bişmiş"
+          }
+        }
+      }
+    },
+    "Crab, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xərçəng, bişmiş"
+          }
+        }
+      }
+    },
+    "Mussels, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Midiya, bişmiş"
+          }
+        }
+      }
+    },
+    "Octopus, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahtapot, bişmiş"
+          }
+        }
+      }
+    },
+    "Chicken wings, roasted" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq qanadı, qovrulmuş"
+          }
+        }
+      }
+    },
+    "Goat cheese, soft" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keçi pendiri, yumşaq"
+          }
+        }
+      }
+    },
+    "Swiss cheese" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İsveçrə pendiri"
+          }
+        }
+      }
+    },
+    "Fruit yogurt" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meyvəli yoqurt"
+          }
+        }
+      }
+    },
+    "Skyr" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skyr"
+          }
+        }
+      }
+    },
+    "Polenta, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polenta, bişmiş"
+          }
+        }
+      }
+    },
+    "Rice noodles, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düyü əriştəsi, bişmiş"
+          }
+        }
+      }
+    },
+    "Corn tortilla" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qarğıdalı tortilyası"
+          }
+        }
+      }
+    },
+    "Mixed vegetables, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qarışıq tərəvəz, bişmiş"
+          }
+        }
+      }
+    },
+    "Ginger" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zəncəfil"
+          }
+        }
+      }
+    },
+    "Chili pepper" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acı bibər"
+          }
+        }
+      }
+    },
+    "Applesauce, unsweetened" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alma püresi, şəkərsiz"
+          }
+        }
+      }
+    },
+    "Lychee" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liçi"
+          }
+        }
+      }
+    },
+    "Quince" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heyva"
+          }
+        }
+      }
+    },
+    "Lemonade" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limonad"
+          }
+        }
+      }
+    },
+    "Sports drink" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İdman içkisi"
+          }
+        }
+      }
+    },
+    "Diet soda / zero cola" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diyet qazlı içki / zero kola"
+          }
+        }
+      }
+    },
+    "Tomato juice" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomidor şirəsi"
+          }
+        }
+      }
+    },
+    "Pomegranate juice" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nar şirəsi"
+          }
+        }
+      }
+    },
+    "Carrot juice" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yerkökü şirəsi"
+          }
+        }
+      }
+    },
+    "Grape juice" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üzüm şirəsi"
+          }
+        }
+      }
+    },
+    "Margarine" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marqarin"
+          }
+        }
+      }
+    },
+    "Coconut oil" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindistan cevizi yağı"
+          }
+        }
+      }
+    },
+    "Chicken thigh, skinless, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq budu, dərisiz, bişmiş"
+          }
+        }
+      }
+    },
+    "Chicken drumstick, with skin, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq baldırı, dərili, bişmiş"
+          }
+        }
+      }
+    },
+    "Chicken drumstick, skinless, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq baldırı, dərisiz, bişmiş"
+          }
+        }
+      }
+    },
+    "Chicken wing, with skin, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq qanadı, dərili, bişmiş"
+          }
+        }
+      }
+    },
+    "Chicken breast, roasted with skin" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq döşü, dərili qovrulmuş"
+          }
+        }
+      }
+    },
+    "Chicken heart, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq ürəyi, bişmiş"
+          }
+        }
+      }
+    },
+    "Chicken gizzard, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq mədəsi, bişmiş"
+          }
+        }
+      }
+    },
+    "Ground chicken, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq qiyməsi, bişmiş"
+          }
+        }
+      }
+    },
+    "Chicken tenderloin, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq fileto, bişmiş"
+          }
+        }
+      }
+    },
+    "Ground turkey, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hind qiyməsi, bişmiş"
+          }
+        }
+      }
+    },
+    "Turkey thigh, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hind budu, bişmiş"
+          }
+        }
+      }
+    },
+    "Duck, roasted with skin" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ördək, dərili qovrulmuş"
+          }
+        }
+      }
+    },
+    "Goose, roasted" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qaz, qovrulmuş"
+          }
+        }
+      }
+    },
+    "Rabbit, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovşan əti, bişmiş"
+          }
+        }
+      }
+    },
+    "Beef ribeye steak, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mal rib-ay bifşteksi, bişmiş"
+          }
+        }
+      }
+    },
+    "Beef heart, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mal ürəyi, bişmiş"
+          }
+        }
+      }
+    },
+    "Beef tongue, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mal dili, bişmiş"
+          }
+        }
+      }
+    },
+    "Beef kidney, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mal böyrəyi, bişmiş"
+          }
+        }
+      }
+    },
+    "Veal, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dana əti, bişmiş"
+          }
+        }
+      }
+    },
+    "Lamb chop, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quzu kotleti, bişmiş"
+          }
+        }
+      }
+    },
+    "Lamb liver, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quzu ciyəri, bişmiş"
+          }
+        }
+      }
+    },
+    "Sea bass, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levrek, bişmiş"
+          }
+        }
+      }
+    },
+    "Herring, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siyənək, bişmiş"
+          }
+        }
+      }
+    },
+    "Anchovy, canned" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hamsı, konserv"
+          }
+        }
+      }
+    },
+    "Sturgeon, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nərə balığı, bişmiş"
+          }
+        }
+      }
+    },
+    "Pike-perch (zander), cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süd balığı (sudak), bişmiş"
+          }
+        }
+      }
+    },
+    "Squid, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalmar, bişmiş"
+          }
+        }
+      }
+    },
+    "Crab sticks (surimi)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xərçəng çubuqları (surimi)"
+          }
+        }
+      }
+    },
+    "Basmati rice, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basmati düyüsü, bişmiş"
+          }
+        }
+      }
+    },
+    "Jasmine rice, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yasəmən düyüsü, bişmiş"
+          }
+        }
+      }
+    },
+    "Black rice, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qara düyü, bişmiş"
+          }
+        }
+      }
+    },
+    "Wild rice, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vəhşi düyü, bişmiş"
+          }
+        }
+      }
+    },
+    "Red rice, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qırmızı düyü, bişmiş"
+          }
+        }
+      }
+    },
+    "Split peas, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölünmüş noxud, bişmiş"
+          }
+        }
+      }
+    },
+    "Fava beans, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paxla, bişmiş"
+          }
+        }
+      }
+    },
+    "Black-eyed peas, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qaragöz lobya, bişmiş"
+          }
+        }
+      }
+    },
+    "Lentil soup" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mərcimək şorbası"
+          }
+        }
+      }
+    },
+    "Chicken soup" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq şorbası"
+          }
+        }
+      }
+    },
+    "Tomato soup" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomidor şorbası"
+          }
+        }
+      }
+    },
+    "Shawarma / doner wrap" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şaurma / donər dürməyi"
+          }
+        }
+      }
+    },
+    "Dill, fresh" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şüyüd, təzə"
+          }
+        }
+      }
+    },
+    "Cilantro (coriander), fresh" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keşniş, təzə"
+          }
+        }
+      }
+    },
+    "Mint, fresh" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nanə, təzə"
+          }
+        }
+      }
+    },
+    "Basil, fresh" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reyhan, təzə"
+          }
+        }
+      }
+    },
+    "Spring onion (scallion)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaşıl soğan"
+          }
+        }
+      }
+    },
+    "Turnip, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şalğam, bişmiş"
+          }
+        }
+      }
+    },
+    "Kohlrabi" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kələm-şalğam"
+          }
+        }
+      }
+    },
+    "Swiss chard, cooked" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çuğundur yarpağı (səlmə), bişmiş"
+          }
+        }
+      }
+    },
+    "Sorrel (turşəng)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turşəng"
+          }
+        }
+      }
+    },
+    "Kimchi" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kimçi"
+          }
+        }
+      }
+    },
+    "Sun-dried tomatoes" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günəşdə qurudulmuş pomidor"
+          }
+        }
+      }
+    },
+    "Cornelian cherry (zoğal)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoğal"
+          }
+        }
+      }
+    },
+    "Cherry plum (alça)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alça"
+          }
+        }
+      }
+    },
+    "Sour cherry (vişnə)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vişnə"
+          }
+        }
+      }
+    },
+    "Blackcurrant" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qara qarağat"
+          }
+        }
+      }
+    },
+    "Gooseberry" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motal (qarağat-üzüm)"
+          }
+        }
+      }
+    },
+    "Pomelo" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomelo"
+          }
+        }
+      }
+    },
+    "Dried apple" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qurudulmuş alma"
+          }
+        }
+      }
+    },
+    "Sunflower oil" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günəbaxan yağı"
+          }
+        }
+      }
+    },
+    "Ghee / clarified butter" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ərinmiş kərə yağı"
+          }
+        }
+      }
+    },
+    "Vinegar" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sirkə"
+          }
+        }
+      }
+    },
+    "Black pepper" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qara istiot"
+          }
+        }
+      }
+    },
+    "Cinnamon" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darçın"
+          }
+        }
+      }
+    },
+    "Cocoa powder" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kakao tozu"
+          }
+        }
+      }
+    },
+    "Corn starch" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qarğıdalı nişastası"
+          }
+        }
+      }
+    },
+    "Maple syrup" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağcaqayın şərbəti"
+          }
+        }
+      }
+    },
+    "Coconut milk, canned" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindistan cevizi südü, konserv"
+          }
+        }
+      }
+    },
+    "Turkish delight (lokum)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokum"
+          }
+        }
+      }
+    },
+    "Halva (tahini)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halva (tahin)"
+          }
+        }
+      }
+    },
+    "Tea with sugar (about 1 cube per glass)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şəkərli çay (stəkana ~1 kub)"
+          }
+        }
+      }
+    },
+    "Tea with 2 sugar cubes" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çay, 2 kub şəkərlə"
+          }
+        }
+      }
+    },
+    "Fruit compote (kompot)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompot"
+          }
+        }
+      }
+    },
+    "Kvass" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvas"
+          }
+        }
+      }
+    },
+    "Qatıq (sour yogurt)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qatıq"
+          }
+        }
+      }
+    },
+    "Süzmə (strained yogurt / labneh)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süzmə"
+          }
+        }
+      }
+    },
+    "Lor (curd cheese)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lor"
+          }
+        }
+      }
+    },
+    "Brynza (brined cheese)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brinza (duzlu pendir)"
+          }
+        }
+      }
+    },
+    "Kashar cheese" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaşar pendiri"
+          }
+        }
+      }
+    },
+    "Qaymaq (clotted cream)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qaymaq"
+          }
+        }
+      }
+    },
+    "Plov with lamb (typical)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quzu əti ilə plov (tipik)"
+          }
+        }
+      }
+    },
+    "Plov with chicken (typical)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuqlu plov (tipik)"
+          }
+        }
+      }
+    },
+    "Dolma, grape leaves with meat (typical)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarpaq dolması, ətli (tipik)"
+          }
+        }
+      }
+    },
+    "Dolma, cabbage rolls (typical)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kələm dolması (tipik)"
+          }
+        }
+      }
+    },
+    "Dolma, stuffed eggplant/pepper/tomato (typical)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Badımcan/bibər/pomidor dolması (tipik)"
+          }
+        }
+      }
+    },
+    "Lula kebab" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lülə kabab"
+          }
+        }
+      }
+    },
+    "Lamb kebab (tikə), grilled" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quzu kababı (tikə), qrilldə"
+          }
+        }
+      }
+    },
+    "Chicken kebab, grilled" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq kababı, qrilldə"
+          }
+        }
+      }
+    },
+    "Chicken tabaka (pan-fried)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq tabaka"
+          }
+        }
+      }
+    },
+    "Qutab with meat" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ətli qutab"
+          }
+        }
+      }
+    },
+    "Qutab with greens" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Göyərtili qutab"
+          }
+        }
+      }
+    },
+    "Düşbərə (small dumplings in broth)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düşbərə"
+          }
+        }
+      }
+    },
+    "Piti (lamb stew in clay pot)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Piti"
+          }
+        }
+      }
+    },
+    "Dovğa (yogurt herb soup)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovğa"
+          }
+        }
+      }
+    },
+    "Bozbaş (lamb and chickpea soup)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bozbaş"
+          }
+        }
+      }
+    },
+    "Eggplant salad (badımcan salatı)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Badımcan salatı"
+          }
+        }
+      }
+    },
+    "Lavangi (chicken with walnut stuffing)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavangi"
+          }
+        }
+      }
+    },
+    "Şəkərbura" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şəkərbura"
+          }
+        }
+      }
+    },
+    "Şor-qoğal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şor-qoğal"
+          }
+        }
+      }
+    },
+    "Qurabiyyə (butter cookie)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qurabiyyə"
+          }
+        }
+      }
+    },
+    "Paxlava (Azerbaijani baklava)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paxlava"
+          }
+        }
+      }
+    },
+    "Lavash" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lavaş"
+          }
+        }
+      }
+    },
+    "Tandır bread (çörək)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tandır çörəyi"
+          }
+        }
+      }
+    },
+    "Simit" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simit"
           }
         }
       }
