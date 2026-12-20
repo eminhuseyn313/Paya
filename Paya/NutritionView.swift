@@ -121,7 +121,7 @@ struct NutritionView: View {
                 .padding(.top, 8)
                 .frame(width: geo.size.width)
             }
-            .contentMargins(.bottom, 80, for: .scrollContent)   // last card always clear of the tab bar
+            .contentMargins(.bottom, Pulse.tabBarClearance, for: .scrollContent)   // last card always clear of the tab bar
             }
             .navigationTitle("Nutrition")
             .navigationBarTitleDisplayMode(.large)

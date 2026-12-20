@@ -1,0 +1,66 @@
+import SwiftUI
+
+/// The single "what should I do today" card. Top of Health tab and Home.
+/// Everything else on screen shows data; this is the only place that tells you what to do.
+struct TodayVerdictCard: View {
+    @Environment(AppState.self) private var appState
+    @State private var showWhy = false
+
+    private var call: TodayState.Call { appState.todayState.call }
+
+    private var tint: Color {
+        switch call {
+        case .push: return Pulse.positive
+        case .asPlanned: return Pulse.ai
+        case .easy: return Pulse.warning
+        case .rest: return Pulse.vitals
+        }
+    }
+
+    var body: some View {
+        Button { showWhy = true } label: {
+            HStack(alignment: .center, spacing: 14) {
+                Image(systemName: call.icon)
+                    .font(.pulse(size: 22, weight: .bold))
+                    .foregroundColor(tint)
+                    .frame(width: 44, height: 44)
+                    .background(tint.opacity(0.16), in: Circle())
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(Tr.t("TODAY")).font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
+                    Text(verbatim: call.word).font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                    Text(verbatim: call.sentence).font(.pulse(size: 14)).foregroundColor(Pulse.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textTertiary)
+            }
+            .frame(minHeight: 44)
+            .pulseCard(tint: tint, radius: 24, padding: 16)
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityLabel(Tr.f("Today: %@. %@", call.word, call.sentence))
+        .sheet(isPresented: $showWhy) { why.presentationDetents([.medium]) }
+    }
+
+    private var why: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(Tr.t("Why this call")).font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
+            ForEach(appState.todayState.reasons, id: \.self) { r in
+                Label { Text(verbatim: r).font(.pulse(size: 16)).foregroundColor(Pulse.textPrimary) }
+                    icon: { Image(systemName: "circle.fill").font(.system(size: 6)).foregroundColor(tint) }
+            }
+            Text(Tr.t("Order of importance: flare risk, recovery, body stress, lighter week, your plan. Not medical advice."))
+                .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+            Spacer()
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Pulse.canvasFallback.ignoresSafeArea())
+    }
+}
+
+extension Pulse {
+    /// Bottom space so the last card scrolls fully above the tab bar (bar is ~96 pt tall).
+    /// One value for every tab; change it here only.
+    static let tabBarClearance: CGFloat = 124
+}

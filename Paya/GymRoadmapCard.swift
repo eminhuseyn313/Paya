@@ -18,14 +18,19 @@ enum GymRoadmapStore {
     private static var pid: String { ActiveProfile.id?.uuidString ?? "none" }
     private static var key: String { "gymRoadmap_\(pid)" }
 
+    /// Week + app build, so old wording is dropped after an update.
+    private static var stamp: String {
+        DailyCoachStore.weekStamp() + "|" + ((Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "")
+    }
+
     /// This week's AI roadmap, if any.
     static func load() -> GymRoadmapMessage? {
         guard let s = UserDefaults.standard.string(forKey: key), let data = s.data(using: .utf8),
-              let st = try? JSONDecoder().decode(Stored.self, from: data), st.stamp == DailyCoachStore.weekStamp() else { return nil }
+              let st = try? JSONDecoder().decode(Stored.self, from: data), st.stamp == Self.stamp else { return nil }
         return st.message
     }
     static func save(_ m: GymRoadmapMessage) {
-        guard let data = try? JSONEncoder().encode(Stored(stamp: DailyCoachStore.weekStamp(), message: m)),
+        guard let data = try? JSONEncoder().encode(Stored(stamp: Self.stamp, message: m)),
               let s = String(data: data, encoding: .utf8) else { return }
         UserDefaults.standard.set(s, forKey: key)
     }
@@ -129,7 +134,7 @@ struct GymRoadmapCard: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text("Today in the gym").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
-                Text(verbatim: m.today).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                Text(verbatim: appState.todayState.call.sentence).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(12)
@@ -173,11 +178,18 @@ struct GymRoadmapCard: View {
 
     // MARK: Priorities (tap one to read it; one open at a time)
 
+    /// A "lighter week" priority never sits next to a "train as planned" verdict.
+    private func visiblePriorities(_ m: GymRoadmapMessage) -> [GymRoadmapPriority] {
+        let t = appState.todayState
+        let upbeat = t.call == .push || t.call == .asPlanned
+        return m.priorities.filter { !($0.kind == "rest" && upbeat && !t.deloadDue && !t.deloadActive) }
+    }
+
     private func priorities(_ m: GymRoadmapMessage) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Your 3 priorities for the next 2 weeks").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
                 .padding(.bottom, 2)
-            ForEach(Array(m.priorities.enumerated()), id: \.offset) { i, p in
+            ForEach(Array(visiblePriorities(m).enumerated()), id: \.offset) { i, p in
                 VStack(alignment: .leading, spacing: 4) {
                     Button {
                         withAnimation(reduceMotion ? nil : Pulse.Motion.standard) { openPriority = (openPriority == i) ? nil : i }

@@ -64,6 +64,7 @@ struct OutdoorTimeCard: View {
     @Environment(\.modelContext) private var modelContext
     @State private var todayMinutes: Double = 0
     @State private var streak: Int = 0
+    @State private var watchMinutes: Double = 0   // Apple Watch daylight sensor, automatic
     @State private var weekData: [DayBar] = []
     // UV index (Open-Meteo, free, no key) — outdoor time was tracked for
     // its benefits (eye health, circadian anchoring) with no corresponding
@@ -173,6 +174,11 @@ struct OutdoorTimeCard: View {
                 .padding(.top, 2)
             }
 
+            if watchMinutes > 0 {
+                Label(Tr.t("Automatic from Apple Watch"), systemImage: "applewatch")
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+            }
+            if watchMinutes == 0 {
             HStack(spacing: 8) {
                 ForEach(quickAdds, id: \.self) { minutes in
                     Button {
@@ -223,6 +229,7 @@ struct OutdoorTimeCard: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+            }
                 .frame(height: 50)
 
                 Text(weekInsight)
@@ -237,6 +244,8 @@ struct OutdoorTimeCard: View {
             loadWeek()
         }
         .task {
+            let today = await HealthKitManager.shared.fetchTodayDaylightMinutes()
+            if today > 0 { watchMinutes = today; todayMinutes = max(todayMinutes, today) }
             uvIndexMax = await WeatherService.shared.todaySunAndUV()?.uvIndexMax
             if let coords = await WeatherService.shared.currentCoordinates() {
                 let parks = await OverpassService.nearbyParks(latitude: coords.latitude, longitude: coords.longitude)

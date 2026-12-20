@@ -20,16 +20,16 @@ enum ExperimentMetric: String, Codable, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .flareFrequency: return "Flare frequency"
-        case .jointPain:      return "Joint pain"
-        case .sleepHours:     return "Sleep"
-        case .energyLevel:    return "Energy"
+        case .flareFrequency: return Tr.t("Flare frequency")
+        case .jointPain:      return Tr.t("Joint pain")
+        case .sleepHours:     return Tr.t("Sleep")
+        case .energyLevel:    return Tr.t("Energy")
         }
     }
 
     var icon: String {
         switch self {
-        case .flareFrequency: return "exclamationmark.triangle.fill"
+        case .flareFrequency: return "waveform.path.ecg"
         case .jointPain:      return "figure.walk.motion"
         case .sleepHours:     return "moon.fill"
         case .energyLevel:    return "bolt.fill"

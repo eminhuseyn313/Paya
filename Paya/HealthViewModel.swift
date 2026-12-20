@@ -17,6 +17,9 @@ class HealthViewModel {
     var applHealthRestingHR: Int? = nil
     var applHealthHRV: Double? = nil
     var applHealthEnergyBurned: Double? = nil
+    /// True when Active Energy has no reading and the number is estimated from today's steps.
+    var energyIsEstimate = false
+    var bodyWeightKg: Double = 70   // set by the Health tab from the profile
     var applHealthSteps: Int? = nil
     var applHealthAvgNoiseDb: Double? = nil
     var applHealthBloodOxygen: Double? = nil
@@ -110,8 +113,19 @@ class HealthViewModel {
         applHealthSleepHours = sleepVal
         applHealthRestingHR = hrResult?.value
         applHealthHRV = hrvResult?.value
-        applHealthEnergyBurned = energyVal
         applHealthSteps = stepsVal
+        if let energyVal {
+            applHealthEnergyBurned = energyVal
+            energyIsEstimate = false
+        } else if let st = stepsVal, st > 0 {
+            // No Active Energy reading but steps exist: show a labelled estimate, never "no data".
+            let w = bodyWeightKg > 30 ? bodyWeightKg : 70
+            applHealthEnergyBurned = Double(st) * 0.04 * w / 70
+            energyIsEstimate = true
+        } else {
+            applHealthEnergyBurned = nil
+            energyIsEstimate = false
+        }
         applHealthAvgNoiseDb = noiseBuckets.isEmpty ? nil : noiseBuckets.values.reduce(0, +) / Double(noiseBuckets.count)
         applHealthBloodOxygen = spo2Result?.value
         applHealthRespiratoryRate = respResult?.value

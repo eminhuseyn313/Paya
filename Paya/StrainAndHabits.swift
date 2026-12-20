@@ -448,6 +448,7 @@ enum StressEngine {
 }
 
 struct StressCard: View {
+    @Environment(AppState.self) private var appState
     @State private var today: Int?
     @State private var validDays = 0
     @State private var week: [(date: Date, value: Int)] = []
@@ -466,12 +467,6 @@ struct StressCard: View {
                             .font(.pulse(.value))
                             .foregroundColor(Pulse.textPrimary)
                         PulseStateChip(state: st)
-                    }
-                    if let advice = st.sentence {
-                        Text(verbatim: advice)
-                            .font(.pulse(.bodySm))
-                            .foregroundColor(Pulse.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
                     weekBars
                     Text(Tr.t("Compares today's heart rate variability and resting heart rate with your own recent normal. Sleep, illness, alcohol and hard training also change it. An estimate, not a medical measure."))
@@ -516,6 +511,7 @@ struct StressCard: View {
         validDays = r.validDays
         today = r.value
         week = r.week
+        appState.publishToday(stressHigh: (r.value ?? 0) >= 65)
     }
 }
 

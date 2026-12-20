@@ -9,13 +9,77 @@ struct TodayState: Equatable {
     var flare = false          // flare risk is elevated or the forecast is worsening
     var restDay = false        // no session planned today
     var trainedToday = false
+    var readiness: Readiness? = nil   // from ReadinessEngine band
+    var stressHigh = false            // ONE stress engine (StressEngine)
+    var deloadDue = false
+    var deloadActive = false
+
+    enum Readiness: Equatable { case primed, steady, caution, recover }
+
+    /// The one call for today. Fixed priority: flare > recover > high stress > low readiness
+    /// > lighter week > nothing planned > push / as planned. Every card that advises reads this.
+    enum Call: String, CaseIterable { case push, asPlanned, easy, rest
+        var word: String {
+            switch self {
+            case .push: return Tr.t("Go for it")
+            case .asPlanned: return Tr.t("Train as planned")
+            case .easy: return Tr.t("Easy day")
+            case .rest: return Tr.t("Rest")
+            }
+        }
+        var icon: String {
+            switch self {
+            case .push: return "bolt.fill"
+            case .asPlanned: return "checkmark.circle.fill"
+            case .easy: return "figure.walk"
+            case .rest: return "moon.zzz.fill"
+            }
+        }
+        var sentence: String {
+            switch self {
+            case .push: return Tr.t("You are well recovered. A good day to add a rep or a little weight.")
+            case .asPlanned: return Tr.t("Nothing is holding you back. Train as planned.")
+            case .easy: return Tr.t("Keep it light today: shorter, easier, or a walk.")
+            case .rest: return Tr.t("Rest today. A walk or stretching is plenty.")
+            }
+        }
+    }
+
+    var call: Call {
+        if flare { return .rest }
+        if readiness == .recover { return .rest }
+        if stressHigh || readiness == .caution || deloadActive { return .easy }
+        if restDay { return trainedToday ? .asPlanned : .rest }
+        if readiness == .primed { return .push }
+        return .asPlanned
+    }
+
+    /// The 2-4 inputs that drove the call, in plain words.
+    var reasons: [String] {
+        var r: [String] = []
+        if flare { r.append(Tr.t("Flare risk is raised")) }
+        switch readiness {
+        case .recover: r.append(Tr.t("Recovery is low"))
+        case .caution: r.append(Tr.t("Recovery is a little low"))
+        case .primed: r.append(Tr.t("Recovery is high"))
+        default: break
+        }
+        if stressHigh { r.append(Tr.t("Body stress is high")) }
+        if deloadActive { r.append(Tr.t("It is your lighter week")) }
+        else if deloadDue { r.append(Tr.t("A lighter week is due soon")) }
+        if restDay { r.append(Tr.t("No session planned today")) }
+        if r.isEmpty { r.append(Tr.t("Sleep, stress and plan all look fine")) }
+        return Array(r.prefix(4))
+    }
 
     enum Verdict { case rest, easy, go }
 
     var verdict: Verdict {
-        if flare { return .rest }
-        if restDay { return .easy }
-        return .go
+        switch call {
+        case .rest: return .rest
+        case .easy: return .easy
+        default: return .go
+        }
     }
 
     /// One short plan line. Shown instead of "No session planned" + a separate "Train anyway" button.
@@ -38,11 +102,29 @@ struct TodayState: Equatable {
 
 extension AppState {
     /// Publish today's verdict. Does nothing when nothing changed (no extra redraws).
-    func publishToday(flare: Bool? = nil, restDay: Bool? = nil, trainedToday: Bool? = nil) {
+    func publishToday(flare: Bool? = nil, restDay: Bool? = nil, trainedToday: Bool? = nil,
+                      readiness: TodayState.Readiness?? = nil, stressHigh: Bool? = nil,
+                      deloadDue: Bool? = nil, deloadActive: Bool? = nil) {
         var s = todayState
+        if let readiness { s.readiness = readiness }
+        if let stressHigh { s.stressHigh = stressHigh }
+        if let deloadDue { s.deloadDue = deloadDue }
+        if let deloadActive { s.deloadActive = deloadActive }
         if let flare { s.flare = flare }
         if let restDay { s.restDay = restDay }
         if let trainedToday { s.trainedToday = trainedToday }
         if s != todayState { todayState = s }
+    }
+}
+
+/// Maps the readiness engine band to the shared state.
+extension TodayState.Readiness {
+    init(band: ReadinessEngine.Band) {
+        switch band {
+        case .primed: self = .primed
+        case .steady: self = .steady
+        case .caution: self = .caution
+        case .recover: self = .recover
+        }
     }
 }

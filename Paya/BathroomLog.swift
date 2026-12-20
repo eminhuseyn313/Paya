@@ -64,11 +64,11 @@ struct BathroomTrackingCard: View {
 
             // Today's counts
             HStack(spacing: 16) {
-                bathroomStat(icon: "💩", count: poopCount, label: "Poop") {
+                bathroomStat(icon: "circle.hexagongrid.fill", count: poopCount, label: "Poop") {
                     logType = "poop"
                     showLogSheet = true
                 }
-                bathroomStat(icon: "💧", count: peeCount, label: "Pee") {
+                bathroomStat(icon: "drop.fill", count: peeCount, label: "Pee") {
                     logType = "pee"
                     showLogSheet = true
                 }
@@ -84,8 +84,8 @@ struct BathroomTrackingCard: View {
 
                     ForEach(todaysLogs.prefix(5)) { log in
                         HStack(spacing: 8) {
-                            Text(log.type == "poop" ? "💩" : "💧")
-                                .font(.pulse(.caption))
+                            Image(systemName: log.type == "poop" ? "circle.hexagongrid.fill" : "drop.fill")
+                                .font(.pulse(.caption)).foregroundColor(Pulse.hydration)
                             Text(log.date, style: .time)
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
@@ -122,8 +122,9 @@ struct BathroomTrackingCard: View {
         Button(action: action) {
             VStack(spacing: 6) {
                 HStack(spacing: 6) {
-                    Text(icon)
+                    Image(systemName: icon)
                         .font(.pulse(size: 20))
+                        .foregroundColor(Pulse.hydration)
                     Text("\(count)")
                         .font(.pulse(size: 22, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
@@ -171,9 +172,9 @@ struct BathroomLogSheet: View {
                 VStack(spacing: 20) {
                     // Type indicator
                     VStack(spacing: 8) {
-                        Text(isPoop ? "💩" : "💧")
-                            .font(.pulse(size: 48))
-                        Text("Log \(isPoop ? "bowel movement" : "urination")")
+                        Image(systemName: isPoop ? "circle.hexagongrid.fill" : "drop.fill")
+                            .font(.pulse(size: 44)).foregroundColor(Pulse.hydration)
+                        Text(Tr.t(isPoop ? "Log bowel movement" : "Log urination"))
                             .font(.pulse(size: 18, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
                     }

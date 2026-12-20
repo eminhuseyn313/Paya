@@ -144,6 +144,9 @@ struct PulseHealthView: View {
                         // ━━━ 1b. Daily health consultant: the opt-in switch, or today's feedback ━━━
                         DailyConsultantEntry()
 
+                        // ━━━ 1c. The ONE call for today. Every other card shows data only. ━━━
+                        TodayVerdictCard()
+
                         // ━━━ 2. Sleep, then stress, then recovery ━━━
                         VStack(spacing: 16) {
                             SleepScoreCard()
@@ -184,7 +187,7 @@ struct PulseHealthView: View {
                     .padding(.top, 8)
                 }
                 .scrollDismissesKeyboard(.interactively)
-                .contentMargins(.bottom, 80, for: .scrollContent)   // last card always clear of the tab bar
+                .contentMargins(.bottom, Pulse.tabBarClearance, for: .scrollContent)   // last card always clear of the tab bar
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -198,6 +201,7 @@ struct PulseHealthView: View {
             }
         }
         .onAppear {
+            vm.bodyWeightKg = appState.profile.currentWeightKg
             vm.load(context: modelContext)
             notesText = vm.todaysLog?.notes ?? ""
             Task {
@@ -209,6 +213,7 @@ struct PulseHealthView: View {
                     await store.loadHistory(daysBack: 30)
                 }
                 readinessReport = ReadinessEngine.compute(store: store, context: modelContext)
+                publishReadiness()
                 await loadNarrative(store: store)
             }
             withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true }
@@ -218,6 +223,7 @@ struct PulseHealthView: View {
             Task {
                 await vm.loadHealthKitData()
                 readinessReport = ReadinessEngine.compute(store: BiometricStore.shared, context: modelContext)
+                publishReadiness()
             }
         }
         .sheet(isPresented: $showTrendJournal) { TrendJournalView() }
@@ -347,9 +353,9 @@ struct PulseHealthView: View {
                     .foregroundColor(Pulse.text(on: wellnessColor))
                 if let report = readinessReport {
                     Button { showReadinessDetail = true } label: {
-                        Text(verbatim: Tr.t(report.recommendation))
+                        Text(verbatim: Tr.t("Sleep, heart rate variability and resting heart rate vs your norm"))
                             .font(.pulse(.caption))
-                            .foregroundColor(Pulse.textPrimary)
+                            .foregroundColor(Pulse.textSecondary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                     }
@@ -467,7 +473,14 @@ struct PulseHealthView: View {
             return SourceState(label: Tr.t("Watch on wrist"), icon: "applewatch", color: Pulse.recovery, live: false)
         case .noWatch:
             return SourceState(label: Tr.t("No watch"), icon: "applewatch.slash", color: Pulse.textSecondary, live: false)
-        case .notWorn, .unknown:
+        case .unknown:
+            return SourceState(label: Tr.t("Checking…"), icon: "applewatch", color: Pulse.textSecondary, live: false)
+        case .notWorn:
+            // Only call it "not worn" after 12 h with nothing; before that show the last reading.
+            if let ts = watch.watchHeartRateTimestamp, Date().timeIntervalSince(ts) < 12 * 3600 {
+                return SourceState(label: Tr.f("Last reading %@", ts.formatted(date: .omitted, time: .shortened)),
+                                   icon: "applewatch", color: Pulse.textSecondary, live: false)
+            }
             return SourceState(label: watch.isWatchAppInstalled ? Tr.t("Watch not worn") : Tr.t("Watch paired"),
                                icon: "applewatch.slash", color: Pulse.textSecondary, live: false)
         }
@@ -697,11 +710,8 @@ struct PulseHealthView: View {
                 .pulseCard(tint: Pulse.vitals, radius: 24, padding: 12)
             }
 
-            PulseCollapsible(title: "Body stress", icon: "gauge.with.dots.needle.67percent", color: Pulse.vitals) {
-                // Allostatic load — composite stress accumulation from wearable signals
-                // (McEwen & Stellar 1993, Johns Hopkins 2025, Davy et al. 2024)
-                AllostasisCard()
-            }
+            // One stress card only (StressCard at the top). The 30-day AllostasisCard was a second,
+            // contradicting stress number and is no longer shown.
         }
     }
 
@@ -729,7 +739,6 @@ struct PulseHealthView: View {
         let profile = ProfileStore.current(context: modelContext)
         return VStack(alignment: .leading, spacing: 10) {
             PulseCollapsible(title: "Sleep", icon: "bed.double.fill", color: Pulse.ai) {
-                SleepStagesCard()
                 // Stage chart + past nights (tap to open), then the smart alarm card
                 SleepHypnogramCard()
                 SmartAlarmCard()
@@ -759,7 +768,7 @@ struct PulseHealthView: View {
                     icon: "flame.fill", label: "Burned",
                     value: vm.applHealthEnergyBurned.map { "\(Int($0))" }, unit: "kcal", color: Pulse.energy,
                     series: energySeries,
-                    freshness: vm.applHealthEnergyBurned == nil ? nil : Tr.t("Today"),
+                    freshness: vm.applHealthEnergyBurned == nil ? nil : (vm.energyIsEstimate ? Tr.t("Estimate from steps") : Tr.t("Today")),
                     caption: energySeries?.baseline.map { Tr.f("Avg %@ / day", compact($0)) },
                     action: {
                         whyItem = tileWhy(
@@ -872,6 +881,13 @@ struct PulseHealthView: View {
     /// screen's own biometric load so BiometricStore is already warm (no
     /// duplicate HealthKit fetch), and after readinessReport is set so this
     /// doesn't race it for the same store.
+    /// Readiness band and lighter-week state feed the one shared verdict.
+    private func publishReadiness() {
+        let d = DeloadEngine.evaluate(context: modelContext)
+        appState.publishToday(readiness: .some(readinessReport.map { TodayState.Readiness(band: $0.band) }),
+                              deloadDue: d.isDue, deloadActive: DeloadEngine.isDeloadActive)
+    }
+
     private func loadNarrative(store: BiometricStore) async {
         let pid = ActiveProfile.id
         let hDescriptor = FetchDescriptor<HealthLog>(

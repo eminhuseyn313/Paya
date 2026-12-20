@@ -675,6 +675,18 @@ class HealthKitManager {
     // rather than the weather+steps inference PersonalHealthTimelineEngine
     // previously had to rely on.
 
+    /// Today's daylight minutes from the Watch light sensor (0 when none).
+    func fetchTodayDaylightMinutes() async -> Double {
+        guard let type = HKObjectType.quantityType(forIdentifier: .timeInDaylight) else { return 0 }
+        let pred = HKQuery.predicateForSamples(withStart: Calendar.current.startOfDay(for: .now), end: .now, options: .strictStartDate)
+        return await withCheckedContinuation { c in
+            let q = HKStatisticsQuery(quantityType: type, quantitySamplePredicate: pred, options: .cumulativeSum) { _, st, _ in
+                c.resume(returning: st?.sumQuantity()?.doubleValue(for: .minute()) ?? 0)
+            }
+            healthStore.execute(q)
+        }
+    }
+
     func fetchDailyTimeInDaylight(daysBack: Int) async -> [Date: Double] {
         guard let type = HKObjectType.quantityType(forIdentifier: .timeInDaylight) else { return [:] }
         let calendar = Calendar.current

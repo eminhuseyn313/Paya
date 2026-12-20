@@ -632,10 +632,22 @@ struct ExerciseBigCard: View {
 
 /// The exercise database stores level / category / equipment / muscle as raw English words.
 /// Every one of them goes through here so the screen is translated, never half English.
+/// Muscle names live under their own keys ("muscle.Back") so they never collide with UI words
+/// that share the English text ("Back" = the Back button = "Geri").
+enum MuscleName {
+    static func t(_ raw: String) -> String {
+        let k = "muscle." + raw
+        let v = Tr.t(k)
+        return v == k ? Tr.t(raw) : v
+    }
+}
+
 enum LibraryText {
     static func value(_ raw: String?) -> String {
         guard let raw, !raw.isEmpty else { return Tr.t("Unknown") }
-        return Tr.t(raw.capitalized)
+        let cap = raw.capitalized
+        let v = MuscleName.t(cap)
+        return v == cap ? Tr.t(cap) : v
     }
 }
 

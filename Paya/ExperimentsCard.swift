@@ -113,7 +113,7 @@ private struct ExperimentRow: View {
                     .font(.pulse(size: 11.5))
                     .foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("Since \(startDate.formatted(.dateTime.month(.abbreviated).day()))")
+                Text(Tr.f("Since %@", startDate.formatted(.dateTime.month(.abbreviated).day())))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
@@ -141,9 +141,31 @@ struct AddExperimentSheet: View {
     @State private var startDate = Date()
     @State private var notes = ""
 
+    private let templates: [(String, ExperimentMetric)] = [
+        ("Cut dairy", .jointPain), ("Bed by 23:00", .sleepHours),
+        ("Magnesium before bed", .sleepHours), ("Daily walk", .energyLevel)
+    ]
+
     var body: some View {
         NavigationStack {
             Form {
+                Section(Tr.t("Quick start")) {
+                    ForEach(templates, id: \.0) { t in
+                        Button {
+                            title = Tr.t(t.0); metric = t.1; Haptics.select()
+                        } label: {
+                            HStack {
+                                Image(systemName: t.1.icon).frame(width: 28)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(Tr.t(t.0)).font(.pulse(size: 15, weight: .semibold))
+                                    Text(Tr.f("Tracks: %@", t.1.displayName)).font(.pulse(size: 13)).foregroundColor(.secondary)
+                                }
+                                Spacer()
+                                if title == Tr.t(t.0) { Image(systemName: "checkmark.circle.fill").foregroundColor(Pulse.positive) }
+                            }.frame(minHeight: 44)
+                        }.buttonStyle(.plain)
+                    }
+                }
                 Section("What are you testing?") {
                     TextField("e.g. Cutting dairy", text: $title)
                 }
@@ -154,8 +176,8 @@ struct AddExperimentSheet: View {
                         }
                     }
                 }
-                Section("Started") {
-                    DatePicker("Start date", selection: $startDate, in: ...Date(), displayedComponents: .date)
+                Section {
+                    DatePicker(Tr.t("Start date"), selection: $startDate, in: ...Date(), displayedComponents: .date)
                 }
                 Section("Notes (optional)") {
                     TextField("Why you're trying this", text: $notes, axis: .vertical)

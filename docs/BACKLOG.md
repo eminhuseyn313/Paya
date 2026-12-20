@@ -361,3 +361,13 @@ P2
 Open / not verified
 - Nothing compiled here. Needs phone check: tab bar margins, rest pill, TodayState, dedup on real data, auto-collapse of finished exercise, month story look.
 - Not done: flare card merged into AI card, meal slot enum, template micros from food DB, TR/RU for the 740 older strings, real GIFs, watch/sensor tests, sticker (transparent) export, RLS (needs "go"), TestFlight (needs "go"), Facebook App ID.
+
+## Round 19 — Dec 20 Health tab review
+Built
+- P0 One verdict: `TodayState.call` (Go for it / Train as planned / Easy day / Rest) with fixed priority flare > recover > high stress/low readiness/lighter week > no plan > go; `TodayVerdictCard` at top of Health (tap = "Why this call"). Readiness hero, body stress card and roadmap "Today in the gym" no longer give their own advice; roadmap hides "lighter week" priority when verdict is upbeat and no deload is due.
+- P1 data: one stress card (second 30-day card removed from Health); watch chip says "Checking…" / "Last reading HH:mm"; Burned shows labelled estimate from steps when Active Energy has no reading; one sleep stage card; sleep stepper hidden when Health has sleep ("Apple Watch · edit"); daylight minutes read from the Watch automatically, quick-add only without Watch data; roadmap AI cache stamp includes build number.
+- P1 translation: muscle names under `muscle.*` keys (Back = Bel, not Geri); roadmap uses the user's own lift name on-device (`localName`, never sent to AI); glued titles replaced by one format string each; "main lifts went up" sentence rewritten (no "-i" suffix); experiment names/icons/"Since"/"MEDICATION" translated; flare icon neutral.
+- P2: one shared tab-bar clearance (`Pulse.tabBarClearance` = 124); experiment sheet has quick-start templates and one start-date row; bathroom card uses SF symbols and translated text.
+Not done
+- Unit test table for verdict (no test target run here), Home verdict card (Home keeps its plan line, now driven by the same verdict), "Early estimate" stress under 7 days, second "Alovlanma yoxdur" source (not found in code, needs screenshot), collapsible headers as plain rows, full lint for English literals (~121), P3: day-7 result card, weekly recap share, watch morning check-in, source sheet, Apply on roadmap priorities.
+- Nothing compiled. Needs phone check: verdict card, tab bar clearance on every tab, daylight/burned tiles.

@@ -290,6 +290,9 @@ struct SleepTrackerCard: View {
     var modelContext: ModelContext
 
     @State private var sleepHours: Double = 7.0
+    @State private var editing = false
+    /// Health already has last night's sleep: show it read-only, steppers only on Edit.
+    private var fromHealth: Bool { vm.applHealthSleepHours != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -303,6 +306,13 @@ struct SleepTrackerCard: View {
                     .font(.pulse(size: 17, weight: .bold, design: .rounded))
                     .foregroundColor(Pulse.textPrimary)
             }
+            if fromHealth && !editing {
+                Button { editing = true } label: {
+                    Label(Tr.t("Apple Watch · edit"), systemImage: "applewatch")
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                        .frame(minHeight: 44, alignment: .leading)
+                }.buttonStyle(.plain)
+            } else {
             // Plain steppers instead of the oversized system slider thumb.
             HStack(spacing: 12) {
                 sleepStep(systemName: "minus", delta: -0.5)
@@ -315,6 +325,7 @@ struct SleepTrackerCard: View {
                 }
                 .frame(height: 8)
                 sleepStep(systemName: "plus", delta: 0.5)
+            }
             }
         }
         .payaCard(padding: 14)

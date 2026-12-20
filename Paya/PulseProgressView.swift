@@ -170,7 +170,7 @@ struct PulseProgressView: View {
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
                 }
-                .contentMargins(.bottom, 80, for: .scrollContent)   // last card always clear of the tab bar
+                .contentMargins(.bottom, Pulse.tabBarClearance, for: .scrollContent)   // last card always clear of the tab bar
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)

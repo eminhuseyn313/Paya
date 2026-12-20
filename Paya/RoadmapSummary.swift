@@ -21,6 +21,7 @@ import SwiftUI
 
 struct RoadmapLiftRaw {
     var name: String? = nil
+    var localName: String? = nil      // the user's own exercise name: on-device text only, never sent to AI
     var pattern: String = "other"
     var recentE1RM: Double = 0
     var prevE1RM: Double = 0
@@ -57,6 +58,7 @@ struct RoadmapRaw {
 struct RoadmapSummary: Equatable {
     struct Lift: Equatable {
         var name: String?
+        var localName: String? = nil   // on-device only
         var pattern: String
         var e1rmKg: Double
         var changePct: Double?
@@ -118,7 +120,7 @@ struct RoadmapSummary: Equatable {
             var change: Double? = nil
             if l.prevE1RM > 0 { change = ((l.recentE1RM / l.prevE1RM - 1) * 100).rounded() }
             let stalled = l.sessions4w >= 3 && (change ?? 100) <= 1
-            return Lift(name: l.name, pattern: l.pattern, e1rmKg: DailyCoachRound.nearest(l.recentE1RM, 2.5),
+            return Lift(name: l.name, localName: l.localName, pattern: l.pattern, e1rmKg: DailyCoachRound.nearest(l.recentE1RM, 2.5),
                         changePct: change, stalled: stalled, prs: max(0, min(20, l.prs8w)), sessions4w: min(60, l.sessions4w))
         }
         s.muscles = raw.muscles.map { m in
@@ -250,6 +252,11 @@ struct GymRoadmapMessage: Codable, Equatable {
 enum GymRoadmapTemplates {
 
     typealias Translate = (String) -> String
+    static func muscleLabel(_ group: String, _ tr: Translate) -> String {
+        let k = "muscle." + group
+        let v = tr(k)
+        return v == k ? tr(group) : v
+    }
 
     private static func fmt(_ format: String, _ args: CVarArg...) -> String { String(format: format, arguments: args) }
 
@@ -263,7 +270,7 @@ enum GymRoadmapTemplates {
         }
     }
 
-    static func liftName(_ l: RoadmapSummary.Lift, _ tr: Translate) -> String { l.name ?? patternLabel(l.pattern, tr) }
+    static func liftName(_ l: RoadmapSummary.Lift, _ tr: Translate) -> String { l.name ?? l.localName ?? patternLabel(l.pattern, tr) }
 
     static func build(_ s: RoadmapSummary, tr: Translate = { $0 }) -> GymRoadmapMessage {
         GymRoadmapMessage(
@@ -289,7 +296,7 @@ enum GymRoadmapTemplates {
         if let c = s.consistencyPct, c >= 75 { out.append(tr("You stayed on plan in most weeks. That is the base of all progress.")) }
         let up = s.lifts.filter { ($0.changePct ?? 0) > 0 }
         if let best = up.max(by: { ($0.changePct ?? 0) < ($1.changePct ?? 0) }) {
-            out.append(liftName(best, tr) + " " + tr("is moving up. Keep it going."))
+            out.append(fmt(tr("%@ is moving up. Keep it going."), liftName(best, tr)))
         }
         if out.isEmpty && !s.isEmpty { out.append(tr("You are building the habit. Every logged session counts.")) }
         return Array(out.prefix(2))
@@ -307,10 +314,10 @@ enum GymRoadmapTemplates {
         if let l = s.lifts.first(where: { $0.stalled }) {
             let name = liftName(l, tr)
             if let c = l.changePct, c < 0 {
-                out.append(GymRoadmapPriority(kind: "swap_exercise", title: tr("Swap a close variation for") + " " + name,
+                out.append(GymRoadmapPriority(kind: "swap_exercise", title: fmt(tr("Swap a close variation for %@"), name),
                                               detail: tr("Use a similar exercise for 4 weeks, then come back. A fresh angle often restarts progress.")))
             } else {
-                out.append(GymRoadmapPriority(kind: "rep_range", title: tr("Change the rep range on") + " " + name,
+                out.append(GymRoadmapPriority(kind: "rep_range", title: fmt(tr("Change the rep range on %@"), name),
                                               detail: tr("Try 6 to 8 reps with a slightly heavier weight. Stop one rep before failure.")))
             }
         }
@@ -318,11 +325,11 @@ enum GymRoadmapTemplates {
         let under = s.muscles.filter { $0.zone == "under" && ($0.sets > 0 || majors.contains($0.group)) }
             .max(by: { ($0.low - $0.sets) < ($1.low - $1.sets) })
         if let m = under {
-            out.append(GymRoadmapPriority(kind: "add_set", title: tr("Add 2 sets for") + " " + tr(m.group),
+            out.append(GymRoadmapPriority(kind: "add_set", title: fmt(tr("Add 2 sets for %@"), muscleLabel(m.group, tr)),
                                           detail: fmt(tr("You do about %lld sets a week. A good range is %lld to %lld."), m.sets, m.low, m.high)))
         }
         if let m = s.muscles.filter({ $0.zone == "high" }).max(by: { ($0.sets - $0.high) < ($1.sets - $1.high) }) {
-            out.append(GymRoadmapPriority(kind: "remove_set", title: tr("Trim 2 sets for") + " " + tr(m.group),
+            out.append(GymRoadmapPriority(kind: "remove_set", title: fmt(tr("Trim 2 sets for %@"), muscleLabel(m.group, tr)),
                                           detail: fmt(tr("You do about %lld sets a week, above the range of %lld to %lld. Less can recover better."), m.sets, m.low, m.high)))
         }
         if let a = s.avgGymDays4, a < Double(s.plannedDays) - 0.5 {
@@ -413,12 +420,14 @@ enum RoadmapGather {
 
         // Per-lift progression (working sets only, shared load logic) and weekly sets per muscle.
         let recentStart = ago(28)
+        var displayName: [String: String] = [:]
         var recentBest: [String: Double] = [:], prevBest: [String: Double] = [:]
         var sessionsOf: [String: Set<UUID>] = [:], prs: [String: Int] = [:]
         var setsByGroup: [String: Int] = [:]
         for session in sessions where GymWeek.isGym(session) {
             for ex in session.exercises {
-                let key = ex.exerciseName.lowercased()
+                let key = ex.exerciseName.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+                displayName[key] = ex.exerciseName
                 let best = ex.workingSets.map { $0.e1RMKg }.max() ?? 0
                 if session.date >= recentStart {
                     if best > 0 { recentBest[key] = max(recentBest[key] ?? 0, best) }
@@ -436,7 +445,8 @@ enum RoadmapGather {
         for (key, recent) in recentBest {
             var l = RoadmapLiftRaw()
             let pool = ExercisePool.all.first { $0.name.lowercased() == key }
-            l.name = pool?.name                       // standard library name only
+            l.name = pool?.name                       // standard library name only (the AI sees this)
+            l.localName = displayName[key]            // user's own name, on-device text only
             l.pattern = pool?.pattern.rawValue ?? "other"
             l.recentE1RM = recent
             l.prevE1RM = prevBest[key] ?? 0

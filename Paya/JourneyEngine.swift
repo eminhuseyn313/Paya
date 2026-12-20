@@ -262,6 +262,11 @@ enum JourneyEngine {
 
 enum JourneyCopy {
     typealias Translate = (String) -> String
+    static func muscleLabel(_ group: String, _ tr: Translate) -> String {
+        let k = "muscle." + group
+        let v = tr(k)
+        return v == k ? tr(group) : v
+    }
 
     private static func fmt(_ format: String, _ args: CVarArg...) -> String {
         String(format: format, arguments: args)
@@ -326,7 +331,7 @@ enum JourneyCopy {
         }
         let majors: Set<String> = ["Chest", "Back", "Quads", "Hamstrings", "Shoulders"]
         if let m = s.muscles.first(where: { $0.zone == .roomToAdd && majors.contains($0.group) }) {
-            return fmt(tr("Your %@ has room to grow. Adding 2 sets a week is a good next step."), tr(m.group))
+            return fmt(tr("Your %@ has room to grow. Adding 2 sets a week is a good next step."), muscleLabel(m.group, tr))
         }
         return tr("You are building the habit. Every logged session counts.")
     }
