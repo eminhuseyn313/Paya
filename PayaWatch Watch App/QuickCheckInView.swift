@@ -41,7 +41,7 @@ struct QuickCheckInView: View {
 
                 // Soreness
                 VStack(spacing: 4) {
-                    Text("SORENESS")
+                    Text("PAIN OR SORENESS")
                         .font(.pulse(size: 13, weight: .black, design: .rounded))
                         .foregroundColor(WatchPulse.textTertiary)
                         .tracking(0.5)
@@ -77,7 +77,7 @@ struct QuickCheckInView: View {
                     HStack(spacing: 4) {
                         Image(systemName: hasSymptom ? "checkmark.circle.fill" : "circle")
                             .font(.pulse(size: 13))
-                        Text("Feeling unwell")
+                        Text("Flare or unwell today")
                             .font(.pulse(size: 13, weight: .medium))
                     }
                     .foregroundColor(hasSymptom ? WatchPulse.criticalText : WatchPulse.textSecondary)
@@ -197,5 +197,6 @@ struct QuickCheckInView: View {
             "timestamp": Date().timeIntervalSince1970
         ]
         WatchConnectivityManager.shared.sendCheckIn(payload)
+        UserDefaults.standard.set(Date(), forKey: "morningCheckInDone")
     }
 }

@@ -57,6 +57,10 @@ struct ContentView: View {
         .onAppear {
             WatchConnectivityManager.shared.activate()
             WorkoutManager.shared.recoverIfNeeded()
+            // Morning check-in: before noon, if not done today, open the 3-tap check-in first.
+            let hour = Calendar.current.component(.hour, from: Date())
+            let done = (UserDefaults.standard.object(forKey: "morningCheckInDone") as? Date).map { Calendar.current.isDateInToday($0) } ?? false
+            if (5..<12).contains(hour), !done { selectedPage = 7 }
         }
     }
 }

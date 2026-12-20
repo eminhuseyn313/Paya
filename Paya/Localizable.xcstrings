@@ -405,6 +405,18 @@
             "state" : "translated",
             "value" : "Keçən həftədən %.0f%% çox həcm. Kəskin:xroniki yük nisbəti yüksəkdir — yorğunluğu idarə etmək üçün çətinliyi mülayim saxla."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçen haftadan %.0f%% daha fazla hacim. Kısa vadeli yük yüksek — yorgunluğu yönetmek için zorluğu orta tut."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На %.0f%% больше объёма, чем на прошлой неделе. Нагрузка резко выросла — держите сложность умеренной, чтобы не накапливать усталость."
+          }
         }
       }
     },
@@ -1034,6 +1046,18 @@
             "state" : "translated",
             "value" : "%@ təxmini maksimum +%lld%%"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ tahmini maksimum +%lld%%"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ расчётный максимум +%lld%%"
+          }
         }
       }
     },
@@ -1129,6 +1153,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ bu gün geri çəkir — məşqi saxla, intensivliyi bir pillə azalt (çətinlik −1)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bugün seni geri çekiyor — antrenmanı yap, yoğunluğu bir kademe düşür (zorluk −1)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ сегодня тянет вниз — тренируйтесь, но снизьте интенсивность на ступень (сложность −1)."
           }
         }
       }
@@ -2062,6 +2098,18 @@
             "state" : "translated",
             "value" : "%lld / 100 — ürək bərpası, istirahət nəbzi və yuxuya əsasən"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / 100 — kalp toparlanması, dinlenme nabzı ve uykudan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / 100 — по восстановлению сердца, пульсу покоя и сну"
+          }
         }
       }
     },
@@ -2261,6 +2309,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ardıcıl %lld məşq günü. Bu gün çətinlik 8-dən çox hiss olunsa, həddindən artıq məşqdən qaçmaq üçün hər hərəkətdə 1-2 seti azalt. Sabah istirahət gününü düşün."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üst üste %lld antrenman günü. Bugün zorluk 8'den fazla hissedilirse aşırı yüklenmemek için her harekette 1-2 set azalt. Yarın dinlenmeyi düşün."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld тренировочных дней подряд. Если сегодня сложность выше 8, уберите по 1–2 подхода в каждом упражнении. Подумайте о дне отдыха завтра."
           }
         }
       }
@@ -3440,6 +3500,18 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$lld sessions, latest TRIMP %2$lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld antrenman, son antrenman yükü %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld тренировок, последняя нагрузка %lld"
           }
         }
       }
@@ -4980,6 +5052,18 @@
             "state" : "translated",
             "value" : "Qeyd etdiyin qəhvə/çaydan bu gün ~%lldmq kofein — bu gecə yuxu və ya ürək bərpası pis görünsə, nəzərə al."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydettiğin kahve/çaydan bugün ~%lld mg kafein — bu gece uyku veya kalp toparlanması kötü görünürse dikkate al."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня ~%lld мг кофеина из записанных кофе/чая — учтите, если ночью сон или восстановление сердца будут хуже."
+          }
         }
       }
     },
@@ -5502,6 +5586,18 @@
             "state" : "translated",
             "value" : "1.5 təkrar üslubu — tam açılma, yarım təkrar, tam təkrar, çətinlik 10"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1,5 tekrar tarzı — tam açılma, yarım tekrar, tam tekrar, zorluk 10"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стиль 1,5 повтора: полное разгибание, половина, полный повтор, сложность 10"
+          }
         }
       }
     },
@@ -5598,6 +5694,18 @@
             "state" : "translated",
             "value" : "Yuxarı setdə dərinlikdə 2 san fasilə, çətinlik 9"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üst sette dipte 2 sn bekle, zorluk 9"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 секунды паузы внизу на верхнем подходе, сложность 9"
+          }
         }
       }
     },
@@ -5609,6 +5717,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aşağıda 2 san fasilə, çətinlik 8"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altta 2 sn bekle, zorluk 8"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пауза 2 секунды внизу, сложность 8"
           }
         }
       }
@@ -5717,6 +5837,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hər təkrarda 3 san eksentrik, çətinlik 9"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her tekrarda 3 sn negatif, zorluk 9"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 секунды опускания в каждом повторе, сложность 9"
           }
         }
       }
@@ -6340,6 +6472,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "30° maili, çətinlik 8"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30° eğim, zorluk 8"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наклон 30°, сложность 8"
           }
         }
       }
@@ -7754,6 +7898,18 @@
             "state" : "translated",
             "value" : "Son 7 gün ərzində həcm, tezlik və çətinlikdən yığılan məşq stresi. 70-dən yuxarı olarsa, yüngül həftə kömək edə bilər."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son 7 gündeki hacim, sıklık ve zorluktan biriken antrenman stresi. 70 üzeri hafif bir haftanın iyi olabileceğini gösterir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Накопленная нагрузка за 7 дней по объёму, частоте и сложности. Выше 70 — лёгкая неделя может помочь."
+          }
         }
       }
     },
@@ -8528,6 +8684,18 @@
             "state" : "translated",
             "value" : "Təcrübəli"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İleri"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продвинутый"
+          }
         }
       }
     },
@@ -9151,6 +9319,18 @@
             "state" : "translated",
             "value" : "Bu gün spirtli içki: sabah ürək bərpanızın adidən təxminən %lld ms aşağı olmasını gözləyin. Gözlənilən bərpa: %@."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün alkol: yarın kalp toparlanmanın normalden yaklaşık %lld ms düşük olmasını bekle. Tahmini toparlanma: %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Алкоголь сегодня: завтра восстановление сердца может быть ниже обычного примерно на %lld мс. Ожидаемое восстановление: %@."
+          }
         }
       }
     },
@@ -9174,6 +9354,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dünən spirtli içki: bu gün ürək bərpanızın adidən təxminən %lld ms aşağı olmasını gözləyin. Gözlənilən bərpa: %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dün alkol: bugün kalp toparlanmanın normalden yaklaşık %lld ms düşük olmasını bekle. Tahmini toparlanma: %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Алкоголь вчера: сегодня восстановление сердца может быть ниже обычного примерно на %lld мс. Ожидаемое восстановление: %@."
           }
         }
       }
@@ -10796,6 +10988,18 @@
             "state" : "translated",
             "value" : "Orta çətinlik yüksəkdir"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortalama zorluk yüksek"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Средняя сложность высокая"
+          }
         }
       }
     },
@@ -11035,6 +11239,18 @@
             "state" : "translated",
             "value" : "Orta çətinlik %.1f"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortalama zorluk %.1f"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Средняя сложность %.1f"
+          }
         }
       }
     },
@@ -11046,6 +11262,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Orta çətinlik %.1f (yüksək)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortalama zorluk %.1f (yüksek)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Средняя сложность %.1f (высокая)"
           }
         }
       }
@@ -11083,6 +11311,18 @@
             "state" : "translated",
             "value" : "Orta məşq yükü %lld"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortalama antrenman yükü %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Средняя нагрузка %lld"
+          }
         }
       }
     },
@@ -11106,6 +11346,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Orta: %.1f çətinlik"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortalama: zorluk %.1f"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В среднем: сложность %.1f"
           }
         }
       }
@@ -12487,6 +12739,18 @@
             "state" : "translated",
             "value" : "Ən yaxşı set: təxmini maksimum %@"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmini maksimum %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расчётный максимум %@"
+          }
         }
       }
     },
@@ -12498,6 +12762,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ən yaxşı set: təxmini maksimum %@ (əvvəl: %@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmini maksimum %@ (önce: %@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расчётный максимум %@ (раньше: %@)"
           }
         }
       }
@@ -12594,6 +12870,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beta-blokatorlar nəbzi basdırır. Məşq intensivliyini ölçmək üçün nəbz zonaları əvəzinə çətinlik (qəbul edilən səy dərəcəsi) istifadə et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta blokerler kalp atışını düşürür. Yoğunluğu nabız bölgeleri yerine zorluk hissiyle ölç."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бета-блокаторы снижают пульс. Оценивайте нагрузку по ощущению сложности, а не по пульсовым зонам."
           }
         }
       }
@@ -13152,6 +13440,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Həm ürək bərpası, həm də istirahət nəbzi tendensiyaları bərpa gücünün azaldığını göstərir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hem kalp toparlanması hem dinlenme nabzı toparlanma kapasitesinin düştüğünü gösteriyor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "И восстановление сердца, и пульс покоя говорят о снижении способности восстанавливаться."
           }
         }
       }
@@ -13775,6 +14075,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kabelin arxada olması aşağıda gərginliyi saxlayır, çətinlik 9-10"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kablo sırtın arkasından geçerse gerilim altta kalır, zorluk 9-10"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трос за спиной сохраняет напряжение внизу, сложность 9–10"
           }
         }
       }
@@ -15373,6 +15685,18 @@
             "state" : "translated",
             "value" : "ürək bərpası tendensiyasını, istirahət nəbzini, yuxunu, temperaturu və məşq yükünü vahid ümumi xalda birləşdirir"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanması, dinlenme nabzı, uyku, sıcaklık ve antrenman yükünü tek bir puanda birleştirir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Объединяет восстановление сердца, пульс покоя, сон, температуру и нагрузку в одну оценку"
+          }
         }
       }
     },
@@ -15635,6 +15959,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Özünün qiymətləndirdiyi səyi nəbzinin real ölçdüyü ilə müqayisə edir. Məşqləri ardıcıl olaraq nəbzin göstərdiyindən ağır qiymətləndirmək natamam bərpa və ya hiss olunan və real intensivlik arasında uyğunsuzluq demək ola bilər — hər ikisi diqqətə layiqdir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendi zorluk puanını kalp atışının gerçekte ölçtüğüyle karşılaştırır. Antrenmanları sürekli nabzın gösterdiğinden zor bulmak yetersiz toparlanmaya işaret edebilir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнивает вашу оценку сложности с реальным пульсом. Если вы всё время оцениваете тренировки тяжелее, чем показывает пульс, это может говорить о недовосстановлении."
           }
         }
       }
@@ -16205,6 +16541,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "yüngül həftə düşün"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hafif hafta düşün"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подумайте о лёгкой неделе"
           }
         }
       }
@@ -16843,6 +17191,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Brakialis zirvəsi üçün çarpaz bədən yolu, son sette çətinlik 10"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brakialis için çapraz yol, son sette zorluk 10"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Траектория поперёк тела для плечевой мышцы, сложность 10 на последнем подходе"
           }
         }
       }
@@ -18066,6 +18426,18 @@
             "state" : "translated",
             "value" : "yüngül həftə həftəsi — qəsdən yüngül"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hafif hafta — bilerek hafif"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лёгкая неделя — намеренно легко"
+          }
         }
       }
     },
@@ -18997,6 +19369,18 @@
             "state" : "translated",
             "value" : "təxmini maksimum"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmini maksimum"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расчётный максимум"
+          }
         }
       }
     },
@@ -19008,6 +19392,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "təxmini maksimum %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmini maksimum %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расчётный максимум %@"
           }
         }
       }
@@ -19026,6 +19422,18 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "e1RM %1$@ %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmini maksimum %@ %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расчётный максимум %@ %@"
           }
         }
       }
@@ -19064,6 +19472,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hər amil əhali ortalamasına görə yox, SƏNİN son 30 günlük bazanla z-skor (ortandan standart kənarlaşma) vasitəsilə qiymətləndirilir — WHOOP Recovery və Oura Readiness balları ilə eyni metodologiya. Çəkilər: ürək bərpası 40%, İstirahət nəbzi 25%, Yuxu 25%, Məşq yükü 10%, Yoxlama 15%. Qeyd edilmiş simptom biometrikadan asılı olmayaraq zolağı məhdudlaşdırır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her etken, kendi son 30 günlük ortalamana göre puanlanır, nüfus ortalamasına göre değil. Ağırlıklar: kalp toparlanması %40, dinlenme nabzı %25, uyku %25, antrenman yükü %10, check-in %15. İşaretlenen bir belirti, ölçümlerden bağımsız olarak bandı sınırlar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждый фактор оценивается относительно вашего скользящего 30-дневного среднего, а не средних по населению. Веса: восстановление сердца 40%, пульс покоя 25%, сон 25%, нагрузка 10%, самочувствие 15%. Отмеченный симптом ограничивает уровень независимо от измерений."
           }
         }
       }
@@ -19540,6 +19960,18 @@
             "state" : "translated",
             "value" : "Səy"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложность"
+          }
         }
       }
     },
@@ -19946,6 +20378,18 @@
             "state" : "translated",
             "value" : "Yuxu, nəbz, ürək bərpası və addımları burada görmək üçün Apple Health-i aç."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uykunu, nabzını, kalp toparlanmanı ve adımlarını burada görmek için Apple Health'i aç."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите Apple Health, чтобы видеть здесь сон, пульс, восстановление сердца и шаги."
+          }
         }
       }
     },
@@ -20028,6 +20472,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alovlanma ehtimalınin aşkarlanmasını və alovlanma günü yük azaldılmasını aktivləşdirir — artrit, lupus, fibromiyalgiya, ME/CFS və digərlərində ürək bərpası, yuxu və oynaq ağrısını izləyir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alevlenme riski tespitini ve alevlenme günü yük azaltmayı açar — artrit, lupus, fibromiyalji, ME/KYS ve daha fazlasında kalp toparlanması, uyku ve eklem ağrısını izler."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включает определение риска обострения и снижение нагрузки в такие дни — следит за восстановлением сердца, сном и болью в суставах при артрите, волчанке, фибромиалгии и др."
           }
         }
       }
@@ -20363,6 +20819,18 @@
             "state" : "translated",
             "value" : "Təxmini maksimum"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmini maksimum"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расчётный максимум"
+          }
         }
       }
     },
@@ -20386,6 +20854,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Təxmini maksimum %@ (Epley)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmini maksimum %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расчётный максимум %@."
           }
         }
       }
@@ -20496,6 +20976,18 @@
             "state" : "translated",
             "value" : "Təxmini maksimum izləyicisi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmini maksimum takibi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отслеживание расчётного максимума"
+          }
         }
       }
     },
@@ -20508,6 +21000,18 @@
             "state" : "translated",
             "value" : "Təxmini maksimum Epley düsturu ilə hesablanır."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmini maksimum Epley formülüyle hesaplanır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расчётный максимум считается по формуле Эпли."
+          }
         }
       }
     },
@@ -20519,6 +21023,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Başladığından bəri təxmini maksimum %.0f→%.0f kg oldu."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmini maksimum başladığından beri %.0f→%.0f kg oldu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расчётный максимум вырос с %.0f до %.0f кг с начала."
           }
         }
       }
@@ -20559,6 +21075,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estrogen və progesteron ən aşağı səviyyədədir. Orta yüklərlə texnikaya əsaslanan işə fokuslan. Enerji aşağıdırsa yüngül həftə et — bu fizioloji olaraq normaldır, zəiflik deyil (McNulty et al. 2020, Sports Med)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Östrojen ve progesteron en düşük seviyede. Teknik ağırlıklı işlere ve orta yüklere odaklan. Enerji düşükse hafif tut — bu fizyolojik olarak normaldir, zayıflık değil."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эстроген и прогестерон на минимуме. Сосредоточьтесь на технике и умеренных весах. Если энергии мало — облегчите нагрузку; это нормально, а не слабость."
           }
         }
       }
@@ -21407,6 +21935,18 @@
             "state" : "translated",
             "value" : "Daha yüksək çətinlik gözlə"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha yüksek zorluk bekle"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидайте большую сложность"
+          }
         }
       }
     },
@@ -21885,6 +22425,18 @@
             "state" : "translated",
             "value" : "yorğunluq göstəriciləri (nəbz, çətinlik, nəbz bərpası)"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yorgunluk işaretleri (nabız, zorluk, nabız toparlanması)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "признаки усталости (пульс, сложность, восстановление пульса)"
+          }
         }
       }
     },
@@ -22064,6 +22616,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kvadriseps vurğusu üçün ayaqlar aşağıda və yaxın, çətinlik 9"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayaklar alçak ve yakın: ön bacak vurgusu, zorluk 9"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ноги низко и близко — акцент на квадрицепсы, сложность 9"
           }
         }
       }
@@ -22920,6 +23484,18 @@
             "state" : "translated",
             "value" : "Orta səviyyə qazancını tükətmiş məşqçilər üçün: 5 gün, hər əzələyə həftədə 16-20 set, izolyasiyalar çətinlik 9-10-a qədər, geniş təkrar aralıqları (5-20). Yaxşı bərpa tələb edir — yuxu və qida mütləqdir."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orta seviye kazanımları tüketmiş sporcular için: 5 gün, kas başına haftada 16-20 set, izolasyonlar zorluk 9-10'a kadar, geniş tekrar aralıkları (5-20). Güçlü toparlanma ister — uyku ve beslenme pazarlık konusu değil."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для тех, кто исчерпал средний уровень: 5 дней, 16–20 подходов на мышцу в неделю, изоляция до сложности 9–10, широкий диапазон повторений (5–20). Нужно хорошее восстановление — сон и питание обязательны."
+          }
         }
       }
     },
@@ -22931,6 +23507,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hipertrofiya səviyyəsində yorğunluq olmadan strukturlaşdırılmış bölgü istəyən təcrübəli məşqçi üçün. İki yuxarı, iki aşağı, çətinlik 7-8, qurduğun hər şeyi saxlamaq üçün kifayət həcm."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aşırı yorgunluk olmadan düzenli bir program isteyen deneyimli sporcu için. İki üst, iki alt gün, zorluk 7-8, kazandığını korumaya yetecek hacim."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для опытных, кому нужна структура без сильной усталости. Два дня верха, два низа, сложность 7–8, объёма достаточно, чтобы удерживать всё достигнутое."
           }
         }
       }
@@ -23817,6 +24405,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir səhifəlik xülasə yaradır — alovlanma tezliyi, yuxu/ürək bərpası trendləri, məşq yükü, dərman riayəti və məlumatlarında görünən güclü qanunauyğunluqlar — cədvəl kimi yox, revmatoloq və ya ailə həkimi qəbulu üçün formatlanıb."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tek sayfalık özet çıkarır — alevlenme sıklığı, uyku ve kalp toparlanması eğilimleri, antrenman yükü, ilaç uyumu ve verinde öne çıkan örüntüler — tablo değil, romatoloji veya aile hekimi ziyareti için biçimlendirilmiş."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создаёт одностраничную сводку: частота обострений, тенденции сна и восстановления сердца, нагрузка, приём лекарств и заметные закономерности — для визита к ревматологу или терапевту."
           }
         }
       }
@@ -25689,6 +26289,18 @@
             "state" : "translated",
             "value" : "Nəbz yükü %lld oldu — qiymət: “%@”."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nabza dayalı iş yükü (antrenman yükü) %lld — “%@” olarak değerlendirildi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нагрузка по пульсу была %lld — оценка «%@»."
+          }
         }
       }
     },
@@ -25724,6 +26336,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dünən adidən ağır idi (məşq yükü %lld)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dün olağandan ağırdı (antrenman yükü %lld)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вчера тяжелее обычного (нагрузка %lld)"
           }
         }
       }
@@ -25772,6 +26396,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ağır spesifiklik: 2-5 təkrarda çətinlik 8-9 yuxarı setlər və geri çəkilmə həcmi. Texnikasına yiyələnmiş, təxmini maksimum rekordları qovan məşqçilər üçün."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağır uzmanlık: 2-5 tekrarlık üst setler zorluk 8-9, ardından hafif setler. Tekniği oturmuş, tahmini maksimum rekoru peşinde olanlar için."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тяжёлая специализация: верхние подходы на 2–5 повторов при сложности 8–9 и облегчённые после. Для тех, кто уверен в технике и гонится за рекордом расчётного максимума."
           }
         }
       }
@@ -26014,6 +26650,18 @@
             "state" : "translated",
             "value" : "Yüksək ürək bərpası dəyişkənliyi məşqin bərpadan öndə getdiyini göstərir."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanmasındaki yüksek dalgalanma antrenmanın toparlanmayı aştığını gösterir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сильные колебания восстановления сердца говорят, что тренировки опережают восстановление."
+          }
         }
       }
     },
@@ -26134,6 +26782,18 @@
             "state" : "translated",
             "value" : "Aşağı sinə üçün yuxarıdan aşağıya yol, dərin uzanma, çətinlik 9"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt göğüs için yüksekten alçağa yol, derin gerilme, zorluk 9"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Траектория сверху вниз на нижнюю часть груди, глубокое растяжение, сложность 9"
+          }
         }
       }
     },
@@ -26181,6 +26841,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yüksək ürək bərpası = daha yaxşı məşq qabiliyyəti"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yüksek kalp toparlanması = daha iyi antrenman kapasitesi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Высокое восстановление сердца = лучше способность тренироваться"
           }
         }
       }
@@ -27115,6 +27787,18 @@
             "state" : "translated",
             "value" : "ürək bərpası"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanması"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца"
+          }
         }
       }
     },
@@ -27126,6 +27810,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ürək bərpası %@ ms"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanması %@ ms"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца %@ мс"
           }
         }
       }
@@ -27139,6 +27835,18 @@
             "state" : "translated",
             "value" : "ürək bərpası bazanızın %lld%%-indən yuxarıdır"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanması normalinin %%%lld üzerinde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца выше вашей нормы более чем на %lld%%"
+          }
         }
       }
     },
@@ -27150,6 +27858,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ürək bərpası bazanızın %lld%%-ni təşkil edir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanması normalinin %%%lld seviyesinde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца на уровне %lld%% от вашей нормы"
           }
         }
       }
@@ -27163,6 +27883,18 @@
             "state" : "translated",
             "value" : "ürək bərpası bazanızın %lld%%-indən aşağıdır"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanması normalinin %%%lld altında"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца ниже %lld%% от вашей нормы"
+          }
         }
       }
     },
@@ -27174,6 +27906,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ürək bərpası enerji səviyyələrini proqnozlaşdırır"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanman enerji seviyeni öngörür"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца предсказывает ваш уровень энергии"
           }
         }
       }
@@ -27187,6 +27931,18 @@
             "state" : "translated",
             "value" : "ürək bərpası trendi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanması eğilimi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Динамика восстановления сердца"
+          }
         }
       }
     },
@@ -27199,6 +27955,18 @@
             "state" : "translated",
             "value" : "ürək bərpası tendensiyası bazadan aşağıdır (%@)"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanması eğilimi normalinin altında (%@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца ниже нормы (%@)"
+          }
         }
       }
     },
@@ -27210,6 +27978,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ürək bərpası (şəxsi bazanıza nisbətən)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanman ve normalin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца и ваша норма"
           }
         }
       }
@@ -27437,6 +28217,18 @@
             "state" : "new",
             "value" : "If this pace continues: ~%1$@kg e1RM in 4 weeks, ~%2$@kg in 8. A straight-line estimate, not a guarantee."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu tempo sürerse: 4 haftada ~%@ kg, 8 haftada ~%@ kg tahmini maksimum. Düz çizgi tahmini, garanti değil."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если темп сохранится: ~%@ кг расчётного максимума через 4 недели, ~%@ кг через 8. Прямолинейная оценка, не гарантия."
+          }
         }
       }
     },
@@ -27604,6 +28396,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alovlanma başlamazdan əvvəlki 2 gündə ürək bərpanız adətən normalınızdan aşağı idi."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alevlenme başlamadan önceki 2 günde kalp toparlanman normalden düşük olma eğilimindeydi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За 2 дня до начала обострения восстановление сердца обычно было ниже вашей нормы."
           }
         }
       }
@@ -28522,6 +29326,18 @@
             "state" : "translated",
             "value" : "kq təxmini maksimum"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kg tahmini maksimum"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "кг расчётного максимума"
+          }
         }
       }
     },
@@ -28916,6 +29732,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dünən gecə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dün gece"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошлая ночь"
           }
         }
       }
@@ -30222,6 +31050,18 @@
             "state" : "translated",
             "value" : "Bunu görmək üçün məşq qeyd et — yorğunluq son həcm, tezlik və çətinlikdən hesablanır."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunu görmek için bir antrenman kaydet — yorgunluk son hacim, sıklık ve zorluktan tahmin edilir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запишите тренировку, чтобы это увидеть: усталость оценивается по недавнему объёму, частоте и сложности."
+          }
         }
       }
     },
@@ -31205,6 +32045,18 @@
             "state" : "translated",
             "value" : "aşağı ürək bərpası"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "düşük kalp toparlanması"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "низкое восстановление сердца"
+          }
         }
       }
     },
@@ -31216,6 +32068,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aşağı ürək bərpası avtonom sinir sisteminin tam bərpa olunmadığını göstərir. Bu gün daha yüngül intensivliyi düşün, bu gecə yuxuya üstünlük ver, spirt və kofeini məhdudlaşdır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düşük kalp toparlanması, vücudunun tam dinlenmediğini gösterir. Bugün daha hafif çalış, bu gece uykuya öncelik ver, alkol ve kafeini azalt."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Низкое восстановление сердца говорит, что организм ещё не отдохнул. Сегодня тренируйтесь легче, сегодня ночью выспитесь, ограничьте алкоголь и кофеин."
           }
         }
       }
@@ -31575,6 +32439,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lüteal faza — daha yüksək çətinlik gözlənilir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luteal evre — çaba normalden daha zor hissedilebilir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лютеиновая фаза — нагрузка может казаться тяжелее"
           }
         }
       }
@@ -33211,6 +34087,18 @@
             "state" : "translated",
             "value" : "Daha çox içki ertəsi səhər ürək bərpasının daha çox düşməsi ilə yanaşı getdi (hər əlavə içkiyə təxminən %@ ms)."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha fazla içki, ertesi sabah kalp toparlanmasında daha büyük düşüşle birlikte görüldü (fazladan her içki için yaklaşık %@ ms)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чем больше напитков, тем сильнее падало восстановление сердца на следующее утро (около %@ мс на каждый лишний напиток)."
+          }
         }
       }
     },
@@ -33415,6 +34303,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Səhər ürək bərpası etibarlı hazırlıq siqnalıdır. Çətin işi yüksək ürək bərpası günlərinə planlaşdır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabah kalp toparlanması güvenilir bir hazırlık işaretidir. Zor antrenmanı yüksek olduğu günlere koy."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утреннее восстановление сердца — надёжный признак готовности. Тяжёлые тренировки планируйте на дни, когда оно высокое."
           }
         }
       }
@@ -34515,6 +35415,18 @@
             "state" : "translated",
             "value" : "14+ günlük ürək bərpası məlumatı lazımdır"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14+ günlük kalp toparlanma verisi gerekli"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужны данные восстановления сердца за 14+ дней"
+          }
         }
       }
     },
@@ -34564,6 +35476,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "~14 günlük Apple Watch ürək bərpası və istirahət nəbzi lazımdır (dəqiq təxmin üçün 30+). Bunu qurmaq üçün saatı tax."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch'tan ~14 günlük kalp toparlanması ve dinlenme nabzı gerekir (kesin tahmin için 30+). Saatini tak."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужно ~14 дней данных Apple Watch о восстановлении сердца и пульсе покоя (для точной оценки 30+). Носите часы."
           }
         }
       }
@@ -34637,6 +35561,18 @@
             "state" : "translated",
             "value" : "Setlərdə səy və məşq müddəti qeyd edilməlidir. Yuxuya gecikmə yataqda keçən vaxta görə təxmin edilir və dəqiq deyil."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setlerde zorluk puanı ve antrenman süresi gerekir. Uyku gecikmesi yatakta geçen süreden tahmin edilir, yaklaşıktır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужны оценки сложности подходов и длительность тренировки. Задержка сна оценивается по времени в постели, это приблизительно."
+          }
         }
       }
     },
@@ -34673,6 +35609,18 @@
             "state" : "translated",
             "value" : "Yuxarıda neytral tutuş, sinədə 2 san fasilə, çətinlik 8"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nötr tutuş, üstte kilit, göğüste 2 sn bekle, zorluk 8"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нейтральный хват, фиксация вверху, пауза 2 с на груди, сложность 8"
+          }
         }
       }
     },
@@ -34684,6 +35632,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neytral tutuş aşağı latları vurğulayır, çətinlik 9"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nötr tutuş alt sırtı daha çok çalıştırır, zorluk 9"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нейтральный хват сильнее включает нижние широчайшие, сложность 9"
           }
         }
       }
@@ -34708,6 +35668,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neytral tutuş, yuxarı set çətinlik 9, geri çəkilmələr -10%"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nötr tutuş, son set zorluk 9, ardından %10 hafif setler"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нейтральный хват, верхний подход сложность 9, затем подходы на 10% легче"
           }
         }
       }
@@ -34852,6 +35824,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yeni şəxsi rekord: %@ (təxmini maksimum %@)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni kişisel rekor: %@ (tahmini maksimum %@)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый личный рекорд: %@ (расчётный максимум %@)."
           }
         }
       }
@@ -35369,6 +36353,18 @@
             "state" : "translated",
             "value" : "Növbəti: təxminən %lld həftədir fasiləsiz məşq edirsən — tezliklə yüngül yüngül həftə həftəsi planla (yüklər təxminən 35%% yüngül)."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki: yaklaşık %lld haftadır ara vermeden çalışıyorsun — yakında hafif bir hafta planla (yükler yaklaşık %%35 daha hafif)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дальше: вы тренируетесь около %lld недель без перерыва — скоро запланируйте лёгкую неделю (веса примерно на 35%% меньше)."
+          }
         }
       }
     },
@@ -35380,6 +36376,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Növbəti: %@ üzrə setlərin orta çətinliyi %@ oldu, yəni ehtiyat qalıb — gələn dəfə hər sete bir təkrar əlavə et və ya ən kiçik çəki addımını sına."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıradaki: %@ setlerinde ortalama zorluk %@ idi, yani güç kalmıştı — bir dahaki sefere set başına bir tekrar ekle veya en küçük ağırlık artışını dene."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дальше: подходы в %@ были со сложностью %@ в среднем — запас сил остался. В следующий раз добавьте по повтору или самую маленькую прибавку веса."
           }
         }
       }
@@ -35893,6 +36901,18 @@
             "state" : "translated",
             "value" : "Nəbz məlumatı və ya set çətinlik qeyd olunmayıb, ona görə səyi qiymətləndirmək mümkün deyil. Növbəti dəfə nəbz monitoru qoş və ya setləri qiymətləndir."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nabız verisi veya set zorluk puanı kaydedilmedi, bu yüzden çaba değerlendirilemiyor. Bir nabız ölçer bağla veya bir dahaki sefere setlerini puanla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет данных о пульсе и оценок сложности — оценить усилие нельзя. Подключите пульсометр или оценивайте подходы в следующий раз."
+          }
         }
       }
     },
@@ -35904,6 +36924,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nəbz məlumatı qeyd olunmayıb, ona görə səy yalnız set çətinliyə əsaslanır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nabız verisi kaydedilmedi, çaba yalnızca set zorluk puanlarına dayanıyor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данных о пульсе нет — усилие оценено только по сложности подходов."
           }
         }
       }
@@ -35964,6 +36996,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu gün xəstəlik əlaməti yoxdur: istirahət ürək dərəcəniz, ürək bərpası, tənəffüs və temperaturunuz normalınıza yaxındır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün hastalık belirtisi yok: dinlenme nabzın, kalp toparlanman, nefesin ve sıcaklığın normaline yakın."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Признаков болезни сегодня нет: пульс покоя, восстановление сердца, дыхание и температура близки к норме."
           }
         }
       }
@@ -36183,6 +37227,18 @@
             "state" : "translated",
             "value" : "%1$@ hərəkətində ardıcıl %2$lld məşqdir irəliləyiş yoxdur — və bu hərəkətdə nəbzin aşağı olub (maksimumun ~%3$lld%%-i). yüngül həftə və ya variasiya lazım olduğunu düşünməzdən əvvəl daha az ehtiyat saxlamağa dəyər."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hareketinde üst üste %lld antrenmandır ilerleme yok — ve nabzın düşük seyrediyor (maksimumun ~%%%lld'i). Yeni bir değişiklik düşünmeden önce kendini biraz daha zorla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет прогресса в %@ уже %lld тренировок подряд, а пульс низкий (~%lld%% от максимума). Прежде чем менять план, попробуйте работать сильнее."
+          }
         }
       }
     },
@@ -36194,6 +37250,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ hərəkətində həqiqətən zorlamağına baxmayaraq (maks. nəbzin ~%3$lld%%-i) ardıcıl %2$lld məşqdir irəliləyiş yoxdur — bu, səy problemi deyil, real uyğunlaşma durğunluğuna bənzəyir. Bir neçə həftəlik eyni hərəkətin variantını sına və ya yüngül həftə vaxtının gəlib-gəlmədiyini yoxla."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hareketinde üst üste %lld antrenmandır ilerleme yok, üstelik gerçekten zorlanıyorsun (maksimum nabzın ~%%%lld'i) — bu çabadan değil, vücudun alışmasından. Aynı hareketin bir varyasyonunu birkaç hafta dene veya hafif haftan gelmiş mi bak."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет прогресса в %@ уже %lld тренировок подряд, хотя вы реально стараетесь (~%lld%% от максимального пульса) — это привыкание, а не нехватка усилий. Попробуйте вариацию упражнения на несколько недель или проверьте, не пора ли лёгкая неделя."
           }
         }
       }
@@ -36801,6 +37869,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Normaldır — amma ağrı 3+ gün 3/5-dən yuxarı qalırsa, çox yorğunluq yığırsan. Yüngül həftəni düşün."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal — ama ağrı 3+ gün boyunca 3/5 üzerinde kalırsa fazla yorgunluk birikiyor olabilir. Hafif bir hafta düşün."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нормально, но если боль остаётся выше 3/5 больше 3 дней, усталость может накапливаться. Подумайте о лёгкой неделе."
           }
         }
       }
@@ -39289,6 +40369,18 @@
             "state" : "translated",
             "value" : "Paya məşq, bərpa və qidalanmanı fərdiləşdirmək üçün yuxunu, nəbzi, ürək bərpasını, addımları, çəkini və məşqləri oxuyur. Geri yalnız çəkini və tamamlanmış məşqləri yazır. Məlumatın cihazında qalır və heç vaxt satılmır."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya, antrenman, toparlanma ve beslenmeyi kişiselleştirmek için uykunu, nabzını, kalp toparlanmanı, adımlarını, kilonu ve antrenmanlarını okur. Yalnızca kilonu ve tamamlanan antrenmanları geri yazar. Verin cihazında kalır ve asla satılmaz."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya читает сон, пульс, восстановление сердца, шаги, вес и тренировки, чтобы подбирать нагрузку, восстановление и питание. Записывает обратно только вес и завершённые тренировки. Данные остаются на устройстве и никогда не продаются."
+          }
         }
       }
     },
@@ -40071,6 +41163,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Baldırları işə salmaq üçün barmaqları içəri çevir, çətinlik 9"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parmak uçlarını içe doğru çevir, zorluk 9"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Носки к себе — для икр, сложность 9"
           }
         }
       }
@@ -42111,6 +43215,18 @@
             "state" : "translated",
             "value" : "Nisbətlər əhali normasına əsaslanan güc standartlarına görədir. təxmini maksimum Epley düsturu ilə."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oranlar nüfus standartlarına dayanır. Tahmini maksimum Epley formülüyle hesaplanır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показатели основаны на стандартах силы для населения. Расчётный максимум считается по формуле Эпли."
+          }
         }
       }
     },
@@ -42457,6 +43573,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dayanmış hərəkətlərini, əzələ başına həftəlik həcmi və yüngül həftə vəziyyətini oxuyur — tətbiqin qalanını idarə edən eyni məlumatlara əsaslanır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takılan hareketlerini, kas başına haftalık hacmi ve hafif hafta durumunu okur — uygulamanın geri kalanını yönlendiren aynı veriyle."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Анализирует застрявшие упражнения, недельный объём по мышцам и состояние лёгкой недели — на тех же данных, что и остальное приложение."
           }
         }
       }
@@ -42822,6 +43950,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bərpa %lld/100 · ürək bərpası + nəbz + yuxu"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toparlanma %lld/100 · kalp toparlanması + nabız + uyku"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление %lld/100 · сердце + пульс + сон"
           }
         }
       }
@@ -43379,6 +44519,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "6 hərəkət qəlibi üzrə nisbi güc. Təxmini maksimuma (Epley) əsaslanır. Balanslı altıbucaqlı balanslı inkişaf deməkdir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 hareket kalıbında göreceli güç. Tahmini maksimuma dayanır. Dengeli bir altıgen dengeli gelişim demektir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Относительная сила по 6 типам движений на основе расчётного максимума. Ровный шестиугольник — ровное развитие."
           }
         }
       }
@@ -44568,6 +45720,18 @@
             "state" : "translated",
             "value" : "çətinlik"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложность"
+          }
         }
       }
     },
@@ -44579,6 +45743,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "çətinlik %.1f"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk %.1f"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложность %.1f"
           }
         }
       }
@@ -44592,6 +45768,18 @@
             "state" : "translated",
             "value" : "çətinlik %+.1f"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk %+.1f"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложность %+.1f"
+          }
         }
       }
     },
@@ -44604,6 +45792,18 @@
             "state" : "translated",
             "value" : "çətinlik %d = təxminən %d təkrar ehtiyat qalıb."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk %d = yaklaşık %d tekrar kaldı."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложность %d — осталось около %d повторов."
+          }
         }
       }
     },
@@ -44615,6 +45815,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "çətinlik %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложность %lld"
           }
         }
       }
@@ -44634,6 +45846,18 @@
             "state" : "new",
             "value" : "RPE %1$lld/10 · %2$lld exercises"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk %lld/10 · %lld egzersiz"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложность %lld/10 · %lld упражнений"
+          }
         }
       }
     },
@@ -44645,6 +45869,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "çətinlik 6 və ya aşağı = ehtiyatda 4+ təkrar (Zourdos 2016)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk 6 veya altı = 4+ tekrar kalmış demektir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложность 6 и ниже — оставалось 4+ повтора."
           }
         }
       }
@@ -44658,6 +45894,18 @@
             "state" : "translated",
             "value" : "çətinlik 8"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk 8"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложность 8"
+          }
         }
       }
     },
@@ -44669,6 +45917,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "çətinlik 8, dərin"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk 8, derin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложность 8, глубоко"
           }
         }
       }
@@ -44682,6 +45942,18 @@
             "state" : "translated",
             "value" : "çətinlik 8, dirsəklər yığılmış"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk 8, dirsekler içeride"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложность 8, локти прижаты"
+          }
         }
       }
     },
@@ -44693,6 +45965,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "çətinlik 10 = ehtiyatda 0 təkrar (Zourdos 2016)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk 10 = hiç tekrar kalmadı."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложность 10 — ни одного повтора в запасе."
           }
         }
       }
@@ -44706,6 +45990,18 @@
             "state" : "translated",
             "value" : "çətinlik 10: ehtiyatda heç nə qalmayıb."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk 10: hiç güç kalmadı."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложность 10: сил не осталось."
+          }
         }
       }
     },
@@ -44718,6 +46014,18 @@
             "state" : "translated",
             "value" : "çətinlik setin nə qədər çətin hiss olunduğunu 1-dən 10-a qədər qiymətləndirir: 10 — heç bir təkrar qalmayıb, 8 — təxminən iki təkrar ehtiyatda (Zourdos 2016)."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk, bir setin 1'den 10'a ne kadar zor hissettirdiğini gösterir: 10 hiç tekrar kalmadı, 8 yaklaşık iki tekrar kaldı demektir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложность показывает, насколько тяжёл подход по шкале 1–10: 10 — повторов не осталось, 8 — осталось примерно два."
+          }
         }
       }
     },
@@ -44729,6 +46037,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "çətinlik trendi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk eğilimi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Динамика сложности"
           }
         }
       }
@@ -44777,6 +46097,18 @@
             "state" : "translated",
             "value" : "30 gün spirtsiz keçirin, sonra ürək bərpası, istirahət ürək döyüntüsü və REM göstəricilərinizi bu ayın nümunəsi ilə müqayisə edin."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 gün alkolsüz geç, sonra kalp toparlanmanı, dinlenme nabzını ve REM uykunu bu ayla karşılaştır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 дней без алкоголя, затем сравните восстановление сердца, пульс покоя и REM-сон с этим месяцем."
+          }
         }
       }
     },
@@ -44788,6 +46120,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "4 həftə ərzində orta çətinlik %.1f. Yenidən zorlamazdan əvvəl yorğunluğu aradan qaldırmaq üçün yüngül həftəni düşün (həcmi 40-50%% azalt, intensivliyi saxla)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 haftadır ortalama zorluk %.1f. Yorgunluğu atmak için hafif bir hafta düşün (hacmi %%40-50 azalt, yoğunluğu koru)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Средняя сложность %.1f за 4 недели. Подумайте о лёгкой неделе (объём на 40–50%% меньше, интенсивность прежняя), чтобы снять усталость."
           }
         }
       }
@@ -44932,6 +46276,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paya-dakı məşq yükü ilə eyni məşq yükü metodu (Banister 1991). İntensivlik diapazonları ACSM-ə uyğundur (Garber 2011). Öz puls diapazonunuza nisbidir, tibbi ölçü deyil."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya'daki diğer antrenman yükü ile aynı yöntem. Yoğunluk bantları kendi nabız aralığına göre belirlenir; tıbbi ölçüm değildir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тот же метод, что и для нагрузки в остальной части Paya. Зоны считаются от вашего диапазона пульса; это не медицинское измерение."
           }
         }
       }
@@ -46053,6 +47409,18 @@
             "state" : "translated",
             "value" : "Məşqdən sonrakı qiymətləndirməndən məşq çətinliyi. Davamlı çətinlik > 9 zədə riskini artırır."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman sonrası değerlendirmenden ortalama zorluk. Sürekli 9 üzeri yaralanma riskini artırır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Средняя сложность по вашей оценке после тренировки. Постоянно выше 9 — выше риск травмы."
+          }
         }
       }
     },
@@ -46398,6 +47766,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set çətinlik"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set zorluğu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложность подхода"
           }
         }
       }
@@ -48593,6 +49973,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Açılışda ipi geniş ayır, dirsəklər sabit, son sette çətinlik 10"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üstte ipi geniş aç, dirsekler sabit, son sette zorluk 10"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вверху разводите канат широко, локти зафиксированы, сложность 10 на последнем подходе"
           }
         }
       }
@@ -51272,6 +52664,18 @@
             "state" : "translated",
             "value" : "Hədəf çətinlik"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef zorluk"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Целевая сложность"
+          }
         }
       }
     },
@@ -51658,6 +53062,18 @@
             "state" : "translated",
             "value" : "Orta səviyyənin ən yaxşı nöqtəsi: yuxarı/aşağı ×2, hər əzələyə həftədə 10-16 set, çətinlik 7-9, ikiqat irəliləyiş. Hər əzələ həftədə iki dəfə məşq olunur — meta-analizlərin üstün tutduğu tezlik."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orta seviye için ideal: üst/alt ×2, kas başına haftada 10-16 set, zorluk 7-9, çift ilerleme. Her kas haftada iki kez çalışır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Золотая середина для среднего уровня: верх/низ ×2, 10–16 подходов на мышцу в неделю, сложность 7–9, двойная прогрессия. Каждая мышца работает дважды в неделю."
+          }
         }
       }
     },
@@ -51730,6 +53146,18 @@
             "state" : "translated",
             "value" : "Spirtli içkidən sonrakı səhər ürək bərpanız adi halınızdan təxminən %lld ms aşağı olur."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alkolden sonraki sabah kalp toparlanman olağandan yaklaşık %lld ms düşük olur."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наутро после алкоголя восстановление сердца ниже обычного примерно на %lld мс."
+          }
         }
       }
     },
@@ -51790,6 +53218,18 @@
             "state" : "translated",
             "value" : "Sübut olunmuş başlanğıc nöqtəsi: trenajor və qantellərlə 3 tam bədən günü, hər hərəkətə çətinlik 6-8-də 2-3 set. Yeni başlayan qazancların ağır işi görərkən hərəkət nümunələrini öyrən."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanıtlanmış başlangıç: makine ve dambıllarla 3 tam vücut günü, egzersiz başına 2-3 set, zorluk 6-8. Yeni başlayan kazanımların işi yaparken hareketleri öğren."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверенный старт: 3 дня на всё тело на тренажёрах и гантелях, по 2–3 подхода, сложность 6–8. Учите движения, пока работает эффект новичка."
+          }
         }
       }
     },
@@ -51813,6 +53253,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eyni hərəkət bir neçə məşq əvvələ nisbətən indi təxminən %.1f çətinlik daha ağır hiss olunur (%.1f və %.1f)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı hareket birkaç antrenman öncesine göre yaklaşık %.1f daha zor hissediliyor (%.1f ve %.1f)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "То же упражнение стало тяжелее на ~%.1f по сравнению с несколькими тренировками назад (%.1f против %.1f)."
           }
         }
       }
@@ -52343,6 +53795,18 @@
             "state" : "translated",
             "value" : "Üç tam bədən günü, hər biri BİR əsas aşağı bədən nümunəsi ilə — çömbəlmə günü, menteşə günü, təkayaqlı gün — heç vaxt çömbəlmə və ağır menteşə birlikdə deyil. çətinlik 6-8-də orta həcm, qollar və baldırlar həftə ərzində növbələşir ki, heç nə buraxılmasın; həftədə 3× tam bədəndə əsas məqam hərəkət sayı deyil, tezlikdir."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üç tam vücut günü, her birinde TEK ana alt vücut hareketi — squat günü, kalça menteşesi günü, tek bacak günü. Orta hacim, zorluk 6-8; kol ve baldırlar hafta içinde dönüşümlü. 3 günde amaç hareket sayısı değil sıklıktır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Три дня на всё тело, в каждом ОДНО основное упражнение на ноги: приседание, тяга, одной ногой. Умеренный объём, сложность 6–8; руки и икры чередуются в течение недели. При 3 днях важна частота, а не количество упражнений."
+          }
         }
       }
     },
@@ -52737,6 +54201,18 @@
             "state" : "translated",
             "value" : "Bugünkü ürək bərpası, istirahət nəbzi və yuxu başqa insanlarla yox, sənin öz son baza göstəricilərinlə müqayisə olunur. Sonra məşq yükü və yoxlaman nəticəni dəqiqləşdirir."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü kalp toparlanman, dinlenme nabzın ve uykun başkalarıyla değil, kendi son ortalamanla karşılaştırılır. Sonra antrenman yükü ve check-in sonucu ayarlar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодняшнее восстановление сердца, пульс покоя и сон сравниваются с вашей недавней нормой, а не с другими людьми. Затем результат корректируют нагрузка и самочувствие."
+          }
         }
       }
     },
@@ -52906,6 +54382,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hər kateqoriyanı AÇ et — Paya yuxu, nəbz, ürək bərpası və addımlarla ən yaxşı işləyir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her kategoriyi AÇ — Paya uyku, nabız, kalp toparlanması ve adımlarla en iyi çalışır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите все категории — Paya лучше всего работает со сном, пульсом, восстановлением сердца и шагами."
           }
         }
       }
@@ -53136,6 +54624,18 @@
             "state" : "translated",
             "value" : "Son 6 həftə üzrə həftəlik ümumi məşq yükü — böyük sıçrayışlar olmadan sabit həftəlik yük, bir həftə çox, bir həftə az olan yükdən daha az zədə riski ilə forma qurur (kəskin:xroniki yük ədəbiyyatı)."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son 6 haftada haftalık toplam antrenman yükü — büyük sıçramalar olmadan düzenli yük, ani artış-düşüşlerden daha az sakatlıkla form kazandırır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общая нагрузка по неделям за последние 6 недель: ровная нагрузка без резких скачков даёт форму с меньшим риском травм, чем взлёты и провалы."
+          }
         }
       }
     },
@@ -53283,6 +54783,18 @@
             "state" : "translated",
             "value" : "Məşqdən əvvəl ürək bərpasını izlə — yüksək ürək bərpası günləri həcmi artırmaq vaxtıdır. Aşağı ürək bərpası günləri: daha yüngül iş."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenmandan önce kalp toparlanmanı izle — yüksek olduğu günler hacim artırma günleri. Düşük günlerde hafif çalış."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следите за восстановлением сердца перед тренировкой: в дни, когда оно высокое, увеличивайте объём. Когда низкое — тренируйтесь легче."
+          }
         }
       }
     },
@@ -53330,6 +54842,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Epley düsturundan (çəki × (1 + təkrar/30)) istifadə edərək hər hərəkət üzrə təxmini 1 təkrarlıq maksimumu zamanla izləyir — beləliklə, 5 təkrarlıq ağır set və 12 təkrarlıq yüngül set, heç biri real 1 təkrarlıq cəhd olmasa da, eyni şkalada müqayisə oluna bilər."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her egzersiz için tahmini maksimumu zamanla izler (Epley: ağırlık × (1 + tekrar/30)) — böylece 5 tekrarlık ağır set ile 12 tekrarlık hafif set aynı ölçekte karşılaştırılır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следит за расчётным максимумом по каждому упражнению (Эпли: вес × (1 + повторы/30)): тяжёлый подход на 5 и лёгкий на 12 можно сравнить в одной шкале."
           }
         }
       }
@@ -53707,6 +55231,18 @@
             "state" : "translated",
             "value" : "məşq yükü"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "antrenman yükü"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "тренировочная нагрузка"
+          }
         }
       }
     },
@@ -53718,6 +55254,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Məşq yükü balanslıdır. Periodizasiyanı düşün: 3 həftə tədricən artan yük, ardınca 1 yüngül həftə."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman yükün dengeli. 3 hafta artan yük, ardından 1 hafif hafta düşün."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нагрузка сбалансирована. Подумайте: 3 недели растущей нагрузки, затем 1 лёгкая неделя."
           }
         }
       }
@@ -54153,6 +55701,18 @@
             "state" : "translated",
             "value" : "məşq yükü"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman yükü"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренировочная нагрузка"
+          }
         }
       }
     },
@@ -54164,6 +55724,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "məşq yükü (Məşq impulsu) hər məşqin ürək-damar yükünü nəbz zonaları və müddətə görə qiymətləndirir — qısa intensiv məşqi uzun yüngül məşqlə eyni şkalada müqayisə etmək üsuludur. Rəng = məşq növün (A/B/C)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman yükü, her seansın kalp maliyetini nabız bölgelerinden ve süreden hesaplar — kısa yoğun ile uzun hafif seansı aynı ölçekte karşılaştırır. Renk = seans türü."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нагрузка считает «стоимость» каждой тренировки для сердца по пульсовым зонам и времени — короткую интенсивную и длинную лёгкую можно сравнить. Цвет — тип тренировки."
           }
         }
       }
@@ -54177,6 +55749,18 @@
             "state" : "translated",
             "value" : "Dünən məşq yükü %.0f"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dün antrenman yükü %.0f"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вчера нагрузка %.0f"
+          }
         }
       }
     },
@@ -54188,6 +55772,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "məşq yükü məşq boyu nəbzin nə qədər uzun və maksimumuna nə qədər yaxın qaldığını toplayır — nəbz yükü üçün tək rəqəm. Dözümlülük idmanı üçün hazırlanıb (Banister 1991), ona görə ağırlıq məşqində yalnız öz digər məşqlərinlə müqayisə üçün istifadə et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman yükü, seans boyunca nabzının ne kadar süre maksimumuna yakın kaldığını toplar — tek bir sayı. Dayanıklılık sporu için geliştirildi, bu yüzden ağırlık çalışmasında yalnızca kendi diğer seanslarınla karşılaştır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нагрузка суммирует, как долго пульс был близок к максимуму за тренировку — одно число. Метод создан для выносливости, поэтому в силовых используйте его только для сравнения со своими другими тренировками."
           }
         }
       }
@@ -54473,6 +56069,18 @@
             "state" : "translated",
             "value" : "İki gün sonra da ürək bərpanız hələ təxminən %lld ms aşağıdır."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İki gün sonra kalp toparlanman hâlâ yaklaşık %lld ms düşük."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Через два дня восстановление сердца всё ещё ниже примерно на %lld мс."
+          }
         }
       }
     },
@@ -54650,6 +56258,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geri al"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri al"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить"
           }
         }
       }
@@ -55090,6 +56710,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nəbz zonaları əvəzinə çətinlik istifadə et"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nabız bölgeleri yerine zorluk hissini kullan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ориентируйтесь на ощущение сложности вместо пульсовых зон"
           }
         }
       }
@@ -57981,6 +59613,18 @@
             "state" : "translated",
             "value" : "Geniş pronasiyalı tutuş, yuxarı set çətinlik 9"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geniş pronasyon tutuşu, son set zorluk 9"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Широкий хват сверху, верхний подход сложность 9"
+          }
         }
       }
     },
@@ -58136,6 +59780,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adidən çox yuxu borcu olanda eyni məşqdə setləriniz daha ağır hiss olunur (daha yüksək çətinlik)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uyku borcun normalden fazlaysa aynı antrenman daha zor hissedilir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если недосып больше обычного, та же тренировка кажется тяжелее."
           }
         }
       }
@@ -58991,6 +60647,18 @@
             "state" : "translated",
             "value" : "Siz bunu çətinlik %lld qiymətləndirdiniz, amma son təkrarlar demək olar ki, ilk təkrarlar qədər sürətli idi. Hiss etdiyinizdən daha çox ehtiyat təkrar ola bilərdi."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunu %lld zorlukta puanladın ama son tekrarlar ilkler kadar hızlıydı. Hissettiğinden daha fazla gücün kalmış olabilir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы оценили сложность %lld, но последние повторы были почти так же быстры, как первые. Возможно, запас был больше, чем казалось."
+          }
         }
       }
     },
@@ -59002,6 +60670,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siz bunu çətinlik %lld qiymətləndirdiniz, amma təkrarlar sonda xeyli yavaşladı. Hiss etdiyinizdən tükənməyə daha yaxın ola bilərdi."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunu %lld zorlukta puanladın ama tekrarların sonlara doğru çok yavaşladı. Hissettiğinden daha çok sınıra yakın olabilirsin."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы оценили сложность %lld, но к концу повторы сильно замедлились. Возможно, вы были ближе к пределу, чем казалось."
           }
         }
       }
@@ -59183,6 +60863,18 @@
             "state" : "translated",
             "value" : "Yüngül mərhələsindəsən — həcm və intensivlik azalıb. Bərpaya, yuxuya və qidalanmaya diqqət et. 3-5 gündən sonra normal məşqə qayıt."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hafif haftadasın — hacim ve yoğunluk düşük. Toparlanma, uyku ve beslenmeye odaklan. 3-5 gün sonra normale dön."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас лёгкая неделя — объём и интенсивность снижены. Сосредоточьтесь на восстановлении, сне и питании. Через 3–5 дней вернитесь к обычному режиму."
+          }
         }
       }
     },
@@ -59254,6 +60946,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ardıcıl %lld həftədir məşq edirsən. Yüngül həftə (~35%% daha yüngül) yorğunluğu aradan qaldırır ki, irəliləyiş davam etsin — və oynaqlarını qoruyur."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld haftadır düzenli çalışıyorsun. Hafif bir hafta (~%%35 daha hafif) yorgunluğu atar, ilerleme sürer ve eklemlerini korur."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы тренируетесь %lld недель подряд. Лёгкая неделя (~на 35%% легче) снимает усталость, возвращает прогресс и бережёт суставы."
           }
         }
       }
@@ -59639,6 +61343,18 @@
             "state" : "translated",
             "value" : "3 həftədə təxmini maksimumlarınız %.1f%% düşüb, bu müddətdə isə həftədə bədən çəkinizin %.1f%%-ni itirirsiniz."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmini maksimumların 3 haftada %%%.1f düştü, aynı zamanda haftada %%%.1f kilo veriyorsun."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расчётные максимумы упали на %.1f%% за 3 недели, пока вы теряете %.1f%% веса в неделю."
+          }
         }
       }
     },
@@ -59819,6 +61535,18 @@
             "state" : "translated",
             "value" : "ürək bərpanız azalır — yığılmış stress əlamətidir."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanman düşüyor — biriken stres işareti."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца снижается — признак накопленного стресса."
+          }
         }
       }
     },
@@ -59830,6 +61558,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ürək bərpanız normandan aşağıdır və real əzələ ağrısı bildirirsən — hər iki siqnal üst-üstə düşür, bu həqiqətən bərpa günüdür."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanman normalin altında ve gerçek ağrı bildiriyorsun — iki işaret de aynı yönde, bu gerçek bir toparlanma günü."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца ниже нормы, и вы отмечаете реальную боль — оба сигнала совпадают, это настоящий день восстановления."
           }
         }
       }
@@ -59843,6 +61583,18 @@
             "state" : "translated",
             "value" : "ürək bərpanız sabitdir."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanman sabit."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца стабильно."
+          }
         }
       }
     },
@@ -59854,6 +61606,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Özünü yaxşı hiss etsən də ürək bərpanız aşağıdır — bu gün daha yüngül məşq etməyə dəyər; subyektiv hiss obyektiv bərpadan geri qala bilər."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İyi hissetsen de kalp toparlanman düşük — bugün daha hafif çalışmaya değer; his, toparlanmanın gerisinde kalabilir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы чувствуете себя хорошо, но восстановление сердца снижено — сегодня стоит тренироваться легче: самочувствие может отставать от реального восстановления."
           }
         }
       }
@@ -59867,6 +61631,18 @@
             "state" : "translated",
             "value" : "ürək bərpanız artır — yaxşı avtonom bərpa."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanman yükseliyor — iyi toparlanma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца растёт — хорошее восстановление."
+          }
         }
       }
     },
@@ -59878,6 +61654,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ürək bərpanız normaldır, amma ağrı hiss edirsən — özünü necə hiss etməyin rəqəmlər qədər önəmlidir, ona görə bu da nəzərə alınır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanman normal ama ağrın var — nasıl hissettiğin sayılar kadar önemli, bu yine de sayılır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца в норме, но есть боль — самочувствие важно не меньше цифр, поэтому это учитывается."
           }
         }
       }
@@ -59891,6 +61679,18 @@
             "state" : "translated",
             "value" : "ürək bərpası tendensiyan bazandan aşağıdır — bugünkü məşq bərpanı dəstəkləmək üçün daha yüngüldür."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanma eğilimin normalinin altında — bugünkü antrenman toparlanmayı desteklemek için daha hafif."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца ниже вашей нормы — сегодняшняя тренировка легче, чтобы помочь восстановлению."
+          }
         }
       }
     },
@@ -59903,6 +61703,18 @@
             "state" : "translated",
             "value" : "ürək bərpası tendensiyan aşağı, lakin dəyişkəndir — mülayim azalma tətbiq olunub. Daha yaxşı tövsiyə üçün saatı daha ardıcıl tax."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanma eğilimin düşük ama değişken — hafif bir azaltma uygulandı. Daha iyi öneri için saatini daha düzenli tak."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца низкое, но нестабильное — применено небольшое снижение. Носите часы регулярнее для лучших советов."
+          }
         }
       }
     },
@@ -59914,6 +61726,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ürək bərpası tendensiyan normal diapazondadır — bu gün standart proqram."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanma eğilimin normal aralıkta — bugün standart program."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца в пределах нормы — сегодня обычная программа."
           }
         }
       }
@@ -60430,6 +62254,18 @@
             "state" : "translated",
             "value" : "Sənin çətinlik"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senin zorluk puanın"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша оценка сложности"
+          }
         }
       }
     },
@@ -60501,6 +62337,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Setlərin orta çətinliyi %@ oldu — %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setlerin ortalama zorluğu %@ — %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Средняя сложность подходов %@ — %@."
           }
         }
       }
@@ -60681,6 +62529,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hər məşq növü üçün tipik məşq yükün və müddətin, öz tarixçəndən qurulub. \"Son\" həmin növün ən son məşqini ortalamanla müqayisə edir — yuxarı və ya aşağı böyük sıçrayış diqqətə layiqdir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her seans türü için kendi geçmişinden tipik antrenman yükün ve süren. “Son”, o türün en yeni seansını ortalamanla karşılaştırır — büyük bir artış veya düşüş dikkate değer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша обычная нагрузка и длительность для каждого типа тренировки по вашей истории. «Последняя» сравнивает свежую тренировку этого типа со средним — большой скачок вверх или вниз стоит заметить."
           }
         }
       }
@@ -64479,6 +66339,18 @@
             "state" : "needs_review",
             "value" : "ürək bərpası və istirahət pulsunun öz normalınla müqayisəsinə əsaslanır. Bu təxmindir, tibbi ölçmə deyil."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanman ve dinlenme nabzının kendi normaline göre karşılaştırması. Tahmindir, tıbbi ölçüm değildir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнение восстановления сердца и пульса покоя с вашей нормой. Это оценка, а не медицинское измерение."
+          }
         }
       }
     },
@@ -64528,6 +66400,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Apple Health-dən bir neçə günlük ürək bərpası lazımdır. Saatı tax."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health'ten birkaç günlük kalp toparlanma verisi gerekir. Saatini tak."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужно несколько дней данных о восстановлении сердца из Apple Health. Носите часы."
           }
         }
       }
@@ -64778,6 +66662,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ürək bərpası"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanması"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца"
           }
         }
       }
@@ -65431,6 +67327,18 @@
             "state" : "needs_review",
             "value" : "Hiss: \\(çətinlik)/10"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk \\(rpe)/10 hissedildi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сложность \\(rpe)/10"
+          }
         }
       }
     },
@@ -65812,6 +67720,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Bu templə davam etsə: 4 həftəyə ~%.0f kq təxmini maksimum, 8 həftəyə ~%.0f kq. Düz xətt təxminidir, zəmanət deyil."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu tempo sürerse: 4 haftada ~%.0f kg, 8 haftada ~%.0f kg tahmini maksimum. Düz çizgi tahmini, garanti değil."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если темп сохранится: ~%.0f кг расчётного максимума через 4 недели, ~%.0f кг через 8. Прямолинейная оценка, не гарантия."
           }
         }
       }
@@ -68879,6 +70799,18 @@
             "state" : "needs_review",
             "value" : "ürək bərpası meylin yuxarı gedir."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanma eğilimin yükseliyor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца растёт."
+          }
         }
       }
     },
@@ -69349,6 +71281,18 @@
             "state" : "needs_review",
             "value" : "ürək bərpası dünənə nisbətən %lld%% azalıb"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanması dünden %%%lld düştü"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца упало на %lld%% со вчера"
+          }
         }
       }
     },
@@ -69358,6 +71302,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "ürək bərpası %lldms, dünən %lldms idi. Bu, stress, pis yuxu və ya həddindən artıq məşq əlaməti ola bilər. Bu gün daha yüngül məşq et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanması %lld ms (dün %lld ms). Bu stres, kötü uyku veya aşırı antrenmanı gösterebilir. Bugün daha hafif çalışmayı düşün."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца %lld мс (вчера %lld мс). Это может говорить о стрессе, плохом сне или перетренированности. Подумайте о более лёгкой тренировке."
           }
         }
       }
@@ -71639,6 +73595,18 @@
             "state" : "needs_review",
             "value" : "Yemək pəncərəsi ≤10 saat olan günlər: orta %.1f saat yuxu. Pəncərə >13 saat olan günlər: orta %.1f saat. Wirth və b. 2020: vaxt məhdudiyyətli qidalanma (≤12 saat) kardiometabolik göstəriciləri, o cümlədən ürək bərpasını yaxşılaşdıra bilər."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≤10 saatlik yemek penceresi olan günlerde ortalama uyku %.1f sa. >13 saatlik günlerde %.1f sa. Erken bitirilen yemek penceresi kalp toparlanmasına yardımcı olur."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В дни с окном питания ≤10 ч сон в среднем %.1f ч. В дни с окном >13 ч — %.1f ч. Более короткое окно питания помогает восстановлению сердца."
+          }
         }
       }
     },
@@ -71718,6 +73686,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Erkən şam yeməyi səhər ürək bərpanızı yaxşılaşdırır"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erken akşam yemeği sabah kalp toparlanmanı artırır"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ранний ужин улучшает утреннее восстановление сердца"
           }
         }
       }
@@ -71969,6 +73949,18 @@
             "state" : "needs_review",
             "value" : "ürək bərpası bərpası"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp toparlanması"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца"
+          }
         }
       }
     },
@@ -72169,6 +74161,18 @@
             "state" : "needs_review",
             "value" : "Yemək vaxtının ürək bərpasınizə təsiri məhduddur"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yemek zamanlamasının kalp toparlanmana etkisi küçük"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время еды слабо влияет на восстановление сердца"
+          }
         }
       }
     },
@@ -72218,6 +74222,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Erkən şam yeməyindən sonra ertəsi səhər ürək bərpası: %.0f ms. Gec yeməkdən sonra: %.0f ms (%+.0f%%). Iao və b. 2021: gec yemək 23 tədqiqatda bərpa göstəricilərinin pisləşməsi ilə əlaqələndirilib."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erken akşam yemeğinden sonraki sabah kalp toparlanması: %.0f ms. Geç yemekten sonra: %.0f ms (%+.0f%%). Geç yemek toparlanmayı sürekli kötüleştirir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление сердца наутро после раннего ужина: %.0f мс. После позднего: %.0f мс (%+.0f%%). Поздняя еда стабильно ухудшает восстановление."
           }
         }
       }
@@ -73009,6 +75025,18 @@
             "state" : "needs_review",
             "value" : "Bu həftə çətinlik qeyd olunmayıb — məşqdən sonra çətinlik əlavə et"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hafta zorluk kaydı yok — seanslardan sonra ekle"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этой неделе нет оценок сложности — добавляйте их после тренировок"
+          }
         }
       }
     },
@@ -73018,6 +75046,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%lld/%lld məşq çətinlik 7-9 aralığında"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%lld seans zorluk 7-9'da"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%lld тренировок со сложностью 7–9"
           }
         }
       }
@@ -73038,6 +75078,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "məşq yükü %lld / hədəf %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman yükü %lld / %lld hedef"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нагрузка %lld / %lld цель"
           }
         }
       }
@@ -74019,6 +76071,18 @@
             "state" : "needs_review",
             "value" : "Yeni başlayan kimi çətinlik 6-7-də qal (tükənməyə 2-3 təkrar qalmış). Yeni olanda böyümə üçün stimul həddi aşağıdır — bu mərhələdə texnikanın keyfiyyəti tükənməyə yaxınlıqdan daha vacibdir."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni başlayan olarak zorluk 6-7'de kal (2-3 tekrar kala bırak). Yeni başlarken büyüme için eşik düşüktür — bu aşamada teknik, sınıra yakınlıktan daha önemlidir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новичку держите сложность 6–7 (2–3 повтора в запасе). У новичков порог роста низкий — техника важнее, чем работа до предела."
+          }
         }
       }
     },
@@ -74029,6 +76093,18 @@
             "state" : "needs_review",
             "value" : "Setlərin çoxunda çətinlik 7-8-də işlə (ehtiyatda 1-2 təkrar). Tədqiqatlar əzələ böyüməsinin əsasən bu aralıqda baş verdiyini göstərir — hər setdə tam tükənməyə getmək böyümə ilə mütənasib olmayan yorğunluq əlavə edir."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çoğu sette zorluk 7-8'de çalış (1-2 tekrar kala bırak). Kas büyümesinin çoğu bu aralıkta olur — her sette sınıra gitmek orantısız yorgunluk getirir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На большинстве подходов держите сложность 7–8 (1–2 повтора в запасе). Основной рост мышц происходит в этом диапазоне — работа до отказа в каждом подходе даёт непропорциональную усталость."
+          }
         }
       }
     },
@@ -74038,6 +76114,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Son 1-2 seti çətinlik 9-10-a qədər apar (tükənməyə yaxın və ya tükənmə). İrəli səviyyəli idmançılar uyğunlaşma üçün daha yüksək nisbi səy tələb edir. Tədqiqatlar tükənmə məşqini hər sette yox, seçici istifadə etməyi dəstəkləyir — onu tükənmənin ən təhlükəsiz olduğu izolyasiya və trenajor hərəkətlərində et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son 1-2 seti zorluk 9-10'a (sınıra yakın) çıkar. İleri seviye için daha yüksek göreceli çaba gerekir. Sınıra çalışmayı yalnızca izolasyon ve makine hareketlerinde, seçici kullan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последние 1–2 подхода доведите до сложности 9–10 (почти до отказа). Продвинутым нужна более высокая относительная нагрузка. Отказ используйте выборочно — в изоляции и на тренажёрах, где это безопаснее."
           }
         }
       }
@@ -75099,6 +77187,18 @@
             "state" : "needs_review",
             "value" : "çətinlik bələdçisi"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorluk rehberi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подсказка по сложности"
+          }
         }
       }
     },
@@ -75599,6 +77699,18 @@
             "state" : "needs_review",
             "value" : "Son seti çətinlik 9-10-a qədər çək"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son seti zorluk 9-10'a çıkar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последний подход доведите до сложности 9–10"
+          }
         }
       }
     },
@@ -75719,6 +77831,18 @@
             "state" : "needs_review",
             "value" : "Soyuğa məruz qalma vaqal aktivləşmə yolu ilə ürək bərpasını yaxşılaşdıra bilər"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soğuk maruziyeti kalp toparlanmasını artırabilir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Холод может улучшить восстановление сердца"
+          }
         }
       }
     },
@@ -75739,6 +77863,18 @@
             "state" : "needs_review",
             "value" : "İstiyə məruz qalma nəbzi qısa müddətə qaldırır, amma ertəsi gün ürək bərpasını yaxşılaşdıra bilər"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıcak maruziyeti nabzı kısa süre yükseltir ama ertesi gün kalp toparlanmasını artırabilir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жара ненадолго повышает пульс, но может улучшить восстановление сердца на следующий день"
+          }
         }
       }
     },
@@ -75758,6 +77894,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Orta miqdarda alkoqol da ürək bərpasını aşağı salır və dərin yuxunu pozur"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ölçülü alkol bile kalp toparlanmasını düşürür ve derin uykuyu bozar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Даже умеренный алкоголь снижает восстановление сердца и нарушает глубокий сон"
           }
         }
       }
@@ -75829,6 +77977,18 @@
             "state" : "needs_review",
             "value" : "Mindfulness təcrübəsi ürək bərpasını yaxşılaşdırır və kortizolu azaldır"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farkındalık pratiği kalp toparlanmasını artırır ve kortizolü azaltır"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Практика осознанности улучшает восстановление сердца и снижает кортизол"
+          }
         }
       }
     },
@@ -75838,6 +77998,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Psixoloji stress ürək bərpasını aşağı salır və bərpanı pozur"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Psikolojik stres kalp toparlanmasını düşürür ve toparlanmayı bozar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Психологический стресс снижает восстановление сердца и мешает восстановлению"
           }
         }
       }
@@ -76319,6 +78491,18 @@
             "state" : "needs_review",
             "value" : "Maksimum əzələ artımı. çətinlik 7-9 ilə daha çox məşq həcmi, kalori artıqlığı, zülal 2 q/kq."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maksimum kas büyümesi. Zorluk 7-9'da daha yüksek hacim, kalori fazlası, protein 2 g/kg."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Максимальный рост мышц. Больший объём со сложностью 7–9, профицит калорий, белок 2 г/кг."
+          }
         }
       }
     },
@@ -76369,6 +78553,18 @@
             "state" : "needs_review",
             "value" : "Həcm artımı · çətinlik 7-9 · setlərin tamamlanması"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacim artışı · zorluk 7-9 · set tamamlama"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рост объёма · сложность 7–9 · выполнение подходов"
+          }
         }
       }
     },
@@ -76379,6 +78575,18 @@
             "state" : "needs_review",
             "value" : "Yük artımı · əsas setlərdə çətinlik 7-9"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yük artışı · üst setlerde zorluk 7-9"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рост веса · сложность 7–9 на верхних подходах"
+          }
         }
       }
     },
@@ -76388,6 +78596,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Defisitə əməl · gündəlik addım · həftəlik məşq yükü"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açığa uyum · günlük adım · haftalık antrenman yükü"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Соблюдение дефицита · шаги за день · недельная нагрузка"
           }
         }
       }
@@ -76408,6 +78628,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Zona 2-3 dəqiqələri · həftəlik məşq yükü"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bölge 2-3 dakikası · haftalık antrenman yükü"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Минуты в зонах 2–3 · недельная нагрузка"
           }
         }
       }
@@ -77139,6 +79371,18 @@
             "state" : "needs_review",
             "value" : "Son 6 həftə üçün həftəlik ümumi məşq yükü — böyük sıçrayışsız sabit artım əksər insanlar üçün yaxşı işləyir."
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son 6 haftada haftalık toplam antrenman yükü — büyük sıçramalar olmadan düzenli artış çoğu kişi için iyi çalışır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общая нагрузка по неделям за последние 6 недель — ровный рост без резких скачков подходит большинству."
+          }
         }
       }
     },
@@ -77178,6 +79422,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Orta ürək bərpası: %.0f ms"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ortalama kalp toparlanması: %.0f ms"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Среднее восстановление сердца: %.0f мс"
           }
         }
       }
@@ -80116,6 +82372,18 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Fitbit Air: Google Health tətbiqi → Apps and services → Apple Health → addımlar, yuxu, məşqlər və ürək döyüntüsünə icazə verin. ürək bərpası hələ paylaşılmır, ona görə Paya bərpa üçün istirahət ürək döyüntüsü və yuxudan istifadə edir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitbit Air: Google Health uygulaması → Uygulamalar ve hizmetler → Apple Health → adımlar, uyku, antrenman ve nabza izin ver. Kalp toparlanması henüz paylaşılmıyor; Paya toparlanma için dinlenme nabzı ve uykuyu kullanır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitbit Air: приложение Google Health → Приложения и службы → Apple Health → разрешите шаги, сон, тренировки и пульс. Восстановление сердца пока не передаётся; Paya использует пульс покоя и сон."
           }
         }
       }
@@ -93194,6 +95462,380 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Данные ещё собираются — загляните через несколько дней."
+          }
+        }
+      }
+    },
+    "Apply to my plan" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planıma tətbiq et"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planıma uygula"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применить к плану"
+          }
+        }
+      }
+    },
+    "Applied to: %@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tətbiq olundu: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulandı: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применено: %@"
+          }
+        }
+      }
+    },
+    "Nothing to change in your plan" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planında dəyişəcək bir şey yoxdur"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planında değiştirilecek bir şey yok"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В плане нечего менять"
+          }
+        }
+      }
+    },
+    "Undone" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri alındı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri alındı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменено"
+          }
+        }
+      }
+    },
+    "Recovery is %lld (%@)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bərpa: %lld (%@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toparlanma: %lld (%@)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановление: %lld (%@)"
+          }
+        }
+      }
+    },
+    "Shows where this number comes from" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rəqəmin haradan gəldiyini göstərir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sayının nereden geldiğini gösterir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает, откуда это число"
+          }
+        }
+      }
+    },
+    "Apple Watch: heart recovery and resting pulse" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch: ürək bərpası və istirahət nəbzi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch: kalp toparlanması ve dinlenme nabzı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch: восстановление сердца и пульс покоя"
+          }
+        }
+      }
+    },
+    "0 is very calm, 100 is very high. It compares today with your own usual, not with other people. An estimate, not a medical measure." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 çox sakit, 100 çox yüksəkdir. Bu gün səni başqaları ilə yox, öz adi səviyyənlə müqayisə edir. Təxmindir, tibbi ölçmə deyil."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 çok sakin, 100 çok yüksek. Bugünü başkalarıyla değil, kendi normalinle karşılaştırır. Tahmindir, tıbbi ölçüm değildir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0 — очень спокойно, 100 — очень высокий. Сравнивается с вашей нормой, а не с другими людьми. Оценка, не медицинское измерение."
+          }
+        }
+      }
+    },
+    "Apple Watch sleep stages" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch yuxu mərhələləri"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch uyku evreleri"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фазы сна Apple Watch"
+          }
+        }
+      }
+    },
+    "Out of 100, from how long you slept and how much was deep and dream sleep. An estimate, not a medical measure." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100 üzərindən: nə qədər yatdığına, dərin və röya yuxusuna görə. Təxmindir, tibbi ölçmə deyil."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100 üzerinden: ne kadar uyuduğuna, derin ve rüya uykusuna göre. Tahmindir, tıbbi ölçüm değildir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из 100: по длительности сна и доле глубокого сна и сна со сновидениями. Оценка, не медицинское измерение."
+          }
+        }
+      }
+    },
+    "Calories left today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu gün qalan kalori"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün kalan kalori"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось калорий сегодня"
+          }
+        }
+      }
+    },
+    "Your food log, and burned calories from Apple Health" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yemək qeydin və Apple Health-dən yandırılan kalori"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yemek kaydın ve Apple Health'ten yakılan kalori"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш журнал еды и сожжённые калории из Apple Health"
+          }
+        }
+      }
+    },
+    "Your target is what you burn plus a small amount for your goal. What is left is the target minus what you ate." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hədəfin yandırdığın kalori üstəgəl məqsədin üçün kiçik əlavədir. Qalan = hədəf − yediyin."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefin yaktığın kalori artı hedefin için küçük bir ekleme. Kalan = hedef − yediğin."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цель — сожжённое плюс небольшая добавка под вашу цель. Остаток = цель минус съеденное."
+          }
+        }
+      }
+    },
+    "Time outside" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çöldə vaxt"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dışarıda geçen süre"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время на улице"
+          }
+        }
+      }
+    },
+    "Apple Watch light sensor" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch işıq sensoru"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch ışık sensörü"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Датчик света Apple Watch"
+          }
+        }
+      }
+    },
+    "What you logged by hand" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Əllə yazdığın"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle kaydettiğin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "То, что вы записали вручную"
+          }
+        }
+      }
+    },
+    "Minutes in daylight today. Daylight helps sleep and mood." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu gün gün işığında keçən dəqiqələr. Gün işığı yuxuya və əhvala kömək edir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün gün ışığında geçen dakikalar. Gün ışığı uykuya ve ruh haline yardımcı olur."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Минуты на дневном свету сегодня. Дневной свет помогает сну и настроению."
           }
         }
       }

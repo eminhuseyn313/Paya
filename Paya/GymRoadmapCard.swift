@@ -67,6 +67,7 @@ struct GymRoadmapCard: View {
     @State private var showSend = false
     @State private var showShares = false
     @State private var showExplainer = false
+    @State private var appliedNote: String? = nil
 
     private var aiOn: Bool { model.roadmapOn && model.aiActive(consent: appState.hasConsentedToExternalAI) }
 
@@ -210,6 +211,24 @@ struct GymRoadmapCard: View {
                         Text(verbatim: p.detail).font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.leading, 34).padding(.bottom, 6)
+                        if RoadmapApply.canApply(p) {
+                            HStack(spacing: 12) {
+                                Button {
+                                    if let r = RoadmapApply.apply(p, context: modelContext) {
+                                        appliedNote = Tr.f("Applied to: %@", r.summary); Haptics.light()
+                                    } else { appliedNote = Tr.t("Nothing to change in your plan") }
+                                } label: {
+                                    Text(Tr.t("Apply to my plan")).font(.pulse(size: 15, weight: .bold)).foregroundColor(Pulse.onFill)
+                                        .padding(.horizontal, 16).frame(minHeight: 44).background(Pulse.ai, in: Capsule())
+                                }
+                                if RoadmapApply.hasUndo {
+                                    Button(Tr.t("Undo")) { RoadmapApply.undo(context: modelContext); appliedNote = Tr.t("Undone") }
+                                        .font(.pulse(size: 15, weight: .semibold)).frame(minHeight: 44)
+                                }
+                            }
+                            .padding(.leading, 34)
+                            if let n = appliedNote { Text(verbatim: n).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).padding(.leading, 34) }
+                        }
                     }
                 }
             }

@@ -179,7 +179,8 @@ struct PulseDashboardView: View {
 
     private var coachText: String? {
         guard hasReadiness, let report = viewModel.readiness else { return nil }
-        return Tr.f("Recovery is %lld (%@). %@", readinessScore, readinessBand, Tr.t(report.recommendation))
+        _ = report
+        return Tr.f("Recovery is %lld (%@)", readinessScore, readinessBand)
     }
 
     private var weekDoneCount: Int { viewModel.thisWeekSessions }
@@ -210,6 +211,16 @@ struct PulseDashboardView: View {
                                 band: readinessBand,
                                 onRecovery: { showReadinessDetail = true }
                             )
+                            .onChange(of: viewModel.readiness?.score, initial: true) { _, _ in
+                                // Same readiness feeds the one shared verdict (also published from Health).
+                                if let r = viewModel.readiness {
+                                    appState.publishToday(readiness: .some(TodayState.Readiness(band: r.band)),
+                                                          deloadActive: DeloadEngine.isDeloadActive)
+                                }
+                            }
+
+                            // 2b. Today's one call (word + reason + why), same card as on the Health tab
+                            TodayVerdictCard()
 
                             // 3. ONE main action
                             primaryAction

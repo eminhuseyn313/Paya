@@ -412,3 +412,14 @@ Built
 - English literals: ~100 display strings in 15 files now go through `Tr.t` (+ az/tr/ru for the new keys); `scripts/lint_display_literals.sh` lists the rest (data-key files were left alone on purpose).
 Still open
 - Watch morning check-in (watchOS target, cannot be compiled here), roadmap "Apply" (needs plan-editing API), remaining English literals in data-key enums (Models, ProgramData, ProgramTemplates, CableVariantTracker...), full TR/RU translation of the ~190 long sentences swept for jargon, separate Home verdict card (the verdict now lives inside the Home AI card), tap-any-number source sheet for non-vital cards.
+
+## Round 23 — "make done for all not done" (Dec 20)
+Built
+- Watch morning check-in: before noon, if not done today, the Watch opens the check-in page first (energy, pain or soreness 1–5, flare/unwell); it sends the answer to the phone as before. NOT compiled or tested here.
+- Roadmap "Apply to my plan" + "Undo": add set / remove set / rep range on the matching exercises (2–6 sets), one-step undo. AI-written priorities have no Apply.
+- Separate Home "Today" verdict card (one verdict shared with the Health tab); duplicate line removed from the AI card.
+- Tap-a-number source sheet (`NumberSource.swift`): stress, sleep ring, calorie headline, outdoor minutes (vitals already had it).
+- Real TR and RU for all long jargon-swept sentences (118 added; plain words, no HRV/RPE/TRIMP/1RM). Two citation-only strings are stripped at runtime on purpose.
+Still open
+- Source sheet is not on every number yet (nutrient rows, steps, month story).
+- Watch: check on a real Watch (page opens before noon, labels, answer reaches phone, resets next day).

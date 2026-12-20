@@ -155,13 +155,6 @@ struct DailyCoachCard: View {
         VStack(alignment: .leading, spacing: 12) {
             if !embedded { header }
             if let m = message {
-                // Today's one call, same words as the Health tab (max 2 lines).
-                HStack(spacing: 8) {
-                    Image(systemName: appState.todayState.call.icon).foregroundColor(Pulse.aiText)
-                    Text(verbatim: appState.todayState.call.word + " · " + (appState.todayState.reasons.first ?? ""))
-                        .font(.pulse(size: 15, weight: .bold)).foregroundColor(Pulse.textPrimary)
-                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                }
                 summary(m)
                 if !aiOn && !onDevice { heroButton }
                 footerRow

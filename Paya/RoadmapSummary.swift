@@ -176,6 +176,8 @@ struct GymRoadmapPriority: Codable, Equatable {
     var kind: String
     var title: String
     var detail: String
+    /// Muscle group (add_set / remove_set) or exercise name (rep_range). Lets "Apply" edit the plan. On-device only.
+    var target: String? = nil
 }
 
 struct GymRoadmapPhase: Codable, Equatable {
@@ -318,7 +320,7 @@ enum GymRoadmapTemplates {
                                               detail: tr("Use a similar exercise for 4 weeks, then come back. A fresh angle often restarts progress.")))
             } else {
                 out.append(GymRoadmapPriority(kind: "rep_range", title: fmt(tr("Change the rep range on %@"), name),
-                                              detail: tr("Try 6 to 8 reps with a slightly heavier weight. Stop one rep before failure.")))
+                                              detail: tr("Try 6 to 8 reps with a slightly heavier weight. Stop one rep before failure."), target: l.localName ?? l.name))
             }
         }
         let majors: Set<String> = ["Chest", "Back", "Quads", "Hamstrings", "Shoulders"]
@@ -326,11 +328,11 @@ enum GymRoadmapTemplates {
             .max(by: { ($0.low - $0.sets) < ($1.low - $1.sets) })
         if let m = under {
             out.append(GymRoadmapPriority(kind: "add_set", title: fmt(tr("Add 2 sets for %@"), muscleLabel(m.group, tr)),
-                                          detail: fmt(tr("You do about %lld sets a week. A good range is %lld to %lld."), m.sets, m.low, m.high)))
+                                          detail: fmt(tr("You do about %lld sets a week. A good range is %lld to %lld."), m.sets, m.low, m.high), target: m.group))
         }
         if let m = s.muscles.filter({ $0.zone == "high" }).max(by: { ($0.sets - $0.high) < ($1.sets - $1.high) }) {
             out.append(GymRoadmapPriority(kind: "remove_set", title: fmt(tr("Trim 2 sets for %@"), muscleLabel(m.group, tr)),
-                                          detail: fmt(tr("You do about %lld sets a week, above the range of %lld to %lld. Less can recover better."), m.sets, m.low, m.high)))
+                                          detail: fmt(tr("You do about %lld sets a week, above the range of %lld to %lld. Less can recover better."), m.sets, m.low, m.high), target: m.group))
         }
         if let a = s.avgGymDays4, a < Double(s.plannedDays) - 0.5 {
             out.append(GymRoadmapPriority(kind: "frequency", title: tr("Lock in your training days"),

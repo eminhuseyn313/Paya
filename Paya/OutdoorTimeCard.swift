@@ -125,6 +125,11 @@ struct OutdoorTimeCard: View {
                         Text(DurationText.minutes(todayMinutes))
                             .font(.title3.bold())
                             .monospacedDigit()
+                            .frame(minHeight: 44)
+                            .numberSource(title: Tr.t("Time outside"),
+                                          source: watchMinutes > 0 ? Tr.t("Apple Watch light sensor") : Tr.t("What you logged by hand"),
+                                          updated: Tr.t("Today"),
+                                          meaning: Tr.t("Minutes in daylight today. Daylight helps sleep and mood."))
                         Text(verbatim: todayMinutes >= targetMinutes
                              ? Tr.f("Goal reached · %lld min", Int(targetMinutes))
                              : Tr.f("of %lld min · %lld min left", Int(targetMinutes), Int(targetMinutes - todayMinutes)))

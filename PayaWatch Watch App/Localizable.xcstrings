@@ -2994,6 +2994,64 @@
           }
         }
       }
+    },
+    "PAIN OR SORENESS" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AĞRI VƏ YA ƏZƏLƏ ARIĞI"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AĞRI VEYA KAS AĞRISI"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "БОЛЬ ИЛИ УСТАЛОСТЬ МЫШЦ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PAIN OR SORENESS"
+          }
+        }
+      }
+    },
+    "Flare or unwell today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu gün alovlanma və ya halsızlıq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün alevlenme veya halsizlik"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня обострение или недомогание"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare or unwell today"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

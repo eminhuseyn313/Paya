@@ -310,6 +310,10 @@ struct SleepScoreCard: View {
                         .textCase(.uppercase)
                     HStack(spacing: 18) {
                         scoreRing(st)
+                            .numberSource(title: Tr.t("Sleep score"),
+                                          source: Tr.t("Apple Watch sleep stages"),
+                                          updated: Tr.t("Last night"),
+                                          meaning: Tr.t("Out of 100, from how long you slept and how much was deep and dream sleep. An estimate, not a medical measure."))
                         stageColumn
                     }
                     Text(verbatim: st.sentence ?? "")
@@ -481,6 +485,11 @@ struct StressCard: View {
                         Text(verbatim: "\(v) / 100")
                             .font(.pulse(size: 13))
                             .foregroundColor(Pulse.textSecondary)
+                            .frame(minHeight: 44)
+                            .numberSource(title: Tr.t("Body stress"),
+                                          source: Tr.t("Apple Watch: heart recovery and resting pulse"),
+                                          updated: Tr.t("Today"),
+                                          meaning: Tr.t("0 is very calm, 100 is very high. It compares today with your own usual, not with other people. An estimate, not a medical measure."))
                     }
                     Text(verbatim: early ? Tr.f("Early estimate · %lld of 7 days", validDays) : Tr.t("Compared with your usual heart recovery and resting pulse"))
                         .font(.pulse(size: 13))

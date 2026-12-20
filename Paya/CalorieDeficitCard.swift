@@ -286,6 +286,11 @@ struct CalorieDeficitCard: View {
                      : (leftVal >= 0 ? Tr.f("%lld kcal left", leftVal) : Tr.f("%lld kcal over target", abs(leftVal))))
                     .font(.pulse(size: 24, weight: .bold, design: .rounded))
                     .foregroundColor(balanceColor(day))
+                    .frame(minHeight: 44)
+                    .numberSource(title: Tr.t("Calories left today"),
+                                  source: Tr.t("Your food log, and burned calories from Apple Health"),
+                                  updated: Tr.t("Today"),
+                                  meaning: Tr.t("Your target is what you burn plus a small amount for your goal. What is left is the target minus what you ate."))
                 Text(inVal == 0 ? Tr.t("Log food to see what is left")
                      : Tr.f("Eaten %lld · Target %lld", inVal, targetVal))
                     .font(.pulse(.caption))
