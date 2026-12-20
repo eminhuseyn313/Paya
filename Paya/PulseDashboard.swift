@@ -52,6 +52,10 @@ struct PulseDashboardView: View {
     @State private var showFoodQuickPicker = false
     @State private var showAskPaya = false
     @State private var showMorningBrief = false
+    @State private var adaptiveTick = 0
+    @State private var foodDaysCache = 0
+    @State private var showSetup = false
+    @State private var showKnowsYou = false
     @State private var brief = MorningBrief.shared
     @State private var weeklyStreak: Int = 0
 
@@ -221,48 +225,12 @@ struct PulseDashboardView: View {
                                 }
                             }
 
-                            // 2b. Today's one call (word + reason + why), same card as on the Health tab
-                            TodayVerdictCard()
-
-                            // 3. ONE main action
-                            primaryAction
-
-                            // 3b. Daily health consultant (opt-in; shows nothing while the switch is off)
-                            // While a fresh Morning Brief is waiting, its hero takes this place.
-                            // After it was opened, the normal consultant card comes back.
-                            if DailyConsultant.shared.isOn && brief.status.showsHero {
-                                MorningBriefHeroCard { showMorningBrief = true }
-                            }
                         }
 
-                        Group {
-
+                        // The adaptive composer decides which cards appear, in which order, and why.
+                        ForEach(Array(adaptiveSlots.enumerated()), id: \.offset) { _, item in
+                            slotView(item)
                         }
-
-                        // 6. This week + weekly streak
-                        HomeWeekCard(
-                            days: weekDayStatuses,
-                            done: weekDoneCount,
-                            planned: weekPlannedCount,
-                            weeklyStreak: weeklyStreak,
-                            lastWorkout: lastWorkoutText,
-                            onOpen: { showWeekSheet = true }
-                        )
-
-                        // 7. Sleep, protein, steps: three rows, one source each
-                        homeStatusRows
-
-                        // 7b. One-tap logging
-                        HomeQuickLog(
-                            onFood: { showFoodQuickPicker = true },
-                            onWater: {
-                                _ = WaterStore.addWater(250, context: modelContext)
-                                Haptics.light()
-                                appState.dataRefreshTrigger = UUID()
-                            },
-                            onWeight: { showWeightEntry = true },
-                            onFeel: { showCheckIn = true }
-                        )
 
                         // 8. Everything else, one tap deeper (coach, stress, daily actions, sharing)
                         moreToday
@@ -383,7 +351,23 @@ struct PulseDashboardView: View {
                 hasAppeared = true
             }
         }
-        .onChange(of: appState.dataRefreshTrigger) { _, _ in loadData() }
+        .onChange(of: appState.dataRefreshTrigger) { _, _ in loadData(); refreshAdaptiveCache() }
+        .onReceive(NotificationCenter.default.publisher(for: .adaptiveChanged)) { _ in adaptiveTick += 1 }
+        .fullScreenCover(isPresented: $showSetup) {
+            AdaptiveSetupView { showSetup = false; adaptiveTick += 1 }
+                .environment(appState)
+        }
+        .sheet(isPresented: $showKnowsYou) {
+            KnowsYouView { adaptiveTick += 1 }
+        }
+        .task {
+            refreshAdaptiveCache()
+            if AdaptiveStore.needsSetup { showSetup = true }
+            if let p = AdaptiveStore.current(), AdaptiveStore.personaName.isEmpty {
+                AdaptiveLearner.learn(now: .now, profile: p, events: BehaviourLog.all())
+                adaptiveTick += 1
+            }
+        }
         .onChange(of: flareNeeded) { _, now in appState.publishToday(flare: now) }
         .onChange(of: appState.pendingNotificationRoute) { _, route in handlePendingRoute(route) }
         .onAppear { handlePendingRoute(appState.pendingNotificationRoute) }
@@ -555,6 +539,233 @@ struct PulseDashboardView: View {
                 }
             }
         }
+    }
+
+    // MARK: - Adaptive layer
+
+    private var adaptiveProfile: AdaptiveProfile {
+        _ = adaptiveTick
+        if let p = AdaptiveStore.current() { return p }
+        // Before setup: behave like the classic Home (nothing hidden).
+        var legacy = AdaptiveProfile(goal: .strength, level: .advanced, days: appState.profile.trainingDays,
+                                     food: .daily, createdAt: .distantPast)
+        legacy.appleHealth = true
+        return legacy
+    }
+
+    private var hasWatchData: Bool {
+        let cutoff = Date().addingTimeInterval(-3 * 86_400)
+        return BiometricStore.shared.history.contains {
+            $0.date >= cutoff && ($0.restingHR != nil || $0.hrv != nil || ($0.sleepHours ?? 0) > 0)
+        }
+    }
+
+    private var adaptiveCall: AdaptiveCall {
+        switch appState.todayState.call {
+        case .push: return .push
+        case .asPlanned: return .asPlanned
+        case .easy: return .easy
+        case .rest: return .rest
+        }
+    }
+
+    private func refreshAdaptiveCache() {
+        let w = DayTotals.week(context: modelContext, proteinTarget: Double(appState.profile.proteinTargetG),
+                               plannedPerWeek: adaptiveProfile.weeklyPlanned)
+        foodDaysCache = w.loggedFoodDays
+    }
+
+    private var adaptiveInputs: AdaptiveInputs {
+        _ = adaptiveTick
+        let now = Date()
+        let call = adaptiveCall
+        let events = BehaviourLog.all()
+        let unused = Set(AdaptiveLearner.defaultQuick.filter {
+            BehaviourLog.count(events, kind: "quickLog", id: $0, lastDays: 14, now: now) == 0
+        })
+        let learnedOrder: [String]? = LearnedRules.isActive("quickLogOrder")
+            ? AdaptiveLearner.quickOrderByUse(events: events, now: now) : nil
+        let p = adaptiveProfile
+        var i = AdaptiveInputs(now: now, profile: p, call: call, hasWatchData: hasWatchData,
+                               foodDaysLast7: foodDaysCache, checkedInToday: viewModel.hasCheckedInToday,
+                               trainedToday: appState.todayState.trainedToday, daysSinceWorkout: viewModel.lastSessionDaysAgo)
+        i.inviteDismissals = AdaptiveState.inviteDismissals
+        i.inviteShownLast7Days = AdaptiveState.inviteShownLast7Days
+        i.lessonShownToday = AdaptiveState.lessonShownToday()
+        i.quickOrder = learnedOrder
+        // A new learner has no history: do not hide tiles in the first 14 days.
+        i.quickUnused14 = (p.isLearning(now: now) || events.isEmpty) ? [] : unused
+        if let persona = Persona(rawValue: AdaptiveStore.personaName) { i = persona.inputs(now: now, real: i) }
+        return i
+    }
+
+    private var adaptiveSlots: [SlotItem] { AdaptiveComposer.compose(adaptiveInputs) }
+
+    @ViewBuilder
+    private func slotView(_ item: SlotItem) -> some View {
+        switch item.slot {
+        case .checkInPrompt:
+            VStack(spacing: 6) { checkInCard; AdaptiveWhyLine(text: item.why) }
+        case .call:
+            VStack(spacing: 8) {
+                if adaptiveProfile.isLearning(now: .now) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "brain.head.profile").font(.pulse(size: 12))
+                        Text(verbatim: Tr.t("Paya is learning")).font(.pulse(size: 12, weight: .semibold))
+                    }
+                    .foregroundColor(Pulse.ai)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+                }
+                TodayVerdictCard()
+                if DailyConsultant.shared.isOn && brief.status.showsHero {
+                    MorningBriefHeroCard { showMorningBrief = true }
+                }
+                Text(verbatim: Tr.t(AdaptiveCopy.call(adaptiveCall, level: adaptiveProfile.level)))
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+                if let fresh = LearnedRules.freshChange(now: .now) {
+                    Button { showKnowsYou = true } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "sparkles")
+                            Text(verbatim: Tr.t(fresh.change)).lineLimit(2)
+                            Spacer(minLength: 0)
+                            Text(verbatim: Tr.t("Why?")).underline()
+                        }
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.warning)
+                        .frame(minHeight: 44)
+                    }.buttonStyle(.plain)
+                }
+                AdaptiveWhyLine(text: item.why)
+            }
+        case .workoutButton:
+            primaryAction
+        case .remainingToday:
+            adaptiveRemaining
+        case .statusRows(let kinds):
+            if kinds == [.firstWeeks] {
+                AdaptiveFirstWeeksCard(startedAt: adaptiveProfile.createdAt)
+            } else {
+                VStack(spacing: 6) { adaptiveStatusRows(kinds); AdaptiveWhyLine(text: item.why) }
+            }
+        case .teaching:
+            AdaptiveLessonCard { AdaptiveState.markLessonDone(); adaptiveTick += 1 }
+        case .quickLog(let shown, let more):
+            HomeQuickLog(
+                kinds: shown, more: more,
+                onFood: { showFoodQuickPicker = true },
+                onWater: {
+                    _ = WaterStore.addWater(250, context: modelContext)
+                    Haptics.light()
+                    appState.dataRefreshTrigger = UUID()
+                },
+                onWeight: { showWeightEntry = true },
+                onFeel: { showCheckIn = true }
+            )
+        case .weeklyCheckIn:
+            AdaptiveWeeklyCheckInCard(goal: adaptiveProfile.goal)
+        case .dataInvite(let kind):
+            AdaptiveDataInviteCard(kind: kind) {
+                UserDefaults.standard.removeObject(forKey: "healthPrimerAccepted")
+                showHealthPrimer = true
+                AdaptiveState.markInviteShown(); adaptiveTick += 1
+            } onDismiss: {
+                AdaptiveState.dismissInvite(); AdaptiveState.markInviteShown(); adaptiveTick += 1
+            }
+            .onAppear { AdaptiveState.markInviteShown() }
+        case .weekStrip:
+            HomeWeekCard(days: weekDayStatuses, done: weekDoneCount, planned: weekPlannedCount,
+                         weeklyStreak: weeklyStreak, lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true })
+        case .weekFirst:
+            Button { showWeekSheet = true } label: {
+                HStack {
+                    Image(systemName: "calendar").foregroundColor(Pulse.ai)
+                    Text(verbatim: Tr.t("Your week")).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    Spacer()
+                    Image(systemName: "chevron.right").foregroundColor(Pulse.textTertiary)
+                }
+                .frame(minHeight: 56).padding(.horizontal, 16).pulseSurface(padding: 0)
+            }.buttonStyle(.plain)
+        case .windDown:
+            let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
+            AdaptiveWindDownCard(tomorrowTrains: adaptiveProfile.days.contains(Calendar.current.component(.weekday, from: tomorrow)))
+        }
+    }
+
+    private var adaptiveRemaining: some View {
+        let protein = viewModel.todaysNutrition?.totalProtein ?? 0
+        let target = viewModel.todaysNutrition?.proteinTarget ?? appState.profile.proteinTargetG
+        let left = max(0, Int(Double(target) - protein))
+        return VStack(spacing: 0) {
+            PStatusRow(icon: "fork.knife", tint: Pulse.nutrition,
+                       title: left > 0 ? Tr.f("%lld g protein left today", left) : Tr.t("Protein goal reached"),
+                       sub: Tr.t("Tap to log a meal"), action: { showFoodQuickPicker = true })
+        }
+        .padding(.horizontal, 16).padding(.vertical, 4)
+        .pulseSurface(padding: 0)
+    }
+
+    private func adaptiveStatusRows(_ kinds: [StatusKind]) -> some View {
+        // Sleep / protein / steps keep their existing wording; calories and weight are added.
+        let all = homeStatusRowsParts()
+        return VStack(spacing: 0) {
+            ForEach(Array(kinds.enumerated()), id: \.offset) { idx, k in
+                if idx > 0 { Divider().overlay(Color.white.opacity(0.06)) }
+                switch k {
+                case .sleep: all.sleep
+                case .protein: all.protein
+                case .steps: all.steps
+                case .calories: all.calories
+                case .weight: all.weight
+                case .firstWeeks: EmptyView()
+                }
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 4)
+        .pulseSurface(padding: 0)
+    }
+
+    private struct StatusParts { let sleep: PStatusRow; let protein: PStatusRow; let steps: PStatusRow; let calories: PStatusRow; let weight: PStatusRow }
+
+    private func homeStatusRowsParts() -> StatusParts {
+        let protein = viewModel.todaysNutrition?.totalProtein ?? 0
+        let proteinTarget = Double(viewModel.todaysNutrition?.proteinTarget ?? appState.profile.proteinTargetG)
+        let calories = viewModel.todaysNutrition?.totalCalories ?? 0
+        let calorieTarget = viewModel.todaysNutrition?.calorieTarget
+            ?? (appState.isTrainingDay ? appState.profile.trainingDayCalories : appState.profile.restDayCalories)
+        let left: Int? = calorieTarget > 0 ? Int(Double(calorieTarget) - calories) : nil
+        let h = viewModel.appleHealthSleep ?? 0
+        let past = BiometricStore.shared.history.filter { !Calendar.current.isDateInToday($0.date) }.sorted { $0.date > $1.date }.prefix(14)
+        let sl = past.compactMap { $0.sleepHours }.filter { $0 > 0 }
+        let usualSleep: Double? = sl.count >= 4 ? sl.reduce(0, +) / Double(sl.count) : nil
+        var sleepSub = Tr.t("Last night")
+        if h > 0, let n = usualSleep {
+            let d = h - n
+            sleepSub = abs(d) < 0.25 ? Tr.t("Same as your week average")
+                : (d > 0 ? Tr.f("%@ more than your week average", DurationText.hm(d)) : Tr.f("%@ less than your week average", DurationText.hm(-d)))
+        }
+        let st = past.compactMap { $0.steps }.filter { $0 > 0 }
+        let usualSteps: Int? = st.count >= 4 ? st.reduce(0, +) / st.count : nil
+        let lastWeight = BiometricStore.shared.history.sorted { $0.date > $1.date }.compactMap { $0.weight }.first(where: { $0 > 0 })
+        return StatusParts(
+            sleep: PStatusRow(icon: "moon.stars.fill", tint: Pulse.recovery,
+                              title: h > 0 ? Tr.f("%@ sleep", DurationText.hm(h)) : Tr.t("No sleep data yet"),
+                              sub: h > 0 ? sleepSub : Tr.t("Wear your watch tonight"),
+                              chip: h >= 7 ? Tr.t("Good") : nil, action: { selectedTab = 3 }),
+            protein: PStatusRow(icon: "fork.knife", tint: Pulse.nutrition,
+                                title: Tr.f("%lld / %lld g protein", Int(protein), Int(proteinTarget)),
+                                sub: Tr.t("Tap to log a meal"),
+                                chip: proteinTarget > 0 && protein >= proteinTarget ? Tr.t("Goal reached") : nil, action: { selectedTab = 2 }),
+            steps: PStatusRow(icon: "figure.walk", tint: Pulse.positive,
+                              title: viewModel.appleHealthSteps.map { Tr.f("%lld steps", $0) } ?? Tr.t("No step data yet"),
+                              sub: usualSteps.map { Tr.f("Your usual day: %@", "\($0)") } ?? Tr.t("From Apple Health"),
+                              action: { selectedTab = 3 }),
+            calories: PStatusRow(icon: "flame.fill", tint: Pulse.nutrition,
+                                 title: left.map { $0 >= 0 ? Tr.f("%lld kcal left", $0) : Tr.t("Calorie goal reached") } ?? Tr.t("Tap to log a meal"),
+                                 sub: Tr.f("Target %lld kcal", Int(calorieTarget)), action: { selectedTab = 2 }),
+            weight: PStatusRow(icon: "scalemass.fill", tint: Pulse.recovery,
+                               title: lastWeight.map { Tr.f("%@ kg", String(format: "%.1f", $0)) } ?? Tr.t("No weight yet"),
+                               sub: Tr.t("Tap to log your weight"), action: { showWeightEntry = true })
+        )
     }
 
     // MARK: - Vitals grid (tinted tiles, 2 columns)

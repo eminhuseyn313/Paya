@@ -110,12 +110,15 @@ struct HomeStatusRows: View {
     }
 }
 
-/// "Qeyd et": four one-tap tiles.
+/// "Qeyd et": one-tap tiles. Which tiles and in what order comes from the adaptive composer.
 struct HomeQuickLog: View {
+    var kinds: [QuickKind] = [.food, .water, .weight, .feel]
+    var more: [QuickKind] = []
     var onFood: () -> Void
     var onWater: () -> Void
     var onWeight: () -> Void
     var onFeel: () -> Void
+    @State private var showMore = false
 
     private func tile(_ icon: String, _ label: String, _ tint: Color, _ action: @escaping () -> Void) -> some View {
         Button(action: { Haptics.light(); action() }) {
@@ -136,6 +139,16 @@ struct HomeQuickLog: View {
         .accessibilityLabel(label)
     }
 
+    @ViewBuilder
+    private func tile(for k: QuickKind) -> some View {
+        switch k {
+        case .food:   tile("fork.knife", Tr.t("Meal tile"), Pulse.nutrition) { BehaviourLog.record("quickLog", "food"); onFood() }
+        case .water:  tile("drop.fill", Tr.t("Water"), Pulse.hydration) { BehaviourLog.record("quickLog", "water"); onWater() }
+        case .weight: tile("scalemass.fill", Tr.t("Weight"), Pulse.recovery) { BehaviourLog.record("quickLog", "weight"); onWeight() }
+        case .feel:   tile("face.smiling", Tr.t("Feeling"), Pulse.ai) { BehaviourLog.record("quickLog", "feel"); onFeel() }
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(verbatim: Tr.t("Log"))
@@ -143,10 +156,13 @@ struct HomeQuickLog: View {
                 .foregroundColor(Pulse.textSecondary)
                 .padding(.horizontal, 4)
             HStack(spacing: 10) {
-                tile("fork.knife", Tr.t("Meal tile"), Pulse.nutrition, onFood)
-                tile("drop.fill", Tr.t("Water"), Pulse.hydration, onWater)
-                tile("scalemass.fill", Tr.t("Weight"), Pulse.recovery, onWeight)
-                tile("face.smiling", Tr.t("Feeling"), Pulse.ai, onFeel)
+                ForEach(kinds, id: \.self) { tile(for: $0) }
+                if !more.isEmpty && !showMore {
+                    tile("ellipsis", Tr.t("More"), Pulse.textSecondary) { withAnimation { showMore = true } }
+                }
+            }
+            if showMore && !more.isEmpty {
+                HStack(spacing: 10) { ForEach(more, id: \.self) { tile(for: $0) } }
             }
         }
     }

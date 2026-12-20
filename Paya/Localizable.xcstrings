@@ -97974,6 +97974,2514 @@
           }
         }
       }
+    },
+    "%lld sessions a week, %lld min" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Həftədə %lld məşq, %lld dəq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftada %lld antrenman, %lld dk"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld тренировок в неделю, %lld мин"
+          }
+        }
+      }
+    },
+    "A connected source would sharpen your call." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qoşulmuş mənbə günün qərarını dəqiqləşdirər."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlı bir kaynak günlük kararı keskinleştirir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключённый источник сделает решение дня точнее."
+          }
+        }
+      }
+    },
+    "A missed day is fine" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buraxılmış gün problem deyil"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaçırılan gün sorun değil"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропущенный день — не проблема"
+          }
+        }
+      }
+    },
+    "A palm-sized serving of protein per meal makes it easy to reach your daily goal." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hər yeməkdə ovuc boyda zülal gündəlik hədəfə çatmağı asanlaşdırır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her öğünde avuç büyüklüğünde protein günlük hedefe ulaşmayı kolaylaştırır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порция белка размером с ладонь в каждый приём пищи помогает достичь дневной цели."
+          }
+        }
+      }
+    },
+    "About you" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sənin haqqında"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senin hakkında"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "О вас"
+          }
+        }
+      }
+    },
+    "Add weight slowly" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çəkini yavaş-yavaş artır"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağırlığı yavaş artır"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляйте вес постепенно"
+          }
+        }
+      }
+    },
+    "At home with dumbbells" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evdə dambbellarla"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evde dambıllarla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дома с гантелями"
+          }
+        }
+      }
+    },
+    "At home, no equipment" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evdə avadanlıqsız"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evde ekipmansız"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дома без оборудования"
+          }
+        }
+      }
+    },
+    "At the gym" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zalda"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salonda"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В зале"
+          }
+        }
+      }
+    },
+    "Based on your check-in and plan." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Səhər qeydinə və planına əsaslanır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in'ine ve planına göre."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На основе вашей отметки и плана."
+          }
+        }
+      }
+    },
+    "Based on your sleep, recovery and training load." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuxuna, bərpana və məşq yükünə əsaslanır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uykuna, toparlanmana ve antrenman yüküne göre."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На основе сна, восстановления и нагрузки."
+          }
+        }
+      }
+    },
+    "Breathe out on effort" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güc verəndə nəfəs ver"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efor sırasında nefes ver"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выдох на усилии"
+          }
+        }
+      }
+    },
+    "Breathe out when you push or pull, in when you return." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İtələyəndə və ya çəkəndə nəfəs ver, qayıdanda nəfəs al."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İterken veya çekerken nefes ver, dönerken nefes al."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выдыхайте при жиме или тяге, вдыхайте при возврате."
+          }
+        }
+      }
+    },
+    "Change target" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hədəfi dəyiş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefi değiştir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить цель"
+          }
+        }
+      }
+    },
+    "Connect" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qoş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключить"
+          }
+        }
+      }
+    },
+    "Connect a watch" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat qoş"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat bağla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключить часы"
+          }
+        }
+      }
+    },
+    "Connected data makes the daily call sharper." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qoşulmuş məlumat günün qərarını dəqiqləşdirir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlı veri günlük kararı keskinleştirir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключённые данные делают решение дня точнее."
+          }
+        }
+      }
+    },
+    "Counts your own plan." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öz planını sayır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendi planını sayar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Считает ваш собственный план."
+          }
+        }
+      }
+    },
+    "Cutting phase" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arıqlama mərhələsi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilo verme dönemi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фаза похудения"
+          }
+        }
+      }
+    },
+    "Developer" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Developer"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geliştirici"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разработчик"
+          }
+        }
+      }
+    },
+    "Do one light set before the first heavy exercise." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk ağır hərəkətdən əvvəl bir yüngül set et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk ağır hareketten önce bir hafif set yap."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сделайте один лёгкий подход перед первым тяжёлым упражнением."
+          }
+        }
+      }
+    },
+    "Do the next session as planned. Do not double up." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Növbəti məşqi planlandığı kimi et. İkiqat etmə."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki antrenmanı planlandığı gibi yap. İkiye katlama."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующую тренировку делайте по плану. Не удваивайте."
+          }
+        }
+      }
+    },
+    "Do you log food?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeməyi qeyd edirsən?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yemeği kaydediyor musun?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы записываете еду?"
+          }
+        }
+      }
+    },
+    "Dull soreness 1–2 days later is normal. Sharp or joint pain means stop and log it." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–2 gün sonra küt ağrı normaldır. Kəskin və ya oynaq ağrısı olsa dayan və qeyd et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–2 gün sonra künt ağrı normaldır. Keskin veya eklem ağrısında dur ve kaydet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тупая боль через 1–2 дня — норма. Острая боль или боль в суставе: остановитесь и запишите."
+          }
+        }
+      }
+    },
+    "Each morning Paya makes one call for the day from your sleep, recovery and training. You can always override it." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hər səhər Paya yuxuna, bərpana və məşqinə baxıb günün qərarını verir. İstəsən dəyişə bilərsən."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya her sabah uykuna, toparlanmana ve antrenmanına bakıp günün kararını verir. İstersen değiştirebilirsin."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждое утро Paya принимает решение на день по сну, восстановлению и тренировкам. Вы всегда можете изменить его."
+          }
+        }
+      }
+    },
+    "Easy day: load is 2× your usual week, flare risk is up." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yüngül gün: yük adi həftənin 2 qatıdır, alovlanma riski yüksəkdir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hafif gün: yük normal haftanın 2 katı, alevlenme riski yüksek."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лёгкий день: нагрузка вдвое выше обычной недели, риск обострения повышен."
+          }
+        }
+      }
+    },
+    "Easy day: weights 20% lighter." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yüngül gün: çəkilər 20% azdır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hafif gün: ağırlıklar %20 daha az."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лёгкий день: веса на 20% меньше."
+          }
+        }
+      }
+    },
+    "Every day" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hər gün"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her gün"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждый день"
+          }
+        }
+      }
+    },
+    "Fitbit" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitbit"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitbit"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitbit"
+          }
+        }
+      }
+    },
+    "Five or more sessions: a split with one body area each day." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beş və ya çox məşq: hər gün bir bədən bölgəsi."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beş veya daha fazla antrenman: her gün bir bölge."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пять и более тренировок: каждый день своя группа мышц."
+          }
+        }
+      }
+    },
+    "Food logging" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yemək qeydi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yemek kaydı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учёт еды"
+          }
+        }
+      }
+    },
+    "Four sessions: upper / lower twice a week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dörd məşq: həftədə iki dəfə yuxarı / aşağı."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dört antrenman: haftada iki kez üst / alt."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Четыре тренировки: верх / низ дважды в неделю."
+          }
+        }
+      }
+    },
+    "Full body each session." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hər məşqdə bütün bədən."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her antrenmanda tüm vücut."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё тело на каждой тренировке."
+          }
+        }
+      }
+    },
+    "Get stronger" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güclənmək"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güçlenmek"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стать сильнее"
+          }
+        }
+      }
+    },
+    "Good day to train. Start slowly." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məşq üçün yaxşı gündür. Yavaş başla."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman için iyi bir gün. Yavaş başla."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хороший день для тренировки. Начните спокойно."
+          }
+        }
+      }
+    },
+    "How Paya knows you" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya səni necə tanıyır"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya seni nasıl tanıyor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как Paya вас узнаёт"
+          }
+        }
+      }
+    },
+    "How to choose your weight" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çəkini necə seçmək olar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağırlığı nasıl seçersin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как выбрать вес"
+          }
+        }
+      }
+    },
+    "I am just starting" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni başlayıram"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni başlıyorum"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я только начинаю"
+          }
+        }
+      }
+    },
+    "It is late: one line and tomorrow's plan." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gecdir: bir sətir və sabahın planı."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geç oldu: tek satır ve yarının planı."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже поздно: одна строка и план на завтра."
+          }
+        }
+      }
+    },
+    "Keep it" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saxla"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koru"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставить"
+          }
+        }
+      }
+    },
+    "Keep your heavy sets the same. Do one set fewer on small exercises." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağır setləri eyni saxla. Kiçik hərəkətlərdə bir set az et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağır setleri aynı tut. Küçük hareketlerde bir set eksik yap."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тяжёлые подходы оставьте. В мелких упражнениях делайте на один подход меньше."
+          }
+        }
+      }
+    },
+    "Learn today · 1 min" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu gün öyrən · 1 dəq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün öğren · 1 dk"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Узнайте сегодня · 1 мин"
+          }
+        }
+      }
+    },
+    "Logging each set is how Paya can tell you that you are getting stronger." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hər seti qeyd etmək Payaya güclənməyini göstərməyə imkan verir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her seti kaydetmek Paya'nın güçlendiğini söylemesini sağlar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записывая каждый подход, вы позволяете Paya показать ваш рост."
+          }
+        }
+      }
+    },
+    "Lower the weight for about 2 seconds. It builds more strength than dropping it." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çəkini təxminən 2 saniyəyə endir. Düşürməkdən daha çox güc qazandırır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağırlığı yaklaşık 2 saniyede indir. Bırakmaktan daha çok güç kazandırır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Опускайте вес около 2 секунд. Это даёт больше силы, чем бросать."
+          }
+        }
+      }
+    },
+    "Me (real data)" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mən (real məlumat)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ben (gerçek veri)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я (реальные данные)"
+          }
+        }
+      }
+    },
+    "More than 3 years" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 ildən çox"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 yıldan fazla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Более 3 лет"
+          }
+        }
+      }
+    },
+    "Morning: a 10-second check-in sharpens today's call." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Səhər: 10 saniyəlik qeyd günün qərarını dəqiqləşdirir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabah: 10 saniyelik check-in günün kararını keskinleştirir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утро: 10-секундная отметка уточняет решение дня."
+          }
+        }
+      }
+    },
+    "Muscle grows while you sleep. Seven hours beats an extra set." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Əzələ yuxuda böyüyür. Yeddi saat əlavə setdən yaxşıdır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kas uykuda büyür. Yedi saat fazladan setten iyidir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мышцы растут во сне. Семь часов лучше лишнего подхода."
+          }
+        }
+      }
+    },
+    "No" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xeyr"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hayır"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет"
+          }
+        }
+      }
+    },
+    "No watch yet: your first 4 weeks instead." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hələ saat yoxdur: əvəzinə ilk 4 həftən."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz saat yok: bunun yerine ilk 4 haftan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часов пока нет: вместо этого ваши первые 4 недели."
+          }
+        }
+      }
+    },
+    "Nothing learned yet. Paya only changes something after a habit repeats, and never more than one thing a week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hələ heç nə öyrənilməyib. Paya yalnız vərdiş təkrarlananda dəyişir, həftədə bir şeydən çox yox."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz bir şey öğrenilmedi. Paya yalnız alışkanlık tekrarlanınca değiştirir, haftada en fazla bir şey."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока ничего не выучено. Paya меняет что-то только после повторяющейся привычки и не больше одного раза в неделю."
+          }
+        }
+      }
+    },
+    "Nothing more to do today. Sleep is the best recovery tool." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu gün başqa iş yoxdur. Yuxu ən yaxşı bərpa vasitəsidir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün yapılacak başka bir şey yok. Uyku en iyi toparlanma aracıdır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня больше ничего. Сон — лучшее средство восстановления."
+          }
+        }
+      }
+    },
+    "One rest day is part of the plan" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstirahət günü planın bir hissəsidir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinlenme günü planın parçasıdır"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День отдыха — часть плана"
+          }
+        }
+      }
+    },
+    "Pain or a condition to watch?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzləmək istədiyin ağrı və ya vəziyyət var?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takip etmek istediğin bir ağrı veya durum var mı?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Есть боль или состояние, за которым нужно следить?"
+          }
+        }
+      }
+    },
+    "Paya adapts targets and the daily call to it." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya hədəfləri və günün qərarını buna uyğunlaşdırır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya hedefleri ve günlük kararı buna göre uyarlar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya подстраивает цели и решение дня под это."
+          }
+        }
+      }
+    },
+    "Paya is learning. In the first week it uses only what you told it." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya öyrənir. İlk həftə yalnız sənin dediklərindən istifadə edir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya öğreniyor. İlk hafta yalnızca söylediklerini kullanır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya учится. В первую неделю использует только ваши ответы."
+          }
+        }
+      }
+    },
+    "Pick a weight you could lift 12 times. The last 2 reps of each set should feel hard, not impossible." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 dəfə qaldıra biləcəyin çəki seç. Hər setin son 2 təkrarı çətin olsun, qeyri-mümkün yox."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 kez kaldırabileceğin bir ağırlık seç. Her setin son 2 tekrarı zor olmalı, imkansız değil."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите вес, который можно поднять 12 раз. Последние 2 повтора должны быть тяжёлыми, но возможными."
+          }
+        }
+      }
+    },
+    "Pick at least two days." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ən azı iki gün seç."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En az iki gün seç."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите минимум два дня."
+          }
+        }
+      }
+    },
+    "Pick the days and how long you have." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günləri və neçə dəqiqən olduğunu seç."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günleri ve kaç dakikan olduğunu seç."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите дни и сколько у вас времени."
+          }
+        }
+      }
+    },
+    "Protein with every meal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hər yeməkdə zülal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her öğünde protein"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Белок в каждый приём пищи"
+          }
+        }
+      }
+    },
+    "Reset everything Paya learned" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payanın öyrəndiyi hər şeyi sıfırla"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya'nın öğrendiği her şeyi sıfırla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить всё, что выучила Paya"
+          }
+        }
+      }
+    },
+    "Rest 1–2 minutes between sets. Short rests make the next set weaker." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setlər arasında 1–2 dəqiqə dincəl. Qısa fasilə növbəti seti zəiflədir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setler arasında 1–2 dakika dinlen. Kısa dinlenme sonraki seti zayıflatır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отдыхайте 1–2 минуты между подходами. Короткий отдых ослабляет следующий подход."
+          }
+        }
+      }
+    },
+    "Rest days are when your body adapts. Skipping them slows progress." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstirahət günlərində bədən uyğunlaşır. Onları atlamaq irəliləyişi yavaşladır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinlenme günlerinde vücut uyum sağlar. Atlamak ilerlemeyi yavaşlatır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В дни отдыха тело адаптируется. Их пропуск замедляет прогресс."
+          }
+        }
+      }
+    },
+    "Safety checks (flare, pain, stale data, odd weights) never change." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Təhlükəsizlik yoxlamaları (alovlanma, ağrı, köhnə məlumat, qəribə çəkilər) heç vaxt dəyişmir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güvenlik kontrolleri (alevlenme, ağrı, eski veri, garip ağırlıklar) asla değişmez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверки безопасности (обострение, боль, устаревшие данные, странные веса) никогда не меняются."
+          }
+        }
+      }
+    },
+    "Show up for your sessions. Weight and numbers come after the habit." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məşqlərə gəl. Çəki və rəqəmlər vərdişdən sonra gəlir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenmanlara gel. Ağırlık ve sayılar alışkanlıktan sonra gelir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приходите на тренировки. Вес и цифры придут после привычки."
+          }
+        }
+      }
+    },
+    "Sleep is training too" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuxu da məşqdir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uyku da antrenmandır"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сон — тоже тренировка"
+          }
+        }
+      }
+    },
+    "Slow down on the way down" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enərkən yavaşla"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İnerken yavaşla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Опускайтесь медленно"
+          }
+        }
+      }
+    },
+    "Sometimes" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bəzən"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bazen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Иногда"
+          }
+        }
+      }
+    },
+    "Soreness is normal, pain is not" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağrıyan əzələ normaldır, ağrı yox"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kas ağrısı normaldır, acı değil"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крепатура — норма, боль — нет"
+          }
+        }
+      }
+    },
+    "Start lighter than you think" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düşündüyündən yüngül başla"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düşündüğünden hafif başla"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начните легче, чем кажется"
+          }
+        }
+      }
+    },
+    "Start with a weight you could lift 12 times. The last 2 reps of each set should feel hard." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 dəfə qaldıra biləcəyin çəki ilə başla. Hər setin son 2 təkrarı çətin olsun."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 kez kaldırabileceğin ağırlıkla başla. Her setin son 2 tekrarı zor olsun."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начните с веса, который можно поднять 12 раз. Последние 2 повтора должны быть тяжёлыми."
+          }
+        }
+      }
+    },
+    "Stay healthy and active" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağlam və aktiv qalmaq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağlıklı ve aktif kalmak"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставаться здоровым и активным"
+          }
+        }
+      }
+    },
+    "Sunday evening: your week comes first." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bazar axşamı: həftən birinci gəlir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pazar akşamı: haftan önce gelir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Воскресный вечер: сначала ваша неделя."
+          }
+        }
+      }
+    },
+    "Switches only the Today layout. Your real data is not changed." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnız Bu gün görünüşünü dəyişir. Real məlumatın dəyişmir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca Bugün görünümünü değiştirir. Gerçek verin değişmez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меняет только вид «Сегодня». Ваши реальные данные не меняются."
+          }
+        }
+      }
+    },
+    "Take it easy today. Your body is tired from yesterday." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu gün yüngül məşq et. Bədənin dünəndən yorğundur."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün hafif antrenman yap. Vücudun dünden yorgun."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня потренируйтесь легко. Тело устало со вчерашнего дня."
+          }
+        }
+      }
+    },
+    "Target %@ → %@ kcal" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hədəf %@ → %@ kkal"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef %@ → %@ kcal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цель %@ → %@ ккал"
+          }
+        }
+      }
+    },
+    "Target stays the same. Your weight is moving the right way." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hədəf eyni qalır. Çəkin düzgün istiqamətdə gedir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef aynı kalıyor. Kilon doğru yönde gidiyor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цель прежняя. Ваш вес движется в нужную сторону."
+          }
+        }
+      }
+    },
+    "Test as" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunun kimi sına"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu olarak test et"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тест как"
+          }
+        }
+      }
+    },
+    "The plan slid by one day." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan bir gün sürüşdü."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan bir gün kaydı."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "План сдвинулся на один день."
+          }
+        }
+      }
+    },
+    "This sets workout size and how much Paya explains." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, məşqin ölçüsünü və Payanın nə qədər izah etdiyini təyin edir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, antrenman boyutunu ve Paya'nın ne kadar açıklama yapacağını belirler."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это определяет размер тренировки и подробность объяснений."
+          }
+        }
+      }
+    },
+    "Three sessions: full body or push / pull / legs." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üç məşq: bütün bədən və ya itələ / çək / ayaq."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üç antrenman: tüm vücut veya itme / çekme / bacak."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Три тренировки: всё тело или жим / тяга / ноги."
+          }
+        }
+      }
+    },
+    "Tomorrow: a workout is planned." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabah: məşq planlaşdırılıb."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarın: antrenman planlı."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завтра: запланирована тренировка."
+          }
+        }
+      }
+    },
+    "Tomorrow: rest day." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabah: istirahət günü."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarın: dinlenme günü."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завтра: день отдыха."
+          }
+        }
+      }
+    },
+    "Track pain or a condition" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağrı və ya vəziyyəti izlə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağrı veya durumu takip et"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следить за болью или состоянием"
+          }
+        }
+      }
+    },
+    "Train as planned." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planlandığı kimi məşq et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planlandığı gibi antrenman yap."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренируйтесь по плану."
+          }
+        }
+      }
+    },
+    "Train as planned: keep the top sets." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planlandığı kimi məşq et: əsas setləri saxla."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planlandığı gibi antrenman yap: ana setleri koru."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренируйтесь по плану: сохраните основные подходы."
+          }
+        }
+      }
+    },
+    "Updated." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniləndi."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncellendi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновлено."
+          }
+        }
+      }
+    },
+    "Warm up first" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Əvvəlcə qızın"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önce ısın"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала разминка"
+          }
+        }
+      }
+    },
+    "Week %lld of 4" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Həftə %lld / 4"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hafta %lld / 4"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неделя %lld из 4"
+          }
+        }
+      }
+    },
+    "Week: behind plan. Add a session on Sunday?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Həftə: plandan geridə. Bazar günü əlavə məşq edək?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hafta: planın gerisinde. Pazar günü bir antrenman ekleyelim mi?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неделя: отставание от плана. Добавить тренировку в воскресенье?"
+          }
+        }
+      }
+    },
+    "Weekly check-in" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Həftəlik yoxlama"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftalık kontrol"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недельная проверка"
+          }
+        }
+      }
+    },
+    "What Paya learned" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payanın öyrəndikləri"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya'nın öğrendikleri"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что выучила Paya"
+          }
+        }
+      }
+    },
+    "What is your goal?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məqsədin nədir?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefin ne?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какая у вас цель?"
+          }
+        }
+      }
+    },
+    "When all sets feel easy two sessions in a row, add the smallest plate." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün setlər ardıcıl iki məşqdə asan gələndə ən kiçik diski əlavə et."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm setler art arda iki antrenmanda kolay gelince en küçük plakayı ekle."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда все подходы лёгкие две тренировки подряд, добавьте самый маленький блин."
+          }
+        }
+      }
+    },
+    "Where do you train?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harada məşq edirsən?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nerede antrenman yapıyorsun?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Где вы тренируетесь?"
+          }
+        }
+      }
+    },
+    "Which days can you train?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hansı günlər məşq edə bilərsən?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hangi günler antrenman yapabilirsin?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В какие дни вы можете тренироваться?"
+          }
+        }
+      }
+    },
+    "Why am I seeing this?" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niyə bunu görürəm?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunu neden görüyorum?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почему я это вижу?"
+          }
+        }
+      }
+    },
+    "Wind down" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günün sonu"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günü bitir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершение дня"
+          }
+        }
+      }
+    },
+    "Write it down" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaz"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaz"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записывайте"
+          }
+        }
+      }
+    },
+    "Yes, I want to track it" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bəli, izləmək istəyirəm"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evet, takip etmek istiyorum"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Да, хочу следить"
+          }
+        }
+      }
+    },
+    "You are new: one short lesson a day for the first 8 weeks." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenisən: ilk 8 həftə gündə bir qısa dərs."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenisin: ilk 8 hafta günde bir kısa ders."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы новичок: короткий урок каждый день первые 8 недель."
+          }
+        }
+      }
+    },
+    "You log food most days: a weekly target check-in." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeməyi çox günlər qeyd edirsən: həftəlik hədəf yoxlaması."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yemeği çoğu gün kaydediyorsun: haftalık hedef kontrolü."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы записываете еду почти каждый день: недельная проверка цели."
+          }
+        }
+      }
+    },
+    "Your daily call gets sharper with sleep and recovery data." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuxu və bərpa məlumatı ilə günün qərarı dəqiqləşir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uyku ve toparlanma verisiyle günlük karar keskinleşir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные сна и восстановления делают решение дня точнее."
+          }
+        }
+      }
+    },
+    "Your data" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məlumatların"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verilerin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши данные"
+          }
+        }
+      }
+    },
+    "Your data stays on this phone. AI sees only what the preview shows, and only if you turn it on." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məlumatların bu telefonda qalır. AI yalnız önizləmədə göstəriləni görür və yalnız sən açsan."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verilerin bu telefonda kalır. Yapay zeka yalnızca önizlemede gösterileni görür ve yalnızca sen açarsan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные остаются на этом телефоне. ИИ видит только то, что показано в предпросмотре, и только если вы включите."
+          }
+        }
+      }
+    },
+    "Your first 4 weeks" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk 4 həftən"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk 4 haftan"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши первые 4 недели"
+          }
+        }
+      }
+    },
+    "Your goal is muscle: protein, weight and sleep." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məqsədin əzələdir: zülal, çəki və yuxu."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefin kas: protein, kilo ve uyku."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша цель — мышцы: белок, вес и сон."
+          }
+        }
+      }
+    },
+    "Your goal is staying healthy: sleep, food and movement." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məqsədin sağlam qalmaqdır: yuxu, qida və hərəkət."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefin sağlıklı kalmak: uyku, beslenme ve hareket."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша цель — здоровье: сон, питание и движение."
+          }
+        }
+      }
+    },
+    "Your goal is strength: recovery and food." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məqsədin güc: bərpa və qida."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefin güç: toparlanma ve beslenme."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша цель — сила: восстановление и питание."
+          }
+        }
+      }
+    },
+    "Your goal is to lose weight: calories, protein and weight." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məqsədin arıqlamaq: kalori, zülal və çəki."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefin kilo vermek: kalori, protein ve kilo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша цель — похудение: калории, белок и вес."
+          }
+        }
+      }
+    },
+    "Your next workout is tomorrow." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Növbəti məşqin sabahdır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir sonraki antrenmanın yarın."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующая тренировка — завтра."
+          }
+        }
+      }
+    },
+    "Your plan" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planın"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planın"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш план"
+          }
+        }
+      }
+    },
+    "Your weight did not drop this week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çəkin bu həftə düşmədi."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilon bu hafta düşmedi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш вес на этой неделе не снизился."
+          }
+        }
+      }
+    },
+    "Your weight did not rise this week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çəkin bu həftə artmadı."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilon bu hafta artmadı."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш вес на этой неделе не вырос."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

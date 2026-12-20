@@ -477,3 +477,14 @@ Still open
 - 34 Notifications: dot only for alerts under 3 days; opening marks read; over 14 days deleted; "Clear all".
 - Home sleep + steps compared to the 14-day usual.
 - Plan capped at 8 exercises and de-duplicated in TrainViewModel.
+
+## Round 30 — adaptive layer (addendum 10)
+Built (code only, not compiled in Xcode; AdaptiveCore.swift IS compiled and self-checked on Linux: `scripts/adaptive_selfcheck_main.swift`, ALL PASS for Nigar 08:10 / Murad 13:30 / Emin 21:02 / invite dismissed twice / undo rule / reset):
+- AdaptiveProfile (goal, experience, days, minutes, where, flare tracking, data sources, food logging) in UserDefaults — no SwiftData change, no stored data wiped.
+- BehaviourLog (90 days), LearnedRule + learner (late workouts 6 of 8 → reminder 19:00; quick-log order), max one new visible rule a week, undo, reset all.
+- AdaptiveComposer: pure function, ordered Bu gün slots each with a "why" line. Home now renders from it.
+- Setup: 6 screens, Skip top right, pre-filled from the current plan, writes back goal/experience/equipment/days. Opens once; "Redo setup" in Settings.
+- "How Paya knows you" sheet (rules, undo, goal/experience/flare/food rows, reset). Settings > Personalization.
+- Settings > Developer: Test as Emin / Nigar / Murad (layout only).
+- Copy by experience: call line. Beginner: 5-exercise cap, "how to choose weight" note, lesson card. Cutting: note.
+Not done: set-target and progress/missed-day copy variants (strings exist in AdaptiveCopy, not placed on screens); beginner 2 sets and video tags; flare tracking off does not hide flare/pain (kept on for safety); experience level-up suggestion after 8 weeks; Fitbit toggle is stored only; rule/why strings with numbers are English only; unit-test target does not exist, self-check script used instead.

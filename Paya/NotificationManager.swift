@@ -97,7 +97,11 @@ class NotificationManager {
 
         let calendar = Calendar.current
         let comps = calendar.dateComponents([.hour, .minute], from: time)
-        guard let hour = comps.hour, let minute = comps.minute else { return }
+        guard let pickedHour = comps.hour, let pickedMinute = comps.minute else { return }
+        // Learned habit: when most workouts start after 19:00 the reminder moves there (undoable).
+        let learnedLate = LearnedRules.isActive("lateWorkouts")
+        let hour = learnedLate ? 19 : pickedHour
+        let minute = learnedLate ? 0 : pickedMinute
 
         guard !isQuietHours(hour: hour, minute: minute, profile: profile) else { return }
 

@@ -197,6 +197,7 @@ struct PulseTrainView: View {
 
                                     // Hero day card
                                     pulseDayHero(vm: vm)
+                                    AdaptiveWorkoutNote()
 
                                     // Deload alert (under the day, so the plan is seen first)
                                     DeloadCard(onChanged: {

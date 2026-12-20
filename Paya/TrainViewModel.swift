@@ -338,8 +338,10 @@ class TrainViewModel {
             // 76-set "day" came from merged days and duplicates).
             var seenNames = Set<String>()
             effectiveExercises = effectiveExercises.filter { seenNames.insert($0.name.lowercased()).inserted }
-            if effectiveExercises.count > Self.maxExercisesPerSession {
-                effectiveExercises = Array(effectiveExercises.prefix(Self.maxExercisesPerSession))
+            // Beginners get a smaller session (5); everyone else up to 8.
+            let cap = AdaptiveStore.current()?.level == .beginner ? 5 : Self.maxExercisesPerSession
+            if effectiveExercises.count > cap {
+                effectiveExercises = Array(effectiveExercises.prefix(cap))
             }
             applySupersetPreferences()
             fullExerciseCountBeforeQuickMode = nil
@@ -2095,6 +2097,7 @@ class TrainViewModel {
         // countdown state sitting there. Without this, a brand-new session
         // with zero sets completed could open already showing "resting."
         RestTimerManager.shared.stop()
+        BehaviourLog.record("workoutStart", "session")
 
         isSessionActive = true
         isSessionPaused = false
@@ -2686,6 +2689,7 @@ class TrainViewModel {
     }
 
     func completeSession(context: ModelContext) {
+        BehaviourLog.record("workoutFinish", "session")
         // Re-entry guard: the finish button, the confirm sheet and the watch "end" signal all
         // call this. A second call used to insert a second copy of the same workout, which
         // doubled every count, total and calorie number downstream.

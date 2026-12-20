@@ -250,10 +250,11 @@ enum AdaptiveComposer {
         out.append(SlotItem(slot: .call, why: callWhy(i)))
 
         // Workout button: before 17:00 if not trained; evening: short option if not trained.
-        if !i.trainedToday && i.call != .rest {
-            out.append(SlotItem(slot: .workoutButton,
-                                why: hour >= 17 ? "Not trained yet: a short or light option is still open." : "A session is planned today."))
-        }
+        // The button stays (it also holds Resume and "Train anyway"); only its reason changes.
+        out.append(SlotItem(slot: .workoutButton,
+                            why: i.trainedToday ? "Another session is optional."
+                                : (i.call == .rest ? "Rest is the call today; training stays your choice."
+                                   : (hour >= 17 ? "Not trained yet: a short or light option is still open." : "A session is planned today."))))
         // 11–17 and after: what is left today.
         if hour >= 11 && p.food != .never {
             out.append(SlotItem(slot: .remainingToday,

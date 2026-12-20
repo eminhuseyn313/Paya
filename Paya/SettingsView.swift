@@ -91,6 +91,8 @@ struct SettingsView: View {
     @State private var showTermsOfService = false
     @State private var showWhatsNewPreview = false
     @State private var showDiagnostics = false
+    @State private var showKnowsYou = false
+    @State private var showSetupAgain = false
     @State private var showPhotoCredits = false
     @State private var showDeleteAccountConfirm = false
     @State private var showSignOutConfirm = false
@@ -631,6 +633,32 @@ struct SettingsView: View {
                 // MARK: - About & Legal
                 if inGroup(.about) {
                 Section {
+                    Button { showKnowsYou = true } label: {
+                        HStack {
+                            SettingsIcon(icon: "brain.head.profile", color: Color(hex: "7C3AED"))
+                            Text(verbatim: Tr.t("How Paya knows you")).foregroundColor(.primary)
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                        }
+                        .frame(minHeight: 44)
+                    }
+                    Button { showSetupAgain = true } label: {
+                        HStack {
+                            SettingsIcon(icon: "slider.horizontal.3", color: Color(hex: "2563EB"))
+                            Text(verbatim: Tr.t("Redo setup")).foregroundColor(.primary)
+                            Spacer()
+                        }
+                        .frame(minHeight: 44)
+                    }
+                } header: {
+                    SectionHeader(title: "Personalization", icon: "sparkles")
+                }
+                .listRowBackground(Pulse.surfaceFallback)
+
+                PersonaSwitchSection()
+                    .listRowBackground(Pulse.surfaceFallback)
+
+                Section {
                     HStack {
                         Text("Paya")
                             .foregroundColor(.primary)
@@ -796,6 +824,8 @@ struct SettingsView: View {
                         }
                         .sheet(isPresented: $showWhatsNewPreview) { WhatsNewView() }
                         .sheet(isPresented: $showDiagnostics) { DiagnosticsView() }
+                        .sheet(isPresented: $showKnowsYou) { KnowsYouView() }
+                        .fullScreenCover(isPresented: $showSetupAgain) { AdaptiveSetupView { showSetupAgain = false }.environment(appState) }
                         .sheet(isPresented: $showTermsOfService) {
                             TermsOfServiceView()
                         }
