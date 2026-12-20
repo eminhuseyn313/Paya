@@ -142,6 +142,7 @@ enum CycleAwareEngine {
 
     /// Fetch menstrual flow samples from HealthKit.
     private static func fetchMenstrualFlowDates(daysBack: Int) async -> [Date] {
+        guard SourcePrefs.appleHealthOn else { return [] }
         guard let menstrualType = HKCategoryType.categoryType(forIdentifier: .menstrualFlow) else { return [] }
         let start = Calendar.current.date(byAdding: .day, value: -daysBack, to: .now) ?? .now
         let predicate = HKQuery.predicateForSamples(withStart: start, end: .now, options: .strictStartDate)
@@ -170,6 +171,7 @@ enum CycleAwareEngine {
 
     /// Fetch wrist temperature deviations to detect ovulation shift.
     private static func fetchWristTemps(daysBack: Int) async -> [(date: Date, value: Double)] {
+        guard SourcePrefs.appleHealthOn else { return [] }
         guard let tempType = HKQuantityType.quantityType(forIdentifier: .appleSleepingWristTemperature) else { return [] }
         let start = Calendar.current.date(byAdding: .day, value: -daysBack, to: .now) ?? .now
         let predicate = HKQuery.predicateForSamples(withStart: start, end: .now, options: .strictStartDate)

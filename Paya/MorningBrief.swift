@@ -309,6 +309,7 @@ final class MorningBrief {
     /// Sleep samples since `since` as plain tuples: kind 0 = asleep (any stage), 1 = in bed. "Awake" is left out.
     /// `nonisolated` because the query result arrives on a HealthKit queue.
     nonisolated static func fetchRaw(since: Date) async -> [(start: Double, end: Double, kind: Int, source: String)] {
+        guard SourcePrefs.appleHealthOn else { return [] }
         guard HKHealthStore.isHealthDataAvailable(),
               let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else { return [] }
         let store = HKHealthStore()

@@ -91,6 +91,7 @@ enum HRVAutoPeriodizerEngine {
     /// Returns nil if insufficient data (< 10 days total, < 5 in the
     /// rolling window) — the user hasn't worn their watch long enough.
     static func compute() async -> SessionModification? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         let store = HKHealthStore()
         guard HKHealthStore.isHealthDataAvailable() else { return nil }
 

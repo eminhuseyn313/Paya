@@ -352,13 +352,13 @@ struct PulseDashboardView: View {
             }
         }
         .onChange(of: appState.dataRefreshTrigger) { _, _ in loadData(); refreshAdaptiveCache() }
-        .onReceive(NotificationCenter.default.publisher(for: .adaptiveChanged)) { _ in adaptiveTick += 1 }
+        .onReceive(NotificationCenter.default.publisher(for: .adaptiveChanged)) { _ in adaptiveTick += 1; loadData() }
         .fullScreenCover(isPresented: $showSetup) {
             AdaptiveSetupView { showSetup = false; adaptiveTick += 1 }
                 .environment(appState)
         }
         .sheet(isPresented: $showKnowsYou) {
-            KnowsYouView { adaptiveTick += 1 }
+            KnowsYouView { adaptiveTick += 1; loadData() }
         }
         .task {
             refreshAdaptiveCache()

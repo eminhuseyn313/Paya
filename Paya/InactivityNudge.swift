@@ -166,6 +166,7 @@ enum InactivityNudge {
 
     /// Newest first. Reads the same stepCount type the rest of the app already has permission for.
     private static func recentStepSamples(since start: Date) async -> [(end: Date, steps: Double)] {
+        guard SourcePrefs.appleHealthOn else { return [] }
         guard let type = HKObjectType.quantityType(forIdentifier: .stepCount) else { return [] }
         let predicate = HKQuery.predicateForSamples(withStart: start, end: nil, options: [])
         let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)

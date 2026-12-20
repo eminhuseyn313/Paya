@@ -176,6 +176,8 @@ class BiometricStore {
     func loadHistory(daysBack: Int = 30) async {
         isLoading = true
         defer { isLoading = false }
+        // Apple Health switched off in Paya: nothing is read, nothing is shown.
+        guard SourcePrefs.appleHealthOn else { history = []; return }
 
         let endDate = Date()
         let startDate = Calendar.current.date(byAdding: .day, value: -daysBack, to: endDate) ?? endDate

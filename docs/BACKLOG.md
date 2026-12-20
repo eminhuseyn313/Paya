@@ -503,3 +503,7 @@ Not done: set-target and progress/missed-day copy variants (strings exist in Ada
 - Supports: switch a Today card off for everyone (never the call/wind-down), targeted tip card (goal/level/date, dismissable), replace lessons, replace built-in copy, learner threshold.
 - NOT built: server-side sync of profile/rules between devices (would send personal data), accounts-based rules. No Supabase change was made; live projects untouched.
 - Becomes live only after the branch is merged (Pages serves the default branch).
+
+## Round 33 — Apple Health switch, tests
+- Apple Health switch is real: off = no HealthKit reads (all 28 HealthKitManager fetchers, BiometricStore history, sleep stages, glucose, cycle, step milestones, inactivity nudge, morning brief, allostasis, HRV periodiser). Cards show less. On before setup. Writing weight/workouts back is unchanged.
+- Unit tests: `Packages/AdaptiveCoreTests` (Swift package, symlinked to the app's AdaptiveCore.swift). `swift test` = 8 tests, all pass on Linux. Not an Xcode target on purpose: hand-editing the Xcode project file could break the owner's build.

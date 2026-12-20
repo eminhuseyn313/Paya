@@ -79,6 +79,7 @@ final class SleepStagesStore {
 
     /// Loads the last `daysBack` nights. Safe to call repeatedly; skips overlapping loads.
     func load(daysBack: Int = 30) async {
+        guard SourcePrefs.appleHealthOn else { return }
         guard !isLoading else { return }
         guard HKHealthStore.isHealthDataAvailable(),
               let sleepType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else {

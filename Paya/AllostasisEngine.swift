@@ -103,6 +103,7 @@ enum AllostasisEngine {
     /// Computes the allostatic load score from 30 days of wearable data.
     /// Returns nil if insufficient data (< 14 days of HRV).
     static func compute() async -> AllostasisReport? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         let store = HKHealthStore()
         guard HKHealthStore.isHealthDataAvailable() else { return nil }
 

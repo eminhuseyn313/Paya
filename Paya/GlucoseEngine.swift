@@ -165,6 +165,7 @@ enum GlucoseEngine {
 
     /// Fetch raw glucose samples from HealthKit for the given window.
     static func fetchGlucoseSamples(from startDate: Date, to endDate: Date = .now) async -> [GlucoseSample] {
+        guard SourcePrefs.appleHealthOn else { return [] }
         guard let glucoseType = HKQuantityType.quantityType(forIdentifier: .bloodGlucose) else { return [] }
 
         let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: .strictStartDate)
