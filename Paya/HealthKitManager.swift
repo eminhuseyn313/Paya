@@ -268,7 +268,7 @@ class HealthKitManager {
 
     func fetchLatestHR() async -> Int? {
         guard SourcePrefs.appleHealthOn else { return nil }
-        await fetchLatestHRSample()?.bpm
+        return await fetchLatestHRSample()?.bpm
     }
 
     /// Latest heart-rate sample with its timestamp, ignoring anything older
