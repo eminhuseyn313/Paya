@@ -95839,6 +95839,28 @@
           }
         }
       }
+    },
+    "Month, habits and week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ay, vərdişlər və həftə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ay, alışkanlıklar ve hafta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Месяц, привычки и неделя"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

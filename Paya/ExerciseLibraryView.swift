@@ -51,11 +51,6 @@ struct ExerciseLibraryView: View {
                     .padding(.top, 8)
                     .padding(.bottom, 6)
 
-                // Recommended-only toggle
-                RecommendedToggleRow(db: db)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 6)
-
                 // Filter chips
                 LibraryFilterChips(filter: $filter, db: db)
                     .padding(.bottom, 4)
@@ -63,13 +58,6 @@ struct ExerciseLibraryView: View {
                 // Swipe left / right to pick the muscle, then browse its exercises below.
                 MuscleSwipeBar(muscles: db.allMuscles, selected: $filter.muscle, counts: muscleCounts)
                     .fixedSize(horizontal: false, vertical: true)
-
-                Picker("", selection: $bigCards) {
-                    Text(Tr.t("Big cards")).tag(true)
-                    Text(Tr.t("Compact list")).tag(false)
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 16).padding(.bottom, 6)
 
                 // Header
                 HStack {
@@ -93,8 +81,30 @@ struct ExerciseLibraryView: View {
                             Text("Clear all")
                                 .font(.pulse(size: 13, weight: .semibold))
                                 .foregroundColor(Pulse.aiText)
+                                .frame(minHeight: 44)
                         }
                     }
+                    // Two small switches replace two full-width rows.
+                    Button {
+                        db.showOnlyRecommended.toggle()
+                        Haptics.light()
+                    } label: {
+                        Image(systemName: db.showOnlyRecommended ? "checkmark.seal.fill" : "checkmark.seal")
+                            .font(.pulse(size: 17, weight: .semibold))
+                            .foregroundColor(db.showOnlyRecommended ? Pulse.warning : Pulse.textSecondary)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel(db.showOnlyRecommended ? Tr.t("Recommended only") : Tr.t("Show all exercises"))
+                    Button {
+                        bigCards.toggle()
+                        Haptics.light()
+                    } label: {
+                        Image(systemName: bigCards ? "list.bullet" : "rectangle.grid.1x2")
+                            .font(.pulse(size: 17, weight: .semibold))
+                            .foregroundColor(Pulse.textSecondary)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel(bigCards ? Tr.t("Compact list") : Tr.t("Big cards"))
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 4)

@@ -35,7 +35,7 @@ struct BodyExerciseBrowser: View {
                 }
                 .pickerStyle(.segmented)
 
-                BodyFigureView(isFront: showFront, regionColors: colors, fillOpacity: 0.6, height: 260,
+                BodyFigureView(isFront: showFront, regionColors: colors, fillOpacity: 0.6, height: 230,
                                onTapRegion: { r in
                                    region = r
                                    Haptics.select()
@@ -49,14 +49,15 @@ struct BodyExerciseBrowser: View {
                     Text(Tr.t("No exercises found for this muscle."))
                         .font(.system(size: 15)).foregroundColor(Pulse.textSecondary)
                 }
-                LazyVStack(spacing: 14) {
+                LazyVStack(spacing: 8) {
                     ForEach(matches.prefix(40)) { ex in
-                        ExerciseBigCard(exercise: ex) { onPick(ex) }
+                        ExerciseRow(exercise: ex) { onPick(ex) }
                     }
                 }
             }
             .padding(16)
         }
+        .contentMargins(.bottom, 24, for: .scrollContent)
         .onAppear { db.loadIfNeeded() }
     }
 }

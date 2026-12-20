@@ -340,16 +340,15 @@ struct PulseProgressView: View {
             latestRecordHero
         }
         journeyHero
-        Group {
-            MonthWrappedCard(sessions: viewModel.allSessions)
-            HabitGridCard(sessions: viewModel.allSessions)
-        }
         rangePicker
 
         if viewModel.totalSessionCount < 6 { unlockCard }
 
-        paneHeader("This week", "Your week in short")
-        WeeklySummaryShareCard()
+        PulseCollapsible(title: "Month, habits and week", icon: "calendar", color: Pulse.positive) {
+            MonthWrappedCard(sessions: viewModel.allSessions)
+            HabitGridCard(sessions: viewModel.allSessions)
+            WeeklySummaryShareCard()
+        }
         PulseCollapsible(title: "Consistency & trophies", icon: "flame.fill", color: Pulse.positive) {
             ConsistencyScoreCard(sessions: viewModel.allSessions, plannedPerWeek: TrainingDayStore.all(context: modelContext).count)
             TrophyCaseCard()

@@ -430,3 +430,9 @@ Still open
 - Health: call, sleep, recovery, vitals first; stress and daily consultant moved below vitals.
 - Nutrition: macro balance card moved into the Today section; same tab-bar clearance as other tabs.
 - Still open: Library body-map layout, live workout re-layout, Progress and Profile screens, full screen list audit.
+
+## Round 25 — layout pass 2 (Dec 20)
+- Library: the two full-width rows (recommended toggle, big/compact picker) became two 44 pt icon buttons on the count line; body map figure smaller and exercises in compact rows.
+- Progress overview: month card, habit grid and weekly card folded into one "Month, habits and week" row.
+- Audited: font floor (only share/PDF canvases use <13 pt on purpose), tab bar clearance on all 5 tabs, card gap.
+- Not re-laid out (cannot be judged without seeing it on a phone): live workout, Settings list (already grouped in 12 sections).
