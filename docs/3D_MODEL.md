@@ -24,3 +24,12 @@ Listings seen (not checked by us, check each licence page yourself before paying
 
 Names are matched by keywords (see `BodyModel3D.region(forNodeName:)`). If a muscle does not light up, send me its mesh name.
 Effort once the file exists: about 1 day to tune names, lighting and scale.
+
+## Free option: Z-Anatomy (checked 2026-12-21) — NOT cleared, on hold
+- Source: https://github.com/Z-Anatomy/Models-of-human-anatomy (built on BodyParts3D).
+- Licence in the repo: **CC BY-SA 4.0** (commercial use is not banned) plus credit lines for BodyParts3D (CC BY-SA 2.1 Japan) and Z-Anatomy.
+- **ShareAlike:** any model file we make from it (decimated, converted to USDZ) is a derivative and must itself be published under CC BY-SA 4.0 — and the app store copy is encrypted by Apple, which CC BY-SA 4.0 does not clearly allow. Needs a lawyer or a written OK from the authors.
+- The repo's own `License.txt` points to a "Z-LICENSE" Google Doc and a "commercial use and other options" Google Doc. This session could not open them (host blocked), so the commercial terms are UNREAD.
+- Some Z-Anatomy parts are non-commercial (kidney, inner ear) — never use those.
+- The repo is a **Blender template** (`Startup.blend`), not ready muscle meshes. Making per-muscle USDZ needs Blender on a Mac. Not possible in the cloud session.
+- Decision needed from Emin: (a) ask the Z-Anatomy authors for written permission for commercial iOS use, or (b) buy a licensed model above. Nothing from Z-Anatomy is in the app.
