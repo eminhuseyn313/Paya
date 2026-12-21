@@ -97,10 +97,10 @@ struct TrimpTimelineCard: View {
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: Tr.t("30-day Load"),
-                    explanation: Tr.t("TRIMP (Training Impulse) scores each session's cardiovascular cost from heart-rate zones and duration — a way to compare a short intense session against a long easy one on the same scale. Color = your session type (A/B/C).")
+                    explanation: Tr.t("Each dot is one workout. A higher dot means your heart worked harder for longer.")
                 )
                 Spacer()
-                Text("\(points.count) sessions")
+                Text(verbatim: Tr.f("%lld workouts", points.count))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
@@ -196,7 +196,7 @@ struct WeeklyLoadCard: View {
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: Tr.t("Weekly Rhythm"),
-                    explanation: Tr.t("Total training load (TRIMP) per week over the last 6 weeks — a steady build without big jumps works well for most people.")
+                    explanation: Tr.t("Total training load per week over the last 6 weeks. A steady build without big jumps works well for most people.")
                 )
                 Spacer()
                 if let trend = trendPercent {
@@ -311,7 +311,7 @@ struct SessionBaselinesCard: View {
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: Tr.t("Session Baselines"),
-                    explanation: Tr.t("Your typical training load (TRIMP) and duration for each session type, built from your own history. \"Last\" compares your most recent session of that type against your average — a big jump up or down is worth noticing.")
+                    explanation: Tr.t("Your usual load and time for each kind of workout, from your own history. \"Last\" compares your latest one with your usual.")
                 )
                 Spacer()
             }
@@ -336,7 +336,7 @@ struct SessionBaselinesCard: View {
                                     .foregroundColor(Pulse.textTertiary)
                             } else {
                                 HStack(spacing: 6) {
-                                    Text(verbatim: Tr.f("Avg TRIMP %lld", Int(baseline.avgTrimp)))
+                                    Text(verbatim: Tr.f("Usual load %lld", Int(baseline.avgTrimp)))
                                         .font(.pulse(.caption))
                                     Text("·")
                                         .foregroundColor(Pulse.textTertiary)
@@ -416,7 +416,7 @@ struct FeltVsMeasuredCard: View {
                 )
                 Spacer()
                 if report.sessionCount >= 3 {
-                    Text("\(report.sessionCount) sessions")
+                    Text(verbatim: Tr.f("%lld workouts", report.sessionCount))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }

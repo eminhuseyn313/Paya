@@ -350,11 +350,11 @@ struct VolumeLandmarkCard: View {
             HStack {
                 Image(systemName: "chart.bar.doc.horizontal")
                     .foregroundColor(Pulse.hydration)
-                Text("Weekly Volume vs. Landmarks")
+                Text("Muscle work this week")
                     .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
-                    title: Tr.t("Weekly Volume vs. Landmarks"),
-                    explanation: Tr.t("Hard sets per muscle this week, plotted against published volume landmarks (MEV = minimum effective volume, MAV = maximum adaptive volume, MRV = maximum recoverable volume — from Schoenfeld's volume-response meta-analyses and Israetel/RP's landmark framework). Under MEV won't grow the muscle much; past MRV adds fatigue without more gain.")
+                    title: Tr.t("Muscle work this week"),
+                    explanation: Tr.t("Each bar shows how much work a muscle got in the last 7 days. Good means enough to grow without wearing it out.")
                 )
                 Spacer()
                 Text("Last 7 days")
@@ -363,7 +363,7 @@ struct VolumeLandmarkCard: View {
             }
 
             if volumes.isEmpty {
-                Text("Log a week of training and this fills in — hard sets per muscle against published volume landmarks (MEV/MAV/MRV).")
+                Text("Train for a week and the muscle bars appear here.")
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.vertical, 6)
@@ -375,10 +375,9 @@ struct VolumeLandmarkCard: View {
                 }
 
                 HStack(spacing: 12) {
-                    legendDot(color: "9CA3AF", label: Tr.t("Under MEV"))
-                    legendDot(color: "059669", label: Tr.t("Growing"))
-                    legendDot(color: "D97706", label: Tr.t("High"))
-                    legendDot(color: "DC2626", label: Tr.t("Excessive"))
+                    legendDot(color: "9CA3AF", label: Tr.t("Little"))
+                    legendDot(color: "059669", label: Tr.t("Good"))
+                    legendDot(color: "D97706", label: Tr.t("A lot"))
                 }
                 .padding(.top, 2)
             }
@@ -403,7 +402,7 @@ private struct VolumeLandmarkRow: View {
                 Text(mv.muscleGroup)
                     .font(.pulse(.caption))
                 Spacer()
-                Text("\(mv.sets) sets · \(Tr.t(mv.zone.rawValue))")
+                Text(verbatim: mv.zone == .under ? Tr.t("Little") : mv.zone == .growing ? Tr.t("Good") : Tr.t("A lot"))
                     .font(.pulse(.caption))
                     .foregroundColor(Color(hex: mv.zone.colorHex))
             }

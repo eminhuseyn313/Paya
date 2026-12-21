@@ -541,3 +541,12 @@ Not done: set-target and progress/missed-day copy variants (strings exist in Ada
 - DONE: `ClippedAIText` — AI text shows 2 sentences, rest on "More". Used in AIHealthBrief, OfflineCoach, TrainingCoach, expert notes, monthly narrative.
 - DONE: session review header strip: time, total lifted, records.
 - NOT DONE: visual-first rewrite of every Home / Health / Progress card (ring + number + one line); Home card count not audited.
+
+## Round 40 (visual-first pass, 9 screens)
+- Bu gün: AI "Bugünkü rəy" hero card and the repeated verdict sentence removed from Home; reason line max 2 lines; why-line max 2 lines.
+- Niyə belə?: 4 signal rows + max 3 "What changes today" lines + "Today's AI note" link (AI note lives here now).
+- Sağlamlıq: second verdict card removed; AI-note entry moved into Devices and reminders.
+- Qüvvə: muscle bars say Az / Yaxşı / Çox (no MEV, no "sets").
+- Yük: TRIMP / A-B-C removed from visible text and info texts in StrainTrendsSection.
+- Kəşflər: 3 cards + one collapsed "More discoveries" row.
+- NOT CHECKED/NOT DONE: İcmal label word counts; Qüvvə stalled-lift lines; Yük sentence+chip+button and 8-week chart label overlap at 390 pt; Həftən sheet one-screen fit; Sağlamlıq vitals sub-lines/pain input order; "Hazırlanır" row; ~15 other TRIMP/ACWR strings in session verdicts, flare engine, goal text. No screenshots or previews (no Xcode here).

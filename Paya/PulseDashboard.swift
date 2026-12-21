@@ -540,17 +540,11 @@ struct PulseDashboardView: View {
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
                 }
                 TodayVerdictCard()
-                if DailyConsultant.shared.isOn && brief.status.showsHero {
-                    MorningBriefHeroCard { showMorningBrief = true }
-                }
-                Text(verbatim: rt(AdaptiveCopy.call(adaptiveCall, level: adaptiveProfile.level)))
-                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
                 if let fresh = LearnedRules.freshChange(now: .now) {
                     Button { showKnowsYou = true } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "sparkles")
-                            Text(verbatim: Tr.t(fresh.change)).lineLimit(2)
+                            Text(verbatim: Tr.t(fresh.change)).lineLimit(1)
                             Spacer(minLength: 0)
                             Text(verbatim: Tr.t("Why?")).underline()
                         }

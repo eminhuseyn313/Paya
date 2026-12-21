@@ -157,7 +157,12 @@ struct PulseProgressView: View {
                                 case .load: loadPane
                                 case .history: overviewPane; historyPane
                                 case .body: strengthPane
-                                case .insights: insightsPane; LifestyleInsightsCard()
+                                case .insights:
+                                    insightsPane
+                                    LifestyleInsightsCard()
+                                    PulseCollapsible(title: "More discoveries", icon: "sparkles", color: Pulse.recovery) {
+                                        GymExtrasCard(sessionCount: viewModel.allSessions.count)
+                                    }
                                 }
                             }
                             .transition(.opacity)
@@ -923,7 +928,6 @@ struct PulseProgressView: View {
     private var insightsPane: some View {
         paneHeader("Patterns", "What Paya noticed in your data (hints, not proof)")
         GymBrainSummaryCard(sessionCount: viewModel.allSessions.count)
-        GymExtrasCard(sessionCount: viewModel.allSessions.count)
         CorrelationInsightsCard()
     }
 }

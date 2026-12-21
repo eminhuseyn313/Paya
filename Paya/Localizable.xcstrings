@@ -87245,8 +87245,20 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Çox"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çok"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Много"
           }
         }
       }
@@ -87305,8 +87317,20 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "%lld məşq"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld antrenman"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld тренировок"
           }
         }
       }
@@ -109837,6 +109861,270 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "3D-карта мышц. Проведи пальцем, чтобы повернуть."
+          }
+        }
+      }
+    },
+    "Muscle work this week" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu həftə əzələ işi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hafta kas işi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работа мышц за неделю"
+          }
+        }
+      }
+    },
+    "Each bar shows how much work a muscle got in the last 7 days. Good means enough to grow without wearing it out." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hər zolaq əzələnin son 7 gündə nə qədər iş gördüyünü göstərir. Yaxşı: böyümək üçün kifayət edir, yormur."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her çubuk kasın son 7 günde ne kadar çalıştığını gösterir. İyi: gelişmeye yeter, yormaz."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждая полоса — сколько работы получила мышца за 7 дней. «Хорошо» — достаточно для роста, без перегруза."
+          }
+        }
+      }
+    },
+    "Train for a week and the muscle bars appear here." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir həftə məşq et, əzələ zolaqları burada görünəcək."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir hafta antrenman yap, kas çubukları burada görünür."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потренируйся неделю — полосы мышц появятся здесь."
+          }
+        }
+      }
+    },
+    "Little" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мало"
+          }
+        }
+      }
+    },
+    "Each dot is one workout. A higher dot means your heart worked harder for longer." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hər nöqtə bir məşqdir. Nöqtə nə qədər yüksəkdirsə, ürək o qədər çox işləyib."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her nokta bir antrenman. Nokta ne kadar yüksekse kalp o kadar çok çalışmış."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждая точка — одна тренировка. Чем выше точка, тем сильнее работало сердце."
+          }
+        }
+      }
+    },
+    "Total training load per week over the last 6 weeks. A steady build without big jumps works well for most people." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son 6 həftənin həftəlik ümumi yükü. Kəskin sıçrayışsız, yavaş artım çoxları üçün yaxşıdır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son 6 haftanın haftalık toplam yükü. Ani sıçrama olmadan yavaş artış çoğu kişi için iyidir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общая нагрузка по неделям за 6 недель. Плавный рост без скачков подходит большинству."
+          }
+        }
+      }
+    },
+    "Your usual load and time for each kind of workout, from your own history. \"Last\" compares your latest one with your usual." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hər məşq növü üçün adi yükün və vaxtın. \"Son\" ən yeni məşqi adi ilə müqayisə edir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her antrenman türü için olağan yükün ve süren. \"Son\" en yeniyi olağanla kıyaslar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обычная нагрузка и время для каждого типа тренировки. «Последняя» сравнивает её с обычной."
+          }
+        }
+      }
+    },
+    "Usual load %lld" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adi yük %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olağan yük %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обычная нагрузка %lld"
+          }
+        }
+      }
+    },
+    "What changes today" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu gün nə dəyişir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün ne değişiyor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что меняется сегодня"
+          }
+        }
+      }
+    },
+    "Today's AI note" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü rəy"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü yorum"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметка ИИ на сегодня"
+          }
+        }
+      }
+    },
+    "Estimate, not medical advice." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Təxmindir, tibbi məsləhət deyil."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahmindir, tıbbi tavsiye değildir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценка, не медицинский совет."
+          }
+        }
+      }
+    },
+    "More discoveries" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha çox kəşf"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha fazla keşif"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё открытия"
           }
         }
       }

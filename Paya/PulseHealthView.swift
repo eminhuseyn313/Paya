@@ -143,8 +143,7 @@ struct PulseHealthView: View {
                         // ━━━ 1. Hero action: log how you feel (+ last night's sleep) ━━━
                         checkInHero(proxy: proxy)
 
-                        // ━━━ 1c. The ONE call for today. Every other card shows data only. ━━━
-                        TodayVerdictCard()
+                        // (The daily call lives on Today only. This tab shows data, never a second verdict.)
 
                         // ━━━ 2. Sleep, then stress, then recovery ━━━
                         SleepScoreCard()
@@ -159,7 +158,6 @@ struct PulseHealthView: View {
                         // ━━━ 4. Glance (vitals) → check in → everything else folded ━━━
                         vitalsSection
                         StressCard()
-                        DailyConsultantEntry()
                         logTodaySection
                             .id("healthCheckIn")
                         moreSections
@@ -824,6 +822,7 @@ struct PulseHealthView: View {
             }
 
             PulseCollapsible(title: "Devices and reminders", icon: "applewatch", color: Pulse.recovery) {
+                DailyConsultantEntry()
                 DailyActionCard()
                 AppleHealthCard(vm: vm)
                 NavigationLink { HeartRateMonitorView() } label: {

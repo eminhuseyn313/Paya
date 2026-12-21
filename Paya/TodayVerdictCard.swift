@@ -5,6 +5,7 @@ import SwiftUI
 struct TodayVerdictCard: View {
     @Environment(AppState.self) private var appState
     @State private var showWhy = false
+    @State private var showNote = false
 
     private var call: TodayState.Call { appState.todayState.call }
 
@@ -30,7 +31,7 @@ struct TodayVerdictCard: View {
                     Text(verbatim: call.word).font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
                     Text(verbatim: appState.todayState.reasons.first ?? call.sentence)
                         .font(.pulse(size: 14)).foregroundColor(Pulse.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .lineLimit(2)
                     Text(Tr.t("Why?")).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
                 }
                 Spacer(minLength: 0)
@@ -41,7 +42,7 @@ struct TodayVerdictCard: View {
         }
         .buttonStyle(PulsePress())
         .accessibilityLabel(Tr.f("Today: %@. %@", call.word, call.sentence))
-        .sheet(isPresented: $showWhy) { why.presentationDetents([.medium, .large]) }
+        .sheet(isPresented: $showWhy) { why.presentationDetents([.medium, .large]).sheet(isPresented: $showNote) { MorningBriefView() } }
     }
 
     private var recoveryWord: (String, Bool) {
@@ -72,10 +73,6 @@ struct TodayVerdictCard: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(Tr.t("Why this call")).font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
             Text(verbatim: call.sentence).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-            ForEach(appState.todayState.reasons, id: \.self) { r in
-                Label { Text(verbatim: r).font(.pulse(size: 16)).foregroundColor(Pulse.textPrimary) }
-                    icon: { Image(systemName: "circle.fill").font(.system(size: 6)).foregroundColor(tint) }
-            }
             VStack(spacing: 0) {
                 signalRow(Tr.t("Flare risk"), appState.todayState.flare ? Tr.t("Higher today") : Tr.t("No flare signs"), ok: !appState.todayState.flare)
                 Divider().overlay(Color.white.opacity(0.06))
@@ -87,7 +84,23 @@ struct TodayVerdictCard: View {
             }
             .padding(.horizontal, 14)
             .pulseSurface(padding: 0)
-            Text(Tr.t("Order of importance: flare risk, recovery, body stress, lighter week, your plan. Not medical advice."))
+            if !appState.todayState.reasons.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(Tr.t("What changes today")).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    ForEach(Array(appState.todayState.reasons.prefix(3)), id: \.self) { r in
+                        Label { Text(verbatim: r).font(.pulse(size: 15)).foregroundColor(Pulse.textPrimary).lineLimit(2) }
+                            icon: { Image(systemName: "circle.fill").font(.system(size: 6)).foregroundColor(tint) }
+                    }
+                }
+            }
+            if DailyConsultant.shared.isOn {
+                Button { showNote = true } label: {
+                    Label(Tr.t("Today's AI note"), systemImage: "sparkles")
+                        .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText)
+                        .frame(maxWidth: .infinity, minHeight: 46, alignment: .leading)
+                }.buttonStyle(.plain)
+            }
+            Text(Tr.t("Estimate, not medical advice."))
                 .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
             Spacer()
         }
