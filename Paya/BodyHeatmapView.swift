@@ -96,9 +96,12 @@ struct BodyFigureView: View {
 
     var body: some View {
         ZStack {
+            // Fokus: with muscles lit, the rest of the body is grey and dimmed.
             Image(isFront ? "anatomy_front" : "anatomy_back")
                 .resizable()
                 .aspectRatio(contentMode: .fit)
+                .saturation(regionColors.isEmpty ? 1 : 0.15)
+                .opacity(regionColors.isEmpty ? 1 : 0.55)
 
             Canvas { ctx, size in
                 let sx = size.width / 400.0
@@ -137,6 +140,7 @@ struct BodyFigureView: View {
                     ov(bCalfL, .calves); ov(bCalfR, .calves)
                 }
             }
+            .blur(radius: 1.2)   // soft edges, like a glow
         }
         .frame(width: w, height: h)
         .contentShape(Rectangle())

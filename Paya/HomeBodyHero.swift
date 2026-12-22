@@ -33,10 +33,78 @@ struct HomeBodyHero: View {
         return out
     }
 
+    /// Large muscles need about 72 h, small ones about 48 h (x1.2 after a hard session of 6+ sets).
+    private func recoveryHours(_ r: BodyRegion) -> Double {
+        switch r {
+        case .quads, .back, .glutes, .hamstrings, .chest, .lowerBack: return 72
+        default: return 48
+        }
+    }
+
     private func recovery(_ r: BodyRegion) -> Double? {
         guard let d = lastWorked[r] else { return nil }
         let hours = Date.now.timeIntervalSince(d) / 3600
-        return min(100, max(0, hours / 72 * 100))
+        let hard = (sessions.first { $0.date == d }.map { (MuscleWork.sets(for: $0)[r] ?? 0) >= 6 }) ?? false
+        let need = recoveryHours(r) * (hard ? 1.2 : 1.0)
+        return min(100, max(0, hours / need * 100))
+    }
+
+    /// Number shown on each muscle: sets this week (Həftə), % rested (Bərpa), nothing for Bu gün.
+    private func chipText(_ r: BodyRegion) -> String? {
+        switch mode {
+        case .week: return "\(Int((weekSets[r] ?? 0).rounded()))"
+        case .recovery: return recovery(r).map { "\(Int($0.rounded()))" }
+        case .today: return nil
+        }
+    }
+
+    /// Where each chip sits, in the artwork's 400 x 850 space.
+    private func chipSpot(_ r: BodyRegion, front: Bool) -> CGPoint? {
+        if front {
+            switch r {
+            case .chest: return CGPoint(x: 200, y: 138)
+            case .frontDelts: return CGPoint(x: 126, y: 140)
+            case .biceps: return CGPoint(x: 112, y: 205)
+            case .abs: return CGPoint(x: 200, y: 210)
+            case .quads: return CGPoint(x: 172, y: 350)
+            default: return nil
+            }
+        } else {
+            switch r {
+            case .back: return CGPoint(x: 200, y: 185)
+            case .rearDelts: return CGPoint(x: 126, y: 140)
+            case .triceps: return CGPoint(x: 112, y: 205)
+            case .lowerBack: return CGPoint(x: 200, y: 270)
+            case .glutes: return CGPoint(x: 200, y: 330)
+            case .hamstrings: return CGPoint(x: 168, y: 440)
+            case .calves: return CGPoint(x: 156, y: 585)
+            default: return nil
+            }
+        }
+    }
+
+    private let figureH: CGFloat = 360
+    private var figureW: CGFloat { figureH * 160 / 340 }
+
+    private var chips: some View {
+        ZStack {
+            ForEach(BodyRegion.allCases) { r in
+                if let spot = chipSpot(r, front: front), let t = chipText(r) {
+                    Button { picked = r; Haptics.select() } label: {
+                        Text(verbatim: t)
+                            .font(.pulse(size: 12, weight: .bold, design: .rounded)).monospacedDigit()
+                            .foregroundColor(.black)
+                            .padding(.horizontal, 6).frame(minWidth: 22, minHeight: 22)
+                            .background(Capsule().fill(Color.white.opacity(0.92)))
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .position(x: spot.x * figureW / 400, y: spot.y * figureH / 850)
+                }
+            }
+        }
+        .frame(width: figureW, height: figureH)
     }
 
     private var colors: [BodyRegion: Color] {
@@ -77,9 +145,12 @@ struct HomeBodyHero: View {
             .pickerStyle(.segmented)
 
             ZStack(alignment: .topTrailing) {
-                BodyFigure(isFront: front, regionColors: colors, fillOpacity: 0.85, height: 360,
-                           onTapRegion: { r in picked = r; Haptics.select() })
-                    .frame(maxWidth: .infinity)
+                ZStack {
+                    BodyFigure(isFront: front, regionColors: colors, fillOpacity: 0.85, height: figureH,
+                               onTapRegion: { r in picked = r; Haptics.select() })
+                    if !BodyModel3D.isAvailable { chips }
+                }
+                .frame(maxWidth: .infinity)
                 Button {
                     withAnimation(.easeInOut(duration: 0.25)) { front.toggle() }
                 } label: {

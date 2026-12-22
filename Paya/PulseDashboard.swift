@@ -147,6 +147,7 @@ struct PulseDashboardView: View {
 
                         // One body: week / recovery / today (final brief H3).
                         HomeBodyHero()
+                        homeRings
 
                         // The adaptive composer decides which cards appear, in which order, and why.
                         ForEach(Array(adaptiveSlots.enumerated()), id: \.offset) { _, item in
@@ -342,6 +343,37 @@ struct PulseDashboardView: View {
                 .blur(radius: 80)
                 .offset(x: 150, y: 300)
         }
+    }
+
+    // MARK: - Five rings (brief H3)
+
+    private var homeRings: some View {
+        let protein = viewModel.todaysNutrition?.totalProtein ?? 0
+        let proteinTarget = Double(max(1, viewModel.todaysNutrition?.proteinTarget ?? appState.profile.proteinTargetG))
+        let water = Double(WaterStore.todayTotal(context: modelContext))
+        let steps = Double(viewModel.appleHealthSteps ?? 0)
+        let rec = Double(appState.todayState.score)
+        return HomeRingsRow(rings: [
+            .init(id: "train", icon: "dumbbell.fill", title: Tr.t("Workout"),
+                  value: "\(weekDoneCount)/\(weekPlannedCount)", progress: Double(weekDoneCount) / Double(weekPlannedCount),
+                  tint: Pulse.energy, action: { selectedTab = 1 }),
+            .init(id: "rec", icon: "heart.fill", title: Tr.t("Recovery"),
+                  value: "\(Int(rec))", progress: rec / 100,
+                  tint: Pulse.recovery, action: { showReadinessDetail = true }),
+            .init(id: "protein", icon: "fork.knife", title: Tr.t("Protein"),
+                  value: "\(Int(protein))", progress: protein / proteinTarget,
+                  tint: Pulse.nutrition, action: { showFoodQuickPicker = true }),
+            .init(id: "water", icon: "drop.fill", title: Tr.t("Water"),
+                  value: String(format: "%.1f", water / 1000), progress: water / 2500,
+                  tint: Pulse.hydration, action: {
+                      _ = WaterStore.addWater(250, context: modelContext)
+                      appState.dataRefreshTrigger = UUID()
+                      showWaterSheet = true
+                  }),
+            .init(id: "steps", icon: "figure.walk", title: Tr.t("Steps"),
+                  value: steps > 0 ? "\(Int(steps))" : "—", progress: steps / 10000,
+                  tint: Pulse.positive, action: { selectedTab = 3 })
+        ])
     }
 
     // MARK: - Greeting Bar
