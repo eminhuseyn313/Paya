@@ -113,6 +113,8 @@ private struct ProgressHeadline {
     var volumeNow = 0.0
     var volumeBefore = 0.0
     var hasTrend = false
+    var strengthPct: Int? = nil
+    var topLift: String? = nil
 }
 
 struct PulseProgressView: View {
@@ -128,6 +130,8 @@ struct PulseProgressView: View {
     @State private var range: ProgressRange = .w12
     @State private var headline: ProgressHeadline?
     @State private var hasAppeared = false
+    // C3 sheets
+    @State private var c3Sheet: ProgressC3Sheet? = nil
 
     var body: some View {
         NavigationStack {
@@ -148,11 +152,12 @@ struct PulseProgressView: View {
                         } else {
                             // Keep section navigation available from every Progress pane,
                             // especially Overview where the explore links sit much lower.
+                            c3Header
                             progressSectionPicker
 
                             Group {
                                 switch section {
-                                case .overview: overviewPane; historyPane
+                                case .overview: overviewPane
                                 case .strength, .records: strengthPane; recordsPane
                                 case .load: loadPane
                                 case .history: overviewPane; historyPane
@@ -173,16 +178,9 @@ struct PulseProgressView: View {
                 }
                 .contentMargins(.bottom, Pulse.tabBarClearance, for: .scrollContent)   // last card always clear of the tab bar
             }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(.hidden, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text("Progress")
-                        .font(.pulse(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(Pulse.textPrimary)
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
         }
+        .sheet(item: $c3Sheet) { which in c3SheetView(which) }
         .onAppear {
             reload()
             withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true }
@@ -221,7 +219,6 @@ struct PulseProgressView: View {
 
     private var progressSectionPicker: some View {
         let core: [PulseProgressSection] = [.overview, .strength, .load, .insights]
-        let moreSelected = false
         return HStack(spacing: 8) {
             ForEach(core) { s in
                 Button {
@@ -232,19 +229,6 @@ struct PulseProgressView: View {
                 }
                 .buttonStyle(PulsePress())
                 .accessibilityAddTraits(section == s ? .isSelected : [])
-            }
-            Menu {
-                Button {
-                    Haptics.select()
-                    showShareReport = true
-                } label: {
-                    Label(Tr.t("Share report"), systemImage: "square.and.arrow.up")
-                }
-            } label: {
-                chipLabel(moreSelected ? section.icon : "ellipsis",
-                          moreSelected ? section.title : Tr.t("More"),
-                          selected: moreSelected,
-                          color: moreSelected ? section.color : Pulse.textSecondary)
             }
         }
     }
@@ -324,28 +308,191 @@ struct PulseProgressView: View {
 
     // MARK: - Overview
 
+    /// İrəliləyiş C3 · Tarixçə, top to bottom.
     @ViewBuilder
     private var overviewPane: some View {
+        latestRecordHero
+        RecordHistoryCard(sessions: viewModel.allSessions)
         Group {
+            strengthCard
+            rangePicker
+            c3Tiles
             weekGoalCard
-            latestRecordHero
         }
-        journeyHero
-        rangePicker
-
-        if viewModel.totalSessionCount < 6 { unlockCard }
-
-        PulseCollapsible(title: "Month, habits and week", icon: "calendar", color: Pulse.positive) {
+        HabitGridCard(sessions: viewModel.allSessions)
+        WeeklyVolumeBarsCard(sessions: viewModel.allSessions) { c3Sheet = .volume }
+        HStack(spacing: 8) {
+            ProgressC3Tile(title: Tr.t("Weight"),
+                           value: viewModel.weightLogs.count >= 2 ? String(format: "%.1f kq", abs(viewModel.totalWeightChange)).replacingOccurrences(of: ".", with: ",") : "—",
+                           icon: viewModel.totalWeightChange < 0 ? "arrow.down" : (viewModel.totalWeightChange > 0 ? "arrow.up" : nil),
+                           tint: Color(hex: "60A5FA")) { c3Sheet = .body }
+            ProgressC3Tile(title: Tr.t("Overall"), value: "\(viewModel.totalSessionCount)", icon: nil,
+                           tint: Pulse.textPrimary) { c3Sheet = .totals }
+        }
+        Group {
             MonthWrappedCard(sessions: viewModel.allSessions)
-            HabitGridCard(sessions: viewModel.allSessions)
-            WeeklySummaryShareCard()
+            TrainingTimeAnalysisCard()
+            if viewModel.totalSessionCount < 6 { unlockCard }
+            c3Rows
         }
-        PulseCollapsible(title: "Consistency & trophies", icon: "flame.fill", color: Pulse.positive) {
-            ConsistencyScoreCard(sessions: viewModel.allSessions, plannedPerWeek: TrainingDayStore.all(context: modelContext).count)
-            TrophyCaseCard()
-        }
+    }
 
-        exploreList
+    // MARK: C3 pieces
+
+    private var c3Header: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(Tr.t("Progress")).font(.pulse(size: 30, weight: .heavy, design: .rounded)).foregroundColor(Pulse.textPrimary)
+            Spacer()
+            Text(verbatim: {
+                let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+                let loc = lang == "system" ? Locale.autoupdatingCurrent : Locale(identifier: lang)
+                return Date().formatted(Date.FormatStyle(locale: loc).day().month(.abbreviated))
+            }()).font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+            Menu {
+                Button { c3Sheet = .share } label: { Label(Tr.t("Share cards"), systemImage: "square.and.arrow.up") }
+                Button { c3Sheet = .howYouTrain } label: { Label(Tr.t("How you train"), systemImage: "line.3.horizontal.decrease") }
+                Button { c3Sheet = .consistency } label: { Label(Tr.t("Consistency & trophies"), systemImage: "trophy.fill") }
+                Button { c3Sheet = .totals } label: { Label(Tr.t("Overall"), systemImage: "square.stack.3d.up") }
+                Button { showShareReport = true } label: { Label(Tr.t("Share report"), systemImage: "doc.richtext") }
+                Divider()
+                ForEach([PulseProgressSection.records, .history, .body]) { sec in
+                    Button { withAnimation(Pulse.Motion.standard) { section = sec } } label: { Label(sec.title, systemImage: sec.icon) }
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.pulse(size: 18, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(Color.white.opacity(0.08)))
+            }
+            .accessibilityLabel(Text(Tr.t("More")))
+        }
+        .padding(.top, 4)
+    }
+
+    /// "Güc · 12H ↑27% · Ən çox: <lift>" with a small line. Tap → Qüvvə.
+    private var strengthCard: some View {
+        Button {
+            withAnimation(Pulse.Motion.standard) { section = .strength }
+            Haptics.select()
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(verbatim: Tr.f("Strength · %@", range.label).uppercased())
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
+                }
+                if let pct = headline?.strengthPct, pct >= 1 {
+                    Text(verbatim: "↑\(pct)%").font(.pulse(size: 30, weight: .heavy, design: .rounded)).foregroundColor(Pulse.positive)
+                } else if let pct = headline?.strengthPct, pct > -1 {
+                    Text(Tr.t("Holding steady")).font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(Pulse.nutrition)
+                } else {
+                    Text(verbatim: "\(headline?.sessionsNow ?? 0) \(Tr.t("workouts"))")
+                        .font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(Pulse.positive)
+                }
+                if let top = headline?.topLift {
+                    Text(verbatim: Tr.f("Most: %@", top)).font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .pulseSurface(padding: 16)
+        }
+        .buttonStyle(PulsePress())
+    }
+
+    /// Three tiles for the range: workouts · week streak · kg volume. Tap → Ümumi.
+    private var c3Tiles: some View {
+        HStack(spacing: 8) {
+            ProgressC3Tile(title: Tr.t("workouts"), value: "\(rangeSessions.filter(GymWeek.isGym).count)", icon: nil,
+                           tint: Pulse.textPrimary, center: true) { c3Sheet = .totals }
+            ProgressC3Tile(title: Tr.t("week streak"), value: "\(weekStreak)", icon: nil,
+                           tint: Pulse.textPrimary, center: true) { c3Sheet = .totals }
+            ProgressC3Tile(title: Tr.t("kg volume"), value: compactVolume(volume(of: rangeSessions)), icon: nil,
+                           tint: Pulse.textPrimary, center: true) { c3Sheet = .totals }
+        }
+    }
+
+    /// Rows: Davamlılıq və kuboklar · Necə məşq edirsən · Paylaşım kartları.
+    private var c3Rows: some View {
+        VStack(spacing: 8) {
+            TrainLinkRow(icon: "trophy.fill", tint: Pulse.warning, title: Tr.t("Consistency & trophies"),
+                         value: Tr.f("%lld wk", weekStreak)) { c3Sheet = .consistency }
+            TrainLinkRow(icon: "line.3.horizontal.decrease", tint: Color(hex: "2DD4BF"), title: Tr.t("How you train")) { c3Sheet = .howYouTrain }
+            TrainLinkRow(icon: "square.and.arrow.up", tint: Pulse.textSecondary, title: Tr.t("Share cards")) { c3Sheet = .share }
+        }
+    }
+
+    @ViewBuilder
+    private func c3SheetView(_ which: ProgressC3Sheet) -> some View {
+        switch which {
+        case .totals:
+            NutritionCardSheet(title: Tr.t("Overall")) {
+                HStack(spacing: 8) {
+                    ProgressC3Tile(title: Tr.t("workouts"), value: "\(viewModel.totalSessionCount)", icon: nil, tint: Pulse.textPrimary, center: true) {}
+                    ProgressC3Tile(title: Tr.t("weeks trained"), value: "\(trainedWeeks)", icon: nil, tint: Pulse.textPrimary, center: true) {}
+                }
+                HStack(spacing: 8) {
+                    ProgressC3Tile(title: Tr.t("per week"), value: String(format: "%.1f", Double(viewModel.totalSessionCount) / Double(max(1, trainedWeeks))).replacingOccurrences(of: ".", with: ","), icon: nil, tint: Pulse.textPrimary, center: true) {}
+                    ProgressC3Tile(title: Tr.t("kg volume"), value: compactVolume(lifetimeVolume), icon: nil, tint: Pulse.textPrimary, center: true) {}
+                }
+                ConsistencyScoreCard(sessions: viewModel.allSessions, plannedPerWeek: TrainingDayStore.all(context: modelContext).count)
+            }
+        case .week:
+            NutritionCardSheet(title: Tr.t("This week")) {
+                weekGoalCard
+                WeeklySummaryShareCard()
+            }
+        case .volume:
+            NutritionCardSheet(title: Tr.t("Weekly trends")) {
+                WeeklyVolumeTrendCard(sessions: viewModel.allSessions)
+                WeeklyVolumeChart(vm: viewModel)
+            }
+        case .body:
+            NutritionCardSheet(title: Tr.t("Body")) { bodyPane }
+        case .consistency:
+            NutritionCardSheet(title: Tr.t("Consistency & trophies")) {
+                ConsistencyScoreCard(sessions: viewModel.allSessions, plannedPerWeek: TrainingDayStore.all(context: modelContext).count)
+                TrophyCaseCard()
+                WorkoutMilestonesCard(sessions: viewModel.allSessions)
+            }
+        case .howYouTrain:
+            NutritionCardSheet(title: Tr.t("How you train")) {
+                TrainingTimeAnalysisCard()
+                ExercisePreferenceCard()
+                TrainingSplitCard(sessions: viewModel.allSessions)
+                TrainingFrequencyCard()
+            }
+        case .share:
+            NutritionCardSheet(title: Tr.t("Share cards")) {
+                ShareCardGallery()
+                WeeklySummaryShareCard()
+            }
+        }
+    }
+
+    /// Weeks (Monday start) with at least one finished gym workout.
+    private var trainedWeeks: Int {
+        Set(viewModel.allSessions.filter(GymWeek.isGym).map { GymWeek.start(of: $0.date) }).count
+    }
+
+    /// Longest run of weeks that reached the plan (same rule as the week streak).
+    private var longestWeekStreak: Int {
+        let planned = max(1, TrainingDayStore.allSnapshots(context: modelContext).count)
+        let cal = GymWeek.calendar
+        var days: [Date: Set<Date>] = [:]
+        for s in viewModel.allSessions where GymWeek.isGym(s) {
+            days[GymWeek.start(of: s.date), default: []].insert(cal.startOfDay(for: s.date))
+        }
+        guard let first = days.keys.min() else { return 0 }
+        var best = 0, run = 0
+        var w = first
+        let end = GymWeek.start()
+        while w <= end {
+            if (days[w]?.count ?? 0) >= planned { run += 1; best = max(best, run) } else if w != end { run = 0 }
+            guard let next = cal.date(byAdding: .weekOfYear, value: 1, to: w) else { break }
+            w = next
+        }
+        return max(best, weekStreak)
     }
 
     // MARK: Latest record (the win)
@@ -401,7 +548,7 @@ struct PulseProgressView: View {
         let doneCodes = Set(thisWeek.map { $0.sessionType })
         let next = days.first { !doneCodes.contains($0.code) }
         let progress = Double(done) / Double(goal)
-        return HStack(spacing: 16) {
+        return Button { c3Sheet = .week } label: { HStack(spacing: 16) {
             ZStack {
                 Circle().stroke(Pulse.positive.opacity(0.15), lineWidth: 8)
                 Circle()
@@ -428,9 +575,22 @@ struct PulseProgressView: View {
                 }
             }
             Spacer(minLength: 0)
+            // Week streak and the longest one (C3: "🔥 1 həftə · ən uzun 9").
+            VStack(alignment: .trailing, spacing: 2) {
+                HStack(spacing: 4) {
+                    Image(systemName: "flame.fill").foregroundColor(Pulse.energy)
+                    Text(verbatim: Tr.f("%lld wk", weekStreak)).monospacedDigit()
+                }
+                .font(.pulse(size: 16, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                Text(verbatim: Tr.f("longest %lld", longestWeekStreak))
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .pulseSurface(padding: 16)
+        .contentShape(Rectangle())
+        }
+        .buttonStyle(PulsePress())
     }
 
     // MARK: Hero
@@ -618,6 +778,7 @@ struct PulseProgressView: View {
         let mean = changes.map(\.1).reduce(0, +) / Double(changes.count)
         let top = changes.max { $0.1 < $1.1 }!
         let pct = Int(mean.rounded())
+        h.strengthPct = pct; h.topLift = top.0
         if mean >= 1 {
             h.text = Tr.f("Strength is up %d%% over %@. %@ is your biggest gain", pct, phrase, top.0)
             h.tone = Pulse.positive; h.icon = "arrow.up.right"

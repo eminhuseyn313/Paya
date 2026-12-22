@@ -679,3 +679,11 @@ BUILT, never compiled (no Swift compiler here), never seen on a phone:
 - Moved, not removed: Today card, sleep score card, stress card, vitals grid, all collapsible sections → sheets above.
 NOT BUILT: "Harada olduğunuz" row (unknown what it shows; needs Emin).
 Also fixed: Məşq "N səbəb" chip used a second reasons list; it now uses TodayState's own reasons (the one Niyə uses).
+
+## Round 54 (22 Dec night): İrəliləyiş = C3 · Tarixçə prototype (İcmal tab)
+BUILT, never compiled (no Swift compiler here), never seen on a phone:
+- Header "İrəliləyiş · 22 dek · •••" (Paylaşım kartları, Necə məşq edirsən, Davamlılıq və kuboklar, Ümumi, Hesabatı paylaş, Rekordlar, Tarixçə, Bədən). Tabs İcmal · Qüvvə · Yük · Kəşflər (the "Daha çox" chip moved into •••).
+- İcmal order as C3: Yeni rekord → Rekord tarixçəsi (lift chips, line, last 4 with dates) → Güc card (range, ↑%, "Ən çox: lift", tap → Qüvvə) → 4H · 12H · 6A · Hamısı → 3 tiles (məşq · həftə seriya · kq həcm → Ümumi sheet) → Bu həftə ring with week streak and the longest streak (→ week sheet) → Vərdişlər heatmap → Həftəlik həcm bars (12 weeks, this week orange, headline is "keçən həftə", date labels every 3rd bar, typos left out) → Çəki ↓ / Ümumi tiles → Sənin ayın → Nə vaxt məşq edirsən → rows Davamlılıq və kuboklar · Necə məşq edirsən · Paylaşım kartları.
+- "Cəmi" label → "Ümumi"; "kg" now "kq" in Azerbaijani.
+- Moved, not removed: journey hero (sentence → Güc card; lifetime → Ümumi sheet), Month/habits/week fold → on the page, Consistency fold → row, explore list → •••, History pane → ••• Tarixçə.
+NOT CHANGED on İrəliləyiş yet: Qüvvə, Yük and Kəşflər keep their current cards (Yük's anatomy render at the top is not built).
