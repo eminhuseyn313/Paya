@@ -216,8 +216,8 @@ struct PulseNutritionView: View {
         let proteinTarget = vm.todaysLog?.proteinTarget ?? appState.profile.proteinTargetG
         let calories = vm.todaysLog?.totalCalories ?? 0
         // Fall back to the user's own configured target, never a literal 2200.
-        let calorieTarget = vm.todaysLog?.calorieTarget
-            ?? (appState.isTrainingDay ? appState.profile.trainingDayCalories : appState.profile.restDayCalories)
+        // One calorie target everywhere: the diet plan (profile training / rest day number).
+        let calorieTarget = appState.todayCalorieTarget
 
         let proteinLeft = max(0, Int(proteinTarget - protein))
         let caloriesLeft = Int(calorieTarget - calories)

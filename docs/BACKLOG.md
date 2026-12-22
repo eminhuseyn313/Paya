@@ -569,3 +569,10 @@ BUILT, parse-checked only:
 - İrəliləyiş weekly volume chart: week-start date labels, every 3rd bar labelled.
 - "Bu çəki düzdür?" prompt already existed (alert "Check this weight": Use fix / Keep).
 NOT BUILT: number chips on muscles; five rings row; Home recovery from the real freshness map (uses a 72 h estimate); Məşq C; Qidalanma E2; İrəliləyiş C3 record history and ranges; Hərəkət A; G1 smart order; kart pəncərələri A·Halqa; Fokus glow; MoveKit; S1 share sheet + 100 cards; 44 pt tap areas on 96 buttons; ≥50% 1RM-jump rule in the weight check.
+
+## Round 43 (final brief, third slice)
+BUILT, parse-checked only:
+- Home: muscle number chips (sets this week / % rested; tap opens the muscle sheet), five-ring row (Məşq, Bərpa, Zülal, Su = +250 ml then sheet, Addım), per-muscle recovery hours (72 h big / 48 h small, x1.2 after 6+ sets).
+- Fokus look on every body map: body greyed and dimmed when muscles are lit, soft glow edges (BodyFigureView).
+- Qida: ring uses the one calorie target (diet plan, appState.todayCalorieTarget).
+STILL NOT BUILT (each is a multi-day screen or needs assets/data I do not have here): Məşq C list layout; Qidalanma E2 next-food card and meal clock line; İrəliləyiş C3 record history, ranges and records sheet; Hərəkət A page; kart pəncərələri A·Halqa (6 sheets); MoveKit (needs the dataset and licence decision); S1 full-screen share sheet; 100 new share cards; 44 pt tap areas on the 96 small buttons; real 3D/back render images (docs/H3_ASSETS.md).
