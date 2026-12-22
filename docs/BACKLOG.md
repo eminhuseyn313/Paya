@@ -613,3 +613,9 @@ BUILT, parse-checked only (never compiled, never seen on a phone):
 - A · Canlı bədən: Ön/Arxa turns the body in 3D; recovering muscles pulse slowly (off with Reduce Motion); each number chip has a small progress ring; soft light behind the body, shadow under the feet.
 - Bərpa proqnozu inside Bərpa: slider now to +48 h recolours the body and the % chips; muscle sheet has a new row "Tam bərpaya N s".
 Nothing removed: Həftə/Bərpa/Bu gün, chips, signal line, five rings, muscle sheet, old artwork fallback all kept.
+
+## Round 48 (22 Dec): water ring + everyone Pro
+BUILT, parse-checked only (never compiled, never seen on a phone):
+- Home Water ring: one tap adds 250 ml again (with the usual haptic). The water detail sheet is still there: long press the ring (or VoiceOver action "Details").
+- Paya Pro: everyone is Pro for now (`PurchaseManager.everyoneIsPro = true`). Paywall, StoreKit and Settings code kept; set the flag to false to turn it back on.
+- MoveKit: not bought, stub unchanged.
