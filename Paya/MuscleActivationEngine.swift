@@ -142,7 +142,7 @@ enum BodyRegion: String, CaseIterable {
         case .abs: return "Abs"
         case .quads: return "Quads"
         case .rearDelts: return "Rear Delts"
-        case .back: return "Back"
+        case .back: return "Back muscles"
         case .triceps: return "Triceps"
         case .glutes: return "Glutes"
         case .hamstrings: return "Hamstrings"

@@ -134,6 +134,7 @@ struct ContentView: View {
             TodayState.debugVerify()
             #endif
             SessionDedup.run(context: modelContext)   // merge copies of the same workout before anything is counted
+            OneTimeDataFixes.run(context: modelContext)   // owner-approved one-time corrections
             Task { await ExternalWorkoutImporter.importRecent(context: modelContext) }
             applyPendingIntentNavigation()
 

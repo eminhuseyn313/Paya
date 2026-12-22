@@ -550,3 +550,12 @@ Not done: set-target and progress/missed-day copy variants (strings exist in Ada
 - Yük: TRIMP / A-B-C removed from visible text and info texts in StrainTrendsSection.
 - Kəşflər: 3 cards + one collapsed "More discoveries" row.
 - NOT CHECKED/NOT DONE: İcmal label word counts; Qüvvə stalled-lift lines; Yük sentence+chip+button and 8-week chart label overlap at 390 pt; Həftən sheet one-screen fit; Sağlamlıq vitals sub-lines/pain input order; "Hazırlanır" row; ~15 other TRIMP/ACWR strings in session verdicts, flare engine, goal text. No screenshots or previews (no Xcode here).
+
+## Round 41 (final brief, parts 1+2, received 22 Dec) — first slice
+BUILT, parse-checked only:
+- "Mən" hub behind the Home avatar (MeHubView): coach, Mənim yolum, Profil, Paya səni necə tanıyır, nəbz kəməri, Ayarlar.
+- Quick add: "kcal"/"g" now go through Tr (kkal / q); food names show in the phone language; templates saved with an empty calorie field now get kcal from macros (4·Z + 4·K + 9·Y), old 0-kcal templates show "≈ N kkal".
+- Muscle naming: Back region reads "Kürək" everywhere (was "Geri").
+- Live workout: the "Qalan" side label is now "Sol"/"Sağ"; the "remaining" filter is its own word "Qalan".
+- One-time data fix (OneTimeDataFixes): Rope Straight-Arm Pulldown 353 kq × 12 -> 40 kq, note keeps the old value. Runs once on launch.
+NOT BUILT yet (brief sections): TodayCall score formula + one source for Hazırlıq/Bərpa/stress; Home H3 one-body hero (needs front/back render files, not in repo); Məşq C; Qidalanma E2; Sağlamlıq E (hero by verdict colour, rings); İrəliləyiş C3 (record history, ranges, week dates on volume chart); Canlı məşq D+F (header N / total hazır, Dynamic Island, Watch); Hərəkət page A; Yemək qeydi/G1 smart order; kart pəncərələri A·Halqa; Fokus muscle glow on all body maps; MoveKit; S1 full-screen share sheet + 100 new cards; weight check "Bu çəki düzdür?" before saving; 44 pt tap areas (96 buttons); 6 missing share cards.

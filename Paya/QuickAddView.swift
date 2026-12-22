@@ -236,7 +236,7 @@ struct QuickAddView: View {
                                         .font(.pulse(size: 14, weight: .semibold))
                                         .foregroundColor(Pulse.textPrimary)
                                         .lineLimit(1)
-                                    Text(verbatim: "\(entry.amountText) · \(Int(entry.nutrients.kcal.rounded())) kcal")
+                                    Text(verbatim: "\(entry.amountText) · " + Tr.f("%lld kcal", Int(entry.nutrients.kcal.rounded())))
                                         .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textSecondary)
                                         .lineLimit(1)
@@ -282,7 +282,7 @@ struct QuickAddView: View {
                                         .font(.pulse(size: 14, weight: .semibold))
                                         .foregroundColor(Pulse.textPrimary)
                                         .lineLimit(1)
-                                    Text(verbatim: "\(Int(meal.calories.rounded())) kcal · \(Int(meal.protein.rounded())) g")
+                                    Text(verbatim: Tr.f("%lld kcal", Int(meal.calories.rounded())) + " · " + Tr.f("P %lld g", Int(meal.protein.rounded())))
                                         .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textSecondary)
                                 }
@@ -325,7 +325,7 @@ struct QuickAddView: View {
                     Button { openPortion(for: food) } label: {
                         VStack(spacing: 4) {
                             Text(verbatim: food.emoji).font(.pulse(size: 32))
-                            Text(verbatim: food.name)
+                            Text(verbatim: Tr.t(food.name))
                                 .font(.pulse(size: 13, weight: .semibold))
                                 .foregroundColor(Pulse.textPrimary)
                                 .multilineTextAlignment(.center)
@@ -397,7 +397,7 @@ struct QuickAddView: View {
                 HStack(spacing: 10) {
                     Text(verbatim: item.food.emoji).font(.pulse(size: 26))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: item.food.name)
+                        Text(verbatim: Tr.t(item.food.name))
                             .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                         Text(verbatim: (item.approximate ? "≈ " : "") + item.amountText)
@@ -405,7 +405,7 @@ struct QuickAddView: View {
                             .foregroundColor(Pulse.textSecondary)
                     }
                     Spacer(minLength: 0)
-                    Text(verbatim: "\(Int(item.nutrients.kcal.rounded())) kcal")
+                    Text(verbatim: Tr.f("%lld kcal", Int(item.nutrients.kcal.rounded())))
                         .font(.pulse(size: 15, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                 }
@@ -478,12 +478,12 @@ struct QuickAddView: View {
                     HStack(spacing: 10) {
                         Text(verbatim: food.emoji).font(.pulse(size: 26))
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: food.name)
+                            Text(verbatim: Tr.t(food.name))
                                 .font(.pulse(size: 15, weight: .semibold))
                                 .foregroundColor(Pulse.textPrimary)
                                 .multilineTextAlignment(.leading)
                             let p = food.defaultPortion
-                            Text(verbatim: "1 \(p.unit) · \(Int(food.nutrients(grams: p.grams).kcal.rounded())) kcal")
+                            Text(verbatim: "1 \(p.unit) · " + Tr.f("%lld kcal", Int(food.nutrients(grams: p.grams).kcal.rounded())))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                         }

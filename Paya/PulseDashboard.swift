@@ -34,6 +34,7 @@ struct PulseDashboardView: View {
     @State private var weightInput = ""
     @State private var showSettings = false
     @State private var showProfileSwitcher = false
+    @State private var showMeHub = false
     @State private var showNotifications = false
     @State private var showCheckIn = false
     @State private var showFlareRiskDetail = false
@@ -180,6 +181,7 @@ struct PulseDashboardView: View {
             .navigationBarHidden(true)
             .sheet(isPresented: $showSettings) { SettingsView() }
             .sheet(isPresented: $showProfileSwitcher) { ProfileSwitcherView() }
+            .sheet(isPresented: $showMeHub) { MeHubView() }
             .sheet(isPresented: $showNotifications) {
                 if let profileId = appState.currentProfileId {
                     NotificationCenterView(profileId: profileId) { record in
@@ -344,7 +346,7 @@ struct PulseDashboardView: View {
     private var greetingBar: some View {
         HStack {
             // Tappable profile avatar — opens profile editor
-            Button { showProfileSwitcher = true } label: {
+            Button { showMeHub = true } label: {
                 HStack(spacing: 12) {
                     ZStack {
                         Circle()

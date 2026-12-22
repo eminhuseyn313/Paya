@@ -129,12 +129,17 @@ struct QuickSavedMealTemplatesCard: View {
                                         Text(Tr.f("%lld g protein", Int(template.protein)))
                                             .font(.pulse(.caption))
                                             .foregroundColor(Pulse.hydrationText)
-                                        if template.calories > 0 {
+                                        if template.calories > 0 || template.protein > 0 {
                                             Text("·")
                                                 .foregroundColor(Pulse.textTertiary)
                                         }
                                         if template.calories > 0 {
                                             Text(Tr.f("%lld kcal", Int(template.calories)))
+                                                .font(.pulse(.caption))
+                                                .foregroundColor(Pulse.textTertiary)
+                                        } else if template.protein > 0 {
+                                            // Old templates saved with an empty calorie field: show the macro estimate.
+                                            Text("≈ " + Tr.f("%lld kcal", Int((4 * template.protein + 4 * template.carbsG + 9 * template.fatG).rounded())))
                                                 .font(.pulse(.caption))
                                                 .foregroundColor(Pulse.textTertiary)
                                         }
@@ -327,12 +332,21 @@ struct CreateSavedMealTemplateSheet: View {
         .presentationDetents([.medium, .large])
     }
 
+    /// Empty calorie field: estimate from macros (4 per g protein/carbs, 9 per g fat) so a template never shows 0 kcal.
+    private static func caloriesOrEstimate(_ kcalText: String, protein: String, fat: String, carbs: String) -> Double {
+        if let k = Double(kcalText.replacingOccurrences(of: ",", with: ".")), k > 0 { return k }
+        let p = Double(protein.replacingOccurrences(of: ",", with: ".")) ?? 0
+        let f = Double(fat.replacingOccurrences(of: ",", with: ".")) ?? 0
+        let c = Double(carbs.replacingOccurrences(of: ",", with: ".")) ?? 0
+        return (4 * p + 4 * c + 9 * f).rounded()
+    }
+
     private func save() {
         let template = SavedMealTemplate(
             name: name,
             food: food,
             protein: Double(protein) ?? 0,
-            calories: Double(calories) ?? 0,
+            calories: Self.caloriesOrEstimate(calories, protein: protein, fat: fat, carbs: carbs),
             fatG: Double(fat) ?? 0,
             carbsG: Double(carbs) ?? 0,
             mealSlot: selectedSlot

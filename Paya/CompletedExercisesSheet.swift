@@ -17,7 +17,7 @@ struct LiveExercisesSheet: View {
     var onRemove: (ExerciseDefinition) -> Void
     var onAdd: () -> Void
 
-    private enum Filter: String, CaseIterable { case all = "All", left = "Left", finished = "Done" }
+    private enum Filter: String, CaseIterable { case all = "All", left = "Remaining", finished = "Done" }
     @State private var query = ""
     @State private var filter: Filter = .all
     @State private var lastSession: TrainingSession?
