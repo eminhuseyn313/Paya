@@ -11,6 +11,9 @@ struct HomeBodyHero: View {
     @State private var mode: Mode = .week
     @State private var front = true
     @State private var picked: BodyRegion?
+    /// H3: Hazırlıq row above the switch and the five rings under the body live inside this card.
+    var top: AnyView? = nil
+    var footer: AnyView? = nil
     /// Bərpa proqnozu: hours ahead (0...48) the body is shown at in Recovery mode.
     @State private var forecastHours: Double = 0
     /// Front/back 3D turn angle (own render).
@@ -280,6 +283,7 @@ struct HomeBodyHero: View {
 
     var body: some View {
         VStack(spacing: 12) {
+            if let top { top }
             Picker("", selection: $mode) {
                 ForEach(Mode.allCases, id: \.self) { Text($0.title).tag($0) }
             }
@@ -330,6 +334,7 @@ struct HomeBodyHero: View {
                 }
                 .buttonStyle(.plain)
             }
+            if let footer { footer }
         }
         .padding(16)
         .background(heroBackground)

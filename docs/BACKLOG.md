@@ -634,3 +634,10 @@ BUILT, parse-checked only (never compiled, never seen on a phone):
 - English left on screens: "Paya is learning", "160 g protein left today", "Tap to log your weight", "%lld steps", "sets · ~min", "· 8 min", "~5 min" now in Azerbaijani (and tr/ru).
 NOT FIXED (needs Emin's OK, would remove or merge something): two protein cards on Home (both open food); three add-food buttons on Qidalanma; long "Niyə bunu görürəm?" lines.
 CHECKED, not a code bug as far as the code shows: "Cəmi -2.0 kg" is first vs last weight log; "Son məşq: Bu gün" with a rest verdict can both be true.
+
+## Round 50 (22 Dec evening): Home = H3 prototype, top to bottom
+BUILT, parse-checked only (never compiled, never seen on a phone):
+- Home order now as the H3 prototype: header · "Paya öyrənir" pill · hero card (Hazırlıq ring + word → Niyə sheet, week streak → Bu həftə, Mərhələ N → Mən; Həftə/Bərpa/Bu gün; body; legend; signal; five rings inside the card) · "Başla" button · Bu həftə card · tiles Çəki / Rekord / Alovlanma / Stress · Qeyd et (Yemək, Çəki, Su, Hiss) · list Virtual məşqçi / Günün sonu / Niyə bunlar / Daha çox (Gününə başla, Həftənin icmalı, Yuxu və həyat tərzi, Məşq təqvimi, Trendlər).
+- Moved, not removed (as the approved H3 says): verdict text → Hazırlıq ring + Niyə sheet (and Sağlamlıq); protein rows → Zülal ring; weight row → Çəki tile; steps → Addım ring; sleep → Sağlamlıq (Emin, 21 Dec: sleep off Home); calories → Qidalanma; "Niyə bunu görürəm" lines → "Niyə bunlar" row; wind-down card → "Günün sonu" row.
+- Still shown as their own cards when the app adds them: tips, lessons, Apple Health/Watch invite, weekly check-in, first weeks, morning check-in, level-up.
+NOT BUILT on Home: "Öz bədənin" flow (prompt → upload → fit).

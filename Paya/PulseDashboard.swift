@@ -59,6 +59,8 @@ struct PulseDashboardView: View {
     @State private var showKnowsYou = false
     @State private var brief = MorningBrief.shared
     @State private var weeklyStreak: Int = 0
+    @State var showEndOfDay = false
+    @State var homeStress: AllostasisEngine.AllostasisReport? = nil
 
     private var readinessScore: Int {
         viewModel.readiness?.score ?? viewModel.recoveryScore ?? 0
@@ -146,13 +148,32 @@ struct PulseDashboardView: View {
 
                         }
 
-                        // One body: week / recovery / today (final brief H3).
-                        HomeBodyHero()
-                        homeRings
+                        // ━━━ H3 · Tək bədən (Emin picked 22 Dec), top to bottom as the prototype ━━━
+                        if adaptiveProfile.isLearning(now: .now) { learningPill }
+                        // Hero card: Hazırlıq · seriya · Mərhələ, switch, body, legend, signal, five rings.
+                        HomeBodyHero(top: AnyView(heroTopRow), footer: AnyView(homeRings))
+                        primaryAction
+                        HomeWeekCard(days: weekDayStatuses, done: weekDoneCount, planned: weekPlannedCount,
+                                     weeklyStreak: weeklyStreak, lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true })
+                        AdaptiveLevelUpCard(profile: adaptiveProfile) { adaptiveTick += 1 }
+                        homeTiles
+                        HomeQuickLog(
+                            kinds: [.food, .weight, .water, .feel], more: [],
+                            onFood: { showFoodQuickPicker = true },
+                            onWater: {
+                                _ = WaterStore.addWater(250, context: modelContext)
+                                Haptics.light()
+                                appState.dataRefreshTrigger = UUID()
+                            },
+                            onWeight: { showWeightEntry = true },
+                            onFeel: { showCheckIn = true }
+                        )
+                        homeList
 
-                        // The adaptive composer decides which cards appear, in which order, and why.
+                        // Cards the adaptive composer still adds on some days (tips, lessons, invites,
+                        // weekly check-in, first weeks). Everything else above is fixed, as in the prototype.
                         ForEach(Array(adaptiveSlots.enumerated()), id: \.offset) { _, item in
-                            slotView(item)
+                            if Self.keepsOwnCard(item.slot) { slotView(item) }
                         }
 
                         // One gentle check-in prompt (before noon, once a day). Everything that used to hide
@@ -1183,3 +1204,177 @@ struct PulseDashboardView: View {
 }
 /// Which Home ring detail sheet is open.
 struct HomeRingKind: Identifiable { let id: String }
+
+
+// MARK: - H3 Home pieces (prototype home-options/h2.js + homex.js)
+
+extension PulseDashboard {
+    /// Adaptive cards that have no place in the fixed H3 layout and stay as their own card.
+    static func keepsOwnCard(_ slot: Slot) -> Bool {
+        switch slot {
+        case .tip, .teaching, .weeklyCheckIn, .dataInvite, .checkInPrompt: return true
+        case .statusRows(let kinds): return kinds == [.firstWeeks]
+        default: return false
+        }
+    }
+
+    /// "Paya öyrənir" pill (header row 3 of the brief).
+    var learningPill: some View {
+        Button { showKnowsYou = true } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "brain.head.profile").font(.pulse(size: 12))
+                Text(verbatim: Tr.t("Paya is learning")).font(.pulse(size: 13, weight: .semibold))
+            }
+            .foregroundColor(Pulse.aiText)
+            .padding(.horizontal, 12).frame(minHeight: 32)
+            .background(Capsule().fill(Pulse.ai.opacity(0.14)))
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Workouts done in total → Mərhələ (milestones 10 / 25 / 50 / 75 / 100 / 150, Mənim yolum).
+    private var stageNumber: Int {
+        let total = viewModel.allCompletedSessions.filter(GymWeek.isGym).count
+        return [10, 25, 50, 75, 100, 150].filter { total >= $0 }.count
+    }
+
+    /// Hero row: Hazırlıq ring (→ Niyə), week streak (→ Bu həftə), Mərhələ (→ Mən / Mənim yolum).
+    var heroTopRow: some View {
+        let score = appState.todayState.score
+        let tint = Pulse.scoreTint(.recovery, Double(score))
+        return HStack(spacing: 8) {
+            Button { showReadinessDetail = true } label: {
+                HStack(spacing: 8) {
+                    ZStack {
+                        Circle().stroke(Color.white.opacity(0.08), lineWidth: 5)
+                        Circle().trim(from: 0, to: Double(score) / 100)
+                            .stroke(tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        Text(verbatim: "\(score)").font(.pulse(size: 13, weight: .heavy, design: .rounded)).monospacedDigit()
+                            .foregroundColor(Pulse.textPrimary)
+                    }
+                    .frame(width: 40, height: 40)
+                    Text(verbatim: appState.todayState.scoreWord)
+                        .font(.pulse(size: 15, weight: .bold)).foregroundColor(tint).lineLimit(1)
+                }
+                .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            Spacer(minLength: 4)
+            Button { showWeekSheet = true } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "flame.fill").foregroundColor(Pulse.energy)
+                    Text(verbatim: "\(weeklyStreak)").monospacedDigit()
+                }
+                .font(.pulse(size: 14, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                .padding(.horizontal, 11).frame(minHeight: 32)
+                .background(Capsule().fill(Color.white.opacity(0.08)))
+                .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Tr.f("%lld week streak", weeklyStreak))
+            Button { showMeHub = true } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "flag.checkered").foregroundColor(Pulse.energy)
+                    Text(verbatim: Tr.f("Stage %lld", stageNumber))
+                }
+                .font(.pulse(size: 14, weight: .bold)).foregroundColor(Color(hex: "FF9A6E"))
+                .padding(.horizontal, 11).frame(minHeight: 32)
+                .background(Capsule().fill(Pulse.energy.opacity(0.16)))
+                .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func tile(_ title: String, _ value: String, _ sub: String?, _ tint: Color, _ action: @escaping () -> Void) -> some View {
+        Button { Haptics.light(); action() } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: title).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                Text(verbatim: value).font(.pulse(size: 22, weight: .heavy, design: .rounded)).monospacedDigit()
+                    .foregroundColor(tint).lineLimit(1).minimumScaleFactor(0.6)
+                if let sub {
+                    Text(verbatim: sub).font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary).lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 20).fill(Pulse.surfaceFallback))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// "+23 kq" from the month's progress line, "Yeni" when the line has no gain number, "–" without a record.
+    private func recordValue(_ line: String?) -> String {
+        guard let line else { return "–" }
+        if let r = line.range(of: #"\+\s?\d+"#, options: .regularExpression) {
+            return Tr.f("%@ kg", String(line[r]).replacingOccurrences(of: " ", with: ""))
+        }
+        return Tr.t("New")
+    }
+
+    /// Çəki · Rekord · Alovlanma · Stress (brief rows 10, 14, 15, 16).
+    var homeTiles: some View {
+        let w = viewModel.latestWeight
+        var wSub: String? = nil
+        if let d = viewModel.latestWeightDate, !Calendar.current.isDateInToday(d) {
+            wSub = d.formatted(.dateTime.day().month(.abbreviated))
+        }
+        let record = AdaptiveProgress.line(context: modelContext, level: adaptiveProfile.level)
+        let flare = viewModel.flareForecast?.level ?? viewModel.flareAssessment?.level
+        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            tile(Tr.t("Weight"), w.map { Tr.f("%@ kg", String(format: "%.1f", $0)) } ?? "–", wSub, Pulse.textPrimary) { showWeightEntry = true }
+            tile(Tr.t("Record"), recordValue(record), record.map { $0.components(separatedBy: ":").first ?? $0 },
+                 Color(hex: "F5B544")) { selectedTab = 4 }
+            tile(Tr.t("Flare"), flare?.displayName ?? "–", nil,
+                 flare == .high || flare == .elevated ? Pulse.critical : Pulse.textPrimary) { showFlareRiskDetail = true }
+            tile(Tr.t("Stress"), homeStress.map { Tr.t($0.band.rawValue) } ?? "–", nil, Pulse.textPrimary) { selectedTab = 3 }
+        }
+        .task { if homeStress == nil { homeStress = await AllostasisEngine.compute() } }
+    }
+
+    private func listRow(_ icon: String, _ tint: Color, _ title: String, _ trailing: String? = nil) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon).font(.pulse(size: 15, weight: .semibold)).foregroundColor(tint)
+                .frame(width: 34, height: 34).background(RoundedRectangle(cornerRadius: 10).fill(tint.opacity(0.14)))
+            Text(verbatim: title).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+            Spacer()
+            if let trailing { Text(verbatim: trailing).font(.pulse(size: 14)).foregroundColor(Pulse.textTertiary) }
+            Image(systemName: "chevron.right").font(.pulse(size: 12, weight: .semibold)).foregroundColor(Pulse.textTertiary)
+        }
+        .frame(minHeight: 52).contentShape(Rectangle())
+    }
+
+    /// Virtual məşqçi · Günün sonu · Niyə bunlar · Daha çox (brief rows 17, 19, 8, 20).
+    var homeList: some View {
+        VStack(spacing: 0) {
+            Button { showAskPaya = true } label: { listRow("sparkles", Pulse.ai, Tr.t("Virtual coach")) }.buttonStyle(.plain)
+            Divider().overlay(Color.white.opacity(0.06))
+            Button { showEndOfDay = true } label: { listRow("moon.fill", Pulse.ai, Tr.t("End of day"), "21:00") }.buttonStyle(.plain)
+            Divider().overlay(Color.white.opacity(0.06))
+            Button { showKnowsYou = true } label: { listRow("info.circle", Pulse.textSecondary, Tr.t("Why these")) }.buttonStyle(.plain)
+            Divider().overlay(Color.white.opacity(0.06))
+            Menu {
+                Button { showMorningBrief = true } label: { Label(Tr.t("Start your day"), systemImage: "sunrise") }
+                Button { showWeeklyReview = true } label: { Label(Tr.t("Week review"), systemImage: "calendar") }
+                Button { showHealthJourney = true } label: { Label(Tr.t("Sleep and lifestyle"), systemImage: "bed.double") }
+                Button { showTrainingCalendar = true } label: { Label(Tr.t("Training calendar"), systemImage: "calendar.badge.clock") }
+                Button { selectedTab = 4 } label: { Label(Tr.t("Trends"), systemImage: "chart.line.uptrend.xyaxis") }
+            } label: { listRow("plus", Pulse.textSecondary, Tr.t("More")) }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 4)
+        .background(RoundedRectangle(cornerRadius: 20).fill(Pulse.surfaceFallback))
+        .sheet(isPresented: $showEndOfDay) {
+            let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
+            VStack(spacing: 14) {
+                AdaptiveWindDownCard(tomorrowTrains: adaptiveProfile.days.contains(Calendar.current.component(.weekday, from: tomorrow)))
+                Spacer()
+            }
+            .padding(20)
+            .background(Pulse.canvasFallback.ignoresSafeArea())
+            .presentationDetents([.medium])
+        }
+    }
+}
