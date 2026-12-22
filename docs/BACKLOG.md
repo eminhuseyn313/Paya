@@ -713,3 +713,10 @@ BUILT, never compiled, never seen on a phone. Added to the existing one-field sh
 - Tiles: Son (full recent list, one tap logs) · Barkod · Etiket · Kalori, moved above the food grid.
 - Bu gün at the bottom: "N yemək · kkal", rows name · meal · time · Z, kkal, ••• Bax / Yenidən qeyd et / Sil.
 NOT BUILT: per-item stepper with bin at the lowest amount; "+N q zülal" toast text (today's toast says kkal).
+
+## Round 58 (22 Dec night): Mən hub = Bento B
+BUILT, never compiled, never seen on a phone:
+- Wide coach tile: Hazırlıq ring (same score as Əsas), today's line from the same call, "Məşq haqqında soruş" → Virtual məşqçi.
+- Ring tiles: Proqram (this week N / plan → Zal yol xəritəsi) and Mənim yolum (finished workouts, ring to the next stage 10/25/50/75/100/150).
+- Profil tile shows the kcal · protein targets (same as Qidalanma); Cihazlar (heart-rate strap); Paya səni necə tanıyır; Ayarlar (unit). Every tile opens the page it opened before.
+NOT BUILT: the inner pages' Bento look (Profil, Cihazlar, Ayarlar keep their current layout).
