@@ -599,3 +599,9 @@ BUILT, parse-checked only (never compiled, never seen on a phone):
 - The 6 empty card ids (6, 17, 29, 31, 40, 43) did not exist in code; I rebuilt six single-number cards under those ids (rest between sets, longest streak, resting heart rate, water, steps this week, calories). If the old six were different cards, tell me which.
 - TRIMP/ACWR: plain wording on screen (Effort, Heart-rate workload, "Training jumped well above your usual"). Glossary term is now "Effort score". Internal names stay.
 STILL OPEN: 4 body images (docs/H3_ASSETS.md); MoveKit stays a disabled stub; weight check 1RM-jump>50% rule; Z-Anatomy/3D model decision.
+
+## Owner decisions (Dec 22, relayed)
+- No second profile: each person has their own Paya account. The profile switcher stays in code for now, nothing new is built for it.
+- Paya publishes under Emin's own name, not REMITON LTD.
+- No MoveKit for now (stub stays disabled).
+- Everyone gets Pro for now. NOT yet changed in code: PurchaseManager/paywall still gate features. Needs a go from Emin before I switch it.
