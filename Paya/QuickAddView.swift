@@ -62,6 +62,11 @@ struct QuickAddView: View {
     @State private var rewriting = false
     @State private var barcodeBusy = false
     @State private var onlineAsked = ""
+    // Yemək qeydi A
+    @State private var slot: String = NutritionViewModel.mealSlot()
+    @State private var showLegend = false
+    @State private var showRecent = false
+    @State private var detailMeal: MealLog? = nil
 
     // MARK: Derived
 
@@ -86,7 +91,9 @@ struct QuickAddView: View {
                 ScrollView {
                     VStack(spacing: 18) {
                         if let notice { noticeCard(notice) }
+                        proteinHeader
                         heroField
+                        slotPicker
                         if trimmed.isEmpty { emptyContent } else { typedContent }
                     }
                     .padding(.horizontal, 16)
@@ -131,7 +138,10 @@ struct QuickAddView: View {
             if !initialText.isEmpty && text.isEmpty { text = initialText }
             reloadShortcuts()
         }
-        .onDisappear { speech.stop() }
+        .onDisappear { speech.stop(); NutritionViewModel.slotOverride = nil }
+        .onChange(of: slot) { _, v in NutritionViewModel.slotOverride = v }
+        .sheet(isPresented: $showRecent) { recentSheet }
+        .sheet(item: $detailMeal) { MealNutrientDetailView(meal: $0) }
         .onChange(of: text) { _, _ in
             aiItems = []
             onlineAsked = ""
@@ -186,6 +196,16 @@ struct QuickAddView: View {
                         .background(speech.isRecording ? Pulse.nutrition : Pulse.nutrition.opacity(0.15), in: Circle())
                 }
                 .accessibilityLabel(Tr.t("Say it"))
+                if FeatureFlags.externalAI {
+                    Button { fieldFocused = false; openAIPhoto() } label: {
+                        Image(systemName: "camera")
+                            .font(.pulse(size: 18, weight: .semibold))
+                            .foregroundColor(Pulse.nutrition)
+                            .frame(width: 44, height: 44)
+                            .background(Pulse.nutrition.opacity(0.15), in: Circle())
+                    }
+                    .accessibilityLabel(Tr.t("Take a photo"))
+                }
             }
             .padding(.horizontal, 12)
             .background(Pulse.surfaceElevatedFallback, in: RoundedRectangle(cornerRadius: 18))
@@ -208,8 +228,9 @@ struct QuickAddView: View {
         VStack(spacing: 18) {
             if !memory.isEmpty { againSection }
             if yesterdayCount > 0 || !savedMeals.isEmpty { shortcutsSection }
-            gridSection
             moreWaysSection
+            gridSection
+            todayMealsSection
         }
     }
 
@@ -349,7 +370,9 @@ struct QuickAddView: View {
     private var moreWaysSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             sectionTitle(Tr.t("More ways"), icon: "plus.circle")
+            // Yemək qeydi A: 4 equal tiles Son · Barkod · Etiket · Kalori.
             HStack(spacing: 8) {
+                wayButton(Tr.t("Recent"), icon: "clock.arrow.circlepath") { showRecent = true }
                 wayButton(Tr.t("Scan barcode"), icon: "barcode.viewfinder") { route = .scanner }
                 wayButton(Tr.t("Scan label"), icon: "doc.text.viewfinder") { showLabelScanner = true }
                 wayButton(Tr.t("Just calories"), icon: "flame") { route = .calories("") }
@@ -379,6 +402,134 @@ struct QuickAddView: View {
             .background(Pulse.surfaceElevatedFallback, in: RoundedRectangle(cornerRadius: 14))
         }
         .buttonStyle(PulsePress())
+    }
+
+    // MARK: Yemək qeydi A pieces
+
+    /// "Zülal 39 / 160 q" + protein ring (%). Tap shows the Z · Y · K legend.
+    private var proteinHeader: some View {
+        let eaten = vm.todaysLog?.totalProtein ?? 0
+        let goalRaw = vm.todaysLog?.proteinTarget ?? 0
+        let goal = goalRaw > 0 ? goalRaw : appState.profile.proteinTargetG
+        let pct = goal > 0 ? min(1, eaten / goal) : 0
+        return Button { withAnimation(.easeInOut(duration: 0.2)) { showLegend.toggle() } } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(verbatim: Tr.f("Protein %lld / %lld g", Int(eaten.rounded()), Int(goal.rounded())))
+                        .font(.pulse(size: 15, weight: .semibold)).monospacedDigit().foregroundColor(Pulse.textPrimary)
+                    Spacer()
+                    ZStack {
+                        Circle().stroke(Color.white.opacity(0.08), lineWidth: 5)
+                        Circle().trim(from: 0, to: pct).stroke(Pulse.nutrition, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        Text(verbatim: "\(Int((pct * 100).rounded()))%").font(.pulse(size: 13, weight: .bold)).monospacedDigit()
+                            .foregroundColor(Pulse.textPrimary)
+                    }
+                    .frame(width: 44, height: 44)
+                }
+                if showLegend {
+                    Text(Tr.t("P = Protein · F = Fat · C = Carbs")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Səhər · Günorta · Axşam · Gecə: which meal the food goes to.
+    private var slotPicker: some View {
+        Picker("", selection: $slot) {
+            Text(Tr.t("Morning")).tag("Breakfast")
+            Text(Tr.t("Midday")).tag("Lunch")
+            Text(Tr.t("Evening")).tag("Dinner")
+            Text(Tr.t("Night")).tag("Snack")
+        }
+        .pickerStyle(.segmented)
+        .onAppear { NutritionViewModel.slotOverride = slot }
+    }
+
+    /// Z · Y · K with colour bars for the foods in the field.
+    private func macroBars(_ n: FoodNutrients) -> some View {
+        let p = n.protein * 4, c = n.carbs * 4, f = n.fat * 9
+        let sum = max(1, p + c + f)
+        return VStack(alignment: .leading, spacing: 6) {
+            GeometryReader { geo in
+                HStack(spacing: 2) {
+                    Rectangle().fill(Pulse.nutrition).frame(width: geo.size.width * p / sum)
+                    Rectangle().fill(Color(hex: "FBBF24")).frame(width: geo.size.width * f / sum)
+                    Rectangle().fill(Color(hex: "60A5FA")).frame(width: geo.size.width * c / sum)
+                }
+                .clipShape(Capsule())
+            }
+            .frame(height: 8)
+            Text(verbatim: "\(Tr.t("P")) \(Int(n.protein.rounded())) · \(Tr.t("F")) \(Int(n.fat.rounded())) · \(Tr.t("C")) \(Int(n.carbs.rounded())) \(Tr.t("g"))")
+                .font(.pulse(size: 13)).monospacedDigit().foregroundColor(Pulse.textSecondary)
+        }
+    }
+
+    /// Bu gün: "N yemək · kkal", rows with name · slot · time · Z, kkal and ••• (Bax / Yenidən qeyd et / Sil).
+    @ViewBuilder
+    private var todayMealsSection: some View {
+        let meals = vm.meals.sorted { $0.loggedAt > $1.loggedAt }
+        if !meals.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(Tr.t("Today")).font(.pulse(size: 15, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                    Spacer()
+                    Text(verbatim: Tr.f("%lld meals", meals.count) + " · " + Tr.f("%lld kcal", Int(meals.reduce(0) { $0 + $1.calories }.rounded())))
+                        .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                }
+                ForEach(meals) { m in
+                    HStack(spacing: 8) {
+                        Button { detailMeal = m } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: m.food).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary).lineLimit(1)
+                                Text(verbatim: "\(Tr.t(m.name)) · \(m.loggedAt.clock24) · \(Tr.t("P")) \(Int(m.protein)) \(Tr.t("g"))")
+                                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        Text(verbatim: "\(Int(m.calories))").font(.pulse(size: 15, weight: .bold)).monospacedDigit().foregroundColor(Pulse.textPrimary)
+                        Menu {
+                            Button { detailMeal = m } label: { Label(Tr.t("View"), systemImage: "eye") }
+                            Button { vm.logMealFromRecent(m, context: modelContext) } label: { Label(Tr.t("Log again"), systemImage: "arrow.counterclockwise") }
+                            Button(role: .destructive) { vm.deleteMeal(m, context: modelContext) } label: { Label(Tr.t("Delete"), systemImage: "trash") }
+                        } label: {
+                            Image(systemName: "ellipsis").foregroundColor(Pulse.textTertiary).frame(width: 44, height: 44)
+                        }
+                    }
+                    .frame(minHeight: 52)
+                }
+            }
+            .padding(.horizontal, 14).padding(.vertical, 8)
+            .background(Pulse.surfaceFallback, in: RoundedRectangle(cornerRadius: 18))
+        }
+    }
+
+    /// "Son": every remembered food, one tap logs it.
+    private var recentSheet: some View {
+        NavigationStack {
+            List(FoodMemoryStore.ranked(limit: 40)) { entry in
+                Button { logRemembered(entry); showRecent = false } label: {
+                    HStack(spacing: 10) {
+                        Text(verbatim: entry.emoji).font(.pulse(size: 24))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: Tr.t(entry.name)).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                            Text(verbatim: "\(entry.amountText) · " + Tr.f("%lld kcal", Int(entry.nutrients.kcal.rounded())))
+                                .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                        }
+                        Spacer()
+                        Image(systemName: "plus.circle.fill").foregroundColor(Pulse.nutrition)
+                    }
+                    .frame(minHeight: 48)
+                }
+            }
+            .navigationTitle(Tr.t("Recent"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(Tr.t("Done")) { showRecent = false } } }
+        }
     }
 
     // MARK: Typed state
@@ -422,6 +573,7 @@ struct QuickAddView: View {
                         .font(.pulse(size: 15, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                 }
+                macroBars(total)
                 Button { saveAsMyMeal() } label: {
                     Label(Tr.t("Save as my meal"), systemImage: "star")
                         .font(.pulse(size: 14, weight: .semibold))

@@ -113432,6 +113432,28 @@
           }
         }
       }
+    },
+    "Protein %lld / %lld g" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zülal %1$lld / %2$lld q"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein %1$lld / %2$lld g"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Белок %1$lld / %2$lld г"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

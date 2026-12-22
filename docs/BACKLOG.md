@@ -703,3 +703,13 @@ BUILT, never compiled, never seen on a phone. Opens when you tap an exercise on 
 - 3 tiles: Əvəz et (alternatives, today only), Bu gün keç (refused if sets are logged), Kitabxana.
 - Chart 1TM / Çəki / Həcm with the best point gold; records 1TM / Ən ağır / Ən çox həcm with dates; last 3 sessions + "Hamısı · N". History uses the same normalized name as the prefill, typos left out.
 NOT BUILT on Hərəkət A: favourite star, Məlumat block with sources, Qeyd editor, sticky "Bu hərəkətlə başla", stall reasons sheet.
+
+## Round 57 (22 Dec night): Yemək qeydi A (the "Add food" sheet)
+BUILT, never compiled, never seen on a phone. Added to the existing one-field sheet (nothing removed):
+- Top: "Zülal X / Y q" (whole numbers) + protein ring with %; tap shows the Z · Y · K legend.
+- Camera inside the field next to the mic (only where the app's photo estimate is on, as today).
+- Səhər / Günorta / Axşam / Gecə segment; every food logged from this sheet goes to the picked meal.
+- Total card: Z · Y · K colour bar with grams.
+- Tiles: Son (full recent list, one tap logs) · Barkod · Etiket · Kalori, moved above the food grid.
+- Bu gün at the bottom: "N yemək · kkal", rows name · meal · time · Z, kkal, ••• Bax / Yenidən qeyd et / Sil.
+NOT BUILT: per-item stepper with bin at the lowest amount; "+N q zülal" toast text (today's toast says kkal).

@@ -136,8 +136,12 @@ enum FoodMemoryStore {
 extension NutritionViewModel {
 
     /// English slot name by time of day. Same words the rest of the app already stores.
+    /// Yemək qeydi A: the slot the person picked (Səhər / Günorta / Axşam / Gecə). nil = by the clock.
+    static var slotOverride: String? = nil
+
     static func mealSlot(hour: Int = Calendar.current.component(.hour, from: Date())) -> String {
-        hour < 11 ? "Breakfast" : (hour < 16 ? "Lunch" : (hour < 21 ? "Dinner" : "Snack"))
+        if let o = slotOverride { return o }
+        return hour < 11 ? "Breakfast" : (hour < 16 ? "Lunch" : (hour < 21 ? "Dinner" : "Snack"))
     }
 
     /// Writes one MealLog with protein, calories, fat, carbs and fibre (the older paths dropped fat and carbs).
