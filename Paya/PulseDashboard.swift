@@ -1167,7 +1167,7 @@ struct PulseDashboardView: View {
                 let dayStart = streakCalendar.startOfDay(for: day)
                 let isToday = streakCalendar.isDateInToday(day)
                 let isFuture = day > Date()
-                let trained = completed.contains(where: { streakCalendar.isDate($0.date, inSameDayAs: dayStart) })
+                let trained = completed.contains(where: { GymWeek.isGym($0) && streakCalendar.isDate($0.date, inSameDayAs: dayStart) })
                 statuses.append(WeekDayStatus(id: i, label: dayLabels[i], trained: trained, isToday: isToday, isFuture: isFuture && !isToday))
             }
             weekDayStatuses = statuses
@@ -1176,7 +1176,7 @@ struct PulseDashboardView: View {
             // workout days. Rest days never break it. The current week counts
             // once its goal is hit, and never breaks the streak before then.
             let planned = max(1, viewModel.thisWeekPossibleSessions)
-            let weeks = WeekStreak.compute(dates: completed.map { $0.date }, planned: planned, calendar: streakCalendar)
+            let weeks = GymWeek.streak(completed, planned: planned)
             weeklyStreak = weeks
         }
     }

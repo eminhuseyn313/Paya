@@ -74,8 +74,13 @@ enum MuscleWork {
     /// Weighted completed sets per region.
     static func sets(for session: TrainingSession) -> Weights {
         var out: Weights = [:]
+        // Sets ticked as done count. A finished session whose sets were never ticked (quick log,
+        // imported, edited later) still counts its sets with reps, so the body map is not empty.
+        let anyTicked = session.exercises.contains { $0.sets.contains(where: \.isCompleted) }
         for log in session.exercises {
-            let done = Double(log.sets.filter(\.isCompleted).count)
+            let work = log.sets.filter { !$0.isWarmUp }
+            let ticked = work.filter(\.isCompleted).count
+            let done = Double(ticked > 0 || anyTicked || !session.isCompleted ? ticked : work.filter { $0.reps > 0 }.count)
             guard done > 0 else { continue }
             for (region, weight) in weights(name: log.exerciseName, muscleGroup: log.muscleGroup) {
                 out[region, default: 0] += done * weight

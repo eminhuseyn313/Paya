@@ -116,7 +116,7 @@ struct DynamicWarmUpCard: View {
                         HStack(spacing: 3) {
                             Image(systemName: "clock")
                                 .font(.pulse(.caption))
-                            Text("~\(estimatedMinutes) min")
+                            Text(verbatim: Tr.f("~%lld min", estimatedMinutes))
                                 .font(.pulse(size: 13, weight: .bold))
                         }
                         .foregroundColor(Pulse.positive)

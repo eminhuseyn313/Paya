@@ -29,7 +29,7 @@ struct SmartWarmUpCard: View {
                         Text("Smart Warm-Up")
                             .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
-                        Text("\(warmupSets.count) sets · ~\(estimatedMinutes) min")
+                        Text(verbatim: Tr.f("%lld sets · ~%lld min", warmupSets.count, estimatedMinutes))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                     }

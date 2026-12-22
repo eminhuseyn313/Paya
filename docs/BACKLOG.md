@@ -624,3 +624,13 @@ BUILT, parse-checked only (never compiled, never seen on a phone):
 - Home Water ring: one tap adds 250 ml again (with the usual haptic). The water detail sheet is still there: long press the ring (or VoiceOver action "Details").
 - Paya Pro: everyone is Pro for now (`PurchaseManager.everyoneIsPro = true`). Paywall, StoreKit and Settings code kept; set the flag to false to turn it back on.
 - MoveKit: not bought, stub unchanged.
+
+## Round 49 (22 Dec evening): fixes from Emin's 9 screenshots
+BUILT, parse-checked only (never compiled, never seen on a phone):
+- One week count everywhere (GymWeek): Home "N / 3", Home day strip, Məşq "Bu həftə" strip and İrəliləyiş week ring now use the same rule (finished gym sessions, Monday-start week). Before: 1/3, 2/3 and 3/3 for the same week.
+- One streak everywhere: İrəliləyiş "10w Seriya" now uses the same week streak as Home ("N həftəlik seriya"), label "Həftəlik seriya".
+- Home body numbers: week sets use the same week and gym sessions; finished sessions whose sets were never ticked still count their sets with reps (warm-ups never count). Before: every muscle showed 0.
+- Home body chips moved apart (front delts, biceps, triceps) so they don't overlap.
+- English left on screens: "Paya is learning", "160 g protein left today", "Tap to log your weight", "%lld steps", "sets · ~min", "· 8 min", "~5 min" now in Azerbaijani (and tr/ru).
+NOT FIXED (needs Emin's OK, would remove or merge something): two protein cards on Home (both open food); three add-food buttons on Qidalanma; long "Niyə bunu görürəm?" lines.
+CHECKED, not a code bug as far as the code shows: "Cəmi -2.0 kg" is first vs last weight log; "Son məşq: Bu gün" with a rest verdict can both be true.

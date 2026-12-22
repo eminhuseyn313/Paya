@@ -53,7 +53,7 @@ struct WarmupCard: View {
                             Text("Warm-up")
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundColor(Pulse.textPrimary)
-                            Text("· \(routine.totalMinutes) min")
+                            Text(verbatim: Tr.f("· %lld min", routine.totalMinutes))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }

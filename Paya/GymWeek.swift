@@ -22,6 +22,20 @@ enum GymWeek {
         s.isCompleted && (s.sourceRaw != "appleFitness" || s.sessionType == "Strength")
     }
 
+    /// Start-of-day dates of this week's workout days (same rule as `dayCount`).
+    static func trainedDays(_ sessions: [TrainingSession], weekOf date: Date = .now) -> Set<Date> {
+        let from = start(of: date)
+        let to = calendar.date(byAdding: .day, value: 7, to: from) ?? .distantFuture
+        return Set(sessions.filter { isGym($0) && $0.date >= from && $0.date < to }
+            .map { calendar.startOfDay(for: $0.date) })
+    }
+
+    /// Week streak, the one number called "seriya" everywhere (Home, Məşq, İrəliləyiş, cards):
+    /// consecutive weeks (Monday start) that reached the planned number of workout days.
+    static func streak(_ sessions: [TrainingSession], planned: Int, now: Date = .now) -> Int {
+        WeekStreak.compute(dates: sessions.filter(isGym).map(\.date), planned: planned, calendar: calendar, now: now)
+    }
+
     static func dayCount(_ sessions: [TrainingSession], weekOf date: Date = .now) -> Int {
         let from = start(of: date)
         let to = calendar.date(byAdding: .day, value: 7, to: from) ?? .distantFuture

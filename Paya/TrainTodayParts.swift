@@ -14,7 +14,7 @@ struct TrainWeekStrip: View {
     @State private var trainedDays = Set<Int>()   // Calendar weekday numbers trained this week
 
     private var cal: Calendar { Calendar.current }
-    private var weekStart: Date { cal.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date() }
+    private var weekStart: Date { GymWeek.start() }
     private var todayWeekday: Int { cal.component(.weekday, from: Date()) }
 
     private var plannedWeekdays: Set<Int> { Set(days.map { $0.weekday }.filter { $0 > 0 }) }
@@ -106,7 +106,8 @@ struct TrainWeekStrip: View {
         let start = weekStart
         let descriptor = FetchDescriptor<TrainingSession>(predicate: #Predicate { $0.date >= start })
         let sessions = (try? modelContext.fetch(descriptor)) ?? []
-        trainedDays = Set(sessions.filter { $0.isCompleted }.map { cal.component(.weekday, from: $0.date) })
+        // Same rule as Home and İrəliləyiş (GymWeek): completed gym sessions, Monday-start week.
+        trainedDays = Set(GymWeek.trainedDays(sessions).map { cal.component(.weekday, from: $0) })
     }
 }
 

@@ -23,9 +23,9 @@ struct HomeBodyHero: View {
     private let goodLow = 10.0, goodHigh = 20.0
 
     private var weekSets: [BodyRegion: Double] {
-        let start = Calendar.current.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now
+        let start = GymWeek.start()   // same Monday-start week as every other screen
         var out: [BodyRegion: Double] = [:]
-        for s in sessions where s.date >= start {
+        for s in sessions where s.date >= start && GymWeek.isGym(s) {
             for (r, v) in MuscleWork.sets(for: s) { out[r, default: 0] += v }
         }
         return out
@@ -115,18 +115,18 @@ struct HomeBodyHero: View {
     private func ownChipSpot(_ r: BodyRegion, front: Bool) -> CGPoint? {
         if front {
             switch r {
-            case .chest: return CGPoint(x: 282, y: 287)
-            case .frontDelts: return CGPoint(x: 166, y: 268)
-            case .biceps: return CGPoint(x: 167, y: 358)
-            case .abs: return CGPoint(x: 282, y: 410)
+            case .chest: return CGPoint(x: 282, y: 282)
+            case .frontDelts: return CGPoint(x: 150, y: 250)
+            case .biceps: return CGPoint(x: 158, y: 372)
+            case .abs: return CGPoint(x: 282, y: 420)
             case .quads: return CGPoint(x: 234, y: 687)
             default: return nil
             }
         } else {
             switch r {
             case .back: return CGPoint(x: 282, y: 330)
-            case .rearDelts: return CGPoint(x: 176, y: 268)
-            case .triceps: return CGPoint(x: 166, y: 352)
+            case .rearDelts: return CGPoint(x: 158, y: 252)
+            case .triceps: return CGPoint(x: 156, y: 362)
             case .lowerBack: return CGPoint(x: 283, y: 418)
             case .glutes: return CGPoint(x: 282, y: 510)
             case .hamstrings: return CGPoint(x: 240, y: 640)

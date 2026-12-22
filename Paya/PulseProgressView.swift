@@ -394,9 +394,10 @@ struct PulseProgressView: View {
         let cal = Calendar.current
         let days = TrainingDayStore.allSnapshots(context: modelContext)
         let goal = max(days.count, 1)
-        let weekStart = cal.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
-        let thisWeek = viewModel.allSessions.filter { $0.date >= weekStart }
-        let done = min(thisWeek.count, goal)
+        let weekStart = GymWeek.start()
+        let thisWeek = viewModel.allSessions.filter { GymWeek.isGym($0) && $0.date >= weekStart }
+        // Same count as Home and Məşq: workout days this week (GymWeek).
+        let done = min(GymWeek.dayCount(viewModel.allSessions), goal)
         let doneCodes = Set(thisWeek.map { $0.sessionType })
         let next = days.first { !doneCodes.contains($0.code) }
         let progress = Double(done) / Double(goal)
@@ -460,11 +461,12 @@ struct PulseProgressView: View {
                     delta: h.map { deltaCount($0.sessionsNow, $0.sessionsBefore) },
                     color: Pulse.energy
                 )
+                // One streak everywhere (GymWeek.streak), same number as Home's "N həftəlik seriya".
                 journeyStat(
-                    value: "\(viewModel.currentStreak)w",
-                    label: Tr.t("Streak"),
+                    value: "\(weekStreak)",
+                    label: Tr.t("Week streak"),
                     delta: nil,
-                    color: viewModel.currentStreak > 0 ? Pulse.positive : Pulse.textTertiary
+                    color: weekStreak > 0 ? Pulse.positive : Pulse.textTertiary
                 )
                 journeyStat(
                     value: compactVolume(h?.volumeNow ?? 0),
@@ -934,5 +936,13 @@ struct PulseProgressView: View {
         paneHeader("Patterns", "What Paya noticed in your data (hints, not proof)")
         GymBrainSummaryCard(sessionCount: viewModel.allSessions.count)
         CorrelationInsightsCard()
+    }
+}
+
+
+extension PulseProgressView {
+    /// Weeks in a row that reached the planned number of workout days (same as Home).
+    var weekStreak: Int {
+        GymWeek.streak(viewModel.allSessions, planned: max(1, TrainingDayStore.allSnapshots(context: modelContext).count))
     }
 }
