@@ -40,6 +40,37 @@ enum ShareCardsWave6 {
              value: { $0.v($0.proteinG ?? 0) }, unit: "g", progress: { min(1, ($0.proteinG ?? 0) / max(1, $0.proteinTargetG ?? 150)) }, tint: SC.coral),
     ] }
 
+    /// The six ids that were empty in the old list (6, 17, 29, 31, 40, 43), rebuilt in the S1 look:
+    /// one number, one picture, dark or light. Each only shows when Paya has the number.
+    static var gapCards: [ShareCardSpec] {
+        func spec(_ id: String, _ st: Stat, layout: Int, need: ShareCardNeed, extra: @escaping (ShareCardData) -> Bool) -> ShareCardSpec {
+            var sp = ShareCardSpec(id: id, name: st.title, wave: 6, needs: [need]) { style, d, _ in card(st, layout, style, d) }
+            sp.extra = extra
+            return sp
+        }
+        return [
+            spec("6", Stat(key: "rest", title: Tr.t("Rest between sets"), emoji: "⏳", need: .workout,
+                           value: { $0.n("\(Int($0.restRatio ?? 0))") }, unit: Tr.t("seconds"), progress: { min(1, ($0.restRatio ?? 0) / 180) }, tint: SC.z12),
+                 layout: 0, need: .workout, extra: { ($0.restRatio ?? 0) > 0 }),
+            spec("17", Stat(key: "longest", title: Tr.t("Longest streak"), emoji: "🔥", need: .lifetime,
+                            value: { $0.n("\($0.longestRunDays)") }, unit: Tr.t("days"), progress: { min(1, Double($0.longestRunDays) / 30) }, tint: SC.coral),
+                 layout: 4, need: .lifetime, extra: { $0.longestRunDays > 0 }),
+            spec("29", Stat(key: "rhr", title: Tr.t("Resting heart rate"), emoji: "❤️", need: .sleep,
+                            value: { $0.v($0.restingHR ?? 0) }, unit: "bpm", progress: { 1 - min(1, max(0, (($0.restingHR ?? 60) - 40) / 60)) }, tint: SC.z5),
+                 layout: 1, need: .sleep, extra: { ($0.restingHR ?? 0) > 0 }),
+            spec("31", Stat(key: "water", title: Tr.t("Water"), emoji: "💧", need: .food,
+                            value: { $0.n(String(format: "%.1f", Double($0.waterMl ?? 0) / 1000)) }, unit: Tr.t("litres"),
+                            progress: { min(1, Double($0.waterMl ?? 0) / Double(max(1, $0.waterTargetMl ?? 2500))) }, tint: SC.z12),
+                 layout: 2, need: .food, extra: { ($0.waterMl ?? 0) > 0 }),
+            spec("40", Stat(key: "weeksteps", title: Tr.t("Steps this week"), emoji: "👟", need: .steps,
+                            value: { $0.n("\($0.weekSteps ?? 0)") }, unit: "", progress: { min(1, Double($0.weekSteps ?? 0) / 70000) }, tint: SC.z3),
+                 layout: 5, need: .steps, extra: { ($0.weekSteps ?? 0) > 0 }),
+            spec("43", Stat(key: "kcal", title: Tr.t("Calories"), emoji: "🍽️", need: .food,
+                            value: { $0.v($0.calories ?? 0) }, unit: "kcal", progress: { min(1, ($0.calories ?? 0) / 2500) }, tint: SC.z4),
+                 layout: 8, need: .food, extra: { ($0.calories ?? 0) > 0 }),
+        ]
+    }
+
     static let layoutNames = ["Big", "Ring", "Bar", "Receipt", "Badge", "Poster", "Stripes", "Stamp", "Split", "Minimal"]
 
     static var cards: [ShareCardSpec] {
@@ -51,7 +82,7 @@ enum ShareCardsWave6 {
                 })
             }
         }
-        return out
+        return out + gapCards
     }
 
     private static func card(_ st: Stat, _ layout: Int, _ style: ShareCardStyle, _ d: ShareCardData) -> AnyView {

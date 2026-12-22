@@ -590,3 +590,12 @@ BUILT, parse-checked only (never compiled, never seen on a phone):
 - 44 pt: 35 small icon buttons now have a 44x44 tap area (scripted). NOT all: the rest of the ~128 small frames are decorative badges or non-Button taps and need a manual pass.
 - MoveKit: stub only (MoveKitStub.swift, disabled), waiting for the owner's decision on the paid pack.
 PLACEHOLDERS / NOT DONE: 4 body images (docs/H3_ASSETS.md); 6 missing cards from the old list; RingDetailSheet only wired to Steps (other cards keep their own sheets); Məşq C is the chips only, not a new list layout; weight check 1RM-jump>50% rule; ~15 TRIMP/ACWR strings.
+
+## Round 45 (finishing the half-done items from Round 44)
+BUILT, parse-checked only (never compiled, never seen on a phone):
+- Məşq C: the pre-workout exercise list rows are new (number, name + plan line, "Last time" result on the right, 64 pt rows). Muscle chips stay.
+- Rings: all five Home rings (Məşq, Bərpa, Zülal, Su, Addım) open RingDetailSheet first; the hero button then does the action (Water adds 250 ml only from the button now, no accidental tap).
+- 44 pt: 61 more buttons (inside the label, so the hit area really grows). With the earlier 35 that is about 96. Buttons with a custom ButtonStyle or label-less forms may still be small.
+- The 6 empty card ids (6, 17, 29, 31, 40, 43) did not exist in code; I rebuilt six single-number cards under those ids (rest between sets, longest streak, resting heart rate, water, steps this week, calories). If the old six were different cards, tell me which.
+- TRIMP/ACWR: plain wording on screen (Effort, Heart-rate workload, "Training jumped well above your usual"). Glossary term is now "Effort score". Internal names stay.
+STILL OPEN: 4 body images (docs/H3_ASSETS.md); MoveKit stays a disabled stub; weight check 1RM-jump>50% rule; Z-Anatomy/3D model decision.

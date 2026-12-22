@@ -628,44 +628,48 @@ struct PulseSlimExerciseRow: View {
     var lastText: String? = nil
     let onTap: () -> Void
 
+    /// Məşq C list: number · name + plan line · last result on the right (the one number that matters before you start).
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 12) {
                 Text("\(number)")
-                    .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
                     .foregroundColor(color)
-                    .frame(width: 30, height: 30)
+                    .frame(width: 36, height: 36)
                     .background(color.opacity(0.15))
                     .clipShape(Circle())
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: Tr.exercise(exercise.name))
-                        .font(.pulse(size: 15, weight: .semibold))
+                        .font(.pulse(size: 16, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                         .lineLimit(1)
                     Text(verbatim: "\(exercise.sets) × \(exercise.repRange.display) · \(MuscleNames.display(exercise.muscleGroup))")
-                        .font(.pulse(.caption))
+                        .font(.pulse(size: 13))
                         .foregroundColor(Pulse.textSecondary)
                         .lineLimit(1)
-                    if let lastText {
-                        Text(verbatim: lastText)
-                            .font(.pulse(size: 13, weight: .semibold))
+                }
+                Spacer(minLength: 8)
+                if let lastText {
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(Tr.t("Last time"))
+                            .font(.pulse(size: 12))
                             .foregroundColor(Pulse.textTertiary)
-                            .lineLimit(1)
+                        Text(verbatim: lastText)
+                            .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                            .foregroundColor(Pulse.textPrimary)
+                            .lineLimit(1).minimumScaleFactor(0.7)
                     }
                 }
-                Spacer()
-                Image(systemName: "chevron.down")
-                    .font(.pulse(size: 13, weight: .bold))
+                Image(systemName: "chevron.right")
+                    .font(.pulse(size: 12, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
             }
             .padding(.horizontal, 14)
-            .frame(minHeight: 60)
+            .frame(minHeight: 64)
             .background(Pulse.surfaceFallback)
-            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .clipShape(RoundedRectangle(cornerRadius: 16))
             .contentShape(Rectangle())
-
-.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-}
+        }
         .buttonStyle(PulsePress())
         .accessibilityLabel(Tr.exercise(exercise.name))
     }

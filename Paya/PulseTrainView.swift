@@ -1000,7 +1000,7 @@ struct PulseTrainView: View {
                             PulseSlimExerciseRow(
                                 number: index + 1, exercise: ex, color: vm.selectedDay.color,
                                 lastText: vm.previousData(for: ex).map {
-                                    Tr.f("Last: %@", LiveFormat.setValue(weightKg: $0.weightKg, reps: $0.reps, exercise: ex, vm: vm, useLbs: appState.profile.prefersLbs))
+                                    LiveFormat.setValue(weightKg: $0.weightKg, reps: $0.reps, exercise: ex, vm: vm, useLbs: appState.profile.prefersLbs)
                                 }
                             ) {
                                 Haptics.light()
