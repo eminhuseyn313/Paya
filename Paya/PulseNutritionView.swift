@@ -554,6 +554,8 @@ struct PulseNutritionView: View {
 
     @ViewBuilder
     private var todaySection: some View {
+        NextFoodCard(vm: vm, onOpenSearch: { showQuickAdd = true })
+
         // Loading indicator
         if vm.isLookingUpBarcode {
             HStack(spacing: 12) {

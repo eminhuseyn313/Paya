@@ -72,8 +72,8 @@ struct SessionShareSheet: View {
                     if let img = (theme.flatMap { themed[$0] }) ?? images[style] {
                         Image(uiImage: img)
                             .resizable().scaledToFit()
-                            .frame(maxHeight: 460)
-                            .clipShape(RoundedRectangle(cornerRadius: 18))
+                            .frame(maxHeight: 540)
+                            .clipShape(RoundedRectangle(cornerRadius: 22))
                             .shadow(color: .black.opacity(0.35), radius: 16, y: 8)
                         ShareLink(
                             item: Image(uiImage: img),
@@ -83,9 +83,26 @@ struct SessionShareSheet: View {
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundColor(Pulse.onFill)
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
+                                .frame(minHeight: 52)
                                 .background(Pulse.hydration)
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
+                                .clipShape(RoundedRectangle(cornerRadius: 18))
+                        }
+                        // Destinations row (S1): one tap to the places people actually post.
+                        HStack(spacing: 10) {
+                            if InstagramStories.canShare {
+                                Button { InstagramStories.share(img, asSticker: false); Haptics.select() } label: {
+                                    Label(Tr.t("Instagram Stories"), systemImage: "camera")
+                                        .font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                        .frame(maxWidth: .infinity, minHeight: 48)
+                                        .background(Pulse.surfaceFallback).clipShape(RoundedRectangle(cornerRadius: 16))
+                                }
+                            }
+                            Button { InstagramStories.copy(img); Haptics.success() } label: {
+                                Label(Tr.t("Copy"), systemImage: "doc.on.doc")
+                                    .font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                    .frame(maxWidth: .infinity, minHeight: 48)
+                                    .background(Pulse.surfaceFallback).clipShape(RoundedRectangle(cornerRadius: 16))
+                            }
                         }
                     } else {
                         ProgressView().frame(height: 300)
@@ -98,6 +115,8 @@ struct SessionShareSheet: View {
             .background(Pulse.canvasFallback.ignoresSafeArea())
             .navigationTitle("Share workout")
             .navigationBarTitleDisplayMode(.inline)
+            .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } }
             }

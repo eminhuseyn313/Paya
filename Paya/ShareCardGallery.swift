@@ -52,7 +52,7 @@ struct ShareCardGallery: View {
                     Label("Surprise me", systemImage: "dice").font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: 44).background(Pulse.surfaceFallback).clipShape(RoundedRectangle(cornerRadius: 12))
                 }
-                Picker(Tr.t("Style"), selection: $style) { ForEach(ShareCardStyle.allCases) { Text(verbatim: Tr.t("Style \($0.rawValue)")).tag($0) } }
+                Picker(Tr.t("Style"), selection: $style) { ForEach(ShareCardStyle.allCases) { Text(verbatim: $0 == .a ? Tr.t("Dark") : Tr.t("Light")).tag($0) } }
                     .pickerStyle(.segmented).onChange(of: style) { _, _ in render() }
                 HStack {
                     Toggle("Hide numbers", isOn: $hide).onChange(of: hide) { _, _ in render() }

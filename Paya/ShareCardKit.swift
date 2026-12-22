@@ -196,7 +196,7 @@ enum ShareCardRegistry {
     /// Wave order follows the brief. Each wave file adds its own cards.
     static var all: [ShareCardSpec] {
         (ShareCardsWave1.cards + ShareCardsWave2.cards + ShareCardsWave3.cards
-         + ShareCardsWave3b.cards + ShareCardsWave4.cards + ShareCardsWave5.cards)
+         + ShareCardsWave3b.cards + ShareCardsWave4.cards + ShareCardsWave5.cards + ShareCardsWave6.cards)
             .sorted { ($0.wave, Int($0.id) ?? 0) < ($1.wave, Int($1.id) ?? 0) }
     }
     static func available(for d: ShareCardData) -> [ShareCardSpec] { all.filter { $0.available(d) } }
