@@ -59,26 +59,26 @@ struct HomeBodyHero: View {
         }
     }
 
-    /// Where each chip sits on the own render, in its 564 x 1008 space.
+    /// Where each chip sits on the own render, in its 564 x 1008 space (prototype H3 spots, else the muscle's centre).
     private func ownChipSpot(_ r: BodyRegion, front: Bool) -> CGPoint? {
         if front {
             switch r {
-            case .chest: return CGPoint(x: 282, y: 292)
-            case .frontDelts: return CGPoint(x: 175, y: 262)
-            case .biceps: return CGPoint(x: 166, y: 364)
-            case .abs: return CGPoint(x: 282, y: 392)
-            case .quads: return CGPoint(x: 236, y: 590)
+            case .chest: return CGPoint(x: 282, y: 287)
+            case .frontDelts: return CGPoint(x: 157, y: 257)
+            case .biceps: return CGPoint(x: 169, y: 372)
+            case .abs: return CGPoint(x: 282, y: 410)
+            case .quads: return CGPoint(x: 234, y: 687)
             default: return nil
             }
         } else {
             switch r {
-            case .back: return CGPoint(x: 282, y: 320)
-            case .rearDelts: return CGPoint(x: 177, y: 262)
-            case .triceps: return CGPoint(x: 166, y: 360)
+            case .back: return CGPoint(x: 282, y: 330)
+            case .rearDelts: return CGPoint(x: 158, y: 270)
+            case .triceps: return CGPoint(x: 186, y: 345)
             case .lowerBack: return CGPoint(x: 282, y: 430)
-            case .glutes: return CGPoint(x: 282, y: 538)
-            case .hamstrings: return CGPoint(x: 236, y: 665)
-            case .calves: return CGPoint(x: 226, y: 812)
+            case .glutes: return CGPoint(x: 282, y: 510)
+            case .hamstrings: return CGPoint(x: 240, y: 640)
+            case .calves: return CGPoint(x: 227, y: 770)
             default: return nil
             }
         }
@@ -109,8 +109,9 @@ struct HomeBodyHero: View {
         }
     }
 
-    private let figureH: CGFloat = 360
     private var ownArt: Bool { BodyArt.ownAvailable }
+    /// Prototype H3 shows the body 235 pt wide (420 pt tall); the old artwork keeps 360 pt.
+    private var figureH: CGFloat { ownArt ? 420 : 360 }
     private var figureW: CGFloat { ownArt ? figureH * BodyArt.ownSize.width / BodyArt.ownSize.height : figureH * 160 / 340 }
 
     /// Chip position in the figure's own points.
@@ -126,13 +127,26 @@ struct HomeBodyHero: View {
             ForEach(BodyRegion.allCases) { r in
                 if let spot = chipPoint(r), let t = chipText(r) {
                     Button { picked = r; Haptics.select() } label: {
-                        Text(verbatim: t)
-                            .font(.pulse(size: 12, weight: .bold, design: .rounded)).monospacedDigit()
-                            .foregroundColor(.black)
-                            .padding(.horizontal, 6).frame(minWidth: 22, minHeight: 22)
-                            .background(Capsule().fill(Color.white.opacity(0.92)))
-                            .frame(minWidth: 44, minHeight: 44)
-                            .contentShape(Rectangle())
+                        if ownArt {
+                            // Prototype H3 chip: dark pill, status-coloured border and number.
+                            let c = colors[r] ?? Self.protoGrey
+                            Text(verbatim: t)
+                                .font(.pulse(size: 13, weight: .heavy, design: .rounded)).monospacedDigit()
+                                .foregroundColor(c)
+                                .padding(.horizontal, 7).frame(minWidth: 30, minHeight: 24)
+                                .background(Capsule().fill(Color(red: 11/255, green: 14/255, blue: 20/255).opacity(0.82)))
+                                .overlay(Capsule().stroke(c, lineWidth: 1.5))
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
+                        } else {
+                            Text(verbatim: t)
+                                .font(.pulse(size: 12, weight: .bold, design: .rounded)).monospacedDigit()
+                                .foregroundColor(.black)
+                                .padding(.horizontal, 6).frame(minWidth: 22, minHeight: 22)
+                                .background(Capsule().fill(Color.white.opacity(0.92)))
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
                     }
                     .buttonStyle(.plain)
                     .position(x: spot.x, y: spot.y)
@@ -142,7 +156,18 @@ struct HomeBodyHero: View {
         .frame(width: figureW, height: figureH)
     }
 
+    // Prototype H3 palette (home-options/h2.js): çox / dincəlir, yaxşı / hazır, az, yorğun, Bu gün.
+    static let protoRed = Color(hex: "F87171"), protoGreen = Color(hex: "4ADE80"), protoGrey = Color(hex: "9AA1AE")
+    static let protoAmber = Color(hex: "FBBF24"), protoToday = Color(hex: "FF6A3D")
+
+    /// Own render: muscles under the good range are drawn softer (prototype "az").
+    private var weak: Set<BodyRegion> {
+        guard ownArt, mode == .week else { return [] }
+        return Set(BodyRegion.allCases.filter { (weekSets[$0] ?? 0) < goodLow })
+    }
+
     private var colors: [BodyRegion: Color] {
+        if ownArt { return ownColors }
         var map: [BodyRegion: Color] = [:]
         switch mode {
         case .week:
@@ -160,6 +185,26 @@ struct HomeBodyHero: View {
             var hit: [BodyRegion: Double] = [:]
             for s in today { for (r, v) in MuscleWork.sets(for: s) { hit[r, default: 0] += v } }
             for r in BodyRegion.allCases { map[r] = hit[r] != nil ? Pulse.energy : Color.white.opacity(0.18) }
+        }
+        return map
+    }
+
+    /// Same thresholds as `colors`, prototype colours. Muscles with nothing to show are left grey (not lit).
+    private var ownColors: [BodyRegion: Color] {
+        var map: [BodyRegion: Color] = [:]
+        switch mode {
+        case .week:
+            for r in BodyRegion.allCases {
+                let v = weekSets[r] ?? 0
+                map[r] = v >= goodHigh ? Self.protoRed : v >= goodLow ? Self.protoGreen : Self.protoGrey
+            }
+        case .recovery:
+            for r in BodyRegion.allCases {
+                if let p = recovery(r) { map[r] = p >= 90 ? Self.protoGreen : p >= 55 ? Self.protoAmber : Self.protoRed }
+            }
+        case .today:
+            let today = sessions.filter { Calendar.current.isDateInToday($0.date) }
+            for s in today { for (r, _) in MuscleWork.sets(for: s) { map[r] = Self.protoToday } }
         }
         return map
     }
@@ -182,7 +227,7 @@ struct HomeBodyHero: View {
             ZStack(alignment: .topTrailing) {
                 ZStack {
                     BodyFigure(isFront: front, regionColors: colors, fillOpacity: 0.85, height: figureH,
-                               onTapRegion: { r in picked = r; Haptics.select() }, art: .own)
+                               onTapRegion: { r in picked = r; Haptics.select() }, art: .own, weakRegions: weak)
                     if !BodyModel3D.isAvailable { chips }
                 }
                 .frame(maxWidth: .infinity)
@@ -214,20 +259,41 @@ struct HomeBodyHero: View {
             }
         }
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: 22).fill(Pulse.surfaceFallback))
+        .background(heroBackground)
         .sheet(item: $picked) { r in HomeMuscleSheet(region: r, sets: weekSets[r] ?? 0, recovery: recovery(r),
                                                      last: lastWorked[r], low: goodLow, high: goodHigh) }
+    }
+
+    /// Prototype H3 card: soft teal glow behind the body (homex.css .hxhero). Old look when the own render is missing.
+    @ViewBuilder private var heroBackground: some View {
+        if ownArt {
+            RoundedRectangle(cornerRadius: 26).fill(
+                EllipticalGradient(stops: [.init(color: Color(hex: "173235"), location: 0),
+                                           .init(color: Color(hex: "12161F"), location: 0.55),
+                                           .init(color: Color(hex: "0F1219"), location: 1)],
+                                   center: UnitPoint(x: 0.5, y: 0.42), startRadiusFraction: 0, endRadiusFraction: 0.6))
+        } else {
+            RoundedRectangle(cornerRadius: 22).fill(Pulse.surfaceFallback)
+        }
     }
 
     private var legend: some View {
         HStack(spacing: 14) {
             switch mode {
             case .week:
-                dot(Pulse.warning, "Little"); dot(Pulse.positive, "Good"); dot(Pulse.critical, "A lot")
+                if ownArt {
+                    dot(Self.protoRed, "A lot"); dot(Self.protoGreen, "Good"); dot(Self.protoGrey, "Little")
+                } else {
+                    dot(Pulse.warning, "Little"); dot(Pulse.positive, "Good"); dot(Pulse.critical, "A lot")
+                }
             case .recovery:
-                dot(Pulse.critical, "Resting"); dot(Pulse.warning, "Tired"); dot(Pulse.positive, "Ready")
+                if ownArt {
+                    dot(Self.protoGreen, "Ready"); dot(Self.protoAmber, "Tired"); dot(Self.protoRed, "Resting")
+                } else {
+                    dot(Pulse.critical, "Resting"); dot(Pulse.warning, "Tired"); dot(Pulse.positive, "Ready")
+                }
             case .today:
-                dot(Pulse.energy, "Worked today")
+                dot(ownArt ? Self.protoToday : Pulse.energy, "Worked today")
             }
         }
         .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)

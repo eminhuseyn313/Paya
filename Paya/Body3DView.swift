@@ -57,6 +57,8 @@ struct BodyFigure: View {
     var onTapRegion: ((BodyRegion) -> Void)? = nil
     /// Picture under the glow for the flat figure (`.own` = Emin's render, Home only).
     var art: BodyArt = .standard
+    /// Own render only: muscles drawn softer (the prototype's "az" level).
+    var weakRegions: Set<BodyRegion> = []
 
     var body: some View {
         #if canImport(SceneKit) && os(iOS)
@@ -67,11 +69,11 @@ struct BodyFigure: View {
                 .accessibilityLabel(Tr.t("3D muscle map. Drag to turn."))
         } else {
             BodyFigureView(isFront: isFront, regionColors: regionColors, fillOpacity: fillOpacity,
-                           height: height, onTapRegion: onTapRegion, art: art)
+                           height: height, onTapRegion: onTapRegion, art: art, weakRegions: weakRegions)
         }
         #else
         BodyFigureView(isFront: isFront, regionColors: regionColors, fillOpacity: fillOpacity,
-                       height: height, onTapRegion: onTapRegion, art: art)
+                       height: height, onTapRegion: onTapRegion, art: art, weakRegions: weakRegions)
         #endif
     }
 }

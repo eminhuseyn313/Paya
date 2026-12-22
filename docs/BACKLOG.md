@@ -605,3 +605,4 @@ BUILT, parse-checked only (never compiled, never seen on a phone):
 - 4 image sets added: emin-front-cut, emin-back-cut, anat-front, anat-back (docs/H3_ASSETS.md).
 - Home H3 body now shows Emin's own front/back render. Muscle glow, tap areas and number chips fitted to the photos. Falls back to the old artwork if the images are missing.
 - Other body maps unchanged (still anatomy_front/back). anat-front/back added but not wired yet.
+- Home H3 body restyled to match the approved prototype exactly (Fokus mask + colour multiply, prototype shapes, palette, chips, teal card). Muscles under range drawn softer like the prototype's "az".

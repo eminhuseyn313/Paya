@@ -7,7 +7,7 @@ All 4 image sets are now in `Paya/Assets.xcassets`:
 
 Where they are used:
 - Home (`HomeBodyHero`) shows `emin-front-cut` / `emin-back-cut` through `BodyFigure(art: .own)`.
-  The muscle glow shapes and the number chips are fitted to these two photos (564x1008 space, `ownParts` in BodyHeatmapView.swift, `ownChipSpot` in HomeBodyHero.swift).
+  Drawn like the approved H3 prototype (home-options/h2.js + musclemap.js): body grey and dimmed, worked muscles show the photo's colour through a soft mask with the status colour on top, prototype shapes and warp, prototype colours (#F87171 / #4ADE80 / #9AA1AE / #FBBF24 / #FF6A3D), dark chips with coloured border, teal glow card, body 235 pt wide.
 - If the two `emin-*` images are missing, Home falls back to the old artwork (`anatomy_front` / `anatomy_back`).
 - Every other body map (session card, share card, exercise sheet, celebration, Muscle Map Pro) still uses `anatomy_front` / `anatomy_back`. Nothing removed.
 - `anat-front` / `anat-back` are in the catalog but not shown yet (they have a grey background; meant for the Hərəkət / Canlı məşq redesign).
