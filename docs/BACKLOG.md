@@ -576,3 +576,17 @@ BUILT, parse-checked only:
 - Fokus look on every body map: body greyed and dimmed when muscles are lit, soft glow edges (BodyFigureView).
 - Qida: ring uses the one calorie target (diet plan, appState.todayCalorieTarget).
 STILL NOT BUILT (each is a multi-day screen or needs assets/data I do not have here): Məşq C list layout; Qidalanma E2 next-food card and meal clock line; İrəliləyiş C3 record history, ranges and records sheet; Hərəkət A page; kart pəncərələri A·Halqa (6 sheets); MoveKit (needs the dataset and licence decision); S1 full-screen share sheet; 100 new share cards; 44 pt tap areas on the 96 small buttons; real 3D/back render images (docs/H3_ASSETS.md).
+
+## Round 44 (final brief, fourth slice)
+BUILT, parse-checked only (never compiled, never seen on a phone):
+- İrəliləyiş C3: RecordHistoryCard (lift chips, record + gain, line, last 4 records). Derived from sessions; typos skipped by SetOutlierGuard.
+- Qida E2: NextFoodCard on top of Today (meal clock line, kcal left, the most likely food, one tap "Add again", "Add food").
+- Qida G1 smart order: already existed (FoodMemoryRanker scores time of day); kept.
+- Hərəkət A: "Your best" hero at the top of the exercise page (best set, gain, last time).
+- Məşq C: muscle chips under the day's body map, built from the day's exercises.
+- Kart pəncərələri A·Halqa: RingDetailSheet component; used for the Home Steps ring.
+- S1: share sheet is large and drag-indicator, bigger preview, destinations row (Stories, Copy; Save Image is inside the system share sheet), gallery style labels Tünd/Açıq.
+- 100 new share cards: ShareCardsWave6 = 10 numbers x 10 layouts (ids 200-299, hidden when the number is missing). "43 approved cards" were not touched.
+- 44 pt: 35 small icon buttons now have a 44x44 tap area (scripted). NOT all: the rest of the ~128 small frames are decorative badges or non-Button taps and need a manual pass.
+- MoveKit: stub only (MoveKitStub.swift, disabled), waiting for the owner's decision on the paid pack.
+PLACEHOLDERS / NOT DONE: 4 body images (docs/H3_ASSETS.md); 6 missing cards from the old list; RingDetailSheet only wired to Steps (other cards keep their own sheets); Məşq C is the chips only, not a new list layout; weight check 1RM-jump>50% rule; ~15 TRIMP/ACWR strings.

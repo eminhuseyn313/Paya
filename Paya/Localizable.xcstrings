@@ -111078,6 +111078,94 @@
           }
         }
       }
+    },
+    "Your best" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ən yaxşın"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En iyin"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твой рекорд"
+          }
+        }
+      }
+    },
+    "Last time %@ · %lld kg × %lld" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keçən dəfə %@ · %lld kq × %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçen sefer %@ · %lld kg × %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В прошлый раз %@ · %lld кг × %lld"
+          }
+        }
+      }
+    },
+    "Open Health" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağlamlığı aç"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sağlığı aç"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть «Здоровье»"
+          }
+        }
+      }
+    },
+    "A daily goal of 10 000 steps keeps recovery easy." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gündə 10 000 addım bərpanı asanlaşdırır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günde 10 000 adım toparlanmayı kolaylaştırır."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 000 шагов в день облегчают восстановление."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

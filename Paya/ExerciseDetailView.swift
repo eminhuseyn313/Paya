@@ -35,6 +35,9 @@ struct ExerciseDetailView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 16) {
 
+                    // Hərəkət A: YOUR numbers first (best set, last time, gain), then the how-to below.
+                    myNumbersHero
+
                     // Image carousel
                     ExerciseImageCarousel(
                         urls: exercise.imageURLs,
@@ -299,6 +302,33 @@ struct ExerciseDetailView: View {
         w.truncatingRemainder(dividingBy: 1) == 0
             ? String(format: "%.0f", w)
             : String(format: "%.1f", w)
+    }
+
+    @ViewBuilder
+    private var myNumbersHero: some View {
+        if let best = exerciseHistory.max(by: { $0.bestWeight < $1.bestWeight }), let last = exerciseHistory.first {
+            let oldest = exerciseHistory.last
+            let gain = oldest.map { best.bestWeight - $0.bestWeight } ?? 0
+            VStack(alignment: .leading, spacing: 10) {
+                Text(Tr.t("Your best"))
+                    .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(verbatim: "\(Int(best.bestWeight.rounded())) \(Tr.t("kg")) × \(best.bestReps)")
+                        .font(.pulse(size: 32, weight: .heavy, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                    if gain > 0.4 {
+                        Text(verbatim: "+\(Int(gain.rounded()))").font(.pulse(size: 16, weight: .bold)).foregroundColor(Pulse.positive)
+                    }
+                    Spacer()
+                }
+                Text(verbatim: Tr.f("Last time %@ · %lld kg × %lld", last.date.formatted(.dateTime.day().month(.abbreviated)),
+                                    Int(last.bestWeight.rounded()), last.bestReps))
+                    .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: 22).fill(Pulse.surfaceFallback))
+            .padding(.horizontal, 16)
+        }
     }
 
     private func loadHistory() {

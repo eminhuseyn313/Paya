@@ -34,6 +34,7 @@ struct PulseDashboardView: View {
     @State private var weightInput = ""
     @State private var showSettings = false
     @State private var showProfileSwitcher = false
+    @State private var showStepsRing = false
     @State private var showMeHub = false
     @State private var showNotifications = false
     @State private var showCheckIn = false
@@ -186,6 +187,13 @@ struct PulseDashboardView: View {
             .sheet(isPresented: $showSettings) { SettingsView() }
             .sheet(isPresented: $showProfileSwitcher) { ProfileSwitcherView() }
             .sheet(isPresented: $showMeHub) { MeHubView() }
+        .sheet(isPresented: $showStepsRing) {
+            RingDetailSheet(title: Tr.t("Steps"), icon: "figure.walk", tint: Pulse.positive,
+                            value: viewModel.appleHealthSteps.map { "\($0)" } ?? "—", unit: Tr.t("steps"),
+                            progress: Double(viewModel.appleHealthSteps ?? 0) / 10000,
+                            line: Tr.t("A daily goal of 10 000 steps keeps recovery easy."),
+                            actionTitle: Tr.t("Open Health"), action: { selectedTab = 3 })
+        }
             .sheet(isPresented: $showNotifications) {
                 if let profileId = appState.currentProfileId {
                     NotificationCenterView(profileId: profileId) { record in
@@ -372,7 +380,7 @@ struct PulseDashboardView: View {
                   }),
             .init(id: "steps", icon: "figure.walk", title: Tr.t("Steps"),
                   value: steps > 0 ? "\(Int(steps))" : "—", progress: steps / 10000,
-                  tint: Pulse.positive, action: { selectedTab = 3 })
+                  tint: Pulse.positive, action: { showStepsRing = true })
         ])
     }
 

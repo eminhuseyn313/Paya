@@ -129,7 +129,20 @@ struct TodayMuscleMap: View {
     }
 
     var body: some View {
-        MuscleMapPro(intensity: proIntensity, mode: .today, sets: proCounts, figureHeight: 150)
+        VStack(spacing: 8) {
+            MuscleMapPro(intensity: proIntensity, mode: .today, sets: proCounts, figureHeight: 150)
+            // Məşq C: chips come from THIS day's exercises (not a fixed list).
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(muscleNames, id: \.self) { n in
+                        Text(verbatim: n)
+                            .font(.pulse(size: 13, weight: .semibold)).foregroundColor(color)
+                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .background(Capsule().fill(color.opacity(0.14)))
+                    }
+                }
+            }
+        }
     }
 
     private var proCounts: [String: Int] {
