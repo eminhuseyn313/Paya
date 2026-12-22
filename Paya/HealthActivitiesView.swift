@@ -38,7 +38,9 @@ struct HealthActivitiesCard: View {
                     .foregroundColor(Pulse.textTertiary)
             }
             .payaCard(padding: 14)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
     }
 }
@@ -126,7 +128,9 @@ struct HealthActivitiesView: View {
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .payaCard(padding: 14)
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     .buttonStyle(PulsePress())
 
                     Button {
@@ -155,7 +159,9 @@ struct HealthActivitiesView: View {
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .payaCard(padding: 14)
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     .buttonStyle(PulsePress())
 
                     Spacer().frame(height: 20)

@@ -693,7 +693,9 @@ struct PulseProgressView: View {
                     .padding(.vertical, 10)
                     .frame(minHeight: 56)
                     .contentShape(Rectangle())
-                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 .buttonStyle(PulsePress(scale: 0.99))
                 if idx < panes.count - 1 {
                     Divider().background(Color.white.opacity(0.06)).padding(.leading, 58)
@@ -815,7 +817,9 @@ struct PulseProgressView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .pulseSurfaceGlow(color: Pulse.ai, padding: 14)
-                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 .buttonStyle(PulsePress())
             }
         }

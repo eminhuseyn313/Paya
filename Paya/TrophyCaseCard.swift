@@ -93,7 +93,9 @@ struct TrophyCaseCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .payaCard(padding: 14)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
         .sheet(isPresented: $showAll) {
             AchievementsSheet(earned: achievements)

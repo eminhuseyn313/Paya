@@ -49,7 +49,9 @@ struct RecoveryBanner: View {
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .padding(14)
-            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
             .buttonStyle(PulsePress())
 
             if isExpanded {

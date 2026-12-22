@@ -91,7 +91,9 @@ struct GlucoseInsightsCard: View {
                     }
                 }
                 .payaCard(padding: 14)
-            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
             .buttonStyle(PulsePress())
             .disabled(overview?.hasData != true)
             .task {

@@ -327,7 +327,9 @@ struct PulseNutritionView: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .pulseSurfaceGlow(color: Pulse.nutrition, padding: 12)
-            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
             .buttonStyle(PulsePress())
 
             Menu {

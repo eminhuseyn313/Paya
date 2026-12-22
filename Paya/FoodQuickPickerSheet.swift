@@ -58,7 +58,9 @@ struct FoodQuickPickerSheet: View {
                         .padding(.vertical, 12)
                         .background(Pulse.surfaceFallback)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     .buttonStyle(.plain)
                 }
             }

@@ -170,7 +170,9 @@ struct ProgressTabView: View {
                     .foregroundColor(Pulse.textTertiary)
             }
             .payaCard(padding: 14)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
     }
 
@@ -321,7 +323,9 @@ struct ProgressCollapsible<Content: View>: View {
                 .padding(.vertical, 10)
                 .background(Pulse.surfaceFallback)
                 .clipShape(RoundedRectangle(cornerRadius: 14))
-            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
             .buttonStyle(PulsePress())
 
             if isExpanded {

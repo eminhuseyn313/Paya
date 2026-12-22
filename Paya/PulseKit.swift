@@ -227,7 +227,9 @@ struct PulseVitalTile: View {
             }
             .pulseCard(tint: tint, radius: 22, padding: 14)
             .frame(minHeight: 44)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(title) \(value) \(unit), \(detail)")

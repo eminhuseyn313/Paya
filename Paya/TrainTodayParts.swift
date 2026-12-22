@@ -93,7 +93,9 @@ struct TrainWeekStrip: View {
             }
             .frame(maxWidth: .infinity, minHeight: 60)
             .contentShape(Rectangle())
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(.plain)
         .disabled(!planned)
         .accessibilityLabel(Text(verbatim: date.formatted(.dateTime.weekday(.wide).day())))

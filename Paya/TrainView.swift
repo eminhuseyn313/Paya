@@ -1117,7 +1117,9 @@ struct SlimExerciseRow: View {
             .background(Pulse.surfaceFallback)
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .contentShape(Rectangle())
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
         .accessibilityLabel(exercise.name)
     }

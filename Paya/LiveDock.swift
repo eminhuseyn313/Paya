@@ -575,7 +575,9 @@ struct ExerciseCounterChip: View {
             .padding(.horizontal, 10)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(.plain)
         .accessibilityLabel(Tr.f("Exercise %d of %d", index, visible.count))
         .accessibilityHint(Tr.t("Show all exercises"))
@@ -661,7 +663,9 @@ struct PulseSlimExerciseRow: View {
             .background(Pulse.surfaceFallback)
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .contentShape(Rectangle())
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
         .accessibilityLabel(Tr.exercise(exercise.name))
     }

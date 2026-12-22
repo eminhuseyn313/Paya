@@ -361,7 +361,9 @@ struct LogView: View {
                     .foregroundColor(Pulse.textSecondary)
             }
             .payaCard(padding: 14)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(.plain)
 
         // Blood pressure

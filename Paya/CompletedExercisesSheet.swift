@@ -190,7 +190,9 @@ struct LiveExercisesSheet: View {
             }
             .frame(minHeight: 48)
             .contentShape(Rectangle())
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(.plain)
         .listRowBackground(kind == .current ? color.opacity(0.10) : Pulse.surfaceFallback)
         .swipeActions(edge: .trailing, allowsFullSwipe: false) { removeButton(ex) }

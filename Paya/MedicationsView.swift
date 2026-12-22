@@ -56,7 +56,9 @@ struct MedicationsCard: View {
                     .foregroundColor(Pulse.textTertiary)
             }
             .payaCard(padding: 14)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
         .onAppear { medications = MedicationStore.active(context: modelContext) }
         .sheet(isPresented: $showFullView, onDismiss: {

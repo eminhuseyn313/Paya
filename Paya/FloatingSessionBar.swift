@@ -107,7 +107,9 @@ struct FloatingSessionBar: View {
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .shadow(color: appState.activeSessionColor.opacity(0.12), radius: 12, y: 4)
             .shadow(color: .black.opacity(0.25), radius: 8, y: 2)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress(scale: 0.98))
         .padding(.horizontal, 12)
         .transition(.move(edge: .top).combined(with: .opacity))
