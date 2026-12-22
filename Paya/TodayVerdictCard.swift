@@ -53,6 +53,25 @@ struct TodayVerdictCard: View {
         .sheet(isPresented: $showWhy) { why.presentationDetents([.medium, .large]).sheet(isPresented: $showNote) { MorningBriefView() } }
     }
 
+    private var why: some View { TodayWhySheet(showNote: $showNote) }
+}
+
+/// Hazırlıq · Niyə: score + word, the call, four signals, what changes today, the AI note. Shared by
+/// the Health hero and the Today card so both open exactly the same sheet.
+struct TodayWhySheet: View {
+    @Environment(AppState.self) private var appState
+    @Binding var showNote: Bool
+    private var call: TodayState.Call { appState.todayState.call }
+    private var tint: Color {
+        switch call {
+        case .push: return Pulse.positive
+        case .asPlanned: return Pulse.ai
+        case .easy: return Pulse.warning
+        case .rest: return Pulse.vitals
+        }
+    }
+    var body: some View { whyBody }
+
     private var recoveryWord: (String, Bool) {
         switch appState.todayState.readiness {
         case .primed?: return (Tr.t("Excellent"), true)
@@ -77,7 +96,7 @@ struct TodayVerdictCard: View {
         .frame(minHeight: 48)
     }
 
-    private var why: some View {
+    private var whyBody: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(Tr.f("Readiness %lld · %@", appState.todayState.score, appState.todayState.scoreWord)).font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
             Text(verbatim: call.sentence).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)

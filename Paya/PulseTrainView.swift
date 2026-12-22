@@ -912,8 +912,8 @@ struct PulseTrainView: View {
                     HStack(spacing: 8) {
                         let call = appState.todayState.call
                         let reasons = appState.todayState.reasons
-                        if call == .easy || call == .rest || !reasons.isEmpty {
-                            TrainChip(text: reasons.isEmpty ? call.word : Tr.f("%@ · %lld reasons", call.word, reasons.count),
+                        if call == .easy || call == .rest {
+                            TrainChip(text: Tr.f("%@ · %lld reasons", call.word, reasons.count),
                                       icon: call.icon, tint: Pulse.energyText) { showTrainWhy = true }
                         }
                         if vm.fullExerciseCountBeforeQuickMode == nil {

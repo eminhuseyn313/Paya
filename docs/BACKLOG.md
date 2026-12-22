@@ -664,3 +664,18 @@ BUILT, never compiled (no Swift compiler here), never seen on a phone:
 - Three tiles: Kalori balansı (kcal left), Qida balansı (N az / Yaxşı), Həftə zülal (7-day average) → each opens the existing card in a sheet.
 - Rows: Əlavə qidalar taken/total, Pəhriz planı, Paylaşım kartları.
 - Moved, not removed: protein + kcal rings → Zülal sheet; "Add food" button → Son tile and the ••• menu; first-meal hint → empty windows; Today's meals card → clock line (same detail, template and delete); Next food card → next-food card on the line; Drinks card → glasses card + drinks sheet; weekly protein card → Həftə zülal tile; supplements → Əlavə qidalar row; macro balance → Zülal and Qida balansı sheets.
+
+## Round 53 (22 Dec evening): Sağlamlıq = E · Rəng prototype
+BUILT, never compiled (no Swift compiler here), never seen on a phone:
+- Header "Sağlamlıq · 22 dek · •••" (Apple Health, Trend jurnalı, Mənim həftəm, Bədən ölçüləri, Sağlamlıq fəaliyyətləri, Simptom pəhrizi).
+- Hero card tinted by today's verdict (green ≥75, amber 50–74, red <50): big Hazırlıq ring with the same score and word as Əsas, "Asan gün · Niyə?" → the same Niyə sheet as the Today card (now one shared view, TodayWhySheet).
+- Three rings: Yuxu (sleep score with "6 s 5 dəq" under it → Yuxu sheet with sleep score, sleep tracker / source, stages, smart alarm, sleep debt), Bərpa (→ readiness detail), Stress (one engine, → Stress sheet).
+- Vitals row: Ürək · Tənəffüs · Oksigen · "Adi 3 / 3" (→ all vitals with every tile and its "why").
+- Bu gün özünü yoxla: joint pain slider and flare toggle (unchanged), new row "Necə hiss edirsən?" → daily check-in.
+- Bugünkü rəy: one line that follows today's call (so it can never contradict it), Yenilə, ••• (AI note, Niyə, Faydalı, Faydasız). Tap → Yuxu / Addımlar / Bərpa + the narrative points.
+- Rows: Hərəkət (steps), Bədən, Vəziyyət jurnalı, Cihazlar və xatırlatmalar, Ekspertlər suallar və həftən. Each opens a sheet with all its existing cards.
+- "Təxmindir, tibbi deyil." once at the bottom.
+- Sleep is shown once (Emin, 22 Dec): the "You slept 6.1 h" line and the separate Yuxu row are gone; the Yuxu ring carries it.
+- Moved, not removed: Today card, sleep score card, stress card, vitals grid, all collapsible sections → sheets above.
+NOT BUILT: "Harada olduğunuz" row (unknown what it shows; needs Emin).
+Also fixed: Məşq "N səbəb" chip used a second reasons list; it now uses TodayState's own reasons (the one Niyə uses).

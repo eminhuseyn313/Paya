@@ -106,24 +106,6 @@ struct TrainChip: View {
     }
 }
 
-extension TodayState {
-    /// Plain reasons behind today's call, for the "Niyə" sheet and the "· N səbəb" chip.
-    var reasons: [String] {
-        var out: [String] = []
-        if flare { out.append(Tr.t("Flare risk is up today")) }
-        switch readiness {
-        case .recover?: out.append(Tr.t("Your body is still recovering"))
-        case .caution?: out.append(Tr.t("Recovery is a bit low"))
-        default: break
-        }
-        if stressHigh { out.append(Tr.t("Stress is high")) }
-        if deloadActive { out.append(Tr.t("This is a lighter week")) }
-        else if deloadDue { out.append(Tr.t("A lighter week is due")) }
-        if restDay && !trainedToday { out.append(Tr.t("No workout planned today")) }
-        return out
-    }
-}
-
 /// "Niyə" sheet for the Məşq card: score, the call, its reasons, one button to make today light.
 struct TrainWhySheet: View {
     let state: TodayState

@@ -35,6 +35,15 @@ struct PulseHealthView: View {
     @State private var narrativeLoading = true
     @State private var showTrendJournal = false
     @State private var showRecap = false
+    // Sağlamlıq E
+    @State private var eSheet: HealthESheet? = nil
+    @State private var showWhyE = false
+    @State private var showWhyNote = false
+    @State private var showCheckIn = false
+    @State private var showMorningNote = false
+    @State private var sleepSummary: DailySummary? = nil
+    @State private var stressToday: Int? = nil
+    @State private var adviceFeedback: String? = nil
 
     // Wellness composite score — integrates biometrics when available.
     //
@@ -140,29 +149,38 @@ struct PulseHealthView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: Pulse.homeGap) {
 
-                        // ━━━ 1. Hero action: log how you feel (+ last night's sleep) ━━━
-                        checkInHero(proxy: proxy)
+                        // ━━━ Sağlamlıq E: header · hero (Hazırlıq + Yuxu/Bərpa/Stress) · vitals · check-in · advice · rows ━━━
+                        eHeader
 
-                        // Hazırlıq hero (final brief): same TodayState as Home, tinted by the verdict.
-                        TodayVerdictCard()
+                        HealthHeroCard(
+                            score: appState.todayState.score, word: appState.todayState.scoreWord,
+                            callWord: appState.todayState.call.word,
+                            sleepScore: eSleepScore, sleepText: eSleepText,
+                            recovery: readinessReport?.score ?? vm.recoveryScore,
+                            stress: stressToday,
+                            onWhy: { showWhyE = true },
+                            onSleep: { eSheet = .sleep },
+                            onRecovery: { if readinessReport != nil { showReadinessDetail = true } else { showWhyE = true } },
+                            onStress: { eSheet = .stress })
 
-                        // ━━━ 2. Sleep, then stress, then recovery ━━━
-                        SleepScoreCard()
+                        HealthVitalsRow(usual: eVitals.usual, total: eVitals.total, action: { eSheet = .vitals })
 
-                        // (The third "recovery score" hero was removed: recovery lives in "Why" on the call card.)
-
-                        // ━━━ 3. The one insight worth reading (synthesis layer) ━━━
                         // Proactive care-team prompt only appears when data warrants it.
-                        // Only the care-team prompt stays; the story card gave a second verdict.
                         CareTeamPromptCard()
 
-                        // ━━━ 4. Glance (vitals) → check in → everything else folded ━━━
-                        vitalsSection
-                        StressCard()
                         logTodaySection
                             .id("healthCheckIn")
-                        moreSections
 
+                        HealthAdviceRow(line: eAdviceLine,
+                                        onOpen: { eSheet = .advice },
+                                        onRefresh: { Task { await loadNarrative(store: BiometricStore.shared) } },
+                                        menu: { adviceMenu })
+
+                        eRows
+
+                        Text(Tr.t("Estimate, not medical advice."))
+                            .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                            .frame(maxWidth: .infinity)
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
@@ -171,16 +189,24 @@ struct PulseHealthView: View {
                 .contentMargins(.bottom, Pulse.tabBarClearance, for: .scrollContent)   // last card always clear of the tab bar
                 }
             }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(.hidden, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text("Health")
-                        .font(.pulse(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(Pulse.textPrimary)
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
         }
+        .sheet(item: $eSheet) { which in
+            // Taps inside these sheets (tile "why", Apple Health, activities, measures) open on top.
+            eSheetView(which)
+                .sheet(item: $whyItem) { item in WhySheet(item: item).presentationDetents([.medium, .large]) }
+                .sheet(isPresented: $showAppleHealth) { appleHealthSheet }
+                .sheet(isPresented: $showHealthActivities) { HealthActivitiesView() }
+                .sheet(isPresented: $showBodyMeasures) { BodyMeasuresView() }
+                .sheet(isPresented: $showTrendJournal) { TrendJournalView() }
+        }
+        .sheet(isPresented: $showWhyE) {
+            TodayWhySheet(showNote: $showWhyNote)
+                .presentationDetents([.medium, .large])
+                .sheet(isPresented: $showWhyNote) { MorningBriefView() }
+        }
+        .sheet(isPresented: $showCheckIn) { DailyCheckInView(onDone: { vm.load(context: modelContext) }) }
+        .sheet(isPresented: $showMorningNote) { MorningBriefView() }
         .onAppear {
             vm.bodyWeightKg = appState.profile.currentWeightKg
             vm.load(context: modelContext)
@@ -198,6 +224,8 @@ struct PulseHealthView: View {
                 await loadNarrative(store: store)
             }
             withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true }
+            sleepSummary = BiometricStore.shared.today
+            stressToday = StressEngine.read().value
         }
         .onChange(of: appState.dataRefreshTrigger) { _, _ in
             vm.load(context: modelContext)
@@ -731,35 +759,192 @@ struct PulseHealthView: View {
         return VStack(alignment: .leading, spacing: 12) {
             sectionHeader("Check in today", icon: "square.and.pencil", color: Pulse.ai)
 
-            SleepTrackerCard(vm: vm, appState: appState, modelContext: modelContext)
             if AdaptiveStore.flareAllowed(isFlareDay: appState.isFlareDay) {
                 JointPainCard(vm: vm, appState: appState, modelContext: modelContext)
             }
             if appState.flareEngineEnabled && AdaptiveStore.flareAllowed(isFlareDay: appState.isFlareDay) {
                 FlareDayToggle(vm: vm, appState: appState, modelContext: modelContext)
             }
+            TrainLinkRow(icon: "pencil", tint: Color(hex: "A594F9"), title: Tr.t("How do you feel?"),
+                         value: Tr.t("write")) { showCheckIn = true }
         }
     }
 
     // MARK: - Everything else, one row per area
 
+    // MARK: - Sağlamlıq E pieces
+
+    private var eHeader: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(Tr.t("Health"))
+                .font(.pulse(size: 30, weight: .heavy, design: .rounded))
+                .foregroundColor(Pulse.textPrimary)
+            Spacer()
+            Text(verbatim: {
+                let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+                let loc = lang == "system" ? Locale.autoupdatingCurrent : Locale(identifier: lang)
+                return Date().formatted(Date.FormatStyle(locale: loc).day().month(.abbreviated))
+            }())
+            .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+            Menu {
+                Button { showAppleHealth = true } label: { Label(Tr.t("Apple Health"), systemImage: "heart.fill") }
+                Button { showTrendJournal = true } label: { Label(Tr.t("Trend journal"), systemImage: "book.fill") }
+                Button { showRecap = true } label: { Label(Tr.t("My week"), systemImage: "calendar") }
+                Button { showBodyMeasures = true } label: { Label(Tr.t("Body measurements"), systemImage: "scalemass.fill") }
+                Button { showHealthActivities = true } label: { Label(Tr.t("Health activities"), systemImage: "list.bullet") }
+                Button { showSymptomDiet = true } label: { Label(Tr.t("Symptom diet"), systemImage: "heart.text.square") }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.pulse(size: 18, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(Color.white.opacity(0.08)))
+            }
+            .accessibilityLabel(Text(Tr.t("More")))
+        }
+        .padding(.top, 4)
+    }
+
+    /// Sleep is shown once (Emin, 22 Dec): the Yuxu ring with the score and "6 s 5 dəq" under it.
+    private var eSleepScore: Int? {
+        guard let s = sleepSummary, let h = s.sleepHours, h > 0 else { return nil }
+        let deep = s.sleepDeep.map { $0 / h * 100 }
+        let rem = s.sleepREM.map { $0 / h * 100 }
+        return Pulse.sleepScore(hours: h, deepPct: deep, remPct: rem)
+    }
+
+    private var eSleepText: String? {
+        if let h = sleepSummary?.sleepHours, h > 0 { return DurationText.hm(h) }
+        if let h = vm.applHealthSleepHours, h > 0 { return DurationText.hm(h) }
+        return nil
+    }
+
+    /// Heart, breathing and oxygen: how many are inside your usual range, out of those with data.
+    private var eVitals: (usual: Int, total: Int) {
+        let hr = VitalSeries.make(history: history, sampleDate: vm.restingHRTimestamp, floor: 1) { $0.restingHR }
+        let spo2 = VitalSeries.make(history: history, sampleDate: vm.bloodOxygenTimestamp, floor: 0.5) { $0.bloodOxygen }
+        let resp = VitalSeries.make(history: history, sampleDate: vm.respiratoryRateTimestamp, floor: 0.5) { $0.respiratoryRate }
+        let checks: [(Double?, VitalSeries?)] = [(vm.applHealthRestingHR.map(Double.init), hr),
+                                                  (vm.applHealthRespiratoryRate, resp),
+                                                  (vm.applHealthBloodOxygen, spo2)]
+        var usual = 0, total = 0
+        for (cur, ser) in checks {
+            guard let c = cur else { continue }
+            total += 1
+            if let b = ser?.baseline, let band = ser?.band { if abs(c - b) <= band { usual += 1 } } else { usual += 1 }
+        }
+        return (usual, total)
+    }
+
+    /// The advice line always follows today's call, so it can never contradict the verdict.
+    private var eAdviceLine: String { appState.todayState.call.sentence }
+
+    @ViewBuilder private var adviceMenu: some View {
+        if DailyConsultant.shared.isOn {
+            Button { showMorningNote = true } label: { Label(Tr.t("Today's AI note"), systemImage: "sparkles") }
+        }
+        Button { showWhyE = true } label: { Label(Tr.t("Why?"), systemImage: "questionmark.circle") }
+        Button { adviceFeedback = "useful"; BehaviourLog.record("healthAdvice", "useful") } label: {
+            Label(Tr.t("Useful"), systemImage: adviceFeedback == "useful" ? "hand.thumbsup.fill" : "hand.thumbsup")
+        }
+        Button { adviceFeedback = "notUseful"; BehaviourLog.record("healthAdvice", "notUseful") } label: {
+            Label(Tr.t("Not useful"), systemImage: adviceFeedback == "notUseful" ? "hand.thumbsdown.fill" : "hand.thumbsdown")
+        }
+    }
+
+    /// Rows: Hərəkət, Bədən, Vəziyyət jurnalı, Cihazlar və xatırlatmalar, Ekspertlər (sleep lives in the Yuxu ring).
+    private var eRows: some View {
+        VStack(spacing: 8) {
+            TrainLinkRow(icon: "figure.walk", tint: Color(hex: "FF7A45"), title: Tr.t("Movement"),
+                         value: vm.applHealthSteps.map { $0.formatted() }) { eSheet = .movement }
+            TrainLinkRow(icon: "figure.arms.open", tint: Color(hex: "2DD4BF"), title: Tr.t("Body")) { eSheet = .body }
+            TrainLinkRow(icon: "book.fill", tint: Color(hex: "F5B544"), title: Tr.t("Condition log")) { eSheet = .condition }
+            TrainLinkRow(icon: "applewatch", tint: Color(hex: "60A5FA"), title: Tr.t("Devices and reminders")) { eSheet = .devices }
+            TrainLinkRow(icon: "person.2.fill", tint: Pulse.textSecondary, title: Tr.t("Experts, questions and your week")) { eSheet = .experts }
+        }
+    }
+
+    @ViewBuilder
+    private func eSheetView(_ which: HealthESheet) -> some View {
+        switch which {
+        case .sleep:
+            NutritionCardSheet(title: Tr.t("Sleep")) {
+                SleepScoreCard()
+                SleepTrackerCard(vm: vm, appState: appState, modelContext: modelContext)
+                sleepContent
+            }
+        case .stress:
+            NutritionCardSheet(title: Tr.t("Body stress")) { StressCard() }
+        case .vitals:
+            NutritionCardSheet(title: Tr.t("Vitals")) { vitalsSection }
+        case .movement:
+            NutritionCardSheet(title: Tr.t("Movement")) { movementContent }
+        case .body:
+            NutritionCardSheet(title: Tr.t("Body")) { bodyContent }
+        case .condition:
+            NutritionCardSheet(title: Tr.t("Condition log")) { conditionContent }
+        case .devices:
+            NutritionCardSheet(title: Tr.t("Devices and reminders")) { devicesContent }
+        case .experts:
+            NutritionCardSheet(title: Tr.t("Experts, questions and your week")) {
+                DailyConsultantEntry()
+                TrainLinkRow(icon: "calendar", tint: Pulse.aiText, title: Tr.t("My week")) { eSheet = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showRecap = true } }
+                TrainLinkRow(icon: "book.fill", tint: Color(hex: "F5B544"), title: Tr.t("Trend journal")) { eSheet = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showTrendJournal = true } }
+            }
+        case .advice:
+            NutritionCardSheet(title: Tr.t("Today's advice")) {
+                Text(verbatim: appState.todayState.call.sentence)
+                    .font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(spacing: 8) {
+                    adviceFact("moon.fill", Tr.t("Sleep"), eSleepText ?? "—")
+                    adviceFact("figure.walk", Tr.t("Steps"), vm.applHealthSteps.map { $0.formatted() } ?? "—")
+                    adviceFact("heart.fill", Tr.t("Recovery"), (readinessReport?.score ?? vm.recoveryScore).map { "\($0)" } ?? "—")
+                }
+                if let n = narrative {
+                    ForEach([n.headline] + n.supporting) { point in
+                        Label { Text(verbatim: point.text).font(.pulse(size: 15)).foregroundColor(Pulse.textPrimary) }
+                            icon: { Image(systemName: point.icon).foregroundColor(Color(hex: point.colorHex)) }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+            }
+        }
+    }
+
+    private func adviceFact(_ icon: String, _ title: String, _ value: String) -> some View {
+        HStack {
+            Label(title, systemImage: icon).font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary)
+            Spacer()
+            Text(verbatim: value).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary).monospacedDigit()
+        }
+        .padding(.horizontal, 14).frame(minHeight: 48)
+        .pulseSurface(padding: 0)
+    }
+
     private var moreSections: some View {
-        // Cumulative metrics: today's running total is not compared with full
-        // days, so the caption shows the user's typical full-day average instead.
-        let stepsSeries = VitalSeries.make(history: history, sampleDate: nil, partialToday: true, floor: 500) { $0.steps.map(Double.init) }
-        let energySeries = VitalSeries.make(history: history, sampleDate: nil, partialToday: true, floor: 25) { $0.activeEnergy }
-        let profile = ProfileStore.current(context: modelContext)
-        return VStack(alignment: .leading, spacing: 10) {
-            PulseCollapsible(title: "Sleep", icon: "bed.double.fill", color: Pulse.ai) {
+        VStack(alignment: .leading, spacing: 10) {
+            PulseCollapsible(title: "Sleep", icon: "bed.double.fill", color: Pulse.ai) { sleepContent }
+            PulseCollapsible(title: "Movement", icon: "figure.walk", color: Pulse.energy) { movementContent }
+            PulseCollapsible(title: "Body", icon: "figure.arms.open", color: Pulse.warning) { bodyContent }
+            PulseCollapsible(title: "Condition log", icon: "cross.case.fill", color: Pulse.critical) { conditionContent }
+            PulseCollapsible(title: "Devices and reminders", icon: "applewatch", color: Pulse.recovery) { devicesContent }
+        }
+    }
+
+    @ViewBuilder private var sleepContent: some View {
                 // Stage chart + past nights (tap to open), then the smart alarm card
                 SleepHypnogramCard()
                 SmartAlarmCard()
                 // Sleep debt — accumulated deficit with decay model
                 // (Van Dongen 2003), grounded in NSF 7-9h recommendation
                 SleepDebtCard()
-            }
+                }
 
-            PulseCollapsible(title: "Movement", icon: "figure.walk", color: Pulse.energy) {
+    @ViewBuilder private var movementContent: some View {
+        // Cumulative metrics: today's running total is not compared with full
+        // days, so the caption shows the user's typical full-day average instead.
+        let stepsSeries = VitalSeries.make(history: history, sampleDate: nil, partialToday: true, floor: 500) { $0.steps.map(Double.init) }
+        let energySeries = VitalSeries.make(history: history, sampleDate: nil, partialToday: true, floor: 25) { $0.activeEnergy }
                 moreLink("See all", icon: "list.bullet") { showHealthActivities = true }
             LazyVGrid(columns: tileColumns, spacing: 12) {
                 HealthVitalTile(
@@ -795,9 +980,9 @@ struct PulseHealthView: View {
                 MindfulMinutesCard()
                 OutdoorTimeCard()
                 HealthActivitiesCard(onOpen: { showHealthActivities = true })
-            }
+                }
 
-            PulseCollapsible(title: "Body", icon: "figure.arms.open", color: Pulse.warning) {
+    @ViewBuilder private var bodyContent: some View {
                 moreLink("Body measurements", icon: "scalemass.fill") { showBodyMeasures = true }
                 BloodPressureCard()
                 // Cycle-aware adaptation — menstrual phase × training/nutrition
@@ -805,9 +990,9 @@ struct PulseHealthView: View {
                 CycleAwareCard(sexRaw: appState.profile.sexRaw)
                 BathroomTrackingCard()
                 NotesCard(vm: vm, notesText: $notesText, modelContext: modelContext)
-            }
+                }
 
-            PulseCollapsible(title: "Condition log", icon: "cross.case.fill", color: Pulse.critical) {
+    @ViewBuilder private var conditionContent: some View {
                 moreLink("Trend journal", icon: "book.fill") { showTrendJournal = true }
                 if AdaptiveStore.flareAllowed(isFlareDay: appState.isFlareDay) {
                     FlareRiskFactorsCard()
@@ -820,9 +1005,9 @@ struct PulseHealthView: View {
                     .requiresPro()
                 // Closed-loop tracking — did what you tried actually work.
                 ExperimentsCard()
-            }
+                }
 
-            PulseCollapsible(title: "Devices and reminders", icon: "applewatch", color: Pulse.recovery) {
+    @ViewBuilder private var devicesContent: some View {
                 DailyConsultantEntry()
                 DailyActionCard()
                 AppleHealthCard(vm: vm)
@@ -848,9 +1033,7 @@ struct PulseHealthView: View {
                     .padding(.horizontal, 14)
                     .pulseSurface(padding: 0)
                 }
-            }
-        }
-    }
+                }
 
     private func moreLink(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -919,6 +1102,12 @@ struct PulseHealthView: View {
         narrativeLoading = false
     }
 
+}
+
+/// Sheets of Sağlamlıq E.
+enum HealthESheet: String, Identifiable {
+    case sleep, stress, vitals, movement, body, condition, devices, experts, advice
+    var id: String { rawValue }
 }
 
 // MARK: - Pulse Collapsible (dark-themed)
