@@ -709,6 +709,7 @@ struct PulseProgressView: View {
     private var strengthPane: some View {
         OutlierFixCard()
         paneHeader("Am I getting stronger?", "Your lifts against standards and over time")
+        RecordHistoryCard(sessions: viewModel.allSessions)
         StrengthStandardsCard(sessions: viewModel.allSessions)
         ExerciseProgressionCard(sessions: viewModel.allSessions)
 

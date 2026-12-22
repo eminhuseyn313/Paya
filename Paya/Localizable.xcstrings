@@ -110704,6 +110704,28 @@
           }
         }
       }
+    },
+    "Record history" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekord tarixçəsi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekor geçmişi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История рекордов"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
