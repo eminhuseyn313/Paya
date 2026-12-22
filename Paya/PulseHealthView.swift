@@ -143,7 +143,8 @@ struct PulseHealthView: View {
                         // ━━━ 1. Hero action: log how you feel (+ last night's sleep) ━━━
                         checkInHero(proxy: proxy)
 
-                        // (The daily call lives on Today only. This tab shows data, never a second verdict.)
+                        // Hazırlıq hero (final brief): same TodayState as Home, tinted by the verdict.
+                        TodayVerdictCard()
 
                         // ━━━ 2. Sleep, then stress, then recovery ━━━
                         SleepScoreCard()

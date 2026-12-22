@@ -28,7 +28,15 @@ struct TodayVerdictCard: View {
                     .background(tint.opacity(0.16), in: Circle())
                 VStack(alignment: .leading, spacing: 3) {
                     Text(Tr.t("TODAY")).font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
-                    Text(verbatim: call.word).font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                    HStack(spacing: 8) {
+                        Text(verbatim: call.word).font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                        Text(verbatim: "\(appState.todayState.score)")
+                            .font(.pulse(size: 15, weight: .bold, design: .rounded)).monospacedDigit()
+                            .foregroundColor(tint)
+                            .padding(.horizontal, 10).frame(minHeight: 26)
+                            .background(tint.opacity(0.16), in: Capsule())
+                            .accessibilityLabel(Tr.f("Readiness %lld, %@", appState.todayState.score, appState.todayState.scoreWord))
+                    }
                     Text(verbatim: appState.todayState.reasons.first ?? call.sentence)
                         .font(.pulse(size: 14)).foregroundColor(Pulse.textPrimary)
                         .lineLimit(2)
@@ -71,7 +79,7 @@ struct TodayVerdictCard: View {
 
     private var why: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(Tr.t("Why this call")).font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
+            Text(Tr.f("Readiness %lld · %@", appState.todayState.score, appState.todayState.scoreWord)).font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
             Text(verbatim: call.sentence).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
             VStack(spacing: 0) {
                 signalRow(Tr.t("Flare risk"), appState.todayState.flare ? Tr.t("Higher today") : Tr.t("No flare signs"), ok: !appState.todayState.flare)

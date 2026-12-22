@@ -45,7 +45,11 @@ struct WeeklyVolumeTrendCard: View {
                 })
             }
 
-            let label = weeksAgo == 0 ? Tr.t("This") : weeksAgo == 1 ? Tr.t("Last") : Tr.f("%lldw", weeksAgo)
+            // Week-start date ("14 dek"); only every 3rd bar is labelled so nothing overlaps at 390 pt.
+            let f = DateFormatter()
+            f.locale = Locale(identifier: UserDefaults.standard.string(forKey: "paya_language") ?? "en")
+            f.dateFormat = "d MMM"
+            let label = f.string(from: startOfWeek)
             return WeekPoint(label: label, value: value, weeksAgo: weeksAgo)
         }
     }
@@ -113,8 +117,8 @@ struct WeeklyVolumeTrendCard: View {
                 }
             }
             .chartXAxis {
-                AxisMarks(values: .automatic(desiredCount: 4)) { value in
-                    AxisValueLabel(collisionResolution: .automatic)
+                AxisMarks(values: weeklyData.filter { $0.weeksAgo % 3 == 0 }.map(\.label)) { _ in
+                    AxisValueLabel(collisionResolution: .greedy)
                         .font(.pulse(.caption))
                 }
             }

@@ -559,3 +559,13 @@ BUILT, parse-checked only:
 - Live workout: the "Qalan" side label is now "Sol"/"Sağ"; the "remaining" filter is its own word "Qalan".
 - One-time data fix (OneTimeDataFixes): Rope Straight-Arm Pulldown 353 kq × 12 -> 40 kq, note keeps the old value. Runs once on launch.
 NOT BUILT yet (brief sections): TodayCall score formula + one source for Hazırlıq/Bərpa/stress; Home H3 one-body hero (needs front/back render files, not in repo); Məşq C; Qidalanma E2; Sağlamlıq E (hero by verdict colour, rings); İrəliləyiş C3 (record history, ranges, week dates on volume chart); Canlı məşq D+F (header N / total hazır, Dynamic Island, Watch); Hərəkət page A; Yemək qeydi/G1 smart order; kart pəncərələri A·Halqa; Fokus muscle glow on all body maps; MoveKit; S1 full-screen share sheet + 100 new cards; weight check "Bu çəki düzdür?" before saving; 44 pt tap areas (96 buttons); 6 missing share cards.
+
+## Round 42 (final brief, second slice)
+BUILT, parse-checked only:
+- TodayState.score (Hazırlıq 0-100) + scoreWord (Hazırsan / Ehtiyatla / Bərpa günü). It is derived from the same inputs as the call, so number and verdict always agree. Shown on the verdict card (Home + Sağlamlıq) and in the "Niyə" sheet title.
+- Sağlamlıq: verdict hero card is back at the top (brief E: hero tinted by the verdict).
+- Home H3: HomeBodyHero (Həftə / Bərpa / Bu gün on one body, front/back flip, worst-muscle line, muscle sheet with sets vs range, rested %, last trained, one action). Uses the current body artwork; images listed in docs/H3_ASSETS.md.
+- Canlı məşq header: "N / total hərəkət hazır".
+- İrəliləyiş weekly volume chart: week-start date labels, every 3rd bar labelled.
+- "Bu çəki düzdür?" prompt already existed (alert "Check this weight": Use fix / Keep).
+NOT BUILT: number chips on muscles; five rings row; Home recovery from the real freshness map (uses a 72 h estimate); Məşq C; Qidalanma E2; İrəliləyiş C3 record history and ranges; Hərəkət A; G1 smart order; kart pəncərələri A·Halqa; Fokus glow; MoveKit; S1 share sheet + 100 cards; 44 pt tap areas on 96 buttons; ≥50% 1RM-jump rule in the weight check.

@@ -145,6 +145,9 @@ struct PulseDashboardView: View {
 
                         }
 
+                        // One body: week / recovery / today (final brief H3).
+                        HomeBodyHero()
+
                         // The adaptive composer decides which cards appear, in which order, and why.
                         ForEach(Array(adaptiveSlots.enumerated()), id: \.offset) { _, item in
                             slotView(item)

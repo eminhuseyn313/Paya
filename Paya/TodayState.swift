@@ -54,6 +54,36 @@ struct TodayState: Equatable {
         return .asPlanned
     }
 
+    /// Hazırlıq 0-100, computed from the same inputs as `call` so the number and the verdict can never disagree.
+    /// Zones: 75-100 ready, 50-74 careful, 0-49 recovery day. Flare caps at 40.
+    var score: Int {
+        var base: Int
+        switch readiness {
+        case .primed?: base = 88
+        case .steady?: base = 76
+        case .caution?: base = 58
+        case .recover?: base = 38
+        case nil: base = 72
+        }
+        if stressHigh { base -= 8 }
+        if deloadActive { base -= 6 } else if deloadDue { base -= 3 }
+        switch call {
+        case .rest: base = min(base, flare ? 40 : 46)
+        case .easy: base = min(max(base, 50), 74)
+        case .asPlanned, .push: base = max(base, 75)
+        }
+        return max(0, min(100, base))
+    }
+
+    /// Word for the score zone.
+    var scoreWord: String {
+        switch score {
+        case 75...: return Tr.t("Ready")
+        case 50...: return Tr.t("Careful")
+        default: return Tr.t("Recovery day")
+        }
+    }
+
     /// The 2-4 inputs that drove the call, in plain words.
     var reasons: [String] {
         var r: [String] = []
