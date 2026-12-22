@@ -652,3 +652,15 @@ BUILT, never compiled (no Swift compiler here), never seen on a phone:
 - Under the list: muscle chips with set counts + turn button (→ full view), rows Plan və Məşqçi (dot when there is an adjustment; opens the Program tab), Mənim yolum, Hərəkət kitabxanası with its count.
 - Moved, not removed: the earlier muscle map and name chips are inside the full muscle view; the "Shorter option" button under the card stays; Light/Full now in the 3-part segment; "Last done" now in the meta line.
 NOT BUILT on Məşq yet: "Təkrarla" in Tarixçə rows; the Proqram tab "Növbəti 2 həftə · Tətbiq et" with undo.
+
+## Round 52 (22 Dec evening): Qidalanma = E2 · Ağıllı prototype
+BUILT, never compiled (no Swift compiler here), never seen on a phone:
+- Header "Qidalanma · 22 dek · •••". ••• opens Əlavə qidalar, Pəhriz planı, Paylaşım kartları, İçkilər, Qida balansı (and Simptom pəhrizi).
+- Sticky strip at the top: "N q zülal qalıb" + bar + "N kkal". Same protein target and the same calorie target (diet plan) as Əsas. Tap → Zülal sheet with the two old rings and the macro balance.
+- Big "Şəkil çək" + ••• (every logging way, unchanged list) and 5 tiles: Yaz / de, Son, Barkod, Etiket, Kalori.
+- Bu gün as a clock line: meals at their real log time with a coloured food tile and "Z 25 q · 120"; ••• → Bax / Yenidən qeyd et / Şablon kimi saxla / Sil; line filled up to now; orange "now" pill; next-food card (his frequent foods, best protein fit first) with ↻ and +; empty windows still ahead (Günorta / Axşam / Gecə) with "≈N q" = protein left ÷ open windows; ⓘ legend Z/Y/K.
+- İçkilər: "x / 2,5 L", +250, +500, ten glasses (tap = +250 ml, fill animation). Same water store as Əsas. Title → drinks sheet.
+- Yenidən qeyd et carousel (Dünənki kimi + recent foods), Sürətli (saved meals), CloseTheGap and post-workout fuel cards stay.
+- Three tiles: Kalori balansı (kcal left), Qida balansı (N az / Yaxşı), Həftə zülal (7-day average) → each opens the existing card in a sheet.
+- Rows: Əlavə qidalar taken/total, Pəhriz planı, Paylaşım kartları.
+- Moved, not removed: protein + kcal rings → Zülal sheet; "Add food" button → Son tile and the ••• menu; first-meal hint → empty windows; Today's meals card → clock line (same detail, template and delete); Next food card → next-food card on the line; Drinks card → glasses card + drinks sheet; weekly protein card → Həftə zülal tile; supplements → Əlavə qidalar row; macro balance → Zülal and Qida balansı sheets.

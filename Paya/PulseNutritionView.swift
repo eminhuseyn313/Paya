@@ -47,6 +47,16 @@ struct PulseNutritionView: View {
     @State private var hasAppeared = false
     @State private var yesterdayMeals: [NutritionYesterdayMeal] = []
     @State private var repeatedYesterday = false
+    // E2 sheets
+    @State private var showMacroSheet = false
+    @State private var showKcalSheet = false
+    @State private var showNutrientSheet = false
+    @State private var showWeekSheet = false
+    @State private var showSupplementsSheet = false
+    @State private var showShareCards = false
+    @State private var nutrientLow: Int? = nil
+    @State private var weekProtein: Int? = nil
+    @State private var supplementsLine = ""
 
     private var proteinProgress: CGFloat {
         guard let log = vm.todaysLog else { return 0 }
@@ -67,23 +77,18 @@ struct PulseNutritionView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: Pulse.homeGap) {
 
-                        // ━━━ Hero: protein ring + calories ━━━
-                        heroMacros
+                        // ━━━ E2 header: Qidalanma · date · ••• ━━━
+                        e2Header
 
-                        // ━━━ The one primary action: log food ━━━
-                        magicInputBar
+                        // ━━━ Şəkil çək + ••• and the 5 method tiles ━━━
+                        logMethods
 
-                        // ━━━ First meal guidance, or Repeat yesterday + recents ━━━
-                        quickLogSection
-
-                        // ━━━ Section Picker ━━━
+                        // ━━━ Section Picker: Bu gün · Şablonlar · Təhlillər ━━━
                         pulseSectionPicker
 
                         // ━━━ Section Content ━━━
                         switch section {
                         case .today:
-                            MealDuplicateCard(vm: vm)
-                            MacroBalanceCard(log: vm.todaysLog)
                             todaySection
                         case .templates:
                             templatesSection
@@ -97,16 +102,38 @@ struct PulseNutritionView: View {
                     .padding(.top, 8)
                 }
                 .scrollDismissesKeyboard(.interactively)
-            }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(.hidden, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text("Nutrition")
-                        .font(.pulse(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(Pulse.textPrimary)
+                // Sticky strip: protein left + kcal left, always in view (tap → Zülal sheet with both rings).
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    stickyStrip
+                        .padding(.horizontal, 16).padding(.bottom, 6)
                 }
             }
+            .toolbar(.hidden, for: .navigationBar)
+        }
+        .sheet(isPresented: $showMacroSheet) {
+            NutritionCardSheet(title: Tr.t("Protein")) {
+                heroMacros
+                MacroBalanceCard(log: vm.todaysLog)
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showKcalSheet) {
+            NutritionCardSheet(title: Tr.t("Calorie balance")) { CalorieDeficitCard() }
+        }
+        .sheet(isPresented: $showNutrientSheet) {
+            NutritionCardSheet(title: Tr.t("Nutrient balance")) {
+                NutrientDashboardCard()
+                MacroBalanceCard(log: vm.todaysLog)
+            }
+        }
+        .sheet(isPresented: $showWeekSheet) {
+            NutritionCardSheet(title: Tr.t("Week protein")) { NutritionWeekCard(vm: vm, modelContext: modelContext) }
+        }
+        .sheet(isPresented: $showSupplementsSheet, onDismiss: loadE2Stats) {
+            NutritionCardSheet(title: Tr.t("Supplements")) { NutritionSupplementsCard() }
+        }
+        .sheet(isPresented: $showShareCards) {
+            NutritionCardSheet(title: Tr.t("Share cards")) { ShareCardGallery() }
         }
         .onAppear {
             vm.appStateRef = appState
@@ -118,6 +145,7 @@ struct PulseNutritionView: View {
             withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true }
             applyPendingNutritionAction()
             loadYesterday()
+            loadE2Stats()
         }
         .onChange(of: appState.pendingNutritionAction) { _, action in
             if action != nil { applyPendingNutritionAction() }
@@ -135,6 +163,7 @@ struct PulseNutritionView: View {
             vm.load(context: modelContext, profile: appState.profile)
             Task { await vm.loadTDEE(context: modelContext, profile: appState.profile) }
             loadYesterday()
+            loadE2Stats()
         }
         .onChange(of: vm.mealVersion) { _, _ in appState.dataRefreshTrigger = UUID() }
         .sheet(isPresented: $vm.showBarcodeScanner) {
@@ -556,8 +585,6 @@ struct PulseNutritionView: View {
 
     @ViewBuilder
     private var todaySection: some View {
-        NextFoodCard(vm: vm, onOpenSearch: { showQuickAdd = true })
-
         // Loading indicator
         if vm.isLookingUpBarcode {
             HStack(spacing: 12) {
@@ -591,35 +618,195 @@ struct PulseNutritionView: View {
                 .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.sm))
         }
 
-        // Saved meals
-        QuickSavedMealTemplatesCard(onMealLogged: { vm.load(context: modelContext) })
+        MealDuplicateCard(vm: vm)
+
+        // E2: the day as a clock line (meals at their time, now line, next food, empty windows ≈ q).
+        NutritionClockLine(vm: vm, proteinLeft: proteinLeft, onAdd: { showQuickAdd = true })
+
+        // İçkilər: glasses, +250 / +500 (same water as Əsas). Title → drinks sheet (Su, Çay, Qəhvə).
+        NutritionGlassesCard(onOpenDrinks: { showDrinkManagement = true })
+
+        // Yenidən qeyd et: Dünənki kimi + recent foods.
+        logAgainSection
 
         // Grouped so this builder stays within ViewBuilder's 10-child limit.
         Group {
-            DrinkQuickCard(modelContext: modelContext, onOpenFull: { showDrinkManagement = true })
+            // Sürətli: saved meals (+ logs, Yeməyi saxla saves).
+            QuickSavedMealTemplatesCard(onMealLogged: { vm.load(context: modelContext) })
 
             CloseTheGapCard(vm: vm, modelContext: modelContext)
-
-            NutritionWeekCard(vm: vm, modelContext: modelContext)
 
             // Training and food together: fuel suggestion after today's session.
             TodayPostWorkoutFuel()
         }
 
-        // Logged meals
-        if !vm.meals.isEmpty {
-            LoggedMealsCard(vm: vm, modelContext: modelContext)
+        // Three tiles: Kalori balansı · Qida balansı · Həftə zülal (each opens its existing card).
+        HStack(spacing: 8) {
+            let kcalLeft = Int(appState.todayCalorieTarget - (vm.todaysLog?.totalCalories ?? 0))
+            NutritionStatTile(title: Tr.t("Calorie balance"), value: kcalLeft >= 0 ? kcalLeft.formatted() : Tr.t("Over"),
+                              tint: Color(hex: "60A5FA")) { showKcalSheet = true }
+            NutritionStatTile(title: Tr.t("Nutrient balance"),
+                              value: nutrientLow.map { $0 == 0 ? Tr.t("Good") : Tr.f("%lld low", $0) } ?? "—",
+                              tint: (nutrientLow ?? 0) == 0 ? Pulse.positive : Color(hex: "FBBF24")) { showNutrientSheet = true }
+            NutritionStatTile(title: Tr.t("Week protein"), value: weekProtein.map { "\($0) \(Tr.t("g"))" } ?? "—",
+                              tint: Pulse.textPrimary) { showWeekSheet = true }
+        }
+
+        // Rows: Əlavə qidalar N / M · Pəhriz planı · Paylaşım kartları
+        VStack(spacing: 8) {
+            TrainLinkRow(icon: "pills.fill", tint: Color(hex: "A594F9"), title: Tr.t("Supplements"),
+                         value: supplementsLine.isEmpty ? nil : supplementsLine) { showSupplementsSheet = true }
+            if lifestyleProfile != nil {
+                TrainLinkRow(icon: "list.bullet", tint: Color(hex: "2DD4BF"), title: Tr.t("Diet plan")) { showLifestylePlan = true }
+            }
+            TrainLinkRow(icon: "square.and.arrow.up", tint: Pulse.textSecondary, title: Tr.t("Share cards")) { showShareCards = true }
         }
 
         PulseCollapsible(title: "Calories and nutrients", icon: "chart.pie.fill", color: Pulse.nutrition) {
             CalorieDeficitCard()
             NutrientDashboardCard()
         }
+    }
 
-        PulseCollapsible(title: "Supplements", icon: "pills.fill", color: Pulse.nutrition) {
-            NutritionSupplementsCard()
+    // MARK: - E2 pieces
+
+    private var proteinTargetNow: Double {
+        let t = vm.todaysLog?.proteinTarget ?? 0
+        return t > 0 ? t : appState.profile.proteinTargetG
+    }
+
+    private var proteinLeft: Int { max(0, Int(proteinTargetNow - (vm.todaysLog?.totalProtein ?? 0))) }
+
+    private var stickyStrip: some View {
+        let eaten = vm.todaysLog?.totalProtein ?? 0
+        let target = proteinTargetNow
+        return NutritionStrip(proteinLeft: proteinLeft,
+                              progress: target > 0 ? eaten / target : 0,
+                              kcalLeft: Int(appState.todayCalorieTarget - (vm.todaysLog?.totalCalories ?? 0)),
+                              action: { showMacroSheet = true })
+    }
+
+    private var e2Header: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(Tr.t("Nutrition"))
+                .font(.pulse(size: 30, weight: .heavy, design: .rounded))
+                .foregroundColor(Pulse.textPrimary)
+            Spacer()
+            Text(verbatim: e2Date)
+                .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+            Menu {
+                Button { showSupplementsSheet = true } label: { Label(Tr.t("Supplements"), systemImage: "pills.fill") }
+                if lifestyleProfile != nil {
+                    Button { showLifestylePlan = true } label: { Label(Tr.t("Diet plan"), systemImage: "list.bullet") }
+                }
+                Button { showShareCards = true } label: { Label(Tr.t("Share cards"), systemImage: "square.and.arrow.up") }
+                Button { showDrinkManagement = true } label: { Label(Tr.t("Drinks"), systemImage: "cup.and.saucer.fill") }
+                Button { showNutrientSheet = true } label: { Label(Tr.t("Nutrient balance"), systemImage: "leaf.fill") }
+                if lifestyleProfile != nil {
+                    Button { showSymptomDiet = true } label: { Label(Tr.t("Symptom diet"), systemImage: "heart.text.square") }
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.pulse(size: 18, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(Color.white.opacity(0.08)))
+            }
+            .accessibilityLabel(Text(Tr.t("More")))
         }
+        .padding(.top, 4)
+    }
 
+    private var e2Date: String {
+        let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+        let loc = lang == "system" ? Locale.autoupdatingCurrent : Locale(identifier: lang)
+        return Date().formatted(Date.FormatStyle(locale: loc).day().month(.abbreviated))
+    }
+
+    private var logMethods: some View {
+        NutritionLogMethods(
+            onPhoto: { if FeatureFlags.externalAI { showPhotoEstimate = true } else { showQuickAdd = true } },
+            onText: { showDescribeFood = true },
+            onRecent: { showQuickAdd = true },
+            onBarcode: { vm.showBarcodeScanner = true },
+            onLabel: { showLabelScanner = true },
+            onKcal: { showManualLogSheet = true },
+            moreMenu: { logMenuItems })
+    }
+
+    /// Every way to log food, in one menu (unchanged list).
+    @ViewBuilder
+    private var logMenuItems: some View {
+        if FeatureFlags.externalAI {
+            Button { showPhotoEstimate = true } label: { Label("Estimate from photo", systemImage: "camera") }
+        }
+        Button { vm.showBarcodeScanner = true } label: { Label("Scan barcode", systemImage: "barcode.viewfinder") }
+        Button { showLabelScanner = true } label: { Label("Scan nutrition label", systemImage: "doc.text.viewfinder") }
+        Button { showQuickAdd = true } label: { Label("Search foods", systemImage: "magnifyingglass") }
+        Button { showDescribeFood = true } label: { Label(Tr.t("Type / say"), systemImage: "pencil") }
+        Button { showAzeQuickAdd = true } label: { Label("Quick add local food", systemImage: "plus.circle") }
+        Button { showManualLogSheet = true } label: { Label("Enter manually", systemImage: "square.and.pencil") }
+        if FeatureFlags.externalAI {   // S-04
+            Button { showAIImport = true } label: { Label("Recipe or restaurant dish (AI)", systemImage: "sparkles") }
+        }
+    }
+
+    /// Yenidən qeyd et: "Dünənki kimi" chip + recent foods as tiles (+ logs).
+    @ViewBuilder
+    private var logAgainSection: some View {
+        if !vm.recentMeals.isEmpty || (!yesterdayMeals.isEmpty && !repeatedYesterday) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(Tr.t("Log again")).font(.pulse(size: 17, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        if !yesterdayMeals.isEmpty && !repeatedYesterday {
+                            Button { repeatYesterday() } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Image(systemName: "arrow.counterclockwise").foregroundColor(Color(hex: "A594F9"))
+                                    Text(Tr.t("Like yesterday")).font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                    Text(verbatim: Tr.f("%lld meals", yesterdayMeals.count)).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                                }
+                                .padding(12).frame(width: 132, height: 84, alignment: .leading)
+                                .background(RoundedRectangle(cornerRadius: 16).fill(Color(hex: "A594F9").opacity(0.12)))
+                            }
+                            .buttonStyle(PulsePress())
+                        }
+                        ForEach(vm.recentMeals) { meal in
+                            Button { vm.logMealFromRecent(meal, context: modelContext) } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(verbatim: NutritionE2.shortName(meal.food))
+                                        .font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary).lineLimit(1)
+                                    Text(verbatim: "\(Int(meal.protein)) \(Tr.t("g")) · \(Int(meal.calories)) \(Tr.t("kcal"))")
+                                        .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+                                    Spacer(minLength: 0)
+                                    Image(systemName: "plus").font(.pulse(size: 14, weight: .bold)).foregroundColor(NutritionE2.accent)
+                                }
+                                .padding(12).frame(width: 140, height: 84, alignment: .leading)
+                                .background(RoundedRectangle(cornerRadius: 16).fill(Pulse.surfaceFallback))
+                            }
+                            .buttonStyle(PulsePress())
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Values for the three tiles and the supplements row.
+    private func loadE2Stats() {
+        let r = NutrientDeficitEngine.analyze(context: modelContext, age: appState.profile.age, sex: appState.profile.sexRaw)
+        let hasIntake = !r.todaysMeals.isEmpty || r.nutrients.contains { $0.todayIntake > 0 || $0.weekAvgIntake > 0 }
+        nutrientLow = hasIntake ? r.deficits.count : nil
+
+        let cal = Calendar.current
+        let from = cal.date(byAdding: .day, value: -6, to: cal.startOfDay(for: .now)) ?? .now
+        let pid = ActiveProfile.id
+        let d = FetchDescriptor<NutritionLog>(predicate: #Predicate<NutritionLog> { $0.profileId == pid && $0.date >= from })
+        let logs = ((try? modelContext.fetch(d)) ?? []).filter { !$0.meals.isEmpty }
+        weekProtein = logs.isEmpty ? nil : Int(logs.reduce(0) { $0 + $1.totalProtein } / Double(logs.count))
+
+        let active = UserSupplementStore.active(context: modelContext)
+        let taken = Set(vm.todaysLog?.supplementsTaken ?? [])
+        supplementsLine = active.isEmpty ? "" : "\(active.filter { taken.contains($0.name) }.count) / \(active.count)"
     }
 
     // MARK: - Templates Section
