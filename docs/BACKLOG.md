@@ -688,3 +688,10 @@ BUILT, never compiled (no Swift compiler here), never seen on a phone:
 - Moved, not removed: journey hero (sentence → Güc card; lifetime → Ümumi sheet), Month/habits/week fold → on the page, Consistency fold → row, explore list → •••, History pane → ••• Tarixçə.
 - Yük: new top card with Emin's render, front and back, lit by this week's sets per muscle, plus set-count chips (→ weekly body map and muscle recovery).
 NOT CHANGED on İrəliləyiş yet: Qüvvə and Kəşflər keep their current cards; the rest of Yük keeps its current cards.
+
+## Round 55 (22 Dec night): Canlı məşq D+F, first part
+BUILT, never compiled, never seen on a phone:
+- Pinned row: "N / total hazır" (finished exercises) + one segment per exercise (done green, current orange) + "Sonra: next". Pulse and zone stay; the "Exercise n of N" button still opens the exercise list.
+- Hero above the active exercise: his render with that exercise's muscles glowing, name, "Set n / N", muscle · rep range. Tap → full front/back view.
+- Already done earlier (Rounds 8, 12, 41): Sol / Sağ naming, "Keçən dəfə" from full history (Butterfly), progress not position.
+NOT BUILT from D+F yet: Live Activity / Dynamic Island states, Z1–Z5 zone bar with pulse line, coach row (Hədəf / Set növü / Eyni), swipe-to-log, rest ring to 110 bpm, Səy chips, Alətlər menu, exercise summary card, Watch tile, Bitir sheet redesign.

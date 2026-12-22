@@ -1114,6 +1114,11 @@ struct PulseTrainView: View {
                let index = exercises.firstIndex(where: { $0.id == activeId }),
                let state = vm.exerciseStates[activeId] {
                 let displayState = { var s = state; s.isExpanded = true; return s }()
+                // Canlı məşq D+F: his render with this exercise's muscles, name, Set n / N.
+                TrainLiveHero(exercise: exercises[index],
+                              setNumber: min(state.sets.count, (state.sets.firstIndex(where: { !$0.isCompleted }) ?? state.sets.count - 1) + 1),
+                              setTotal: state.sets.count,
+                              color: vm.selectedDay.color)
                 ExerciseCardView(
                     vm: vm,
                     exercise: exercises[index],

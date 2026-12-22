@@ -286,3 +286,36 @@ func trainAgoText(_ date: Date) -> String {
     if lang != "system" { f.locale = Locale(identifier: lang) }
     return f.localizedString(from: DateComponents(day: -days))
 }
+
+/// Canlı məşq D+F hero: his render with the worked muscles glowing, name, "Set n / N", muscle.
+/// Tap opens the full front/back view.
+struct TrainLiveHero: View {
+    let exercise: ExerciseDefinition
+    let setNumber: Int
+    let setTotal: Int
+    let color: Color
+    @State private var showMap = false
+
+    var body: some View {
+        Button { Haptics.light(); showMap = true } label: {
+            HStack(spacing: 14) {
+                TrainDayThumb(exercises: [exercise], color: color, height: 96)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: Tr.exercise(exercise.name))
+                        .font(.pulse(size: 18, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                        .lineLimit(2).minimumScaleFactor(0.8)
+                    Text(verbatim: Tr.f("Set %lld / %lld", setNumber, setTotal))
+                        .font(.pulse(size: 15, weight: .semibold)).monospacedDigit().foregroundColor(Pulse.energyText)
+                    Text(verbatim: "\(MuscleNames.display(exercise.muscleGroup)) · \(exercise.repRange.display)")
+                        .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Pulse.surfaceFallback))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PulsePress())
+        .sheet(isPresented: $showMap) { TrainMuscleSheet(exercises: [exercise], color: color) }
+    }
+}

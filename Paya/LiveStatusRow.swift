@@ -56,6 +56,21 @@ struct LiveStatusRow: View {
                 .accessibilityHint(Tr.t("Show all exercises"))
             }
             .lineLimit(1)
+            // Canlı məşq D+F: progress, not position. "N / total hazır" + one segment per exercise.
+            let done = visible.filter { vm.exerciseStates[$0.id]?.allSetsCompleted == true }.count
+            HStack(spacing: 8) {
+                Text(verbatim: Tr.f("%lld / %lld done", done, visible.count))
+                    .font(.pulse(size: 13, weight: .semibold)).monospacedDigit()
+                    .foregroundColor(Pulse.textPrimary)
+                HStack(spacing: 3) {
+                    ForEach(visible, id: \.id) { ex in
+                        let finished = vm.exerciseStates[ex.id]?.allSetsCompleted == true
+                        Capsule()
+                            .fill(finished ? Pulse.positive : (ex.id == activeId ? Pulse.energy : Color.white.opacity(0.12)))
+                            .frame(height: 5)
+                    }
+                }
+            }
             if let next {
                 Text(verbatim: Tr.f("Then: %@", Tr.exercise(next.name)))
                     .font(.pulse(.caption))
