@@ -695,3 +695,11 @@ BUILT, never compiled, never seen on a phone:
 - Hero above the active exercise: his render with that exercise's muscles glowing, name, "Set n / N", muscle · rep range. Tap → full front/back view.
 - Already done earlier (Rounds 8, 12, 41): Sol / Sağ naming, "Keçən dəfə" from full history (Butterfly), progress not position.
 NOT BUILT from D+F yet: Live Activity / Dynamic Island states, Z1–Z5 zone bar with pulse line, coach row (Hədəf / Set növü / Eyni), swipe-to-log, rest ring to 110 bpm, Səy chips, Alətlər menu, exercise summary card, Watch tile, Bitir sheet redesign.
+
+## Round 56 (22 Dec night): Hərəkət səhifəsi A, top part
+BUILT, never compiled, never seen on a phone. Opens when you tap an exercise on Məşq (the set card stays under it):
+- Name + "muscle (· tək əl)", his render front and back with the main muscle bright and helpers lighter, chips ● main ○ helpers; tap → full view.
+- Bu gün: sets · range; Hədəf (+step when all sets hit the target, else +1 rep) and Keçən dəfə from full history; "Durğunlaşıb · N məşq" after 4+ sessions without a new best.
+- 3 tiles: Əvəz et (alternatives, today only), Bu gün keç (refused if sets are logged), Kitabxana.
+- Chart 1TM / Çəki / Həcm with the best point gold; records 1TM / Ən ağır / Ən çox həcm with dates; last 3 sessions + "Hamısı · N". History uses the same normalized name as the prefill, typos left out.
+NOT BUILT on Hərəkət A: favourite star, Məlumat block with sources, Qeyd editor, sticky "Bu hərəkətlə başla", stall reasons sheet.

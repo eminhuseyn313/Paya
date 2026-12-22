@@ -590,9 +590,14 @@ struct PulseTrainView: View {
                    let index = vm.orderedExercises.firstIndex(where: { $0.id == id }) {
                     NavigationStack {
                         ScrollView {
-                            ExerciseCardView(vm: vm, exercise: ex, state: { var s = state; s.isExpanded = true; return s }(),
-                                             exerciseNumber: index + 1, totalExercises: vm.orderedExercises.count)
-                                .padding(16)
+                            VStack(spacing: 16) {
+                                // Hərəkət səhifəsi A: render, today, target, tiles, chart, records, last sessions.
+                                ExercisePageTop(vm: vm, exercise: ex, color: vm.selectedDay.color,
+                                                onSkipped: { detailExerciseId = nil })
+                                ExerciseCardView(vm: vm, exercise: ex, state: { var s = state; s.isExpanded = true; return s }(),
+                                                 exerciseNumber: index + 1, totalExercises: vm.orderedExercises.count)
+                            }
+                            .padding(16)
                         }
                         .background(Pulse.canvasFallback.ignoresSafeArea())
                         .navigationTitle(Tr.exercise(ex.name))
