@@ -686,4 +686,5 @@ BUILT, never compiled (no Swift compiler here), never seen on a phone:
 - İcmal order as C3: Yeni rekord → Rekord tarixçəsi (lift chips, line, last 4 with dates) → Güc card (range, ↑%, "Ən çox: lift", tap → Qüvvə) → 4H · 12H · 6A · Hamısı → 3 tiles (məşq · həftə seriya · kq həcm → Ümumi sheet) → Bu həftə ring with week streak and the longest streak (→ week sheet) → Vərdişlər heatmap → Həftəlik həcm bars (12 weeks, this week orange, headline is "keçən həftə", date labels every 3rd bar, typos left out) → Çəki ↓ / Ümumi tiles → Sənin ayın → Nə vaxt məşq edirsən → rows Davamlılıq və kuboklar · Necə məşq edirsən · Paylaşım kartları.
 - "Cəmi" label → "Ümumi"; "kg" now "kq" in Azerbaijani.
 - Moved, not removed: journey hero (sentence → Güc card; lifetime → Ümumi sheet), Month/habits/week fold → on the page, Consistency fold → row, explore list → •••, History pane → ••• Tarixçə.
-NOT CHANGED on İrəliləyiş yet: Qüvvə, Yük and Kəşflər keep their current cards (Yük's anatomy render at the top is not built).
+- Yük: new top card with Emin's render, front and back, lit by this week's sets per muscle, plus set-count chips (→ weekly body map and muscle recovery).
+NOT CHANGED on İrəliləyiş yet: Qüvvə and Kəşflər keep their current cards; the rest of Yük keeps its current cards.

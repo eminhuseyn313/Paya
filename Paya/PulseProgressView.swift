@@ -992,6 +992,8 @@ struct PulseProgressView: View {
 
     @ViewBuilder
     private var loadPane: some View {
+        // Yük (C3): his render front + back, lit by this week's sets, with set-count chips.
+        WeekBodyLoadCard(sessions: viewModel.allSessions)
         paneHeader("Training load", "Are you doing enough, and not too much?")
         rangePicker
         let ss = rangeSessions

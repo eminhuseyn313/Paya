@@ -123,3 +123,59 @@ struct WeeklyVolumeBarsCard: View {
         .buttonStyle(PulsePress())
     }
 }
+
+/// Yük (C3): his own render, front and back, lit by this week's sets per muscle, with set-count chips.
+struct WeekBodyLoadCard: View {
+    let sessions: [TrainingSession]
+    @State private var showSheet = false
+
+    private var counts: [TrainMuscleCount] {
+        let start = GymWeek.start()
+        var out: MuscleWork.Weights = [:]
+        for s in sessions where GymWeek.isGym(s) && s.date >= start {
+            for (r, v) in MuscleWork.sets(for: s) { out[r, default: 0] += v }
+        }
+        return out.filter { $0.value >= 0.5 }
+            .sorted { $0.value > $1.value }
+            .map { TrainMuscleCount(region: $0.key, sets: Int($0.value.rounded())) }
+    }
+
+    private func paint(_ c: [TrainMuscleCount]) -> (colors: [BodyRegion: Color], levels: [BodyRegion: Double]) {
+        let top = Double(max(1, c.first?.sets ?? 1))
+        var colors: [BodyRegion: Color] = [:]
+        var levels: [BodyRegion: Double] = [:]
+        for x in c { colors[x.region] = HomeBodyHero.protoRed; levels[x.region] = max(0.4, Double(x.sets) / top) }
+        return (colors, levels)
+    }
+
+    var body: some View {
+        let c = counts
+        let painted = paint(c)
+        let colors = painted.colors, levels = painted.levels
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(verbatim: Tr.t("This week").uppercased()).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+            Button { showSheet = true } label: {
+                HStack(spacing: 4) {
+                    BodyFigure(isFront: true, regionColors: colors, fillOpacity: 0.9, height: 230, art: .own, regionLevels: levels)
+                    BodyFigure(isFront: false, regionColors: colors, fillOpacity: 0.9, height: 230, art: .own, regionLevels: levels)
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(Tr.t("Muscles this week")))
+            if c.isEmpty {
+                Text(Tr.t("No workouts this week yet")).font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+            } else {
+                TrainMuscleChips(counts: c, color: Pulse.energyText) { showSheet = true }
+            }
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Pulse.surfaceFallback))
+        .sheet(isPresented: $showSheet) {
+            NutritionCardSheet(title: Tr.t("Muscles this week")) {
+                WeeklyBodyMapCard(sessions: sessions)
+                MuscleRecoveryInsightCard(sessions: sessions)
+            }
+        }
+    }
+}
