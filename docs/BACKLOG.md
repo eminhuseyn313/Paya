@@ -604,7 +604,7 @@ STILL OPEN: 4 body images (docs/H3_ASSETS.md); MoveKit stays a disabled stub; we
 - No second profile: each person has their own Paya account. The profile switcher stays in code for now, nothing new is built for it.
 - Paya publishes under Emin's own name, not REMITON LTD.
 - No MoveKit for now (stub stays disabled).
-- Everyone gets Pro for now. NOT yet changed in code: PurchaseManager/paywall still gate features. Needs a go from Emin before I switch it.
+- Everyone gets Pro for now. Done by another session: PurchaseManager.everyoneIsPro = true (commit e385d94).
 ## Round 46 (22 Dec): body images in the repo
 BUILT, parse-checked only (never compiled, never seen on a phone):
 - 4 image sets added: emin-front-cut, emin-back-cut, anat-front, anat-back (docs/H3_ASSETS.md).
