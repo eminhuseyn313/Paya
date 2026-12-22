@@ -23,71 +23,181 @@ struct ShareCardGallery: View {
 
     private var spec: ShareCardSpec? { specs.first { $0.id == selected } }
 
+    // S1 · Tam ekran: one big swipeable card, "n / total", shuffle, grid; one options row; destinations row.
+    @State private var cache: [String: UIImage] = [:]
+    @State private var showGrid = false
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("More cards").font(.pulse(.headline))
+        VStack(spacing: 12) {
             if data == nil {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 80)
             } else if specs.isEmpty {
                 Text("Cards appear here when Paya has the numbers for them.").font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(specs) { s in
-                            Button { selected = s.id; photo = nil; photoItem = nil; render() } label: {
-                                Text(s.name).font(.pulse(.caption)).padding(.horizontal, 14).frame(minHeight: 44)
-                                    .background(selected == s.id ? Pulse.hydration : Pulse.surfaceFallback)
-                                    .foregroundColor(selected == s.id ? .white : Pulse.textSecondary).clipShape(Capsule())
-                            }
-                        }
+                topRow
+                TabView(selection: $selected) {
+                    ForEach(specs) { s in
+                        cardPage(s).tag(s.id)
                     }
                 }
-                Button {
-                    guard !specs.isEmpty else { return }
-                    selected = specs.randomElement()?.id ?? selected
-                    style = ShareCardStyle.allCases.randomElement() ?? style
-                    Haptics.select()
-                    render()
-                } label: {
-                    Label("Surprise me", systemImage: "dice").font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
-                        .frame(maxWidth: .infinity, minHeight: 44).background(Pulse.surfaceFallback).clipShape(RoundedRectangle(cornerRadius: 12))
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                .frame(height: feed ? 340 : 430)
+                .onChange(of: selected) { _, _ in photo = nil; photoItem = nil; render() }
+
+                if let spec {
+                    Text(verbatim: spec.name).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                        .lineLimit(1).frame(maxWidth: .infinity)
                 }
-                Picker(Tr.t("Style"), selection: $style) { ForEach(ShareCardStyle.allCases) { Text(verbatim: $0 == .a ? Tr.t("Dark") : Tr.t("Light")).tag($0) } }
-                    .pickerStyle(.segmented).onChange(of: style) { _, _ in render() }
-                HStack {
-                    Toggle("Hide numbers", isOn: $hide).onChange(of: hide) { _, _ in render() }
-                    Picker("", selection: $feed) { Text("Story").tag(false); Text("Feed").tag(true) }
-                        .pickerStyle(.segmented).frame(width: 130).onChange(of: feed) { _, _ in render() }
-                }.font(.pulse(.caption))
-                if spec?.usesPhoto == true {
-                    PhotosPicker(selection: $photoItem, matching: .images) {
-                        Label(photo == nil ? "Add your photo" : "Change photo", systemImage: "photo").font(.pulse(.caption))
-                            .frame(maxWidth: .infinity, minHeight: 44).background(Pulse.surfaceFallback).clipShape(RoundedRectangle(cornerRadius: 12))
-                    }
-                    .onChange(of: photoItem) { _, item in
-                        Task {
-                            if let d = try? await item?.loadTransferable(type: Data.self), let img = UIImage(data: d) { photo = img; render() }
-                        }
-                    }
+                optionsRow
+                destinationsRow
+            }
+        }
+        .task { await load() }
+        .sheet(isPresented: $showGrid) { gridSheet }
+    }
+
+    private var position: Int { (specs.firstIndex { $0.id == selected } ?? 0) + 1 }
+
+    private var topRow: some View {
+        HStack(spacing: 8) {
+            Text(verbatim: "\(position) / \(specs.count)").font(.pulse(size: 15, weight: .bold)).monospacedDigit()
+                .foregroundColor(Pulse.textPrimary)
+            Spacer()
+            Button {
+                selected = specs.randomElement()?.id ?? selected
+                style = ShareCardStyle.allCases.randomElement() ?? style
+                cache = [:]
+                Haptics.select()
+                render()
+            } label: {
+                Image(systemName: "dice").font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    .frame(width: 44, height: 44).background(Circle().fill(Color.white.opacity(0.08)))
+            }
+            .accessibilityLabel(Text("Surprise me"))
+            if specs.count > 4 {
+                Button { showGrid = true } label: {
+                    Image(systemName: "square.grid.3x3").font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                        .frame(width: 44, height: 44).background(Circle().fill(Color.white.opacity(0.08)))
                 }
-                if let image {
-                    Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 460)
-                        .clipShape(RoundedRectangle(cornerRadius: 18)).shadow(color: .black.opacity(0.35), radius: 16, y: 8)
-                        .frame(maxWidth: .infinity)
-                    ShareLink(item: ShareCardPNG(image: image), preview: SharePreview(Tr.t("My Paya card"), image: Image(uiImage: image))) {
-                        Label("Share card", systemImage: "square.and.arrow.up").font(.subheadline.weight(.semibold)).foregroundColor(Pulse.onFill)
-                            .frame(maxWidth: .infinity, minHeight: 48).background(Pulse.hydration).clipShape(RoundedRectangle(cornerRadius: 14))
-                    }
-                    HStack(spacing: 10) {
-                        if InstagramStories.canShare {
-                            Button { InstagramStories.share(image, asSticker: false) } label: { smallLabel("Instagram Stories", "camera") }
-                        }
-                        Button { InstagramStories.copy(image) } label: { smallLabel("Copy", "doc.on.doc") }
+                .accessibilityLabel(Text(Tr.t("All cards")))
+            }
+        }
+    }
+
+    /// One page: the rendered card as big as the space allows. Only the centre card is fully opaque.
+    @ViewBuilder
+    private func cardPage(_ s: ShareCardSpec) -> some View {
+        Group {
+            if let img = (s.id == selected ? image : nil) ?? cache[s.id] {
+                Image(uiImage: img).resizable().scaledToFit()
+                    .clipShape(RoundedRectangle(cornerRadius: 18))
+                    .shadow(color: .black.opacity(0.35), radius: 16, y: 8)
+            } else {
+                RoundedRectangle(cornerRadius: 18).fill(Pulse.surfaceFallback)
+                    .overlay(ProgressView())
+                    .aspectRatio(feed ? 0.8 : 0.5625, contentMode: .fit)
+                    .onAppear { renderThumb(s) }
+            }
+        }
+        .opacity(s.id == selected ? 1 : 0.5)
+        .padding(.horizontal, 24)
+    }
+
+    /// Tünd / Açıq · Hekayə / Lent · Rəqəmləri gizlət · Şəklini əlavə et, in one row.
+    private var optionsRow: some View {
+        HStack(spacing: 8) {
+            Picker(Tr.t("Style"), selection: $style) { ForEach(ShareCardStyle.allCases) { Text(verbatim: $0 == .a ? Tr.t("Dark") : Tr.t("Light theme")).tag($0) } }
+                .pickerStyle(.segmented).frame(maxWidth: 130)
+                .onChange(of: style) { _, _ in cache = [:]; render() }
+            Picker("", selection: $feed) { Text("Story").tag(false); Text("Feed").tag(true) }
+                .pickerStyle(.segmented).frame(maxWidth: 130)
+                .onChange(of: feed) { _, _ in cache = [:]; render() }
+            Button { hide.toggle(); cache = [:]; render() } label: {
+                Image(systemName: hide ? "eye.slash.fill" : "eye").font(.pulse(size: 16, weight: .semibold))
+                    .foregroundColor(hide ? Pulse.hydration : Pulse.textPrimary)
+                    .frame(width: 44, height: 44).background(Circle().fill(Color.white.opacity(0.08)))
+            }
+            .accessibilityLabel(Text("Hide numbers"))
+            if spec?.usesPhoto == true {
+                PhotosPicker(selection: $photoItem, matching: .images) {
+                    Image(systemName: photo == nil ? "camera" : "camera.fill").font(.pulse(size: 16, weight: .semibold))
+                        .foregroundColor(Pulse.textPrimary)
+                        .frame(width: 44, height: 44).background(Circle().fill(Color.white.opacity(0.08)))
+                }
+                .accessibilityLabel(Text("Add your photo"))
+                .onChange(of: photoItem) { _, item in
+                    Task {
+                        if let d = try? await item?.loadTransferable(type: Data.self), let img = UIImage(data: d) { photo = img; render() }
                     }
                 }
             }
         }
-        .task { await load() }
+    }
+
+    /// Instagram Hekayə · Kopyala · Paylaş (system sheet: WhatsApp, Saxla and the rest).
+    @ViewBuilder
+    private var destinationsRow: some View {
+        if let image {
+            HStack(spacing: 8) {
+                if InstagramStories.canShare {
+                    Button { InstagramStories.share(image, asSticker: false) } label: { destination("camera.circle.fill", Tr.t("Instagram Story")) }
+                }
+                Button { InstagramStories.copy(image); Haptics.success() } label: { destination("doc.on.doc", Tr.t("Copy")) }
+                ShareLink(item: ShareCardPNG(image: image), preview: SharePreview(Tr.t("My Paya card"), image: Image(uiImage: image))) {
+                    destination("square.and.arrow.up", Tr.t("Share"))
+                }
+            }
+        }
+    }
+
+    private func destination(_ icon: String, _ title: String) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon).font(.pulse(size: 20, weight: .semibold))
+            Text(verbatim: title).font(.pulse(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .foregroundColor(Pulse.textPrimary)
+        .frame(maxWidth: .infinity, minHeight: 60)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Pulse.surfaceFallback))
+    }
+
+    /// All cards in a 3-column grid; tap one to go back to it as the big card.
+    private var gridSheet: some View {
+        NavigationStack {
+            ScrollView {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 12) {
+                    ForEach(specs) { s in
+                        Button { selected = s.id; showGrid = false } label: {
+                            VStack(spacing: 4) {
+                                Group {
+                                    if let img = cache[s.id] {
+                                        Image(uiImage: img).resizable().scaledToFit()
+                                    } else {
+                                        RoundedRectangle(cornerRadius: 10).fill(Pulse.surfaceFallback)
+                                            .aspectRatio(0.5625, contentMode: .fit)
+                                            .onAppear { renderThumb(s) }
+                                    }
+                                }
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(s.id == selected ? Pulse.hydration : .clear, lineWidth: 2))
+                                Text(verbatim: s.name).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(16)
+            }
+            .background(Pulse.canvasFallback.ignoresSafeArea())
+            .navigationTitle(Tr.t("All cards"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { showGrid = false } } }
+        }
+    }
+
+    @MainActor private func renderThumb(_ s: ShareCardSpec) {
+        guard cache[s.id] == nil, var d = data else { return }
+        d.hideNumbers = hide
+        cache[s.id] = ShareCardRenderer.image(spec: s, style: style, data: d, photo: nil, feed: feed)
     }
 
     private func smallLabel(_ t: LocalizedStringKey, _ icon: String) -> some View {

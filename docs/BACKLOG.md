@@ -720,3 +720,11 @@ BUILT, never compiled, never seen on a phone:
 - Ring tiles: Proqram (this week N / plan → Zal yol xəritəsi) and Mənim yolum (finished workouts, ring to the next stage 10/25/50/75/100/150).
 - Profil tile shows the kcal · protein targets (same as Qidalanma); Cihazlar (heart-rate strap); Paya səni necə tanıyır; Ayarlar (unit). Every tile opens the page it opened before.
 NOT BUILT: the inner pages' Bento look (Profil, Cihazlar, Ayarlar keep their current layout).
+
+## Round 59 (22 Dec night): Paylaşım pəncərəsi = S1 · Tam ekran
+BUILT, never compiled, never seen on a phone (one gallery used by every share entry):
+- Top: "n / total", Məni təəccübləndir (dice), grid button when there are more than 4 cards (3-column grid, tap returns to the big card).
+- One big card you swipe sideways; side cards dimmed; cards render on demand and are cached.
+- Under it: card name; one row Tünd / Açıq (was A / B, "Light" no longer shows "Yüngül"), Hekayə / Lent, Rəqəmləri gizlət (eye icon), Şəklini əlavə et (camera, photo cards only).
+- Destinations: Instagram Hekayə · Kopyala · Paylaş (system sheet, which has WhatsApp and Save).
+NOT BUILT from S1: group chips with counts, Məşq / Mövzu / Kartlar tabs, tone for Mövzu, "Kodda hələ yoxdur / Yeni ideya" tags, soft photo-like backgrounds, separate WhatsApp / Saxla buttons.
