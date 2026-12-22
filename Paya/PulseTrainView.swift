@@ -67,6 +67,10 @@ struct PulseTrainView: View {
     @State private var hiddenExerciseIds: Set<String> = []
     /// Light/Full choice for today. nil = follow today's call (Light on easy and rest days).
     @State private var lightChoice: Bool? = nil
+    /// Məşq C: Niyə sheet, full muscle view, ETA chip shows the clock.
+    @State private var showTrainWhy = false
+    @State private var showTrainMuscles = false
+    @State private var showFinishClock = false
     /// Exercises left out of a running session by the Light/Full cap (fixed when the session starts).
     @State private var sessionExcluded: Set<String> = []
 
@@ -233,6 +237,7 @@ struct PulseTrainView: View {
                                     pulseEmptyDay(vm: vm)
                                 } else {
                                     exerciseOverview(vm: vm, visible: visible, activeId: activeId, scrollProxy: scrollProxy)
+                                    if !vm.isSessionActive { trainBelowList(vm: vm) }
                                 }
 
 
@@ -458,6 +463,14 @@ struct PulseTrainView: View {
                 }
             }
             .sheet(isPresented: $showLibrary) { ExerciseLibraryView() }
+            .sheet(isPresented: $showTrainWhy) {
+                TrainWhySheet(state: appState.todayState, isLight: isLight) { lightChoice = true }
+            }
+            .sheet(isPresented: $showTrainMuscles) {
+                if let vm {
+                    TrainMuscleSheet(exercises: Array(vm.orderedExercises.prefix(exerciseCap)), color: vm.selectedDay.color)
+                }
+            }
             .alert(Tr.t("Check this weight"),
                    isPresented: Binding(get: { vm?.outlierPrompt != nil },
                                         set: { if !$0 { vm?.outlierPrompt = nil } }),
@@ -750,13 +763,48 @@ struct PulseTrainView: View {
 
     private func lastDone(code: String) -> Date? {
         var d = FetchDescriptor<TrainingSession>(
-            predicate: #Predicate { $0.sessionType == code },
+            predicate: #Predicate { $0.sessionType == code && $0.isCompleted },
             sortBy: [SortDescriptor(\.date, order: .reverse)])
-        d.fetchLimit = 1
-        return (try? modelContext.fetch(d))?.first?.date
+        d.fetchLimit = 20
+        return (try? modelContext.fetch(d))?.first(where: GymWeek.isGym)?.date
     }
 
     // MARK: - Day Hero Card
+
+    private func trainMetaLine(count: Int, sets: Int, minutes: Int, last: Date?) -> String {
+        var parts = ["\(count) \(Tr.t("exercises"))", "\(sets) \(Tr.t("sets"))", "~\(minutes) \(Tr.t("min"))"]
+        if let last { parts.append(trainAgoText(last)) }
+        return parts.joined(separator: " · ")
+    }
+
+    /// Under the list: muscle chips with set counts (→ full view), then Plan və Məşqçi, Mənim yolum, library.
+    private func trainBelowList(vm: TrainViewModel) -> some View {
+        let exercises = Array(vm.orderedExercises.prefix(exerciseCap))
+        let counts = TrainMuscles.setCounts(exercises)
+        let libCount = ExerciseDatabase.shared.exercises.count
+        return VStack(spacing: 10) {
+            if !counts.isEmpty {
+                HStack(spacing: 8) {
+                    TrainMuscleChips(counts: counts, color: vm.selectedDay.color) { showTrainMuscles = true }
+                    Button { Haptics.light(); showTrainMuscles = true } label: {
+                        Image(systemName: "rotate.3d")
+                            .font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                            .frame(width: 44, height: 44)
+                            .background(Circle().fill(Color.white.opacity(0.08)))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(Tr.t("Muscles today")))
+                }
+            }
+            TrainLinkRow(icon: "list.bullet.clipboard.fill", tint: Pulse.energyText, title: Tr.t("Plan & Coach"),
+                         dot: vm.currentAdjustment != nil) {
+                withAnimation(Pulse.Motion.standard) { section = .program }
+            }
+            MyJourneyRow(onOpen: { showJourney = true })
+            TrainLinkRow(icon: "books.vertical.fill", tint: Pulse.hydration, title: Tr.t("Exercise library"),
+                         value: libCount > 0 ? libCount.formatted() : nil) { showLibrary = true }
+        }
+    }
 
     /// "Program" tab: plan, coach, warm-up check, roadmap, tidy days, journey and the library in one place.
     private func programSection(vm: TrainViewModel) -> some View {
@@ -805,51 +853,85 @@ struct PulseTrainView: View {
         let hasAdvice = hasFlareWarning || hasGlucose || vm.currentAdjustment != nil
 
         return VStack(spacing: 10) {
-        VStack(alignment: .leading, spacing: 14) {
-            // Day name + color accent
-            HStack(spacing: 12) {
-                RoundedRectangle(cornerRadius: 3)
-                    .fill(vm.selectedDay.color)
-                    .frame(width: 4, height: 40)
+        VStack(alignment: .leading, spacing: 12) {
+            // Məşq C card: his render with today's muscles · name + focus · Hazırlıq ring (→ Niyə).
+            HStack(alignment: .center, spacing: 14) {
+                Button { Haptics.light(); showTrainMuscles = true } label: {
+                    TrainDayThumb(exercises: exercises, color: vm.selectedDay.color)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(Tr.t("Muscles today")))
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: DayText.name(vm.selectedDay.name))
                         .font(.pulse(size: 22, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
+                        .lineLimit(2).minimumScaleFactor(0.8)
                     Text(verbatim: DayText.focus(vm.selectedDay.focus))
-                        .font(.pulse(.caption))
+                        .font(.pulse(size: 14, weight: .semibold))
                         .foregroundColor(vm.selectedDay.color)
-                    if let last = lastDone(code: vm.selectedDay.code) {
-                        Text(Tr.f("Last done %@", last.formatted(.relative(presentation: .named))))
-                            .font(.pulse(.caption))
-                            .foregroundColor(Pulse.textSecondary)
-                    }
+                        .lineLimit(2)
                 }
-
-                Spacer()
+                Spacer(minLength: 4)
+                Button { showTrainWhy = true } label: {
+                    TrainScoreRing(score: appState.todayState.score)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(Tr.f("Readiness %lld", appState.todayState.score)))
             }
 
-            // Light / Full: follows today's call by default, one tap to change.
-            if !vm.isSessionActive && vm.orderedExercises.count > Self.lightCap {
-                Picker("", selection: Binding(get: { isLight }, set: { lightChoice = $0; Haptics.select() })) {
-                    Text(Tr.t("Light")).tag(true)
-                    Text(Tr.t("Full")).tag(false)
+            // One meta line: "5 hərəkət · 18 set · ~45 dəq · 4 gün öncə"
+            if !exercises.isEmpty {
+                Text(verbatim: trainMetaLine(count: exercises.count, sets: totalSets, minutes: estimatedMin,
+                                             last: lastDone(code: vm.selectedDay.code)))
+                    .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+            }
+
+            if !vm.isSessionActive {
+                // Version: Yüngül · Tam · Bərpa. Default follows today's call (easy or rest day → Yüngül).
+                Picker("", selection: Binding(
+                    get: { isLight ? TrainVersion.light : TrainVersion.full },
+                    set: { v in
+                        Haptics.select()
+                        switch v {
+                        case .light: lightChoice = true
+                        case .full: lightChoice = false
+                        case .recovery: showMobilityCheckIn = true
+                        }
+                    })) {
+                    Text(Tr.t("Light")).tag(TrainVersion.light)
+                    Text(Tr.t("Full")).tag(TrainVersion.full)
+                    Text(Tr.t("Recovery")).tag(TrainVersion.recovery)
                 }
                 .pickerStyle(.segmented)
-            }
 
-            // Stats: three big tiles (readable at a glance, like Strong / Hevy)
-            if !exercises.isEmpty {
-                HStack(spacing: 10) {
-                    trainStat("\(exercises.count)", Tr.t("exercises"), icon: "figure.strengthtraining.traditional")
-                    trainStat("\(totalSets)", Tr.t("sets"), icon: "number")
-                    trainStat("~\(estimatedMin)", Tr.t("minutes"), icon: "clock")
-                }
-                TodayMuscleMap(exercises: exercises, color: vm.selectedDay.color)
-                if !vm.isSessionActive {
-                    Label(finishEstimateText(minutes: estimatedMin), systemImage: "flag.checkered")
-                        .font(.pulse(.caption))
-                        .foregroundColor(Pulse.textSecondary)
+                // Chips: each one acts.
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        let call = appState.todayState.call
+                        let reasons = appState.todayState.reasons
+                        if call == .easy || call == .rest || !reasons.isEmpty {
+                            TrainChip(text: reasons.isEmpty ? call.word : Tr.f("%@ · %lld reasons", call.word, reasons.count),
+                                      icon: call.icon, tint: Pulse.energyText) { showTrainWhy = true }
+                        }
+                        if vm.fullExerciseCountBeforeQuickMode == nil {
+                            TrainChip(text: Tr.t("Short · 20 min"), icon: "bolt.fill", tint: Pulse.aiText) {
+                                vm.applyQuickSessionMode()
+                            }
+                        } else {
+                            TrainChip(text: Tr.t("Short · on"), icon: "bolt.fill", tint: Pulse.aiText, on: true) {
+                                vm.buildExerciseStates(context: modelContext)
+                            }
+                        }
+                        if !exercises.isEmpty {
+                            TrainChip(text: showFinishClock
+                                        ? Tr.f("Ends about %@", Date().addingTimeInterval(Double(estimatedMin) * 60).formatted(date: .omitted, time: .shortened))
+                                        : "~\(estimatedMin) \(Tr.t("min"))",
+                                      icon: "flag.checkered") { showFinishClock.toggle() }
+                        }
+                    }
                 }
             }
 

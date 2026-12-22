@@ -641,3 +641,14 @@ BUILT, parse-checked only (never compiled, never seen on a phone):
 - Moved, not removed (as the approved H3 says): verdict text → Hazırlıq ring + Niyə sheet (and Sağlamlıq); protein rows → Zülal ring; weight row → Çəki tile; steps → Addım ring; sleep → Sağlamlıq (Emin, 21 Dec: sleep off Home); calories → Qidalanma; "Niyə bunu görürəm" lines → "Niyə bunlar" row; wind-down card → "Günün sonu" row.
 - Still shown as their own cards when the app adds them: tips, lessons, Apple Health/Watch invite, weekly check-in, first weeks, morning check-in, level-up.
 NOT BUILT on Home: "Öz bədənin" flow (prompt → upload → fit).
+
+## Round 51 (22 Dec evening): Məşq = C prototype, the Workout tab
+BUILT, never compiled (no Swift compiler here), never seen on a phone:
+- Bu həftə strip: "Bu həftə 0/3 · 21–27 dek", day names B.e … B (same as Əsas), the date inside each circle, done days filled green, today with an orange ring. Tap a planned day still switches the workout.
+- Workout card: small picture of Emin's render with today's muscles lit (tap → full front/back view with a turn button and set counts), day name + focus, Hazırlıq ring with the same score as Əsas (tap → Niyə sheet with the reasons and "Yüngül et").
+- One meta line "5 hərəkət · 18 set · ~45 dəq · 4 gün öncə". "Son dəfə" now counts only finished gym workouts (same rule as Əsas).
+- Version segment Yüngül · Tam · Bərpa. Default still follows today's call. Bərpa opens the mobility check-in.
+- Chips: "Asan gün · N səbəb" (→ Niyə), "Qısa · 20 dəq" (tap again to go back to full), "~45 dəq" (tap shows the finish time).
+- Under the list: muscle chips with set counts + turn button (→ full view), rows Plan və Məşqçi (dot when there is an adjustment; opens the Program tab), Mənim yolum, Hərəkət kitabxanası with its count.
+- Moved, not removed: the earlier muscle map and name chips are inside the full muscle view; the "Shorter option" button under the card stays; Light/Full now in the 3-part segment; "Last done" now in the meta line.
+NOT BUILT on Məşq yet: "Təkrarla" in Tarixçə rows; the Proqram tab "Növbəti 2 həftə · Tətbiq et" with undo.

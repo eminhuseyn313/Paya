@@ -38,14 +38,17 @@ struct TrainWeekStrip: View {
         let doneCount = trainedDays.count
         let goal = max(days.count, 1)
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
+            // Məşq C: "Bu həftə 0/3   21–27 dek"
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(Tr.t("This week"))
-                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 17, weight: .bold, design: .rounded))
                     .foregroundColor(Pulse.textPrimary)
-                Spacer()
-                Text(Tr.f("%lld of %lld done", min(doneCount, goal), goal))
-                    .font(.pulse(size: 13, weight: .semibold))
+                Text(verbatim: "\(min(doneCount, goal))/\(goal)")
+                    .font(.pulse(size: 17, weight: .bold, design: .rounded)).monospacedDigit()
                     .foregroundColor(doneCount >= goal ? Pulse.positive : Pulse.textSecondary)
+                Text(verbatim: weekRangeText)
+                    .font(.pulse(size: 14)).foregroundColor(Pulse.textTertiary)
+                Spacer()
             }
             HStack(spacing: 2) {
                 ForEach(0..<7, id: \.self) { offset in
@@ -56,6 +59,20 @@ struct TrainWeekStrip: View {
         .pulseCard(tint: Pulse.energy, radius: 24, padding: 16)
         .onAppear(perform: load)
     }
+
+    /// "21–27 dek" (same month) or "29 dek – 4 yan".
+    private var weekRangeText: String {
+        let end = cal.date(byAdding: .day, value: 6, to: weekStart) ?? weekStart
+        let d1 = cal.component(.day, from: weekStart), d2 = cal.component(.day, from: end)
+        let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+        let loc = lang == "system" ? Locale.autoupdatingCurrent : Locale(identifier: lang)
+        func mon(_ d: Date) -> String { d.formatted(Date.FormatStyle(locale: loc).month(.abbreviated)) }
+        if cal.isDate(weekStart, equalTo: end, toGranularity: .month) { return "\(d1)–\(d2) \(mon(end))" }
+        return "\(d1) \(mon(weekStart)) – \(d2) \(mon(end))"
+    }
+
+    /// Same short day names as Home (B.e, Ç.a, Ç, C.a, C, Ş, B), Monday first.
+    private static var dayNames: [String] { Tr.t("M,T,W,T,F,S,S").components(separatedBy: ",") }
 
     private func dayColumn(offset: Int) -> some View {
         let date = cal.date(byAdding: .day, value: offset, to: weekStart) ?? weekStart
@@ -69,7 +86,7 @@ struct TrainWeekStrip: View {
             if let day = dayFor(weekday: wd) { onSelect?(day) }
         } label: {
             VStack(spacing: 4) {
-                Text(verbatim: String(date.formatted(.dateTime.weekday(.narrow))))
+                Text(verbatim: offset < Self.dayNames.count ? Self.dayNames[offset] : String(date.formatted(.dateTime.weekday(.narrow))))
                     .font(.pulse(size: 13, weight: .medium))
                     .foregroundColor(isToday ? Pulse.textPrimary : Pulse.textTertiary)
                 ZStack {
@@ -80,16 +97,15 @@ struct TrainWeekStrip: View {
                                 (done || isSelected) ? Color.clear : (planned ? tint.opacity(0.7) : Color.white.opacity(0.10)),
                                 lineWidth: planned ? 2 : 1)
                         )
-                    if done {
-                        Image(systemName: "checkmark")
-                            .font(.pulse(size: 13, weight: .bold))
-                            .foregroundColor(Pulse.onFill)
-                    } else if isToday {
-                        // Today: orange-free dot; never a date number inside the circle.
-                        Circle().fill(isSelected ? Pulse.onFill : Pulse.textPrimary).frame(width: 6, height: 6)
+                    // Məşq C: the date inside each circle; today has an orange ring.
+                    Text(verbatim: "\(cal.component(.day, from: date))")
+                        .font(.pulse(size: 15, weight: .bold, design: .rounded)).monospacedDigit()
+                        .foregroundColor(done || isSelected ? Pulse.onFill : Pulse.textPrimary)
+                    if isToday {
+                        Circle().stroke(Pulse.energy, lineWidth: 2.5)
                     }
                 }
-                .frame(width: 34, height: 34)
+                .frame(width: 38, height: 38)
             }
             .frame(maxWidth: .infinity, minHeight: 60)
             .contentShape(Rectangle())
