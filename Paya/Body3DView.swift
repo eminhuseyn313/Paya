@@ -55,6 +55,8 @@ struct BodyFigure: View {
     var fillOpacity: Double = 0.6
     var height: CGFloat = 340
     var onTapRegion: ((BodyRegion) -> Void)? = nil
+    /// Picture under the glow for the flat figure (`.own` = Emin's render, Home only).
+    var art: BodyArt = .standard
 
     var body: some View {
         #if canImport(SceneKit) && os(iOS)
@@ -65,11 +67,11 @@ struct BodyFigure: View {
                 .accessibilityLabel(Tr.t("3D muscle map. Drag to turn."))
         } else {
             BodyFigureView(isFront: isFront, regionColors: regionColors, fillOpacity: fillOpacity,
-                           height: height, onTapRegion: onTapRegion)
+                           height: height, onTapRegion: onTapRegion, art: art)
         }
         #else
         BodyFigureView(isFront: isFront, regionColors: regionColors, fillOpacity: fillOpacity,
-                       height: height, onTapRegion: onTapRegion)
+                       height: height, onTapRegion: onTapRegion, art: art)
         #endif
     }
 }

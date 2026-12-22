@@ -1,8 +1,15 @@
-# H3 body hero: images still needed
-Home uses the app's current body artwork (`anatomy_front`, `anatomy_back`) through `BodyFigure`.
-To switch to Emin's own renders, add these 4 files to the asset catalog and tell the developer:
-1. `emin-front-cut` (front render, background removed)
-2. `emin-back-cut` (back render, background removed)
-3. `anat-front` (front, 564x1008, same frame as back)
-4. `anat-back` (back, 564x1008)
-Until then nothing breaks: the old artwork is shown.
+# H3 body hero: images (added 22 Dec)
+All 4 image sets are now in `Paya/Assets.xcassets`:
+1. `emin-front-cut` (front render, background removed, 564x1008 PNG)
+2. `emin-back-cut` (back render, background removed, 564x1008 PNG)
+3. `anat-front` (front, 564x1008 JPG, same frame as back)
+4. `anat-back` (back, 564x1008 JPG)
+
+Where they are used:
+- Home (`HomeBodyHero`) shows `emin-front-cut` / `emin-back-cut` through `BodyFigure(art: .own)`.
+  The muscle glow shapes and the number chips are fitted to these two photos (564x1008 space, `ownParts` in BodyHeatmapView.swift, `ownChipSpot` in HomeBodyHero.swift).
+- If the two `emin-*` images are missing, Home falls back to the old artwork (`anatomy_front` / `anatomy_back`).
+- Every other body map (session card, share card, exercise sheet, celebration, Muscle Map Pro) still uses `anatomy_front` / `anatomy_back`. Nothing removed.
+- `anat-front` / `anat-back` are in the catalog but not shown yet (they have a grey background; meant for the Hərəkət / Canlı məşq redesign).
+
+Not compiled here and not seen on a phone. Check on the phone: glow lands on the right muscles, chips sit on the muscles, tap on a muscle opens the right sheet.

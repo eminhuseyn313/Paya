@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 // MARK: - Body Heatmap
 
@@ -80,6 +83,26 @@ struct AnimatedBodyFigure: View {
     }
 }
 
+/// Which picture sits under the muscle glow.
+/// `.standard` is the app's anatomy artwork. `.own` is Emin's own front and back render
+/// (asset sets `emin-front-cut` / `emin-back-cut`, 564 x 1008); used on Home (H3).
+/// If those images are not in the app, `.own` quietly falls back to `.standard`.
+enum BodyArt {
+    case standard
+    case own
+
+    static let ownSize = CGSize(width: 564, height: 1008)
+
+    /// Checked once per launch.
+    static let ownAvailable: Bool = {
+        #if canImport(UIKit)
+        return UIImage(named: "emin-front-cut") != nil && UIImage(named: "emin-back-cut") != nil
+        #else
+        return false
+        #endif
+    }()
+}
+
 struct BodyFigureView: View {
     let isFront: Bool
     let regionColors: [BodyRegion: Color]
@@ -91,19 +114,33 @@ struct BodyFigureView: View {
     var height: CGFloat = 340
     /// When set, tapping a muscle on the figure reports which region was tapped.
     var onTapRegion: ((BodyRegion) -> Void)? = nil
+    /// Picture under the glow. Only Home asks for `.own`; every other screen keeps the standard artwork.
+    var art: BodyArt = .standard
     private var h: CGFloat { height }
-    private var w: CGFloat { height * 160.0 / 340.0 }
+    private var useOwn: Bool { art == .own && BodyArt.ownAvailable }
+    private var w: CGFloat { useOwn ? height * BodyArt.ownSize.width / BodyArt.ownSize.height : height * 160.0 / 340.0 }
 
     var body: some View {
         ZStack {
             // Fokus: with muscles lit, the rest of the body is grey and dimmed.
-            Image(isFront ? "anatomy_front" : "anatomy_back")
+            Image(useOwn ? (isFront ? "emin-front-cut" : "emin-back-cut") : (isFront ? "anatomy_front" : "anatomy_back"))
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .saturation(regionColors.isEmpty ? 1 : 0.15)
                 .opacity(regionColors.isEmpty ? 1 : 0.55)
 
             Canvas { ctx, size in
+                if useOwn {
+                    // Own render: each muscle shape is fitted to its place on the photo (564 x 1008 space).
+                    let toCanvas = CGAffineTransform(scaleX: size.width / BodyArt.ownSize.width,
+                                                     y: size.height / BodyArt.ownSize.height)
+                    for part in ownParts {
+                        guard let color = regionColors[part.region] else { continue }
+                        ctx.fill(fitted(part.path, to: part.rect).applying(toCanvas),
+                                 with: .color(color.opacity(fillOpacity)))
+                    }
+                    return
+                }
                 let sx = size.width / 400.0
                 let sy = size.height / 850.0
 
@@ -146,9 +183,86 @@ struct BodyFigureView: View {
         .contentShape(Rectangle())
         .gesture(SpatialTapGesture().onEnded { value in
             guard let onTapRegion else { return }
+            if useOwn {
+                let pt = CGPoint(x: value.location.x * BodyArt.ownSize.width / w,
+                                 y: value.location.y * BodyArt.ownSize.height / h)
+                if let region = ownHitRegion(at: pt) { onTapRegion(region) }
+                return
+            }
             let pt = CGPoint(x: value.location.x / (w / 400.0), y: value.location.y / (h / 850.0))
             if let region = hitRegion(at: pt) { onTapRegion(region) }
         })
+    }
+
+    // MARK: Own render (Home H3)
+
+    /// Moves a muscle shape so its outline fills `rect` (564 x 1008 space of the own render).
+    private func fitted(_ path: Path, to rect: CGRect) -> Path {
+        let b = path.cgPath.boundingBoxOfPath
+        guard b.width > 0, b.height > 0 else { return path }
+        let t = CGAffineTransform(translationX: -b.minX, y: -b.minY)
+            .concatenating(CGAffineTransform(scaleX: rect.width / b.width, y: rect.height / b.height))
+            .concatenating(CGAffineTransform(translationX: rect.minX, y: rect.minY))
+        return path.applying(t)
+    }
+
+    /// Where each muscle sits on Emin's own front/back render (fitted by eye to the photos).
+    private var ownParts: [(path: Path, region: BodyRegion, rect: CGRect)] {
+        if isFront {
+            return [
+                (fTrapL, .frontDelts, CGRect(x: 200, y: 212, width: 62, height: 30)),
+                (fTrapR, .frontDelts, CGRect(x: 302, y: 212, width: 62, height: 30)),
+                (fDeltL, .frontDelts, CGRect(x: 146, y: 226, width: 58, height: 96)),
+                (fDeltR, .frontDelts, CGRect(x: 360, y: 226, width: 58, height: 96)),
+                (fPecL, .chest, CGRect(x: 196, y: 248, width: 84, height: 88)),
+                (fPecR, .chest, CGRect(x: 284, y: 248, width: 84, height: 88)),
+                (fBicL, .biceps, CGRect(x: 140, y: 316, width: 52, height: 96)),
+                (fBicR, .biceps, CGRect(x: 372, y: 316, width: 52, height: 96)),
+                (fAbsU, .abs, CGRect(x: 262, y: 336, width: 40, height: 38)),
+                (fAbsM, .abs, CGRect(x: 262, y: 374, width: 40, height: 36)),
+                (fAbsLo, .abs, CGRect(x: 262, y: 410, width: 40, height: 42)),
+                (fOblL, .abs, CGRect(x: 212, y: 340, width: 50, height: 116)),
+                (fOblR, .abs, CGRect(x: 302, y: 340, width: 50, height: 116)),
+                (neckFront, .neck, CGRect(x: 258, y: 198, width: 48, height: 24)),
+                (fQuadL, .quads, CGRect(x: 221, y: 486, width: 49, height: 214)),
+                (fQuadR, .quads, CGRect(x: 294, y: 486, width: 49, height: 214)),
+                (forearmL, .forearms, CGRect(x: 124, y: 406, width: 56, height: 136)),
+                (forearmR, .forearms, CGRect(x: 384, y: 406, width: 56, height: 136)),
+                (fVLL, .quads, CGRect(x: 192, y: 478, width: 60, height: 212)),
+                (fVLR, .quads, CGRect(x: 312, y: 478, width: 60, height: 212))
+            ]
+        }
+        return [
+            (neckBack, .neck, CGRect(x: 260, y: 194, width: 44, height: 20)),
+            (bTrap, .back, CGRect(x: 200, y: 204, width: 164, height: 126)),
+            (bDeltL, .rearDelts, CGRect(x: 148, y: 226, width: 58, height: 86)),
+            (bDeltR, .rearDelts, CGRect(x: 358, y: 226, width: 58, height: 86)),
+            (bLatL, .back, CGRect(x: 200, y: 268, width: 80, height: 152)),
+            (bLatR, .back, CGRect(x: 284, y: 268, width: 80, height: 152)),
+            (bTriL, .triceps, CGRect(x: 140, y: 300, width: 52, height: 112)),
+            (bTriR, .triceps, CGRect(x: 372, y: 300, width: 52, height: 112)),
+            (forearmL, .forearms, CGRect(x: 130, y: 406, width: 54, height: 136)),
+            (forearmR, .forearms, CGRect(x: 380, y: 406, width: 54, height: 136)),
+            (bLowerBack, .lowerBack, CGRect(x: 246, y: 404, width: 72, height: 52)),
+            (bGluteL, .glutes, CGRect(x: 200, y: 466, width: 80, height: 144)),
+            (bGluteR, .glutes, CGRect(x: 284, y: 466, width: 80, height: 144)),
+            (bHamL, .hamstrings, CGRect(x: 196, y: 612, width: 80, height: 106)),
+            (bHamR, .hamstrings, CGRect(x: 288, y: 612, width: 80, height: 106)),
+            (bCalfL, .calves, CGRect(x: 196, y: 742, width: 60, height: 140)),
+            (bCalfR, .calves, CGRect(x: 308, y: 742, width: 60, height: 140))
+        ]
+    }
+
+    /// Same idea as `hitRegion`, on the own render. Small regions are checked first.
+    private func ownHitRegion(at pt: CGPoint) -> BodyRegion? {
+        let order: [BodyRegion] = isFront
+            ? [.neck, .forearms, .biceps, .frontDelts, .chest, .abs, .quads]
+            : [.neck, .forearms, .rearDelts, .triceps, .lowerBack, .glutes, .hamstrings, .calves, .back]
+        let parts = ownParts
+        for region in order where parts.contains(where: { $0.region == region && fitted($0.path, to: $0.rect).contains(pt) }) {
+            return region
+        }
+        return nil
     }
 
     /// Which muscle region contains this point (400x850 artwork space). Small regions are checked first.

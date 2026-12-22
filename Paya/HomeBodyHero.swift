@@ -3,7 +3,8 @@ import SwiftData
 
 /// Home hero (final brief H3): ONE body, three views of the same week.
 /// Həftə = work this week vs the good range, Bərpa = how rested each muscle is, Bu gün = what today's session hit.
-/// Uses the app's current body artwork; swap in the user's own front/back images later (see docs/H3_ASSETS.md).
+/// Shows Emin's own front/back render (assets emin-front-cut / emin-back-cut); falls back to the app's
+/// body artwork if those images are missing (see docs/H3_ASSETS.md).
 struct HomeBodyHero: View {
     @Environment(AppState.self) private var appState
     @Query(sort: \TrainingSession.date, order: .reverse) private var sessions: [TrainingSession]
@@ -58,6 +59,31 @@ struct HomeBodyHero: View {
         }
     }
 
+    /// Where each chip sits on the own render, in its 564 x 1008 space.
+    private func ownChipSpot(_ r: BodyRegion, front: Bool) -> CGPoint? {
+        if front {
+            switch r {
+            case .chest: return CGPoint(x: 282, y: 292)
+            case .frontDelts: return CGPoint(x: 175, y: 262)
+            case .biceps: return CGPoint(x: 166, y: 364)
+            case .abs: return CGPoint(x: 282, y: 392)
+            case .quads: return CGPoint(x: 236, y: 590)
+            default: return nil
+            }
+        } else {
+            switch r {
+            case .back: return CGPoint(x: 282, y: 320)
+            case .rearDelts: return CGPoint(x: 177, y: 262)
+            case .triceps: return CGPoint(x: 166, y: 360)
+            case .lowerBack: return CGPoint(x: 282, y: 430)
+            case .glutes: return CGPoint(x: 282, y: 538)
+            case .hamstrings: return CGPoint(x: 236, y: 665)
+            case .calves: return CGPoint(x: 226, y: 812)
+            default: return nil
+            }
+        }
+    }
+
     /// Where each chip sits, in the artwork's 400 x 850 space.
     private func chipSpot(_ r: BodyRegion, front: Bool) -> CGPoint? {
         if front {
@@ -84,12 +110,21 @@ struct HomeBodyHero: View {
     }
 
     private let figureH: CGFloat = 360
-    private var figureW: CGFloat { figureH * 160 / 340 }
+    private var ownArt: Bool { BodyArt.ownAvailable }
+    private var figureW: CGFloat { ownArt ? figureH * BodyArt.ownSize.width / BodyArt.ownSize.height : figureH * 160 / 340 }
+
+    /// Chip position in the figure's own points.
+    private func chipPoint(_ r: BodyRegion) -> CGPoint? {
+        if ownArt {
+            return ownChipSpot(r, front: front).map { CGPoint(x: $0.x * figureW / BodyArt.ownSize.width, y: $0.y * figureH / BodyArt.ownSize.height) }
+        }
+        return chipSpot(r, front: front).map { CGPoint(x: $0.x * figureW / 400, y: $0.y * figureH / 850) }
+    }
 
     private var chips: some View {
         ZStack {
             ForEach(BodyRegion.allCases) { r in
-                if let spot = chipSpot(r, front: front), let t = chipText(r) {
+                if let spot = chipPoint(r), let t = chipText(r) {
                     Button { picked = r; Haptics.select() } label: {
                         Text(verbatim: t)
                             .font(.pulse(size: 12, weight: .bold, design: .rounded)).monospacedDigit()
@@ -100,7 +135,7 @@ struct HomeBodyHero: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .position(x: spot.x * figureW / 400, y: spot.y * figureH / 850)
+                    .position(x: spot.x, y: spot.y)
                 }
             }
         }
@@ -147,7 +182,7 @@ struct HomeBodyHero: View {
             ZStack(alignment: .topTrailing) {
                 ZStack {
                     BodyFigure(isFront: front, regionColors: colors, fillOpacity: 0.85, height: figureH,
-                               onTapRegion: { r in picked = r; Haptics.select() })
+                               onTapRegion: { r in picked = r; Haptics.select() }, art: .own)
                     if !BodyModel3D.isAvailable { chips }
                 }
                 .frame(maxWidth: .infinity)
