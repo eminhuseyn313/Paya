@@ -121,7 +121,7 @@ struct TrimpTimelineCard: View {
                 .chartPlotStyle { $0.padding(.vertical, 4) }
                 .frame(height: 96)
                 .accessibilityLabel("30 day training load")
-                .accessibilityValue("\(points.count) sessions, latest TRIMP \(Int(points.last?.trimp ?? 0))")
+                .accessibilityValue("\(points.count) sessions, latest effort \(Int(points.last?.trimp ?? 0))")
                 .chartXAxis {
                     AxisMarks(preset: .aligned, values: .stride(by: .day, count: 10)) { value in
                         AxisGridLine()

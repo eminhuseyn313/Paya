@@ -354,7 +354,7 @@ enum SessionVerdictEngine {
             let band = SessionStrainCalculator.StrainReport(
                 peakHR: nil, avgHR: nil, trimpScore: trimp, timeInZoneSeconds: [0, 0, 0, 0, 0], totalActiveSeconds: 0
             ).strainLabel
-            var text = Tr.f("Heart-rate workload (TRIMP) was %lld — rated “%@”.", Int(trimp.rounded()), Tr.t(band))
+            var text = Tr.f("Heart-rate workload was %lld — rated “%@”.", Int(trimp.rounded()), Tr.t(band))
             let base = context.recentTrimps.filter { $0 > 0 }
             if base.count >= 3 {
                 let avg = base.reduce(0, +) / Double(base.count)
@@ -473,8 +473,8 @@ enum SessionVerdictEngine {
             return (Tr.t("Volume vs last time"),
                     Tr.t("Volume is weight × reps added up over every completed set, compared with your last session of the same day. A drop usually comes from fewer sets, fewer reps, lighter weights or skipped exercises — the main reason is shown next to it."))
         case .trimp:
-            return (Tr.t("TRIMP"),
-                    Tr.t("TRIMP adds up how long and how close to your maximum your heart rate stayed during the session — one number for heart-rate workload. It was built for endurance sport (Banister 1991), so in lifting use it only to compare with your own other sessions."))
+            return (Tr.t("Heart-rate workload"),
+                    Tr.t("Heart-rate workload adds up how long and how close to your maximum your heart rate stayed during the session — one number for heart-rate workload. It was built for endurance sport (Banister 1991), so in lifting use it only to compare with your own other sessions."))
         case .zones:
             return (Tr.t("Heart-rate zones"),
                     Tr.t("Zones show how much time your heart rate spent between 50% (Zone 1) and 90%+ (Zone 5) of your maximum. In lifting your pulse rises in sets and falls in rests, so mostly Zone 1–2 is normal — muscle growth depends mainly on how hard the sets are, not on heart rate (Schoenfeld 2010)."))

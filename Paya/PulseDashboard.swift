@@ -34,7 +34,7 @@ struct PulseDashboardView: View {
     @State private var weightInput = ""
     @State private var showSettings = false
     @State private var showProfileSwitcher = false
-    @State private var showStepsRing = false
+    @State private var ringKind: HomeRingKind?
     @State private var showMeHub = false
     @State private var showNotifications = false
     @State private var showCheckIn = false
@@ -187,13 +187,7 @@ struct PulseDashboardView: View {
             .sheet(isPresented: $showSettings) { SettingsView() }
             .sheet(isPresented: $showProfileSwitcher) { ProfileSwitcherView() }
             .sheet(isPresented: $showMeHub) { MeHubView() }
-        .sheet(isPresented: $showStepsRing) {
-            RingDetailSheet(title: Tr.t("Steps"), icon: "figure.walk", tint: Pulse.positive,
-                            value: viewModel.appleHealthSteps.map { "\($0)" } ?? "—", unit: Tr.t("steps"),
-                            progress: Double(viewModel.appleHealthSteps ?? 0) / 10000,
-                            line: Tr.t("A daily goal of 10 000 steps keeps recovery easy."),
-                            actionTitle: Tr.t("Open Health"), action: { selectedTab = 3 })
-        }
+        .sheet(item: $ringKind) { kind in ringSheet(kind) }
             .sheet(isPresented: $showNotifications) {
                 if let profileId = appState.currentProfileId {
                     NotificationCenterView(profileId: profileId) { record in
@@ -363,25 +357,62 @@ struct PulseDashboardView: View {
         let rec = Double(appState.todayState.score)
         return HomeRingsRow(rings: [
             .init(id: "train", icon: "dumbbell.fill", title: Tr.t("Workout"),
-                  value: "\(weekDoneCount)/\(weekPlannedCount)", progress: Double(weekDoneCount) / Double(weekPlannedCount),
-                  tint: Pulse.energy, action: { selectedTab = 1 }),
+                  value: "\(weekDoneCount)/\(weekPlannedCount)", progress: Double(weekDoneCount) / Double(max(1, weekPlannedCount)),
+                  tint: Pulse.energy, action: { ringKind = HomeRingKind(id: "train") }),
             .init(id: "rec", icon: "heart.fill", title: Tr.t("Recovery"),
                   value: "\(Int(rec))", progress: rec / 100,
-                  tint: Pulse.recovery, action: { showReadinessDetail = true }),
+                  tint: Pulse.recovery, action: { ringKind = HomeRingKind(id: "rec") }),
             .init(id: "protein", icon: "fork.knife", title: Tr.t("Protein"),
                   value: "\(Int(protein))", progress: protein / proteinTarget,
-                  tint: Pulse.nutrition, action: { showFoodQuickPicker = true }),
+                  tint: Pulse.nutrition, action: { ringKind = HomeRingKind(id: "protein") }),
             .init(id: "water", icon: "drop.fill", title: Tr.t("Water"),
                   value: String(format: "%.1f", water / 1000), progress: water / 2500,
-                  tint: Pulse.hydration, action: {
-                      _ = WaterStore.addWater(250, context: modelContext)
-                      appState.dataRefreshTrigger = UUID()
-                      showWaterSheet = true
-                  }),
+                  tint: Pulse.hydration, action: { ringKind = HomeRingKind(id: "water") }),
             .init(id: "steps", icon: "figure.walk", title: Tr.t("Steps"),
                   value: steps > 0 ? "\(Int(steps))" : "—", progress: steps / 10000,
-                  tint: Pulse.positive, action: { showStepsRing = true })
+                  tint: Pulse.positive, action: { ringKind = HomeRingKind(id: "steps") })
         ])
+    }
+
+    /// One detail sheet per ring (kart pəncərəsi A · Halqa): ring, number, one line, one hero action.
+    @ViewBuilder
+    private func ringSheet(_ kind: HomeRingKind) -> some View {
+        let protein = viewModel.todaysNutrition?.totalProtein ?? 0
+        let proteinTarget = Double(max(1, viewModel.todaysNutrition?.proteinTarget ?? appState.profile.proteinTargetG))
+        let water = Double(WaterStore.todayTotal(context: modelContext))
+        let steps = Double(viewModel.appleHealthSteps ?? 0)
+        let rec = Double(appState.todayState.score)
+        switch kind.id {
+        case "train":
+            RingDetailSheet(title: Tr.t("Workout"), icon: "dumbbell.fill", tint: Pulse.energy,
+                            value: "\(weekDoneCount)/\(weekPlannedCount)", unit: Tr.t("this week"),
+                            progress: Double(weekDoneCount) / Double(max(1, weekPlannedCount)),
+                            line: Tr.t("Workouts done against your plan this week."),
+                            actionTitle: Tr.t("Open Workout"), action: { selectedTab = 1 })
+        case "rec":
+            RingDetailSheet(title: Tr.t("Recovery"), icon: "heart.fill", tint: Pulse.recovery,
+                            value: "\(Int(rec))", unit: appState.todayState.scoreWord, progress: rec / 100,
+                            line: Tr.t("Your readiness today, from recovery, sleep and training load."),
+                            actionTitle: Tr.t("Why this number?"), action: { showReadinessDetail = true })
+        case "protein":
+            RingDetailSheet(title: Tr.t("Protein"), icon: "fork.knife", tint: Pulse.nutrition,
+                            value: "\(Int(protein))", unit: Tr.f("of %lld g", Int(proteinTarget)), progress: protein / proteinTarget,
+                            line: Tr.t("Protein helps muscles repair after training."),
+                            actionTitle: Tr.t("Add food"), action: { showFoodQuickPicker = true })
+        case "water":
+            RingDetailSheet(title: Tr.t("Water"), icon: "drop.fill", tint: Pulse.hydration,
+                            value: String(format: "%.1f", water / 1000), unit: Tr.t("litres"), progress: water / 2500,
+                            line: Tr.t("About 2.5 litres a day keeps energy steady."),
+                            actionTitle: Tr.t("Add 250 ml"), action: {
+                                _ = WaterStore.addWater(250, context: modelContext)
+                                appState.dataRefreshTrigger = UUID()
+                            })
+        default:
+            RingDetailSheet(title: Tr.t("Steps"), icon: "figure.walk", tint: Pulse.positive,
+                            value: steps > 0 ? "\(Int(steps))" : "—", unit: Tr.t("steps"), progress: steps / 10000,
+                            line: Tr.t("A daily goal of 10 000 steps keeps recovery easy."),
+                            actionTitle: Tr.t("Open Health"), action: { selectedTab = 3 })
+        }
     }
 
     // MARK: - Greeting Bar
@@ -1144,3 +1175,5 @@ struct PulseDashboardView: View {
         }
     }
 }
+/// Which Home ring detail sheet is open.
+struct HomeRingKind: Identifiable { let id: String }

@@ -33,7 +33,7 @@ struct RingDetailSheet: View {
             }
             .frame(width: 190, height: 190)
             Text(verbatim: line).font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary).multilineTextAlignment(.center)
-            Button { dismiss(); action() } label: {
+            Button { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { action() } } label: {
                 Text(verbatim: actionTitle).font(.pulse(size: 16, weight: .bold, design: .rounded)).foregroundColor(.black)
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .background(RoundedRectangle(cornerRadius: 18).fill(tint))

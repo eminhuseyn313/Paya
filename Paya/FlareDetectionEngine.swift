@@ -452,7 +452,7 @@ class FlareDetectionEngine {
                         score += 15
                         factors.append(.init(
                             name: Tr.t("Training load"),
-                            observation: Tr.f("Load spike — ACWR %.2f vs. your usual", acwr),
+                            observation: Tr.t("Training jumped well above your usual"),
                             severity: 2,
                             icon: "figure.strengthtraining.traditional"
                         ))

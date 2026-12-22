@@ -64,9 +64,9 @@ enum TrainingGoal: String, CaseIterable, Codable {
         switch self {
         case .hypertrophy: return Tr.t("Volume progression · RPE 7-9 · set completion")
         case .strength:    return Tr.t("Load progression · RPE 7-9 on top sets")
-        case .fatLoss:     return Tr.t("Deficit adherence · daily steps · weekly TRIMP")
+        case .fatLoss:     return Tr.t("Deficit adherence · daily steps · weekly effort")
         case .stayFit:     return Tr.t("Session consistency · streaks")
-        case .endurance:   return Tr.t("Zone 2-3 minutes · weekly TRIMP")
+        case .endurance:   return Tr.t("Zone 2-3 minutes · weekly effort")
         }
     }
 }

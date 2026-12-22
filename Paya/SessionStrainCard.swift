@@ -26,7 +26,7 @@ struct SessionStrainCard: View {
 
             HStack(spacing: 8) {
                 StatMini(
-                    label: "TRIMP",
+                    label: Tr.t("Effort"),
                     value: String(format: "%.0f", report.trimpScore),
                     color: Color(hex: report.strainColorHex)
                 )

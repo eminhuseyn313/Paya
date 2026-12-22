@@ -13,7 +13,7 @@ import SwiftData
 //   weekly resistance training volume and increases in muscle mass"
 //   — minimum effective volume ~10 sets/muscle/week.
 // - Kreher & Schwartz (2012), "Overtraining Syndrome: A Practical
-//   Guide" — acute:chronic workload ratio >1.5 increases injury risk.
+//   Guide" — recent vs usual workload >1.5 increases injury risk.
 
 // MARK: - Engine
 
@@ -130,7 +130,7 @@ struct VolumeAlertCard: View {
                 colorHex: "FFB547",
                 title: Tr.t("Big volume jump"),
                 message: Tr.f("This week's volume is %.0f%% above your 4-week average (%.0f kg vs %.0f kg). Big jumps are linked to more injuries. Consider spreading the increase over 2-3 weeks.", pct, current, avg),
-                source: Tr.t("Kreher & Schwartz (2012) — acute:chronic workload ratio")
+                source: Tr.t("Kreher & Schwartz (2012) — recent vs usual workload")
             )
         }
     }

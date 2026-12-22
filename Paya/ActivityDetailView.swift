@@ -440,7 +440,7 @@ struct ActivityEffortCard: View {
                     Text("\(Int(trimp.rounded()))")
                         .font(.pulse(size: 40, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
-                    Text("training load (TRIMP)")
+                    Text("training load")
                         .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 Text("Average \(avg) bpm, about \(Int((Double(avg) / maxHR * 100).rounded()))% of your max heart rate.")
@@ -458,7 +458,7 @@ struct ActivityEffortCard: View {
                     Text("Do a few more \(detail.kind.plural) with your watch and Paya will show how this one compares.")
                         .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
-                Text("Same TRIMP method as your training load elsewhere in Paya (Banister 1991). Intensity bands follow ACSM (Garber 2011). It is relative to your own heart-rate range, not a medical measure.")
+                Text("Same method as your training load elsewhere in Paya (Banister 1991). Intensity bands follow ACSM (Garber 2011). It is relative to your own heart-rate range, not a medical measure.")
                     .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
             }
             .payaCard(padding: 16)

@@ -264,7 +264,7 @@ enum EffortEngine {
         let score = min(100, Int(weekTrimp / target * 100))
         return Component(
             name: Tr.t("Training load"),
-            detail: weekTrimp > 0 ? Tr.f("TRIMP %lld / %lld target", Int(weekTrimp), Int(target)) : Tr.t("No heart-rate data this week"),
+            detail: weekTrimp > 0 ? Tr.f("Effort %lld / %lld target", Int(weekTrimp), Int(target)) : Tr.t("No heart-rate data this week"),
             score: score, weight: weight, icon: "flame.fill", measured: weekTrimp > 0
         )
     }

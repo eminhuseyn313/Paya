@@ -19,7 +19,7 @@ struct GlossaryTerm: Identifiable {
         .init(id: "rhr", term: "Resting heart rate",
               plain: Tr.t("Your pulse at rest. If it runs above your usual, you may be tired or run down."),
               forYou: Tr.t("A few beats higher than normal is a hint to go easier.")),
-        .init(id: "trimp", term: "TRIMP",
+        .init(id: "trimp", term: "Effort score",
               plain: Tr.t("A score for how hard a workout was, based on how long and how intense your heart rate was."),
               forYou: Tr.t("A high score yesterday means your body may still be recovering.")),
         .init(id: "acwr", term: "Heavier than usual",

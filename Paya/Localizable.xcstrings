@@ -19990,6 +19990,18 @@
             "state" : "translated",
             "value" : "Səy"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усилие"
+          }
         }
       }
     },
@@ -59763,6 +59775,18 @@
             "state" : "translated",
             "value" : "Bu rəqəm niyə?"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sayı neden?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почему это число?"
+          }
         }
       }
     },
@@ -70648,8 +70672,20 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "bu həftə"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bu hafta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "на этой неделе"
           }
         }
       }
@@ -111163,6 +111199,330 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "10 000 шагов в день облегчают восстановление."
+          }
+        }
+      }
+    },
+    "training load" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "məşq yükü"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "antrenman yükü"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "тренировочная нагрузка"
+          }
+        }
+      }
+    },
+    "Same method as your training load elsewhere in Paya (Banister 1991). Intensity bands follow ACSM (Garber 2011). It is relative to your own heart-rate range, not a medical measure." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya-da başqa yerdəki məşq yükü ilə eyni üsul (Banister 1991). Intensivlik zolaqları ACSM-ə (Garber 2011) əsaslanır. Sənin öz nəbz aralığına görədir, tibbi ölçü deyil."
+          }
+        }
+      }
+    },
+    "Effort %lld / %lld target" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Səy %lld / %lld hədəf"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efor %lld / %lld hedef"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усилие %lld / %lld цель"
+          }
+        }
+      }
+    },
+    "Training jumped well above your usual" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məşq yükü adi səviyyəndən xeyli artdı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenman yükü alışılmışın çok üstüne çıktı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нагрузка заметно выше обычной"
+          }
+        }
+      }
+    },
+    "Effort score" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Səy balı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efor puanı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Балл усилия"
+          }
+        }
+      }
+    },
+    "Heart-rate workload was %lld — rated “%@”." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nəbz yükü %lld idi — qiymət: “%@”."
+          }
+        }
+      }
+    },
+    "Heart-rate workload" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nəbz yükü"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nabız yükü"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пульсовая нагрузка"
+          }
+        }
+      }
+    },
+    "Heart-rate workload adds up how long and how close to your maximum your heart rate stayed during the session — one number for heart-rate workload. It was built for endurance sport (Banister 1991), so in lifting use it only to compare with your own other sessions." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nəbz yükü məşq boyu nəbzin nə qədər uzun və maksimuma nə qədər yaxın qaldığını toplayır — nəbz yükü üçün bir rəqəm. Dözümlülük idmanı üçün yaradılıb (Banister 1991), buna görə çəki məşqində yalnız öz digər məşqlərinlə müqayisə üçün işlət."
+          }
+        }
+      }
+    },
+    "Deficit adherence · daily steps · weekly effort" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defisitə riayət · gündəlik addım · həftəlik səy"
+          }
+        }
+      }
+    },
+    "Zone 2-3 minutes · weekly effort" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zona 2-3 dəqiqələri · həftəlik səy"
+          }
+        }
+      }
+    },
+    "Kreher & Schwartz (2012) — recent vs usual workload" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kreher & Schwartz (2012) — son yük və adi yük"
+          }
+        }
+      }
+    },
+    "Workouts done against your plan this week." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu həftə plana görə edilən məşqlər."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hafta plana göre yapılan antrenmanlar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тренировки по плану на этой неделе."
+          }
+        }
+      }
+    },
+    "Open Workout" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məşqi aç"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antrenmanı aç"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть тренировку"
+          }
+        }
+      }
+    },
+    "Your readiness today, from recovery, sleep and training load." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu günkü hazırlığın: bərpa, yuxu və məşq yükündən."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü hazırlığın: toparlanma, uyku ve antrenman yükünden."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоя готовность сегодня: восстановление, сон и нагрузка."
+          }
+        }
+      }
+    },
+    "Protein helps muscles repair after training." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zülal məşqdən sonra əzələlərin bərpasına kömək edir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein antrenmandan sonra kasların onarımına yardım eder."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Белок помогает мышцам восстанавливаться."
+          }
+        }
+      }
+    },
+    "litres" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "litr"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "litre"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "литров"
+          }
+        }
+      }
+    },
+    "About 2.5 litres a day keeps energy steady." : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gündə təxminən 2,5 litr enerjini sabit saxlayır."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günde yaklaşık 2,5 litre enerjiyi dengede tutar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Около 2,5 литров в день держат энергию стабильной."
+          }
+        }
+      }
+    },
+    "Add 250 ml" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "250 ml əlavə et"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "250 ml ekle"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить 250 мл"
           }
         }
       }
