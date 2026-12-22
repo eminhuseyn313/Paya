@@ -10,6 +10,8 @@ struct HomeRingsRow: View {
         let progress: Double
         let tint: Color
         let action: () -> Void
+        /// Optional second action, offered on long press (e.g. Water: tap adds 250 ml, long press opens the details).
+        var longPress: (() -> Void)? = nil
     }
     let rings: [Ring]
 
@@ -36,8 +38,16 @@ struct HomeRingsRow: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .contextMenu {
+                    if let more = r.longPress {
+                        Button { more() } label: { Label(Tr.t("Details"), systemImage: "info.circle") }
+                    }
+                }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: "\(r.title) \(r.value)"))
+                .accessibilityActions {
+                    if let more = r.longPress { Button(Tr.t("Details")) { more() } }
+                }
             }
         }
         .padding(.vertical, 6).padding(.horizontal, 8)

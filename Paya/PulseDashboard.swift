@@ -367,7 +367,13 @@ struct PulseDashboardView: View {
                   tint: Pulse.nutrition, action: { ringKind = HomeRingKind(id: "protein") }),
             .init(id: "water", icon: "drop.fill", title: Tr.t("Water"),
                   value: String(format: "%.1f", water / 1000), progress: water / 2500,
-                  tint: Pulse.hydration, action: { ringKind = HomeRingKind(id: "water") }),
+                  tint: Pulse.hydration,
+                  // Owner (22 Dec): one tap adds 250 ml again; the water details stay on long press.
+                  action: {
+                      _ = WaterStore.addWater(250, context: modelContext)
+                      appState.dataRefreshTrigger = UUID()
+                  },
+                  longPress: { ringKind = HomeRingKind(id: "water") }),
             .init(id: "steps", icon: "figure.walk", title: Tr.t("Steps"),
                   value: steps > 0 ? "\(Int(steps))" : "—", progress: steps / 10000,
                   tint: Pulse.positive, action: { ringKind = HomeRingKind(id: "steps") })

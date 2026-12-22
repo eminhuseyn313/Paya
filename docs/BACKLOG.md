@@ -605,3 +605,22 @@ STILL OPEN: 4 body images (docs/H3_ASSETS.md); MoveKit stays a disabled stub; we
 - Paya publishes under Emin's own name, not REMITON LTD.
 - No MoveKit for now (stub stays disabled).
 - Everyone gets Pro for now. NOT yet changed in code: PurchaseManager/paywall still gate features. Needs a go from Emin before I switch it.
+## Round 46 (22 Dec): body images in the repo
+BUILT, parse-checked only (never compiled, never seen on a phone):
+- 4 image sets added: emin-front-cut, emin-back-cut, anat-front, anat-back (docs/H3_ASSETS.md).
+- Home H3 body now shows Emin's own front/back render. Muscle glow, tap areas and number chips fitted to the photos. Falls back to the old artwork if the images are missing.
+- Other body maps unchanged (still anatomy_front/back). anat-front/back added but not wired yet.
+- Home H3 body restyled to match the approved prototype exactly (Fokus mask + colour multiply, prototype shapes, palette, chips, teal card). Muscles under range drawn softer like the prototype's "az".
+
+## Round 47 (22 Dec): Home body A + forecast + muscle style 2
+BUILT, parse-checked only (never compiled, never seen on a phone):
+- Muscle style 2 · Lif və dərinlik on Emin's photo: anatomical shapes, fibre lines, depth shadow, separation grooves, thin coloured edge; glow strength follows load (Həftə) or tiredness (Bərpa).
+- A · Canlı bədən: Ön/Arxa turns the body in 3D; recovering muscles pulse slowly (off with Reduce Motion); each number chip has a small progress ring; soft light behind the body, shadow under the feet.
+- Bərpa proqnozu inside Bərpa: slider now to +48 h recolours the body and the % chips; muscle sheet has a new row "Tam bərpaya N s".
+Nothing removed: Həftə/Bərpa/Bu gün, chips, signal line, five rings, muscle sheet, old artwork fallback all kept.
+
+## Round 48 (22 Dec): water ring + everyone Pro
+BUILT, parse-checked only (never compiled, never seen on a phone):
+- Home Water ring: one tap adds 250 ml again (with the usual haptic). The water detail sheet is still there: long press the ring (or VoiceOver action "Details").
+- Paya Pro: everyone is Pro for now (`PurchaseManager.everyoneIsPro = true`). Paywall, StoreKit and Settings code kept; set the flag to false to turn it back on.
+- MoveKit: not bought, stub unchanged.

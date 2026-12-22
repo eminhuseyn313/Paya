@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 // MARK: - Body Heatmap
 
@@ -80,6 +83,26 @@ struct AnimatedBodyFigure: View {
     }
 }
 
+/// Which picture sits under the muscle glow.
+/// `.standard` is the app's anatomy artwork. `.own` is Emin's own front and back render
+/// (asset sets `emin-front-cut` / `emin-back-cut`, 564 x 1008); used on Home (H3).
+/// If those images are not in the app, `.own` quietly falls back to `.standard`.
+enum BodyArt {
+    case standard
+    case own
+
+    static let ownSize = CGSize(width: 564, height: 1008)
+
+    /// Checked once per launch.
+    static let ownAvailable: Bool = {
+        #if canImport(UIKit)
+        return UIImage(named: "emin-front-cut") != nil && UIImage(named: "emin-back-cut") != nil
+        #else
+        return false
+        #endif
+    }()
+}
+
 struct BodyFigureView: View {
     let isFront: Bool
     let regionColors: [BodyRegion: Color]
@@ -91,11 +114,21 @@ struct BodyFigureView: View {
     var height: CGFloat = 340
     /// When set, tapping a muscle on the figure reports which region was tapped.
     var onTapRegion: ((BodyRegion) -> Void)? = nil
+    /// Picture under the glow. Only Home asks for `.own`; every other screen keeps the standard artwork.
+    var art: BodyArt = .standard
+    /// Own render only: muscles drawn softer (the prototype's "az" level).
+    var weakRegions: Set<BodyRegion> = []
+    /// Own render only: 0...1 per muscle, how strong its glow is (load or fatigue). Missing = full.
+    var regionLevels: [BodyRegion: Double] = [:]
     private var h: CGFloat { height }
-    private var w: CGFloat { height * 160.0 / 340.0 }
+    private var useOwn: Bool { art == .own && BodyArt.ownAvailable }
+    private var w: CGFloat { useOwn ? height * BodyArt.ownSize.width / BodyArt.ownSize.height : height * 160.0 / 340.0 }
 
     var body: some View {
         ZStack {
+          if useOwn {
+            ownLayers
+          } else {
             // Fokus: with muscles lit, the rest of the body is grey and dimmed.
             Image(isFront ? "anatomy_front" : "anatomy_back")
                 .resizable()
@@ -141,14 +174,251 @@ struct BodyFigureView: View {
                 }
             }
             .blur(radius: 1.2)   // soft edges, like a glow
+          }
         }
         .frame(width: w, height: h)
         .contentShape(Rectangle())
         .gesture(SpatialTapGesture().onEnded { value in
             guard let onTapRegion else { return }
+            if useOwn {
+                let pt = CGPoint(x: value.location.x * BodyArt.ownSize.width / w,
+                                 y: value.location.y * BodyArt.ownSize.height / h)
+                if let region = ownHitRegion(at: pt) { onTapRegion(region) }
+                return
+            }
             let pt = CGPoint(x: value.location.x / (w / 400.0), y: value.location.y / (h / 850.0))
             if let region = hitRegion(at: pt) { onTapRegion(region) }
         })
+    }
+
+    // MARK: Own render (Home H3)
+
+    /// Moves a muscle shape so its outline fills `rect` (564 x 1008 space of the own render).
+    private func fitted(_ path: Path, to rect: CGRect) -> Path {
+        let b = path.cgPath.boundingBoxOfPath
+        guard b.width > 0, b.height > 0 else { return path }
+        let t = CGAffineTransform(translationX: -b.minX, y: -b.minY)
+            .concatenating(CGAffineTransform(scaleX: rect.width / b.width, y: rect.height / b.height))
+            .concatenating(CGAffineTransform(translationX: rect.minX, y: rect.minY))
+        return path.applying(t)
+    }
+
+    /// Own render (Home H3), muscle style 2 · "Lif və dərinlik" (Emin picked, 22 Dec):
+    /// the whole body grey and dimmed; each lit muscle shows the photo's own colour inside a crisp
+    /// anatomical shape, with the status colour multiplied on top (stronger in the middle),
+    /// fine fibre lines, a light core, an inner shadow at the edge (depth), a dark separation
+    /// groove and a thin coloured edge. Muscles under the shorts stay soft, like before.
+    /// `regionLevels` (0...1) sets how strong each muscle glows (load / fatigue).
+    private var ownLayers: some View {
+        let name = isFront ? "emin-front-cut" : "emin-back-cut"
+        let lit = ownShapes.filter { regionColors[$0.region] != nil }
+        return ZStack {
+            Image(name)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .grayscale(1)
+                .colorMultiply(Color(red: 0.674, green: 0.689, blue: 0.731))
+            Image(name)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .mask(
+                    Canvas { ctx, size in
+                        let t = ownToCanvas(size), sc = size.width / BodyArt.ownSize.width
+                        for part in lit {
+                            let weak = weakRegions.contains(part.region)
+                            let lv = level(part.region)
+                            let path = part.path.applying(t)
+                            if part.soft {
+                                ctx.drawLayer { l in
+                                    l.addFilter(.blur(radius: 6 * sc))
+                                    l.fill(path, with: .color(.white.opacity(weak ? 0.55 : 1)))
+                                }
+                            } else {
+                                ctx.fill(path, with: .color(.white.opacity((weak ? 0.6 : 1) * (0.7 + 0.3 * lv))))
+                            }
+                        }
+                    }
+                )
+            // Colour, multiplied onto the photo.
+            Canvas { ctx, size in
+                let t = ownToCanvas(size), sc = size.width / BodyArt.ownSize.width
+                for part in lit {
+                    guard let color = regionColors[part.region] else { continue }
+                    let weak = weakRegions.contains(part.region)
+                    let strength = 0.45 + 0.55 * level(part.region)
+                    let path = part.path.applying(t)
+                    if part.soft {
+                        ctx.drawLayer { l in
+                            l.addFilter(.blur(radius: 6 * sc))
+                            l.fill(path, with: .color(color.opacity((weak ? 0.22 : 0.42) * strength)))
+                        }
+                    } else {
+                        let w = (weak ? 0.45 : 1) * strength
+                        ctx.fill(path, with: .color(color.opacity(0.20 * w)))
+                        ctx.drawLayer { l in            // stronger in the middle of the muscle
+                            l.clip(to: path)
+                            l.addFilter(.blur(radius: 7 * sc))
+                            l.fill(path, with: .color(color.opacity(0.32 * w)))
+                        }
+                    }
+                }
+            }
+            .blendMode(.multiply)
+            // Fibres, light core, inner shadow, groove and edge.
+            Canvas { ctx, size in
+                let t = ownToCanvas(size), sc = size.width / BodyArt.ownSize.width
+                for part in lit where !part.soft {
+                    guard let color = regionColors[part.region] else { continue }
+                    let weak = weakRegions.contains(part.region)
+                    let k = weak ? 0.6 : 1.0
+                    let path = part.path.applying(t)
+                    if let fibres = part.fibres {
+                        ctx.drawLayer { l in
+                            l.clip(to: path)
+                            l.stroke(fibres.applying(t), with: .color(.black.opacity(0.18 * k)), lineWidth: max(0.5, 1 * sc))
+                        }
+                    }
+                    ctx.drawLayer { l in                // light in the belly of the muscle
+                        l.clip(to: path)
+                        l.addFilter(.blur(radius: 7 * sc))
+                        l.fill(path, with: .color(.white.opacity(0.13 * k)))
+                    }
+                    ctx.drawLayer { l in                // inner shadow at the edge = depth
+                        l.clip(to: path)
+                        l.addFilter(.blur(radius: 4 * sc))
+                        l.stroke(path, with: .color(.black.opacity(0.32 * k)), lineWidth: 10 * sc)
+                    }
+                    ctx.stroke(path, with: .color(.black.opacity(0.45 * k)), lineWidth: max(0.6, 1.6 * sc))   // groove
+                    ctx.stroke(path, with: .color(color.opacity(weak ? 0.3 : 0.7)), lineWidth: max(0.5, 0.8 * sc))  // edge
+                }
+            }
+        }
+        .compositingGroup()
+    }
+
+    private func level(_ r: BodyRegion) -> Double { min(1, max(0, regionLevels[r] ?? 1)) }
+
+    private func ownToCanvas(_ size: CGSize) -> CGAffineTransform {
+        CGAffineTransform(scaleX: size.width / BodyArt.ownSize.width, y: size.height / BodyArt.ownSize.height)
+    }
+
+    /// Smooth closed curve through the points (Catmull-Rom).
+    fileprivate static func smooth(_ p: [CGPoint]) -> Path {
+        var path = Path()
+        let n = p.count
+        guard n > 2 else { return path }
+        path.move(to: p[0])
+        for i in 0..<n {
+            let p0 = p[(i - 1 + n) % n], p1 = p[i], p2 = p[(i + 1) % n], p3 = p[(i + 2) % n]
+            path.addCurve(to: p2,
+                          control1: CGPoint(x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6),
+                          control2: CGPoint(x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6))
+        }
+        path.closeSubpath()
+        return path
+    }
+
+    /// One muscle shape on Emin's photo (564 x 1008). `fibres` = parallel lines at the muscle's fibre angle.
+    fileprivate struct OwnPart {
+        let region: BodyRegion
+        let path: Path
+        let fibres: Path?
+        let soft: Bool
+
+        init(_ region: BodyRegion, _ pts: [CGPoint], fibre: Double?, soft: Bool) {
+            self.region = region
+            self.soft = soft
+            let path = BodyFigureView.smooth(pts)
+            self.path = path
+            if let fibre, !soft {
+                let b = path.cgPath.boundingBoxOfPath
+                let c = CGPoint(x: b.midX, y: b.midY)
+                let r = max(b.width, b.height)
+                let a = fibre * .pi / 180
+                let d = CGPoint(x: cos(a), y: sin(a)), nrm = CGPoint(x: -sin(a), y: cos(a))
+                var f = Path()
+                var k = -r
+                while k <= r {
+                    let px = c.x + nrm.x * k, py = c.y + nrm.y * k
+                    f.move(to: CGPoint(x: px - d.x * r, y: py - d.y * r))
+                    f.addLine(to: CGPoint(x: px + d.x * r, y: py + d.y * r))
+                    k += 4
+                }
+                self.fibres = f
+            } else {
+                self.fibres = nil
+            }
+        }
+
+        init(region: BodyRegion, path: Path, soft: Bool) {
+            self.region = region; self.path = path; self.fibres = nil; self.soft = soft
+        }
+    }
+
+    /// Anatomical shapes drawn on Emin's photos (left side traced, right side mirrored about the
+    /// sternum / spine). Abs are 4 blocks per side so the separation lines show; quads, glutes,
+    /// hamstrings and calves keep the prototype's soft shapes (under the shorts / lower legs).
+    private static let ownFront: [OwnPart] = [
+        OwnPart(BodyRegion.chest, [CGPoint(x: 279, y: 242), CGPoint(x: 252, y: 229), CGPoint(x: 222, y: 226), CGPoint(x: 197, y: 235), CGPoint(x: 189, y: 256), CGPoint(x: 192, y: 285), CGPoint(x: 203, y: 314), CGPoint(x: 224, y: 331), CGPoint(x: 252, y: 334), CGPoint(x: 272, y: 326), CGPoint(x: 280, y: 304), CGPoint(x: 281, y: 270)], fibre: -22, soft: false),
+        OwnPart(BodyRegion.chest, [CGPoint(x: 283, y: 270), CGPoint(x: 284, y: 304), CGPoint(x: 292, y: 326), CGPoint(x: 312, y: 334), CGPoint(x: 340, y: 331), CGPoint(x: 361, y: 314), CGPoint(x: 372, y: 285), CGPoint(x: 375, y: 256), CGPoint(x: 367, y: 235), CGPoint(x: 342, y: 226), CGPoint(x: 312, y: 229), CGPoint(x: 285, y: 242)], fibre: 202, soft: false),
+        OwnPart(BodyRegion.frontDelts, [CGPoint(x: 197, y: 223), CGPoint(x: 173, y: 227), CGPoint(x: 155, y: 240), CGPoint(x: 146, y: 262), CGPoint(x: 144, y: 289), CGPoint(x: 150, y: 311), CGPoint(x: 162, y: 321), CGPoint(x: 177, y: 301), CGPoint(x: 187, y: 272), CGPoint(x: 192, y: 248)], fibre: 80, soft: false),
+        OwnPart(BodyRegion.frontDelts, [CGPoint(x: 372, y: 248), CGPoint(x: 377, y: 272), CGPoint(x: 387, y: 301), CGPoint(x: 402, y: 321), CGPoint(x: 414, y: 311), CGPoint(x: 420, y: 289), CGPoint(x: 418, y: 262), CGPoint(x: 409, y: 240), CGPoint(x: 391, y: 227), CGPoint(x: 367, y: 223)], fibre: 100, soft: false),
+        OwnPart(BodyRegion.biceps, [CGPoint(x: 152, y: 321), CGPoint(x: 171, y: 318), CGPoint(x: 187, y: 330), CGPoint(x: 192, y: 355), CGPoint(x: 188, y: 382), CGPoint(x: 178, y: 396), CGPoint(x: 160, y: 398), CGPoint(x: 146, y: 381), CGPoint(x: 143, y: 350)], fibre: 88, soft: false),
+        OwnPart(BodyRegion.biceps, [CGPoint(x: 421, y: 350), CGPoint(x: 418, y: 381), CGPoint(x: 404, y: 398), CGPoint(x: 386, y: 396), CGPoint(x: 376, y: 382), CGPoint(x: 372, y: 355), CGPoint(x: 377, y: 330), CGPoint(x: 393, y: 318), CGPoint(x: 412, y: 321)], fibre: 92, soft: false),
+        OwnPart(BodyRegion.forearms, [CGPoint(x: 139, y: 403), CGPoint(x: 164, y: 400), CGPoint(x: 176, y: 420), CGPoint(x: 171, y: 455), CGPoint(x: 153, y: 481), CGPoint(x: 129, y: 478), CGPoint(x: 124, y: 441)], fibre: 70, soft: false),
+        OwnPart(BodyRegion.forearms, [CGPoint(x: 440, y: 441), CGPoint(x: 435, y: 478), CGPoint(x: 411, y: 481), CGPoint(x: 393, y: 455), CGPoint(x: 388, y: 420), CGPoint(x: 400, y: 400), CGPoint(x: 425, y: 403)], fibre: 110, soft: false),
+        OwnPart(BodyRegion.abs, [CGPoint(x: 257, y: 341), CGPoint(x: 279, y: 340), CGPoint(x: 280, y: 371), CGPoint(x: 256, y: 372)], fibre: nil, soft: false),
+        OwnPart(BodyRegion.abs, [CGPoint(x: 308, y: 372), CGPoint(x: 284, y: 371), CGPoint(x: 285, y: 340), CGPoint(x: 307, y: 341)], fibre: nil, soft: false),
+        OwnPart(BodyRegion.abs, [CGPoint(x: 256, y: 376), CGPoint(x: 280, y: 375), CGPoint(x: 280, y: 405), CGPoint(x: 255, y: 406)], fibre: nil, soft: false),
+        OwnPart(BodyRegion.abs, [CGPoint(x: 309, y: 406), CGPoint(x: 284, y: 405), CGPoint(x: 284, y: 375), CGPoint(x: 308, y: 376)], fibre: nil, soft: false),
+        OwnPart(BodyRegion.abs, [CGPoint(x: 255, y: 410), CGPoint(x: 280, y: 409), CGPoint(x: 280, y: 437), CGPoint(x: 256, y: 438)], fibre: nil, soft: false),
+        OwnPart(BodyRegion.abs, [CGPoint(x: 308, y: 438), CGPoint(x: 284, y: 437), CGPoint(x: 284, y: 409), CGPoint(x: 309, y: 410)], fibre: nil, soft: false),
+        OwnPart(BodyRegion.abs, [CGPoint(x: 257, y: 442), CGPoint(x: 280, y: 441), CGPoint(x: 280, y: 463), CGPoint(x: 262, y: 462)], fibre: nil, soft: false),
+        OwnPart(BodyRegion.abs, [CGPoint(x: 302, y: 462), CGPoint(x: 284, y: 463), CGPoint(x: 284, y: 441), CGPoint(x: 307, y: 442)], fibre: nil, soft: false),
+        OwnPart(BodyRegion.abs, [CGPoint(x: 204, y: 348), CGPoint(x: 240, y: 352), CGPoint(x: 250, y: 398), CGPoint(x: 251, y: 447), CGPoint(x: 228, y: 455), CGPoint(x: 208, y: 425), CGPoint(x: 199, y: 385)], fibre: -62, soft: false),
+        OwnPart(BodyRegion.abs, [CGPoint(x: 365, y: 385), CGPoint(x: 356, y: 425), CGPoint(x: 336, y: 455), CGPoint(x: 313, y: 447), CGPoint(x: 314, y: 398), CGPoint(x: 324, y: 352), CGPoint(x: 360, y: 348)], fibre: 242, soft: false),
+        OwnPart(BodyRegion.quads, [CGPoint(x: 192.7, y: 511.3), CGPoint(x: 218.3, y: 500.1), CGPoint(x: 256.4, y: 503.9), CGPoint(x: 276.3, y: 518.8), CGPoint(x: 273.4, y: 593.7), CGPoint(x: 263, y: 678), CGPoint(x: 246.8, y: 704.2), CGPoint(x: 218.3, y: 700.4), CGPoint(x: 204.1, y: 678), CGPoint(x: 190.8, y: 593.7)], fibre: nil, soft: true),
+        OwnPart(BodyRegion.quads, [CGPoint(x: 375.1, y: 511.3), CGPoint(x: 349.4, y: 500.1), CGPoint(x: 311.4, y: 503.9), CGPoint(x: 291.5, y: 518.8), CGPoint(x: 294.4, y: 593.7), CGPoint(x: 304.8, y: 678), CGPoint(x: 320.9, y: 704.2), CGPoint(x: 349.4, y: 700.4), CGPoint(x: 363.7, y: 678), CGPoint(x: 377, y: 593.7)], fibre: nil, soft: true)
+    ]
+
+    private static let ownBack: [OwnPart] = [
+        OwnPart(BodyRegion.back, [CGPoint(x: 262, y: 201), CGPoint(x: 236, y: 213), CGPoint(x: 196, y: 236), CGPoint(x: 226, y: 258), CGPoint(x: 254, y: 300), CGPoint(x: 283, y: 366), CGPoint(x: 312, y: 300), CGPoint(x: 340, y: 258), CGPoint(x: 370, y: 236), CGPoint(x: 330, y: 213), CGPoint(x: 304, y: 201)], fibre: nil, soft: false),
+        OwnPart(BodyRegion.rearDelts, [CGPoint(x: 197, y: 235), CGPoint(x: 172, y: 240), CGPoint(x: 156, y: 254), CGPoint(x: 149, y: 279), CGPoint(x: 153, y: 301), CGPoint(x: 167, y: 301), CGPoint(x: 182, y: 281), CGPoint(x: 196, y: 262), CGPoint(x: 206, y: 248)], fibre: 70, soft: false),
+        OwnPart(BodyRegion.rearDelts, [CGPoint(x: 360, y: 248), CGPoint(x: 370, y: 262), CGPoint(x: 384, y: 281), CGPoint(x: 399, y: 301), CGPoint(x: 413, y: 301), CGPoint(x: 417, y: 279), CGPoint(x: 410, y: 254), CGPoint(x: 394, y: 240), CGPoint(x: 369, y: 235)], fibre: 110, soft: false),
+        OwnPart(BodyRegion.triceps, [CGPoint(x: 150, y: 302), CGPoint(x: 169, y: 297), CGPoint(x: 190, y: 307), CGPoint(x: 196, y: 331), CGPoint(x: 192, y: 370), CGPoint(x: 178, y: 396), CGPoint(x: 158, y: 400), CGPoint(x: 142, y: 381), CGPoint(x: 136, y: 340)], fibre: 88, soft: false),
+        OwnPart(BodyRegion.triceps, [CGPoint(x: 430, y: 340), CGPoint(x: 424, y: 381), CGPoint(x: 408, y: 400), CGPoint(x: 388, y: 396), CGPoint(x: 374, y: 370), CGPoint(x: 370, y: 331), CGPoint(x: 376, y: 307), CGPoint(x: 397, y: 297), CGPoint(x: 416, y: 302)], fibre: 92, soft: false),
+        OwnPart(BodyRegion.forearms, [CGPoint(x: 122, y: 405), CGPoint(x: 150, y: 402), CGPoint(x: 165, y: 421), CGPoint(x: 160, y: 460), CGPoint(x: 140, y: 490), CGPoint(x: 118, y: 486), CGPoint(x: 112, y: 446)], fibre: 75, soft: false),
+        OwnPart(BodyRegion.forearms, [CGPoint(x: 454, y: 446), CGPoint(x: 448, y: 486), CGPoint(x: 426, y: 490), CGPoint(x: 406, y: 460), CGPoint(x: 401, y: 421), CGPoint(x: 416, y: 402), CGPoint(x: 444, y: 405)], fibre: 105, soft: false),
+        OwnPart(BodyRegion.back, [CGPoint(x: 206, y: 290), CGPoint(x: 240, y: 281), CGPoint(x: 262, y: 314), CGPoint(x: 271, y: 358), CGPoint(x: 267, y: 408), CGPoint(x: 251, y: 432), CGPoint(x: 226, y: 421), CGPoint(x: 211, y: 386), CGPoint(x: 203, y: 340)], fibre: 55, soft: false),
+        OwnPart(BodyRegion.back, [CGPoint(x: 363, y: 340), CGPoint(x: 355, y: 386), CGPoint(x: 340, y: 421), CGPoint(x: 315, y: 432), CGPoint(x: 299, y: 408), CGPoint(x: 295, y: 358), CGPoint(x: 304, y: 314), CGPoint(x: 326, y: 281), CGPoint(x: 360, y: 290)], fibre: 125, soft: false),
+        OwnPart(BodyRegion.lowerBack, [CGPoint(x: 262, y: 372), CGPoint(x: 279, y: 374), CGPoint(x: 280, y: 456), CGPoint(x: 259, y: 456), CGPoint(x: 256, y: 412)], fibre: 90, soft: false),
+        OwnPart(BodyRegion.lowerBack, [CGPoint(x: 310, y: 412), CGPoint(x: 307, y: 456), CGPoint(x: 286, y: 456), CGPoint(x: 287, y: 374), CGPoint(x: 304, y: 372)], fibre: 90, soft: false),
+        OwnPart(BodyRegion.glutes, [CGPoint(x: 208.9, y: 463.1), CGPoint(x: 246.8, y: 447.3), CGPoint(x: 278.2, y: 465.9), CGPoint(x: 282, y: 514.4), CGPoint(x: 275.4, y: 547), CGPoint(x: 246.8, y: 556.3), CGPoint(x: 218.3, y: 547), CGPoint(x: 204.1, y: 514.4)], fibre: nil, soft: true),
+        OwnPart(BodyRegion.glutes, [CGPoint(x: 355.1, y: 463.1), CGPoint(x: 317.1, y: 447.3), CGPoint(x: 285.8, y: 465.9), CGPoint(x: 282, y: 514.4), CGPoint(x: 288.6, y: 547), CGPoint(x: 317.1, y: 556.3), CGPoint(x: 345.6, y: 547), CGPoint(x: 359.9, y: 514.4)], fibre: nil, soft: true),
+        OwnPart(BodyRegion.hamstrings, [CGPoint(x: 206.9, y: 559.1), CGPoint(x: 272.5, y: 559.1), CGPoint(x: 272.5, y: 626.2), CGPoint(x: 263, y: 700.8), CGPoint(x: 234.5, y: 708.2), CGPoint(x: 211.7, y: 689.6), CGPoint(x: 202.2, y: 618.7)], fibre: nil, soft: true),
+        OwnPart(BodyRegion.hamstrings, [CGPoint(x: 357.1, y: 559.1), CGPoint(x: 291.5, y: 559.1), CGPoint(x: 291.5, y: 626.2), CGPoint(x: 301, y: 700.8), CGPoint(x: 329.5, y: 708.2), CGPoint(x: 352.3, y: 689.6), CGPoint(x: 361.8, y: 618.7)], fibre: nil, soft: true),
+        OwnPart(BodyRegion.calves, [CGPoint(x: 200.3, y: 711.9), CGPoint(x: 227.8, y: 702.6), CGPoint(x: 259.2, y: 711.9), CGPoint(x: 263, y: 770.7), CGPoint(x: 249.7, y: 814.5), CGPoint(x: 223.1, y: 820.1), CGPoint(x: 202.2, y: 789.3), CGPoint(x: 194.6, y: 749.2)], fibre: nil, soft: true),
+        OwnPart(BodyRegion.calves, [CGPoint(x: 363.7, y: 711.9), CGPoint(x: 336.1, y: 702.6), CGPoint(x: 304.8, y: 711.9), CGPoint(x: 301, y: 770.7), CGPoint(x: 314.3, y: 814.5), CGPoint(x: 340.9, y: 820.1), CGPoint(x: 361.8, y: 789.3), CGPoint(x: 369.4, y: 749.2)], fibre: nil, soft: true)
+    ]
+
+    /// The muscle shapes for this side. The neck has no anatomical shape yet, so it keeps the app's own, drawn soft.
+    private var ownShapes: [OwnPart] {
+        if isFront {
+            return Self.ownFront + [OwnPart(region: .neck, path: fitted(neckFront, to: CGRect(x: 258, y: 198, width: 48, height: 24)), soft: true)]
+        }
+        return Self.ownBack + [OwnPart(region: .neck, path: fitted(neckBack, to: CGRect(x: 260, y: 194, width: 44, height: 20)), soft: true)]
+    }
+
+    /// Same idea as `hitRegion`, on the own render. Small regions are checked first.
+    private func ownHitRegion(at pt: CGPoint) -> BodyRegion? {
+        let order: [BodyRegion] = isFront
+            ? [.neck, .forearms, .biceps, .frontDelts, .chest, .abs, .quads]
+            : [.neck, .forearms, .rearDelts, .triceps, .lowerBack, .glutes, .hamstrings, .calves, .back]
+        let parts = ownShapes
+        for region in order where parts.contains(where: { $0.region == region && $0.path.contains(pt) }) {
+            return region
+        }
+        return nil
     }
 
     /// Which muscle region contains this point (400x850 artwork space). Small regions are checked first.

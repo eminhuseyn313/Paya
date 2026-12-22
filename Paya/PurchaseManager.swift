@@ -75,9 +75,14 @@ final class PurchaseManager {
     /// Effective Pro = store entitlement (not expired) OR a server role (pro/admin). Derived on purpose:
     /// the role can never be overwritten by a late StoreKit check finishing after the role arrives.
     var isPro: Bool {
+        if Self.everyoneIsPro { return true }
         let storeOK = storePro && (proUntil.map { $0 > Date() } ?? true)
         return storeOK || role.grantsPro
     }
+
+    /// Owner's decision (22 Dec): for now every user gets Paya Pro, nobody buys it.
+    /// Set to false to turn the paywall back on; the purchase code below is unchanged.
+    static let everyoneIsPro = true
     // MARK: Role (server-side, set only in Supabase `user_roles`; the app can read but never write it)
     //   free  → default, no row needed
     //   pro   → paying customer granted outside StoreKit (web purchase, comp, support)
