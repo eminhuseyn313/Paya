@@ -368,7 +368,9 @@ struct WaterIntakeCard: View {
                         .padding(.vertical, 8)
                         .background(btnColor.opacity(0.1))
                         .clipShape(RoundedRectangle(cornerRadius: 10))
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 }
             }
 

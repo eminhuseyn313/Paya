@@ -379,7 +379,9 @@ struct ComposerExerciseCard: View {
                     .padding(.vertical, 8)
                     .background(sessionColor.opacity(0.1))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 Button(action: onDelete) {
                     HStack(spacing: 6) {
                         Image(systemName: "trash")
@@ -391,7 +393,9 @@ struct ComposerExerciseCard: View {
                     .padding(.vertical, 8)
                     .background(Color.red.opacity(0.08))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
             }
         }
         .payaCard(padding: 12)

@@ -378,7 +378,9 @@ struct HeroInsight: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .pulseSurfaceGlow(color: accentColor, padding: 14)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress(scale: 0.98))
         .onAppear {
             withAnimation(Pulse.Motion.standard.delay(0.2)) {

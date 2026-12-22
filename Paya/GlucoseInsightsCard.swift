@@ -238,7 +238,9 @@ struct GlucoseDetailView: View {
                             .padding(.vertical, 7)
                             .background(selectedTab == tab ? glucoseAccent.opacity(0.15) : Pulse.surfaceFallback)
                             .clipShape(Capsule())
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     .buttonStyle(.plain)
                 }
             }

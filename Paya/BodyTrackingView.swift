@@ -342,7 +342,9 @@ struct ProgressPhotoThumb: View {
                 RoundedRectangle(cornerRadius: 10)
                     .stroke(isSelected ? Pulse.ai : .clear, lineWidth: 3)
             )
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
         .contextMenu {
             Button(role: .destructive, action: onDelete) {

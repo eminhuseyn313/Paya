@@ -239,7 +239,9 @@ struct PermissionBanner: View {
                             .background(Pulse.ai.opacity(0.12))
                             .foregroundColor(Pulse.aiText)
                             .clipShape(Capsule())
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 }
                 if weatherService.authorizationStatus != .authorizedWhenInUse && weatherService.authorizationStatus != .authorizedAlways {
                     Button {
@@ -252,7 +254,9 @@ struct PermissionBanner: View {
                             .background(Pulse.ai.opacity(0.12))
                             .foregroundColor(Pulse.aiText)
                             .clipShape(Capsule())
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 }
             }
         }

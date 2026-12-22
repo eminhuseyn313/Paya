@@ -233,7 +233,9 @@ struct GLP1CompanionCard: View {
                             .padding(.vertical, 6)
                             .background(Pulse.recovery.opacity(0.1))
                             .clipShape(Capsule())
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     .buttonStyle(PulsePress())
                 }
             }

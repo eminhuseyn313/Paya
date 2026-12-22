@@ -417,7 +417,9 @@ struct ExerciseRow: View {
                 }
             }
             .payaCard(padding: 10)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
     }
 }

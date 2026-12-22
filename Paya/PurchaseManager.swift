@@ -533,7 +533,9 @@ struct ProGateModifier: ViewModifier {
                                 .padding(.vertical, 5)
                                 .background(Pulse.ai)
                                 .clipShape(Capsule())
-                        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(.ultraThinMaterial.opacity(0.6))

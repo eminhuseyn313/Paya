@@ -100,7 +100,9 @@ struct QuickHydrationCard: View {
                                                 ? Color(hex: type.colorHex)
                                                 : Color(hex: type.colorHex).opacity(0.1))
                                     .clipShape(Capsule())
-                                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                                 .buttonStyle(PulsePress())
                             }
                         }
@@ -123,7 +125,9 @@ struct QuickHydrationCard: View {
                                 .padding(.vertical, 7)
                                 .background(btnColor.opacity(0.1))
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
-                            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                         }
 
                         NavigationLink {
@@ -154,7 +158,9 @@ struct QuickHydrationCard: View {
                 .padding(.vertical, 6)
                 .background(Pulse.recovery.opacity(0.1))
                 .clipShape(Capsule())
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
     }
 
     private func add(_ ml: Int) {

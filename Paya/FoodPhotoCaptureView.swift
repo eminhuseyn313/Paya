@@ -203,7 +203,9 @@ struct FoodPhotoEstimateView: View {
                             .background(portionCount == p ? Pulse.positive : Color(.tertiarySystemGroupedBackground))
                             .foregroundColor(portionCount == p ? .white : .primary)
                             .clipShape(Capsule())
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 }
             }
             if portionCount != 1.0 {

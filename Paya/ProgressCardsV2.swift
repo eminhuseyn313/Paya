@@ -84,7 +84,9 @@ struct ExerciseProgressionCard: View {
                                     .padding(.vertical, 8)
                                     .background(isSelected ? Pulse.hydration : Pulse.surfaceElevatedFallback)
                                     .clipShape(Capsule())
-                            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                             .buttonStyle(PulsePress())
                         }
                     }

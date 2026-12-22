@@ -137,7 +137,9 @@ struct BathroomTrackingCard: View {
             .padding(.vertical, 4)
             .overlay(RoundedRectangle(cornerRadius: Pulse.Radius.sm).stroke(Color.white.opacity(0.10), lineWidth: 1))
             .contentShape(Rectangle())
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(.plain)
     }
 

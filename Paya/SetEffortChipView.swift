@@ -54,7 +54,9 @@ struct SetEffortChip: View {
             .padding(.vertical, 3)
             .background(tint.opacity(0.14))
             .clipShape(Capsule())
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(.plain)
         .accessibilityLabel(result.chip)
         .sheet(isPresented: $showing) { SetEffortDetailSheet(result: result, exerciseName: exerciseName) }

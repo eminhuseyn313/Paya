@@ -73,7 +73,9 @@ struct BehaviorTagPicker: View {
                                     Capsule()
                                         .strokeBorder(isOn ? Color(hex: tag.colorHex).opacity(0.5) : .clear, lineWidth: 1)
                                 )
-                            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                             .buttonStyle(PulsePress())
                         }
                     }
@@ -171,7 +173,9 @@ struct BehaviorRecoveryCard: View {
                             .foregroundColor(Pulse.aiText)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 6)
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 }
             }
 

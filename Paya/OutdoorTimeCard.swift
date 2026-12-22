@@ -210,7 +210,9 @@ struct OutdoorTimeCard: View {
                         .padding(.vertical, 8)
                         .background(green.opacity(0.1))
                         .clipShape(RoundedRectangle(cornerRadius: 8))
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     .buttonStyle(.plain)
                 }
             }

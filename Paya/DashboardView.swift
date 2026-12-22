@@ -471,7 +471,9 @@ struct StatusHeader: View {
                         RoundedRectangle(cornerRadius: PayaRadius.card)
                             .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
                     )
-                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 .buttonStyle(PulsePress())
 
                 // Biometric chips
@@ -957,7 +959,9 @@ struct VitalsStrip: View {
                 RoundedRectangle(cornerRadius: 14)
                     .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
             )
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
     }
 }

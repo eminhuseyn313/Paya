@@ -382,7 +382,9 @@ struct EditableExerciseCard: View {
                             .padding(.vertical, 8)
                             .background(sessionColor.opacity(0.08))
                             .clipShape(RoundedRectangle(cornerRadius: 8))
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 }
                 .padding(12)
             }
@@ -760,7 +762,9 @@ struct AddExerciseToSessionSheet: View {
                     }
                 }
                 .payaCard(padding: 14)
-            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
             .buttonStyle(PulsePress())
             .sheet(isPresented: $showReflectionSheet) {
                 ReflectionSheet(session: session)

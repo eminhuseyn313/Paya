@@ -230,7 +230,9 @@ struct PaywallView: View {
                     .stroke(isSel ? Pulse.positive : Color.white.opacity(0.08), lineWidth: isSel ? 2 : 1)
             )
             .clipShape(RoundedRectangle(cornerRadius: 14))
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSel ? .isSelected : [])
     }

@@ -263,7 +263,9 @@ struct CalorieDeficitCard: View {
                 }
             }
             .payaCard(padding: 14)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
         .onAppear { loadReport() }
         .onChange(of: appState.dataRefreshTrigger) { _, _ in loadReport() }

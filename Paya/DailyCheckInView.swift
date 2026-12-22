@@ -149,7 +149,9 @@ struct DailyCheckInView: View {
                                         Capsule()
                                             .strokeBorder(isOn ? Color(hex: tag.colorHex).opacity(0.5) : .clear, lineWidth: 1)
                                     )
-                                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                                 .buttonStyle(PulsePress())
                             }
                         }
@@ -184,7 +186,9 @@ struct DailyCheckInView: View {
                                         Capsule()
                                             .strokeBorder(isOn ? Color(hex: flag.color).opacity(0.5) : .clear, lineWidth: 1)
                                     )
-                                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                                 .buttonStyle(PulsePress())
                             }
                         }
@@ -234,7 +238,9 @@ struct DailyCheckInView: View {
                                 .foregroundColor(Pulse.textTertiary)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 8)
-                        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     }
 
                     Spacer().frame(height: 16)

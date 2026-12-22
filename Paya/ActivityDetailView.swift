@@ -175,7 +175,9 @@ struct ActivityDetailView: View {
                                 .foregroundColor(colorMode == m ? .black : Pulse.textPrimary)
                                 .padding(.horizontal, 10).padding(.vertical, 5)
                                 .background(Capsule().fill(colorMode == m ? Color.white : Color.black.opacity(0.55)))
-                        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     }
                 }
                 .padding(10)

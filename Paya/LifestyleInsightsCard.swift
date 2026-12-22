@@ -236,7 +236,9 @@ struct LifestyleInsightsSheet: View {
             .overlay(
                 RoundedRectangle(cornerRadius: 16)
                     .stroke(openScore == kind ? Pulse.ai : Color.clear, lineWidth: 1.5))
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
     }
 

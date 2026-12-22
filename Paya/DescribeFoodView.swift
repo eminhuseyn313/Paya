@@ -142,7 +142,9 @@ struct DescribeFoodView: View {
                                 .background(recorder.isRecording ? Pulse.ai : Pulse.ai.opacity(0.12))
                                 .clipShape(Capsule())
                                 .scaleEffect(recorder.isRecording && micPulse ? 1.05 : 1.0)
-                            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                             .disabled(isTranscribing || isLoading)
                             .accessibilityLabel(recorder.isRecording ? "Stop recording" : "Speak a food description, any language")
                         }

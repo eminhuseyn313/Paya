@@ -153,7 +153,9 @@ struct QuickSavedMealTemplatesCard: View {
                             .padding(8)
                             .background(Pulse.surfaceElevatedFallback)
                             .clipShape(RoundedRectangle(cornerRadius: 10))
-                        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                         .buttonStyle(PulsePress())
                     }
                 }

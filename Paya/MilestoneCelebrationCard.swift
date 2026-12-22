@@ -64,7 +64,9 @@ struct MilestoneCelebrationCard: View {
                         .padding(.vertical, 8)
                         .background(Pulse.nutrition.opacity(0.1))
                         .clipShape(RoundedRectangle(cornerRadius: 8))
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 }
                 .payaCard(padding: 14)
                 .sheet(isPresented: $showShareSheet) {

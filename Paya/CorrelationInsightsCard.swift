@@ -263,7 +263,9 @@ struct CorrelationDetailView: View {
                                 .foregroundColor(insight.r > 0 ? Pulse.positive : Pulse.hydrationText)
                         }
                         .padding(.vertical, 2)
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     .buttonStyle(PulsePress())
 
                     if selectedInsight?.id == insight.id {

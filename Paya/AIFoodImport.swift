@@ -123,7 +123,9 @@ struct AIFoodImportView: View {
             Text(t).font(.pulse(size: 13, weight: .semibold)).padding(.horizontal, 10).padding(.vertical, 7)
                 .background(on ? Pulse.nutrition : Pulse.nutrition.opacity(0.12), in: Capsule())
                 .foregroundColor(on ? .white : Pulse.nutrition)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
     }
 
     private func run() async {

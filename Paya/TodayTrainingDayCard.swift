@@ -86,7 +86,9 @@ struct TodayTrainingDayCard: View {
                 }
             }
             .payaCard()
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
         .onAppear {
             TrainingDayStore.seedIfNeeded(context: modelContext)

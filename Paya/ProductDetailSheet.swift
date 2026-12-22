@@ -128,6 +128,8 @@ struct GramPresetButton: View {
                     ? Pulse.hydration
                     : Pulse.surfaceFallback)
                 .clipShape(Capsule())
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
     }
 }

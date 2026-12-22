@@ -41,7 +41,9 @@ struct AzeQuickAddView: View {
                                     ? Pulse.positive
                                     : Pulse.surfaceFallback)
                                 .clipShape(Capsule())
-                            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                         }
                     }
                     .padding(.horizontal, 16)
@@ -279,7 +281,9 @@ struct PortionPresetButton: View {
                     ? Pulse.positive
                     : Pulse.surfaceFallback)
                 .clipShape(Capsule())
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
     }
 }//
 //  AzeQuickAddView.swift

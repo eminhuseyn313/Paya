@@ -156,7 +156,9 @@ struct SessionCelebrationView: View {
                         .foregroundColor(Pulse.textSecondary)
                         .padding(.horizontal, 12).padding(.vertical, 8)
                         .background(Capsule().fill(Color.white.opacity(0.1)))
-                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
             }
             Spacer()
         }

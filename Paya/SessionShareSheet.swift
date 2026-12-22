@@ -40,7 +40,9 @@ struct SessionShareSheet: View {
                                 .font(.pulse(.caption))
                                 .padding(.horizontal, 14).padding(.vertical, 8)
                                 .background(Pulse.ai).foregroundColor(Pulse.onFill).clipShape(Capsule())
-                        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                         Spacer()
                         ForEach(ShareTone.allCases) { t in
                             Button { changeTone(t) } label: {
@@ -48,7 +50,9 @@ struct SessionShareSheet: View {
                                     .padding(.horizontal, 10).padding(.vertical, 6)
                                     .background(tone == t ? Pulse.hydration : Pulse.surfaceFallback)
                                     .foregroundColor(tone == t ? .white : Pulse.textSecondary).clipShape(Capsule())
-                            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                         }
                     }
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -64,7 +68,9 @@ struct SessionShareSheet: View {
                                         .background(theme == t ? Pulse.hydration : Pulse.surfaceFallback)
                                         .foregroundColor(theme == t ? .white : Pulse.textSecondary)
                                         .clipShape(Capsule())
-                                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                             }
                         }
                     }

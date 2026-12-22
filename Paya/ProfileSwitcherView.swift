@@ -62,7 +62,9 @@ struct ProfileSwitcherView: View {
                                 }
                             }
                             .payaCard(padding: 12)
-                        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                         .buttonStyle(.plain)
                     }
 

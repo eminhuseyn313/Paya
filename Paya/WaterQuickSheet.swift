@@ -211,7 +211,9 @@ struct WaterQuickSheet: View {
             .background(isSelected ? color : color.opacity(0.1))
             .clipShape(Capsule())
             .contentShape(Capsule())
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(.plain)
     }
 

@@ -336,7 +336,9 @@ struct QuickAddView: View {
                         .padding(.horizontal, 4)
                         .frame(maxWidth: .infinity, minHeight: 92)
                         .background(Pulse.surfaceElevatedFallback, in: RoundedRectangle(cornerRadius: 14))
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     .buttonStyle(PulsePress())
                     .accessibilityLabel(food.name)
                 }

@@ -167,7 +167,9 @@ private struct FlowChips: View {
                         .padding(.vertical, 6)
                         .background(chipColor(kind))
                         .clipShape(Capsule())
-                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 .buttonStyle(PulsePress())
             }
         }

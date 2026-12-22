@@ -427,7 +427,9 @@ struct RetroExerciseCard: View {
                         .padding(.vertical, 6)
                         .background(Pulse.energy.opacity(0.1))
                         .clipShape(Capsule())
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
 
                     Spacer()
 
@@ -531,7 +533,9 @@ struct RetroExercisePickerView: View {
                                     .padding(.vertical, 8)
                                     .background(Pulse.energy)
                                     .clipShape(Capsule())
-                            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                         }
                     } header: {
                         Text("Custom Exercise")

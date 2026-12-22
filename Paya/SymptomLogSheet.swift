@@ -99,7 +99,9 @@ struct SymptomLogSheet: View {
                                 .overlay(
                                     Capsule().strokeBorder(isOn ? Color(hex: option.color).opacity(0.5) : .clear, lineWidth: 1)
                                 )
-                            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                             .buttonStyle(PulsePress())
                         }
                     }
@@ -214,7 +216,9 @@ struct SymptomLogSheet: View {
                 .padding(.vertical, 6)
                 .background(Pulse.surfaceElevatedFallback)
                 .clipShape(Capsule())
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
     }
 
@@ -260,7 +264,9 @@ struct SymptomLogCard: View {
                     .padding(.vertical, 6)
                     .background(Pulse.critical.opacity(0.1))
                     .clipShape(Capsule())
-                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 .buttonStyle(PulsePress())
             }
 
@@ -329,7 +335,9 @@ struct SymptomTimelineCard: View {
                     .padding(.vertical, 6)
                     .background(Pulse.critical.opacity(0.1))
                     .clipShape(Capsule())
-                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 .buttonStyle(PulsePress())
             }
 

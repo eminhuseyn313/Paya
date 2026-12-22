@@ -224,7 +224,9 @@ struct ScanControlsCard: View {
                             .padding(10)
                             .background(Pulse.surfaceElevatedFallback)
                             .clipShape(RoundedRectangle(cornerRadius: 10))
-                        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     }
                 }
             }
