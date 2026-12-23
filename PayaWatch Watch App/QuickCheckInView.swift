@@ -17,22 +17,23 @@ struct QuickCheckInView: View {
     }
 
     // MARK: - Form
+    // Emin's watch pick 11A "Bir ekran" (Dec 23): everything on one screen.
+    // Energy as three battery buttons, pain as 1-5 chips with the word under them,
+    // the flare / unwell tick, then Log (one scroll down on small watches).
 
     private var formView: some View {
         ScrollView {
-            VStack(spacing: 10) {
+            VStack(spacing: 8) {
                 Text("Check-in")
                     .font(.pulse(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(WatchPulse.textPrimary)
+                    .foregroundColor(WatchPulse.positive)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
 
                 // Energy
-                VStack(spacing: 4) {
-                    Text("ENERGY")
-                        .font(.pulse(size: 13, weight: .black, design: .rounded))
-                        .foregroundColor(WatchPulse.textTertiary)
-                        .tracking(0.5)
-
-                    HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
+                    sectionLabel("ENERGY")
+                    HStack(spacing: 4) {
                         energyButton(level: 1, label: String(localized: "Low"), icon: "battery.25percent")
                         energyButton(level: 2, label: String(localized: "OK"), icon: "battery.50percent")
                         energyButton(level: 3, label: String(localized: "High"), icon: "battery.100percent")
@@ -40,33 +41,36 @@ struct QuickCheckInView: View {
                 }
 
                 // Soreness
-                VStack(spacing: 4) {
-                    Text("PAIN OR SORENESS")
-                        .font(.pulse(size: 13, weight: .black, design: .rounded))
-                        .foregroundColor(WatchPulse.textTertiary)
-                        .tracking(0.5)
-
-                    HStack(spacing: 4) {
+                VStack(alignment: .leading, spacing: 4) {
+                    sectionLabel("PAIN OR SORENESS")
+                    HStack(spacing: 3) {
                         ForEach(1...5, id: \.self) { level in
+                            let on = soreness == level
                             Button {
                                 soreness = level
                                 WKInterfaceDevice.current().play(.click)
                             } label: {
                                 Text("\(level)")
-                                    .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                                    .font(.pulse(size: 16, weight: .bold, design: .rounded))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.7)
                                     .frame(maxWidth: .infinity, minHeight: 44)
-                                    .background(soreness == level ? sorenessColor(level).opacity(0.2) : WatchPulse.surface)
-                                    .foregroundColor(soreness == level ? WatchPulse.text(on: sorenessColor(level)) : WatchPulse.textSecondary)
-                                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(soreness == level ? sorenessColor(level) : .clear, lineWidth: 2))
+                                    .background(on ? sorenessColor(level) : WatchPulse.surface)
+                                    .foregroundColor(on ? WatchPulse.onFill : WatchPulse.textSecondary)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                    .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             }
                             .buttonStyle(.plain)
+                            .accessibilityAddTraits(on ? .isSelected : [])
                         }
                     }
 
                     Text(sorenessLabel)
-                        .font(.pulse(size: 13, weight: .medium))
-                        .foregroundColor(WatchPulse.textSecondary)
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(WatchPulse.text(on: sorenessColor(soreness)))
+                        .frame(maxWidth: .infinity)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
 
                 // Symptom flag
@@ -74,34 +78,47 @@ struct QuickCheckInView: View {
                     hasSymptom.toggle()
                     WKInterfaceDevice.current().play(.click)
                 } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: hasSymptom ? "checkmark.circle.fill" : "circle")
-                            .font(.pulse(size: 13))
+                    HStack(spacing: 8) {
+                        Image(systemName: hasSymptom ? "checkmark.square.fill" : "square")
+                            .font(.pulse(size: 17, weight: .semibold))
                         Text("Flare or unwell today")
-                            .font(.pulse(size: 13, weight: .medium))
+                            .font(.pulse(size: 13, weight: .semibold))
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.8)
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
                     }
                     .foregroundColor(hasSymptom ? WatchPulse.criticalText : WatchPulse.textSecondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .background(hasSymptom ? WatchPulse.critical.opacity(0.1) : WatchPulse.surface)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .padding(.horizontal, 10)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(hasSymptom ? WatchPulse.critical.opacity(0.12) : WatchPulse.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(hasSymptom ? .isSelected : [])
 
                 // Submit
                 Button {
                     submit()
                 } label: {
                     Text("Log")
-                        .font(.pulse(size: 15, weight: .bold, design: .rounded))
-                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(WatchPulse.positive)
+                .buttonStyle(.payaWatch(WatchPulse.positive))
             }
             .padding(.horizontal, 4)
         }
         .background(WatchPulse.canvas)
+    }
+
+    private func sectionLabel(_ key: LocalizedStringKey) -> some View {
+        Text(key)
+            .font(.pulse(size: 13, weight: .black, design: .rounded))
+            .foregroundColor(WatchPulse.textTertiary)
+            .tracking(0.5)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.leading, 2)
     }
 
     // MARK: - Submitted
@@ -124,33 +141,42 @@ struct QuickCheckInView: View {
                 .foregroundColor(WatchPulse.textSecondary)
         }
         .padding(.top, 16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(WatchPulse.canvas)
     }
 
     // MARK: - Helpers
 
     private func energyButton(level: Int, label: String, icon: String) -> some View {
-        Button {
+        let on = energy == level
+        let color = levelColor(level)
+        return Button {
             energy = level
             WKInterfaceDevice.current().play(.click)
         } label: {
             VStack(spacing: 2) {
                 Image(systemName: icon)
-                    .font(.pulse(size: 14))
+                    .font(.pulse(size: 17, weight: .semibold))
+                    .foregroundColor(color)
                 Text(label)
                     .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                    .foregroundColor(on ? WatchPulse.text(on: color) : WatchPulse.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .background(energy == level ? energyColor.opacity(0.2) : WatchPulse.surface)
-            .foregroundColor(energy == level ? WatchPulse.text(on: energyColor) : WatchPulse.textSecondary)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(on ? color.opacity(0.2) : WatchPulse.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(on ? color : .clear, lineWidth: 2))
+            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    private var energyColor: Color {
-        switch energy {
+    /// Each energy button keeps its own colour (same colours the selected state used before).
+    private func levelColor(_ level: Int) -> Color {
+        switch level {
         case 1: return WatchPulse.hydration
         case 3: return WatchPulse.positive
         default: return WatchPulse.warning

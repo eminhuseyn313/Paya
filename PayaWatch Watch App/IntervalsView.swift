@@ -90,43 +90,39 @@ struct IntervalsView: View {
     }
 
     // MARK: Setup
+    // Emin's watch pick 12B "Plitələr + raund zolağı" (Dec 23): the three presets as
+    // tiles in one row, a ring + round strip while running, the full strip at the end.
 
     private var setupView: some View {
         VStack(spacing: 8) {
             Text("Intervals")
                 .font(.pulse(size: 15, weight: .bold, design: .rounded))
-                .foregroundColor(WatchPulse.textPrimary)
+                .foregroundColor(WatchPulse.energyText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
 
-            ForEach(Array(presets.enumerated()), id: \.element.id) { index, p in
-                Button {
-                    selected = index
-                } label: {
-                    HStack {
-                        Image(systemName: selected == index ? "checkmark.circle.fill" : "circle")
-                            .font(.pulse(size: 15, weight: .semibold))
-                            .foregroundColor(selected == index ? WatchPulse.positive : WatchPulse.textTertiary)
-                        Text(p.label)
-                            .font(.pulse(size: 15, weight: .semibold, design: .rounded))
-                            .foregroundColor(WatchPulse.textPrimary)
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.horizontal, 8)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(selected == index ? WatchPulse.surfaceElevated : WatchPulse.surface)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
+            HStack(spacing: 4) {
+                ForEach(Array(presets.enumerated()), id: \.element.id) { index, p in
+                    presetTile(p, isOn: selected == index) { selected = index }
                 }
-                .buttonStyle(.plain)
             }
 
-            Text("Work, rest, rounds. You feel each change on your wrist.")
-                .font(.pulse(size: 13))
-                .foregroundColor(WatchPulse.textSecondary)
-                .multilineTextAlignment(.center)
+            HStack(spacing: 4) {
+                Text("Work · rest · rounds")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Image(systemName: "applewatch.radiowaves.left.and.right")
+                    .accessibilityHidden(true)
+            }
+            .font(.pulse(size: 13))
+            .foregroundColor(WatchPulse.textSecondary)
 
             Toggle(isOn: $recordWorkout) {
                 Text("Record as workout")
                     .font(.pulse(size: 13, weight: .semibold))
                     .foregroundColor(WatchPulse.textSecondary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
             }
             .tint(WatchPulse.positive)
             .frame(minHeight: 44)
@@ -135,13 +131,49 @@ struct IntervalsView: View {
                 begin()
             } label: {
                 Label("Start", systemImage: "play.fill")
-                    .font(.pulse(size: 17, weight: .bold, design: .rounded))
-                    .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(WatchPulse.positive)
+            .buttonStyle(.payaWatch(WatchPulse.positive))
         }
         .padding(.top, 4)
+    }
+
+    private func presetTile(_ p: IntervalPreset, isOn: Bool, action: @escaping () -> Void) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return Button(action: action) {
+            VStack(spacing: 0) {
+                Text("\(p.work)/\(p.rest)")
+                    .font(.pulse(size: 16, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(WatchPulse.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(verbatim: "× \(p.rounds)")
+                    .font(.pulse(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundColor(isOn ? WatchPulse.positive : WatchPulse.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .padding(.horizontal, 2)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(shape.fill(isOn ? WatchPulse.positive.opacity(0.16) : WatchPulse.surface))
+            .overlay(shape.stroke(isOn ? WatchPulse.positive : .clear, lineWidth: 2))
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(p.label))
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    /// One segment per round: done = green, current = phase colour, still to come = grey.
+    private func roundStrip(done: Int, current: Int?, color: Color) -> some View {
+        HStack(spacing: 2) {
+            ForEach(0..<preset.rounds, id: \.self) { i in
+                Capsule()
+                    .fill(i < done ? WatchPulse.positive : (i == current ? color : WatchPulse.surfaceElevated))
+                    .frame(height: 5)
+            }
+        }
+        .accessibilityHidden(true)
     }
 
     // MARK: Running
@@ -151,69 +183,106 @@ struct IntervalsView: View {
         let isWork = s.phase != .rest
         let color = isWork ? WatchPulse.energy : WatchPulse.recovery
         let seconds = Int(s.left.rounded(.up))
-        return VStack(spacing: 4) {
+        let phaseLength = Double(isWork ? preset.work : preset.rest)
+        let phaseDone = phaseLength > 0 ? max(0, min(1, 1 - s.left / phaseLength)) : 1
+        return VStack(spacing: 6) {
             HStack(spacing: 6) {
-                Image(systemName: isWork ? "flame.fill" : "pause.circle.fill")
-                    .font(.pulse(size: 15, weight: .bold))
-                Text(paused ? String(localized: "Paused") : (isWork ? String(localized: "WORK") : String(localized: "REST")))
-                    .font(.pulse(size: 15, weight: .black, design: .rounded))
+                HStack(spacing: 4) {
+                    Image(systemName: isWork ? "flame.fill" : "pause.circle.fill")
+                        .font(.pulse(size: 15, weight: .bold))
+                    Text(paused ? String(localized: "Paused") : (isWork ? String(localized: "WORK") : String(localized: "REST")))
+                        .font(.pulse(size: 15, weight: .black, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .foregroundColor(WatchPulse.text(on: color))
+                Spacer(minLength: 4)
+                Text("\(s.round)/\(preset.rounds)")
+                    .font(.pulse(size: 15, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(WatchPulse.textSecondary)
+                    .accessibilityLabel(Text(String(format: String(localized: "Round %d of %d"), s.round, preset.rounds)))
             }
-            .foregroundColor(WatchPulse.text(on: color))
 
-            Text("\(seconds)")
-                .font(.pulse(size: 56, weight: .bold, design: .rounded).monospacedDigit())
-                .foregroundColor(WatchPulse.textPrimary)
-                .minimumScaleFactor(0.7)
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: seconds)
+            ZStack {
+                Circle()
+                    .stroke(color.opacity(0.2), lineWidth: 8)
+                Circle()
+                    .trim(from: 0, to: phaseDone)
+                    .stroke(color, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Text("\(seconds)")
+                    .font(.pulse(size: 40, weight: .bold, design: .rounded).monospacedDigit())
+                    .foregroundColor(WatchPulse.textPrimary)
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                    .padding(.horizontal, 12)
+                    .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: seconds)
+            }
+            .frame(width: 88, height: 88)
 
-            Text(String(format: String(localized: "Round %d of %d"), s.round, preset.rounds))
-                .font(.pulse(size: 13, weight: .semibold))
-                .foregroundColor(WatchPulse.textSecondary)
+            roundStrip(done: s.round - 1, current: s.round - 1, color: color)
 
             HStack(spacing: 8) {
                 Button {
                     togglePause()
                 } label: {
                     Image(systemName: paused ? "play.fill" : "pause.fill")
-                        .font(.pulse(size: 17, weight: .bold))
-                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.bordered)
-                .tint(color)
+                .buttonStyle(.payaWatch(color, filled: false))
                 .accessibilityLabel(paused ? Text("Resume") : Text("Pause"))
 
                 Button {
                     stopAll()
                 } label: {
                     Image(systemName: "stop.fill")
-                        .font(.pulse(size: 17, weight: .bold))
-                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.payaWatch(Color.white, filled: false))
                 .accessibilityLabel(Text("Stop"))
             }
-            .padding(.top, 4)
+            .padding(.top, 2)
 
             if ownsWorkout {
                 Label("Recording as a workout", systemImage: "heart.fill")
                     .font(.pulse(size: 13, weight: .semibold))
                     .foregroundColor(WatchPulse.textTertiary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .padding(.top, 2)
             }
+        }
+        .padding(.top, 2)
+        .background(alignment: .top) {
+            LinearGradient(colors: [color.opacity(0.3), color.opacity(0)], startPoint: .top, endPoint: .bottom)
+                .frame(height: 90)
+                .padding(.horizontal, -8)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 
     // MARK: Finished
 
     private var finishedView: some View {
-        VStack(spacing: 8) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.pulse(size: 28, weight: .bold))
+        VStack(spacing: 6) {
+            Text("\(preset.rounds)/\(preset.rounds)")
+                .font(.pulse(size: 40, weight: .bold, design: .rounded))
+                .monospacedDigit()
                 .foregroundColor(WatchPulse.positive)
-                .accessibilityHidden(true)
-            Text("Well done")
-                .font(.pulse(size: 17, weight: .bold, design: .rounded))
-                .foregroundColor(WatchPulse.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            roundStrip(done: preset.rounds, current: nil, color: WatchPulse.positive)
+            HStack(spacing: 4) {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundColor(WatchPulse.positive)
+                    .accessibilityHidden(true)
+                Text("Well done")
+                    .foregroundColor(WatchPulse.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .font(.pulse(size: 17, weight: .bold, design: .rounded))
+            .padding(.top, 2)
             Text(String(format: String(localized: "%d rounds complete"), preset.rounds))
                 .font(.pulse(size: 13))
                 .foregroundColor(WatchPulse.textSecondary)
@@ -221,11 +290,9 @@ struct IntervalsView: View {
                 finished = false
             } label: {
                 Text("Done")
-                    .font(.pulse(size: 17, weight: .bold, design: .rounded))
-                    .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(WatchPulse.positive)
+            .buttonStyle(.payaWatch(WatchPulse.positive))
+            .padding(.top, 2)
         }
         .padding(.top, 8)
     }

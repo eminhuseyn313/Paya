@@ -263,6 +263,9 @@ extension SmartAlarmSession: WKExtendedRuntimeSessionDelegate {
 }
 
 // MARK: - Screen
+// Emin's watch pick 13A "Siferblat" (Dec 23): a 12-hour dial with the wake-up
+// window drawn as an arc and the latest wake time in the middle. Same four states
+// and the same actions as before: off, ready (Arm), armed (Cancel), ringing (Stop).
 
 struct SmartAlarmView: View {
     @State private var alarm = SmartAlarmSession.shared
@@ -280,81 +283,165 @@ struct SmartAlarmView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 10) {
-                Image(systemName: alarm.state == .ringing ? "alarm.waves.left.and.right.fill" : "alarm.fill")
-                    .font(.system(size: 28))
-                    .foregroundStyle(WatchPulse.ai)
-                    .accessibilityHidden(true)
-
-                Text(String(localized: "Smart alarm"))
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(WatchPulse.textPrimary)
+            VStack(spacing: 8) {
+                HStack(spacing: 4) {
+                    Image(systemName: "alarm.fill")
+                        .accessibilityHidden(true)
+                    Text(String(localized: "Smart alarm"))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                .foregroundStyle(WatchPulse.aiText)
 
                 if !alarm.isEnabled {
-                    Text(String(localized: "Turn it on in Paya on your iPhone: Health, Sleep."))
-                        .font(.system(size: 14))
-                        .foregroundStyle(WatchPulse.textSecondary)
-                        .multilineTextAlignment(.center)
+                    offView
                 } else {
                     switch alarm.state {
                     case .idle:
-                        Text(String(localized: "Wake by \(wakeText)"))
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(WatchPulse.textPrimary)
-                        Text(String(localized: "Buzzes at a light moment in the last \(alarm.windowMinutes) min, never later."))
-                            .font(.system(size: 14))
+                        dial(stateText: String(localized: "latest"), stateIcon: nil, color: WatchPulse.ai)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(Text(String(localized: "Wake by \(wakeText)")))
+                        Text(String(localized: "Last \(alarm.windowMinutes) min · light moment"))
+                            .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(WatchPulse.textSecondary)
                             .multilineTextAlignment(.center)
                         Button {
                             alarm.arm()
                         } label: {
                             Text(String(localized: "Arm alarm"))
-                                .font(.system(size: 16, weight: .semibold))
-                                .frame(maxWidth: .infinity, minHeight: 44)
                         }
-                        .tint(WatchPulse.ai)
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.payaWatch(WatchPulse.ai))
+                        .accessibilityHint(Text(String(localized: "Buzzes at a light moment in the last \(alarm.windowMinutes) min, never later.")))
                     case .armed, .listening:
-                        Text(String(localized: "Armed for \(wakeText)"))
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(WatchPulse.textPrimary)
-                        Text(String(localized: "Sleep well. Keep the watch on."))
-                            .font(.system(size: 14))
+                        dial(stateText: String(localized: "Armed"), stateIcon: "checkmark", color: WatchPulse.positive)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(Text(String(localized: "Armed for \(wakeText)")))
+                        Text(String(localized: "Keep the watch on"))
+                            .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(WatchPulse.textSecondary)
                             .multilineTextAlignment(.center)
                         Button {
                             alarm.disarm()
                         } label: {
                             Text(String(localized: "Cancel alarm"))
-                                .font(.system(size: 16, weight: .semibold))
-                                .frame(maxWidth: .infinity, minHeight: 44)
                         }
+                        .buttonStyle(.payaWatch(Color.white, filled: false))
                     case .ringing:
-                        Text(alarm.firedByLightSleep
-                             ? String(localized: "Good morning. A light moment.")
-                             : String(localized: "Good morning."))
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(WatchPulse.textPrimary)
-                            .multilineTextAlignment(.center)
+                        ZStack {
+                            Circle()
+                                .fill(WatchPulse.ai.opacity(0.22))
+                            Image(systemName: "alarm.waves.left.and.right.fill")
+                                .font(.system(size: 26))
+                                .foregroundStyle(WatchPulse.aiText)
+                        }
+                        .frame(width: 56, height: 56)
+                        .accessibilityHidden(true)
+                        VStack(spacing: 2) {
+                            Text(String(localized: "Good morning."))
+                                .font(.system(size: 17, weight: .bold, design: .rounded))
+                                .foregroundStyle(WatchPulse.textPrimary)
+                                .multilineTextAlignment(.center)
+                            if alarm.firedByLightSleep {
+                                Text(String(localized: "A light moment"))
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundStyle(WatchPulse.aiText)
+                                    .multilineTextAlignment(.center)
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
                         Button {
                             alarm.stopRinging()
                         } label: {
                             Text(String(localized: "Stop"))
-                                .font(.system(size: 16, weight: .semibold))
-                                .frame(maxWidth: .infinity, minHeight: 44)
                         }
-                        .tint(WatchPulse.ai)
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.payaWatch(WatchPulse.ai, height: 48))
                     }
                 }
 
-                Text(String(localized: "Estimate from wrist movement, not medical."))
+                Text(String(localized: "Estimate · not medical"))
                     .font(.system(size: 13))
                     .foregroundStyle(WatchPulse.textTertiary)
                     .multilineTextAlignment(.center)
+                    .accessibilityLabel(Text(String(localized: "Estimate from wrist movement, not medical.")))
             }
             .padding(.horizontal, 6)
         }
         .onAppear { alarm.reloadSettings() }
+    }
+
+    // MARK: Off
+
+    private var offView: some View {
+        VStack(spacing: 6) {
+            ZStack {
+                Circle()
+                    .fill(WatchPulse.surfaceElevated)
+                Image(systemName: "alarm")
+                    .font(.system(size: 22))
+                    .foregroundStyle(WatchPulse.textTertiary)
+            }
+            .frame(width: 48, height: 48)
+            .accessibilityHidden(true)
+            Text(String(localized: "Off"))
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(WatchPulse.textPrimary)
+            Text(String(localized: "Paya on iPhone: Health → Sleep"))
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(WatchPulse.textSecondary)
+                .multilineTextAlignment(.center)
+                .accessibilityLabel(Text(String(localized: "Turn it on in Paya on your iPhone: Health, Sleep.")))
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Dial
+
+    /// 12-hour dial: 12 ticks, the wake-up window as an arc ending at the wake time,
+    /// the wake time and a short state word in the middle.
+    private func dial(stateText: String, stateIcon: String?, color: Color) -> some View {
+        let size: CGFloat = 104
+        let wake = alarm.wakeMinutes
+        let window = max(1, alarm.windowMinutes)
+        let startMinutes = ((wake - window) % 1440 + 1440) % 1440
+        let startDegrees = Double(startMinutes % 720) / 720 * 360
+        let span = Double(window) / 720
+        return ZStack {
+            Circle()
+                .stroke(WatchPulse.surfaceElevated, lineWidth: 7)
+                .padding(8)
+            ForEach(0..<12, id: \.self) { i in
+                Capsule()
+                    .fill(Color.white.opacity(0.3))
+                    .frame(width: 2, height: 4)
+                    .offset(y: -size / 2 + 3)
+                    .rotationEffect(.degrees(Double(i) * 30))
+            }
+            Circle()
+                .trim(from: 0, to: span)
+                .stroke(color, style: StrokeStyle(lineWidth: 9, lineCap: .round))
+                .rotationEffect(.degrees(-90 + startDegrees))
+                .padding(8)
+            VStack(spacing: 0) {
+                Text(wakeText)
+                    .font(.system(size: 24, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(WatchPulse.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                HStack(spacing: 2) {
+                    if let stateIcon {
+                        Image(systemName: stateIcon)
+                    }
+                    Text(stateText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(WatchPulse.text(on: color))
+            }
+            .padding(.horizontal, 16)
+        }
+        .frame(width: size, height: size)
     }
 }

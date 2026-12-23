@@ -34,11 +34,15 @@ struct BreathworkView: View {
     @State private var sessionStart = Date()
     @State private var sessionEnd = Date()
     @State private var calmResult: BreathCalmResult?
+    @State private var cycleStart = Date()      // start of the current breath (wave pacer only)
+    @State private var measureStart = Date()    // start of the 15 s HRV wait (countdown only)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let inhaleSeconds: Double = 4
     private let exhaleSeconds: Double = 6  // longer exhale = parasympathetic activation
     private let breathColor = WatchPulse.hydration
+    /// Share of one breath spent breathing in (4 of 10 s): the wave rises for 40 %, falls for 60 %.
+    private var rise: Double { inhaleSeconds / (inhaleSeconds + exhaleSeconds) }
 
     var body: some View {
         ScrollView {
@@ -62,108 +66,182 @@ struct BreathworkView: View {
     }
 
     // MARK: - Ready
+    // Emin's watch pick 9B "Dalğa" (Dec 23): big duration, 1 / 2 / 3 min chips,
+    // "4s in" / "6s out" pills, Begin, the breathing-nudge switch below.
 
     private var readyView: some View {
-        VStack(spacing: 8) {
-            ZStack {
-                Circle()
-                    .fill(breathColor.opacity(0.12))
-                    .frame(width: 52, height: 52)
+        VStack(spacing: 6) {
+            HStack(spacing: 4) {
                 Image(systemName: "wind")
-                    .font(.pulse(size: 24))
-                    .foregroundColor(breathColor)
+                Text("Breathwork")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .font(.pulse(size: 15, weight: .bold, design: .rounded))
+            .foregroundColor(WatchPulse.hydrationText)
+
+            Text(durationKey(totalBreaths))
+                .font(.pulse(size: 34, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundColor(WatchPulse.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .accessibilityLabel(Text("Duration"))
+                .accessibilityValue(Text(durationKey(totalBreaths)))
+
+            // Duration (was a wheel picker): 6 / 12 / 18 breaths = 1 / 2 / 3 min.
+            HStack(spacing: 4) {
+                ForEach([6, 12, 18], id: \.self) { breaths in
+                    Button {
+                        totalBreaths = breaths
+                        WKInterfaceDevice.current().play(.click)
+                    } label: {
+                        Text(durationKey(breaths))
+                    }
+                    .buttonStyle(.payaWatch(breathColor, filled: totalBreaths == breaths))
+                    .accessibilityAddTraits(totalBreaths == breaths ? .isSelected : [])
+                }
             }
 
-            Text("Breathwork")
-                .font(.pulse(size: 15, weight: .bold, design: .rounded))
-                .foregroundColor(WatchPulse.textPrimary)
-
-            Text("4s in, 6s out\nSlow breathing helps you unwind")
-                .font(.pulse(size: 13))
-                .foregroundColor(WatchPulse.textSecondary)
-                .multilineTextAlignment(.center)
+            HStack(spacing: 6) {
+                pacePill("4s in", color: breathColor)
+                pacePill("6s out", color: WatchPulse.recovery)
+            }
 
             Button {
                 startPreMeasurement()
             } label: {
                 Text("Begin")
-                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
-                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(breathColor)
-
-            Picker("Duration", selection: $totalBreaths) {
-                Text("1 min").tag(6)
-                Text("2 min").tag(12)
-                Text("3 min").tag(18)
-            }
-            .pickerStyle(.wheel)
-            .frame(height: 40)
+            .buttonStyle(.payaWatch(breathColor))
 
             StressNudgeToggle()   // Noop D12, off by default
                 .padding(.top, 4)
         }
-        .padding(.top, 8)
+        .padding(.top, 4)
+    }
+
+    private func durationKey(_ breaths: Int) -> LocalizedStringKey {
+        switch breaths {
+        case 6: return "1 min"
+        case 18: return "3 min"
+        default: return "2 min"
+        }
+    }
+
+    private func pacePill(_ key: LocalizedStringKey, color: Color) -> some View {
+        Text(key)
+            .font(.pulse(size: 13, weight: .bold, design: .rounded))
+            .foregroundColor(WatchPulse.text(on: color))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(color.opacity(0.18)))
     }
 
     // MARK: - Measuring HRV
 
     private var measuringView: some View {
-        VStack(spacing: 8) {
-            ProgressView()
-                .tint(breathColor)
+        VStack(spacing: 6) {
+            TimelineView(.periodic(from: measureStart, by: 1)) { context in
+                let left = max(0, 15 - Int(context.date.timeIntervalSince(measureStart)))
+                ZStack {
+                    Circle()
+                        .stroke(WatchPulse.recovery.opacity(0.2), lineWidth: 6)
+                    Circle()
+                        .trim(from: 0, to: CGFloat(15 - left) / 15)
+                        .stroke(WatchPulse.recovery, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .animation(reduceMotion ? nil : .linear(duration: 1), value: left)
+                    VStack(spacing: 0) {
+                        Text("\(left)")
+                            .font(.pulse(size: 28, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundColor(WatchPulse.textPrimary)
+                        Text("sec")
+                            .font(.pulse(size: 13, weight: .medium))
+                            .foregroundColor(WatchPulse.textSecondary)
+                    }
+                }
+                .frame(width: 84, height: 84)
+            }
+            .accessibilityHidden(true)
 
-            Text(phase == .measuring ? String(localized: "Measuring baseline HRV…") : "Measuring post HRV…")
+            Text(phase == .measuring ? String(localized: "Measuring baseline HRV…") : String(localized: "Measuring post HRV…"))
                 .font(.pulse(size: 13, weight: .bold, design: .rounded))
                 .foregroundColor(WatchPulse.textPrimary)
+                .multilineTextAlignment(.center)
 
             Text("Stay still for 15 seconds")
                 .font(.pulse(size: 13))
                 .foregroundColor(WatchPulse.textSecondary)
+                .multilineTextAlignment(.center)
         }
-        .padding(.top, 20)
+        .padding(.top, 10)
     }
 
-    // MARK: - Breathing
+    // MARK: - Breathing (wave pacer)
 
     private var breathingView: some View {
         VStack(spacing: 6) {
-            Text(isInhaling ? String(localized: "BREATHE IN") : String(localized: "BREATHE OUT"))
-                .font(.pulse(size: 13, weight: .black, design: .rounded))
-                .foregroundColor(WatchPulse.hydrationText)
-                .tracking(0.5)
-
-            ZStack {
-                Circle()
-                    .fill(WatchPulse.surface)
-                Circle()
-                    .stroke(breathColor.opacity(0.15), lineWidth: 6)
-                Circle()
-                    .trim(from: 0, to: ringProgress)
-                    .stroke(breathColor, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-
-                Circle()
-                    .fill(breathColor.opacity(isInhaling ? 0.15 : 0.05))
-                    .scaleEffect(reduceMotion ? 1.0 : (isInhaling ? 1.0 : 0.6))
-                    .animation(reduceMotion ? nil : .easeInOut(duration: isInhaling ? inhaleSeconds : exhaleSeconds), value: isInhaling)
-
-                VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(isInhaling ? String(localized: "BREATHE IN") : String(localized: "BREATHE OUT"))
+                    .font(.pulse(size: 15, weight: .black, design: .rounded))
+                    .foregroundColor(WatchPulse.hydrationText)
+                    .tracking(0.5)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 4)
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text("\(breathCount)")
-                        .font(.pulse(size: 28, weight: .bold, design: .rounded))
+                        .font(.pulse(size: 20, weight: .bold, design: .rounded))
+                        .monospacedDigit()
                         .foregroundColor(WatchPulse.textPrimary)
                     Text("of \(totalBreaths)")
                         .font(.pulse(size: 13))
                         .foregroundColor(WatchPulse.textSecondary)
+                        .lineLimit(1)
                 }
             }
-            .frame(width: 100, height: 100)
+
+            // The dot rides the wave: up for the 4 s in-breath, down for the 6 s out-breath.
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { context in
+                let t = breathPosition(at: context.date)
+                GeometryReader { geo in
+                    let rect = CGRect(origin: .zero, size: geo.size)
+                    ZStack {
+                        BreathWaveShape(upTo: 1, rise: rise)
+                            .stroke(breathColor.opacity(0.35), style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                        BreathWaveShape(upTo: t, rise: rise)
+                            .stroke(breathColor, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                        Circle()
+                            .fill(Color.white)
+                            .frame(width: 14, height: 14)
+                            .position(BreathWaveShape.point(t, rise: rise, in: rect))
+                    }
+                }
+            }
+            .frame(height: 64)
+            .accessibilityHidden(true)
+
+            // Whole-session progress (was the ring around the counter).
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(breathColor.opacity(0.2))
+                    Capsule().fill(breathColor)
+                        .frame(width: geo.size.width * max(0, min(1, ringProgress)))
+                }
+            }
+            .frame(height: 4)
+            .accessibilityHidden(true)
 
             if let pre = preHRV {
                 Text(String(format: String(localized: "Your usual: %.0fms"), pre))
                     .font(.pulse(size: 13, weight: .medium))
                     .foregroundColor(WatchPulse.textTertiary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
 
             Button {
@@ -171,48 +249,57 @@ struct BreathworkView: View {
                 phase = .ready
             } label: {
                 Text("Stop")
-                    .font(.pulse(size: 15, weight: .semibold))
-                    .frame(minWidth: 44, minHeight: 44)
             }
-            .buttonStyle(.plain)
-            .foregroundColor(WatchPulse.textSecondary)
+            .buttonStyle(.payaWatch(Color.white, filled: false))
         }
+    }
+
+    /// 0...1 position inside the current breath (0 = bottom before breathing in).
+    private func breathPosition(at date: Date) -> Double {
+        if reduceMotion { return isInhaling ? rise : 1 }
+        let elapsed = max(0, date.timeIntervalSince(cycleStart)) / (inhaleSeconds + exhaleSeconds)
+        return isInhaling ? min(rise, elapsed) : min(1, max(rise, elapsed))
     }
 
     // MARK: - Complete
 
     private var completeView: some View {
-        VStack(spacing: 8) {
-            ZStack {
-                Circle()
-                    .fill(WatchPulse.positive.opacity(0.15))
-                    .frame(width: 48, height: 48)
-                Image(systemName: "checkmark")
-                    .font(.pulse(size: 20, weight: .bold))
+        VStack(spacing: 6) {
+            HStack(spacing: 4) {
+                Text("Complete")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Image(systemName: "checkmark.circle.fill")
                     .foregroundColor(WatchPulse.positive)
+                    .accessibilityHidden(true)
             }
+            .font(.pulse(size: 13, weight: .semibold, design: .rounded))
+            .foregroundColor(WatchPulse.textSecondary)
 
-            Text("Complete")
-                .font(.pulse(size: 15, weight: .bold, design: .rounded))
-                .foregroundColor(WatchPulse.textPrimary)
-
-            if let calm = calmResult {
-                BreathCalmCard(result: calm)
-            }
-
-            BreathHRVResult(preHRV: preHRV, postHRV: postHRV, calm: nil)   // Noop D11
-
-            // Change line under the big result (Emin, 23 Dec: "Bring it back").
+            // Change line, now the big result (Emin, 23 Dec: "Bring it back"; 9B makes it the headline).
             if let pre = preHRV, let post = postHRV {
                 let delta = post - pre
                 let pct = pre > 0 ? abs(delta) / pre * 100 : 0
                 HStack(spacing: 4) {
                     Image(systemName: delta >= 0 ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
-                        .font(.pulse(size: 13))
+                        .font(.pulse(size: 17, weight: .bold))
                     Text(String(format: "%+.0f ms (%.0f%%)", delta, pct))
-                        .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                        .font(.pulse(size: 24, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
                 .foregroundColor(delta >= 0 ? WatchPulse.positive : WatchPulse.warning)
+            }
+
+            BreathHRVResult(preHRV: preHRV, postHRV: postHRV, calm: nil)   // Noop D11
+
+            if let pre = preHRV, let post = postHRV {
+                beforeAfterBars(pre: pre, post: post)
+            }
+
+            if let calm = calmResult {
+                BreathCalmCard(result: calm)
             }
 
             // Old Before/After rows removed (Emin, 23 Dec): the big result above shows the same numbers.
@@ -231,18 +318,33 @@ struct BreathworkView: View {
                 postHRV = nil
             } label: {
                 Text("Done")
-                    .font(.pulse(size: 13, weight: .bold, design: .rounded))
-                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.payaWatch(breathColor))
+            .padding(.top, 2)
         }
         .padding(.top, 4)
+    }
+
+    /// Two small bars, before (grey) and after (teal if higher), same scale.
+    private func beforeAfterBars(pre: Double, post: Double) -> some View {
+        let top = max(pre, post, 1)
+        return HStack(alignment: .bottom, spacing: 12) {
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .fill(WatchPulse.textDisabled)
+                .frame(width: 22, height: max(4, 36 * pre / top))
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .fill(post >= pre ? WatchPulse.recovery : WatchPulse.warning)
+                .frame(width: 22, height: max(4, 36 * post / top))
+        }
+        .frame(height: 36, alignment: .bottom)
+        .accessibilityHidden(true)
     }
 
     // MARK: - Logic
 
     private func startPreMeasurement() {
         phase = .measuring
+        measureStart = Date()
         WKInterfaceDevice.current().play(.start)
         measureHRV { value in
             preHRV = value
@@ -268,6 +370,7 @@ struct BreathworkView: View {
             stopBreathing()
             sessionEnd = Date()
             phase = .postMeasure
+            measureStart = Date()
             computeCalm()
             measureHRV { value in
                 postHRV = value
@@ -279,6 +382,7 @@ struct BreathworkView: View {
 
         // Inhale
         isInhaling = true
+        cycleStart = Date()
         WKInterfaceDevice.current().play(.click)
         withAnimation(.linear(duration: inhaleSeconds)) {
             ringProgress = Double(breathCount) / Double(totalBreaths) + 0.5 / Double(totalBreaths)
@@ -399,4 +503,42 @@ private enum BreathPhase {
     case breathing
     case postMeasure    // post-breathwork HRV
     case complete
+}
+
+// MARK: - Wave pacer shape
+
+/// One breath as a wave: eases up for the in-breath share (`rise`), eases down for the rest.
+/// `upTo` draws only the first part (0...1), so the travelled part can be coloured.
+nonisolated private struct BreathWaveShape: Shape {
+    var upTo: Double
+    let rise: Double
+
+    static let inset: CGFloat = 8
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let steps = 60
+        let end = max(0, min(1, upTo))
+        let count = max(1, Int((Double(steps) * end).rounded(.up)))
+        for i in 0...count {
+            let t = min(end, Double(i) / Double(steps))
+            let pt = Self.point(t, rise: rise, in: rect)
+            if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+        }
+        return p
+    }
+
+    /// 0 = bottom, 1 = top.
+    static func level(_ t: Double, rise: Double) -> Double {
+        let r = max(0.05, min(0.95, rise))
+        if t < r { return (1 - cos(Double.pi * t / r)) / 2 }
+        return (1 + cos(Double.pi * (t - r) / (1 - r))) / 2
+    }
+
+    static func point(_ t: Double, rise: Double, in full: CGRect) -> CGPoint {
+        let rect = full.insetBy(dx: inset, dy: inset)
+        let clamped = max(0, min(1, t))
+        return CGPoint(x: rect.minX + rect.width * clamped,
+                       y: rect.maxY - rect.height * level(clamped, rise: rise))
+    }
 }
