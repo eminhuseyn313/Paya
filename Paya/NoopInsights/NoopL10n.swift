@@ -120,5 +120,18 @@ enum NoopL10n {
         "No exercises found. Check the column names.": ("Hərəkət tapılmadı. Sütun adlarını yoxla.", "Hareket bulunamadı. Sütun adlarını kontrol et.", "Упражнения не найдены. Проверьте названия столбцов."),
         "Imported program": ("Gətirilən proqram", "Aktarılan program", "Импортированная программа"),
         "Imported": ("Gətirilib", "Aktarıldı", "Импорт"),
+
+        // Round 3 (D5 B, D13 B)
+        "Bad mornings: %d / %d days": ("Pis səhər: %d / %d gün", "Kötü sabah: %d / %d gün", "Плохие утра: %d из %d дн."),
+        "bad morning": ("pis səhər", "kötü sabah", "плохое утро"),
+        "good morning": ("yaxşı səhər", "iyi sabah", "хорошее утро"),
+        "Imported from %@": ("%@-dən gətirilib", "%@ uygulamasından aktarıldı", "Импорт из %@"),
+        "From %@": ("Mənbə: %@", "Kaynak: %@", "Из %@"),
+        "Your history": ("Tarixçən", "Geçmişin", "Ваша история"),
+        "Carry on: %@ %@ kg": ("Davam et: %@ %@ kq", "Devam et: %@ %@ kg", "Продолжайте: %@ %@ кг"),
+        "%d workouts saved": ("%d məşq saxlandı", "%d antrenman kaydedildi", "Сохранено тренировок: %d"),
+        "Save": ("Saxla", "Kaydet", "Сохранить"),
+        "This file is not a Hevy or Strong export": ("Bu fayl Hevy və ya Strong faylı deyil", "Bu dosya Hevy veya Strong dışa aktarımı değil", "Это не экспорт Hevy или Strong"),
+        "Share or pick the file": ("Faylı paylaş və ya seç", "Dosyayı paylaş veya seç", "Поделитесь файлом или выберите его"),
     ]
 }
