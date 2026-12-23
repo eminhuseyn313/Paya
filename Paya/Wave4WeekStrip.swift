@@ -137,7 +137,7 @@ struct WeekPlanStripCard: View {
                         }
                         Spacer(minLength: 0)
                     }
-                    startButton(W3.t("Start"), icon: "figure.strengthtraining.traditional")
+                    startButton(W3.t("Begin"), icon: "figure.strengthtraining.traditional")
                 }
             }
         }
