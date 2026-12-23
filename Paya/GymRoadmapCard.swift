@@ -80,8 +80,9 @@ struct GymRoadmapCard: View {
     /// Which priority the last "Apply to my plan" changed (RoadmapApply keeps only one undo step).
     static let appliedKeyStore = "roadmap_apply_key_v1"
 
-    /// The roadmap is rebuilt from this week's training every week, so its first phase is always now.
-    private let currentWeek = 1
+    /// Week of the roadmap, counted from the day it started (saved per profile). When the last phase
+    /// is over, a new round starts at week 1.
+    private var currentWeek: Int { RoadmapStart.week(lastWeek: message?.phases.last?.toWeek ?? 12) }
 
     private var aiOn: Bool { model.roadmapOn && model.aiActive(consent: appState.hasConsentedToExternalAI) }
 
@@ -679,5 +680,23 @@ struct GymRoadmapSheet: View {
         HSSheet(title: Tr.t("Gym roadmap")) {
             GymRoadmapCard(inSheet: true)
         }
+    }
+}
+
+
+/// When the current roadmap round started, so "You are here · week N" counts up.
+enum RoadmapStart {
+    private static var key: String { "roadmap_start_v1_" + (ActiveProfile.id?.uuidString ?? "none") }
+
+    static func week(lastWeek: Int, now: Date = .now) -> Int {
+        let d = UserDefaults.standard
+        var start = d.object(forKey: key) as? Date ?? now
+        if d.object(forKey: key) == nil { d.set(start, forKey: key) }
+        var days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: start),
+                                                   to: Calendar.current.startOfDay(for: now)).day ?? 0
+        if days / 7 + 1 > max(1, lastWeek) {   // round finished: start the next one today
+            start = now; d.set(start, forKey: key); days = 0
+        }
+        return max(1, days / 7 + 1)
     }
 }
