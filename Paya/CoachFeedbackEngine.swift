@@ -369,7 +369,7 @@ enum CoachFeedbackEngine {
         var volPct: Double?
         if s.measure == .weighted, vol > 0 {
             let shown = s.useLbs ? vol * WeightUnit.lbPerKg : vol
-            let volText = "\(Int(shown.rounded())) \(Tr.t(s.WeightUnit.label(useLbs)))"
+            let volText = "\(Int(shown.rounded())) \(WeightUnit.label(s.useLbs))"
             if prevVol > 0 {
                 let pct = (vol - prevVol) / prevVol * 100
                 volPct = pct
