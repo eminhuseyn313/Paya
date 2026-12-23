@@ -17,7 +17,8 @@ private enum HRVL {
     static func t(_ en: String) -> String {
         let lang = String((Locale.preferredLanguages.first ?? "en").prefix(2))
         let row: [String: [String: String]] = [
-            "Check HRV": ["az": "HRV ölç", "tr": "HRV ölç", "ru": "Измерить ВСР"],
+            "Heart recovery": ["az": "Ürək bərpası", "tr": "Kalp toparlanması", "ru": "Восстановление сердца"],
+            "HRV · 1 min still": ["az": "HRV · 1 dəq sakit otur", "tr": "HRV · 1 dk sakin otur", "ru": "ВСР · 1 мин не двигайтесь"],
             "Sit still · 1 min": ["az": "1 dəq sakit otur", "tr": "1 dk sakin otur", "ru": "1 мин не двигайтесь"],
             "Start": ["az": "Başla", "tr": "Başla", "ru": "Начать"],
             "Measuring": ["az": "Ölçür", "tr": "Ölçüyor", "ru": "Измерение"],
@@ -26,7 +27,9 @@ private enum HRVL {
             "like your normal": ["az": "normal kimi", "tr": "normalin gibi", "ru": "как обычно"],
             "above your normal": ["az": "normaldan yuxarı", "tr": "normalinin üstünde", "ru": "выше нормы"],
             "below your normal": ["az": "normaldan aşağı", "tr": "normalinin altında", "ru": "ниже нормы"],
-            "No HRV this time · calm pulse": ["az": "Bu dəfə HRV yoxdur · sakit nəbz", "tr": "Bu sefer HRV yok · sakin nabız", "ru": "ВСР нет · пульс в покое"],
+            "No heart-recovery reading · calm pulse": ["az": "Bərpa ölçülmədi · sakit nəbz", "tr": "Toparlanma ölçülemedi · sakin nabız", "ru": "Восстановление не измерено · пульс в покое"],
+            "bpm": ["az": "döy/dəq", "tr": "atım/dk", "ru": "уд/мин"],
+            "ms": ["az": "ms", "tr": "ms", "ru": "мс"],
             "No reading. Try again": ["az": "Ölçmə alınmadı. Yenidən cəhd et", "tr": "Ölçüm alınamadı. Tekrar dene", "ru": "Нет данных. Повторите"],
             "Finish your workout first": ["az": "Əvvəlcə məşqi bitir", "tr": "Önce antrenmanı bitir", "ru": "Сначала завершите тренировку"],
         ]
@@ -43,8 +46,9 @@ struct HRVCheckView: View {
             case .ready:
                 Image(systemName: "heart.text.square.fill")
                     .font(.system(size: 30)).foregroundColor(Color(hex: "3DD6C8"))
-                Text(HRVL.t("Check HRV")).font(.headline)
-                Text(HRVL.t("Sit still · 1 min")).font(.footnote).foregroundColor(.secondary)
+                Text(HRVL.t("Heart recovery")).font(.headline).multilineTextAlignment(.center)
+                Text(HRVL.t("HRV · 1 min still")).font(.footnote).foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
                 Button(HRVL.t("Start")) { check.start() }
                     .tint(Color(hex: "3DD6C8"))
                     .disabled(WorkoutManager.shared.isActive)
@@ -74,23 +78,24 @@ struct HRVCheckView: View {
     @ViewBuilder private func resultView(_ r: HRVCheckSession.Reading) -> some View {
         switch r {
         case .hrv(let ms, let normal):
-            Text("HRV").font(.footnote).foregroundColor(.secondary)
+            Text(HRVL.t("Heart recovery")).font(.footnote).foregroundColor(.secondary)
             Text("\(Int(ms.rounded()))").font(.system(size: 40, weight: .bold, design: .rounded))
                 .foregroundColor(Color(hex: "3DD6C8"))
-            Text("ms · " + HRVL.t(compare(ms, normal))).font(.footnote).foregroundColor(.secondary)
+            Text(compare(ms, normal).map { HRVL.t("ms") + " · " + HRVL.t($0) } ?? HRVL.t("ms")).font(.footnote).foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
         case .pulse(let bpm):
             Text("\(bpm)").font(.system(size: 40, weight: .bold, design: .rounded))
-            Text(HRVL.t("No HRV this time · calm pulse")).font(.footnote).foregroundColor(.secondary)
+            Text(HRVL.t("bpm")).font(.footnote).foregroundColor(.secondary)
+            Text(HRVL.t("No heart-recovery reading · calm pulse")).font(.footnote).foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
         case .none:
             Text(HRVL.t("No reading. Try again")).font(.footnote).multilineTextAlignment(.center)
         }
     }
 
-    /// Within ±15 % of the 14-day normal counts as normal.
-    private func compare(_ ms: Double, _ normal: Double?) -> String {
-        guard let n = normal, n > 0 else { return "like your normal" }
+    /// Within ±15 % of the 14-day normal counts as normal. No normal yet: no comparison shown.
+    private func compare(_ ms: Double, _ normal: Double?) -> String? {
+        guard let n = normal, n > 0 else { return nil }
         let r = ms / n
         return r > 1.15 ? "above your normal" : r < 0.85 ? "below your normal" : "like your normal"
     }

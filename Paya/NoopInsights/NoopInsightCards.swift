@@ -35,11 +35,7 @@ private func noopClock(_ minutes: Int) -> String {
 }
 
 @MainActor
-private func ensureHistory() async -> [DailySummary] {
-    let store = BiometricStore.shared
-    if store.history.count < 20 { await store.loadHistory(daysBack: 35) }
-    return WhoopHistoryStore.fill(store.history)
-}
+private func ensureHistory() async -> [DailySummary] { await NoopHistory.load() }
 
 // MARK: - D3 Illness early-warning (Home banner)
 
@@ -48,7 +44,7 @@ struct IllnessWatchCard: View {
     @State private var open = false
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {   // not Group: an empty Group never runs .task, so a hidden card would never load
             if let r = result, r.isRaised {
                 VStack(alignment: .leading, spacing: 12) {
                     Button { withAnimation(Pulse.Motion.micro) { open.toggle() } } label: {
@@ -120,10 +116,10 @@ struct IllnessWatchCard: View {
         let c = s.change
         let sign = c >= 0 ? "+" : "−"
         switch s.kind {
-        case .restingHR: return "\(sign)\(Int(abs(c).rounded())) bpm"
+        case .restingHR: return "\(sign)\(Int(abs(c).rounded())) " + NoopL10n.t("bpm")
         case .hrv: return "\(sign)\(Int(abs(c).rounded()))%"
         case .wristTemp: return "\(sign)\(String(format: "%.1f", abs(c))) °C"
-        case .breathing: return "\(sign)\(String(format: "%.1f", abs(c)))"
+        case .breathing: return "\(sign)\(String(format: "%.1f", abs(c)))" + NoopL10n.t("/min")
         }
     }
 
@@ -150,7 +146,7 @@ struct SleepTargetCard: View {
     @State private var loaded = false
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {   // not Group: an empty Group never runs .task, so a hidden card would never load
             if let r = result {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 14) {
@@ -227,7 +223,7 @@ struct FitnessAgeCard: View {
     @State private var showInfo = false
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {   // not Group: an empty Group never runs .task, so a hidden card would never load
             if let a = age, let now = weeks.last {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .center) {
@@ -324,12 +320,13 @@ struct FitnessAgeCard: View {
 // MARK: - D7 Stress by hour (Sağlamlıq · Stress)
 
 struct StressByHourCard: View {
+    @Query(sort: \TrainingSession.date, order: .reverse) private var sessions: [TrainingSession]
     @State private var result: StressByHourEngine.Result?
     @State private var selected: Int?
     @State private var loaded = false
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {   // not Group: an empty Group never runs .task, so a hidden card would never load
             if let r = result, let calm = r.calmPercent {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .top) {
@@ -392,7 +389,16 @@ struct StressByHourCard: View {
         var resting = BiometricStore.shared.baseline(for: .restingHR)?.mean
         if resting == nil, let r = await hk.fetchRestingHR() { resting = Double(r) }
         guard let rhr = resting else { return }
-        result = StressByHourEngine.compute(samples: samples, stepsByHour: steps, restingHR: rhr)
+        // Hours covered by today's logged workouts (date = start) count as moving, not stress.
+        let cal = Calendar.current
+        var busy = Set<Int>()
+        for s in sessions.prefix(20) where s.isCompleted && cal.isDateInToday(s.date) {
+            let end = s.date.addingTimeInterval(Double(max(1, s.durationMinutes)) * 60)
+            let h0 = cal.component(.hour, from: s.date)
+            let h1 = cal.isDate(end, inSameDayAs: s.date) ? cal.component(.hour, from: end) : 23
+            for h in h0...max(h0, h1) { busy.insert(h) }
+        }
+        result = StressByHourEngine.compute(samples: samples, stepsByHour: steps, restingHR: rhr, workoutHours: busy)
     }
 
     private func word(_ l: StressByHourEngine.Level) -> String {
