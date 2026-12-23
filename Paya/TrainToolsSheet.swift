@@ -12,7 +12,7 @@ struct TrainToolsSheet: View {
     /// Today's exercises, for the "Train together" tools (backlog wave 3). Empty = none planned.
     var todayPlan: [ExerciseDefinition] = []
 
-    enum Together: String, Identifiable { case sideBySide, sharedTimer, sharePlan; var id: String { rawValue } }
+    enum Together: String, Identifiable { case sideBySide, sharedTimer, sharePlan, invite; var id: String { rawValue } }
     @State private var together: Together?
 
     var body: some View {
@@ -36,6 +36,7 @@ struct TrainToolsSheet: View {
                         .opacity(sessionActive ? 0.4 : 1)
                     togetherRow(.sharedTimer, "dot.radiowaves.left.and.right", W3.t("Shared timer"), sub: W3.t("Two phones, one workout"))
                     togetherRow(.sharePlan, "qrcode", W3.t("Share my plan"), sub: W3.t("Link and QR for a friend"))
+                    togetherRow(.invite, "gift.fill", W3.t("Invite friends"), sub: W3.t("1, 3 and 5 friends unlock Pro"))   // wave 4 · 3A
                 }
                 Section(Tr.t("Progress")) {
                     row(.journey, "chart.line.uptrend.xyaxis", Tr.t("My journey"), sub: Tr.t("Your progress over time"), locked: false)
@@ -48,6 +49,7 @@ struct TrainToolsSheet: View {
                 case .sideBySide: PartnerSideBySideView(plan: todayPlan)
                 case .sharedTimer: DuoTimerView(exerciseNames: todayPlan.map(\.name), setTargets: todayPlan.map(\.sets))
                 case .sharePlan: PlanShareSheet()
+                case .invite: InviteRewardSheet()
                 }
             }
             .navigationTitle(Tr.t("Workout tools"))
