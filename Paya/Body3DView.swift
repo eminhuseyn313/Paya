@@ -55,7 +55,7 @@ struct BodyFigure: View {
     var fillOpacity: Double = 0.6
     var height: CGFloat = 340
     var onTapRegion: ((BodyRegion) -> Void)? = nil
-    /// Picture under the glow for the flat figure (`.own` = Emin's render, Home only).
+    /// Picture under the glow for the flat figure (`.own` = the person's own body picture when they have one).
     var art: BodyArt = .standard
     /// Own render only: muscles drawn softer (the prototype's "az" level).
     var weakRegions: Set<BodyRegion> = []

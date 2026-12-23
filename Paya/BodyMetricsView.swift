@@ -313,8 +313,8 @@ enum BodyPoint: String, CaseIterable, Identifiable {
     }
 
     /// Where the point sits on the front picture, as a fraction of its width and height.
-    /// Fitted to the emin-front-cut render (564 x 1008); a progress photo taken standing
-    /// straight lands close enough.
+    /// Fitted to the 564 x 1008 frame of the person's own body picture (BodyPictureStore puts every
+    /// picture in that frame); a progress photo taken standing straight lands close enough.
     var spot: CGPoint {
         switch self {
         case .neck: return CGPoint(x: 0.50, y: 0.20)
@@ -326,6 +326,19 @@ enum BodyPoint: String, CaseIterable, Identifiable {
         case .calf: return CGPoint(x: 0.40, y: 0.82)
         }
     }
+
+    /// Same points on the standard "anatomy_front" artwork (1600 x 3400, the figure fills the top ~78%).
+    var standardSpot: CGPoint {
+        switch self {
+        case .neck: return CGPoint(x: 0.50, y: 0.105)
+        case .chest: return CGPoint(x: 0.50, y: 0.16)
+        case .bicep: return CGPoint(x: 0.285, y: 0.24)
+        case .waist: return CGPoint(x: 0.50, y: 0.275)
+        case .hips: return CGPoint(x: 0.50, y: 0.315)
+        case .thigh: return CGPoint(x: 0.42, y: 0.42)
+        case .calf: return CGPoint(x: 0.40, y: 0.60)
+        }
+    }
 }
 
 // MARK: - Figure with tap points
@@ -335,7 +348,11 @@ struct BodyFigureWithPoints: View {
     @Binding var selected: BodyPoint?
     var hasValue: (BodyPoint) -> Bool
 
-    private var image: UIImage? { photo ?? UIImage(named: "emin-front-cut") }
+    /// A progress photo, else the person's own body picture, else the standard artwork.
+    private var image: UIImage? { photo ?? BodyPictureStore.image(front: true) ?? UIImage(named: "anatomy_front") }
+    /// The standard artwork shows: points use its own spots.
+    private var isStandard: Bool { photo == nil && BodyPictureStore.image(front: true) == nil }
+    private func spot(_ p: BodyPoint) -> CGPoint { isStandard ? p.standardSpot : p.spot }
 
     var body: some View {
         GeometryReader { geo in
@@ -367,7 +384,7 @@ struct BodyFigureWithPoints: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(p.title)
-                    .position(x: origin.x + p.spot.x * size.width, y: origin.y + p.spot.y * size.height)
+                    .position(x: origin.x + spot(p).x * size.width, y: origin.y + spot(p).y * size.height)
                 }
             }
         }

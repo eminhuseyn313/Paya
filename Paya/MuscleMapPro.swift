@@ -122,7 +122,8 @@ struct MuscleMapPro: View {
             ZStack {
                 BodyFigureView(isFront: isFront, regionColors: regionColors, fillOpacity: 1.0,
                                height: figureHeight,
-                               onTapRegion: { region in select(group(for: region)) })
+                               onTapRegion: { region in select(group(for: region)) },
+                               art: .own)
                 if let figureOverlay { figureOverlay(isFront) }
             }
             Text(Tr.t(caption))

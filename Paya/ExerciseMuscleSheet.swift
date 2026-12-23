@@ -27,8 +27,8 @@ struct ExerciseMuscleSheet: View {
                 .padding(.top, 20)
 
             HStack(spacing: 20) {
-                BodyFigureView(isFront: true, regionColors: colors, fillOpacity: 0.7, height: 280)
-                BodyFigureView(isFront: false, regionColors: colors, fillOpacity: 0.7, height: 280)
+                BodyFigureView(isFront: true, regionColors: colors, fillOpacity: 0.7, height: BodyArt.ownAvailable ? 250 : 280, art: .own)
+                BodyFigureView(isFront: false, regionColors: colors, fillOpacity: 0.7, height: BodyArt.ownAvailable ? 250 : 280, art: .own)
             }
 
             VStack(alignment: .leading, spacing: 6) {
