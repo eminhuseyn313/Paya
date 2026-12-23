@@ -20,7 +20,7 @@ enum QuickFoodCatalog {
             CommonFood(
                 id: "reg_" + f.id,
                 name: f.name,
-                emoji: emoji(forSymbol: f.categoryIcon),
+                emoji: FoodIcon.emoji(id: f.id, name: f.name, localName: f.localName, categoryIcon: f.categoryIcon),
                 category: "Local",
                 per100: FoodNutrients(kcal: f.caloriesPer100g, protein: f.proteinPer100g,
                                       carbs: f.carbsPer100g, fat: f.fatPer100g, fiber: 0),
@@ -34,20 +34,39 @@ enum QuickFoodCatalog {
         }
     }
 
-    private static func emoji(forSymbol symbol: String) -> String {
-        switch symbol {
-        case "fish": return "🐟"
-        case "cup.and.saucer": return "🥛"
-        case "leaf": return "🌾"
-        case "carrot": return "🥕"
-        case "tree": return "🍎"
-        case "takeoutbag.and.cup.and.straw": return "🍲"
-        case "sun.horizon": return "🍳"
-        default: return "🍽️"
-        }
+    static func food(id: String) -> CommonFood? { all.first { $0.id == id } }
+
+    /// Icon for a remembered food ("Again" / "Recent"). Uses today's catalog icon, so foods saved
+    /// before G5 (fish on chicken, milk glass on cheese ...) show their own icon too.
+    static func emoji(forMemoryKey key: String, stored: String) -> String {
+        food(id: key)?.emoji ?? stored
     }
 
-    static func food(id: String) -> CommonFood? { all.first { $0.id == id } }
+    /// Tile text: "Yağsız mal əti (qaynadılmış/qril)" -> ("Yağsız mal əti", "qaynadılmış/qril"),
+    /// so the cooking note sits on a smaller second line instead of being cut with "…".
+    static func tileName(_ food: CommonFood) -> (title: String, note: String?) {
+        var full = Tr.t(food.name)
+        // The shared strings file has "Küküdən (göyərtili omlet)" for this one; show the right word.
+        if food.id == "kuku" || food.id == "reg_az_kuku" {
+            full = DeepL10n.t(full, az: "Kükü (göyərtili omlet)", tr: full, ru: full)
+        }
+        return splitNote(full)
+    }
+
+    static func splitNote(_ full: String) -> (title: String, note: String?) {
+        let s = full.trimmingCharacters(in: .whitespaces)
+        if s.hasSuffix(")"), let open = s.range(of: " (") {
+            let title = String(s[..<open.lowerBound])
+            let note = String(s[open.upperBound..<s.index(before: s.endIndex)])
+            if !title.isEmpty && !note.isEmpty { return (title, note) }
+        }
+        if s.count > 18, let comma = s.range(of: ", ") {
+            let title = String(s[..<comma.lowerBound])
+            let note = String(s[comma.upperBound...])
+            if !title.isEmpty && !note.isEmpty { return (title, note) }
+        }
+        return (s, nil)
+    }
 
     /// Foods shown first in the picture grid (ids from CommonFoodsData).
     static let popularIDs: [String] = [

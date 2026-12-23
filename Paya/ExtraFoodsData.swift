@@ -22,7 +22,7 @@ chicken_mince|Ground chicken, cooked|🍗|Protein|189|27.4|0|8.1|0|||serving=100
 chicken_tenderloin|Chicken tenderloin, cooked|🍗|Protein|150|28|0|3.5|0|||piece=40;serving=100|chicken tender,chicken tenderloin,chicken strips
 turkey_ground|Ground turkey, cooked|🦃|Protein|203|27|0|10.4|0|||serving=100|ground turkey,turkey mince,hindi qiyməsi,hindi kıyma
 turkey_thigh|Turkey thigh, cooked|🦃|Protein|173|27.5|0|6.6|0|||serving=100|turkey leg,turkey thigh,hindi budu
-duck_roast|Duck, roasted with skin|🍗|Protein|337|19|0|28.4|0|||serving=100|duck,roast duck,ordak,ördek,утка
+duck_roast|Duck, roasted with skin|🦆|Protein|337|19|0|28.4|0|||serving=100|duck,roast duck,ordak,ördek,утка
 goose_roast|Goose, roasted|🍗|Protein|305|25.2|0|22.3|0|||serving=100|goose,qaz,kaz,гусь
 rabbit|Rabbit, cooked|🍖|Protein|173|33|0|4.2|0|||serving=100|rabbit,dovşan,tavşan,кролик
 beef_ribeye|Beef ribeye steak, cooked|🥩|Protein|291|24|0|21|0|||steak=200;serving=100|ribeye,rib eye,entrecote,antrikot
@@ -37,7 +37,7 @@ herring|Herring, cooked|🐟|Protein|203|23|0|11.6|0|||fillet=100|herring,siyən
 anchovy|Anchovy, canned|🐟|Protein|210|28.9|0|9.7|0|||piece=4;serving=30|anchovies,hamsi,килька
 sturgeon|Sturgeon, cooked|🐟|Protein|135|19|0|6|0|||fillet=150;serving=100|sturgeon,nərə,mersin,осётр
 zander|Pike-perch (zander), cooked|🐟|Protein|118|24.5|0|2.2|0|||fillet=150;serving=100|zander,pike perch,sudak,судак
-squid|Squid, cooked|🐟|Protein|175|17.9|7.8|7.5|0|||serving=100|squid,calamari,kalmar,кальмар
+squid|Squid, cooked|🦑|Protein|175|17.9|7.8|7.5|0|||serving=100|squid,calamari,kalmar,кальмар
 crab_sticks|Crab sticks (surimi)|🦀|Protein|95|7.6|15|0.5|0|15||stick=15;serving=60|crab sticks,surimi,krab cubuqlari,yengeç çubuğu,крабовые палочки
 rice_basmati|Basmati rice, cooked|🍚|Grains|121|3.5|25|0.4|0.4|||cup=160;bowl=200|basmati,basmati rice,basmati düyü
 rice_jasmine|Jasmine rice, cooked|🍚|Grains|130|2.7|28.2|0.3|0.4|||cup=160;bowl=200|jasmine rice,jasmin düyü
@@ -69,7 +69,7 @@ blackcurrant|Blackcurrant|🫐|Fruit|63|1.4|15.4|0.4|0|||cup=112;handful=50|blac
 gooseberry|Gooseberry|🫐|Fruit|44|0.9|10.2|0.6|4.3|||cup=150;handful=50|gooseberry,motal,bektaşi üzümü,крыжовник
 pomelo|Pomelo|🍊|Fruit|38|0.8|9.6|0|1|||pomelo=300;serving=100|pomelo,pomelo meyvəsi
 dried_apple|Dried apple|🍎|Fruit|243|0.9|65.9|0.3|8.7|||handful=30;serving=40|dried apple,apple chips
-sunflower_oil|Sunflower oil|🫒|Fats|884|0|0|100|0||L|tbsp=13.6;tsp=4.5|sunflower oil,vegetable oil,cooking oil,günəbaxan yağı,ayçiçek yağı,подсолнечное масло
+sunflower_oil|Sunflower oil|🌻|Fats|884|0|0|100|0||L|tbsp=13.6;tsp=4.5|sunflower oil,vegetable oil,cooking oil,günəbaxan yağı,ayçiçek yağı,подсолнечное масло
 ghee|Ghee / clarified butter|🧈|Fats|900|0|0|100|0|||tbsp=13;tsp=4.5|ghee,clarified butter,yağ,süzme tereyağı,топлёное масло
 vinegar|Vinegar|🍶|Fats|18|0|0.04|0|0||L|tbsp=15|vinegar,sirkə,sirke,уксус
 black_pepper|Black pepper|🧂|Fats|251|10.4|42|3.3|25.3|||tsp=2.3|black pepper,pepper,istiot,karabiber
@@ -84,27 +84,27 @@ tea_sugar|Tea with sugar (about 1 cube per glass)|🍵|Drinks|20|0|5|0|0||L|armu
 tea_2cubes|Tea with 2 sugar cubes|🍵|Drinks|40|0|10|0|0||L|armudu glass=100|tea 2 sugar,çay 2 qənd,2 şəkərli çay
 kompot|Fruit compote (kompot)|🧃|Drinks|40|0.2|10|0|0.2||L|glass=250|kompot,compote,komposto,компот
 kvass|Kvass|🥤|Drinks|27|0.2|5.2|0|0||L|glass=250|kvass,kvas,квас
-qatiq|Qatıq (sour yogurt)|🥛|Dairy|60|3.3|4.5|3.2|0|||glass=250;bowl=200;tbsp=20|qatiq,qatıq,katik,sour yogurt,катык
-suzme|Süzmə (strained yogurt / labneh)|🥛|Dairy|152|6|4|12.5|0|||tbsp=20;serving=60|suzme,süzmə,labneh,labne,strained yogurt,сюзьма
+qatiq|Qatıq (sour yogurt)|🥣|Dairy|60|3.3|4.5|3.2|0|||glass=250;bowl=200;tbsp=20|qatiq,qatıq,katik,sour yogurt,катык
+suzme|Süzmə (strained yogurt / labneh)|🫙|Dairy|152|6|4|12.5|0|||tbsp=20;serving=60|suzme,süzmə,labneh,labne,strained yogurt,сюзьма
 lor_cheese|Lor (curd cheese)|🧀|Dairy|88|11|3|3.5|0|||serving=60;tbsp=20|lor,lor cheese,curd cheese,lor pendiri,лор
 brynza|Brynza (brined cheese)|🧀|Dairy|263|17|1.5|21|0|||slice=30;serving=50|brynza,brinza,motal,motal cheese,bryndza,брынза,motal pendiri
 kashar|Kashar cheese|🧀|Dairy|331|25|1.5|25|0|||slice=25;serving=40|kashar,kasar,kaşar,kasar peyniri,кашкавал
-kaymak|Qaymaq (clotted cream)|🥛|Dairy|301|2.5|3|31|0|||tbsp=20;serving=30|qaymaq,kaymak,kaymak,clotted cream,каймак
+kaymak|Qaymaq (clotted cream)|🫙|Dairy|301|2.5|3|31|0|||tbsp=20;serving=30|qaymaq,kaymak,kaymak,clotted cream,каймак
 plov_lamb|Plov with lamb (typical)|🍚|Meals|191|6|26|7|0.6|||serving=300;plate=350;spoon=60|plov,pilaf,pilav,pilov,plov with lamb,plov az,qoyun plov,пловъ,плов
 plov_chicken|Plov with chicken (typical)|🍚|Meals|173|8|24|5|0.6|||serving=300;plate=350|chicken plov,toyuq plov,tavuk pilav,плов с курицей
-dolma_grape|Dolma, grape leaves with meat (typical)|🥗|Meals|149|7|11|8.5|1.5|35||piece=35;serving=210|dolma,yarpaq dolması,yarpak dolması,sarma,grape leaf dolma,долма
-dolma_cabbage|Dolma, cabbage rolls (typical)|🥗|Meals|118|7|9|6|1.4|60||piece=60;serving=240|kələm dolması,kelem dolmasi,cabbage rolls,голубцы,lahana sarması
-dolma_eggplant|Dolma, stuffed eggplant/pepper/tomato (typical)|🥗|Meals|128|6|8|8|1.6|90||piece=90;serving=250|badımcan dolması,badimcan dolmasi,bibər dolması,pomidor dolması,stuffed pepper,stuffed eggplant
+dolma_grape|Dolma, grape leaves with meat (typical)|🥟|Meals|149|7|11|8.5|1.5|35||piece=35;serving=210|dolma,yarpaq dolması,yarpak dolması,sarma,grape leaf dolma,долма
+dolma_cabbage|Dolma, cabbage rolls (typical)|🥟|Meals|118|7|9|6|1.4|60||piece=60;serving=240|kələm dolması,kelem dolmasi,cabbage rolls,голубцы,lahana sarması
+dolma_eggplant|Dolma, stuffed eggplant/pepper/tomato (typical)|🍆|Meals|128|6|8|8|1.6|90||piece=90;serving=250|badımcan dolması,badimcan dolmasi,bibər dolması,pomidor dolması,stuffed pepper,stuffed eggplant
 lula_kebab|Lula kebab|🍢|Meals|257|16|1|21|0|||skewer=100;serving=150|lula,lyulya,lula kebab,lülə kabab,lule kebab,люля-кебаб
 tika_kebab|Lamb kebab (tikə), grilled|🍢|Meals|231|24|0|15|0|||skewer=100;serving=150|kebab,tikə kabab,tika kebab,shashlik,şaşlıq,şiş kebap,шашлык,lamb kebab
 chicken_kebab|Chicken kebab, grilled|🍢|Meals|184|27|1|8|0|||skewer=100;serving=150|chicken kebab,toyuq kababı,tavuk şiş,шашлык куриный
 tabaka|Chicken tabaka (pan-fried)|🍗|Meals|248|24|2|16|0|||serving=200;half=300|tabaka,tabaka chicken,toyuq tabaka,цыплёнок табака
 qutab_meat|Qutab with meat|🫓|Meals|225|9|27|9|1.2|80||qutab=80;serving=160|qutab,gutab,kutab,qutab with meat,ətli qutab,кутаб
 qutab_greens|Qutab with greens|🫓|Meals|185|6|28|5.5|1.8|80||qutab=80;serving=160|greens qutab,qutab with greens,göyərtili qutab,gutab greens,кутаб с зеленью
-dushbara|Düşbərə (small dumplings in broth)|🍲|Meals|116|7|13|4|0.8|||bowl=300;serving=300;dumpling=3|dushbara,düşbərə,dushbere,dumplings soup,дюшбара
+dushbara|Düşbərə (small dumplings in broth)|🥟|Meals|116|7|13|4|0.8|||bowl=300;serving=300;dumpling=3|dushbara,düşbərə,dushbere,dumplings soup,дюшбара
 piti|Piti (lamb stew in clay pot)|🍲|Meals|148|9|10|8|2|||serving=450;bowl=400|piti,piti,piti soup,пити
 kuku|Kükü (herb omelette)|🍳|Meals|146|9|4|10.5|1.5|||serving=150;slice=75|kuku,kükü,herb omelette,kuku sabzi,кюкю
-dovga|Dovğa (yogurt herb soup)|🍲|Meals|58|3|6|2.5|0.8|||bowl=350;serving=300|dovga,dovğa,yogurt soup,довга
+dovga|Dovğa (yogurt herb soup)|🥣|Meals|58|3|6|2.5|0.8|||bowl=350;serving=300|dovga,dovğa,yogurt soup,довга
 bozbash|Bozbaş (lamb and chickpea soup)|🍲|Meals|110|7|7|6|1.5|||bowl=400;serving=350|bozbash,bozbaş,lamb soup,бозбаш
 eggplant_salad|Eggplant salad (badımcan salatı)|🍆|Meals|87|1.5|8|5.5|3|||serving=120;tbsp=25|eggplant salad,badımcan salatı,badimcan salati,eggplant caviar,баклажанная икра
 lavangi_chicken|Lavangi (chicken with walnut stuffing)|🍗|Meals|217|17|8|13|1.2|||serving=200|lavangi,ləvəngi,levengi,chicken lavangi,лавенги
