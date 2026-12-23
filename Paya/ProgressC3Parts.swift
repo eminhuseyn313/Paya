@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - İrəliləyiş C3 · Tarixçə building blocks
 
 enum ProgressC3Sheet: String, Identifiable {
-    case totals, week, volume, body, consistency, howYouTrain, share
+    case totals, week, volume, body, consistency, howYouTrain, share, when
     var id: String { rawValue }
 }
 
