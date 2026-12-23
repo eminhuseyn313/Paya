@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 // MARK: - Every exercise and set of a finished session
 
