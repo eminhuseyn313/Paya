@@ -1153,6 +1153,8 @@ struct PulseProgressView: View {
             }
         }
 
+        PulseGaugesCard(sessions: ss)   // backlog wave 6 · 1A: load and recovery as two dials (tiles below stay)
+
         PulseCollapsible(title: "Heart rate", icon: "heart.fill", color: Pulse.hydration) {
             DeepTileGrid(refresh: DeepTileKey.of(ss, appState.dataRefreshTrigger)) {
                 DeepTile(title: Tr.t("HR Zone Distribution"), color: Pulse.hydration, summary: { await DeepSummary.hrZoneDistribution(ss, modelContext) }) {

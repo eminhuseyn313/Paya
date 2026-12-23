@@ -409,6 +409,7 @@ private struct ProfileGoalPage: View {
 
     var body: some View {
         SPage {
+            TargetPlateCard(profile: profile, showGoals: false)   // backlog wave 6 · 4B
             VStack(alignment: .leading, spacing: 8) {
                 Text(verbatim: Tr.t("Training Goal"))
                     .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary).padding(.horizontal, 4)

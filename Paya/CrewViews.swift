@@ -321,6 +321,7 @@ struct CrewDetailView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 12) {
+                    CrewTodayFeed()   // backlog wave 6 · 2A: today's finished workouts, clap per person
                     if let me, let versus {
                         if friends.count > 1 {
                             Picker("", selection: Binding(get: { versus.id }, set: { versusId = $0 })) {
@@ -336,6 +337,7 @@ struct CrewDetailView: View {
                         bars(me: me, versus: versus)
                         stakeRow
                         heatmap(me: me, versus: versus)
+                        YearRaceCard(me: me, versus: versus)   // backlog wave 6 · 3B: year race line
                         HStack(spacing: 8) {
                             smallButton(BW.f("What %@ sees", versus.name)) { showSharing = true }
                             // backlog wave 5 · 6A: shares a picture (face to face), the text goes along as caption

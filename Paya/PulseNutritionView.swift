@@ -115,6 +115,7 @@ struct PulseNutritionView: View {
             NutritionCardSheet(title: Tr.t("Protein")) {
                 heroMacros
                 MacroBalanceCard(log: vm.todaysLog)
+                TargetPlateCard()   // backlog wave 6 · 4B: how the target is made, goal switch
             }
             .presentationDetents([.medium, .large])
         }

@@ -56,6 +56,7 @@ private func slotTimeText(_ s: DoseSlot, trained: Bool) -> String {
     switch s.state {
     case .asNeeded: return BW.t("When needed")
     default:
+        if s.restDay { return "\(s.time) · \(BW.t("rest-day time"))" }   // wave 6 · 5B
         if s.when.isWorkout { return s.state == .due && s.when == .afterWorkout && trained ? BW.t("Now · after workout") : s.when.title }
         return s.time
     }
@@ -448,6 +449,7 @@ struct DoseItemCardView: View {
     @State private var meta = DoseMeta()
     @State private var stockText = ""
     @State private var newTime = Calendar.current.date(from: DateComponents(hour: 9, minute: 0)) ?? .now
+    @AppStorage(RestDayDoses.timeKey) private var restTime = "09:00"   // wave 6 · 5B, one time for all rest days
     @State private var confirmFinish = false
 
     private var purposes: [String] {
@@ -566,6 +568,15 @@ struct DoseItemCardView: View {
         .pulseSurface()
     }
 
+    private var restTimeDate: Binding<Date> {
+        Binding(get: { DoseStore.date(of: restTime, on: .now) ?? .now },
+                set: { d in
+                    let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "HH:mm"
+                    restTime = f.string(from: d)
+                    DoseReminders.syncAll(context: SharedModelContainer.shared.mainContext)
+                })
+    }
+
     private var scheduleCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(BW.t("When")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
@@ -576,6 +587,15 @@ struct DoseItemCardView: View {
                     // Start the list with the time used before, so "At set times" never shows a time it doesn't keep.
                     if w == .customTimes && meta.times.isEmpty { meta.times = before }
                 }
+            }
+            if meta.when.isWorkout {
+                // Rest days have no workout: the dose shows at this morning time with a reminder (5B).
+                HStack {
+                    Text(BW.t("On rest days")).font(.pulse(size: 15, weight: .semibold))
+                    Spacer()
+                    DatePicker("", selection: restTimeDate, displayedComponents: .hourAndMinute).labelsHidden()
+                }
+                .frame(minHeight: 44)
             }
             if meta.when == .customTimes {
                 ForEach(meta.doseTimes, id: \.self) { t in

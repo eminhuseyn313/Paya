@@ -105,6 +105,8 @@ struct DoseSlot: Identifiable, Hashable {
     let purpose: String
     let colorHex: String
     var state: State
+    /// Rest day (wave 6 · 5B): a workout-linked dose shown at the rest-day morning time.
+    var restDay: Bool = false
 }
 
 @MainActor
@@ -278,6 +280,9 @@ enum DoseStore {
         let nowHM = hm.string(from: now)
         let trainedToday = workoutDoneToday(context: context)
         let skipped = Set(f.skips[dayKey] ?? [])
+        // Rest day (wave 6 · 5B): workout-linked doses move to one morning time.
+        let restToday = RestDayDoses.isRestToday(trainedToday: trainedToday, context: context)
+        let restTime = RestDayDoses.time
         var out: [DoseSlot] = []
 
         // Supplements: taken = today's existing checklist (one time) or our per-time list (2+ times).
@@ -290,13 +295,15 @@ enum DoseStore {
                 let id = "\(k)@\(t)"
                 // The Food tab checklist ticks the whole day at once, so a tick there counts for every time.
                 let taken = takenNames.contains(s.name) || (times.count > 1 && perTime.contains(id))
+                let rest = restToday && m.when.isWorkout
                 var state: DoseSlot.State
                 if taken { state = .taken }
                 else if skipped.contains(id) { state = .skipped }
+                else if rest { state = restTime <= nowHM ? .due : .later }
                 else if m.when.isWorkout { state = (m.when == .afterWorkout ? trainedToday : true) ? .due : .waiting }
                 else { state = t <= nowHM ? .due : .later }
-                out.append(DoseSlot(id: id, key: k, kind: .supplement, name: s.name, dose: s.dose, time: t, when: m.when,
-                                    purpose: m.purpose, colorHex: color(for: k), state: state))
+                out.append(DoseSlot(id: id, key: k, kind: .supplement, name: s.name, dose: s.dose, time: rest ? restTime : t, when: m.when,
+                                    purpose: m.purpose, colorHex: color(for: k), state: state, restDay: rest))
             }
         }
         // Medicines: taken = MedicationDoseLog today (one per time slot, in order).
@@ -316,13 +323,15 @@ enum DoseStore {
             var logsLeft = logsToday
             for t in m.doseTimes {
                 let id = "\(k)@\(t)"
+                let rest = restToday && m.when.isWorkout
                 var state: DoseSlot.State
                 if skipped.contains(id) { state = .skipped }
                 else if logsLeft > 0 { state = .taken; logsLeft -= 1 }
+                else if rest { state = restTime <= nowHM ? .due : .later }
                 else if m.when.isWorkout { state = (m.when == .afterWorkout ? trainedToday : true) ? .due : .waiting }
                 else { state = t <= nowHM ? .due : .later }
-                out.append(DoseSlot(id: id, key: k, kind: .medicine, name: med.name, dose: med.dose, time: t, when: m.when,
-                                    purpose: m.purpose, colorHex: color(for: k), state: state))
+                out.append(DoseSlot(id: id, key: k, kind: .medicine, name: med.name, dose: med.dose, time: rest ? restTime : t, when: m.when,
+                                    purpose: m.purpose, colorHex: color(for: k), state: state, restDay: rest))
             }
         }
         return out.sorted { ($0.time.isEmpty ? "99" : $0.time) < ($1.time.isEmpty ? "99" : $1.time) }
@@ -563,11 +572,11 @@ enum DoseReminders {
         }
     }
 
-    private static func content(name: String, dose: String, slotId: String) -> UNMutableNotificationContent {
+    private static func content(name: String, dose: String, slotId: String, body: String? = nil) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = name
         if !dose.isEmpty { content.subtitle = dose }
-        content.body = BW.t("Time for your dose")
+        content.body = body ?? BW.t("Time for your dose")
         content.sound = .default
         content.interruptionLevel = .timeSensitive
         content.categoryIdentifier = categoryId
@@ -580,19 +589,22 @@ enum DoseReminders {
         let todaySlots = DoseStore.slots(context: context)
         struct Item { let key: String; let name: String; let dose: String; let meta: DoseMeta }
         var items: [Item] = []
+        var workoutItems: [Item] = []   // wave 6 · 5B: reminded at the rest-day time on rest days only
         for s in UserSupplementStore.active(context: context) {
             let k = DoseStore.key(s)
-            if let m = DoseStore.savedMeta(k, profileId: ActiveProfile.id), !m.when.isWorkout {
-                items.append(Item(key: k, name: s.name, dose: s.dose, meta: m))
+            if let m = DoseStore.savedMeta(k, profileId: ActiveProfile.id) {
+                if m.when.isWorkout { workoutItems.append(Item(key: k, name: s.name, dose: s.dose, meta: m)) }
+                else { items.append(Item(key: k, name: s.name, dose: s.dose, meta: m)) }
             }
         }
         for med in MedicationStore.active(context: context) where med.frequency == .daily {
             let k = DoseStore.key(med)
-            if let m = DoseStore.savedMeta(k, profileId: ActiveProfile.id), !m.when.isWorkout, !m.courseDone {
-                items.append(Item(key: k, name: med.name, dose: med.dose, meta: m))
+            if let m = DoseStore.savedMeta(k, profileId: ActiveProfile.id), !m.courseDone {
+                if m.when.isWorkout { workoutItems.append(Item(key: k, name: med.name, dose: med.dose, meta: m)) }
+                else { items.append(Item(key: k, name: med.name, dose: med.dose, meta: m)) }
             }
         }
-        let perDay = items.reduce(0) { $0 + $1.meta.doseTimes.count }
+        let perDay = items.reduce(0) { $0 + $1.meta.doseTimes.count } + workoutItems.count
         guard perDay > 0 else { return [] }
         let days = max(1, min(7, 28 / perDay))
         let cal = Calendar.current
@@ -611,6 +623,23 @@ enum DoseReminders {
                     let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: at)
                     out.append(UNNotificationRequest(identifier: "dose_\(slotId)_\(dayKey)",
                                                      content: content(name: it.name, dose: it.dose, slotId: slotId),
+                                                     trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+                }
+            }
+            // Rest day: workout-linked doses get one reminder at the rest-day time (5B).
+            let restDay = offset == 0
+                ? RestDayDoses.isRestToday(trainedToday: DoseStore.workoutDoneToday(context: context), context: context)
+                : !RestDayDoses.isTrainingDay(day, context: context)
+            if restDay, let at = DoseStore.date(of: RestDayDoses.time, on: day), at > .now {
+                let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: at)
+                for it in workoutItems {
+                    if let total = it.meta.courseDays, let start = it.meta.courseStart,
+                       let last = cal.date(byAdding: .day, value: total - 1, to: cal.startOfDay(for: start)), day > last { continue }
+                    guard let t = it.meta.doseTimes.first else { continue }
+                    let slotId = "\(it.key)@\(t)"
+                    if offset == 0, let st = todaySlots.first(where: { $0.id == slotId })?.state, st == .taken || st == .skipped { continue }
+                    out.append(UNNotificationRequest(identifier: "dose_\(slotId)_\(dayKey)",
+                                                     content: content(name: it.name, dose: it.dose, slotId: slotId, body: BW.t("Rest day today")),
                                                      trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
                 }
             }
