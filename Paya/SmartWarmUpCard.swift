@@ -5,6 +5,8 @@ struct SmartWarmUpCard: View {
     @Environment(AppState.self) private var appState
     var exercises: [ExerciseDefinition]
     var previousData: [String: TrainViewModel.PreviousExerciseData]
+    /// Opened from Məşq › Proqram › Ağıllı qızınma: the sheet shows the sets straight away.
+    var startExpanded: Bool = false
 
     @State private var isExpanded = false
     @State private var warmupSets: [WarmUpSet] = []
@@ -88,7 +90,7 @@ struct SmartWarmUpCard: View {
             }
         }
         .payaCard(padding: 14)
-        .onAppear { generateWarmUp() }
+        .onAppear { generateWarmUp(); if startExpanded { isExpanded = true } }
     }
 
     private var estimatedMinutes: Int {
