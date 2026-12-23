@@ -97,6 +97,12 @@ struct WeekSheet: View {
                     SheetTiles(tiles: weekTiles)
                     SheetDayBars(values: dayBars, labels: SheetDays.last7().labels, tint: Pulse.energy,
                                  caption: showLast ? Tr.t("Last 7 days before this week") : Tr.t("Last 7 days · gym"), maxValue: 1.3)
+                    // Moved here from the Home week card (H3 keeps that card to n/goal, last workout and days).
+                    Text(verbatim: streakWeeks >= 1
+                         ? Tr.t("Rest days are part of the plan. Keep hitting your weekly goal.")
+                         : Tr.t("Hit your weekly goal to start a streak. Rest days are fine."))
+                        .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     VStack(spacing: 0) {
                         PStatusRow(icon: "dumbbell.fill", tint: Pulse.energy,

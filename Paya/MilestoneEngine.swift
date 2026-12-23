@@ -67,7 +67,7 @@ enum MilestoneEngine {
         if let sleep = await HealthMetricsProvider.shared.fetchSleepRobust(), sleep >= 7.0 {
             milestones.append(Milestone(
                 id: "sleep_7h",
-                title: Tr.f("%.1fh of sleep 😴", sleep),
+                title: Tr.f("%@ of sleep 😴", DurationText.hm(sleep)),
                 body: Tr.t("Recovery fuel secured — your muscles thank you.")
             ))
         }

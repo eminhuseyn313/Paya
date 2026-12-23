@@ -14,6 +14,9 @@ struct ReadinessDetailView: View {
     private var color: Color { Pulse.scoreTint(.recovery, Double(shownScore)) }
 
     @State private var hasAppeared = false
+    @State private var rangeDays = 7
+    @State private var openDriver: String?
+    private var bio: BiometricStore { BiometricStore.shared }
 
     var body: some View {
         NavigationStack {
@@ -30,13 +33,15 @@ struct ReadinessDetailView: View {
                             .scaleEffect(hasAppeared ? 1 : 0.92)
                         recommendationBanner
 
-                        PulseSectionHeader(title: "What's driving it", icon: "chart.bar.fill")
-
-                        VStack(spacing: 10) {
-                            ForEach(report.drivers) { driver in
-                                DriverCard(driver: driver, bandColor: color)
-                            }
+                        // A · Halqa mock, top to bottom: reasons as colour bars → 2 tiles → 7/30 days → chart → rows.
+                        driverBars
+                        SheetTiles(tiles: normTiles)
+                        Picker("", selection: $rangeDays) {
+                            Text(Tr.t("Last 7 days")).tag(7)
+                            Text(Tr.t("Last 30 days")).tag(30)
                         }
+                        .pickerStyle(.segmented).frame(minHeight: 44)
+                        hrvChart
 
                         // The story notes come from recovery signals only; with a rest or easy call they would
                         // contradict it ("normal training day"), so they show only when the call is training.
@@ -66,6 +71,7 @@ struct ReadinessDetailView: View {
             }
         }
         .onAppear { withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true } }
+        .task { if bio.history.isEmpty { await bio.loadHistory(daysBack: 30) } }
     }
 
     // MARK: - Score Header
@@ -83,6 +89,113 @@ struct ReadinessDetailView: View {
             .frame(maxWidth: .infinity)
         }
         .payaCard(padding: 16)
+    }
+
+    // MARK: - Reasons as colour bars (tap one for the full explanation and advice)
+
+    private var driverBars: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(report.drivers.enumerated()), id: \.element.id) { i, driver in
+                let tint = Pulse.scoreTint(.recovery, driver.score)
+                Button {
+                    Haptics.light()
+                    withAnimation(.easeOut(duration: 0.2)) { openDriver = openDriver == driver.id ? nil : driver.id }
+                } label: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 10) {
+                            Text(verbatim: driver.id == "hrv" ? Tr.t("Heart rate variability") : Tr.t(driver.label))
+                                .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                            Spacer(minLength: 8)
+                            Text(verbatim: "\(Int(driver.score))")
+                                .font(.pulse(size: 15, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                                .monospacedDigit()
+                            Image(systemName: openDriver == driver.id ? "chevron.up" : "chevron.down")
+                                .font(.pulse(size: 12, weight: .bold)).foregroundColor(Pulse.textTertiary)
+                        }
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Pulse.surfaceElevatedFallback)
+                                Capsule().fill(tint).frame(width: geo.size.width * CGFloat(max(0.02, min(1, driver.score / 100))))
+                            }
+                        }
+                        .frame(height: 6)
+                    }
+                    .padding(.vertical, 12)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if openDriver == driver.id {
+                    DriverCard(driver: driver, bandColor: color).padding(.bottom, 10)
+                }
+                if i < report.drivers.count - 1 { Divider().overlay(Color.white.opacity(0.06)) }
+            }
+        }
+        .padding(.horizontal, 16)
+        .pulseSurface(padding: 0)
+    }
+
+    // MARK: - Two tiles: today vs your own 30-day normal
+
+    private var normTiles: [SheetTile] {
+        func tile(_ label: String, _ today: Double?, _ type: BiometricType, unit: String, higherIsBetter: Bool) -> SheetTile {
+            let base = bio.baseline(for: type, days: 30)
+            let value = today.map { "\(Int($0.rounded())) \(unit)" } ?? "—"
+            guard let t = today, let b = base else {
+                return SheetTile(label: label, value: value, sub: base.map { Tr.f("Normal: %@", "\(Int($0.mean.rounded())) \(unit)") } ?? Tr.t("Collecting data"))
+            }
+            let diff = (t - b.mean) / max(b.mean, 1)
+            let good = higherIsBetter ? diff >= -0.05 : diff <= 0.05
+            return SheetTile(label: label, value: value,
+                             sub: Tr.f("Normal: %@", "\(Int(b.mean.rounded())) \(unit)"),
+                             tint: good ? Pulse.positive : Pulse.warning)
+        }
+        let last = bio.history.max(by: { $0.date < $1.date })
+        return [
+            tile(Tr.t("Heart variability"), last?.hrv, .hrv, unit: "ms", higherIsBetter: true),
+            tile(Tr.t("Resting heart rate"), last?.restingHR, .restingHR, unit: Tr.t("bpm"), higherIsBetter: false),
+        ]
+    }
+
+    // MARK: - Heart variability, last 7 or 30 days, with your normal as a line
+
+    private var hrvChart: some View {
+        let cal = Calendar.current
+        let from = cal.date(byAdding: .day, value: -(rangeDays - 1), to: cal.startOfDay(for: .now)) ?? .now
+        let days = bio.history.filter { $0.date >= from && $0.hrv != nil }.sorted { $0.date < $1.date }
+        let normal = bio.baseline(for: .hrv, days: 30)?.mean
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(verbatim: Tr.t("Heart variability"))
+                .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+            if days.isEmpty {
+                Text(verbatim: Tr.t("Collecting data"))
+                    .font(.pulse(size: 15)).foregroundColor(Pulse.textTertiary)
+                    .frame(maxWidth: .infinity, minHeight: 104)
+            } else {
+                Chart {
+                    ForEach(days) { d in
+                        BarMark(x: .value("Day", d.date, unit: .day), y: .value("ms", d.hrv ?? 0))
+                            .foregroundStyle(cal.isDateInToday(d.date) ? color : color.opacity(0.45))
+                            .cornerRadius(4)
+                    }
+                    if let normal {
+                        RuleMark(y: .value("Normal", normal))
+                            .foregroundStyle(Pulse.textTertiary)
+                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    }
+                }
+                .chartYAxis(.hidden)
+                .chartXAxis {
+                    AxisMarks(values: .stride(by: .day, count: rangeDays == 7 ? 1 : 7)) { _ in
+                        AxisValueLabel(format: rangeDays == 7 ? .dateTime.weekday(.narrow) : .dateTime.day())
+                    }
+                }
+                .frame(height: 120)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .pulseSurface(padding: 16)
     }
 
     // MARK: - Recommendation

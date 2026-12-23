@@ -1,6 +1,10 @@
 import SwiftUI
 import SwiftData
 
+/// Bildirişlər, rebuilt to "Mən B · Bento" → Bildirişlər (docs/mocks/men.html, page `notif`):
+/// "Bu gün" and "Əvvəlki" groups of tiles (time on top, title), one "Hamısını təmizlə" button,
+/// and the empty state. Kept from before: category icon, message line, unread dot, tap to open,
+/// 14-day clean-up and mark-all-read on open.
 struct NotificationCenterView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -23,40 +27,25 @@ struct NotificationCenterView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                Pulse.canvasFallback.ignoresSafeArea()
-
-                Group {
-                    if records.isEmpty {
-                        VStack(spacing: 16) {
-                            Image(systemName: "bell.badge")
-                                .font(.pulse(size: 48))
-                                .foregroundColor(Pulse.textTertiary)
-                                .shadow(color: Pulse.hydration.opacity(0.2), radius: 16)
-                            Text("Nothing new yet")
-                                .font(.pulse(size: 18, weight: .bold, design: .rounded))
-                                .foregroundColor(Pulse.textPrimary)
-                            Text("Paya will keep your training, nutrition, recovery, and progress updates here.")
-                                .font(.pulse(.caption))
-                                .foregroundColor(Pulse.textSecondary)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal, 40)
-                        }
-                    } else {
-                        ScrollView(showsIndicators: false) {
-                            VStack(spacing: 16) {
-                                if !today.isEmpty { notificationSection("Today", records: today) }
-                                if !earlier.isEmpty { notificationSection("Earlier", records: earlier) }
+            Group {
+                if records.isEmpty {
+                    emptyState
+                } else {
+                    SPage {
+                        if !today.isEmpty { notificationSection(Tr.t("Today"), records: today, todayGroup: true) }
+                        if !earlier.isEmpty { notificationSection(Tr.t("Earlier"), records: earlier, todayGroup: false) }
+                        BentoGrid {
+                            SCTA(title: Tr.t("Clear all"), icon: "trash", primary: false) {
+                                for r in records { try? NotificationCenterStore.delete(r, context: modelContext) }
+                                Haptics.light()
                             }
-                            .padding(.horizontal, 16)
-                            .padding(.top, 8)
-                            .padding(.bottom, 30)
                         }
                     }
                 }
             }
+            .background(Pulse.canvasFallback.ignoresSafeArea())
+            .navigationTitle(Tr.t("Notifications"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(.hidden, for: .navigationBar)
             .onAppear {
                 // Old alerts clean themselves up: anything over 14 days goes,
                 // everything seen here counts as read.
@@ -67,41 +56,45 @@ struct NotificationCenterView: View {
                 try? NotificationCenterStore.markAllRead(profileId: profileId, context: modelContext)
             }
             .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text("Notifications")
-                        .font(.pulse(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(Pulse.textPrimary)
-                }
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(Tr.t("Clear all")) {
-                        for r in records { try? NotificationCenterStore.delete(r, context: modelContext) }
-                    }
-                    .font(.pulse(.caption))
-                    .foregroundColor(Pulse.hydrationText)
-                    .disabled(records.isEmpty)
-                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(Tr.t("Close")) { dismiss() }
                 }
             }
         }
+        .preferredColorScheme(.dark)
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "bell")
+                .font(.pulse(size: 32, weight: .semibold))
+                .foregroundColor(Pulse.textTertiary)
+            Text(verbatim: Tr.t("Nothing new yet"))
+                .font(.pulse(size: 17, weight: .bold))
+                .foregroundColor(Pulse.textPrimary)
+            Text(verbatim: Tr.t("Paya keeps training, food and recovery news here"))
+                .font(.pulse(size: 13))
+                .foregroundColor(Pulse.textSecondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding(.vertical, 32)
+        .padding(.horizontal, 16)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Pulse.surfaceFallback))
+        .padding(16)
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     @ViewBuilder
-    private func notificationSection(_ title: String, records: [NotificationRecord]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title.uppercased())
-                .font(.pulse(size: 13, weight: .bold))
-                .foregroundColor(Pulse.textTertiary)
-                .padding(.leading, 4)
-
+    private func notificationSection(_ title: String, records: [NotificationRecord], todayGroup: Bool) -> some View {
+        SGroup(label: title) {
             ForEach(records, id: \.id) { record in
                 Button {
                     try? NotificationCenterStore.markRead(record, context: modelContext)
                     dismiss()
                     onOpen(record)
                 } label: {
-                    NotificationCard(record: record)
+                    NotificationCard(record: record, time: todayGroup ? SFormat.clock(record.createdAt) : SFormat.dayMonth(record.createdAt))
                 }
                 .buttonStyle(PulsePress())
             }
@@ -138,40 +131,48 @@ struct NotificationBellButton: View {
     }
 }
 
+/// One notification tile: time on top, category icon, title, one line of the message, unread dot.
 private struct NotificationCard: View {
     let record: NotificationRecord
+    let time: String
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            ZStack {
-                Circle()
-                    .fill(record.category.color.opacity(0.13))
-                    .frame(width: 40, height: 40)
-                Image(systemName: record.category.symbol)
-                    .font(.pulse(size: 16))
-                    .foregroundStyle(record.category.color)
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(record.title)
-                    .font(.pulse(size: 15, weight: record.readAt == nil ? .bold : .regular))
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top) {
+                Text(verbatim: time)
+                    .font(.pulse(size: 20, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
                     .foregroundColor(Pulse.textPrimary)
-                Text(record.message)
-                    .font(.pulse(.caption))
-                    .foregroundColor(Pulse.textSecondary)
-                    .lineLimit(2)
-                Text(record.createdAt, style: .relative)
-                    .font(.pulse(.caption))
-                    .foregroundColor(Pulse.textTertiary)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Spacer(minLength: 4)
+                if record.readAt == nil {
+                    Circle()
+                        .fill(record.category.color)
+                        .frame(width: 8, height: 8)
+                        .padding(.top, 8)
+                        .accessibilityLabel(Tr.t("New"))
+                }
+            }
+            SIcon(symbol: record.category.symbol, tint: record.category.color)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: record.title)
+                    .font(.pulse(size: 15, weight: record.readAt == nil ? .bold : .semibold))
+                    .foregroundColor(Pulse.textPrimary)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !record.message.isEmpty {
+                    Text(verbatim: record.message)
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.textSecondary)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(2)
+                }
             }
             Spacer(minLength: 0)
-            if record.readAt == nil {
-                Circle()
-                    .fill(record.category.color)
-                    .frame(width: 8, height: 8)
-                    .shadow(color: record.category.color.opacity(0.4), radius: 4)
-            }
         }
-        .payaCard(padding: 12)
+        .sTileChrome()
+        .accessibilityElement(children: .combine)
     }
 }
 

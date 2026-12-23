@@ -268,7 +268,7 @@ enum DailyCoachTemplates {
         let gymPrev = Int(s.prior7["gymDays"] ?? 0)
         if gym >= 1 && gym >= gymPrev { out.append(fmt(tr("You trained on %lld days this week."), gym)) }
         let sleepAvg = s.last7["sleepHours"] ?? s.wearable.signals["sleepHours"]?.last7
-        if let sl = sleepAvg, sl >= 7 { out.append(fmt(tr("Your sleep averaged about %.1f hours. Solid base."), sl)) }
+        if let sl = sleepAvg, sl >= 7 { out.append(fmt(tr("Your sleep averaged about %@. Solid base."), DurationText.hm(sl))) }
         if let b = s.wearable.bedtimeConsistencyMin, b <= 30 {
             out.append(fmt(tr("Your bedtime is steady, within about %lld minutes. That helps recovery."), Int(b)))
         }

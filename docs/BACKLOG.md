@@ -441,6 +441,7 @@ Still open
 - Live workout re-checked in code: already one active exercise card + one bottom dock + one top bar. No duplicate cards found; nothing to cut.
 - Exercise detail sheet: shorter demo (200 pt), same card gap, "Target RPE" replaced by "Target effort — Hard (about 2 reps left)".
 - Settings: already a hub with 12 grouped sections; left as is.
+- Dec 23 (§6 rebuild, branch claude/project-thread-hf6m74): Ayarlar + inner pages and Bildirişlər rebuilt to "Mən B · Bento" (2-column tiles). SettingsKit.swift = tile pieces, SettingsPages.swift = pages. Every old control kept (moved: weight unit → Dil; live cues, set effort, smart rest, quiet hours → Xatırlatmalar; coaching + daily advisor → Məlumat › Gündəlik sağlamlıq məsləhətçisi; account → Giriş və hesab and Məlumat). New on Profil: age, sex, height, weight, chronic condition (mock profiles list left out: one account per person). Training days row kept with its letters. Not compiled here; needs device test.
 
 ## Round 27 — redesign build, phases 0-2 partly (Dec 20)
 Built

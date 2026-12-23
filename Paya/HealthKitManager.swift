@@ -127,8 +127,23 @@ class HealthKitManager {
             types.insert(weight)
         }
         types.insert(HKObjectType.workoutType())
+        if let mindful = HKObjectType.categoryType(forIdentifier: .mindfulSession) {
+            types.insert(mindful)
+        }
 
         return types
+    }
+
+    /// Writes a mindful session that ends now. Returns false when Apple Health
+    /// isn't available or the person hasn't allowed Paya to write mindful minutes.
+    func saveMindfulMinutes(_ minutes: Double) async -> Bool {
+        guard isHealthDataAvailable,
+              let type = HKObjectType.categoryType(forIdentifier: .mindfulSession),
+              healthStore.authorizationStatus(for: type) == .sharingAuthorized else { return false }
+        let end = Date()
+        let sample = HKCategorySample(type: type, value: HKCategoryValue.notApplicable.rawValue,
+                                      start: end.addingTimeInterval(-minutes * 60), end: end)
+        do { try await healthStore.save(sample); return true } catch { return false }
     }
 
     // MARK: - Availability

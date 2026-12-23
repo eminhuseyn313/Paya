@@ -7,6 +7,8 @@ struct WarmupCard: View {
 
     var routine: WarmupRoutine
     var sessionColor: Color
+    /// Opened from Məşq › Proqram › Qızınma: the sheet shows the moves straight away.
+    var startExpanded: Bool = false
 
     @State private var isExpanded: Bool = false
     @State private var completedMoves: Set<String> = []
@@ -169,6 +171,7 @@ struct WarmupCard: View {
                     lineWidth: isComplete ? 1.5 : 0.5
                 )
         )
+        .onAppear { if startExpanded { isExpanded = true } }
     }
 }
 

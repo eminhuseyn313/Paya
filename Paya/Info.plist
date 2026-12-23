@@ -21,7 +21,7 @@
 	<key>NSHealthShareUsageDescription</key>
 	<string>Paya reads your sleep, steps, heart rate, heart rate variability, respiratory rate, blood oxygen, wrist temperature, walking steadiness, weight, workouts and workout routes from Apple Health to personalize your training, recovery and nutrition targets, and to show your walks and runs on a map. Route data stays on your device. This is wellness information, not medical advice.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Paya writes your logged weight and completed workouts to Apple Health so they stay in sync with your other apps.</string>
+	<string>Paya writes your logged weight, completed workouts and mindful minutes to Apple Health so they stay in sync with your other apps.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Paya uses motion data as a fallback to estimate steps and sleep when Apple Health data is unavailable.</string>
 	<key>NSMicrophoneUsageDescription</key>

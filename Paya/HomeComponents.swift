@@ -207,7 +207,6 @@ struct HomeWeekCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 header
                 if !days.isEmpty { dayStrip }
-                footer
             }
             .pulseCard(tint: Pulse.energy, radius: 24, padding: 16)
             .contentShape(Rectangle())
@@ -216,22 +215,23 @@ struct HomeWeekCard: View {
         .accessibilityHint("Opens the full training calendar")
     }
 
+    /// H3 prototype: "Bu həftə n/goal" on the left, last workout on the right, then the day strip.
+    /// The streak is shown once, on the hero's top row (🔥), so it is not repeated here.
     private var header: some View {
-        HStack(spacing: 8) {
-            PulseCapsLabel(title: Tr.t("This week"), icon: "calendar", tint: Pulse.energy)
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(verbatim: Tr.t("This week"))
+                .font(.pulse(size: 17, weight: .bold))
+                .foregroundColor(Pulse.textPrimary)
+            Text(verbatim: "\(done)/\(planned)")
+                .font(.pulse(size: 17, weight: .bold, design: .rounded))
+                .foregroundColor(Pulse.textSecondary)
+                .monospacedDigit()
             Spacer(minLength: 8)
-            if weeklyStreak >= 1 {
-                HStack(spacing: 4) {
-                    Image(systemName: "flame.fill")
-                        .font(.pulse(size: 13, weight: .bold))
-                    Text(verbatim: Tr.f("%lld week streak", weeklyStreak))
-                        .font(.pulse(size: 13, weight: .bold, design: .rounded))
-                }
-                .foregroundColor(Pulse.energyText)
-                .padding(.horizontal, 10)
-                .frame(minHeight: 32)
-                .background(Pulse.energy.opacity(0.14))
-                .clipShape(Capsule())
+            if let lastWorkout {
+                Text(verbatim: Tr.f("Last workout: %@", lastWorkout))
+                    .font(.pulse(size: 13))
+                    .foregroundColor(Pulse.textTertiary)
+                    .lineLimit(1)
             }
             Image(systemName: "chevron.right")
                 .font(.pulse(size: 13, weight: .bold))
