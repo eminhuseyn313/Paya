@@ -176,6 +176,7 @@ struct PulseProgressView: View {
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
                 }
+.safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 28) }
                 .contentMargins(.bottom, Pulse.tabBarClearance, for: .scrollContent)   // last card always clear of the tab bar
             }
             .toolbar(.hidden, for: .navigationBar)

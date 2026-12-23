@@ -101,6 +101,7 @@ struct PulseNutritionView: View {
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
                 }
+.safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 28) }
                 .scrollDismissesKeyboard(.interactively)
                 // Sticky strip: protein left + kcal left, always in view (tap → Zülal sheet with both rings).
                 .safeAreaInset(edge: .top, spacing: 0) {

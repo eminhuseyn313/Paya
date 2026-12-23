@@ -23,8 +23,8 @@ struct MeHubView: View {
                     .font(.pulse(size: 20, weight: .semibold)).foregroundColor(tint)
                     .frame(width: 44, height: 44)
                     .background(tint.opacity(0.14), in: Circle())
-                Text(verbatim: title).font(.pulse(size: 17, weight: .bold)).foregroundColor(Pulse.textPrimary).lineLimit(1)
-                Text(verbatim: sub).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+                Text(verbatim: title).font(.pulse(size: 17, weight: .bold)).foregroundColor(Pulse.textPrimary).lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: sub).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(2)
             }
             .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
             .padding(16)

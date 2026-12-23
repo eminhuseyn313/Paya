@@ -249,6 +249,7 @@ struct PulseTrainView: View {
                             .padding(.horizontal, 16)
                             .padding(.top, 8)
                         }
+.safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 28) }
                         // ONE bottom dock, applied to the scroll view itself so its inset is
                         // part of the scroll geometry (never a Spacer guess). The floating
                         // tab bar is already in the safe area; the dock sits above it.

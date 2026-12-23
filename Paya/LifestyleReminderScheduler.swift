@@ -120,8 +120,9 @@ enum LifestyleReminderScheduler {
         let eyeCareSpan = eyeCareEnd - eyeCareStart
         let eyeCareSlotCount = 4
         let eyeCareSlots: [(hour: Int, minute: Int, isDropReminder: Bool)] = (0..<eyeCareSlotCount).map { i in
-            let hour = eyeCareStart + (eyeCareSpan * i) / (eyeCareSlotCount - 1)
-            return (hour, 0, i % 2 == 0)
+            // Spread by minutes so two reminders can never land on the same time (the old whole-hour maths could).
+            let total = eyeCareStart * 60 + (eyeCareSpan * 60 * i) / (eyeCareSlotCount - 1)
+            return (total / 60, total % 60, i % 2 == 0)
         }
         for (index, slot) in eyeCareSlots.enumerated() {
             let title = slot.isDropReminder ? Tr.t("Eye drops 👁️") : Tr.t("20-20-20 break 👁️")

@@ -728,3 +728,12 @@ BUILT, never compiled, never seen on a phone (one gallery used by every share en
 - Under it: card name; one row Tünd / Açıq (was A / B, "Light" no longer shows "Yüngül"), Hekayə / Lent, Rəqəmləri gizlət (eye icon), Şəklini əlavə et (camera, photo cards only).
 - Destinations: Instagram Hekayə · Kopyala · Paylaş (system sheet, which has WhatsApp and Save).
 NOT BUILT from S1: group chips with counts, Məşq / Mövzu / Kartlar tabs, tone for Mövzu, "Kodda hələ yoxdur / Yeni ideya" tags, soft photo-like backgrounds, separate WhatsApp / Saxla buttons.
+
+## Round 46 (docs/FIXES-23DEC.md, first pass)
+WRITTEN, parse-checked only (not compiled, not seen on a phone):
+- 1: Home body "Həftə" is now "Son 7 gün" (rolling 7 days, gym only). A gym workout with no sets (Apple Fitness strength) shows "Qüvvə · N dəq · setlər yazılmayıb" + "Hərəkətləri əlavə et" which opens that session's edit sheet.
+- 2: Bərpa sheet now shows TodayState's score/word/advice and its reasons (flare cap line "... → ən çox N"); the old engine number is kept as "Bərpa girişi 78". Story notes hidden when the call is rest/easy. Home hero under a rest call is "15 dəq gəzinti" with "Yenə də məşq et: <gün>" as a link.
+- 4: unit labels kq / q / kkal now go through the translation table in ~60 files (WeightUnit.label, Tr.t("g"), Tr.t("kcal")).
+- 5: tab bar inset (28 pt bottom safe-area) on the five tab scroll views; "Paya səni tanıyır" tile can wrap to 2 lines; duplicate 20-20-20 reminders (same hour twice) fixed by spreading slots by minutes.
+- TRIMP/ACWR plain words (Round 45) stay.
+NOT DONE (needs your call or more time): 2 Məşq default Light chip / "2 səbəb" mismatch and Home Alovlanma/Stress tiles; 3 single sleep / steps / workout-count / streak / roadmap / record sources (Ekspertlər "24.5k" is the yesterday summary in DailyCoachCard.makeVitals, needs the label "Dünən"); records "Bu çəki düzdür?" for 32.5 kg DB Front Raise; 4 English left in Məşq məşqçisi, trend journal, food names, decimal comma / space thousands; 5 Ürək/Tənəffüs/Oksigen empty values (code passes values; cause not found without a device), D3 dose mismatch; 6 all 18 screens to rebuild (table in FIXES-23DEC.md): none rebuilt yet except the Bərpa sheet content fix.
