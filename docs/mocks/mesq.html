@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0B0E14"><title>Paya · Məşq, 3 variant</title><style>
+:root{--bg:#0B0E14;--s1:#151922;--s2:#1E2330;--line:rgba(255,255,255,.06);--tx:#F4F5F7;--tx2:#9AA1AE;--tx3:#6B7280;--acc:#FF7A45;--good:#4ADE80;--warn:#FBBF24;--bad:#F87171;--sleep:#A594F9;--food:#F5B544;--health:#2DD4BF;--blue:#60A5FA}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
+html,body{background:#000;color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+#app{max-width:430px;margin:0 auto;min-height:100dvh;background:var(--bg);position:relative}
+.vtabs{position:sticky;top:0;z-index:8;display:flex;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;background:rgba(11,14,20,.92);backdrop-filter:blur(14px)}
+.vtabs button{flex:1;height:32px;border-radius:16px;background:var(--s1);color:var(--tx2);font-size:13px;font-weight:650}
+.vtabs button.on{background:var(--acc);color:#1A0E08}
+.v{display:none;flex-direction:column;gap:14px;padding:8px 16px 120px}.v.on{display:flex}
+.n{font-variant-numeric:tabular-nums;font-weight:700}
+.t1{font-size:28px;line-height:34px;font-weight:750;letter-spacing:-.4px}
+.h{font-size:16px;line-height:21px;font-weight:620}
+.s{font-size:13px;line-height:17px;color:var(--tx2)}
+.k{font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+.big{font-size:26px;line-height:30px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.card{background:var(--s1);border-radius:22px;padding:16px}
+.r{display:flex;align-items:center;gap:12px}.sb{justify-content:space-between}
+.ib{width:40px;height:40px;border-radius:20px;background:var(--s1);display:flex;align-items:center;justify-content:center;font-size:17px;position:relative;flex:none}
+.dot{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:4px;background:var(--acc)}
+.av{width:44px;height:44px;border-radius:22px;background:linear-gradient(135deg,#3B3F6B,#2A2E45);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:14px;background:var(--s2);font-size:13px;font-weight:620;color:var(--tx2);white-space:nowrap}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:18px;background:var(--acc);color:#1A0E08;font-size:17px;font-weight:700;width:100%}
+.btn.green{background:var(--good)}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px}
+.ic{width:38px;height:38px;border-radius:12px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.chev{color:var(--tx3);font-size:20px}
+.dv{height:1px;background:var(--line);margin-left:50px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{background:var(--s1);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px;min-height:104px}
+.q{background:var(--s1);border-radius:18px;height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:620}
+.q span{font-size:22px}
+.week{display:flex;justify-content:space-between}
+.wd{display:flex;flex-direction:column;align-items:center;gap:6px;width:36px}
+.wd i{width:30px;height:30px;border-radius:15px;border:2px solid #2A303C;display:block}
+.wd.today i{border-color:var(--acc)}
+.ring{position:relative;flex:none}.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bar{height:6px;border-radius:3px;background:#252B37;overflow:hidden}.bar i{display:block;height:100%}
+.sec{font-size:20px;font-weight:700;letter-spacing:-.2px;margin-top:6px}
+.tl{display:flex;gap:12px}.tl .rail{width:2px;background:var(--s2);margin:0 0 0 18px;border-radius:1px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}.ov.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:430px;max-height:88dvh;overflow:auto;background:#11141B;border-radius:26px 26px 0 0;transform:translate(-50%,105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:21;padding:8px 16px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:12px}
+.sheet{visibility:hidden}.sheet.on{transform:translate(-50%,0);visibility:visible}
+.grab{width:36px;height:5px;border-radius:3px;background:#3A4150;margin:2px auto 4px}
+.shh{display:flex;align-items:center;justify-content:space-between;min-height:40px}
+.close{color:var(--acc);font-weight:650}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translateX(-50%);background:#2A303C;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;z-index:30;pointer-events:none;white-space:nowrap}.toast.on{opacity:1}
+input[type=range]{width:100%;accent-color:var(--acc)}
+
+.seg{display:flex;background:var(--s1);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;height:34px;border-radius:10px;font-size:14px;font-weight:620;color:var(--tx2);text-align:center}
+.seg button.on{background:var(--s2);color:var(--tx)}
+.pane{display:none;flex-direction:column;gap:14px}.pane.on{display:flex}
+.anat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.anat figure{margin:0;background:#ECEAE6;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;align-items:center;position:relative}
+.anat img{width:100%;height:auto;display:block}
+.anat .ph{width:100%;aspect-ratio:282/504;display:flex;align-items:center;justify-content:center;text-align:center;color:#8A8F99;font-size:12px;font-weight:600;border:2px dashed #C9C6C0;border-radius:18px;box-sizing:border-box;background:#ECEAE6}
+.anat figcaption{position:absolute;bottom:8px;left:10px;font-size:12px;font-weight:700;color:#5B5F66}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;background:var(--s2);font-size:13px;font-weight:620;color:var(--tx)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ex{display:flex;align-items:center;gap:12px;width:100%;min-height:58px}
+.num{width:28px;height:28px;border-radius:14px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--tx2);flex:none}
+.wk{display:flex;justify-content:space-between}
+.wk .d{display:flex;flex-direction:column;align-items:center;gap:5px;width:40px}
+.wk .d b{width:34px;height:34px;border-radius:17px;border:2px solid #2A303C;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--tx2)}
+.wk .d.today b{border-color:var(--acc);color:var(--tx)}
+.stickyb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);width:calc(100% - 32px);max-width:398px;z-index:9}
+/* Paya system: one look across screens (21 Dec consistency pass) */
+.up{text-transform:none!important;letter-spacing:0!important;font-size:13px!important}
+.seg{background:var(--s1);border-radius:16px;padding:4px;gap:4px}
+.seg button{height:44px;border-radius:12px;font-size:14px;font-weight:650}
+.seg button.on{background:#F4F5F7;color:#0B0E14}
+.tabs4{background:var(--s1);border-radius:16px;padding:4px;gap:4px}
+.tabs4 button{height:44px;border-radius:12px;background:transparent}
+.tabs4 button.on{background:#F4F5F7;color:#0B0E14}
+.k{text-transform:none!important;letter-spacing:0!important}</style></head><body><div id="app">
+<nav class="vtabs" aria-label="Variantlar"><button data-v="A" class="on">A · Plan kartı</button><button data-v="B">B · Anatomiya</button><button data-v="C">C · Siyahı</button></nav>
+
+<!-- shared top (rendered per variant) -->
+<section class="v on" id="vA">
+  <div data-top></div>
+  <div data-pane="today">
+    <section class="card" style="display:flex;flex-direction:column;gap:14px">
+      <div class="r sb"><div class="mid"><p class="t1" style="font-size:26px">Full body A</p><button class="s" data-open="focus" style="text-align:left">Çömbəlmə üstünlüklü · <span data-last></span></button></div><button data-open="why" aria-label="Hazırlıq"><div data-ring="56"></div></button></div>
+      <div data-verseg></div>
+      <div class="g3" data-tiles></div>
+      <div class="anat" data-anat></div>
+      <div class="chips" data-muscles></div>
+      <div class="r" style="gap:8px;flex-wrap:wrap" data-extras></div>
+    </section>
+    <section class="card" style="padding:4px 16px" data-exlist></section>
+    <div data-rows></div>
+  </div>
+  <div data-pane="prog"></div><div data-pane="hist"></div>
+</section>
+
+<section class="v" id="vB">
+  <div data-top></div>
+  <div data-pane="today">
+    <section class="card" style="display:flex;flex-direction:column;gap:12px;padding:12px">
+      <div class="anat" data-anat></div>
+      <div class="chips" data-muscles></div>
+    </section>
+    <section class="card" style="display:flex;flex-direction:column;gap:14px">
+      <div class="r sb"><div class="mid"><p class="h" style="font-size:20px">Full body A</p><button class="s" data-open="focus" style="text-align:left">Çömbəlmə üstünlüklü · <span data-last></span></button></div><button data-open="why"><div data-ring="52"></div></button></div>
+      <div data-verseg></div>
+      <div class="g3" data-tiles></div>
+      <div class="r" style="gap:8px;flex-wrap:wrap" data-extras></div>
+    </section>
+    <section class="card" style="padding:4px 16px" data-exlist></section>
+    <div data-rows></div>
+  </div>
+  <div data-pane="prog"></div><div data-pane="hist"></div>
+</section>
+
+<section class="v" id="vC">
+  <div data-top></div>
+  <div data-pane="today">
+    <section class="card" style="display:flex;gap:14px;align-items:stretch;flex-direction:row">
+      <button data-open="anatbig" style="width:92px;flex:none;border-radius:14px;overflow:hidden;background:#ECEAE6"><span data-thumb style="display:block;aspect-ratio:564/1008"></span></button>
+      <div class="mid" style="gap:8px;justify-content:space-between">
+        <div class="r sb" style="align-items:flex-start"><div><p class="h" style="font-size:20px">Full body A</p><button class="s" data-open="focus" style="text-align:left">Çömbəlmə üstünlüklü</button></div><button data-open="why"><div data-ring="44"></div></button></div>
+        <p class="s" style="white-space:nowrap"><span data-meta></span></p><p class="s" data-last></p>
+        <div data-verseg></div>
+      </div>
+    </section>
+    <div class="r" style="gap:8px;flex-wrap:wrap" data-extras></div>
+    <section class="card" style="padding:4px 16px" data-exlist></section>
+    <div class="chips" data-muscles></div>
+    <div data-rows></div>
+  </div>
+  <div data-pane="prog"></div><div data-pane="hist"></div>
+</section>
+
+<button class="btn stickyb" id="startbtn"></button>
+<div class="ov" id="ov"></div>
+<div class="sheet" id="sh"><div class="grab"></div><div class="shh"><span style="width:50px"></span><p class="h" id="shT"></p><button class="close" data-close style="width:50px;text-align:right">Bağla</button></div><div id="shB" style="display:flex;flex-direction:column;gap:12px"></div></div>
+<div class="toast" id="toast"></div>
+</div>
+<script>
+/* Paya muscle map · Fokus style (Emin picked C, 21 Dec). Shapes in the 564×1008 render frame. */
+const BM=(()=>{
+const P={F:{pecL:[[165,270],[178,240],[205,222],[248,216],[276,222],[278,255],[275,300],[255,318],[215,322],[186,310]],
+ deltL:[[135,300],[130,268],[140,236],[160,216],[188,210],[176,236],[165,268],[158,300]],
+ bicL:[[128,310],[150,302],[165,318],[166,360],[158,400],[140,408],[124,392],[120,350]],
+ abs:[[248,322],[312,322],[316,380],[314,440],[300,470],[260,470],[246,440],[244,380]],
+ oblL:[[200,330],[240,328],[244,380],[242,450],[220,455],[205,420],[198,375]],
+ quadL:[[188,512],[215,500],[255,504],[276,520],[273,600],[262,690],[245,718],[215,714],[200,690],[186,600]],
+ foreL:[[118,410],[140,410],[132,470],[110,520],[92,515],[100,460]]},
+B:{trap:[[262,165],[302,165],[325,188],[378,198],[345,214],[305,300],[282,340],[259,300],[219,214],[186,198],[239,188]],
+ rdeltL:[[146,250],[148,222],[168,200],[198,202],[206,224],[188,250],[160,266]],
+ triL:[[140,262],[165,252],[186,262],[190,305],[180,355],[160,370],[142,345],[136,300]],
+ upL:[[200,228],[238,218],[250,262],[240,280],[205,272],[195,250]],
+ latL:[[200,282],[248,270],[268,320],[268,400],[250,432],[228,410],[210,360],[200,320]],
+ low:[[262,340],[302,340],[312,410],[300,440],[282,448],[264,440],[252,410]],
+ gluL:[[205,445],[245,428],[278,448],[282,500],[275,535],[245,545],[215,535],[200,500]],
+ hamL:[[203,548],[272,548],[272,620],[262,700],[232,708],[208,688],[198,612]],
+ calfL:[[196,712],[225,702],[258,712],[262,775],[248,822],[220,828],[198,795],[190,752]]}};
+const AX={F:{quadL:568}};
+const mir=(v,k,p)=>{const a=(AX[v]||{})[k]||(v==='F'?560:564);return p.map(q=>[a-q[0],q[1]])};
+const D={pec:['F','pecL',1],delt:['F','deltL',1],bic:['F','bicL',1],abs:['F','abs',0],obl:['F','oblL',1],quad:['F','quadL',1],fore:['F','foreL',1],
+ trap:['B','trap',0],rdelt:['B','rdeltL',1],tri:['B','triL',1],up:['B','upL',1],lat:['B','latL',1],low:['B','low',0],glu:['B','gluL',1],ham:['B','hamL',1],calf:['B','calfL',1]};
+const MAP={'Sinə':['pec'],'Ön deltalar':['delt'],'Yan deltalar':['delt','rdelt'],'Çiyinlər':['delt','rdelt'],'Çiyin':['delt','rdelt'],'Arxa deltalar':['rdelt'],'Arxa delta':['rdelt'],
+ 'Biseps':['bic'],'Triseps':['tri'],'Qollar':['bic','tri','fore'],'Bilək':['fore'],'Kürək':['lat','up'],'Orta kürək':['up','trap'],'Trapes':['trap'],'Bel':['low'],
+ 'Core':['abs','obl'],'Qarın':['abs','obl'],'Omba':['glu'],'Kvadriseps':['quad'],'Arxa bud':['ham'],'Bud arxası':['ham'],'Baldır':['calf'],
+ 'Ayaq':['quad','ham','glu','calf'],'Bütün bədən':['pec','delt','abs','quad','lat','glu','ham','tri','bic','calf']};
+const sm=p=>{const n=p.length;let d=`M${p[0][0]} ${p[0][1]}`;for(let i=0;i<n;i++){const p0=p[(i-1+n)%n],p1=p[i],p2=p[(i+1)%n],p3=p[(i+2)%n];d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0]} ${p2[1]}`}return d+'Z'};
+// items: [[name, level 1|0.5, color?]]
+function shapes(v,items){const seen={},out=[];items.forEach(([m,lv,c])=>(MAP[m]||[]).forEach(r=>{const [vv,k,both]=D[r];if(vv!==v)return;if(seen[r]&&seen[r]>=lv)return;seen[r]=lv;const col=c||'#FF6A3D';out.push([sm(P[v][k]),lv,col]);if(both)out.push([sm(mir(v,k,P[v][k])),lv,col])}));return out}
+const has=(v,items)=>shapes(v,items).length>0;
+let uid=0;
+function fig(v,items,o={}){const sh=shapes(v,items),img=v==='F'?'anat-front-clean.jpg':'anat-back.jpg',u='bm'+(uid++),bl=o.small?4:6;
+ if(!sh.length&&o.plain)return `<svg viewBox="0 0 564 1008" style="display:block;width:100%;height:100%" role="img" aria-label="${v==='F'?'Ön':'Arxa'}"><image href="${img}" width="564" height="1008"/></svg>`;
+ return `<svg viewBox="0 0 564 1008" style="display:block;width:100%;height:100%" role="img" aria-label="${v==='F'?'Ön':'Arxa'} görünüş, işləyən əzələlər"><defs><filter id="${u}b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${bl}"/></filter><filter id="${u}d"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope=".42"/><feFuncG type="linear" slope=".44"/><feFuncB type="linear" slope=".5"/></feComponentTransfer></filter><mask id="${u}m" maskUnits="userSpaceOnUse" x="0" y="0" width="564" height="1008"><g filter="url(#${u}b)">${sh.map(([d,l])=>`<path d="${d}" fill="#fff" fill-opacity="${l===1?1:.55}"/>`).join('')}</g></mask></defs><image href="${img}" width="564" height="1008" filter="url(#${u}d)"/><image href="${img}" width="564" height="1008" mask="url(#${u}m)"/><g filter="url(#${u}b)" style="mix-blend-mode:multiply">${sh.map(([d,l,c])=>`<path d="${d}" fill="${c}" fill-opacity="${l===1?.42:.22}"/>`).join('')}</g></svg>`}
+return {fig,has,MAP};})();
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const I=(p,c='currentColor',z=20)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const P={dots:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',flame:'<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-9-2 2-2 4-2 4s-1-1-1-3c-2 2-5 5-5 8a6 6 0 0 0 6 6z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',leaf:'<path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14zM5 19l7-7"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',path:'<path d="M3 17l6-6 4 4 8-8M14 7h7v7"/>',map:'<path d="M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14"/>',
+ book:'<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3"/>',cube:'<path d="M12 2l9 5v10l-9 5-9-5V7z M12 12l9-5 M12 12v10 M12 12L3 7"/>',chev:'<path d="M9 6l6 6-6 6"/>',
+ check:'<path d="M5 12l5 5 9-10"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 2"/>'};
+const S={ver:'light',pain:0,flare:false,short:false,cur:0,tab:'today',all:false};
+// readiness from the app's own signals (same as Home B): example score
+function calc(){let raw=60;let cap=70;if(S.flare)cap=40;else if(S.pain>=6)cap=45;const sc=Math.min(raw,cap);return{sc,z:sc>=75?'full':sc>=50?'light':'rest'}}
+const ZC={full:'#4ADE80',light:'#FBBF24',rest:'#F87171'},ZW={full:'Hazırsan',light:'Ehtiyatla',rest:'Bərpa günü'};
+function ring(v,c,size){const C=2*Math.PI*40,o=C*(1-v/100);return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="#232935" stroke-width="9"/><circle cx="46" cy="46" r="40" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}" transform="rotate(-90 46 46)"/></svg><div class="in"><span class="n" style="font-size:${size>50?18:15}px">${v}</span></div></div>`}
+// real data: Dec 20 list and last weights; Dec 21 light = 5 / 18 / ~45
+const EX=[['Goblet Squat','4 × 10–12','Kvadriseps','25 kq × 12'],['Machine Chest Press','4 × 10–12','Sinə','75 kq × 12'],['Seated Cable Row','4 × 10–12','Kürək','40 kq × 12'],['Cable Crunch','3 × 12–15','Core','—'],['DB Lateral Raise','3 × 12–15','Yan deltalar','—'],['Standing Calf Raise','3 × 12–15','Baldır','—']];
+let MUS=[],DAYI=[];
+const SEC2={'Goblet Squat':['Omba','Core'],'Machine Chest Press':['Triseps','Ön deltalar'],'Seated Cable Row':['Biseps','Arxa deltalar']};
+function dayItems(l,rest){if(rest)return [['Bel',.5],['Omba',.5]];return l.map(x=>[x[2],1]).concat(l.flatMap(x=>(SEC2[x[0]]||[]).map(m=>[m,.5])))}
+function dayMus(l,rest){if(rest)return [];const o={};l.forEach(x=>{o[x[2]]=(o[x[2]]||0)+(parseInt(x[1])||0)});return Object.entries(o).sort((a,b)=>b[1]-a[1])}
+const VER={light:{n:5,s:18,m:45},full:{n:24,s:76,m:190},rest:{n:3,s:0,m:26},short:{n:3,s:9,m:20}};
+const MENU=[['Mənim yolum','path'],['Proqram yoxlaması','check'],['Zal yol xəritəsi','map'],['Proqram seç','list'],['Məşq günlərini idarə et','clock'],['Hərəkətləri fərdiləşdir','spark'],['Günlərimi səliqəyə sal','list'],['Səliqəni geri qaytar','hist'],['Hərəkət kitabxanası','book'],['Keçmiş məşqi aç','hist']];
+const HIST=[['19 dek','Full body A'],['18 dek','Full body A'],['17 dek','Full body A'],['15 dek','Full body A'],['13 dek','Full body A'],['10 dek','Full body A'],['5 dek','Full body C'],['3 dek','Full body B'],['1 dek','Full body A']];
+function v(){const r=calc();return S.short?'short':(S.ver==='auto'?r.z:S.ver)}
+function topHTML(){const r=calc();return `<div class="r sb" style="padding-top:2px"><p class="t1">Məşq</p><div class="r" style="gap:8px"><button class="ib" data-open="flare" aria-label="Alovlanma günü">${I(P.flame,S.flare?'#F87171':'#A3AAB8',19)}</button><button class="ib" data-open="menu" aria-label="Daha çox">${I(P.dots,'#F4F5F7',19)}</button></div></div>
+ <div class="seg" style="margin-top:12px">${[['today','Məşq'],['prog','Proqram'],['hist','Tarixçə']].map(t=>`<button data-tab="${t[0]}" class="${S.tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>
+ <div class="card" role="button" tabindex="0" data-open="week" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;padding:14px;cursor:pointer"><div class="r sb"><p class="h">Bu həftə <span class="n" style="color:#9AA1AE">0/3</span></p><span class="s">21–27 dek</span></div><div class="wk">${['B.e','Ç.a','Ç','C.a','C','Ş','B'].map((d,i)=>`<div class="d ${i?'':'today'}"><span class="s" style="font-size:12px">${d}</span><b>${21+i}</b></div>`).join('')}</div></div>`}
+function render(){const r=calc(),vv=v(),V=VER[vv];{const l0=vv==='rest'?[]:EX.slice(0,vv==='short'?3:vv==='light'?5:6);MUS=dayMus(l0,vv==='rest');DAYI=dayItems(l0,vv==='rest')}
+ $$('[data-top]').forEach(e=>e.innerHTML=topHTML());
+ $$('[data-pane]').forEach(e=>e.style.display=e.dataset.pane===S.tab?'flex':'none');$$('[data-pane]').forEach(e=>{e.style.flexDirection='column';e.style.gap='14px'});
+ $$('[data-ring]').forEach(e=>e.innerHTML=ring(r.sc,ZC[r.z],+e.dataset.ring));
+ $$('[data-last]').forEach(e=>e.textContent='4 gün öncə');$$('[data-meta]').forEach(e=>e.textContent=V.n+' hərəkət · '+(V.s||'—')+' set · ~'+V.m+' dəq');
+ $$('[data-verseg]').forEach(e=>e.innerHTML=`<div class="seg">${[['light','Yüngül'],['full','Tam'],['rest','Bərpa']].map(x=>`<button data-ver="${x[0]}" class="${!S.short&&vv===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`);
+ $$('[data-tiles]').forEach(e=>e.innerHTML=[[V.n,'hərəkət'],[V.s||'—','set'],['~'+V.m,'dəqiqə']].map(t=>`<button class="tile" style="min-height:78px;align-items:center;justify-content:center;background:#1E2330" data-open="${t[1]==='dəqiqə'?'eta':'all'}"><p class="big">${t[0]}</p><span class="s">${t[1]}</span></button>`).join(''));
+ $$('[data-anat]').forEach(e=>e.innerHTML=`<figure><button data-open="anatbig" style="width:100%;display:block;aspect-ratio:564/1008">${BM.fig('F',DAYI)}</button><figcaption style="color:#C9CDD4">Ön</figcaption></figure><figure><button data-open="anatbig" style="width:100%;display:block;aspect-ratio:564/1008">${BM.fig('B',DAYI)}</button><figcaption style="color:#C9CDD4">Arxa</figcaption></figure>`);
+ $$('[data-muscles]').forEach(e=>e.innerHTML=MUS.map(m=>`<button class="chip" data-open="muscle" data-m="${m[0]}">${m[0]} <b class="n" style="color:#FF7A45">${m[1]}</b></button>`).join('')+`<button class="chip" data-open="anat3d">${I(P.cube,'#A3AAB8',15)} 3D</button>`);
+ $$('[data-extras]').forEach(e=>e.innerHTML=`<button class="chip" data-open="easy" style="color:#FBBF24">${I(P.leaf,'#FBBF24',15)} Asan gün · 2 səbəb</button><button class="chip" data-toggle="short" style="${S.short?'background:#FF7A45;color:#1A0E08':''}">${I(P.bolt,S.short?'#1A0E08':'#A3AAB8',15)} Qısa · 20 dəq</button><button class="chip" data-open="eta">${I(P.clock,'#A3AAB8',15)} ~${V.m} dəq</button>`);
+ const list=vv==='rest'?[['Gəzinti','15 dəq','Ürək',''],['Mobillik','8 dəq','Bel, omba',''],['Nəfəs','3 dəq','',' ']]:EX.slice(0,vv==='short'?3:vv==='light'?5:6);MUS=dayMus(list,vv==='rest');DAYI=dayItems(list,vv==='rest');$$('[data-thumb]').forEach(e=>e.innerHTML=BM.fig(BM.has('F',DAYI.filter(q=>q[1]===1))?'F':'B',DAYI,{small:true}));
+ $$('[data-exlist]').forEach(e=>e.innerHTML=list.map((x,i)=>`${i?'<div class="dv" style="margin-left:40px"></div>':''}<button class="ex" data-open="ex" data-i="${i}"><span class="num">${i+1}</span><span class="mid"><span class="h">${x[0]}</span><span class="s">${x[1]}${x[3]&&x[3]!=='—'?' · son '+x[3]:''}</span></span>${I(P.chev,'#6B7280',18)}</button>`).join('')+(vv==='full'?`<div class="dv"></div><button class="ex" data-open="all" style="justify-content:center;color:#60A5FA;font-weight:620">Bütün 24 hərəkət</button>`:''));
+ $$('[data-rows]').forEach(e=>e.innerHTML=`<section class="card" style="padding:4px 16px"><button class="row" data-tabgo="prog"><span class="ic">${I(P.map,'#A594F9',18)}</span><span class="mid"><span class="h">Plan və Məşqçi</span></span><i style="width:8px;height:8px;border-radius:4px;background:#FBBF24"></i>${I(P.chev,'#6B7280',18)}</button><div class="dv"></div><button class="row" data-open="mypath"><span class="ic">${I(P.path,'#4ADE80',18)}</span><span class="mid"><span class="h">Mənim yolum</span></span>${I(P.chev,'#6B7280',18)}</button><div class="dv"></div><button class="row" data-open="lib"><span class="ic">${I(P.book,'#60A5FA',18)}</span><span class="mid"><span class="h">Hərəkət kitabxanası</span><span class="s">1 136</span></span>${I(P.chev,'#6B7280',18)}</button></section><div style="height:70px"></div>`);
+ $$('[data-pane="prog"]').forEach(e=>e.innerHTML=`<section class="card" style="padding:4px 16px"><p class="k" style="padding:12px 0 4px">Hazırlıq və qızınma</p>${[['Sürətli mobillik yoxlaması','10 san'],['Məşq icmalın','bax, yenidən yarat'],['Qızınma','8 dəq'],['Ağıllı qızınma','6 set · ~6 dəq']].map((x,i)=>`${i?'<div class="dv" style="margin-left:0"></div>':''}<button class="row" data-open="prep" data-p="${x[0]}"><span class="mid"><span class="h">${x[0]}</span><span class="s">${x[1]}</span></span>${I(P.chev,'#6B7280',18)}</button>`).join('')}</section>
+  <section class="card" style="display:flex;flex-direction:column;gap:12px"><p class="k">Zal yol xəritəsi</p><div class="g2"><div class="tile" style="background:#1E2330;min-height:84px"><p class="big">2,5</p><span class="s">gün / həftə</span></div><div class="tile" style="background:#1E2330;min-height:84px"><p class="big">3/8</p><span class="s">əsas hərəkət artır</span></div></div><button class="row" data-open="road" style="min-height:44px"><span class="mid"><span class="h">Harada olduğun</span></span>${I(P.chev,'#6B7280',18)}</button></section>
+  <section class="card" style="padding:4px 16px"><p class="k" style="padding:12px 0 4px">Növbəti 2 həftə</p>${[['Yüngül həftə planla'],['Flexor Incline DB Curl əvəzi'],['Bel: +2 set']].map((x,i)=>`${i?'<div class="dv" style="margin-left:0"></div>':''}<div class="row"><span class="mid"><span class="h">${x[0]}</span></span><button class="chip" data-apply="${i}" style="color:#FF7A45">＋ Tətbiq et</button></div>`).join('')}</section>
+  <button class="btn" style="background:#8B7CF6;color:#fff" data-toast="Süni intellekt yol xəritəsi hazırlanır">${I(P.spark,'#fff',18)} AI yol xəritəsini al</button>
+  <section class="card" style="padding:4px 16px"><button class="row" data-open="roadmap"><span class="mid"><span class="h">Yol xəritən</span></span>${I(P.chev,'#6B7280',18)}</button><div class="dv" style="margin-left:0"></div><button class="row" data-open="share"><span class="mid"><span class="h">Paya nəyi paylaşır</span></span>${I(P.chev,'#6B7280',18)}</button></section><div style="height:70px"></div>`);
+ $$('[data-pane="hist"]').forEach(e=>e.innerHTML=`<section class="card" style="padding:4px 16px">${HIST.map((x,i)=>`${i?'<div class="dv" style="margin-left:0"></div>':''}<button class="row" data-open="past" data-d="${x[0]}"><span class="ic" style="font-size:12px;font-weight:700;color:#9AA1AE">${x[0].split(' ')[0]}</span><span class="mid"><span class="h">${x[1]}</span><span class="s">${x[0]}</span></span>${I(P.chev,'#6B7280',18)}</button>`).join('')}</section><div style="height:70px"></div>`);
+ const sb=$('#startbtn');sb.style.display=S.tab==='today'?'flex':'none';
+ sb.innerHTML=vv==='rest'?'Başla: gəzinti':I(P.play,'#1A0E08',16)+' Başla: Full body A'+(vv==='light'?' · yüngül':vv==='short'?' · qısa':'');
+ sb.style.background=vv==='rest'?'#4ADE80':'#FF7A45';
+}
+const SH={
+ why:()=>{const r=calc();return['Niyə '+r.sc+'?',`<div style="display:flex;justify-content:center">${ring(r.sc,ZC[r.z],120)}</div><div class="card"><p class="h" style="color:${ZC[r.z]}">${ZW[r.z]} → ${r.z==='light'?'Yüngül':r.z==='full'?'Tam':'Bərpa'}</p><p class="s">Əsasdakı eyni hazırlıq</p></div>`]},
+ week:()=>['Bu həftə','<div class="g3"><div class="tile"><p class="big">0/3</p><span class="s">məşq</span></div><div class="tile"><p class="big">0</p><span class="s">kq</span></div><div class="tile"><p class="big">4</p><span class="s">gün dincəlmə</span></div></div>'],
+ flare:()=>['Alovlanma günü',`<div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="r sb"><p class="h">Ağrı</p><p class="big" id="pv">${S.pain}/10</p></div><input type="range" min="0" max="10" value="${S.pain}" data-act="pain" data-pv="pv"></div><button class="btn" data-act="flare">${S.flare?'Alovlanma bitdi':'Bu gün alovlanma var'}</button>`],
+ menu:()=>['Məşq',`<div class="card" style="padding:4px 16px">${MENU.map((m,i)=>`${i?'<div class="dv"></div>':''}<button class="row" data-menu="${i}"><span class="ic">${I(P[m[1]],'#A3AAB8',18)}</span><span class="mid"><span class="h">${m[0]}</span></span>${I(P.chev,'#6B7280',18)}</button>`).join('')}</div><p class="up" style="margin:14px 4px 6px;font-size:12px;color:#9AA1AE">Daha çox</p><div class="card" style="padding:4px 16px"><button class="row" data-men="tcoach"><span class="mid"><span class="h">Məşq məşqçisi</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="dv" style="margin-left:0"></div><button class="row" data-men="mobil"><span class="mid"><span class="h">Mobillik yoxlaması</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="dv" style="margin-left:0"></div><button class="row" data-men="gloss"><span class="mid"><span class="h">Terminlər</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><div class="dv" style="margin-left:0"></div><button class="row" data-men="pedit"><span class="mid"><span class="h">Hərəkəti redaktə et</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>`],
+ focus:()=>['Çömbəlmə üstünlüklü','<div class="card"><p class="h">Bu gün ayaq önü və sinə önə çıxır</p></div>'],
+ easy:()=>['Asan gün · 2 səbəb','<div class="card" style="padding:4px 16px"><div class="row"><span class="mid"><span class="h">Bərpa adidən aşağı</span></span></div><div class="dv" style="margin-left:0"></div><div class="row"><span class="mid"><span class="h">Alovlanma riski yüksək</span></span></div></div><button class="btn" data-act="light">Yüngül et · 13% az</button>'],
+ eta:()=>{const V=VER[v()];const d=new Date(2026,11,21,8,47+V.m);return['Vaxt',`<div class="card" style="display:flex;flex-direction:column;gap:6px;align-items:center;padding:24px"><p class="big">~${V.m} dəq</p><p class="s">indi başlasan ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}-da bitir</p></div>`]},
+ all:()=>['Bütün hərəkətlər',`<div class="card" style="padding:4px 16px">${EX.map((x,i)=>`${i?'<div class="dv"></div>':''}<button class="ex" data-open="ex" data-i="${i}"><span class="num">${i+1}</span><span class="mid"><span class="h">${x[0]}</span><span class="s">${x[1]}</span></span></button>`).join('')}<div class="dv"></div><div class="ex" style="justify-content:center"><span class="s">+18 hərəkət (tətbiqdəki kimi)</span></div></div>`],
+ ex:(el)=>{const x=EX[+el.dataset.i]||EX[0];return[x[0],`<div class="g3"><div class="tile"><p class="big" style="font-size:20px">${x[1].split(' ')[0]}</p><span class="s">set</span></div><div class="tile"><p class="big" style="font-size:20px">${x[1].split('× ')[1]}</p><span class="s">təkrar</span></div><div class="tile"><p class="big" style="font-size:20px">${x[3].split(' ×')[0]}</p><span class="s">son çəki</span></div></div><div class="card r sb"><span class="h">${x[2]}</span><button class="chip" data-open="lib">Kitabxanada bax</button></div><div class="g2"><button class="btn" style="background:#1E2330;color:#F4F5F7" data-toast="Əvəz edildi">Əvəz et</button><button class="btn" style="background:#1E2330;color:#F4F5F7" data-toast="Hərəkət çıxarıldı (bu gün üçün)">Bu gün keç</button></div>`]},
+ muscle:(el)=>[el.dataset.m,`<div class="card r sb"><span class="h">Bu gün</span><span class="big">${(MUS.find(m=>m[0]===el.dataset.m)||[0,0])[1]} set</span></div>`],
+ anatbig:()=>['Əzələ xəritəsi',`<div class="anat"><figure><div style="aspect-ratio:564/1008">${BM.fig('F',DAYI)}</div><figcaption style="color:#C9CDD4">Ön</figcaption></figure><figure><div style="aspect-ratio:564/1008">${BM.fig('B',DAYI)}</div><figcaption style="color:#C9CDD4">Arxa</figcaption></figure></div><div class="chips" style="margin-top:12px">${MUS.map(m=>`<span class="chip">${m[0]} <b class="n" style="color:#FF7A45">${m[1]}</b></span>`).join('')}</div>`],
+ anat3d:()=>['3D model','<div class="card" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px"><span style="font-size:13px;color:#9AA1AE">Tətbiqdəki 3D görüntü burada açılır</span></div>'],
+ mypath:()=>['Mənim yolum','<div class="g2"><div class="tile"><p class="big">51</p><span class="s">aktiv gün</span></div><div class="tile"><p class="big">+23 kq</p><span class="s">Face Pulls</span></div></div>'],
+ lib:()=>['Hərəkət kitabxanası',`<div class="seg"><button class="on">Əzələ kartları</button><button data-toast="Bədən xəritəsi">Bədən xəritəsi</button></div><div class="card r"><span class="s" style="flex:1">Hərəkət, əzələ, avadanlıq axtar</span></div><div class="chips"><button class="chip" data-toast="Əzələ süzgəci">Əzələ ▾</button><button class="chip" data-toast="Avadanlıq süzgəci">Avadanlıq ▾</button><button class="chip" data-toast="Səviyyə süzgəci">Səviyyə ▾</button><button class="chip" data-toast="Kateqoriya süzgəci">Kateqoriya ▾</button></div><div class="card" style="padding:4px 16px">${['Alternate Hammer Curl','EZ Bar Curl','Goblet Squat'].map((x,i)=>`${i?'<div class="dv" style="margin-left:0"></div>':''}<button class="row" data-toast="${x}: video və əzələlər"><span class="mid"><span class="h">★ ${x}</span></span></button>`).join('')}</div>`],
+ prep:(el)=>[el.dataset.p,`<div class="card"><p class="h">${el.dataset.p}</p></div><button class="btn" data-toast="Başladı">Başla</button>`],
+ road:()=>['Harada olduğun','<div class="card" style="padding:4px 16px"><div class="row"><span class="mid"><span class="h">Planda qaldın</span></span>✓</div><div class="dv" style="margin-left:0"></div><div class="row"><span class="mid"><span class="h">Rope Straight-Arm Pulldown yüksəlir</span></span>✓</div></div>'],
+ roadmap:()=>['Yol xəritən','<div class="card"><p class="s">Tətbiqdəki kimi</p></div>'],
+ share:()=>['Paya nəyi paylaşır','<div class="card"><p class="s">Yalnız bu iPhone-da · Apple Intelligence</p></div>'],
+ past:(el)=>[el.dataset.d,'<div class="card"><p class="h">Full body A</p><p class="s">Setlər tətbiqdəki tarixçədən</p></div><button class="btn" data-toast="Bu məşq yenidən başladı">Təkrarla</button>'],
+};
+let curEl=null;function openS(n,el){const [t,b]=SH[n](el||curEl||document.body);$('#shT').textContent=t;$('#shB').innerHTML=b;$('#sh').classList.add('on');$('#ov').classList.add('on')}
+function closeS(){$('#sh').classList.remove('on');$('#ov').classList.remove('on')}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)}
+document.addEventListener('click',e=>{
+ const o=e.target.closest('[data-open]');if(o){curEl=o;openS(o.dataset.open,o);return}
+ const t=e.target.closest('[data-toast]');if(t){toast(t.dataset.toast);return}
+ const tb=e.target.closest('[data-tab]');if(tb){S.tab=tb.dataset.tab;render();scrollTo(0,0);return}
+ const tg=e.target.closest('[data-tabgo]');if(tg){S.tab=tg.dataset.tabgo;render();scrollTo(0,0);return}
+ const vr=e.target.closest('[data-ver]');if(vr){S.ver=vr.dataset.ver;S.short=false;render();return}
+ const sh=e.target.closest('[data-toggle="short"]');if(sh){S.short=!S.short;render();toast(S.short?'Qısa variant: 20 dəq':'Qısa variant bağlandı');return}
+ const ap=e.target.closest('[data-apply]');if(ap){ap.outerHTML='<span class="chip" style="color:#4ADE80">✓ Tətbiq olundu · geri al</span>';toast('Plana əlavə olundu');return}
+ const mn=e.target.closest('[data-menu]');if(mn){const m=MENU[+mn.dataset.menu][0];if(m==='Hərəkət kitabxanası')openS('lib');else if(m==='Mənim yolum')openS('mypath');else if(m==='Zal yol xəritəsi'){closeS();S.tab='prog';render()}else if(m==='Keçmiş məşqi aç'){closeS();S.tab='hist';render()}else toast(m);return}
+ if(e.target.closest('[data-close]')||e.target.id==='ov'){closeS();return}
+ const vt=e.target.closest('.vtabs button');if(vt){$$('.vtabs button').forEach(b=>b.classList.toggle('on',b===vt));$$('.v').forEach(s=>s.classList.toggle('on',s.id==='v'+vt.dataset.v));scrollTo(0,0)}});
+$('#startbtn').onclick=()=>toast(v()==='rest'?'Gəzinti başladı':'Məşq başladı');
+
+function doAct(a,g){if(a==='flare'){S.flare=!S.flare;render();closeS();toast(S.flare?'Alovlanma günü qeyd olundu':'Alovlanma bitdi')}else if(a==='light'){S.ver='light';S.short=false;render();closeS();toast('Yüngül seçildi · 13% az')}}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a&&a.tagName!=='INPUT'){e.stopImmediatePropagation();doAct(a.dataset.act,a.dataset.arg)}},true);
+document.addEventListener('input',e=>{const a=e.target.closest('[data-act="pain"]');if(a){S.pain=+a.value;const p=document.getElementById(a.dataset.pv);if(p)p.textContent=a.value+'/10';render()}});
+render();
+</script><script>window.__LINKS=[['[data-men]',function(el){return 'men:'+el.dataset.men}],['[data-open="ex"]','hereket'],['[data-open="why"]','kartlar:why'],['[data-open="menu"]','men:tools'],['[data-open="mypath"]','men:path'],['[data-open="lib"]','men:lib'],['[data-open="road"],[data-open="roadmap"]','men:road'],['[data-open="share"]','men:experts'],['button',function(){return 'live'},function(el){return /^\s*Başla/.test(el.textContent)}]];(function(){if(window.parent===window)return;var q=new URLSearchParams(location.search);
+function go(t){parent.postMessage({paya:t},'*')}
+function setup(){var v=q.get('v');if(v){var t=document.querySelector('.vtabs [data-v="'+v+'"]');if(t)t.click()}var vt=document.querySelector('.vtabs');if(vt)vt.style.display='none';
+ var o=q.get('open');if(o&&typeof openS==='function'){try{openS(o)}catch(e){}}
+ var p=q.get('page');if(p&&typeof S!=='undefined'){if(S.stack){S.stack=p==='hub'?['hub']:[p];window.__EXT=p!=='hub';render()}else if(S.page){S.page[S.v]=p;render()}}}
+setTimeout(setup,60);
+var MAP=window.__LINKS||[];
+document.addEventListener('click',function(e){for(var i=0;i<MAP.length;i++){var m=MAP[i];var el=e.target.closest(m[0]);if(el&&(!m[2]||m[2](el))){e.stopPropagation();e.preventDefault();go(typeof m[1]==='function'?m[1](el):m[1]);return}}},true);})();
+</script></body></html>
