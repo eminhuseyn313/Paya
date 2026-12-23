@@ -858,6 +858,7 @@ private struct LogSetPage: View {
     @State private var setSummary: SetCoachSummary?
     @State private var recognitionHint: ExerciseRecognizer.Hint?
     @State private var pendingFingerprint: [Double]?
+    @State private var hintsExpanded = false
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private var color: Color { Color(hex: wc.colorHex) }
@@ -954,6 +955,7 @@ private struct LogSetPage: View {
             detector.trustThreshold = DetectionTrust.threshold(for: id)
             detector.resetForExerciseChange()
             setSummary = nil
+            hintsExpanded = false
             wc.prBanner = nil   // a record belongs to the exercise it was set on
             prClearTask?.cancel()
         }
@@ -996,6 +998,13 @@ private struct LogSetPage: View {
             reps = v
             if crownTarget == .reps { crownProxy = Double(v) }
         }
+        .onChange(of: wc.showsWeightField, initial: true) { _, shows in
+            // Bodyweight / timed: no weight tile, so the Crown must not edit a hidden weight.
+            if !shows, crownTarget == .weight {
+                crownTarget = .reps
+                crownProxy = Double(reps)
+            }
+        }
     }
 
 
@@ -1024,59 +1033,109 @@ private struct LogSetPage: View {
         wc.setLabel.replacingOccurrences(of: "Set ", with: "").replacingOccurrences(of: " of ", with: "/")
     }
 
-    /// One line, one message: live cue, then the rep suggestion, then set + heart rate.
+    private enum HeaderMode { case cue, rep, suggestion, unsure, set }
+
+    /// Today's priority: live cue, live rep count, the watch's count, unsure count, then "Set 2/4".
+    private var headerMode: HeaderMode {
+        if detector.liveCue != nil { return .cue }
+        if detector.isInSet, detector.liveRepCount > 0 { return .rep }
+        if repSuggestion != nil { return .suggestion }
+        if !wc.isTimed, !detector.isInSet, detector.detectedReps != nil,
+           let r = detector.completedResult, r.confidence < 0.5 { return .unsure }
+        return .set
+    }
+
     @ViewBuilder
-    private var logHeader: some View {
-        if let cue = detector.liveCue {
-            Text(LiveSetCoach.text(for: cue))
-                .font(.pulse(size: 13, weight: .bold, design: .rounded))
-                .foregroundColor((cue == .tooFast || cue == .rangeShrinking || cue == .uneven) ? WatchPulse.warning : WatchPulse.positive)
-        } else if detector.isInSet, detector.liveRepCount > 0 {
+    private var headerLeft: some View {
+        switch headerMode {
+        case .cue:
+            if let cue = detector.liveCue {
+                Text(LiveSetCoach.text(for: cue))
+                    .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                    .foregroundColor((cue == .tooFast || cue == .rangeShrinking || cue == .uneven) ? WatchPulse.warning : WatchPulse.positive)
+            }
+        case .rep:
             Text("Rep \(detector.liveRepCount)")
                 .font(.pulse(size: 14, weight: .black, design: .rounded))
                 .foregroundColor(WatchPulse.positive)
                 .contentTransition(.numericText())
-        } else if let n = repSuggestion {
-            Button {
-                reps = n
-                if crownTarget == .reps { crownProxy = Double(n) }
-                WKInterfaceDevice.current().play(.click)
-            } label: {
-                Text("Watch saw \(n) · tap to use")
-                    .font(.pulse(size: 13, weight: .bold, design: .rounded))
-                    .foregroundColor(WatchPulse.positive)
+        case .suggestion:
+            if let n = repSuggestion {
+                Button {
+                    reps = n
+                    if crownTarget == .reps { crownProxy = Double(n) }
+                    WKInterfaceDevice.current().play(.click)
+                } label: {
+                    Text("Watch saw \(n) · tap to use")
+                        .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                        .foregroundColor(WatchPulse.positive)
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
-        } else if !wc.isTimed, !detector.isInSet, detector.detectedReps != nil,
-                  let r = detector.completedResult, r.confidence < 0.5 {
-            // Low confidence: say so in words (icon + text), the +/- stepper below is the one-tap fix.
-            HStack(spacing: 4) {
+        case .unsure:
+            // Low confidence: say so in words (icon + text); the reps tile below is the one-tap fix.
+            HStack(spacing: 3) {
                 Image(systemName: "questionmark.circle")
                 Text("Not sure of the count · check reps")
             }
             .font(.pulse(size: 13, weight: .bold, design: .rounded))
             .foregroundColor(WatchPulse.warning)
-        } else {
-            HStack(spacing: 4) {
-                Text("Set \(shortSetLabel)")
-                    .font(.pulse(size: 13, weight: .black, design: .rounded))
-                    .foregroundColor(color)
-                Image(systemName: "heart.fill")
-                    .font(.pulse(size: 13))
-                    .foregroundColor(hrZone(workout.heartRate, maxHR: wc.maxHR)?.color ?? WatchPulse.vitals)
-                Text(workout.heartRate.map(String.init) ?? "--")
-                    .font(.pulse(size: 13, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundColor(hrZone(workout.heartRate, maxHR: wc.maxHR)?.color ?? WatchPulse.textPrimary)
-            }
+        case .set:
+            Text("Set \(shortSetLabel)")
+                .font(.pulse(size: 13, weight: .black, design: .rounded))
+                .foregroundColor(color)
         }
+    }
+
+    /// Heart rate in its zone colour, always on the right of the top line.
+    private var heartLabel: some View {
+        let zone = hrZone(workout.heartRate, maxHR: wc.maxHR)
+        return HStack(spacing: 2) {
+            Image(systemName: "heart.fill")
+                .font(.pulse(size: 12))
+                .foregroundColor(zone?.color ?? WatchPulse.vitals)
+            Text(workout.heartRate.map(String.init) ?? "--")
+                .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundColor(zone?.color ?? WatchPulse.textPrimary)
+        }
+    }
+
+    /// Top line: one message on the left, heart rate on the right.
+    private var logHeader: some View {
+        HStack(spacing: 4) {
+            headerLeft
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Spacer(minLength: 2)
+            heartLabel
+                .fixedSize()
+        }
+    }
+
+    /// "Set 2/4 · Left side now · per hand · Superset · …" as one grey line.
+    /// The set number is left out when the top line already shows it.
+    private var hintLine: Text? {
+        var parts: [Text] = []
+        if headerMode != .set, !wc.setLabel.isEmpty { parts.append(Text("Set \(shortSetLabel)")) }
+        if let side = wc.sideNote, !side.isEmpty {
+            parts.append(Text(verbatim: side).bold().foregroundColor(color))
+        }
+        if let hint = wc.loadHint, !hint.isEmpty { parts.append(Text(verbatim: hint)) }
+        if let note = wc.supersetNote, !note.isEmpty { parts.append(Text(verbatim: note)) }
+        guard var line = parts.first else { return nil }
+        for part in parts.dropFirst() { line = line + Text(verbatim: " · ") + part }
+        return line
+    }
+
+    private var whyLine: String? {
+        guard let why = wc.suggestionReason, !why.isEmpty else { return nil }
+        return why
     }
 
     private var logContent: some View {
         VStack(spacing: 4) {
             logHeader
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
 
             Button { showExercisePicker = true } label: {
                 HStack(spacing: 4) {
@@ -1110,56 +1169,54 @@ private struct LogSetPage: View {
                 }
             }
 
-            if let why = wc.suggestionReason, !why.isEmpty {
-                Text(why)
-                    .font(.pulse(size: 13, weight: .medium, design: .rounded))
-                    .foregroundColor(WatchPulse.textTertiary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-            }
-            if let side = wc.sideNote {
-                Text(side)
-                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
-                    .foregroundColor(color)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            if let hint = wc.loadHint {
-                Text(hint)
-                    .font(.pulse(size: 13, weight: .medium, design: .rounded))
-                    .foregroundColor(WatchPulse.textTertiary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            if let note = wc.supersetNote {
-                Text(note)
-                    .font(.pulse(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(WatchPulse.textTertiary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+            // Side / load / superset hints and the "why this weight" line, one line each; tap to read in full.
+            if hintLine != nil || whyLine != nil {
+                Button { hintsExpanded.toggle() } label: {
+                    VStack(spacing: 1) {
+                        if let line = hintLine {
+                            line
+                                .font(.pulse(size: 13, weight: .medium, design: .rounded))
+                                .foregroundColor(WatchPulse.textTertiary)
+                                .lineLimit(hintsExpanded ? 4 : 1)
+                                .minimumScaleFactor(0.7)
+                        }
+                        if let why = whyLine {
+                            Text(why)
+                                .font(.pulse(size: 13, weight: .medium, design: .rounded))
+                                .foregroundColor(WatchPulse.textTertiary)
+                                .lineLimit(hintsExpanded ? 4 : 1)
+                                .minimumScaleFactor(0.7)
+                        }
+                    }
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.plain)
             }
 
-            if wc.showsWeightField {
-                StepperRow(
-                    value: fmt(weight),
-                    unit: unitLabel,
-                    isActive: crownTarget == .weight,
+            // Two tiles: tap one to give it the Crown; on the selected tile, tap its left half for − and right half for +.
+            HStack(spacing: 6) {
+                if wc.showsWeightField {
+                    ValueTile(
+                        value: fmt(weight),
+                        unit: unitLabel,
+                        isActive: crownTarget == .weight,
+                        tint: color,
+                        onSelect: { select(.weight) },
+                        onMinus: { weight = max(0, weight - weightButtonStep); crownProxy = weight; select(.weight) },
+                        onPlus: { weight = min(weightMax, weight + weightButtonStep); crownProxy = weight; select(.weight) }
+                    )
+                }
+                ValueTile(
+                    value: "\(reps)",
+                    unit: wc.isTimed ? String(localized: "sec") : String(localized: "reps"),
+                    isActive: crownTarget == .reps,
                     tint: color,
-                    onSelect: { select(.weight) },
-                    onMinus: { weight = max(0, weight - weightButtonStep); crownProxy = weight; select(.weight) },
-                    onPlus: { weight = min(weightMax, weight + weightButtonStep); crownProxy = weight; select(.weight) }
+                    onSelect: { select(.reps) },
+                    onMinus: { reps = max(1, reps - (wc.isTimed ? 5 : 1)); crownProxy = Double(reps); select(.reps) },
+                    onPlus: { reps = min(wc.isTimed ? 300 : 50, reps + (wc.isTimed ? 5 : 1)); crownProxy = Double(reps); select(.reps) }
                 )
             }
-
-            StepperRow(
-                value: "\(reps)",
-                unit: wc.isTimed ? String(localized: "sec") : String(localized: "reps"),
-                isActive: crownTarget == .reps,
-                tint: color,
-                onSelect: { select(.reps) },
-                onMinus: { reps = max(1, reps - (wc.isTimed ? 5 : 1)); crownProxy = Double(reps); select(.reps) },
-                onPlus: { reps = min(wc.isTimed ? 300 : 50, reps + (wc.isTimed ? 5 : 1)); crownProxy = Double(reps); select(.reps) }
-            )
 
             Button {
                 WKInterfaceDevice.current().play(.success)
@@ -1232,8 +1289,10 @@ private struct LogSetPage: View {
                 detector.consume()
             } label: {
                 Text(logButtonText)
-                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
-                    .frame(maxWidth: .infinity, minHeight: 32)
+                    .font(.pulse(size: 16, weight: .bold, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, minHeight: 38)
             }
             .buttonStyle(.borderedProminent)
             .tint((wc.justLoggedSet || wc.logState == .confirmed) ? WatchPulse.positive : color)
@@ -1262,7 +1321,10 @@ private struct LogSetPage: View {
     }
 }
 
-private struct StepperRow: View {
+/// One number tile (weight or reps). Not selected: a tap gives it the Crown.
+/// Selected: highlighted border, and the left / right half of the tile are − / + buttons
+/// (same steps as before) for anyone not using the Crown.
+private struct ValueTile: View {
     let value: String
     let unit: String
     let isActive: Bool
@@ -1272,44 +1334,62 @@ private struct StepperRow: View {
     let onPlus: () -> Void
 
     var body: some View {
-        HStack(spacing: 4) {
-            roundButton("minus", action: onMinus)
-            Button(action: onSelect) {
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(value)
-                        .font(.pulse(size: 24, weight: .bold, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundColor(isActive ? tint : WatchPulse.textPrimary)
-                        .minimumScaleFactor(0.6)
-                    Text(unit)
-                        .font(.pulse(size: 13, weight: .medium))
-                        .foregroundColor(WatchPulse.textTertiary)
-                }
-                .frame(maxWidth: .infinity, minHeight: 36)
-                .background(
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(isActive ? tint.opacity(0.14) : WatchPulse.surface)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(isActive ? tint.opacity(0.5) : .clear, lineWidth: 1.5)
-                )
+        ZStack {
+            RoundedRectangle(cornerRadius: 12)
+                .fill(isActive ? tint.opacity(0.14) : WatchPulse.surface)
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(isActive ? tint : Color.clear, lineWidth: 2)
+            VStack(spacing: 0) {
+                Text(verbatim: value)
+                    .font(.pulse(size: 26, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(isActive ? tint : WatchPulse.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                Text(verbatim: unit)
+                    .font(.pulse(size: 12, weight: .medium))
+                    .foregroundColor(WatchPulse.textTertiary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
-            .buttonStyle(.plain)
-            roundButton("plus", action: onPlus)
+            .padding(.horizontal, isActive ? 16 : 4)
+            if isActive {
+                HStack(spacing: 0) {
+                    stepButton("minus", alignment: .leading, action: onMinus)
+                    stepButton("plus", alignment: .trailing, action: onPlus)
+                }
+            } else {
+                Button(action: onSelect) {
+                    Color.clear.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 58)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(value + " " + unit)
+        .accessibilityAddTraits(isActive ? .isSelected : [])
+        .accessibilityAction { onSelect() }
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: onPlus()
+            case .decrement: onMinus()
+            @unknown default: break
+            }
         }
     }
 
-    private func roundButton(_ symbol: String, action: @escaping () -> Void) -> some View {
+    private func stepButton(_ symbol: String, alignment: Alignment, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.pulse(size: 13, weight: .bold))
-                .foregroundColor(WatchPulse.textPrimary)
-                .frame(width: 38, height: 36)
-                .background(RoundedRectangle(cornerRadius: 10).fill(WatchPulse.surfaceElevated))
+                .font(.pulse(size: 11, weight: .bold))
+                .foregroundColor(WatchPulse.textSecondary)
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(symbol == "plus" ? "Increase" : "Decrease")
+        .accessibilityLabel(symbol == "plus" ? String(localized: "Increase") : String(localized: "Decrease"))
     }
 }
 
@@ -1325,6 +1405,10 @@ struct RestingView: View {
     var usualSetSeconds: Double? = nil
     var preSetHR: Int? = nil
     var setSummary: SetCoachSummary? = nil
+    /// Same switch as RestReadyBanner: when the green "Ready" banner is on, the status line moves on.
+    @AppStorage("noopRestReadyBanner") private var bannerEnabled = true
+
+    private var bannerUp: Bool { bannerEnabled && hrReady }
 
     private var recovery: Int? {
         guard let peak = restStartPeak, let hr = heartRate, peak > hr else { return nil }
@@ -1355,7 +1439,8 @@ struct RestingView: View {
     private var status: (text: String, color: Color) {
         if let pr = wc.prBanner { return (String(localized: "🏆 New best · \(pr)"), WatchPulse.warning) }
         if remaining == 0, wc.restEndDate != nil { return (String(localized: "Rest done · go when ready"), WatchPulse.positive) }
-        if hrReady { return (String(localized: "HR settled · go when ready"), WatchPulse.positive) }
+        // The green banner, green timer and "Start Set" already say HR settled: say it once, not three times.
+        if hrReady, !bannerUp { return (String(localized: "HR settled · go when ready"), WatchPulse.positive) }
         // Sensor tips from heart rate and timers only (see RestAdvisor for the honest limits).
         let planned = wc.restTotalSeconds
         if planned > 0, let tip = RestAdvisor.advise(RestAdvisor.Input(
@@ -1363,51 +1448,87 @@ struct RestingView: View {
             plannedRest: planned,
             minRest: min(30, planned),
             hr: heartRate,
-            preSetHR: preSetHR,
+            preSetHR: bannerUp ? nil : preSetHR,
             peakHR: restStartPeak,
             dropSinceRestStart: recovery,
             maxHR: wc.maxHR,
-            isHRRecovered: hrReady,
+            isHRRecovered: bannerUp ? false : hrReady,
             setSeconds: setSeconds,
-            usualSetSeconds: usualSetSeconds)) {
+            usualSetSeconds: usualSetSeconds)), !(bannerUp && tip.id == "ready") {
             return (tip.text, tip.id == "hrHigh" ? WatchPulse.warning : WatchPulse.textPrimary)
         }
         if let line = wc.coachLine { return (String(localized: String.LocalizationValue(line)), WatchPulse.textPrimary) }
         return (String(localized: "Resting"), WatchPulse.textSecondary)
     }
 
+    private var timeText: String {
+        remaining >= 60 ? String(format: "%d:%02d", remaining / 60, remaining % 60) : "\(remaining)s"
+    }
+
+    /// "10/10 ✓ · 14 kg": the set just logged, short.
+    private func summaryText(_ s: SetCoachSummary) -> String {
+        var t = "\(s.actualReps)/\(s.targetReps)" + (s.metTarget ? " ✓" : "")
+        if let load = s.actualLoad { t += " · \(load) \(s.unit)" }
+        return t
+    }
+
     var body: some View {
-        VStack(spacing: 4) {
-            Text(remaining >= 60
-                 ? String(format: "%d:%02d", remaining / 60, remaining % 60)
-                 : "\(remaining)s")
-                .font(.pulse(size: 40, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .foregroundColor(hrReady ? WatchPulse.positive : WatchPulse.textPrimary)
-
-            ProgressView(value: min(1, max(0, progress)))
-                .tint(hrReady ? WatchPulse.positive : Color(hex: wc.colorHex))
-
-            HStack(spacing: 5) {
-                Image(systemName: "heart.fill")
-                    .font(.pulse(size: 13))
-                    .foregroundColor(WatchPulse.vitals)
-                Text(heartRate.map(String.init) ?? "--")
-                    .font(.pulse(size: 20, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                if let drop = recovery {
-                    Text("↓\(drop)")
-                        .font(.pulse(size: 14, weight: .bold, design: .rounded))
-                        .foregroundColor(WatchPulse.positive)
+        VStack(spacing: 3) {
+            // Top line: set result (or the exercise) left, heart rate and its drop right.
+            HStack(spacing: 4) {
+                Group {
+                    if let s = setSummary {
+                        Text(verbatim: summaryText(s))
+                            .foregroundColor(s.metTarget ? WatchPulse.positive : WatchPulse.warning)
+                    } else {
+                        Text(wc.exerciseName)
+                            .foregroundColor(WatchPulse.textPrimary)
+                    }
                 }
+                .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                Spacer(minLength: 2)
+                HStack(spacing: 2) {
+                    Image(systemName: "heart.fill")
+                        .font(.pulse(size: 12))
+                        .foregroundColor(WatchPulse.vitals)
+                    Text(heartRate.map(String.init) ?? "--")
+                        .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                    if let drop = recovery {
+                        Text("↓\(drop)")
+                            .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                            .foregroundColor(WatchPulse.positive)
+                    }
+                }
+                .fixedSize()
             }
 
-            if let b = MotionSetDetector.shared.restBreathing {
-                Text("Breathing ~\(b.perMinute)/min")
-                    .font(.pulse(size: 13, weight: .medium, design: .rounded))
-                    .foregroundColor(WatchPulse.textSecondary)
+            // Countdown ring: fills as rest passes, turns green when HR has settled.
+            ZStack {
+                Circle()
+                    .stroke(WatchPulse.surfaceElevated, lineWidth: 6)
+                Circle()
+                    .trim(from: 0, to: min(1, max(0, progress)))
+                    .stroke(hrReady ? WatchPulse.positive : Color(hex: wc.colorHex),
+                            style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .animation(.linear(duration: 1), value: progress)
+                Text(verbatim: timeText)
+                    .font(.pulse(size: 30, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(hrReady ? WatchPulse.positive : WatchPulse.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .padding(.horizontal, 12)
             }
+            .aspectRatio(1, contentMode: .fit)
+            .frame(maxHeight: 84)
+            .padding(3)
+            .accessibilityElement(children: .combine)
 
+            // One status line (record > rest done > HR settled > tip > coach > Resting).
             Text(verbatim: status.text)
                 .font(.pulse(size: 13, weight: .semibold, design: .rounded))
                 .foregroundColor(status.color)
@@ -1415,24 +1536,36 @@ struct RestingView: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
 
-            Text(wc.exerciseName)
-                .font(.pulse(size: 13, weight: .semibold, design: .rounded))
-                .foregroundColor(WatchPulse.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            if let b = MotionSetDetector.shared.restBreathing {
+                Text("Breathing ~\(b.perMinute)/min")
+                    .font(.pulse(size: 12, weight: .medium, design: .rounded))
+                    .foregroundColor(WatchPulse.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
 
-            Text(nextLine)
-                .font(.pulse(size: 13, weight: .medium, design: .rounded))
-                .foregroundColor(WatchPulse.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+            VStack(spacing: 0) {
+                Text(nextLine)
+                    .font(.pulse(size: 13, weight: .medium, design: .rounded))
+                    .foregroundColor(WatchPulse.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                if setSummary != nil {
+                    // The exercise moves here when the top line shows the set result.
+                    Text(wc.exerciseName)
+                        .font(.pulse(size: 12, weight: .medium, design: .rounded))
+                        .foregroundColor(WatchPulse.textTertiary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
 
             HStack(spacing: 6) {
                 Button {
                     WKInterfaceDevice.current().play(.click)
                     wc.extendRest(by: 30)
                 } label: {
-                    Text("+30s")
+                    Text("+0:30")
                         .font(.pulse(size: 14, weight: .bold, design: .rounded))
                         .frame(maxWidth: .infinity)
                 }
@@ -1444,6 +1577,8 @@ struct RestingView: View {
                 } label: {
                     Text(hrReady ? String(localized: "Start Set") : String(localized: "Skip"))
                         .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
