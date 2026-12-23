@@ -15,8 +15,10 @@ struct CrewRow: Codable, Identifiable, Hashable {
     var stake: String?
     var startsOn: String      // yyyy-MM-dd
     var endsOn: String
+    /// Read only (never written): tells which 30-day round this is.
+    var createdAt: Date? = nil
 
-    enum CodingKeys: String, CodingKey { case id, createdBy, stake, startsOn, endsOn }
+    enum CodingKeys: String, CodingKey { case id, createdBy, stake, startsOn, endsOn, createdAt }
 
     /// stake is always written (null when removed), so taking a stake off really clears it.
     func encode(to encoder: Encoder) throws {
@@ -383,6 +385,14 @@ final class CrewService {
         while let n = cal.date(byAdding: .day, value: 30, to: start), n <= today { start = n }
         guard let newEnd = cal.date(byAdding: .day, value: 30, to: start) else { return nil }
         return (CrewDay.key(start), CrewDay.key(newEnd))
+    }
+
+    /// 1 for the first 30 days, then 2, 3… as rounds restart by themselves (shown as "Round 2").
+    var round: Int {
+        guard let crew, let made = crew.createdAt, let s = CrewDay.date(crew.startsOn) else { return 1 }
+        let cal = Calendar.current
+        let days = cal.dateComponents([.day], from: cal.startOfDay(for: made), to: s).day ?? 0
+        return max(1, days / 30 + 1)
     }
 
     /// Days left in the duel (0 when over).
