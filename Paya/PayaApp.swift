@@ -27,6 +27,7 @@ struct PayaApp: App {
                         )
                     }
                 )
+                .noopLiftImportHandler()   // Noop D13: Hevy / Strong CSV shared to Paya (file URLs only)
                 .onOpenURL { url in
                     if CrewInviteInbox.receive(url) { return }   // backlog wave 1: paya://crew/join invite links
                     // Supabase auth callback: paya://auth/callback#access_token=...
