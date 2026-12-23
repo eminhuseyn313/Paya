@@ -433,6 +433,8 @@ struct TrainProgramPaneC: View {
             MesqPHDivider()
             MesqPHRow(title: Tr.t("Choose a Program")) { onTool(.chooseProgram) }
             MesqPHDivider()
+            MesqPHRow(title: NoopL10n.t("Import a program")) { onTool(.importProgram) }   // Noop D18
+            MesqPHDivider()
             MesqPHRow(title: Tr.t("Manage Training Days")) { onTool(.manageDays) }
             MesqPHDivider()
             MesqPHRow(title: Tr.t("Customize Exercises")) { onTool(.customize) }

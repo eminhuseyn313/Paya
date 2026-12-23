@@ -44,6 +44,7 @@ struct PulseTrainView: View {
     @State private var showSessionEditor = false
     @State private var showDaysManager = false
     @State private var showProgramPicker = false
+    @State private var showProgramImport = false   // Noop D18
     @State private var sessionDurationTicker: Int = 0
     @State private var showTrainingCoach = false
     @State private var coachProfile: PersonProfile? = nil
@@ -536,6 +537,9 @@ struct PulseTrainView: View {
             .sheet(isPresented: $showProgramPicker) {
                 ProgramTemplatePickerView(onInstalled: { vm?.reloadDays(context: modelContext) })
             }
+            .sheet(isPresented: $showProgramImport, onDismiss: { vm?.reloadDays(context: modelContext) }) {
+                ProgramImportView().padding(16).presentationDetents([.medium, .large])
+            }
             .sheet(isPresented: $showPlanSheet) {
                 if let vm = vm {
                     NavigationStack {
@@ -831,6 +835,7 @@ struct PulseTrainView: View {
     private func openTool(_ tool: TrainToolsSheet.Tool) {
         switch tool {
         case .chooseProgram: showProgramPicker = true
+        case .importProgram: showProgramImport = true
         case .manageDays: showDaysManager = true
         case .tidyDays: showTidyDays = true
         case .undoTidy:

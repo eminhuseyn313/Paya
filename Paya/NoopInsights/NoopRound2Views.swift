@@ -35,6 +35,7 @@ private struct NoopR2Ring: View {
 struct LearningRingModifier: ViewModifier {
     let types: [BiometricType]
     let size: CGFloat
+    var toggleOnTap: Bool = true
     @State private var days = LearningProgress.fullDays
     @State private var showText = false
 
@@ -47,7 +48,7 @@ struct LearningRingModifier: ViewModifier {
                 content
             }
             .contentShape(Circle())
-            .onTapGesture { withAnimation(Pulse.Motion.micro) { showText.toggle() } }
+            .simultaneousGesture(TapGesture().onEnded { if toggleOnTap { withAnimation(Pulse.Motion.micro) { showText.toggle() } } })   // simultaneous: a parent Button keeps its tap
             if showText || days < LearningProgress.fullDays {
                 Text(days >= LearningProgress.fullDays ? NoopL10n.t("Reliable")
                      : NoopL10n.f("Learning · %d/14 days", days))
@@ -61,8 +62,8 @@ struct LearningRingModifier: ViewModifier {
 
 extension View {
     /// Usage: `ReadinessRing(...).noopLearningRing([.hrv, .restingHR, .sleepHours], size: 120)`
-    func noopLearningRing(_ types: [BiometricType], size: CGFloat) -> some View {
-        modifier(LearningRingModifier(types: types, size: size))
+    func noopLearningRing(_ types: [BiometricType], size: CGFloat, toggleOnTap: Bool = true) -> some View {
+        modifier(LearningRingModifier(types: types, size: size, toggleOnTap: toggleOnTap))
     }
 }
 

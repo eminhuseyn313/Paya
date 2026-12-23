@@ -104,6 +104,7 @@ final class StressBreathNudge {
     static let shared = StressBreathNudge()
     static let category = "PAYA_BREATH_NUDGE"
     static let enabledKey = "noopBreathNudge"     // off by default
+    static let openBreathe = Notification.Name("paya.openBreathe")
 
     private let store = HKHealthStore()
     private var query: HKObserverQuery?

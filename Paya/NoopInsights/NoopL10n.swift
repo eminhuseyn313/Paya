@@ -109,6 +109,7 @@ enum NoopL10n {
         "No WHOOP days found in this file": ("Bu faylda WHOOP günü tapılmadı", "Bu dosyada WHOOP günü bulunamadı", "В файле нет дней WHOOP"),
         "%d days imported": ("%d gün gətirildi", "%d gün aktarıldı", "Импортировано дней: %d"),
         "Import a program": ("Proqram gətir", "Program içe aktar", "Импорт программы"),
+        "From a spreadsheet": ("Cədvəldən", "Tablodan", "Из таблицы"),
         "%d days added": ("%d gün əlavə olundu", "%d gün eklendi", "Добавлено дней: %d"),
         "Choose CSV file": ("CSV faylını seç", "CSV dosyası seç", "Выбрать CSV-файл"),
         "Get the template": ("Şablonu al", "Şablonu al", "Получить шаблон"),

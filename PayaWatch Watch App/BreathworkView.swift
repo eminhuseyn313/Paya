@@ -100,6 +100,9 @@ struct BreathworkView: View {
             }
             .pickerStyle(.wheel)
             .frame(height: 40)
+
+            StressNudgeToggle()   // Noop D12, off by default
+                .padding(.top, 4)
         }
         .padding(.top, 8)
     }
@@ -196,6 +199,8 @@ struct BreathworkView: View {
             if let calm = calmResult {
                 BreathCalmCard(result: calm)
             }
+
+            BreathHRVResult(preHRV: preHRV, postHRV: postHRV, calm: nil)   // Noop D11
 
             if let pre = preHRV, let post = postHRV {
                 VStack(spacing: 4) {

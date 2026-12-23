@@ -53,6 +53,7 @@ struct ContentView: View {
         }
         .background(WatchPulse.canvas)
         .overlay { if let msg = wc.flareAlertBanner { FlareAlertView(message: msg) } }
+        .onReceive(NotificationCenter.default.publisher(for: StressBreathNudge.openBreathe)) { _ in selectedPage = 6 }   // Noop D12 "Now"
         .onChange(of: wc.flareAlertBanner) { _, msg in
             if msg != nil { WKInterfaceDevice.current().play(.notification) }
         }
@@ -913,6 +914,7 @@ private struct LogSetPage: View {
                             setSeconds: workout.lastSetSeconds, usualSetSeconds: workout.usualSetSeconds,
                             preSetHR: workout.lastPreSetHR,
                             setSummary: setSummary)
+                        .overlay(alignment: .top) { RestReadyBanner(isReady: hrCued) }   // Noop D9
                 }
             } else {
                 logContent

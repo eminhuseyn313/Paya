@@ -42,6 +42,7 @@ struct ReadinessDetailView: View {
                         }
                         .pickerStyle(.segmented).frame(minHeight: 44)
                         hrvChart
+                        ReadinessBandsCard()   // Noop D2: each signal against your normal band
 
                         // The story notes come from recovery signals only; with a rest or easy call they would
                         // contradict it ("normal training day"), so they show only when the call is training.

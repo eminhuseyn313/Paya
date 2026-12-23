@@ -153,9 +153,11 @@ struct PulseDashboardView: View {
                         // Hero card: Hazırlıq · seriya · Mərhələ, switch, body, legend, signal, five rings.
                         HomeBodyHero(top: AnyView(heroTopRow), footer: AnyView(homeRings))
                         IllnessWatchCard()
+                        ReadinessLoadRing(readiness: hasReadiness ? readinessScore : nil)   // Noop D8
                         primaryAction
                         HomeWeekCard(days: weekDayStatuses, done: weekDoneCount, planned: weekPlannedCount,
                                      weeklyStreak: weeklyStreak, lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true })
+                        WeekReviewCard()   // Noop D16
                         AdaptiveLevelUpCard(profile: adaptiveProfile) { adaptiveTick += 1 }
                         CrewHomeCard()   // backlog wave 1: Gym Duo (3A duel for 2, 3B board for 3-6)
                         homeTiles
@@ -1268,6 +1270,7 @@ extension PulseDashboardView {
                             .foregroundColor(Pulse.textPrimary)
                     }
                     .frame(width: 40, height: 40)
+                    .noopLearningRing([.hrv, .restingHR, .sleepHours], size: 40, toggleOnTap: false)   // Noop D1
                     Text(verbatim: appState.todayState.scoreWord)
                         .font(.pulse(size: 15, weight: .bold)).foregroundColor(tint).lineLimit(1)
                 }

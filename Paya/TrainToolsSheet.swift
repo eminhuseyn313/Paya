@@ -3,7 +3,7 @@ import SwiftUI
 /// "Workout tools": everything that used to hide in a 12-item menu, in three groups.
 /// Session-only actions (flare day, discard) are NOT here; they live in the live workout screen.
 struct TrainToolsSheet: View {
-    enum Tool { case chooseProgram, manageDays, tidyDays, undoTidy, library, customize, logPast, journey, checkup, roadmap }
+    enum Tool { case chooseProgram, importProgram, manageDays, tidyDays, undoTidy, library, customize, logPast, journey, checkup, roadmap }
 
     @Environment(\.dismiss) private var dismiss
     let sessionActive: Bool
@@ -15,6 +15,7 @@ struct TrainToolsSheet: View {
             List {
                 Section(Tr.t("Program")) {
                     row(.chooseProgram, "list.clipboard", Tr.t("Choose a Program"), sub: Tr.t("Pick a ready-made plan"), locked: true)
+                    row(.importProgram, "tablecells", NoopL10n.t("Import a program"), sub: NoopL10n.t("From a spreadsheet"), locked: true)   // Noop D18
                     row(.manageDays, "calendar.badge.plus", Tr.t("Manage Training Days"), sub: Tr.t("Choose which days you train"), locked: true)
                     row(.tidyDays, "sparkles", Tr.t("Tidy my days"), sub: Tr.t("Clean up days: remove the empty ones"), locked: true)
                     if hasUndoTidy { row(.undoTidy, "arrow.uturn.backward", Tr.t("Undo tidy"), sub: Tr.t("Bring back the days you removed"), locked: true) }

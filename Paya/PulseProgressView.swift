@@ -1271,6 +1271,7 @@ struct PulseProgressView: View {
     private var insightsPane: some View {
         paneHeader("Patterns", "What Paya noticed in your data (hints, not proof)")
         GymBrainSummaryCard(sessionCount: viewModel.allSessions.count)
+        MetricExplorerView()   // Noop D15: pick a signal, see its trend
         CorrelationInsightsCard()
     }
 }

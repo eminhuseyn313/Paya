@@ -703,6 +703,7 @@ struct DataSettingsPage: View {
     @State private var showImporter = false
     @State private var restoreMessage: String?
     @State private var showNutritionImport = false
+    @State private var showDataImportHub = false   // Noop D14
     @State private var showClearConfirm = false
     @State private var showAPIKeyField = false
     @State private var apiKeyInput = ""
@@ -731,6 +732,8 @@ struct DataSettingsPage: View {
                 }
                 STile(icon: "arrow.up.doc.fill", tint: Pulse.ai, title: Tr.t("Restore from Backup")) { showImporter = true }
                 STile(icon: "tray.and.arrow.down.fill", tint: Pulse.nutrition, title: Tr.t("Import food log from CSV")) { showNutritionImport = true }
+                STile(icon: "square.and.arrow.down.on.square", tint: Pulse.recovery, title: NoopL10n.t("Bring your data")) { showDataImportHub = true }   // Noop D14
+                SCard { BaselineResetRow() }   // Noop D17
                 SCard { CloudSyncSettingsRow() }
             }
 
@@ -780,6 +783,7 @@ struct DataSettingsPage: View {
         .sheet(isPresented: $showCSV) { CSVExportSheet(csv: exportedCSV) }
         .sheet(isPresented: $showDoctorReport) { DoctorReportView() }
         .sheet(isPresented: $showNutritionImport) { NutritionImportView() }
+        .sheet(isPresented: $showDataImportHub) { NavigationStack { DataImportHubView() } }
         .fileExporter(isPresented: $showExporter, document: backupFile, contentType: .json,
                       defaultFilename: "Paya-Backup-\(Date().formatted(.iso8601.year().month().day()))") { _ in }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
