@@ -1,0 +1,411 @@
+<!DOCTYPE html><html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paya · növbəti 6 ekran</title><meta name="claude:search" content="Phone and watch mock-ups for a fitness app, dark style, two options per screen to pick from: watch set and rest screens, a gym roadmap sheet, a muscle detail sheet, a learned-rules settings screen, a profile page and a training load card.">
+<style>
+:root{--bg:#0B0E14;--s1:#151922;--s2:#1E2330;--line:rgba(255,255,255,.06);--tx:#F4F5F7;--tx2:#9AA1AE;--tx3:#6B7280;--acc:#FF7A45;--good:#4ADE80;--warn:#FBBF24;--bad:#F87171;--sleep:#A594F9;--food:#F5B544;--health:#2DD4BF;--blue:#60A5FA}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
+html,body{background:#000;color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+#app{max-width:430px;margin:0 auto;min-height:100dvh;background:var(--bg);position:relative}
+.vtabs{position:sticky;top:0;z-index:8;display:flex;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;background:rgba(11,14,20,.92);backdrop-filter:blur(14px)}
+.vtabs button{flex:1;height:32px;border-radius:16px;background:var(--s1);color:var(--tx2);font-size:13px;font-weight:650}
+.vtabs button.on{background:var(--acc);color:#1A0E08}
+.v{display:none;flex-direction:column;gap:14px;padding:8px 16px 120px}.v.on{display:flex}
+.n{font-variant-numeric:tabular-nums;font-weight:700}
+.t1{font-size:28px;line-height:34px;font-weight:750;letter-spacing:-.4px}
+.h{font-size:16px;line-height:21px;font-weight:620}
+.s{font-size:13px;line-height:17px;color:var(--tx2)}
+.k{font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+.big{font-size:26px;line-height:30px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.card{background:var(--s1);border-radius:22px;padding:16px}
+.r{display:flex;align-items:center;gap:12px}.sb{justify-content:space-between}
+.ib{width:40px;height:40px;border-radius:20px;background:var(--s1);display:flex;align-items:center;justify-content:center;font-size:17px;position:relative;flex:none}
+.dot{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:4px;background:var(--acc)}
+.av{width:44px;height:44px;border-radius:22px;background:linear-gradient(135deg,#3B3F6B,#2A2E45);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:14px;background:var(--s2);font-size:13px;font-weight:620;color:var(--tx2);white-space:nowrap}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:18px;background:var(--acc);color:#1A0E08;font-size:17px;font-weight:700;width:100%}
+.btn.green{background:var(--good)}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px}
+.ic{width:38px;height:38px;border-radius:12px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.chev{color:var(--tx3);font-size:20px}
+.dv{height:1px;background:var(--line);margin-left:50px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{background:var(--s1);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px;min-height:104px}
+.q{background:var(--s1);border-radius:18px;height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:620}
+.q span{font-size:22px}
+.week{display:flex;justify-content:space-between}
+.wd{display:flex;flex-direction:column;align-items:center;gap:6px;width:36px}
+.wd i{width:30px;height:30px;border-radius:15px;border:2px solid #2A303C;display:block}
+.wd.today i{border-color:var(--acc)}
+.ring{position:relative;flex:none}.ring .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bar{height:6px;border-radius:3px;background:#252B37;overflow:hidden}.bar i{display:block;height:100%}
+.sec{font-size:20px;font-weight:700;letter-spacing:-.2px;margin-top:6px}
+.tl{display:flex;gap:12px}.tl .rail{width:2px;background:var(--s2);margin:0 0 0 18px;border-radius:1px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}.ov.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:430px;max-height:88dvh;overflow:auto;background:#11141B;border-radius:26px 26px 0 0;transform:translate(-50%,105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:21;padding:8px 16px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column;gap:12px}
+.sheet{visibility:hidden}.sheet.on{transform:translate(-50%,0);visibility:visible}
+.grab{width:36px;height:5px;border-radius:3px;background:#3A4150;margin:2px auto 4px}
+.shh{display:flex;align-items:center;justify-content:space-between;min-height:40px}
+.close{color:var(--acc);font-weight:650}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translateX(-50%);background:#2A303C;padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;z-index:30;pointer-events:none;white-space:nowrap}.toast.on{opacity:1}
+input[type=range]{width:100%;accent-color:var(--acc)}
+
+.seg{display:flex;background:var(--s1);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;height:34px;border-radius:10px;font-size:14px;font-weight:620;color:var(--tx2);text-align:center}
+.seg button.on{background:var(--s2);color:var(--tx)}
+.pane{display:none;flex-direction:column;gap:14px}.pane.on{display:flex}
+.anat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.anat figure{margin:0;background:#ECEAE6;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;align-items:center;position:relative}
+.anat img{width:100%;height:auto;display:block}
+.anat .ph{width:100%;aspect-ratio:282/504;display:flex;align-items:center;justify-content:center;text-align:center;color:#8A8F99;font-size:12px;font-weight:600;border:2px dashed #C9C6C0;border-radius:18px;box-sizing:border-box;background:#ECEAE6}
+.anat figcaption{position:absolute;bottom:8px;left:10px;font-size:12px;font-weight:700;color:#5B5F66}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;background:var(--s2);font-size:13px;font-weight:620;color:var(--tx)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ex{display:flex;align-items:center;gap:12px;width:100%;min-height:58px}
+.num{width:28px;height:28px;border-radius:14px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--tx2);flex:none}
+.wk{display:flex;justify-content:space-between}
+.wk .d{display:flex;flex-direction:column;align-items:center;gap:5px;width:40px}
+.wk .d b{width:34px;height:34px;border-radius:17px;border:2px solid #2A303C;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--tx2)}
+.wk .d.today b{border-color:var(--acc);color:var(--tx)}
+.stickyb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);width:calc(100% - 32px);max-width:398px;z-index:9}
+
+.vtabs{flex-wrap:wrap}.vtabs button{flex:1 1 30%;padding:0 6px}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:390px;z-index:6;padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);background:rgba(11,14,20,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.mchip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;background:var(--s1);font-size:14px;font-weight:620;color:var(--tx)}
+.tl{position:relative;padding-left:58px;display:flex;flex-direction:column}
+.tl:before{content:"";position:absolute;left:46px;top:6px;bottom:6px;width:2px;background:#232935;border-radius:2px}
+.tlr{position:relative;display:flex;align-items:center;gap:10px;min-height:56px}
+.tlt{position:absolute;left:-58px;width:40px;text-align:right;font-size:12px;color:var(--tx2);font-variant-numeric:tabular-nums}
+.tld{position:absolute;left:-16px;width:10px;height:10px;border-radius:5px;background:#F5B544;border:2px solid var(--bg)}
+.thumb{width:44px;height:44px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:750;font-size:17px;color:#1A0E08}
+.ghost{border:1.5px dashed #2E3A52;background:transparent}
+.slider{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:4px;background:#232935;outline:none}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:14px;background:#F4F5F7;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.tog{width:48px;height:28px;border-radius:14px;background:#2E3A52;position:relative;flex:none}.tog:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#F4F5F7;transition:left .2s}.tog.on{background:#4ADE80}.tog.on:after{left:23px}
+.stg{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+textarea{width:100%;min-height:110px;background:#1E2330;border:0;border-radius:14px;color:#F4F5F7;font:inherit;font-size:16px;padding:12px;resize:none;outline:none}
+.vtabs{flex-wrap:wrap}.vtabs button{flex:1 1 30%;padding:0 6px}
+
+.glow{filter:drop-shadow(0 0 10px var(--g,rgba(255,255,255,.15)))}
+.pill{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:22px;background:var(--s1);font-size:14px;font-weight:650;flex:1;justify-content:center}
+.hero{border-radius:26px;padding:20px 18px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden}
+.up{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--tx2);font-weight:650}
+.tabs4{display:flex;gap:6px;overflow-x:auto}.tabs4 button{flex:1;height:38px;border-radius:19px;background:var(--s1);color:var(--tx2);font-size:14px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:6px}.tabs4 button.on{background:#F4F5F7;color:#0B0E14}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cal i{aspect-ratio:1;border-radius:7px;background:#1A1F2A;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#6B7280}
+.cal i.on{background:linear-gradient(135deg,#FF9A5A,#FF6A3D);color:#1A0E08;font-weight:700}.cal i.td{outline:2px solid #F4F5F7;outline-offset:-2px;color:#F4F5F7}
+.hm{display:grid;grid-template-columns:repeat(13,1fr);gap:3px}.hm i{height:13px;border-radius:3px;background:#1A1F2A;display:block}
+.anat2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.anat2 img{width:100%;border-radius:16px;display:block}.ph{aspect-ratio:3/5;border-radius:16px;border:1.5px dashed #2E3A52;display:flex;align-items:center;justify-content:center;text-align:center;color:#6B7280;font-size:13px}
+.seg2{display:flex;background:#11141B;border-radius:12px;padding:3px;gap:3px}.seg2 button{flex:1;height:30px;border-radius:9px;font-size:13px;font-weight:650;color:var(--tx2)}.seg2 button.on{background:var(--s2);color:var(--tx)}
+
+/* Paya system: one look across screens (21 Dec consistency pass) */
+.up{text-transform:none!important;letter-spacing:0!important;font-size:13px!important}
+.seg{background:var(--s1);border-radius:16px;padding:4px;gap:4px}
+.seg button{height:44px;border-radius:12px;font-size:14px;font-weight:650}
+.seg button.on{background:#F4F5F7;color:#0B0E14}
+.tabs4{background:var(--s1);border-radius:16px;padding:4px;gap:4px}
+.tabs4 button{height:44px;border-radius:12px;background:transparent}
+.tabs4 button.on{background:#F4F5F7;color:#0B0E14}
+
+.k{text-transform:none!important;letter-spacing:0!important}
+.bkw{position:relative;display:block;border-radius:16px;overflow:hidden}.bkw img{width:100%;display:block}.bkw i{position:absolute;width:20%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:multiply}
+
+/* history / records / body panes */
+.tabs4.t7{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabs4.t7 button{flex:none;padding:0 14px;min-width:0}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.cw{font-size:12px;color:var(--tx2);text-align:center;padding-bottom:4px}
+.cday{height:44px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:14px;font-weight:600}
+.cday:disabled{color:var(--tx2);cursor:default}.cday i{display:flex;gap:2px;height:6px}.cday i b{width:6px;height:6px;border-radius:50%;display:block}
+.cday.td{box-shadow:inset 0 0 0 1.5px #FF7A45}.cday.sel{background:var(--s2)}
+.lgd{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--tx2)}.lgd b{width:8px;height:8px;border-radius:50%;display:block}
+.hrow{display:flex;align-items:center;gap:12px;min-height:56px;flex:1;min-width:0;text-align:left}.hrow .mid{min-width:0}.hrow .h{white-space:normal}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:block}
+.tagf{font-size:11px;font-weight:700;color:#2DD4BF;background:#2DD4BF1F;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.tagb2{font-size:11px;font-weight:800;color:#FF7A45;background:#FF7A451F;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}.heat i{aspect-ratio:1;border-radius:3px;display:block}
+.prw{display:grid;grid-template-columns:1fr 1fr;gap:8px}.prt{background:var(--s2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px;text-align:left;min-height:96px}.prt b{font-size:24px;font-weight:750}.prt small{font-size:13px;color:var(--tx2)}
+.tl{display:flex;gap:12px;align-items:center;min-height:44px}.tl>i{width:10px;height:10px;border-radius:50%;flex:none}
+.bcar{display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.bcc{scroll-snap-align:start;background:var(--s2);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px;text-align:left;border:1.5px solid transparent;min-height:110px}.bcc b{font-size:24px;font-weight:750}
+.cdot{width:8px;height:8px;border-radius:50%;background:#2E3442;min-width:8px;padding:0;position:relative}.cdot::after{content:"";position:absolute;inset:-18px}.cdot.on{background:#F4F5F7}
+.stp{display:flex;align-items:center;gap:6px;flex:1;justify-content:center;background:var(--s2);border-radius:14px;height:44px}.stp button{width:40px;height:44px;font-size:20px;color:#FF7A45}.stp b{min-width:40px;text-align:center;font-size:16px}
+.pill2{height:44px;border-radius:14px;background:var(--s2);font-weight:650;font-size:14px}
+.chips2{display:flex;flex-wrap:wrap;gap:8px}.ch{height:44px;padding:0 14px;border-radius:22px;background:var(--s2);font-size:14px;font-weight:650;color:var(--tx2)}.ch.on{background:#F4F5F7;color:#0B0E14}
+.tg{width:52px;height:32px;border-radius:16px;background:#2E3442;position:relative;flex:none}.tg i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#F4F5F7;transition:left .15s}.tg.on{background:#4ADE80}.tg.on i{left:23px}
+#sh textarea,#sh input{width:100%;background:#1E2330;border:0;border-radius:14px;color:#F4F5F7;font:inherit;font-size:16px;padding:12px;outline:none}#sh textarea{min-height:88px;resize:none}
+.mapph{height:140px;border-radius:18px;background:var(--s2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.shc{border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:6px;max-height:420px;margin:0 auto;width:100%;max-width:280px}
+.exd summary{list-style:none;cursor:pointer}.exd summary::-webkit-details-marker{display:none}
+.g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.vb{height:80px;width:100%;border-radius:8px;background:var(--s2);display:flex;align-items:flex-end;overflow:hidden}.vb i{width:100%;background:#2DD4BF;display:block}
+.phc{aspect-ratio:3/4;border-radius:16px;background:var(--s2);display:flex;align-items:flex-end;padding:10px;font-size:13px;color:var(--tx2)}
+svg{flex-shrink:0}
+.close{min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:flex-end}
+
+.vtabs{overflow-x:auto}.vtabs button{flex:none;padding:0 12px;white-space:nowrap}
+.opt{display:flex;align-items:center;gap:10px;margin-top:10px}.tag{width:28px;height:28px;border-radius:14px;background:var(--acc);color:#1A0E08;font-weight:800;display:flex;align-items:center;justify-content:center}
+.keep{font-size:12px;color:var(--tx3)}
+.row2{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}.arrow{color:var(--tx3);font-size:22px}
+.watch{width:178px;height:216px;border-radius:44px;background:#2a2d33;padding:10px}.ws{width:100%;height:100%;border-radius:34px;background:#000;padding:12px 12px 8px;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.wtop{display:flex;justify-content:space-between;font-size:11px}.wcue{color:var(--good);font-weight:650}.wsum{color:var(--good);font-weight:650}.whr{color:#F87171}.whr em{color:var(--good);font-style:normal}
+.wex{font-size:13px;font-weight:700}.wsub{font-size:10px;color:var(--tx2);margin-top:-4px}
+.wtiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wt{background:#1c1f25;border-radius:12px;padding:6px;text-align:center;border:1.5px solid transparent}.wt.on{border-color:#60A5FA}.wt b{display:block;font-size:22px}.wt i{font-style:normal;font-size:10px;color:var(--tx2)}
+.wtiles.sm .wt b{font-size:16px}
+.wbtn{background:#60A5FA;color:#00131F;border-radius:20px;text-align:center;font-weight:700;padding:8px;font-size:13px}
+.wdots{text-align:center;font-size:10px;color:var(--tx3)}
+.wring{position:relative;width:96px;height:96px;margin:0 auto}.wring svg{width:96px;height:96px}.wring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.wring b{font-size:22px}.wring i{font-size:8px;color:var(--tx2);font-style:normal}
+.rbg{fill:none;stroke:#252B37;stroke-width:6}.rfg{fill:none;stroke:#60A5FA;stroke-width:6;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}.rfg.g{stroke:var(--good)}
+.wnext{font-size:11px;color:var(--tx2);text-align:center}
+.wbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}.wbtns span{background:#1c1f25;border-radius:16px;text-align:center;padding:7px;font-size:12px;font-weight:650}.wbtns .go{background:#60A5FA;color:#00131F}.wbtns .go.g{background:var(--good);color:#002210}
+.wbar{height:5px;border-radius:3px;background:#252B37}.wbar i{display:block;height:100%;border-radius:3px;background:#60A5FA}
+.wtime{font-size:30px;font-weight:750;line-height:32px}.wtime em{font-size:12px;color:var(--good);font-style:normal}.wtime.g{color:var(--good)}
+.wready{background:var(--good);color:#002210;border-radius:10px;font-size:10px;font-weight:700;padding:4px 6px;text-align:center}
+.ph{background:var(--bg);border:1px solid var(--line);border-radius:30px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sh{display:flex;justify-content:space-between;align-items:center}.close{color:var(--acc);font-weight:650}
+.list{padding:2px 14px}.li{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}.li:last-child{border:0}
+.pill.o{background:var(--acc);color:#1A0E08}.pill.g{background:rgba(74,222,128,.15);color:var(--good)}
+.pad{margin-top:4px}.c{text-align:center;align-items:center}.card.c{display:flex;flex-direction:column;gap:4px}
+.chip.g{background:rgba(74,222,128,.12);color:var(--good)}.chip.on{background:var(--acc);color:#1A0E08}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.st{background:var(--s1);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;gap:2px}.st b{font-size:15px}.st i{font-style:normal;font-size:12px;color:var(--tx2)}.st.on{outline:2px solid var(--acc)}
+.btn.sec{background:var(--s2);color:var(--tx);height:46px;font-size:15px}.btn.sm{height:40px;font-size:14px}
+.road{background:var(--s1);border-radius:22px;padding:12px}.road svg{width:100%;height:70px}.rd{fill:none;stroke:#3A4150;stroke-width:4;stroke-dasharray:2 8;stroke-linecap:round}.road circle{fill:#3A4150}.road .you{fill:var(--acc)}.rl{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2)}
+.cb{width:24px;height:24px;border-radius:12px;border:2px solid var(--tx3);display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}.cb.on{background:var(--good);border-color:var(--good);color:#002210}
+.tile.c{align-items:center;text-align:center;min-height:0}.tile.sm{min-height:0;padding:10px}
+.body{position:relative;min-height:470px;justify-content:flex-end}.bodyimg{position:absolute;top:30px;left:0;right:0;text-align:center;font-size:150px;opacity:.25}
+.sheet2{background:#11141B;border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:12px;position:relative}
+.rng,.band{position:relative;height:8px;border-radius:4px;background:#252B37;width:100%}.rng i,.band i.ok{position:absolute;top:0;bottom:0;background:rgba(74,222,128,.35);border-radius:4px}.rng b,.band b{position:absolute;top:-3px;width:4px;height:14px;border-radius:2px;background:var(--good)}
+.band i.fill{position:absolute;top:0;bottom:0;left:0;background:#60A5FA;border-radius:4px}.bandrow{display:flex;flex-direction:column;gap:6px}
+.xs{font-size:11px}.g8{gap:8px}.g12{gap:12px}
+svg.ring{width:44px;height:44px}svg.ring.lg{width:84px;height:84px}
+.tg{width:44px;height:26px;border-radius:13px;background:#3A4150;position:relative;flex:none}.tg:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:10px;background:#fff}.tg.on{background:var(--good)}.tg.on:after{left:21px}
+.danger{color:var(--bad);text-align:center;font-weight:650;padding:8px}
+.t2{font-size:22px;font-weight:750}
+.stp{font-size:13px;color:var(--tx2);white-space:nowrap}.seg3{display:flex;background:var(--s2);border-radius:10px;padding:2px;font-size:13px}.seg3 b,.seg3 i{padding:4px 10px;border-radius:8px;font-style:normal}.seg3 b{background:#F4F5F7;color:#0B0E14}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.days span{display:flex;flex-direction:column;align-items:center;gap:4px}.days i{font-style:normal;font-size:11px;color:var(--tx2)}.days b{width:36px;height:36px;border-radius:18px;background:var(--s1);display:flex;align-items:center;justify-content:center;color:var(--tx3)}.days .on b{background:var(--blue);color:#00131F}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}.wk i{font-style:normal;height:34px;border-radius:9px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--tx3)}.wk i.on{background:var(--blue);color:#00131F;font-weight:700}
+.big.xl{font-size:44px;line-height:48px}
+.gauge{position:relative;display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:6px}.gauge i{display:block;height:100%}.gauge .lo{width:20%;background:#2B3A55}.gauge .ok{width:33%;background:rgba(74,222,128,.55)}.gauge .hi{flex:1;background:rgba(251,191,36,.45)}.gauge b{position:absolute;top:-2px;width:4px;height:16px;background:#fff;border-radius:2px}
+.spark svg{width:100%;height:50px}.ln{fill:none;stroke:var(--good);stroke-width:2.5}.okb{fill:rgba(74,222,128,.08)}
+.bars8{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:8px}.bars8 i{flex:1;background:rgba(74,222,128,.35);border-radius:5px}.bars8 i.cur{background:var(--good)}
+</style></head><body><div id="app"><div class="vtabs">
+<button class="on" data-v="w">Watch</button><button data-v="y">Yol xəritəsi</button><button data-v="b">Biseps</button><button data-v="k">Paya nə öyrənib</button><button data-v="p">Profil</button><button data-v="l">Məşq yükü</button>
+</div>
+
+<!-- E2 WATCH -->
+<section class="v on" id="v-w">
+<div class="opt"><span class="tag">A</span><span class="h">İki ekran: set, sonra istirahət</span></div>
+<div class="row2">
+ <div class="watch"><div class="ws">
+  <div class="wtop"><span class="wcue">Hədəf təkrar tamam</span><span class="whr">♥ 128</span></div>
+  <div class="wex">Biseps qıvırma ›</div><div class="wsub">Set 2/4 · bir əl</div>
+  <div class="wtiles"><div class="wt"><b>14</b><i>kq</i></div><div class="wt on"><b>10</b><i>təkrar</i></div></div>
+  <div class="wbtn">✓ Seti yaz</div>
+  <div class="wdots">• <b>•</b> •</div>
+ </div></div>
+ <div class="arrow">→</div>
+ <div class="watch"><div class="ws">
+  <div class="wtop"><span class="wsum">10/10 ✓ · 14 kq</span><span class="whr">♥ 104 <em>↓24</em></span></div>
+  <div class="wring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" class="rbg"/><circle cx="40" cy="40" r="34" class="rfg" stroke-dasharray="140 214"/></svg><div><b>0:57</b><i>Nəbz sakitləşir</i></div></div>
+  <div class="wnext">Növbəti: 14 kq × 10</div>
+  <div class="wbtns"><span>+0:30</span><span class="go">Keç</span></div>
+ </div></div>
+</div>
+<div class="keep">Qalır: məşqçi siqnalları, "Saat 9 saydı", yük ipucu, superset, hərəkət siyahısı, oflayn yazma, nəfəs sayı, rekord sətri, nəbz zonası.</div>
+
+<div class="opt"><span class="tag">B</span><span class="h">Bir ekran: istirahət setin üstündə açılır</span></div>
+<div class="row2">
+ <div class="watch"><div class="ws">
+  <div class="wtop"><span class="wcue">Set 3/4</span><span class="whr">♥ 104</span></div>
+  <div class="wbar"><i style="width:62%"></i></div>
+  <div class="wtime">0:57 <em>↓24</em></div>
+  <div class="wex">Biseps qıvırma</div>
+  <div class="wtiles sm"><div class="wt"><b>14</b><i>kq</i></div><div class="wt"><b>10</b><i>təkrar</i></div></div>
+  <div class="wbtns"><span>+0:30</span><span class="go">Başla</span></div>
+ </div></div>
+ <div class="watch"><div class="ws ready">
+  <div class="wready">Hazırsan · nəbz bərpa oldu</div>
+  <div class="wtime g">0:12</div>
+  <div class="wex">Biseps qıvırma</div>
+  <div class="wtiles sm"><div class="wt"><b>14</b><i>kq</i></div><div class="wt"><b>10</b><i>təkrar</i></div></div>
+  <div class="wbtns"><span>+0:30</span><span class="go g">Setə başla</span></div>
+ </div></div>
+</div>
+<div class="keep">Növbəti setin çəkisi və təkrarı istirahətdə görünür, dərhal dəyişmək olur.</div>
+</section>
+
+<!-- F1 ROADMAP -->
+<section class="v" id="v-y">
+<div class="opt"><span class="tag">A</span><span class="h">Rəqəmlər, sonra yol</span></div>
+<div class="ph">
+ <div class="sh"><span class="h">Zal yol xəritəsi</span><span class="close">Bağla</span></div>
+ <div class="g2"><div class="tile"><span class="big">2.8</span><span class="s">gün / həftə · 4 həftə</span></div><div class="tile"><span class="big">3/5</span><span class="s">əsas hərəkət artır</span></div></div>
+ <div class="chips"><span class="chip g">✓ 4 rekord</span><span class="chip g">✓ Planda qaldın</span></div>
+ <div class="card"><div class="k">Bu gün zalda</div><div class="h">Plan üzrə məşq et</div></div>
+ <div class="k pad">2 həftə · 3 prioritet</div>
+ <div class="card list">
+  <div class="li"><span class="ic">＋</span><div class="mid"><div class="h">Kürəyə 2 set əlavə et</div><div class="s">Həftədə 8 set · yaxşısı 10–20</div></div><span class="pill o">Tətbiq et</span></div>
+  <div class="li"><span class="ic">⇄</span><div class="mid"><div class="h">Bench üçün variant dəyiş</div><div class="s">4 həftədir 60 kq</div></div><span class="pill o">Tətbiq et</span></div>
+  <div class="li"><span class="ic">↺</span><div class="mid"><div class="h">Hamar gedəndə +1 təkrar</div></div><span class="chev">›</span></div>
+ </div>
+ <div class="k pad">Yol</div>
+ <div class="tl"><div class="st on"><b>1–2</b><i>Günləri sabitlə</i></div><div class="st"><b>3–6</b><i>Yükü artır</i></div><div class="st"><b>7</b><i>Yüngül həftə</i></div><div class="st"><b>8–12</b><i>Test</i></div></div>
+ <div class="btn">AI yol xəritəsini al</div>
+ <div class="s c">Qaydalara əsaslanır · oflayn · məsləhətdir</div>
+</div>
+
+<div class="opt"><span class="tag">B</span><span class="h">Yol yuxarıda, prioritetlər yoxlama siyahısı</span></div>
+<div class="ph">
+ <div class="sh"><span class="h">Zal yol xəritəsi</span><span class="close">Bağla</span></div>
+ <div class="road"><svg viewBox="0 0 320 70"><path d="M10 55 C80 55 90 15 160 25 S260 55 310 15" class="rd"/><circle cx="40" cy="53" r="7" class="you"/><circle cx="130" cy="24" r="5"/><circle cx="210" cy="38" r="5"/><circle cx="300" cy="18" r="5"/></svg>
+ <div class="rl"><span><b>Sən buradasan</b> · həftə 1</span><span>Test · həftə 12</span></div></div>
+ <div class="g3"><div class="tile c"><span class="big">2.8</span><span class="s">gün/həftə</span></div><div class="tile c"><span class="big">3/5</span><span class="s">artır</span></div><div class="tile c"><span class="big">4</span><span class="s">rekord</span></div></div>
+ <div class="card list">
+  <div class="li"><span class="cb"></span><div class="mid"><div class="h">Kürəyə +2 set</div><div class="s">8 / 10–20 set</div></div><span class="pill o">Tətbiq</span></div>
+  <div class="li"><span class="cb"></span><div class="mid"><div class="h">Bench variantı</div><div class="s">4 həftə 60 kq</div></div><span class="pill o">Tətbiq</span></div>
+  <div class="li"><span class="cb on">✓</span><div class="mid"><div class="h">+1 təkrar</div><div class="s">Tətbiq olunub · Geri al</div></div></div>
+ </div>
+ <div class="card"><div class="k">Bu gün</div><div class="h">Plan üzrə məşq et</div></div>
+ <div class="btn sec">AI yol xəritəsini al</div>
+</div>
+</section>
+
+<!-- F2 BISEPS -->
+<section class="v" id="v-b">
+<div class="opt"><span class="tag">A</span><span class="h">Kiçik vərəq, 3 plitə, bir düymə</span></div>
+<div class="ph body">
+ <div class="bodyimg">🧍</div>
+ <div class="sheet2">
+  <div class="sh"><span class="h">Biseps</span><span class="close">Bağla</span></div>
+  <div class="g3">
+   <div class="tile c"><span class="big">15</span><span class="s">set · 7 gün</span><div class="rng"><i style="left:25%;width:50%"></i><b style="left:62%"></b></div><span class="s xs">yaxşısı 10–20</span></div>
+   <div class="tile c"><svg class="ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="rbg"/><circle cx="20" cy="20" r="16" class="rfg" stroke-dasharray="62 100"/></svg><span class="h">62%</span><span class="s">dincəlib · 18 s</span></div>
+   <div class="tile c"><span class="big">Dünən</span><span class="s">son məşq</span></div>
+  </div>
+  <div class="btn">Yaxşı aralıqdadır ✓</div>
+ </div>
+</div>
+
+<div class="opt"><span class="tag">B</span><span class="h">İki zolaq: həcm və bərpa</span></div>
+<div class="ph body">
+ <div class="bodyimg">🧍</div>
+ <div class="sheet2">
+  <div class="sh"><span class="h">Biseps</span><span class="close">Bağla</span></div>
+  <div class="bandrow"><div class="r sb"><span class="s">Set · son 7 gün</span><span class="h">15 <i class="s">/ 10–20</i></span></div><div class="band"><i class="ok" style="left:25%;width:50%"></i><b style="left:62%"></b></div></div>
+  <div class="bandrow"><div class="r sb"><span class="s">Bərpa</span><span class="h">62% <i class="s">· 18 s qalıb</i></span></div><div class="band"><i class="fill" style="width:62%"></i></div><div class="r sb s xs"><span>Dünən 19:10</span><span>Sabah 13:00</span></div></div>
+  <div class="r g8"><div class="btn sec">Planına əlavə et</div></div>
+ </div>
+</div>
+</section>
+
+<!-- F3 KNOWS YOU -->
+<section class="v" id="v-k">
+<div class="opt"><span class="tag">A</span><span class="h">Öyrənmə halqası + mənbələr</span></div>
+<div class="ph">
+ <div class="sh"><span class="h">Paya nə öyrənib</span><span class="close">Bağla</span></div>
+ <div class="card c"><svg class="ring lg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="rbg"/><circle cx="20" cy="20" r="16" class="rfg" stroke-dasharray="57 100"/></svg><div class="h">8/14 gün</div><div class="s">Vərdiş təkrarlananda dəyişir · həftədə 1</div></div>
+ <div class="card list">
+  <div class="li"><span class="ic">🌙</span><div class="mid"><div class="h">Axşam məşq edirsən</div><div class="s">8-dən 6-sı 19:00-dan sonra → xatırlatma 19:00</div></div><span class="pill">Geri al</span></div>
+ </div>
+ <div class="k pad">Mənbələr</div>
+ <div class="card list">
+  <div class="li"><span class="ic">❤️</span><div class="mid"><div class="h">Apple Health</div><div class="s">Yuxu · nəbz · addım</div></div><span class="tg on"></span></div>
+  <div class="li"><span class="ic">⌚</span><div class="mid"><div class="h">Fitbit</div><div class="s">Addım</div></div><span class="tg on"></span></div>
+ </div>
+ <div class="k pad">Sənin haqqında</div>
+ <div class="card list">
+  <div class="li"><div class="mid h">Hədəf</div><span class="s">Əzələ qazanmaq ›</span></div>
+  <div class="li"><div class="mid h">Təcrübə</div><span class="s">1–3 il ›</span></div>
+  <div class="li"><div class="mid h">Ağrı izlə</div><span class="tg"></span></div>
+  <div class="li"><div class="mid h">Yemək qeydi</div><span class="s">Hər gün ›</span></div>
+ </div>
+ <div class="danger">Öyrəndiklərini sıfırla</div>
+ <div class="s c">Təhlükəsizlik yoxlamaları dəyişmir</div>
+</div>
+
+<div class="opt"><span class="tag">B</span><span class="h">Plitələr</span></div>
+<div class="ph">
+ <div class="sh"><span class="h">Paya nə öyrənib</span><span class="close">Bağla</span></div>
+ <div class="g2">
+  <div class="tile"><span class="s">Öyrənir</span><span class="big">8/14</span><div class="bar"><i style="width:57%;background:var(--warn)"></i></div></div>
+  <div class="tile"><span class="s">Qaydalar</span><span class="big">1</span><span class="s">aktiv · 0 geri alınıb</span></div>
+  <div class="tile"><span class="s">Apple Health</span><span class="h">Açıq</span><span class="s">yuxu · nəbz · addım</span></div>
+  <div class="tile"><span class="s">Fitbit</span><span class="h">Açıq</span><span class="s">addım</span></div>
+  <div class="tile"><span class="s">Hədəf</span><span class="h">Əzələ</span></div>
+  <div class="tile"><span class="s">Təcrübə</span><span class="h">1–3 il</span></div>
+  <div class="tile"><span class="s">Ağrı izlə</span><span class="h">Bağlı</span></div>
+  <div class="tile"><span class="s">Yemək qeydi</span><span class="h">Hər gün</span></div>
+ </div>
+ <div class="danger">Öyrəndiklərini sıfırla</div>
+</div>
+</section>
+
+<!-- F4 PROFIL -->
+<section class="v" id="v-p">
+<div class="opt"><span class="tag">A</span><span class="h">Qruplar, günlər dairə ilə</span></div>
+<div class="ph">
+ <div class="t2">Profil</div>
+ <div class="card list">
+  <div class="li"><div class="mid h">Ad</div><span class="s">Emin</span></div>
+  <div class="li"><div class="mid h">Yaş</div><span class="stp">− 34 +</span></div>
+  <div class="li"><div class="mid h">Cins</div><span class="seg3"><b>Kişi</b><i>Qadın</i></span></div>
+ </div>
+ <div class="g3"><div class="tile c"><span class="s">Boy</span><span class="big">176</span><span class="stp">− sm +</span></div><div class="tile c"><span class="s">Çəki</span><span class="big">83</span><span class="stp">− kq +</span></div><div class="tile c"><span class="s">Hədəf</span><span class="big">80</span><span class="stp">− kq +</span></div></div>
+ <div class="k pad">Məşq məqsədi</div>
+ <div class="chips"><span class="chip on">Əzələ qur</span><span class="chip">Daha güclü</span><span class="chip">Yağ yandır</span><span class="chip">Formada qal</span><span class="chip">Dözümlülük</span></div>
+ <div class="r g8"><div class="btn sec sm">Yenidən hesabla</div><div class="btn sec sm">Müqayisə et</div></div>
+ <div class="k pad">Məşq günləri</div>
+ <div class="days"><span><i>B.e</i><b>–</b></span><span class="on"><i>Ç.a</i><b>A</b></span><span><i>Çər</i><b>–</b></span><span class="on"><i>C.a</i><b>B</b></span><span><i>Cüm</i><b>–</b></span><span class="on"><i>Şən</i><b>K</b></span><span><i>Baz</i><b>–</b></span></div>
+ <div class="g3"><div class="tile c"><span class="s">Zülal</span><span class="big">150</span><span class="s">q/gün</span></div><div class="tile c"><span class="s">Məşq günü</span><span class="big">2600</span><span class="s">kkal</span></div><div class="tile c"><span class="s">İstirahət</span><span class="big">2200</span><span class="s">kkal</span></div></div>
+ <div class="card list">
+  <div class="li"><div class="mid h">Xroniki vəziyyət</div><span class="tg"></span></div>
+  <div class="li"><div class="mid h">Paya nə öyrənib</div><span class="s">1 ›</span></div>
+  <div class="li"><div class="mid h">Sağlamlıq səyahəti</div><span class="s">Tamam ›</span></div>
+  <div class="li"><div class="mid h">Quraşdırmanı yenidən et</div><span class="chev">›</span></div>
+ </div>
+</div>
+
+<div class="opt"><span class="tag">B</span><span class="h">Bento, günlər həftə zolağı</span></div>
+<div class="ph">
+ <div class="t2">Profil</div>
+ <div class="g2">
+  <div class="tile"><span class="s">Emin · 34 il · Kişi</span><span class="h">Əsaslar ›</span></div>
+  <div class="tile"><span class="s">176 sm · 83 → 80 kq</span><span class="h">Bədən ›</span></div>
+  <div class="tile"><span class="s">150 q · 2600 / 2200 kkal</span><span class="h">Hədəflər ›</span></div>
+  <div class="tile"><span class="s">Əzələ qur</span><span class="h">Məqsəd ›</span></div>
+ </div>
+ <div class="card"><div class="r sb"><span class="h">Məşq günləri</span><span class="s">3 gün</span></div>
+  <div class="wk"><i>B</i><i class="on">A</i><i>Ç</i><i class="on">B</i><i>C</i><i class="on">K</i><i>B</i></div></div>
+ <div class="g2">
+  <div class="tile"><span class="s">Xroniki vəziyyət</span><span class="h">Bağlı</span></div>
+  <div class="tile"><span class="s">Paya nə öyrənib</span><span class="h">1 qayda</span></div>
+  <div class="tile"><span class="s">Sağlamlıq səyahəti</span><span class="h">Tamam</span></div>
+  <div class="tile"><span class="s">Quraşdırma</span><span class="h">Yenidən ›</span></div>
+ </div>
+</div>
+</section>
+
+<!-- E1.4 MESQ YUKU -->
+<section class="v" id="v-l">
+<div class="opt"><span class="tag">A</span><span class="h">Zolaq: sabit zona görünür</span></div>
+<div class="ph">
+ <div class="card">
+  <div class="r sb"><span class="h">Məşq yükü</span><span class="pill g">Sabit</span></div>
+  <div class="r"><span class="big xl">0.96</span><span class="s">bu həftə / adi həftə</span></div>
+  <div class="gauge"><i class="lo"></i><i class="ok"></i><i class="hi"></i><b style="left:40%"></b></div>
+  <div class="r sb s xs"><span>0.5</span><span>0.8</span><span>1.3</span><span>2.0</span></div>
+  <div class="g2"><div class="tile sm"><span class="s">7 gün</span><span class="h">23 079 kq</span></div><div class="tile sm"><span class="s">28 gün orta</span><span class="h">23 977 kq</span></div></div>
+  <div class="spark"><svg viewBox="0 0 300 50"><polyline points="0,22 60,26 120,40 180,34 240,30 300,46" class="ln"/><rect x="0" y="14" width="300" height="20" class="okb"/></svg></div>
+  <div class="s">3 zal məşqi · yük sabit artır</div>
+ </div>
+</div>
+<div class="opt"><span class="tag">B</span><span class="h">Halqa + 8 həftə çubuqları</span></div>
+<div class="ph">
+ <div class="card">
+  <div class="r sb"><span class="h">Məşq yükü</span><span class="pill g">Sabit</span></div>
+  <div class="r g12"><svg class="ring lg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="rbg"/><circle cx="20" cy="20" r="16" class="rfg g" stroke-dasharray="48 100"/></svg><div><div class="big">0.96</div><div class="s">23 079 / 23 977 kq</div></div></div>
+  <div class="bars8"><i style="height:55%"></i><i style="height:62%"></i><i style="height:40%"></i><i style="height:48%"></i><i style="height:52%"></i><i style="height:45%"></i><i style="height:60%"></i><i class="cur" style="height:48%"></i></div>
+  <div class="r sb s xs"><span>23 noy</span><span>Bu həftə</span></div>
+  <div class="s">3 zal məşqi · yük sabit artır</div>
+ </div>
+</div>
+<div class="keep">İzah mətni "ⓘ" altında qalır.</div>
+</section>
+</div>
+<script>{document.querySelectorAll('.vtabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.vtabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.v').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));scrollTo(0,0)}))}</script></body></html>
