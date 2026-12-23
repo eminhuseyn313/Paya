@@ -53,3 +53,19 @@ New files only: Paya/NoopInsights/NoopRound2Engines.swift, NoopRound2Views.swift
 
 ## Unverified
 Xcode build; WHOOP CSV column names (matched by name against WHOOP's usual export headers); background HRV delivery timing on watchOS (D12).
+
+# Round 3 picks (Emin, Dec 23 19:50): D5 B, D13 B
+New file Paya/NoopInsights/NoopRound3.swift (+ strings in NoopL10n, Hevy/Strong rows in DataImportHubView now work). Not compiled.
+
+| # | What the user sees | View |
+|---|---|---|
+| D5 B | Pick a habit you logged (chips from check-in tags); last 28 days as a calendar, tagged days green/red by the next morning's HRV vs your normal; "Pis səhər: 3 / 7 gün" | `HabitCalendarCard()` |
+| D13 B | Export in Hevy or Strong, tap Paya in the share menu: history by month, records, "Saxla" saves every workout with its sets (skips ones already imported). Same view from the data hub's Hevy/Strong rows. Strong gets a kq/lb switch | `.noopLiftImportHandler()` at app root, `LiftImportView` |
+
+## Placement
+- İrəliləyiş (or under the check-in tags): `HabitCalendarCard()`. The existing behaviour cards stay.
+- App root view (where the main TabView is): `.noopLiftImportHandler()`.
+- Info.plist, so Paya shows in the share menu for CSV files: CFBundleDocumentTypes with LSItemContentTypes = public.comma-separated-values-text and public.plain-text, CFBundleTypeRole = Viewer, LSHandlerRank = Alternate; plus LSSupportsOpeningDocumentsInPlace = NO.
+
+## Unverified
+Hevy and Strong column names are matched by name from their usual export format, not tested on a real file.

@@ -406,8 +406,8 @@ struct DataImportHubView: View {
             Section {
                 row("WHOOP", whoopCount > 0 ? NoopL10n.f("%d days", whoopCount) : NoopL10n.t("New"),
                     whoopCount > 0 ? Pulse.positive : Pulse.energy) { picking = true }
-                row("Hevy", NoopL10n.t("Design in progress"), Pulse.textTertiary, action: nil)
-                row("Strong", NoopL10n.t("Design in progress"), Pulse.textTertiary, action: nil)
+                LiftImportPickerButton(app: .hevy)
+                LiftImportPickerButton(app: .strong)
                 row("Cronometer", NoopL10n.t("Available"), Pulse.positive) { showNutrition = true }
                 row("MacroFactor", NoopL10n.t("Available"), Pulse.positive) { showNutrition = true }
             } footer: {

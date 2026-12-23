@@ -1272,6 +1272,7 @@ struct PulseProgressView: View {
         paneHeader("Patterns", "What Paya noticed in your data (hints, not proof)")
         GymBrainSummaryCard(sessionCount: viewModel.allSessions.count)
         MetricExplorerView()   // Noop D15: pick a signal, see its trend
+        HabitCalendarCard()    // Noop D5: a habit's days vs the next morning's heart recovery
         CorrelationInsightsCard()
     }
 }
