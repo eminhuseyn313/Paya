@@ -17,6 +17,7 @@ enum LocalDataWiper {
     @MainActor
     static func wipeAll(context: ModelContext) {
         WatchTelemetryStore.clear()
+        BodyPictureStore.shared.wipeAll()   // own body pictures (Application Support/BodyPicture), like progress photos
         DoseStore.wipeAll()   // dose times, stock, course, prescriber (file next to the database), reminders, Lock Screen card
         SetEffortHistory.clear()
         WatchWorkoutSummaryStore.clear()

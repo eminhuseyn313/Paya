@@ -53,14 +53,16 @@ struct SorenessCorrelationCard: View {
                 Spacer()
                 VStack(spacing: 4) {
                     ZStack {
-                        BodyFigureView(isFront: true, regionColors: colorMap(result))
+                        BodyFigureView(isFront: true, regionColors: colorMap(result),
+                                       height: BodyArt.ownAvailable ? 285 : 340, art: .own)
                         soreOverlay(isFront: true)
                     }
                     Text("Front").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 VStack(spacing: 4) {
                     ZStack {
-                        BodyFigureView(isFront: false, regionColors: colorMap(result))
+                        BodyFigureView(isFront: false, regionColors: colorMap(result),
+                                       height: BodyArt.ownAvailable ? 285 : 340, art: .own)
                         soreOverlay(isFront: false)
                     }
                     Text("Back").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)

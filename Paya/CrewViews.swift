@@ -19,7 +19,8 @@ private extension Color {
     }
 }
 
-/// My picture for the duel card: my latest front progress photo, else nothing (the card shows my initial).
+/// My picture for the duel card: my latest front progress photo, else my own body picture when I turned
+/// "Gym Duo-da göstər" on, else nothing (the card shows my initial). Shown on this phone only.
 @MainActor
 func myCrewPicture(_ context: ModelContext) -> UIImage? {
     let pid = ActiveProfile.id
@@ -27,6 +28,7 @@ func myCrewPicture(_ context: ModelContext) -> UIImage? {
         predicate: #Predicate<ProgressPhoto> { $0.profileId == pid },
         sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
     if let p = photos.first(where: { $0.angle == .front }), let img = UIImage(data: p.imageData) { return img }
+    if BodyPictureStore.shared.useInGymDuo, let own = BodyPictureStore.image(front: true) { return own }
     // No bundled picture of anyone as a stand-in (Emin, Dec 23): with no photo the card shows the initial.
     return nil
 }
@@ -70,6 +72,7 @@ struct CrewHomeCard: View {
             pendingJoin = CrewInviteInbox.take()
         }
         .onReceive(NotificationCenter.default.publisher(for: .payaCrewInviteReceived)) { _ in pendingJoin = CrewInviteInbox.take() }
+        .onReceive(NotificationCenter.default.publisher(for: .payaBodyPictureChanged)) { _ in myPicture = myCrewPicture(modelContext) }
         .sheet(isPresented: $showDetail) { CrewDetailView() }
         .sheet(isPresented: $showStart) { CrewStartSheet(defaultName: appState.profile.name) }
         .sheet(isPresented: $showInvite) { CrewInviteSheet() }

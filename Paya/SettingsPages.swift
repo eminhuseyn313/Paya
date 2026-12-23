@@ -70,6 +70,8 @@ struct ProfileSettingsPage: View {
     @State private var showSetupAgain = false
     @State private var showHealthJourney = false
     @State private var showDaysManager = false
+    @State private var showBodyWizard = false
+    @State private var showBodyPicture = false
     /// Active rules only: the same number "What Paya learned" shows big on its Rules tile.
     @State private var rulesCount = LearnedRules.all().filter { !$0.undone }.count
     /// Monday-first. nil = rest day, "" = training day with no letter, else the day's letter.
@@ -104,6 +106,8 @@ struct ProfileSettingsPage: View {
                     SCard { ProfileCalorieRows() }
                 }
 
+                bodyPictureCard
+
                 daysCard
 
                 if let current {
@@ -131,12 +135,51 @@ struct ProfileSettingsPage: View {
         .sheet(isPresented: $showDaysManager, onDismiss: loadWeek) {
             SessionDaysManagerView(onSave: loadWeek)
         }
+        .sheet(isPresented: $showBodyWizard) { BodyPictureWizard() }
+        .sheet(isPresented: $showBodyPicture) { BodyPictureSheet() }
         .fullScreenCover(isPresented: $showSetupAgain, onDismiss: reload) {
             AdaptiveSetupView { showSetupAgain = false }.environment(appState)
         }
         .fullScreenCover(isPresented: $showHealthJourney) {
             if let p = ProfileStore.current(context: modelContext) { HealthJourneyView(profile: p) }
         }
+    }
+
+    // MARK: Bədən şəklim (own body picture)
+
+    /// Wide row: icon, title, and the two small pictures once they exist. Opens the wizard, or the picture sheet.
+    private var bodyPictureCard: some View {
+        let store = BodyPictureStore.shared
+        return Button {
+            if store.hasOwn { showBodyPicture = true } else { showBodyWizard = true }
+        } label: {
+            HStack(spacing: 12) {
+                SIcon(symbol: "person.crop.square", tint: Pulse.energy)
+                Text(verbatim: BodyPictureText.myPicture)
+                    .font(.pulse(size: 15, weight: .semibold))
+                    .foregroundColor(Pulse.textPrimary)
+                Spacer(minLength: 4)
+                if store.hasOwn {
+                    ForEach([true, false], id: \.self) { front in
+                        if let img = store.image(front: front) {
+                            Image(uiImage: img).resizable().scaledToFit()
+                                .frame(width: 26, height: 46)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                } else {
+                    Image(systemName: "plus")
+                        .font(.pulse(size: 14, weight: .bold))
+                        .foregroundColor(Pulse.energy)
+                }
+                Image(systemName: "chevron.right")
+                    .font(.pulse(size: 12, weight: .bold))
+                    .foregroundColor(Pulse.textTertiary)
+            }
+            .sTileChrome(minHeight: 56)
+        }
+        .buttonStyle(PulsePress())
+        .bentoWide()
     }
 
     // MARK: Training days card
