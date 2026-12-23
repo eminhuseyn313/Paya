@@ -8,6 +8,7 @@ struct PayaWidgetsBundle: WidgetBundle {
         NutritionWidget()
         HydrationWidget()
         TrainingWidget()
-        PayaSessionLiveActivityV2()   // backlog wave 1: lock screen steppers; old PayaSessionLiveActivity kept in the project
+        PayaSessionLiveActivityV2()
+        DoseLiveActivityWidget()   // backlog wave 2: dose reminder on Lock Screen and Dynamic Island   // backlog wave 1: lock screen steppers; old PayaSessionLiveActivity kept in the project
     }
 }

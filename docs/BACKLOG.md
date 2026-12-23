@@ -763,3 +763,15 @@ Not compiled here (no Swift compiler). DONE means "code written, needs your buil
   - Friends' photos: not shared yet (friend shows as a coloured letter). Proposal for later.
 - Hooks in shared files (one line each): PayaWidgetsBundle (V2), PulseTrainView (.lockScreenSetControls), TrainViewModel (activeExerciseForDisplay internal), BodyMeasuresView (row opens BodyMetricsView), PulseDashboard (CrewHomeCard), PayaApp (invite links).
 - Words: Paya/BacklogWave1.xcstrings (az, en, tr, ru).
+
+## Backlog wave 2: supplements and medicines (Dec 23, Emin liked all 3 mocks; inside Sağlamlıq; 1.0 = supplements + medicines)
+Not compiled here. DONE means "code written, needs your build and screenshot".
+- Today (DosesTodayCard in Sağlamlıq → DosesTodayView) — DONE: ring "2/4", next dose card with Skip / I took it, Add · Refill · History tiles, today's list (supplements and medicines, "as needed" medicines with their own Take), "after workout" doses become due when you finish a workout, protein shakes add their grams to Food, all-done sheet with streak and week row.
+- Item card (DoseItemCardView) — DONE: purpose tag, when (morning, lunch, evening, before/after workout, set times), stock + per dose + unit + refill, medicine course "Day 4 of 7" + finish course, prescriber (optional), protein per dose.
+- Refill calendar (RefillCalendarView) — DONE: run-out and course-end days with icons, page flip between months.
+- Lock Screen + Dynamic Island dose card (DoseLiveActivityWidget, TakeDoseIntent) — DONE: capsule, name, time, DUE tag, Take button, tick after. Shows when Paya is opened after a dose falls due (iOS rule); the workout keeps the island while it runs.
+- Capsule pour after "I took it" (CapsulePourView) — DONE, off with Reduce Motion.
+- Reminders: supplement times and refill reminder 5 days before stock runs out (local notifications). Medicine reminders stay with the existing scheduler.
+- Kept as they were: Medications screen (pharmacy, flare link), Supplements list in Qida, the supplement checklist.
+- New details (times, stock, course...) are saved in a small file on the phone, not in the database, so they are not in cloud backup yet. Proposal for later.
+- Hooks: PulseHealthView (DosesTodayCard after the check-in), PayaWidgetsBundle (DoseLiveActivityWidget).

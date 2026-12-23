@@ -174,6 +174,8 @@ struct PulseHealthView: View {
                         logTodaySection
                             .id("healthCheckIn")
 
+                        DosesTodayCard()   // backlog wave 2: supplements and medicines (Emin: inside Sağlamlıq)
+
                         HealthAdviceRow(line: eAdviceLine,
                                         onOpen: { eSheet = .advice },
                                         onRefresh: { Task { await loadNarrative(store: BiometricStore.shared) } },
