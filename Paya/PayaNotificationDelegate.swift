@@ -59,7 +59,7 @@ final class PayaNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
             intentIdentifiers: [],
             options: []
         )
-        UNUserNotificationCenter.current().setNotificationCategories([hydrationCategory])
+        UNUserNotificationCenter.current().setNotificationCategories([hydrationCategory, DoseReminders.category])
     }
 
     static func route(forIdentifier id: String) -> String? {
@@ -93,6 +93,8 @@ final class PayaNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
+        // Dose reminder buttons ("I took it", "In 10 min"): handled without opening the app.
+        if DoseReminders.handle(response, done: completionHandler) { return }
         switch response.actionIdentifier {
         case Self.addWater250Action:
             addWaterInBackground(ml: 250, drinkType: .water)

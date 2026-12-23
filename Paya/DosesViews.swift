@@ -66,6 +66,7 @@ private func slotTimeText(_ s: DoseSlot, trained: Bool) -> String {
 struct DosesTodayCard: View {
     @Environment(\.modelContext) private var modelContext
     @State private var slots: [DoseSlot] = []
+    @State private var trained = false
     @State private var open = false
 
     var body: some View {
@@ -78,9 +79,9 @@ struct DosesTodayCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(BW.t("Supplements and medicines")).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     if let next {
-                        Text("\(next.name) · \(slotTimeText(next, trained: false))").font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+                        Text("\(next.name) · \(slotTimeText(next, trained: trained))").font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
                     } else {
-                        Text(counted.isEmpty ? BW.t("Add your first one") : BW.t("All done for today"))
+                        Text(slots.isEmpty ? BW.t("Add your first one") : BW.t("All done for today"))
                             .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
                     }
                 }
@@ -91,9 +92,14 @@ struct DosesTodayCard: View {
             .pulseSurface()
         }
         .buttonStyle(.plain)
-        .task { slots = DoseStore.slots(context: modelContext); DoseLiveActivity.refresh(context: modelContext) }
-        .onReceive(NotificationCenter.default.publisher(for: .payaDoseTakenFromActivity)) { _ in slots = DoseStore.slots(context: modelContext) }
-        .sheet(isPresented: $open, onDismiss: { slots = DoseStore.slots(context: modelContext) }) { DosesTodayView() }
+        .task { reload(); DoseLiveActivity.refresh(context: modelContext) }
+        .onReceive(NotificationCenter.default.publisher(for: .payaDoseTakenFromActivity)) { _ in reload() }
+        .sheet(isPresented: $open, onDismiss: reload) { DosesTodayView() }
+    }
+
+    private func reload() {
+        slots = DoseStore.slots(context: modelContext)
+        trained = DoseStore.workoutDoneToday(context: modelContext)
     }
 }
 
@@ -205,10 +211,11 @@ struct DosesTodayView: View {
     }
 
     private var tiles: some View {
-        let low = lowStock()
+        // Days until the first item runs out (same number and same red rule as the Refill list).
+        let low = soonestDaysLeft()
         return HStack(spacing: 8) {
             tile("+", BW.t("Add")) { showAddChoice = true }
-            tile(low.map { String(format: "%.0f", $0) } ?? "—", BW.t("Refill"), warn: low.map { $0 <= 7 } ?? false) { showRefill = true }
+            tile(low.map { Tr.f(BW.t("%lld days"), $0) } ?? "—", BW.t("Refill"), warn: low.map { $0 <= 7 } ?? false) { showRefill = true }
             tile(onTimeText(), BW.t("History")) { showHistory = true }
         }
     }
@@ -301,8 +308,8 @@ struct DosesTodayView: View {
         Task { try? await Task.sleep(for: .seconds(1.8)); withAnimation { toast = nil } }
     }
 
-    private func lowStock() -> Double? {
-        Set(slots.map(\.key)).compactMap { DoseStore.meta($0).stock }.min()
+    private func soonestDaysLeft() -> Int? {
+        Set(slots.map(\.key)).compactMap { DoseStore.meta($0).daysLeft }.min()
     }
 
     private func onTimeText() -> String {
@@ -431,6 +438,7 @@ private struct DoseHistorySheet: View {
 
 struct DoseItemCardView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     let key: String
     let name: String
     let dose: String
@@ -483,7 +491,7 @@ struct DoseItemCardView: View {
                 ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Save")) { save() }.fontWeight(.semibold) }
             }
             .onAppear {
-                meta = DoseStore.meta(key)
+                meta = DoseStore.meta(key, context: modelContext)   // same times the today list shows
                 stockText = meta.stock.map { String(format: "%.0f", $0) } ?? ""
             }
             .confirmationDialog(BW.t("Finish this course?"), isPresented: $confirmFinish, titleVisibility: .visible) {
@@ -561,7 +569,12 @@ struct DoseItemCardView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(BW.t("When")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
             chips(DoseWhen.allCases.map(\.title), selected: meta.when.title) { t in
-                if let w = DoseWhen.allCases.first(where: { $0.title == t }) { meta.when = w }
+                if let w = DoseWhen.allCases.first(where: { $0.title == t }) {
+                    let before = meta.doseTimes
+                    meta.when = w
+                    // Start the list with the time used before, so "At set times" never shows a time it doesn't keep.
+                    if w == .customTimes && meta.times.isEmpty { meta.times = before }
+                }
             }
             if meta.when == .customTimes {
                 ForEach(meta.doseTimes, id: \.self) { t in
@@ -570,13 +583,14 @@ struct DoseItemCardView: View {
                         Spacer()
                         Button(role: .destructive) { meta.times.removeAll { $0 == t } } label: { Image(systemName: "minus.circle") }
                             .frame(width: 44, height: 44).accessibilityLabel(BW.t("Remove time"))
+                            .disabled(meta.doseTimes.count <= 1)   // keep at least one time
                     }
                 }
                 HStack {
                     DatePicker("", selection: $newTime, displayedComponents: .hourAndMinute).labelsHidden()
                     Spacer()
                     Button(BW.t("Add time")) {
-                        let f = DateFormatter(); f.dateFormat = "HH:mm"
+                        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "HH:mm"
                         let t = f.string(from: newTime)
                         if !meta.times.contains(t) { meta.times.append(t) }
                     }

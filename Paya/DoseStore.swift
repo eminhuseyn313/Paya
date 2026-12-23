@@ -1,6 +1,8 @@
+import ActivityKit
 import Foundation
 import SwiftData
 import UserNotifications
+import WidgetKit
 
 // MARK: - Supplements & medicines: today, stock, course (backlog wave 2 · Emin liked all 3 mocks, Dec 23)
 // Builds on the existing UserSupplement / Medication models and their logs; nothing in them changes.
@@ -50,6 +52,29 @@ struct DoseMeta: Codable, Equatable {
     var proteinGrams: Double = 0      // > 0: a dose adds this much protein to Qida
     var refillLeadDays: Int = 5
 
+    init(when: DoseWhen = .morning) { self.when = when }
+
+    // Every field is read with a fallback, so a file or backup written by an older or newer
+    // version of Paya still opens (a missing or unknown value never drops all the details).
+    private enum CodingKeys: String, CodingKey {
+        case when, times, purpose, stock, perDose, unit, courseDays, courseStart, courseDone, prescriber, proteinGrams, refillLeadDays
+    }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        when = (try? c.decodeIfPresent(DoseWhen.self, forKey: .when)) ?? .morning
+        times = (try? c.decodeIfPresent([String].self, forKey: .times)) ?? []
+        purpose = (try? c.decodeIfPresent(String.self, forKey: .purpose)) ?? ""
+        stock = (try? c.decodeIfPresent(Double.self, forKey: .stock)) ?? nil
+        perDose = (try? c.decodeIfPresent(Double.self, forKey: .perDose)) ?? 1
+        unit = (try? c.decodeIfPresent(String.self, forKey: .unit)) ?? ""
+        courseDays = (try? c.decodeIfPresent(Int.self, forKey: .courseDays)) ?? nil
+        courseStart = (try? c.decodeIfPresent(Date.self, forKey: .courseStart)) ?? nil
+        courseDone = (try? c.decodeIfPresent(Bool.self, forKey: .courseDone)) ?? false
+        prescriber = (try? c.decodeIfPresent(String.self, forKey: .prescriber)) ?? ""
+        proteinGrams = (try? c.decodeIfPresent(Double.self, forKey: .proteinGrams)) ?? 0
+        refillLeadDays = (try? c.decodeIfPresent(Int.self, forKey: .refillLeadDays)) ?? 5
+    }
+
     var doseTimes: [String] {
         if when == .customTimes { return times.isEmpty ? ["09:00"] : times.sorted() }
         return [when.defaultTime]
@@ -93,47 +118,163 @@ enum DoseStore {
         return dir.appendingPathComponent("dose-meta-\(ActiveProfile.id?.uuidString ?? "default").json")
     }
 
-    private struct File: Codable {
+    /// Everything this feature keeps outside the database. Also the shape of the
+    /// "doses" part of a backup file (DataBackupManager), so keep it Codable and tolerant.
+    struct File: Codable {
         var meta: [String: DoseMeta] = [:]
         var skips: [String: [String]] = [:]       // day -> slot ids skipped
         var supplementTimes: [String: [String]] = [:]   // day -> slot ids taken (supplements with 2+ times)
         var refills: [String: [Date]] = [:]       // key -> refill dates
+
+        init() {}
+        private enum CodingKeys: String, CodingKey { case meta, skips, supplementTimes, refills }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            meta = (try? c.decodeIfPresent([String: DoseMeta].self, forKey: .meta)) ?? [:]
+            skips = (try? c.decodeIfPresent([String: [String]].self, forKey: .skips)) ?? [:]
+            supplementTimes = (try? c.decodeIfPresent([String: [String]].self, forKey: .supplementTimes)) ?? [:]
+            refills = (try? c.decodeIfPresent([String: [Date]].self, forKey: .refills)) ?? [:]
+        }
     }
 
     private static var cache: File? = nil
+    private static var cacheURL: URL? = nil
     private static func load() -> File {
-        if let cache { return cache }
-        let f = (try? JSONDecoder().decode(File.self, from: Data(contentsOf: url))) ?? File()
-        cache = f
+        let u = url
+        if let cache, cacheURL == u { return cache }   // reload when the active profile changes
+        let f = (try? JSONDecoder().decode(File.self, from: Data(contentsOf: u))) ?? File()
+        cache = f; cacheURL = u
         return f
     }
     private static func save(_ f: File) {
-        cache = f
-        if let d = try? JSONEncoder().encode(f) { try? d.write(to: url, options: .atomic) }
+        let u = url
+        cache = f; cacheURL = u
+        if let d = try? JSONEncoder().encode(f) { try? d.write(to: u, options: .atomic) }
+    }
+
+    /// Meta saved for an item of any profile (cloud sync pushes every profile's rows).
+    static func savedMeta(_ key: String, profileId: UUID?) -> DoseMeta? {
+        if profileId == ActiveProfile.id { return load().meta[key] }
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let u = dir.appendingPathComponent("dose-meta-\(profileId?.uuidString ?? "default").json")
+        return (try? JSONDecoder().decode(File.self, from: Data(contentsOf: u)))?.meta[key]
+    }
+
+    // MARK: Backup (file backup and cloud restore)
+
+    /// The whole file for the active profile, for the backup file.
+    static func exportForBackup() -> File { load() }
+
+    /// Merges a backup into the active profile. `keyMap` turns the backup's item keys
+    /// ("sup:<old id>") into this phone's keys. Details already set on this phone win;
+    /// skips, per-time ticks and refill dates are added, never removed.
+    static func importFromBackup(_ b: File, keyMap: [String: String]) {
+        var f = load()
+        func mapKey(_ k: String) -> String? { keyMap[k] ?? (keyMap.isEmpty ? k : nil) }
+        func mapSlot(_ id: String) -> String? {
+            guard let at = id.lastIndex(of: "@") else { return nil }
+            return mapKey(String(id[..<at])).map { $0 + String(id[at...]) }
+        }
+        for (k, m) in b.meta { if let nk = mapKey(k), f.meta[nk] == nil { f.meta[nk] = m } }
+        for (day, ids) in b.skips {
+            let add = ids.compactMap(mapSlot)
+            f.skips[day] = Array(Set((f.skips[day] ?? []) + add))
+        }
+        for (day, ids) in b.supplementTimes {
+            let add = ids.compactMap(mapSlot)
+            f.supplementTimes[day] = Array(Set((f.supplementTimes[day] ?? []) + add))
+        }
+        for (k, dates) in b.refills {
+            guard let nk = mapKey(k) else { continue }
+            let have = f.refills[nk] ?? []
+            f.refills[nk] = have + dates.filter { d in !have.contains { abs($0.timeIntervalSince(d)) < 1 } }
+        }
+        save(f)
+    }
+
+    /// Cloud restore: sets details for one item when this phone has none yet.
+    static func importMetaIfMissing(_ m: DoseMeta, key: String, profileId: UUID?) {
+        guard profileId == ActiveProfile.id || profileId == nil else {
+            // Another profile's file: write it directly.
+            let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            let u = dir.appendingPathComponent("dose-meta-\(profileId?.uuidString ?? "default").json")
+            var f = (try? JSONDecoder().decode(File.self, from: Data(contentsOf: u))) ?? File()
+            guard f.meta[key] == nil else { return }
+            f.meta[key] = m
+            if let d = try? JSONEncoder().encode(f) { try? d.write(to: u, options: .atomic) }
+            return
+        }
+        var f = load()
+        guard f.meta[key] == nil else { return }
+        f.meta[key] = m
+        save(f)
+    }
+
+    /// Sign-out wipe (LocalDataWiper): every profile's dose file, the dose reminders,
+    /// the Lock Screen widget data and any dose card on the Lock Screen.
+    static func wipeAll() {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
+        for name in files where name.hasPrefix("dose-meta-") && name.hasSuffix(".json") {
+            try? FileManager.default.removeItem(at: dir.appendingPathComponent(name))
+        }
+        cache = nil; cacheURL = nil
+        let c = UNUserNotificationCenter.current()
+        Task {
+            let ids = await c.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix("dose_") || $0.hasPrefix("dosesnooze_") }
+            c.removePendingNotificationRequests(withIdentifiers: ids)
+        }
+        UserDefaults(suiteName: WidgetSnapshotWriter.appGroupId)?.removeObject(forKey: DoseWidgetBridge.key)
+        WidgetCenter.shared.reloadTimelines(ofKind: DoseWidgetBridge.kind)
+        for a in Activity<DoseActivityAttributes>.activities {
+            Task { await a.end(nil, dismissalPolicy: .immediate) }
+        }
     }
 
     static func meta(_ key: String) -> DoseMeta { load().meta[key] ?? DoseMeta() }
     static func setMeta(_ m: DoseMeta, for key: String, name: String) {
         var f = load(); f.meta[key] = m; save(f)
         DoseReminders.reschedule(key: key, name: name, meta: m)
+        DoseLiveActivity.refresh(context: SharedModelContainer.shared.mainContext)
     }
 
     static func key(_ s: UserSupplement) -> String { "sup:\(s.id.uuidString)" }
     static func key(_ m: Medication) -> String { "med:\(m.id.uuidString)" }
 
     private static let palette = ["FBBF24", "60A5FA", "FF7A45", "4ADE80", "A594F9", "2DD4BF", "F472B6"]
+    /// Same colour for an item on every launch, in the widget and on the Lock Screen
+    /// (String.hashValue changes every launch, so it is not used here).
     static func color(for key: String) -> String {
-        palette[abs(key.hashValue) % palette.count]
+        var h: UInt32 = 5381
+        for b in key.utf8 { h = (h &* 33) &+ UInt32(b) }
+        return palette[Int(h % UInt32(palette.count))]
+    }
+
+    /// The details the screens show for an item: the saved card, or for a supplement never
+    /// edited, the same guess the today list uses (from its old free-text timing).
+    static func meta(_ key: String, context: ModelContext) -> DoseMeta {
+        if let m = load().meta[key] { return m }
+        if key.hasPrefix("sup:"), let s = UserSupplementStore.active(context: context).first(where: { self.key($0) == key }) {
+            return DoseMeta(when: guessWhen(s.timing))
+        }
+        return DoseMeta()
     }
 
     // MARK: Today
 
     static var dayKey: String { CrewDay.key(.now) }
 
+    /// "HH:mm" on a given day as a date.
+    static func date(of time: String, on day: Date) -> Date? {
+        let p = time.split(separator: ":").compactMap { Int($0) }
+        guard p.count == 2 else { return nil }
+        return Calendar.current.date(bySettingHour: p[0], minute: p[1], second: 0, of: day)
+    }
+
     static func slots(context: ModelContext) -> [DoseSlot] {
         let f = load()
         let now = Date()
-        let hm = DateFormatter(); hm.dateFormat = "HH:mm"
+        let hm = DateFormatter(); hm.locale = Locale(identifier: "en_US_POSIX"); hm.dateFormat = "HH:mm"
         let nowHM = hm.string(from: now)
         let trainedToday = workoutDoneToday(context: context)
         let skipped = Set(f.skips[dayKey] ?? [])
@@ -147,7 +288,8 @@ enum DoseStore {
             let times = m.doseTimes
             for t in times {
                 let id = "\(k)@\(t)"
-                let taken = times.count == 1 ? takenNames.contains(s.name) : perTime.contains(id)
+                // The Food tab checklist ticks the whole day at once, so a tick there counts for every time.
+                let taken = takenNames.contains(s.name) || (times.count > 1 && perTime.contains(id))
                 var state: DoseSlot.State
                 if taken { state = .taken }
                 else if skipped.contains(id) { state = .skipped }
@@ -169,11 +311,14 @@ enum DoseStore {
             }
             // Weekly / monthly medicines only show on the day they are due (existing rule in MedicationsView).
             if med.frequency != .daily, !isDueToday(med, context: context), logsToday == 0 { continue }
-            for (i, t) in m.doseTimes.enumerated() {
+            // Today's logs fill the times in order, skipping times that were skipped on purpose
+            // (so "skip 08:30, take 20:00" shows 08:30 skipped and 20:00 taken).
+            var logsLeft = logsToday
+            for t in m.doseTimes {
                 let id = "\(k)@\(t)"
                 var state: DoseSlot.State
-                if i < logsToday { state = .taken }
-                else if skipped.contains(id) { state = .skipped }
+                if skipped.contains(id) { state = .skipped }
+                else if logsLeft > 0 { state = .taken; logsLeft -= 1 }
                 else if m.when.isWorkout { state = (m.when == .afterWorkout ? trainedToday : true) ? .due : .waiting }
                 else { state = t <= nowHM ? .due : .later }
                 out.append(DoseSlot(id: id, key: k, kind: .medicine, name: med.name, dose: med.dose, time: t, when: m.when,
@@ -192,7 +337,7 @@ enum DoseStore {
 
     static func take(_ slot: DoseSlot, context: ModelContext) {
         var f = load()
-        let m = f.meta[slot.key] ?? DoseMeta()
+        let m = f.meta[slot.key] ?? meta(slot.key, context: context)
         if slot.kind == .supplement {
             if m.doseTimes.count > 1 {
                 var list = f.supplementTimes[dayKey] ?? []
@@ -200,10 +345,10 @@ enum DoseStore {
                 f.supplementTimes[dayKey] = list
                 // Tick the existing checklist once every time of the day is done.
                 if m.doseTimes.map({ "\(slot.key)@\($0)" }).allSatisfy(list.contains) {
-                    SupplementFoodLink.tick(slot.name, context: context)
+                    tickChecklist(slot.name, ownProtein: m.proteinGrams > 0, context: context)
                 }
             } else {
-                SupplementFoodLink.tick(slot.name, context: context)
+                tickChecklist(slot.name, ownProtein: m.proteinGrams > 0, context: context)
             }
             if m.proteinGrams > 0 { addProtein(m.proteinGrams, name: slot.name, context: context) }
         } else if let med = MedicationStore.active(context: context).first(where: { key($0) == slot.key }) {
@@ -218,7 +363,20 @@ enum DoseStore {
         f.skips[dayKey]?.removeAll { $0 == slot.id }
         save(f)
         if let newMeta { DoseReminders.rescheduleRefill(key: slot.key, name: slot.name, meta: newMeta) }
+        DoseReminders.clearToday(slotId: slot.id)
         DoseLiveActivity.refresh(context: context)
+    }
+
+    /// Ticks the Food tab checklist the same way the checklist itself does (its food entry
+    /// included), unless the item has its own protein amount, which is added separately.
+    private static func tickChecklist(_ name: String, ownProtein: Bool, context: ModelContext) {
+        let taken = Set(todayHealthLog(context: context)?.supplementsTaken ?? [])
+        guard !taken.contains(name) else { return }
+        if ownProtein {
+            SupplementFoodLink.tick(name, context: context)
+        } else {
+            _ = SupplementDayStore.toggle(name, taken: taken, context: context)
+        }
     }
 
     static func skip(_ slot: DoseSlot) {
@@ -231,11 +389,13 @@ enum DoseStore {
         f.skips = f.skips.filter { $0.key >= cutoff }
         f.supplementTimes = f.supplementTimes.filter { $0.key >= cutoff }
         save(f)
+        DoseReminders.clearToday(slotId: slot.id)
+        DoseLiveActivity.refresh(context: SharedModelContainer.shared.mainContext)
     }
 
     static func refill(key: String, name: String, amount: Double) {
         var f = load()
-        var m = f.meta[key] ?? DoseMeta()
+        var m = f.meta[key] ?? meta(key, context: SharedModelContainer.shared.mainContext)
         m.stock = (m.stock ?? 0) + amount
         f.meta[key] = m
         f.refills[key, default: []].append(.now)
@@ -274,10 +434,11 @@ enum DoseStore {
         let dailyMeds = MedicationStore.active(context: context).filter { $0.frequency == .daily && !meta(key($0)).courseDone }
         let planned = sups.count + dailyMeds.reduce(0) { $0 + meta(key($1)).dosesPerDay }
         guard planned > 0 else { return [] }
+        let dailyIds = Set(dailyMeds.map(\.id))   // weekly / as-needed logs do not count toward daily doses
         return CrewDay.range(from: start, to: .now).map { day in
             let names = Set(logs.filter { CrewDay.key($0.date) == day }.flatMap(\.supplementsTaken))
             let s = sups.filter { names.contains($0.name) }.count
-            let m = min(medLogs.filter { CrewDay.key($0.takenAt) == day }.count,
+            let m = min(medLogs.filter { dailyIds.contains($0.medicationId) && CrewDay.key($0.takenAt) == day }.count,
                         dailyMeds.reduce(0) { $0 + meta(key($1)).dosesPerDay })
             return DayRate(day: day, rate: Double(s + m) / Double(planned))
         }
@@ -325,11 +486,11 @@ enum DoseStore {
         return (try? context.fetchCount(FetchDescriptor<MedicationDoseLog>(predicate: #Predicate { $0.medicationId == id && $0.takenAt >= start }))) ?? 0
     }
 
+    /// Same due date as the Medications screen (last dose, or the start date, plus the interval),
+    /// counted by day so the dose shows from the morning of that day.
     private static func isDueToday(_ med: Medication, context: ModelContext) -> Bool {
-        guard let interval = med.frequency.intervalDays else { return false }
-        guard let last = MedicationStore.lastTaken(med, context: context) else { return true }
-        let next = Calendar.current.date(byAdding: .day, value: interval, to: Calendar.current.startOfDay(for: last)) ?? .now
-        return next <= .now
+        guard let next = MedicationStore.nextDueDate(med, context: context) else { return false }
+        return Calendar.current.startOfDay(for: next) <= Calendar.current.startOfDay(for: .now)
     }
 
     /// Reads the old free-text timing ("morning", "post-workout"...) once, as a starting point.
@@ -351,29 +512,144 @@ enum DoseStore {
 }
 
 // MARK: - Reminders (dose times + refill), local notifications only
+// Dose-time reminders are the on-time path that never needs the app to be open: a
+// time-sensitive notification at each dose time with "I took it" and "In 10 min" buttons
+// (category registered in PayaNotificationDelegate). They are scheduled one day at a time
+// (not repeating), so a dose taken early cancels that day's reminder. Up to 7 days ahead,
+// fewer when there are many doses, to stay under iOS's 64 pending notifications.
+// Re-planned on every app open / close, every take, skip and edit, and every button press.
+// Only items whose card was saved get a reminder (as before). Medicines: daily ones with a
+// saved card; the existing 9:30 medicine reminder (LifestyleReminderScheduler) stays and is
+// cancelled for the day once the dose is logged.
 
 enum DoseReminders {
+    static let categoryId = "dose_actions"
+    static let takeAction = "dose_take"
+    static let snoozeAction = "dose_snooze"
+    private static let slotKey = "doseSlot"
+
+    static var category: UNNotificationCategory {
+        let take = UNNotificationAction(identifier: takeAction,
+                                        title: DeepL10n.t("I took it", az: "Qəbul etdim", tr: "Aldım", ru: "Принял(а)"),
+                                        options: [])
+        let snooze = UNNotificationAction(identifier: snoozeAction,
+                                          title: DeepL10n.t("In 10 min", az: "10 dəq sonra", tr: "10 dk sonra", ru: "Через 10 мин"),
+                                          options: [])
+        return UNNotificationCategory(identifier: categoryId, actions: [take, snooze], intentIdentifiers: [], options: [])
+    }
+
+    /// Kept for callers that change one item; re-plans every dose reminder.
     static func reschedule(key: String, name: String, meta: DoseMeta) {
-        let c = UNUserNotificationCenter.current()
-        Task {
-            let old = await c.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix("dose_\(key)_") }
+        syncAll(context: SharedModelContainer.shared.mainContext)
+        rescheduleRefill(key: key, name: name, meta: meta)
+    }
+
+    private static var syncTask: Task<Void, Never>? = nil
+
+    static func syncAll(context: ModelContext) {
+        let plan = buildPlan(context: context)
+        syncTask?.cancel()
+        syncTask = Task {
+            let c = UNUserNotificationCenter.current()
+            let old = await c.pendingNotificationRequests().map(\.identifier)
+                .filter { $0.hasPrefix("dose_") && !$0.hasSuffix("_refill") }   // also clears the old repeating ones
+            guard !Task.isCancelled else { return }
             c.removePendingNotificationRequests(withIdentifiers: old)
-            // Workout-linked doses get no clock reminder (they show after the workout);
-            // medicines keep their existing reminders (LifestyleReminderScheduler).
-            if !meta.when.isWorkout && !key.hasPrefix("med:") {
-                for t in meta.doseTimes {
-                    let p = t.split(separator: ":").compactMap { Int($0) }
-                    guard p.count == 2 else { continue }
-                    let content = UNMutableNotificationContent()
-                    content.title = name
-                    content.body = BW.t("Time for your dose")
-                    content.sound = .default
-                    let trig = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: p[0], minute: p[1]), repeats: true)
-                    try? await c.add(UNNotificationRequest(identifier: "dose_\(key)_\(t)", content: content, trigger: trig))
+            for r in plan {
+                guard !Task.isCancelled else { return }
+                try? await c.add(r)
+            }
+        }
+    }
+
+    private static func content(name: String, dose: String, slotId: String) -> UNMutableNotificationContent {
+        let content = UNMutableNotificationContent()
+        content.title = name
+        if !dose.isEmpty { content.subtitle = dose }
+        content.body = BW.t("Time for your dose")
+        content.sound = .default
+        content.interruptionLevel = .timeSensitive
+        content.categoryIdentifier = categoryId
+        content.threadIdentifier = "paya_doses"
+        content.userInfo = ["destination": NotificationDestination.health.rawValue, slotKey: slotId]
+        return content
+    }
+
+    private static func buildPlan(context: ModelContext) -> [UNNotificationRequest] {
+        let todaySlots = DoseStore.slots(context: context)
+        struct Item { let key: String; let name: String; let dose: String; let meta: DoseMeta }
+        var items: [Item] = []
+        for s in UserSupplementStore.active(context: context) {
+            let k = DoseStore.key(s)
+            if let m = DoseStore.savedMeta(k, profileId: ActiveProfile.id), !m.when.isWorkout {
+                items.append(Item(key: k, name: s.name, dose: s.dose, meta: m))
+            }
+        }
+        for med in MedicationStore.active(context: context) where med.frequency == .daily {
+            let k = DoseStore.key(med)
+            if let m = DoseStore.savedMeta(k, profileId: ActiveProfile.id), !m.when.isWorkout, !m.courseDone {
+                items.append(Item(key: k, name: med.name, dose: med.dose, meta: m))
+            }
+        }
+        let perDay = items.reduce(0) { $0 + $1.meta.doseTimes.count }
+        guard perDay > 0 else { return [] }
+        let days = max(1, min(7, 28 / perDay))
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: .now)
+        var out: [UNNotificationRequest] = []
+        for offset in 0..<days {
+            guard let day = cal.date(byAdding: .day, value: offset, to: today) else { continue }
+            let dayKey = CrewDay.key(day)
+            for it in items {
+                if let total = it.meta.courseDays, let start = it.meta.courseStart,
+                   let last = cal.date(byAdding: .day, value: total - 1, to: cal.startOfDay(for: start)), day > last { continue }
+                for t in it.meta.doseTimes {
+                    let slotId = "\(it.key)@\(t)"
+                    guard let at = DoseStore.date(of: t, on: day), at > .now else { continue }
+                    if offset == 0, let st = todaySlots.first(where: { $0.id == slotId })?.state, st == .taken || st == .skipped { continue }
+                    let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: at)
+                    out.append(UNNotificationRequest(identifier: "dose_\(slotId)_\(dayKey)",
+                                                     content: content(name: it.name, dose: it.dose, slotId: slotId),
+                                                     trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
                 }
             }
-            rescheduleRefill(key: key, name: name, meta: meta)
         }
+        return out
+    }
+
+    /// A dose was taken or skipped: drop today's reminder for it (pending and already shown).
+    static func clearToday(slotId: String) {
+        let ids = ["dose_\(slotId)_\(DoseStore.dayKey)", "dosesnooze_\(slotId)"]
+        let c = UNUserNotificationCenter.current()
+        c.removePendingNotificationRequests(withIdentifiers: ids)
+        c.removeDeliveredNotifications(withIdentifiers: ids)
+    }
+
+    /// Handles the two buttons on a dose reminder. Returns false for anything else.
+    /// `done` is called when the work is finished (the app may be running in the background).
+    static func handle(_ response: UNNotificationResponse, done: @escaping () -> Void) -> Bool {
+        let action = response.actionIdentifier
+        guard action == takeAction || action == snoozeAction,
+              let slotId = response.notification.request.content.userInfo[slotKey] as? String else { return false }
+        let context = SharedModelContainer.shared.mainContext
+        if action == takeAction {
+            if let slot = DoseStore.slots(context: context).first(where: { $0.id == slotId }), slot.state != .taken {
+                DoseStore.take(slot, context: context)
+                NotificationCenter.default.post(name: .payaDoseTakenFromActivity, object: nil)
+            }
+            syncAll(context: context)
+            done()
+        } else {
+            let req = response.notification.request
+            let again = UNNotificationRequest(identifier: "dosesnooze_\(slotId)",
+                                              content: (req.content.mutableCopy() as? UNMutableNotificationContent) ?? UNMutableNotificationContent(),
+                                              trigger: UNTimeIntervalNotificationTrigger(timeInterval: 10 * 60, repeats: false))
+            Task {
+                try? await UNUserNotificationCenter.current().add(again)
+                done()
+            }
+        }
+        return true
     }
 
     /// One reminder `refillLeadDays` before the stock runs out.

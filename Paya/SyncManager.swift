@@ -427,9 +427,12 @@ final class SyncManager {
                 "order_index": s.orderIndex,
                 "is_active": s.isActive,
                 "is_auto_seeded": s.isAutoSeeded,
+                "dose_meta": doseMetaJSON(DoseStore.key(s), profileId: s.profileId) as Any,
             ]
         }
-        try await upsertJSON(table: "user_supplements", rows: rows)
+        // dose_meta: times, stock, course (backlog wave 2). Needs
+        // supabase/migrations/20261223000200_dose_meta.sql; until then it is left out.
+        try await upsertJSON(table: "user_supplements", rows: rows, optionalKeys: ["dose_meta"])
     }
 
     private func syncMedications(context: ModelContext, userId: UUID) async throws {
@@ -445,9 +448,17 @@ final class SyncManager {
                 "start_date": iso(m.startDate),
                 "is_active": m.isActive,
                 "notes": m.notes,
+                "dose_meta": doseMetaJSON(DoseStore.key(m), profileId: m.profileId) as Any,
             ]
         }
-        try await upsertJSON(table: "medications", rows: rows)
+        try await upsertJSON(table: "medications", rows: rows, optionalKeys: ["dose_meta"])
+    }
+
+    /// The item's saved dose details (DoseMeta) as JSON text, or nil when it has none.
+    private func doseMetaJSON(_ key: String, profileId: UUID?) -> String? {
+        guard let m = DoseStore.savedMeta(key, profileId: profileId),
+              let d = try? JSONEncoder().encode(m) else { return nil }
+        return String(data: d, encoding: .utf8)
     }
 
     private func syncMedicationDoseLogs(context: ModelContext, userId: UUID) async throws {
@@ -683,14 +694,19 @@ final class SyncManager {
     /// Run `supabase/migrations/20261219000000_sync_new_exercise_fields.sql` to turn them on.
     private func upsertJSON(table: String, rows: [[String: Any]], optionalKeys: [String]) async throws {
         let flag = "paya_sync_noextra_\(table)"
-        if UserDefaults.standard.bool(forKey: flag) {
+        // Remembers WHEN the server last refused the newer columns and tries them again a week
+        // later, so they start syncing on their own once the SQL file has been run.
+        // (Older builds stored `true` here; that reads as 1970, so it is tried again at once.)
+        let refusedAt = UserDefaults.standard.double(forKey: flag)
+        if refusedAt > 0, Date().timeIntervalSince1970 - refusedAt < 7 * 86_400 {
             return try await upsertJSON(table: table, rows: rows.map { $0.filter { !optionalKeys.contains($0.key) } })
         }
         do {
             try await upsertJSON(table: table, rows: rows)
+            if refusedAt > 0 { UserDefaults.standard.removeObject(forKey: flag) }
         } catch {
             try await upsertJSON(table: table, rows: rows.map { $0.filter { !optionalKeys.contains($0.key) } })
-            UserDefaults.standard.set(true, forKey: flag)
+            UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: flag)
         }
     }
 
