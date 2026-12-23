@@ -288,7 +288,12 @@ struct GymRoadmapCard: View {
         let s = await GymRoadmapService.buildSummary(context: modelContext, appState: appState)
         let r = GymRoadmapTemplates.build(s, tr: Tr.t)
         rules = r
-        if aiOn, let cached = GymRoadmapStore.load() { message = cached } else { message = r }
+        if aiOn, var cached = GymRoadmapStore.load() {
+            // "Harada olduğunuz" counts (days a week, lifts going up) always come from today's data, so the
+            // cached weekly AI text never shows an older 4/8 next to Məşq's fresh 3/8.
+            cached.whereYouAre = r.whereYouAre
+            message = cached
+        } else { message = r }
         // Once a week, on its own: only when the automatic switch is on, for Pro people, signed in.
         if message?.source != "ai", aiOn, model.autoDaily, !s.isEmpty, !GymRoadmapStore.autoTriedThisWeek {
             GymRoadmapStore.markAutoTried()

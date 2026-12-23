@@ -729,7 +729,7 @@ struct WeeklyReviewSheet: View {
         weekly = DailyCoachStore.load("weekly") ?? r
         if model.roadmapOn {
             let rs = await GymRoadmapService.buildSummary(context: modelContext, appState: appState)
-            if !rs.isEmpty { roadmapLine = (GymRoadmapStore.load() ?? GymRoadmapTemplates.build(rs, tr: Tr.t)).whereYouAre }
+            if !rs.isEmpty { roadmapLine = GymRoadmapTemplates.build(rs, tr: Tr.t).whereYouAre }   // fresh counts, same as Məşq
         }
     }
 

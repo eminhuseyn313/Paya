@@ -45594,7 +45594,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Istirahət nəbzi"
+            "value" : "İstirahət nəbzi"
           }
         },
         "tr" : {
@@ -113951,6 +113951,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "расчётный макс."
+          }
+        }
+      }
+    },
+    "Collecting data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məlumat toplanır"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veri toplanıyor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Собираем данные"
+          }
+        }
+      }
+    },
+    "Normal: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Norma: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Норма: %@"
+          }
+        }
+      }
+    },
+    "Heart variability" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ürək dəyişkənliyi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalp değişkenliği"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вариабельность пульса"
           }
         }
       }
