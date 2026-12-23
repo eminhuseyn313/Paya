@@ -2272,7 +2272,7 @@ class TrainViewModel {
     /// 2. Fallback: first exercise with an incomplete set (original behavior)
     ///
     /// Returns the exercise ID and the index of its first incomplete set.
-    private func activeExerciseForDisplay() -> (exerciseId: String, setIndex: Int)? {
+    func activeExerciseForDisplay() -> (exerciseId: String, setIndex: Int)? {   // internal: also used by TrainViewModel+LockScreen.swift
         // Prefer the focused exercise if it still has incomplete sets
         if let focusedId = focusedExerciseId,
            let focused = exerciseStates[focusedId],

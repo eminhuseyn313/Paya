@@ -40,7 +40,7 @@ struct BodyMeasuresView: View {
             .navigationTitle(Tr.t("Body measurements"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } } }
-            .sheet(isPresented: $showBodyTracking) { BodyTrackingView() }
+            .sheet(isPresented: $showBodyTracking) { BodyMetricsView() }   // backlog wave 1; BodyTrackingView opens from its Photos tile
             .task {
                 viewModel.loadAll(context: modelContext)
                 bodySignals = await WellnessCorrelationEngine.analyzeToday(context: modelContext)

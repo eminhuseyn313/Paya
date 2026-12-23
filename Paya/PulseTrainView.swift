@@ -632,6 +632,7 @@ struct PulseTrainView: View {
         .onReceive(NotificationCenter.default.publisher(for: .payaLogNextSetFromActivity)) { _ in
             vm?.logNextSetFromActivity(profile: appState.profile)
         }
+        .lockScreenSetControls(vm)   // backlog wave 1: lock screen -/+, +15 s, Skip
         .onReceive(NotificationCenter.default.publisher(for: .payaWillBackground)) { _ in
             vm?.persistSession()
         }
