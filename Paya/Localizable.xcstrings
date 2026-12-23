@@ -40,6 +40,29 @@
         }
       }
     },
+    "%@ of sleep 😴" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yuxu 😴"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ сна 😴"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ uyku 😴"
+          }
+        }
+      }
+    },
     "%lld / day · %@–%@" : {
       "localizations" : {
         "az" : {
@@ -243,6 +266,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugünkü addım"
+          }
+        }
+      }
+    },
+    "Your sleep averaged about %@. Solid base." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yuxunuz orta hesabla təxminən %@ oldu. Möhkəm baza."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В среднем вы спали около %@. Хорошая основа."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uykun ortalama yaklaşık %@ oldu. Sağlam bir temel."
           }
         }
       }
