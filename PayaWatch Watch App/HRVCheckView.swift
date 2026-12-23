@@ -122,9 +122,9 @@ final class HRVCheckSession: NSObject, ObservableObject {
         let hr = HKQuantityType(.heartRate)
         let hrv = HKQuantityType(.heartRateVariabilitySDNN)
         let read: Set<HKObjectType> = [hr, hrv, HKSeriesType.heartbeat()]
-        store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: read) { ok, _ in
-            Task { @MainActor [weak self] in
-                guard let self else { return }
+        store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: read) { [weak self] ok, _ in
+            guard let self else { return }
+            Task { @MainActor in
                 if ok { self.begin() } else { self.phase = .result(.none) }
             }
         }
@@ -149,8 +149,9 @@ final class HRVCheckSession: NSObject, ObservableObject {
         }
         secondsLeft = 60
         phase = .measuring(secondsLeft)
-        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
-            Task { @MainActor [weak self] in self?.tick() }
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in self.tick() }
         }
     }
 
@@ -170,8 +171,9 @@ final class HRVCheckSession: NSObject, ObservableObject {
 
     private func stopSession() {
         session?.end()
-        builder?.endCollection(withEnd: Date()) { _, _ in
-            Task { @MainActor [weak self] in self?.builder?.discardWorkout(); self?.builder = nil; self?.session = nil }
+        builder?.endCollection(withEnd: Date()) { [weak self] _, _ in
+            guard let self else { return }
+            Task { @MainActor in self.builder?.discardWorkout(); self.builder = nil; self.session = nil }
         }
     }
 

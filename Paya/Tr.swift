@@ -68,6 +68,8 @@ nonisolated enum Tr {
         guard !effective.hasPrefix("en"), result == key, key.count > 3,
               key.contains(" ") || key.first?.isUppercase == true,
               !reported.contains(key) else { return }
+        // A catalog entry that is deliberately the same word (exercise names, "Stress") is not missing.
+        if bundle.localizedString(forKey: key, value: "\u{1}missing", table: nil) != "\u{1}missing" { return }
         reported.insert(key)
         print("L10N MISSING [\(effective)]: \(key)")
     }

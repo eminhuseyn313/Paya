@@ -113,9 +113,9 @@ final class StressBreathNudge {
     func start() {
         guard UserDefaults.standard.bool(forKey: Self.enabledKey), query == nil else { return }
         let hrv = HKQuantityType(.heartRateVariabilitySDNN)
-        store.requestAuthorization(toShare: nil, read: [hrv, HKQuantityType(.heartRate), HKQuantityType(.restingHeartRate)]) { ok, _ in
-            guard ok else { return }
-            Task { @MainActor [weak self] in self?.observe() }
+        store.requestAuthorization(toShare: nil, read: [hrv, HKQuantityType(.heartRate), HKQuantityType(.restingHeartRate)]) { [weak self] ok, _ in
+            guard ok, let self else { return }
+            Task { @MainActor in self.observe() }
         }
         registerCategory()
     }
@@ -128,9 +128,10 @@ final class StressBreathNudge {
 
     private func observe() {
         let hrv = HKQuantityType(.heartRateVariabilitySDNN)
-        let q = HKObserverQuery(sampleType: hrv, predicate: nil) { _, done, _ in
-            Task { @MainActor [weak self] in
-                await self?.check()
+        let q = HKObserverQuery(sampleType: hrv, predicate: nil) { [weak self] _, done, _ in
+            guard let self else { done(); return }
+            Task { @MainActor in
+                await self.check()
                 done()
             }
         }
