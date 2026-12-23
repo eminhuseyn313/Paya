@@ -295,6 +295,7 @@ enum CloudRestore {
                                    isAutoSeeded: r.bool("is_auto_seeded") ?? true)
             if let v = r.uuid("id") { s.id = v }
             s.profileId = r.uuid("profile_id")
+            restoreDoseMeta(r, key: DoseStore.key(s), profileId: s.profileId)   // times, stock, course
             return s
         }
 
@@ -305,6 +306,7 @@ enum CloudRestore {
             if let v = r.str("frequency_raw") { m.frequencyRaw = v }
             if let v = r.bool("is_active") { m.isActive = v }
             m.profileId = r.uuid("profile_id")
+            restoreDoseMeta(r, key: DoseStore.key(m), profileId: m.profileId)   // times, stock, course
             return m
         }
 
@@ -343,6 +345,14 @@ enum CloudRestore {
         var map: [UUID: T] = [:]
         for o in all { map[o[keyPath: id]] = o }
         return map
+    }
+
+    /// dose_meta column (backlog wave 2): the item's dose times, stock and course, as JSON text.
+    /// Missing on servers without the Dec 23 SQL; then nothing happens.
+    private static func restoreDoseMeta(_ r: Row, key: String, profileId: UUID?) {
+        guard let text = r.str("dose_meta"), let data = text.data(using: .utf8),
+              let meta = try? JSONDecoder().decode(DoseMeta.self, from: data) else { return }
+        DoseStore.importMetaIfMissing(meta, key: key, profileId: profileId)
     }
 
     private static func restoreTable<T: PersistentModel>(

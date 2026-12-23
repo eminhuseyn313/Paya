@@ -11,6 +11,12 @@ struct PayaApp: App {
     /// after the next launch.
     @AppStorage("paya_language") private var language = "system"
 
+    init() {
+        // Set before launch finishes, so a notification button pressed while Paya is closed
+        // (dose "I took it", water) reaches the delegate when iOS wakes the app in the background.
+        UNUserNotificationCenter.current().delegate = PayaNotificationDelegate.shared
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -29,6 +35,7 @@ struct PayaApp: App {
                 )
                 .noopLiftImportHandler()   // Noop D13: Hevy / Strong CSV shared to Paya (file URLs only)
                 .wave3LinkHandler()        // backlog wave 3: partner sets + friend's plan links
+                .doseLifecycle()           // backlog wave 2: dose card, Lock Screen widget and dose reminders on time
                 .onOpenURL { url in
                     if CrewInviteInbox.receive(url) { return }   // backlog wave 1: paya://crew/join invite links
                     if Wave3Inbox.receive(url) { return }        // backlog wave 3: paya://partner and paya://plan links
