@@ -1,5 +1,6 @@
 import SwiftUI
 import HealthKit
+import Combine
 
 // MARK: - HRV check on demand (Noop-style idea D10, approved by Emin Dec 23)
 //
