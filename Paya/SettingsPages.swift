@@ -70,7 +70,8 @@ struct ProfileSettingsPage: View {
     @State private var showSetupAgain = false
     @State private var showHealthJourney = false
     @State private var showDaysManager = false
-    @State private var rulesCount = LearnedRules.all().count
+    /// Active rules only: the same number "What Paya learned" shows big on its Rules tile.
+    @State private var rulesCount = LearnedRules.all().filter { !$0.undone }.count
     /// Monday-first. nil = rest day, "" = training day with no letter, else the day's letter.
     @State private var week: [String?] = Array(repeating: nil, count: 7)
 
@@ -126,7 +127,7 @@ struct ProfileSettingsPage: View {
         }
         .profileHeader(Tr.t("Profile"))
         .onAppear(perform: reload)
-        .sheet(isPresented: $showKnowsYou, onDismiss: { rulesCount = LearnedRules.all().count }) { KnowsYouView() }
+        .sheet(isPresented: $showKnowsYou, onDismiss: { rulesCount = LearnedRules.all().filter { !$0.undone }.count }) { KnowsYouView() }
         .sheet(isPresented: $showDaysManager, onDismiss: loadWeek) {
             SessionDaysManagerView(onSave: loadWeek)
         }
@@ -197,7 +198,7 @@ struct ProfileSettingsPage: View {
 
     private func reload() {
         current = ProfileStore.current(context: modelContext)
-        rulesCount = LearnedRules.all().count
+        rulesCount = LearnedRules.all().filter { !$0.undone }.count
         loadWeek()
     }
 

@@ -30,14 +30,48 @@ struct DeepTileData {
 }
 
 /// Two-column grid for tiles inside a `PulseCollapsible`.
+/// `refresh`: when it changes (new workout, new food, another time range), every tile in the
+/// grid works its number out again, so a tile never shows an older number than the card behind it.
 struct DeepTileGrid<Content: View>: View {
-    @ViewBuilder let content: () -> Content
+    var refresh: AnyHashable
+    let content: () -> Content
+
+    init(refresh: AnyHashable = 0, @ViewBuilder content: @escaping () -> Content) {
+        self.refresh = refresh
+        self.content = content
+    }
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
                   alignment: .leading, spacing: 10) {
             content()
         }
+        .environment(\.deepTileRefresh, refresh)
+    }
+}
+
+private struct DeepTileRefreshKey: EnvironmentKey {
+    static let defaultValue: AnyHashable = 0
+}
+
+extension EnvironmentValues {
+    var deepTileRefresh: AnyHashable {
+        get { self[DeepTileRefreshKey.self] }
+        set { self[DeepTileRefreshKey.self] = newValue }
+    }
+}
+
+/// Refresh key for a grid: changes when the sessions it reads change (count, first, last)
+/// or when `extra` changes (AppState.dataRefreshTrigger after any save).
+enum DeepTileKey {
+    static func of(_ sessions: [TrainingSession], _ extra: AnyHashable? = nil) -> Int {
+        var h = Hasher()
+        h.combine(sessions.count)
+        h.combine(sessions.first?.id)
+        h.combine(sessions.last?.id)
+        h.combine(sessions.last?.date)
+        if let extra { h.combine(extra) }
+        return h.finalize()
     }
 }
 
@@ -48,8 +82,8 @@ struct DeepTile<Detail: View>: View {
     @ViewBuilder let detail: () -> Detail
 
     @State private var data: DeepTileData?
-    @State private var loaded = false
     @State private var open = false
+    @Environment(\.deepTileRefresh) private var refresh
 
     init(title: String, color: Color,
          summary: @escaping () async -> DeepTileData?,
@@ -99,9 +133,9 @@ struct DeepTile<Detail: View>: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PulsePress(scale: 0.98))
-        .task {
-            guard !loaded else { return }
-            loaded = true
+        // Runs on every appear and again when the grid's refresh key changes (the old number stays
+        // on screen until the new one is ready, so nothing flashes).
+        .task(id: refresh) {
             data = await summary()
         }
         .sheet(isPresented: $open) {
@@ -131,8 +165,8 @@ struct DeepSparkView: View {
                 }
                 .frame(maxHeight: .infinity, alignment: .bottom)
             case .line:
-                let mn = values.min() ?? 0, mx = values.max() ?? 1
-                let rng = max(mx - mn, 0.0001)
+                let mn = values.min() ?? 0
+                let rng = max((values.max() ?? 1) - mn, 0.0001)
                 Path { p in
                     for (i, v) in values.enumerated() {
                         let x = values.count > 1 ? g.size.width * CGFloat(i) / CGFloat(values.count - 1) : 0
@@ -194,6 +228,42 @@ enum DeepL10n {
         case "tr": return tr
         case "ru": return ru
         default: return en
+        }
+    }
+
+    // Short words several tiles share (Localizable has some of them in Azerbaijani only).
+    static var sets: String { t("sets", az: "set", tr: "set", ru: "подх.") }
+    static var reps: String { t("reps", az: "təkrar", tr: "tekrar", ru: "повт.") }
+    static var minutes: String { t("min", az: "dəq", tr: "dk", ru: "мин") }
+    static var records: String { t("records", az: "rekord", tr: "rekor", ru: "рекордов") }
+    static var steady: String { t("Steady", az: "Sabit", tr: "Sabit", ru: "Ровно") }
+    static var and: String { t("and", az: "və", tr: "ve", ru: "и") }
+
+    /// Muscle group names as stored on exercises ("Chest", "Back", …). Kept here because the
+    /// shared Localizable key "Back" means the "go back" button ("Geri"), not the muscle.
+    static func muscle(_ name: String) -> String {
+        switch name.lowercased() {
+        case "chest": return t("Chest", az: "Sinə", tr: "Göğüs", ru: "Грудь")
+        case "back", "upper back": return t("Back", az: "Kürək", tr: "Sırt", ru: "Спина")
+        case "lats": return t("Lats", az: "Lat əzələləri", tr: "Kanat", ru: "Широчайшие")
+        case "lower back": return t("Lower back", az: "Bel", tr: "Bel", ru: "Поясница")
+        case "shoulders": return t("Shoulders", az: "Çiyinlər", tr: "Omuzlar", ru: "Плечи")
+        case "front delts": return t("Front delts", az: "Ön deltalar", tr: "Ön omuz", ru: "Передние дельты")
+        case "side delts": return t("Side delts", az: "Yan deltalar", tr: "Yan omuz", ru: "Средние дельты")
+        case "rear delts": return t("Rear delts", az: "Arxa deltalar", tr: "Arka omuz", ru: "Задние дельты")
+        case "biceps": return t("Biceps", az: "Biseps", tr: "Pazı", ru: "Бицепс")
+        case "triceps": return t("Triceps", az: "Triseps", tr: "Arka kol", ru: "Трицепс")
+        case "forearms": return t("Forearms", az: "Ön qol", tr: "Ön kol", ru: "Предплечья")
+        case "traps": return t("Traps", az: "Trapes", tr: "Trapez", ru: "Трапеции")
+        case "core": return t("Core", az: "Core (mərkəz)", tr: "Karın", ru: "Кор")
+        case "abs": return t("Abs", az: "Qarın", tr: "Karın", ru: "Пресс")
+        case "quads": return t("Quads", az: "Kvadrisepslər", tr: "Ön bacak", ru: "Квадрицепсы")
+        case "hamstrings": return t("Hamstrings", az: "Arxa bud", tr: "Arka bacak", ru: "Задняя поверхность бедра")
+        case "glutes": return t("Glutes", az: "Omba əzələləri", tr: "Kalça", ru: "Ягодицы")
+        case "calves": return t("Calves", az: "Baldır", tr: "Baldır", ru: "Икры")
+        case "legs": return t("Legs", az: "Ayaqlar", tr: "Bacaklar", ru: "Ноги")
+        case "other": return t("Other", az: "Digər", tr: "Diğer", ru: "Другое")
+        default: return Tr.t(name)
         }
     }
 }

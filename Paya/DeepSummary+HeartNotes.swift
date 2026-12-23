@@ -503,6 +503,25 @@ extension DeepSummary {
         )
     }
 
+    /// Nutrient names in all four languages (Localizable has them in Azerbaijani only).
+    private static func nutrientName(_ id: String, fallback: String) -> String {
+        switch id {
+        case "protein": return DeepL10n.t("Protein", az: "Zülal", tr: "Protein", ru: "Белок")
+        case "fat": return DeepL10n.t("Fat", az: "Yağ", tr: "Yağ", ru: "Жиры")
+        case "carbs": return DeepL10n.t("Carbs", az: "Karbohidrat", tr: "Karbonhidrat", ru: "Углеводы")
+        case "fiber": return DeepL10n.t("Fiber", az: "Lif", tr: "Lif", ru: "Клетчатка")
+        case "iron": return DeepL10n.t("Iron", az: "Dəmir", tr: "Demir", ru: "Железо")
+        case "calcium": return DeepL10n.t("Calcium", az: "Kalsium", tr: "Kalsiyum", ru: "Кальций")
+        case "magnesium": return DeepL10n.t("Magnesium", az: "Maqnezium", tr: "Magnezyum", ru: "Магний")
+        case "zinc": return DeepL10n.t("Zinc", az: "Sink", tr: "Çinko", ru: "Цинк")
+        case "vitaminD": return DeepL10n.t("Vitamin D", az: "D vitamini", tr: "D vitamini", ru: "Витамин D")
+        case "potassium": return DeepL10n.t("Potassium", az: "Kalium", tr: "Potasyum", ru: "Калий")
+        case "vitaminC": return DeepL10n.t("Vitamin C", az: "C vitamini", tr: "C vitamini", ru: "Витамин C")
+        case "sodium": return DeepL10n.t("Sodium", az: "Natrium", tr: "Sodyum", ru: "Натрий")
+        default: return Tr.t(fallback)
+        }
+    }
+
     // MARK: Calories and nutrients · NutrientDashboardCard
 
     /// How many nutrients are running low today (the card's headline count).
@@ -518,7 +537,7 @@ extension DeepSummary {
         if low.isEmpty {
             line = DeepL10n.t("All on track", az: "Hamısı normadadır", tr: "Hepsi yolunda", ru: "Всё в норме")
         } else {
-            line = low.prefix(2).map { Tr.t($0.target.name) }.joined(separator: ", ")
+            line = low.prefix(2).map { nutrientName($0.target.id, fallback: $0.target.name) }.joined(separator: ", ")
         }
 
         return DeepTileData(

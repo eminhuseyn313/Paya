@@ -169,7 +169,7 @@ struct PulseProgressView: View {
                                     insightsPane
                                     LifestyleInsightsCard()
                                     PulseCollapsible(title: "More discoveries", icon: "sparkles", color: Pulse.recovery) {
-            DeepTileGrid {
+            DeepTileGrid(refresh: DeepTileKey.of(viewModel.allSessions, appState.dataRefreshTrigger)) {
                 DeepTile(title: Tr.t("Gym extras"), color: Pulse.recovery, summary: { await DeepSummary.gymExtras(viewModel.allSessions, modelContext) }) {
                     GymExtrasCard(sessionCount: viewModel.allSessions.count)
                 }
@@ -954,7 +954,7 @@ struct PulseProgressView: View {
         recordsLinkRow
 
         PulseCollapsible(title: "Strength details", icon: "chart.line.uptrend.xyaxis", color: Pulse.hydration) {
-            DeepTileGrid {
+            DeepTileGrid(refresh: DeepTileKey.of(viewModel.allSessions, appState.dataRefreshTrigger)) {
                 DeepTile(title: Tr.t("Strength Radar"), color: Pulse.hydration, summary: { await DeepSummary.strengthRadar(viewModel.allSessions, modelContext) }) {
                     StrengthRadarCard(sessions: viewModel.allSessions)
                 }
@@ -977,7 +977,7 @@ struct PulseProgressView: View {
         }
 
         PulseCollapsible(title: "Muscles", icon: "figure.strengthtraining.traditional", color: Pulse.positive) {
-            DeepTileGrid {
+            DeepTileGrid(refresh: DeepTileKey.of(viewModel.allSessions, appState.dataRefreshTrigger)) {
                 DeepTile(title: Tr.t("Weekly Body Map"), color: Pulse.positive, summary: { await DeepSummary.weeklyBodyMap(viewModel.allSessions, modelContext) }) {
                     WeeklyBodyMapCard(sessions: viewModel.allSessions)
                 }
@@ -1024,7 +1024,7 @@ struct PulseProgressView: View {
         RecentPRsCard(sessions: viewModel.allSessions)
         PRWallCard(sessions: viewModel.allSessions)
         PulseCollapsible(title: "More record views", icon: "trophy.fill", color: Pulse.nutrition) {
-            DeepTileGrid {
+            DeepTileGrid(refresh: DeepTileKey.of(viewModel.allSessions, appState.dataRefreshTrigger)) {
                 DeepTile(title: Tr.t("PR Timeline"), color: Pulse.nutrition, summary: { await DeepSummary.prTimeline(viewModel.allSessions, modelContext) }) {
                     PRTimelineCard(sessions: viewModel.allSessions)
                 }
@@ -1110,7 +1110,7 @@ struct PulseProgressView: View {
         ActivityCostCard()
 
         PulseCollapsible(title: "Volume and variety", icon: "chart.bar.fill", color: Pulse.ai) {
-            DeepTileGrid {
+            DeepTileGrid(refresh: DeepTileKey.of(ss, appState.dataRefreshTrigger)) {
                 DeepTile(title: Tr.t("Training Phase"), color: Pulse.ai, summary: { await DeepSummary.periodization(ss, modelContext) }) {
                     PeriodizationCard(sessions: ss)
                 }
@@ -1133,7 +1133,7 @@ struct PulseProgressView: View {
         }
 
         PulseCollapsible(title: "Tiredness and rest", icon: "battery.75percent", color: Pulse.warning) {
-            DeepTileGrid {
+            DeepTileGrid(refresh: DeepTileKey.of(ss, appState.dataRefreshTrigger)) {
                 DeepTile(title: Tr.t("Session Intensity"), color: Pulse.warning, summary: { await DeepSummary.workoutIntensityScore(ss, modelContext) }) {
                     WorkoutIntensityScoreCard(sessions: ss)
                 }
@@ -1153,7 +1153,7 @@ struct PulseProgressView: View {
         }
 
         PulseCollapsible(title: "Heart rate", icon: "heart.fill", color: Pulse.hydration) {
-            DeepTileGrid {
+            DeepTileGrid(refresh: DeepTileKey.of(ss, appState.dataRefreshTrigger)) {
                 DeepTile(title: Tr.t("HR Zone Distribution"), color: Pulse.hydration, summary: { await DeepSummary.hrZoneDistribution(ss, modelContext) }) {
                     HRZoneDistributionCard(sessions: ss)
                 }
@@ -1170,7 +1170,7 @@ struct PulseProgressView: View {
         }
 
         PulseCollapsible(title: "Apple Watch", icon: "applewatch", color: Pulse.recovery) {
-            DeepTileGrid {
+            DeepTileGrid(refresh: DeepTileKey.of(ss, appState.dataRefreshTrigger)) {
                 DeepTile(title: Tr.t("Apple Watch · last 30 days"), color: Pulse.recovery, summary: { await DeepSummary.watchReport(ss, modelContext) }) {
                     WatchReportCard()
                 }
@@ -1178,7 +1178,7 @@ struct PulseProgressView: View {
         }
 
         PulseCollapsible(title: "Session notes", icon: "clock.fill", color: Pulse.recovery) {
-            DeepTileGrid {
+            DeepTileGrid(refresh: DeepTileKey.of(ss, appState.dataRefreshTrigger)) {
                 DeepTile(title: Tr.t("Effort trend"), color: Pulse.recovery, summary: { await DeepSummary.rpeTrend(ss, modelContext) }) {
                     RPETrendCard(sessions: ss)
                 }
@@ -1236,7 +1236,7 @@ struct PulseProgressView: View {
         SessionHistoryCardV2()
 
         PulseCollapsible(title: "Milestones", icon: "star.fill", color: Pulse.nutrition) {
-            DeepTileGrid {
+            DeepTileGrid(refresh: DeepTileKey.of(viewModel.allSessions, appState.dataRefreshTrigger)) {
                 DeepTile(title: Tr.t("Milestones"), color: Pulse.nutrition, summary: { await DeepSummary.workoutMilestones(viewModel.allSessions, modelContext) }) {
                     WorkoutMilestonesCard(sessions: viewModel.allSessions)
                 }
@@ -1250,7 +1250,7 @@ struct PulseProgressView: View {
         }
 
         PulseCollapsible(title: "How you train", icon: "calendar", color: Pulse.hydration) {
-            DeepTileGrid {
+            DeepTileGrid(refresh: DeepTileKey.of(viewModel.allSessions, appState.dataRefreshTrigger)) {
                 DeepTile(title: Tr.t("Best training time"), color: Pulse.hydration, summary: { await DeepSummary.trainingTimeAnalysis(viewModel.allSessions, modelContext) }) {
                     TrainingTimeAnalysisCard().requiresPro()
                 }

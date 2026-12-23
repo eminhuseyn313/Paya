@@ -874,7 +874,7 @@ private struct LogSetPage: View {
     }
     private var lbs: Bool { wc.prefersLbs }
     private var factor: Double { lbs ? 2.20462262 : 1 }
-    private var unitLabel: String { lbs ? "lb" : "kg" }
+    private var unitLabel: String { lbs ? String(localized: "lb") : String(localized: "kg") }   // "kq" in Azerbaijani, like the phone
     private var weightMax: Double { lbs ? 900 : 400 }
     private var weightButtonStep: Double { lbs ? 5 : 2.5 }
     private func toDisplay(_ kg: Double) -> Double {
@@ -1429,7 +1429,7 @@ struct RestingView: View {
         if wc.showsWeightField {
             let v = (wc.suggestedWeightKg * (wc.prefersLbs ? 2.20462262 : 1) * 10).rounded() / 10
             let w = v == v.rounded() ? String(format: "%.0f", v) : String(format: "%.1f", v)
-            t += "\(w) \(wc.prefersLbs ? "lb" : "kg") × "
+            t += "\(w) \(wc.prefersLbs ? String(localized: "lb") : String(localized: "kg")) × "
         }
         t += "\(wc.suggestedReps)\(wc.isTimed ? " s" : "")"
         return String(localized: "Next: \(t)")

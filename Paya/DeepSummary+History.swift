@@ -106,14 +106,31 @@ extension DeepSummary {
             unit: useLabel ? "" : "%",
             spark: [progress * 100],
             kind: .ring,
-            line: DeepL10n.t("Next: ", az: "Növbəti: ", tr: "Sıradaki: ", ru: "Дальше: ") + Tr.t(n.title)
+            line: DeepL10n.t("Next: ", az: "Növbəti: ", tr: "Sıradaki: ", ru: "Дальше: ") + milestoneName(n.title, target: n.target)
         )
+    }
+
+    /// The card's milestone titles (Localizable has them in Azerbaijani only).
+    fileprivate static func milestoneName(_ title: String, target: Int) -> String {
+        if title == "Century Club" {
+            return DeepL10n.t("Century Club", az: "Yüzlər klubu", tr: "Yüzler kulübü", ru: "Клуб 100")
+        }
+        if title.hasSuffix("Week Streak") {
+            return DeepL10n.t("\(target)-week streak", az: "\(target) həftəlik seriya", tr: "\(target) haftalık seri", ru: "Серия \(target) нед.")
+        }
+        if title.hasSuffix("Volume Club") {
+            let amount = VolumeText.text(kg: Double(target), useLbs: prefersLbs)   // "50 000 kg", never "50t"
+            return DeepL10n.t("\(amount) lifted", az: "Cəmi \(amount)", tr: "Toplam \(amount)", ru: "Всего \(amount)")
+        }
+        return DeepL10n.t("\(target) sessions", az: "\(target) məşq", tr: "\(target) antrenman", ru: "\(target) тренировок")
     }
 
     // MARK: Milestones · TrainingHeatmapCard (title "Training Activity")
 
-    /// value: the card's "Sessions" stat (it counts every completed session the card loads).
-    /// Bars: sessions in each of the card's 13 week columns, oldest first.
+    /// value: sessions inside the card's 13-week grid (the grid it draws, titled "Last 13 weeks").
+    /// The card's own "Sessions" stat counts every session ever while its "Avg/week" divides by 13;
+    /// the tile counts the 13 weeks for both, so its number matches the grid. Bars: sessions per
+    /// week column, oldest first.
     static func trainingHeatmap(_ sessions: [TrainingSession], _ context: ModelContext) async -> DeepTileData? {
         let all = fetchCompleted(context)
         guard !all.isEmpty else { return nil }
@@ -130,14 +147,15 @@ extension DeepSummary {
             let col = back <= 0 ? columns - 1 : columns - 1 - Int((Double(back) / 7).rounded(.up))
             if col >= 0 && col < columns { weeks[col] += 1 }
         }
-        let total = all.count
+        let total = Int(weeks.reduce(0, +))
+        guard total > 0 else { return nil }
         let avg = String(format: "%.1f", Double(total) / Double(columns))
         return DeepTileData(
             value: "\(total)",
             unit: sessionsWord(total),
             spark: weeks,
             kind: .bars,
-            line: DeepL10n.t("\(avg) a week on average", az: "Həftədə orta \(avg)", tr: "Haftada ortalama \(avg)", ru: "В среднем \(avg) в неделю")
+            line: DeepL10n.t("\(avg) sessions a week", az: "Həftədə orta \(avg) məşq", tr: "Haftada ortalama \(avg) antrenman", ru: "В среднем \(avg) трен. в неделю")
         )
     }
 
@@ -201,8 +219,14 @@ extension DeepSummary {
                 line = DeepL10n.t("\(p)% more weight lifted", az: "\(p)% çox ağırlıq qaldırırsan", tr: "\(p)% daha fazla ağırlık", ru: "На \(p)% больше веса")
             }
         }
+        let bestName: String
+        switch best.name {
+        case "Morning": bestName = DeepL10n.t("Morning", az: "Səhər", tr: "Sabah", ru: "Утро")
+        case "Afternoon": bestName = DeepL10n.t("Afternoon", az: "Günorta", tr: "Öğleden sonra", ru: "День")
+        default: bestName = DeepL10n.t("Evening", az: "Axşam", tr: "Akşam", ru: "Вечер")
+        }
         return DeepTileData(
-            value: Tr.t(best.name),
+            value: bestName,
             unit: "",
             spark: active.map(\.avg),
             kind: .bars,
@@ -293,8 +317,18 @@ extension DeepSummary {
             unit: Tr.t("per week"),
             spark: (1...7).map { wd -> Double in dayMuscles[wd] != nil ? 1.0 : 0.0 },
             kind: .dots,
-            line: Tr.t(split)
+            line: splitName(split)
         )
+    }
+
+    /// The card's split names in plain words ("Bro Split" / "PPL" mean nothing to most people).
+    fileprivate static func splitName(_ split: String) -> String {
+        switch split {
+        case "Bro Split": return DeepL10n.t("One muscle group a day", az: "Hər gün bir əzələ qrupu", tr: "Her gün bir kas grubu", ru: "Одна группа мышц в день")
+        case "PPL": return DeepL10n.t("Push / pull / legs", az: "İtələmə / çəkmə / ayaq", tr: "İtme / çekme / bacak", ru: "Жим / тяга / ноги")
+        case "Upper/Lower": return DeepL10n.t("Upper / lower body", az: "Üst / alt bədən", tr: "Üst / alt vücut", ru: "Верх / низ тела")
+        default: return DeepL10n.t("Full body", az: "Bütün bədən", tr: "Tüm vücut", ru: "Всё тело")
+        }
     }
 
     // MARK: How you train · TrainingFrequencyCard (title "When You Train")
@@ -313,7 +347,15 @@ extension DeepSummary {
             dayCounts[dow] += 1
             hr[calendar.component(.hour, from: s.date)] += 1
         }
-        let dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+        let dayNames = [
+            DeepL10n.t("Monday", az: "Bazar ertəsi", tr: "Pazartesi", ru: "Понедельник"),
+            DeepL10n.t("Tuesday", az: "Çərşənbə axşamı", tr: "Salı", ru: "Вторник"),
+            DeepL10n.t("Wednesday", az: "Çərşənbə", tr: "Çarşamba", ru: "Среда"),
+            DeepL10n.t("Thursday", az: "Cümə axşamı", tr: "Perşembe", ru: "Четверг"),
+            DeepL10n.t("Friday", az: "Cümə", tr: "Cuma", ru: "Пятница"),
+            DeepL10n.t("Saturday", az: "Şənbə", tr: "Cumartesi", ru: "Суббота"),
+            DeepL10n.t("Sunday", az: "Bazar", tr: "Pazar", ru: "Воскресенье"),
+        ]
         let blocks: [(label: String, count: Int)] = [
             ("5-8", hr[5...7].reduce(0, +)), ("8-10", hr[8...9].reduce(0, +)),
             ("10-12", hr[10...11].reduce(0, +)), ("12-14", hr[12...13].reduce(0, +)),
@@ -323,11 +365,11 @@ extension DeepSummary {
         guard let maxIdx = dayCounts.enumerated().max(by: { $0.element < $1.element })?.offset else { return nil }
         let peak = blocks.max(by: { $0.count < $1.count })?.label ?? ""
         return DeepTileData(
-            value: Tr.t(dayNames[maxIdx]),
+            value: dayNames[maxIdx],
             unit: "",
             spark: dayCounts.map { Double($0) },
             kind: .bars,
-            line: peak.isEmpty ? "" : Tr.f("Peak: %@", peak)
+            line: peak.isEmpty ? "" : DeepL10n.t("Busiest hours: ", az: "Ən çox saatlar: ", tr: "En yoğun saatler: ", ru: "Чаще всего: ") + peak
         )
     }
 
