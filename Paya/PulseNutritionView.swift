@@ -663,8 +663,14 @@ struct PulseNutritionView: View {
                             onShareCards: { showShareCards = true })
 
         PulseCollapsible(title: "Calories and nutrients", icon: "chart.pie.fill", color: Pulse.nutrition) {
-            CalorieDeficitCard()
-            NutrientDashboardCard()
+            DeepTileGrid {
+                DeepTile(title: Tr.t("Calorie Balance"), color: Pulse.nutrition, summary: { await DeepSummary.calorieDeficit([], modelContext) }) {
+                    CalorieDeficitCard()
+                }
+                DeepTile(title: Tr.t("Nutrient Balance"), color: Pulse.nutrition, summary: { await DeepSummary.nutrientDashboard([], modelContext) }) {
+                    NutrientDashboardCard()
+                }
+            }
         }
     }
 
