@@ -7,7 +7,7 @@ struct WorkoutIntensityScoreCard: View {
 
     private var recentScores: [IntensityPoint] {
         let sorted = sessions
-            .filter(\.isCompleted)
+            .filter(GymWeek.isGym)   // gym workouts only: walks crowded out the real sessions
             .sorted { $0.date > $1.date }
             .prefix(10)
 

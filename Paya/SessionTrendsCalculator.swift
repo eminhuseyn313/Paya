@@ -142,8 +142,8 @@ enum SessionTrendsCalculator {
             let label: String
             switch weekOffset {
             case 0:  label = Tr.t("This week")
-            case 1:  label = Tr.t("Last week")
-            default: label = Tr.f("%lldw ago", weekOffset)
+            // Short dates ("24 noy") so six bars' labels fit side by side
+            default: label = weekStart.formatted(.dateTime.day().month(.abbreviated))
             }
             
             result.append(WeeklyLoad(

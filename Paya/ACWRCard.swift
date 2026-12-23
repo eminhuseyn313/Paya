@@ -126,7 +126,7 @@ struct ACWRCard: View {
                                 Image(systemName: "calendar")
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
-                                Text("\(sessionCountThisWeek) sessions this week")
+                                Text(verbatim: Tr.f("%lld gym workouts in 7 days", sessionCountThisWeek))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
@@ -175,7 +175,7 @@ struct ACWRCard: View {
                                 }
                             }
                             .chartYAxis {
-                                AxisMarks(values: [0.5, 0.8, 1.0, 1.3, 1.5, 2.0]) {
+                                AxisMarks(values: [0.8, 1.3]) {
                                     AxisValueLabel()
                                         .font(.pulse(.caption))
                                     AxisGridLine()
@@ -184,12 +184,12 @@ struct ACWRCard: View {
 
                             ViewThatFits(in: .horizontal) {
                                 HStack(spacing: 12) {
-                                    legendDot(color: Pulse.positive, label: "0.8–1.3 steady")
+                                    legendDot(color: Pulse.positive, label: Tr.t("0.8–1.3 steady"))
                                     legendDot(color: Pulse.warning, label: Tr.t(">1.3 building fast"))
                                     legendDot(color: Pulse.warning, label: Tr.t(">1.5 big jump"))
                                 }
                                 VStack(alignment: .leading, spacing: 4) {
-                                    legendDot(color: Pulse.positive, label: "0.8–1.3 steady")
+                                    legendDot(color: Pulse.positive, label: Tr.t("0.8–1.3 steady"))
                                     legendDot(color: Pulse.warning, label: Tr.t(">1.3 building fast"))
                                     legendDot(color: Pulse.warning, label: Tr.t(">1.5 big jump"))
                                 }
@@ -246,7 +246,7 @@ struct ACWRCard: View {
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
             Spacer()
-            Text(String(format: "%.0f %@", display, unit))
+            Text(verbatim: VolumeText.number(display) + " " + unit)
                 .font(.pulse(size: 13, weight: .bold))
         }
     }
@@ -335,7 +335,7 @@ struct ACWRCard: View {
         acuteLoad = acute
         chronicLoad = chronic
         acwr = acute / chronic
-        sessionCountThisWeek = acuteSessions.count
+        sessionCountThisWeek = acuteSessions.filter(GymWeek.isGym).count
         zone = WorkloadZone.from(acwr)
         hasData = true
 

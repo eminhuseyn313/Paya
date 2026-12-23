@@ -128,7 +128,7 @@ struct FatigueIndexCard: View {
     }
 
     private var thisWeekCountLabel: String {
-        let n = sessions.filter { $0.isCompleted && $0.date >= Calendar.current.date(byAdding: .day, value: -7, to: Date())! }.count
+        let n = sessions.filter { GymWeek.isGym($0) && $0.date >= Calendar.current.date(byAdding: .day, value: -7, to: Date())! }.count
         return "\(n) session\(n == 1 ? "" : "s")"
     }
 
@@ -149,8 +149,8 @@ struct FatigueIndexCard: View {
         let sevenDaysAgo = calendar.date(byAdding: .day, value: -7, to: Date())!
         let fourteenDaysAgo = calendar.date(byAdding: .day, value: -14, to: Date())!
 
-        let thisWeek = sessions.filter { $0.isCompleted && $0.date >= sevenDaysAgo }
-        let lastWeek = sessions.filter { $0.isCompleted && $0.date >= fourteenDaysAgo && $0.date < sevenDaysAgo }
+        let thisWeek = sessions.filter { GymWeek.isGym($0) && $0.date >= sevenDaysAgo }   // gym workouts only, walks are not fatigue
+        let lastWeek = sessions.filter { GymWeek.isGym($0) && $0.date >= fourteenDaysAgo && $0.date < sevenDaysAgo }
 
         guard !thisWeek.isEmpty else { return }
 
@@ -161,9 +161,9 @@ struct FatigueIndexCard: View {
         let frequencyScore = min(30, Double(sessionCount) * 6)
         score += frequencyScore
         if sessionCount >= 5 {
-            factorList.append(FatigueFactor(icon: "calendar", text: Tr.f("%lld sessions this week", sessionCount), color: Pulse.warning))
+            factorList.append(FatigueFactor(icon: "calendar", text: Tr.f("%lld gym workouts in 7 days", sessionCount), color: Pulse.warning))
         } else if sessionCount >= 3 {
-            factorList.append(FatigueFactor(icon: "calendar", text: Tr.f("%lld sessions this week", sessionCount), color: Pulse.nutrition))
+            factorList.append(FatigueFactor(icon: "calendar", text: Tr.f("%lld gym workouts in 7 days", sessionCount), color: Pulse.nutrition))
         }
 
         let totalVolume = thisWeek.reduce(0.0) { total, session in
@@ -174,7 +174,7 @@ struct FatigueIndexCard: View {
         let volumeScore = min(30, totalVolume / 1000)
         score += volumeScore
         if totalVolume > 10000 {
-            factorList.append(FatigueFactor(icon: "scalemass.fill", text: Tr.f("%.0f kg total volume", totalVolume), color: Pulse.nutrition))
+            factorList.append(FatigueFactor(icon: "scalemass.fill", text: Tr.f("%@ total volume", VolumeText.text(kg: totalVolume, useLbs: false)), color: Pulse.nutrition))
         }
 
         let rpes = thisWeek.compactMap(\.subjectiveRPE)
@@ -258,7 +258,7 @@ private enum FatigueTrend {
     var message: String {
         switch self {
         case .rising: return "Fatigue rising vs last week — consider lighter sessions"
-        case .stable: return "Fatigue stable — manageable training load"
+        case .stable: return "Same as last week"
         case .dropping: return "Fatigue dropping — good recovery trend"
         }
     }

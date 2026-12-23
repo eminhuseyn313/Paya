@@ -499,7 +499,9 @@ struct ThemedShareCard: View {
 
     private var ticker: some View {
         let green = Color(hex: "37E58F")
-        let h = c.history.isEmpty ? [c.volumeKgRaw] : c.history
+        // Workouts with no lifted weight (walks) are left out, or a 0 kg first point made the change read "0%".
+        let lifted = c.history.filter { $0 > 0 }
+        let h = lifted.isEmpty ? [c.volumeKgRaw] : lifted
         let up = (h.last ?? 0) >= (h.first ?? 0)
         let delta: Int = {
             guard let f = h.first, f > 0, let l = h.last else { return 0 }
@@ -508,7 +510,9 @@ struct ThemedShareCard: View {
         return VStack(alignment: .leading, spacing: 12) {
             mono("PAYA-YOU", 14, bold: true, green)
             mono("\(c.volumeText) \(c.volumeUnit.uppercased())", 34, bold: true, .white)
-            mono(Tr.f("%@ %lld%% last %lld sessions", up ? "▲" : "▼", abs(delta), h.count), 13, up ? green : Color(hex: "FF6B6B"))
+            if h.count >= 2 {
+                mono(Tr.f("%@ %lld%% last %lld sessions", up ? "▲" : "▼", abs(delta), h.count), 13, up ? green : Color(hex: "FF6B6B"))
+            }
             GeometryReader { g in
                 let mx = max(h.max() ?? 1, 1), mn = h.min() ?? 0
                 Path { path in
@@ -740,7 +744,7 @@ enum ThemedShareRenderer {
             dateText: session.date.formatted(.dateTime.day().month(.abbreviated).year()),
             weekday: session.date.formatted(.dateTime.weekday(.wide)),
             hour: hour, volumeKgRaw: data.volumeKg,
-            volumeText: data.hasVolume ? Int(v.rounded()).formatted() : "-",
+            volumeText: data.hasVolume ? VolumeText.number(v) : "-",
             volumeUnit: data.hasVolume ? WeightUnit.label(prefersLbs) : "",
             headline: headline, emoji: emoji, ratio: ratio,
             durationText: SessionSummaryData.clock(data.durationSec),

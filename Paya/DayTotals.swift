@@ -78,6 +78,15 @@ enum WeekStreak {
 
 /// Weights in plain customer words: "31 800 kg", never "31.8 t" or "klbs".
 enum VolumeText {
+    /// "13 079": the same grouping as `text(kg:useLbs:)`, without the unit.
+    static func number(_ v: Double) -> String {
+        let f = NumberFormatter()
+        f.numberStyle = .decimal
+        f.groupingSeparator = " "
+        f.usesGroupingSeparator = true
+        f.maximumFractionDigits = 0
+        return f.string(from: NSNumber(value: v.rounded())) ?? "\(Int(v.rounded()))"
+    }
     static func text(kg: Double, useLbs: Bool) -> String {
         let v = useLbs ? kg * WeightUnit.lbPerKg : kg
         let f = NumberFormatter()

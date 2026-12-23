@@ -127,7 +127,7 @@ struct WeeklyVolumeTrendCard: View {
 
             if metric == .volume {
                 HStack {
-                    Text("Total: \(formatVolume(weeklyData.last?.value ?? 0))")
+                    Text(verbatim: Tr.f("This week: %@", formatVolume(weeklyData.last?.value ?? 0)))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     Spacer()

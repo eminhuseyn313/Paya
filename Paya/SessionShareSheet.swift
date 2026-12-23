@@ -38,6 +38,7 @@ struct SessionShareSheet: View {
                         Button { shuffle() } label: {
                             Label("Surprise me", systemImage: "shuffle")
                                 .font(.pulse(.caption))
+                                .lineLimit(1)
                                 .padding(.horizontal, 14).padding(.vertical, 8)
                                 .background(Pulse.ai).foregroundColor(Pulse.onFill).clipShape(Capsule())
 
