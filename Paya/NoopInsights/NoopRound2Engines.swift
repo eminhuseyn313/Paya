@@ -92,8 +92,8 @@ enum ReadinessBands {
         let todayRow = h.first { calendar.isDate($0.date, inSameDayAs: today) }
         let past = h.filter { !calendar.isDate($0.date, inSameDayAs: today) }
         var out: [Band] = []
-        if let b = band(id: "hrv", label: NoopL10n.t("Heart recovery"), today: todayRow?.hrv, past: past.compactMap(\.hrv), unit: "ms", higherIsBetter: true) { out.append(b) }
-        if let b = band(id: "rhr", label: NoopL10n.t("Resting pulse"), today: todayRow?.restingHR, past: past.compactMap(\.restingHR), unit: "bpm", higherIsBetter: false) { out.append(b) }
+        if let b = band(id: "hrv", label: NoopL10n.t("Heart recovery"), today: todayRow?.hrv, past: past.compactMap(\.hrv), unit: NoopL10n.t("ms"), higherIsBetter: true) { out.append(b) }
+        if let b = band(id: "rhr", label: NoopL10n.t("Resting pulse"), today: todayRow?.restingHR, past: past.compactMap(\.restingHR), unit: NoopL10n.t("bpm"), higherIsBetter: false) { out.append(b) }
         if let b = band(id: "sleep", label: NoopL10n.t("Sleep"), today: todayRow?.sleepHours, past: past.compactMap(\.sleepHours), unit: NoopL10n.t("h"), higherIsBetter: true) { out.append(b) }
         if let y = calendar.date(byAdding: .day, value: -1, to: today) {
             let pastLoads = (2...29).compactMap { calendar.date(byAdding: .day, value: -$0, to: today) }.map { loadByDay[$0] ?? 0 }
@@ -121,12 +121,14 @@ enum DailyLoad {
     /// 0-21 scale that flattens at the top, so the last points are hard to earn.
     static func score(trimp: Double) -> Double { 21 * (1 - exp(-max(0, trimp) / 150)) }
 
-    /// Daily load per day from Paya's own logs (no steps), for history bands.
-    static func byDay(sessions: [TrainingSession], calendar: Calendar = .current) -> [Date: Double] {
+    /// Daily load per day from Paya's logs plus that day's steps from Health history,
+    /// so a past day's number matches what the Home ring showed that day.
+    static func byDay(sessions: [TrainingSession], history: [DailySummary] = [], calendar: Calendar = .current) -> [Date: Double] {
         var t: [Date: Double] = [:]
         for s in sessions where s.isCompleted {
             t[calendar.startOfDay(for: s.date), default: 0] += s.sessionTrimpScore ?? Double(s.durationMinutes) * 1.7
         }
+        for d in history { if let st = d.steps, st > 0 { t[calendar.startOfDay(for: d.date), default: 0] += Double(st) / 1000 * 3 } }
         return t.mapValues { score(trimp: $0) }
     }
 
@@ -161,7 +163,9 @@ enum WeekReview {
             let h = history.filter { $0.date >= a && $0.date < b }
             let s = sessions.filter { $0.isCompleted && $0.date >= a && $0.date < b }
             let sl = h.compactMap(\.sleepHours), hv = h.compactMap(\.hrv)
-            let load = s.reduce(0.0) { $0 + ($1.sessionTrimpScore ?? Double($1.durationMinutes) * 1.7) }
+            // Same load as the Home ring: workouts plus 3 per 1,000 steps.
+            let steps = h.compactMap(\.steps).reduce(0, +)
+            let load = DailyLoad.trimp(sessions: s, steps: steps)
             return Week(sessions: s.count,
                         sleepAvg: sl.isEmpty ? nil : sl.reduce(0, +) / Double(sl.count),
                         hrvAvg: hv.count < 3 ? nil : hv.reduce(0, +) / Double(hv.count),
@@ -304,10 +308,10 @@ enum ProgramImport {
             let ex = s(iEx); guard !ex.isEmpty else { continue }
             let p = s(iProg).isEmpty ? NoopL10n.t("Imported program") : s(iProg)
             let item = Item(name: ex,
-                            sets: Int(NoopCSV.number(s(iSets)) ?? 3).clamped(1, 10),
-                            reps: Int(NoopCSV.number(s(iReps)) ?? 10).clamped(1, 50),
-                            kg: max(0, NoopCSV.number(s(iKg)) ?? 0),
-                            rest: Int(NoopCSV.number(s(iRest)) ?? 90).clamped(15, 600),
+                            sets: safeInt(NoopCSV.number(s(iSets)) ?? 3, 1, 10),
+                            reps: safeInt(NoopCSV.number(s(iReps)) ?? 10, 1, 50),
+                            kg: min(1000, max(0, NoopCSV.number(s(iKg)) ?? 0)),
+                            rest: safeInt(NoopCSV.number(s(iRest)) ?? 90, 15, 600),
                             note: s(iNote))
             if days[p] == nil { order.append(p); days[p] = Day(name: p, items: []) }
             days[p]?.items.append(item)
@@ -342,6 +346,7 @@ enum ProgramImport {
     }
 }
 
-private extension Int {
-    func clamped(_ lo: Int, _ hi: Int) -> Int { Swift.min(hi, Swift.max(lo, self)) }
+/// Clamps before converting, so a huge number in a spreadsheet cell can't crash Int().
+private func safeInt(_ v: Double, _ lo: Int, _ hi: Int) -> Int {
+    Int(Swift.min(Double(hi), Swift.max(Double(lo), v.rounded())))
 }

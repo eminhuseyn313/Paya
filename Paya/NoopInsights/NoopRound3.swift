@@ -18,7 +18,7 @@ struct HabitCalendarCard: View {
     private let cal = Calendar.current
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {   // not Group: an empty Group never runs .task, so a hidden card would never load
             if let tag = selected, let n = normal {
                 VStack(alignment: .leading, spacing: 12) {
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -101,9 +101,7 @@ struct HabitCalendarCard: View {
 
     private func load() async {
         logs = BehaviorStore.recentLogs(daysBack: 35, context: context)
-        let store = BiometricStore.shared
-        if store.history.count < 20 { await store.loadHistory(daysBack: 35) }
-        let h = WhoopHistoryStore.fill(store.history)
+        let h = await NoopHistory.load()
         var map: [Date: Double] = [:]
         for d in h { if let v = d.hrv { map[cal.startOfDay(for: d.date)] = v } }
         hrvByDay = map
@@ -255,7 +253,7 @@ struct LiftImportView: View {
             }
             .font(.pulse(.headline)).foregroundColor(Pulse.textPrimary)
             if result.app == .strong {
-                Picker("", selection: $pounds) { Text("kq").tag(false); Text("lb").tag(true) }
+                Picker("", selection: $pounds) { Text(NoopL10n.t("kg")).tag(false); Text(NoopL10n.t("lb")).tag(true) }
                     .pickerStyle(.segmented)
             }
             if let n = saved {
@@ -323,7 +321,7 @@ struct LiftImportHandler: ViewModifier {
             .sheet(isPresented: Binding(get: { result != nil }, set: { if !$0 { result = nil } })) {
                 if let r = result { LiftImportView(result: r) }
             }
-            .alert(NoopL10n.t("This file is not a Hevy or Strong export"), isPresented: $failed) { Button("OK") {} }
+            .alert(NoopL10n.t("This file is not a Hevy or Strong export"), isPresented: $failed) { Button(NoopL10n.t("OK")) {} }
     }
 }
 
@@ -356,6 +354,6 @@ struct LiftImportPickerButton: View {
         .sheet(isPresented: Binding(get: { result != nil }, set: { if !$0 { result = nil } })) {
             if let r = result { LiftImportView(result: r) }
         }
-        .alert(NoopL10n.t("This file is not a Hevy or Strong export"), isPresented: $failed) { Button("OK") {} }
+        .alert(NoopL10n.t("This file is not a Hevy or Strong export"), isPresented: $failed) { Button(NoopL10n.t("OK")) {} }
     }
 }

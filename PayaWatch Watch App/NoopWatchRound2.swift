@@ -19,8 +19,8 @@ private enum NW {
             "Pulse recovered": ["az": "Nəbz bərpa oldu", "tr": "Nabız toparlandı", "ru": "Пульс восстановился"],
             "Before": ["az": "Əvvəl", "tr": "Önce", "ru": "До"],
             "After": ["az": "Sonra", "tr": "Sonra", "ru": "После"],
-            "HRV, ms": ["az": "HRV, ms", "tr": "HRV, ms", "ru": "ВСР, мс"],
-            "Pulse · no HRV this time": ["az": "Nəbz · bu dəfə HRV yoxdur", "tr": "Nabız · bu sefer HRV yok", "ru": "Пульс · ВСР нет"],
+            "Heart recovery, ms": ["az": "Ürək bərpası, ms", "tr": "Kalp toparlanması, ms", "ru": "Восстановление, мс"],
+            "Pulse · no heart-recovery reading": ["az": "Nəbz · bərpa ölçülmədi", "tr": "Nabız · toparlanma ölçülemedi", "ru": "Пульс · восстановление не измерено"],
             "1 min breathing?": ["az": "1 dəq nəfəs?", "tr": "1 dk nefes?", "ru": "Подышать 1 мин?"],
             "Your heart recovery dropped": ["az": "Ürək bərpan düşdü", "tr": "Kalp toparlanman düştü", "ru": "Восстановление снизилось"],
             "Now": ["az": "İndi", "tr": "Şimdi", "ru": "Сейчас"],
@@ -72,9 +72,9 @@ struct BreathHRVResult: View {
 
     var body: some View {
         if let a = preHRV, let b = postHRV {
-            pair(Int(a.rounded()), Int(b.rounded()), better: b >= a, caption: NW.t("HRV, ms"))
+            pair(Int(a.rounded()), Int(b.rounded()), better: b >= a, caption: NW.t("Heart recovery, ms"))
         } else if let c = calm {
-            pair(c.before, c.after, better: c.after <= c.before, caption: NW.t("Pulse · no HRV this time"))
+            pair(c.before, c.after, better: c.after <= c.before, caption: NW.t("Pulse · no heart-recovery reading"))
         }
     }
 
@@ -143,7 +143,7 @@ final class StressBreathNudge {
         let now = UNNotificationAction(identifier: "now", title: NW.t("Now"), options: [.foreground])
         let later = UNNotificationAction(identifier: "later", title: NW.t("Later"), options: [])
         UNUserNotificationCenter.current().setNotificationCategories(
-            [UNNotificationCategory(identifier: Self.category, actions: [now, later], intentIdentifiers: [])])
+            [UNNotificationCategory(identifier: Self.category, actions: [now, later], intentIdentifiers: [], options: [])])
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 

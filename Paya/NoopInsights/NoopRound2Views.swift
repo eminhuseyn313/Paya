@@ -8,12 +8,30 @@ import UniformTypeIdentifiers
 // D16 B week in review card, D17 A recalibrate row, D18 A program import.
 // All new; placing them on screens is a one-line change each (see docs/NOOP-INSIGHTS-23DEC.md).
 
+/// Health history for the Noop cards. Several cards appear together on Home, so one
+/// load is shared instead of each card starting its own HealthKit read.
 @MainActor
-private func noopHistory() async -> [DailySummary] {
-    let store = BiometricStore.shared
-    if store.history.count < 20 { await store.loadHistory(daysBack: 35) }
-    return WhoopHistoryStore.fill(store.history)
+enum NoopHistory {
+    private static var inFlight: Task<Void, Never>?
+
+    static func load() async -> [DailySummary] {
+        let store = BiometricStore.shared
+        if store.history.count < 20 {
+            if let running = inFlight {
+                await running.value
+            } else {
+                let t = Task { await store.loadHistory(daysBack: 35) }
+                inFlight = t
+                await t.value
+                inFlight = nil
+            }
+        }
+        return WhoopHistoryStore.fill(store.history)
+    }
 }
+
+@MainActor
+private func noopHistory() async -> [DailySummary] { await NoopHistory.load() }
 
 private struct NoopR2Ring: View {
     let progress: Double; let color: Color; var size: CGFloat; var line: CGFloat
@@ -75,7 +93,7 @@ struct ReadinessBandsCard: View {
     @State private var open: Set<String> = []
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {   // not Group: an empty Group never runs .task, so a hidden card would never load
             if !bands.isEmpty {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(bands) { b in
@@ -92,7 +110,7 @@ struct ReadinessBandsCard: View {
         }
         .task {
             let h = await noopHistory()
-            bands = ReadinessBands.compute(history: h, loadByDay: DailyLoad.byDay(sessions: Array(sessions.prefix(200))))
+            bands = ReadinessBands.compute(history: h, loadByDay: DailyLoad.byDay(sessions: Array(sessions.prefix(200)), history: h))
         }
     }
 
@@ -273,7 +291,7 @@ struct WeekReviewCard: View {
     @State private var result: WeekReview.Result?
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {   // not Group: an empty Group never runs .task, so a hidden card would never load
             if let r = result {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
@@ -285,11 +303,11 @@ struct WeekReviewCard: View {
                         Text(c > 0 ? "+\(c)%" : "\(c)%")
                             .font(.pulse(size: 44, weight: .bold, design: .rounded))
                             .foregroundColor(c >= 0 ? Pulse.positive : Pulse.warning)
-                        Text(NoopL10n.t(c >= 0 ? "Heart recovery better than last week" : "Heart recovery lower than last week"))
+                        Text(NoopL10n.t(c >= 0 ? "Heart recovery better than the week before" : "Heart recovery lower than the week before"))
                             .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     } else {
                         Text("\(r.this.sessions)").font(.pulse(size: 44, weight: .bold, design: .rounded)).foregroundColor(Pulse.energy)
-                        Text(NoopL10n.t("Workouts this week")).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                        Text(NoopL10n.t("Workouts")).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     }
                     HStack(spacing: 8) {
                         chip("dumbbell.fill", "\(r.this.sessions)", delta: r.this.sessions - r.last.sessions)
@@ -325,7 +343,7 @@ struct WeekReviewCard: View {
     private func hm(_ h: Double) -> String { let m = Int((h * 60).rounded()); return NoopL10n.f("%dh %02dm", m / 60, m % 60) }
 
     private func range(_ r: WeekReview.Result) -> String {
-        let f = DateFormatter(); f.dateFormat = "d MMM"
+        let f = DateFormatter(); f.locale = NoopL10n.locale; f.dateFormat = "d MMM"
         let last = Calendar.current.date(byAdding: .day, value: -1, to: r.end) ?? r.end
         return "\(f.string(from: r.start)) – \(f.string(from: last))"
     }

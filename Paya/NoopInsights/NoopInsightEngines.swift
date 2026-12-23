@@ -176,7 +176,7 @@ enum FitnessAgeEngine {
     static func weekly(age: Int, sex: String?, restingByDay: [Date: Double], sessions: [Session],
                        weeks: Int = 4, now: Date = Date(), calendar: Calendar = .current) -> [(week: Date, age: Int)] {
         let end0 = lastSaturdayEnd(now: now, calendar: calendar)
-        var out: [(Date, Int)] = []
+        var out: [(week: Date, age: Int)] = []
         for w in (0..<weeks).reversed() {
             guard let end = calendar.date(byAdding: .day, value: -7 * w, to: end0),
                   let start7 = calendar.date(byAdding: .day, value: -7, to: end),
@@ -210,9 +210,11 @@ enum StressByHourEngine {
         }
     }
 
-    /// Hours from `firstHour` up to the current hour. An hour with 1,000+ steps counts as
-    /// moving, not stress. Level = how far the hour's pulse sits above resting pulse.
+    /// Hours from `firstHour` up to the current hour. An hour with 1,000+ steps, or one
+    /// inside a logged workout (`workoutHours`), counts as moving, not stress: lifting
+    /// raises pulse without steps. Level = how far the hour's pulse sits above resting pulse.
     static func compute(samples: [(date: Date, bpm: Double)], stepsByHour: [Int: Int], restingHR: Double,
+                        workoutHours: Set<Int> = [],
                         firstHour: Int = 7, now: Date = Date(), calendar: Calendar = .current) -> Result {
         let current = calendar.component(.hour, from: now)
         guard current >= firstHour, restingHR > 30 else { return Result(hours: []) }
@@ -223,7 +225,7 @@ enum StressByHourEngine {
         let hours: [Hour] = (firstHour...current).map { h in
             guard let xs = byHour[h], xs.count >= 3 else { return Hour(hour: h, level: .none, meanHR: nil) }
             let m = xs.reduce(0, +) / Double(xs.count)
-            if (stepsByHour[h] ?? 0) >= 1000 { return Hour(hour: h, level: .moving, meanHR: m) }
+            if (stepsByHour[h] ?? 0) >= 1000 || workoutHours.contains(h) { return Hour(hour: h, level: .moving, meanHR: m) }
             let e = (m - restingHR) / restingHR
             let lv: Level = e < 0.10 ? .calm : e < 0.20 ? .normal : e < 0.32 ? .tense : .veryTense
             return Hour(hour: h, level: lv, meanHR: m)

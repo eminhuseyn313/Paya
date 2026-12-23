@@ -12,6 +12,9 @@ enum NoopL10n {
         return String(code.prefix(2))
     }
 
+    /// Locale for dates and month names, in the app's language.
+    static var locale: Locale { Locale(identifier: lang) }
+
     /// English text in, the active language out. Unknown keys fall back to English.
     static func t(_ en: String) -> String {
         guard let row = table[en] else { return en }
@@ -68,7 +71,7 @@ enum NoopL10n {
         "Normal": ("Normal", "Normal", "Норма"),
         "Tense": ("Gərgin", "Gergin", "Напряжённо"),
         "Very tense": ("Çox gərgin", "Çok gergin", "Очень напряжённо"),
-        "Moving": ("Hərəkətdə", "Hareket", "Движение"),
+        "Moving": ("Hərəkətdə", "Hareketli", "Движение"),
         "No data": ("Məlumat yoxdur", "Veri yok", "Нет данных"),
         "From pulse and steps, an estimate": ("Nəbz və addımdan, təxmini", "Nabız ve adımdan, tahmini", "По пульсу и шагам, оценка"),
         "Wear your watch today to see this": ("Bunu görmək üçün bu gün saatı tax", "Bunu görmek için bugün saati tak", "Наденьте часы сегодня, чтобы увидеть"),
@@ -91,7 +94,7 @@ enum NoopL10n {
         "Heart recovery lower than last week": ("Ürək bərpası keçən həftədən aşağı", "Kalp toparlanması geçen haftadan düşük", "Восстановление ниже прошлой недели"),
         "Workouts this week": ("Bu həftə məşq", "Bu hafta antrenman", "Тренировок за неделю"),
         "Share": ("Paylaş", "Paylaş", "Поделиться"),
-        "Relearn my normal": ("Normalını yenidən öyrən", "Normalini yeniden öğren", "Переучить мою норму"),
+        "Relearn my normal": ("Normalını yenidən öyrən", "Normalini yeniden öğren", "Заново узнать мою норму"),
         "Illness": ("Xəstəlik", "Hastalık", "Болезнь"),
         "Travel": ("Səfər", "Seyahat", "Поездка"),
         "New routine": ("Yeni rejim", "Yeni rutin", "Новый режим"),
@@ -125,7 +128,7 @@ enum NoopL10n {
         "Bad mornings: %d / %d days": ("Pis səhər: %d / %d gün", "Kötü sabah: %d / %d gün", "Плохие утра: %d из %d дн."),
         "bad morning": ("pis səhər", "kötü sabah", "плохое утро"),
         "good morning": ("yaxşı səhər", "iyi sabah", "хорошее утро"),
-        "Imported from %@": ("%@-dən gətirilib", "%@ uygulamasından aktarıldı", "Импорт из %@"),
+        "Imported from %@": ("%@ tətbiqindən gətirilib", "%@ uygulamasından aktarıldı", "Импорт из %@"),
         "From %@": ("Mənbə: %@", "Kaynak: %@", "Из %@"),
         "Your history": ("Tarixçən", "Geçmişin", "Ваша история"),
         "Carry on: %@ %@ kg": ("Davam et: %@ %@ kq", "Devam et: %@ %@ kg", "Продолжайте: %@ %@ кг"),
@@ -133,5 +136,16 @@ enum NoopL10n {
         "Save": ("Saxla", "Kaydet", "Сохранить"),
         "This file is not a Hevy or Strong export": ("Bu fayl Hevy və ya Strong faylı deyil", "Bu dosya Hevy veya Strong dışa aktarımı değil", "Это не экспорт Hevy или Strong"),
         "Share or pick the file": ("Faylı paylaş və ya seç", "Dosyayı paylaş veya seç", "Поделитесь файлом или выберите его"),
+
+        // Units and small words (review pass, Dec 23)
+        "bpm": ("döy/dəq", "atım/dk", "уд/мин"),
+        "ms": ("ms", "ms", "мс"),
+        "/min": ("/dəq", "/dk", "/мин"),
+        "kg": ("kq", "kg", "кг"),
+        "lb": ("lb", "lb", "фунт"),
+        "OK": ("Oldu", "Tamam", "ОК"),
+        "Workouts": ("Məşq", "Antrenman", "Тренировки"),
+        "Heart recovery better than the week before": ("Ürək bərpası əvvəlki həftədən yaxşı", "Kalp toparlanması önceki haftadan iyi", "Восстановление лучше, чем неделей раньше"),
+        "Heart recovery lower than the week before": ("Ürək bərpası əvvəlki həftədən aşağı", "Kalp toparlanması önceki haftadan düşük", "Восстановление ниже, чем неделей раньше"),
     ]
 }
