@@ -862,3 +862,4 @@ Not compiled here. Branch claude/project-thread-bfpb42 only, off the build branc
 - 3B Puls inner cards coloured by load — DONE: 30-day load bars are green (your usual), amber (more) or red (heavy) against your own median, with a soft "usual" band, legend adi / çox / ağır, tap a bar for its date and load. A/B/C colours and legend are gone. HR recovery card: one word in colour (Yaxşı / Orta / Yavaş), the big number "26 vur, 1 dəqiqədə", the value over each bar, bars in the same 3 colours.
 - 4A Add food tiles — DONE: 3 even tiles per row, name on 2 lines (never shrunk below 13 pt), one line under it: the cooking note if there is one, else protein per 100 g. The three AI buttons (Təsvir et / Foto / Resept) moved into a bar pinned under the title, so the list scrolls under them and nothing overlaps.
 - Nothing removed, hidden or merged.
+- Turkish and Russian translation: dropped by Emin (Dec 23, "No need turkish and russian"). Strings already translated stay.
