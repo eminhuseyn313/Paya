@@ -128,6 +128,7 @@ private struct ProfileFields: View {
     @Bindable var profile: PersonProfile
     let commit: () -> Void
     @Environment(\.modelContext) private var modelContext
+    @State private var showGoalPicker = false
 
     var body: some View {
         SGroup(label: Tr.t("Basics")) {
@@ -174,8 +175,10 @@ private struct ProfileFields: View {
                    tap: { setGoal($0) })
             BentoGrid {
                 SCTA(title: Tr.t("Recompute targets"), icon: "arrow.triangle.2.circlepath", primary: false) { recompute() }
+                SCTA(title: Tr.t("Compare goals"), icon: "target", primary: false) { showGoalPicker = true }
             }
         }
+        .sheet(isPresented: $showGoalPicker) { GoalPickerView() }
 
         SGroup(label: Tr.t("Condition Tracking")) {
             SToggleTile(title: Tr.t("Chronic condition"), sub: Tr.t("Tracks flare risk and lowers load on flare days"),

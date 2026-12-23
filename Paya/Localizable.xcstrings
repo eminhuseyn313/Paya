@@ -92,6 +92,29 @@
         }
       }
     },
+    "Compare goals" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məqsədləri müqayisə et"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сравнить цели"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedefleri karşılaştır"
+          }
+        }
+      }
+    },
     "Condition analysis" : {
       "localizations" : {
         "az" : {
@@ -108,6 +131,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Qoşulub"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlı"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключено"
           }
         }
       }
@@ -102411,28 +102446,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подключи устройство через Apple Health"
-          }
-        }
-      }
-    },
-    "Connected" : {
-      "localizations" : {
-        "az" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qoşulub"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bağlı"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подключено"
           }
         }
       }
