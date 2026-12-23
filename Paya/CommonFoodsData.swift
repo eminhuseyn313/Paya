@@ -53,8 +53,8 @@ sardines|Sardines, canned in oil|🐟|Protein|208|24.6|0|11.5|0|||can=92|sardine
 mackerel|Mackerel, cooked|🐟|Protein|262|23.8|0|17.8|0|||fillet=100|mackerel,skumbriya
 shrimp|Shrimp, cooked|🍤|Protein|99|24|0.2|0.3|0|7||piece=7;serving=85|shrimp,shrimps,prawn,prawns,krevet,креветки
 caviar|Caviar|🐟|Protein|264|24.6|4|17.9|0|||tbsp=16|caviar,black caviar,red caviar,ikra
-tofu|Tofu, firm|🧈|Protein|144|15.8|2.8|8.7|2.3|||block=100;serving=100|tofu
-tempeh|Tempeh|🧈|Protein|192|20.3|7.6|10.8|0|||serving=100|tempeh
+tofu|Tofu, firm|🫘|Protein|144|15.8|2.8|8.7|2.3|||block=100;serving=100|tofu
+tempeh|Tempeh|🫘|Protein|192|20.3|7.6|10.8|0|||serving=100|tempeh
 whey|Whey protein powder|🥤|Protein|390|80|6|5|0|||scoop=30;serving=30|whey,protein powder,protein shake,whey protein,protein scoop
 protein_bar|Protein bar|🍫|Protein|360|33|38|10|5|||bar=60|protein bar,bar
 milk_whole|Milk, whole|🥛|Dairy|61|3.2|4.8|3.3|0||L|glass=250;cup=244|milk,whole milk,sud,sut,süd,süt,молоко,full fat milk
@@ -63,12 +63,12 @@ milk_skim|Milk, skim|🥛|Dairy|34|3.4|5|0.1|0||L|glass=250;cup=245|skim milk,sk
 soy_milk|Soy milk, unsweetened|🥛|Dairy|33|2.9|1.7|1.8|0.4||L|glass=250;cup=243|soy milk,soya milk
 almond_milk|Almond milk, unsweetened|🥛|Dairy|15|0.6|0.6|1.2|0.2||L|glass=250;cup=240|almond milk
 oat_milk|Oat milk|🥛|Dairy|45|1|6.7|1.5|0.8||L|glass=250;cup=240|oat milk
-yogurt_whole|Yogurt, plain|🥛|Dairy|61|3.5|4.7|3.3|0|||pot=150;cup=245;tbsp=15|yogurt,yoghurt,plain yogurt,qatiq,yogurt natural,yoğurt,йогурт,qatig
-yogurt_greek|Greek yogurt, nonfat|🥛|Dairy|59|10.2|3.6|0.4|0|||pot=170;cup=245;tbsp=17|greek yogurt,greek yoghurt,strained yogurt,high protein yogurt
-yogurt_greek_whole|Greek yogurt, whole|🥛|Dairy|97|9|4|5|0|||pot=170;cup=245|full fat greek yogurt
+yogurt_whole|Yogurt, plain|🥣|Dairy|61|3.5|4.7|3.3|0|||pot=150;cup=245;tbsp=15|yogurt,yoghurt,plain yogurt,qatiq,yogurt natural,yoğurt,йогурт,qatig
+yogurt_greek|Greek yogurt, nonfat|🥣|Dairy|59|10.2|3.6|0.4|0|||pot=170;cup=245;tbsp=17|greek yogurt,greek yoghurt,strained yogurt,high protein yogurt
+yogurt_greek_whole|Greek yogurt, whole|🥣|Dairy|97|9|4|5|0|||pot=170;cup=245|full fat greek yogurt
 kefir|Kefir|🥛|Dairy|52|3.8|4.8|2|0||L|glass=250;cup=243|kefir,kefir drink,кефир
 ayran|Ayran|🥛|Dairy|35|1.7|2.5|1.9|0||L|glass=250;bottle=300|ayran,doogh,dovga,айран
-cottage_cheese|Cottage cheese|🧀|Dairy|84|11|4.3|2.3|0|||serving=110;cup=226;tbsp=14|cottage cheese,curd,tvorog,творог,süzme peynir
+cottage_cheese|Cottage cheese|🥣|Dairy|84|11|4.3|2.3|0|||serving=110;cup=226;tbsp=14|cottage cheese,curd,tvorog,творог,süzme peynir
 cheddar|Cheddar cheese|🧀|Dairy|403|24.9|1.3|33.1|0|28||slice=28;cube=17|cheddar,cheese,cheese slice,pendir,peynir,сыр,hard cheese
 mozzarella|Mozzarella|🧀|Dairy|300|22.2|2.2|22.4|0|28||slice=28;ball=125|mozzarella,mozarella
 feta|Feta / white cheese|🧀|Dairy|264|14.2|4.1|21.3|0|||serving=30;cube=17|feta,white cheese,brynza,brinza,motal,motal pendiri,beyaz peynir,tulum,брынза
@@ -78,8 +78,8 @@ ricotta|Ricotta|🧀|Dairy|174|11.3|3|13|0|||serving=62;tbsp=15|ricotta
 halloumi|Halloumi|🧀|Dairy|321|21|2.2|25|0|||slice=30|halloumi,grilled cheese
 butter|Butter|🧈|Fats|717|0.9|0.1|81.1|0|||tbsp=14;tsp=5;pat=5|butter,yag,tereyag,tereyagi,масло сливочное,kərə yağı
 cream|Heavy cream|🥛|Dairy|340|2.8|2.8|36.1|0||L|tbsp=15;cup=238|cream,heavy cream,whipping cream,qaymaq,сливки
-sour_cream|Sour cream|🥛|Dairy|198|2.4|4.6|19.4|0|||tbsp=12|sour cream,smetana,сметана
-cond_milk|Condensed milk|🥛|Dairy|321|7.9|54.4|8.7|0|||tbsp=19|condensed milk
+sour_cream|Sour cream|🫙|Dairy|198|2.4|4.6|19.4|0|||tbsp=12|sour cream,smetana,сметана
+cond_milk|Condensed milk|🥫|Dairy|321|7.9|54.4|8.7|0|||tbsp=19|condensed milk
 ice_cream|Ice cream, vanilla|🍨|Sweets|207|3.5|23.6|11|0.7|||scoop=66;cup=132|ice cream,dondurma,мороженое,gelato
 rice_white|White rice, cooked|🍚|Grains|130|2.7|28.2|0.3|0.4|||cup=158;bowl=200;serving=150|rice,white rice,cooked rice,duyu,duyu plov,pirinc,pilaf rice,рис,steamed rice
 rice_brown|Brown rice, cooked|🍚|Grains|123|2.7|25.6|1|1.6|||cup=195;bowl=200|brown rice
@@ -139,8 +139,8 @@ edamame|Edamame, cooked|🫘|Legumes|121|11.9|8.9|5.2|5.2|||cup=155|edamame,soy 
 hummus|Hummus|🧆|Legumes|166|7.9|14.3|9.6|6|||tbsp=15;serving=60;cup=246|hummus,houmous
 peas|Green peas, cooked|🫛|Veg|84|5.4|15.6|0.2|5.5|||cup=160|peas,green peas,noxud yashil,горошек
 almonds|Almonds|🥜|Nuts|579|21.2|21.6|49.9|12.5|1.2||handful=28;almond=1.2|almonds,almond,badam,бадам,миндаль
-walnuts|Walnuts|🥜|Nuts|654|15.2|13.7|65.2|6.7|4||handful=28;walnut=4|walnuts,walnut,qoz,ceviz,грецкий орех
-hazelnuts|Hazelnuts|🥜|Nuts|628|15|16.7|60.8|9.7|1.4||handful=28;hazelnut=1.4|hazelnuts,hazelnut,findiq,fındık,фундук
+walnuts|Walnuts|🌰|Nuts|654|15.2|13.7|65.2|6.7|4||handful=28;walnut=4|walnuts,walnut,qoz,ceviz,грецкий орех
+hazelnuts|Hazelnuts|🌰|Nuts|628|15|16.7|60.8|9.7|1.4||handful=28;hazelnut=1.4|hazelnuts,hazelnut,findiq,fındık,фундук
 cashews|Cashews|🥜|Nuts|553|18.2|30.2|43.9|3.3|1.6||handful=28;cashew=1.6|cashews,cashew,kesyu,kaju
 pistachios|Pistachios|🥜|Nuts|560|20.2|27.2|45.3|10.6|0.6||handful=28;pistachio=0.6|pistachios,pistachio,fistiq,antep fıstığı,фисташки
 peanuts|Peanuts|🥜|Nuts|567|25.8|16.1|49.2|8.5|1||handful=28;peanut=1|peanuts,peanut,yer fistigi,арахис
@@ -176,7 +176,7 @@ peach|Peach|🍑|Fruit|39|0.9|9.5|0.3|1.5|150||peach=150|peach,peaches,seftali,�
 nectarine|Nectarine|🍑|Fruit|44|1.1|10.6|0.3|1.7|140||nectarine=140|nectarine
 apricot|Apricot|🍑|Fruit|48|1.4|11.1|0.4|2|35||apricot=35;handful=105|apricot,apricots,erik,kayısı,абрикос
 plum|Plum|🟣|Fruit|46|0.7|11.4|0.3|1.4|66||plum=66|plum,plums,alca,alça,erik,слива
-pomegranate|Pomegranate seeds|🍎|Fruit|83|1.7|18.7|1.2|4|||cup=174;handful=60|pomegranate,pomegranate seeds,nar,нар,anar
+pomegranate|Pomegranate seeds|🔴|Fruit|83|1.7|18.7|1.2|4|||cup=174;handful=60|pomegranate,pomegranate seeds,nar,нар,anar
 kiwi|Kiwi|🥝|Fruit|61|1.1|14.7|0.5|3|69||kiwi=69|kiwi,kivi
 mango|Mango|🥭|Fruit|60|0.8|15|0.4|1.6|||cup=165;mango=336|mango
 pineapple|Pineapple|🍍|Fruit|50|0.5|13.1|0.1|1.4|||cup=165;slice=84|pineapple,ananas,ананас
@@ -233,7 +233,7 @@ soy_sauce|Soy sauce|🥫|Fats|53|8.1|4.9|0.6|0.8||L|tbsp=16;tsp=5|soy sauce
 tomato_paste|Tomato paste|🍅|Fats|82|4.3|18.9|0.5|4.1|||tbsp=16|tomato paste,tomato puree,pomidor pastasi,salça
 pasta_sauce|Pasta sauce|🍅|Fats|50|1.6|8.7|1.4|1.5|||serving=125;cup=250|pasta sauce,tomato sauce,marinara
 honey|Honey|🍯|Sweets|304|0.3|82.4|0|0.2|||tbsp=21;tsp=7|honey,bal,мед,мёд
-jam|Jam|🍓|Sweets|278|0.4|68.9|0.1|1.1|||tbsp=20;tsp=7|jam,marmalade,murebba,mürebba,варенье,джем,preserves
+jam|Jam|🍯|Sweets|278|0.4|68.9|0.1|1.1|||tbsp=20;tsp=7|jam,marmalade,murebba,mürebba,варенье,джем,preserves
 sugar|Sugar|🍬|Sweets|387|0|100|0|0|4||tsp=4;tbsp=12.5;cube=4|sugar,shekar,seker,şeker,сахар,sugar cube
 cookie|Chocolate chip cookie|🍪|Sweets|488|5.8|64|24|2.6|16||cookie=16|cookie,cookies,biscuit,biscuits,печенье
 cake|Cake with frosting|🍰|Sweets|370|4|55|15|1|||slice=80|cake,cake slice,tort,торт,pastry
@@ -266,8 +266,8 @@ octopus|Octopus, cooked|🐙|Protein|164|29.8|4.4|2.1|0|||serving=85|octopus,squ
 chicken_wings|Chicken wings, roasted|🍗|Protein|290|27|0|19.5|0|||wing=34;serving=100|chicken wings,wings,wing
 goat_cheese|Goat cheese, soft|🧀|Dairy|264|18.5|0.1|21.1|0|||serving=28;slice=28|goat cheese,chevre
 swiss|Swiss cheese|🧀|Dairy|380|27|5.4|28|0|28||slice=28|swiss cheese,emmental,gouda,edam
-fruit_yogurt|Fruit yogurt|🥛|Dairy|99|4.9|18.6|1.4|0|||pot=150;cup=245|fruit yogurt,flavored yogurt,flavoured yoghurt
-skyr|Skyr|🥛|Dairy|63|11|4|0.2|0|||pot=150|skyr,high protein quark,quark
+fruit_yogurt|Fruit yogurt|🥣|Dairy|99|4.9|18.6|1.4|0|||pot=150;cup=245|fruit yogurt,flavored yogurt,flavoured yoghurt
+skyr|Skyr|🥣|Dairy|63|11|4|0.2|0|||pot=150|skyr,high protein quark,quark
 polenta|Polenta, cooked|🌽|Grains|70|1.6|15|0.3|1.3|||cup=240|polenta,cornmeal porridge
 rice_noodles|Rice noodles, cooked|🍜|Grains|108|0.9|25|0.2|1|||cup=176|rice noodles,pad thai noodles
 corn_tortilla|Corn tortilla|🫓|Grains|218|5.7|44.6|2.9|6.3|25||tortilla=25|corn tortilla,taco shell

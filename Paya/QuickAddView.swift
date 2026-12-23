@@ -106,6 +106,10 @@ struct QuickAddView: View {
             }
             .navigationTitle(Tr.t("Add food"))
             .navigationBarTitleDisplayMode(.inline)
+            // G5: solid bar, so the AI buttons scroll cleanly under it instead of showing through.
+            .toolbarBackground(Color(uiColor: .systemBackground), for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .modifier(HardTopScrollEdge())
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(Tr.t("Close")) { dismiss() }
@@ -251,7 +255,7 @@ struct QuickAddView: View {
                     ForEach(memory) { entry in
                         Button { logRemembered(entry) } label: {
                             HStack(spacing: 8) {
-                                Text(verbatim: entry.emoji).font(.pulse(size: 24))
+                                Text(verbatim: QuickFoodCatalog.emoji(forMemoryKey: entry.key, stored: entry.emoji)).font(.pulse(size: 24))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(verbatim: entry.name)
                                         .font(.pulse(size: 14, weight: .semibold))
@@ -344,24 +348,38 @@ struct QuickAddView: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 8)], spacing: 8) {
                 ForEach(QuickFoodCatalog.foods(inCategory: category)) { food in
                     Button { openPortion(for: food) } label: {
-                        VStack(spacing: 4) {
+                        let tile = QuickFoodCatalog.tileName(food)
+                        VStack(spacing: 2) {
                             Text(verbatim: food.emoji).font(.pulse(size: 32))
-                            Text(verbatim: Tr.t(food.name))
+                                .padding(.bottom, 2)
+                            // G5: full name on up to 2 lines; the cooking note ("qaynadılmış") goes
+                            // on a smaller line below instead of being cut with "…".
+                            Text(verbatim: tile.title)
                                 .font(.pulse(size: 13, weight: .semibold))
                                 .foregroundColor(Pulse.textPrimary)
                                 .multilineTextAlignment(.center)
                                 .lineLimit(2)
-                                .minimumScaleFactor(0.8)
+                                .minimumScaleFactor(0.85)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if let note = tile.note {
+                                Text(verbatim: note)
+                                    .font(.pulse(size: 11, weight: .medium))
+                                    .foregroundColor(Pulse.textSecondary)
+                                    .multilineTextAlignment(.center)
+                                    .lineLimit(2)
+                                    .minimumScaleFactor(0.85)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                         .padding(.vertical, 8)
                         .padding(.horizontal, 4)
-                        .frame(maxWidth: .infinity, minHeight: 92)
+                        .frame(maxWidth: .infinity, minHeight: 104)
                         .background(Pulse.surfaceElevatedFallback, in: RoundedRectangle(cornerRadius: 14))
 
 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
 }
                     .buttonStyle(PulsePress())
-                    .accessibilityLabel(food.name)
+                    .accessibilityLabel(Tr.t(food.name))
                 }
             }
         }
@@ -514,7 +532,7 @@ struct QuickAddView: View {
             List(FoodMemoryStore.ranked(limit: 40)) { entry in
                 Button { logRemembered(entry); showRecent = false } label: {
                     HStack(spacing: 10) {
-                        Text(verbatim: entry.emoji).font(.pulse(size: 24))
+                        Text(verbatim: QuickFoodCatalog.emoji(forMemoryKey: entry.key, stored: entry.emoji)).font(.pulse(size: 24))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: Tr.t(entry.name)).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                             Text(verbatim: "\(entry.amountText) · " + Tr.f("%lld kcal", Int(entry.nutrients.kcal.rounded())))
@@ -1055,5 +1073,22 @@ struct QuickCaloriesSheet: View {
         }
         .presentationDetents([.medium, .large])
         .preferredColorScheme(.dark)
+    }
+}
+
+/// G5: on iOS 26 the bar is see-through glass and content shows under it; a hard edge hides it.
+/// Built only with the iOS 26 SDK (Swift 6.2); older SDKs fall back to the solid bar above.
+private struct HardTopScrollEdge: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            content.scrollEdgeEffectStyle(.hard, for: .top)
+        } else {
+            content
+        }
+        #else
+        content
+        #endif
     }
 }
