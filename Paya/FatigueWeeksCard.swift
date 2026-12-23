@@ -37,8 +37,13 @@ struct FatigueWeeksCard: View {
 
     private func levels(_ w: [MuscleWork.Weights], at i: Int) -> [BodyRegion: Level] {
         var out: [BodyRegion: Level] = [:]
+        // Average only over the weeks since your first gym week in this window, so someone who
+        // started 3 weeks ago isn't compared against 5 empty weeks (that made every muscle "tired").
+        guard let first = w.firstIndex(where: { !$0.isEmpty }) else { return out }
+        let active = w.count - first
+        guard active >= 2, i >= first else { return out }   // one week alone, or a week before you started: no colour
         for r in BodyRegion.allCases {
-            let avg = w.reduce(0) { $0 + ($1[r] ?? 0) } / 8
+            let avg = w[first...].reduce(0) { $0 + ($1[r] ?? 0) } / Double(active)
             guard avg >= 0.5 else { continue }            // never trained: no colour
             let ratio = (w[i][r] ?? 0) / avg
             out[r] = ratio > 1.25 ? .tired : ratio >= 0.75 ? .recovering : .fresh

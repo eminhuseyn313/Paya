@@ -25,6 +25,8 @@ struct MonthIconCalendarView: View {
     @State private var sessionToReview: TrainingSession?
     @State private var sessionToEdit: TrainingSession?
     @State private var activityToOpen: TrainingSession?
+    /// Day of your first finished workout. Planned days before it are not "missed".
+    @State private var firstWorkoutDay: Date?
 
     private var cal: Calendar { GymWeek.calendar }
 
@@ -46,8 +48,8 @@ struct MonthIconCalendarView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button { showClassic = true } label: { Image(systemName: "list.bullet.rectangle") }
-                        .accessibilityLabel(Text(W3.t("Classic view")))
+                    // The previous calendar, one tap away (kept, not replaced). Text, not a bare icon, so it's findable.
+                    Button(W3.t("Classic view")) { showClassic = true }
                 }
                 ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } }
             }
@@ -167,7 +169,7 @@ struct MonthIconCalendarView: View {
     @ViewBuilder private var dayCard: some View {
         if let d = selected {
             let info = dayInfo(d)
-            let list = sessions.filter { cal.isDate($0.date, inSameDayAs: d) }
+            let list = sessions.filter { cal.isDate($0.date, inSameDayAs: d) && $0.isCompleted }   // same rule as the grid
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
                     Image(systemName: info.kind.icon)
@@ -187,7 +189,9 @@ struct MonthIconCalendarView: View {
                         HStack {
                             let k = SplitKind.from(session: s)
                             Image(systemName: k.icon).foregroundColor(k.color).frame(width: 24)
-                            Text(verbatim: s.exercises.isEmpty ? Tr.t(s.sessionType) : W3.f("%lld exercises", s.exercises.count))
+                            // Apple Fitness rows carry the activity name; Paya rows never show the A / B / C code.
+                            Text(verbatim: s.sourceRaw == "appleFitness" ? Tr.t(s.sessionType)
+                                 : (s.exercises.isEmpty ? k.title : W3.f("%lld exercises", s.exercises.count)))
                                 .font(.pulse(size: 15)).foregroundColor(Pulse.textPrimary)
                             Spacer()
                             if s.durationMinutes > 0 {
@@ -201,7 +205,7 @@ struct MonthIconCalendarView: View {
                     .buttonStyle(.plain)
                 }
                 if list.isEmpty, let p = planned(d) {
-                    Text(verbatim: W3.f("Planned: %@", p.name)).font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+                    Text(verbatim: W3.f("Planned: %@", DayText.name(p.name))).font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -221,7 +225,8 @@ struct MonthIconCalendarView: View {
             return DayInfo(kind: SplitKind.from(session: first), done: true, past: past, missed: false)
         }
         let kind = planned(d).map { planKinds[$0.code] ?? SplitKind.from(focus: $0.focus) ?? .full } ?? .rest
-        return DayInfo(kind: kind, done: false, past: past, missed: past && kind != .rest)
+        let started = firstWorkoutDay.map { d >= $0 } ?? false
+        return DayInfo(kind: kind, done: false, past: past, missed: past && started && kind != .rest)
     }
 
     private func planned(_ d: Date) -> DaySnapshot? {
@@ -239,7 +244,8 @@ struct MonthIconCalendarView: View {
         var c = cal
         c.locale = lang == "system" ? .autoupdatingCurrent : Locale(identifier: lang)
         let syms = c.veryShortStandaloneWeekdaySymbols
-        return syms[(i + c.firstWeekday - 1) % 7]
+        // cal.firstWeekday (Monday), not c's: changing the locale may reset it, and the grid uses cal's.
+        return syms[(i + cal.firstWeekday - 1) % 7]
     }
 
     private func dayTitle(_ d: Date) -> String {
@@ -259,6 +265,11 @@ struct MonthIconCalendarView: View {
             sortBy: [SortDescriptor(\.date)]
         )
         sessions = (try? modelContext.fetch(descriptor)) ?? []
+        var firstD = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate { $0.profileId == pid && $0.isCompleted == true },
+            sortBy: [SortDescriptor(\.date)])
+        firstD.fetchLimit = 1
+        firstWorkoutDay = (try? modelContext.fetch(firstD))?.first.map { cal.startOfDay(for: $0.date) }
         plan = TrainingDayStore.allSnapshots(context: modelContext)
         var kinds: [String: SplitKind] = [:]
         for p in plan {

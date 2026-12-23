@@ -15,7 +15,8 @@ import MultipeerConnectivity
 final class DuoLink: NSObject {
     enum State: Equatable { case searching, connecting, connected }
 
-    struct Message: Codable {
+    /// nonisolated + Sendable: decoded on MultipeerConnectivity's own thread, then handed to the main actor.
+    nonisolated struct Message: Codable, Sendable {
         var t: String          // "hello", "log", "rest", "ping", "ex"
         var name: String? = nil
         var sets: Int? = nil
@@ -43,7 +44,10 @@ final class DuoLink: NSObject {
 
     init(name: String) {
         myName = name.isEmpty ? UIDevice.current.name : name
-        me = MCPeerID(displayName: String(myName.prefix(40)))
+        // MCPeerID throws (crashes) on an empty name or one over 63 UTF-8 bytes; Cyrillic letters take 2.
+        var peerName = myName
+        while peerName.utf8.count > 63 { peerName.removeLast() }
+        me = MCPeerID(displayName: peerName.isEmpty ? "Paya" : peerName)
         session = MCSession(peer: me, securityIdentity: nil, encryptionPreference: .required)
         advertiser = MCNearbyServiceAdvertiser(peer: me, discoveryInfo: nil, serviceType: Self.service)
         browser = MCNearbyServiceBrowser(peer: me, serviceType: Self.service)
@@ -153,13 +157,19 @@ extension DuoLink: MCSessionDelegate, MCNearbyServiceAdvertiserDelegate, MCNearb
 
 struct DuoTimerView: View {
     let exerciseNames: [String]
+    /// Planned sets per exercise (same order as exerciseNames). Empty = unknown: the rows then show
+    /// a plain count, never a made-up target.
+    var setTargets: [Int] = []
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var appState
     @State private var link: DuoLink?
     @State private var mySets = 0
     @State private var exIndex = 0
-    @State private var target = 4
+
+    private var target: Int? {
+        setTargets.indices.contains(exIndex) && setTargets[exIndex] > 0 ? setTargets[exIndex] : nil
+    }
 
     private var exercise: String { exerciseNames.indices.contains(exIndex) ? exerciseNames[exIndex] : W3.t("Workout") }
 
@@ -247,7 +257,7 @@ struct DuoTimerView: View {
             HStack {
                 Button { changeExercise(-1, link) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44) }
                     .disabled(exIndex == 0)
-                Text(verbatim: Tr.exercise(exercise))
+                Text(verbatim: exerciseNames.isEmpty ? exercise : Tr.exercise(exercise))
                     .font(.pulse(size: 18, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
                     .lineLimit(1)
@@ -276,13 +286,25 @@ struct DuoTimerView: View {
                 .frame(width: 200, height: 200)
             }
 
-            progressRow(W3.t("You"), mySets, Pulse.energy)
-            progressRow(link.partnerName, link.partnerSets, Color(hex: "60A5FA"))
+            let scale = target ?? max(mySets, link.partnerSets, 1)   // no plan: bars compare the two of you
+            progressRow(W3.t("You"), mySets, Pulse.energy, scale: scale)
+            progressRow(link.partnerName, link.partnerSets, Color(hex: "60A5FA"), scale: scale)
+            // The partner moved to another exercise: say which, so the set counts aren't compared blindly.
+            if !link.partnerExercise.isEmpty, exerciseNames.indices.contains(exIndex), link.partnerExercise != exerciseNames[exIndex] {
+                Text(verbatim: "\(link.partnerName) · \(Tr.exercise(link.partnerExercise))")
+                    .font(.pulse(size: 13))
+                    .foregroundColor(Pulse.textSecondary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
 
-            if let p = link.pingAt, Date.now.timeIntervalSince(p) < 30 {
-                Text(verbatim: W3.f("%@ is ready", link.partnerName))
-                    .font(.pulse(size: 15, weight: .semibold))
-                    .foregroundColor(Pulse.positive)
+            // Re-checked every few seconds so the "ready" line goes away after 30 s on its own.
+            TimelineView(.periodic(from: .now, by: 5)) { ctx in
+                if let p = link.pingAt, ctx.date.timeIntervalSince(p) < 30 {
+                    Text(verbatim: W3.f("%@ is ready", link.partnerName))
+                        .font(.pulse(size: 15, weight: .semibold))
+                        .foregroundColor(Pulse.positive)
+                }
             }
 
             Button {
@@ -312,17 +334,17 @@ struct DuoTimerView: View {
         }
     }
 
-    private func progressRow(_ who: String, _ sets: Int, _ color: Color) -> some View {
+    private func progressRow(_ who: String, _ sets: Int, _ color: Color, scale: Int) -> some View {
         HStack(spacing: 10) {
             Text(verbatim: who).font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary).frame(width: 90, alignment: .leading).lineLimit(1)
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Pulse.textTertiary.opacity(0.25))
-                    Capsule().fill(color).frame(width: g.size.width * min(1, CGFloat(sets) / CGFloat(max(1, target))))
+                    Capsule().fill(color).frame(width: g.size.width * min(1, CGFloat(sets) / CGFloat(max(1, scale))))
                 }
             }
             .frame(height: 10)
-            Text(verbatim: "\(sets)/\(target)").font(.pulse(size: 14, weight: .bold)).monospacedDigit().foregroundColor(Pulse.textSecondary)
+            Text(verbatim: target.map { "\(sets)/\($0)" } ?? "\(sets)").font(.pulse(size: 14, weight: .bold)).monospacedDigit().foregroundColor(Pulse.textSecondary)
         }
         .frame(minHeight: 28)
     }
