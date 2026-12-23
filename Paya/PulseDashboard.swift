@@ -87,6 +87,7 @@ struct PulseDashboardView: View {
     @State private var showWeeklyReview = false
     @State private var showTrainingCalendar = false
     @State private var showWeekSheet = false
+    @State private var showCheckup = false
 
     private var flareNeeded: Bool {
         TodayState.isFlare(assessment: viewModel.flareAssessment,
@@ -150,6 +151,8 @@ struct PulseDashboardView: View {
 
                         // ━━━ H3 · Tək bədən (Emin picked 22 Dec), top to bottom as the prototype ━━━
                         if adaptiveProfile.isLearning(now: .now) { learningPill }
+                        // 4-week Check-up made in the background: a small pill, at most once a day.
+                        CheckupReadyPill { showCheckup = true }
                         // Hero card: Hazırlıq · seriya · Mərhələ, switch, body, legend, signal, five rings.
                         HomeBodyHero(top: AnyView(heroTopRow), footer: AnyView(homeRings))
                         IllnessWatchCard()
@@ -272,6 +275,7 @@ struct PulseDashboardView: View {
                 if HomeCalendarChoice.iconCalendar { MonthIconCalendarView() } else { TrainingCalendarSheet() }
             }
             .sheet(isPresented: $showWeekSheet) { WeekSheet() }
+            .sheet(isPresented: $showCheckup) { ProgramCheckupView() }
             .sheet(isPresented: $showWaterSheet) {
                 WaterQuickSheet()
                     .presentationDetents([.medium, .large])

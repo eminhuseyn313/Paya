@@ -46,15 +46,18 @@ enum ProgramGapEngine {
         "Shoulders", "Rear Delts", "Biceps", "Triceps", "Calves", "Core",
     ]
 
+    /// `weeks` = how many trailing 7-day windows to average the weekly sets over. 1 (default)
+    /// keeps the old "last 7 days" reading every other screen uses; the Check-up passes 4
+    /// so its gaps match its "based on your last 4 weeks" promise (one skipped day last week
+    /// no longer makes a muscle look missing).
     @MainActor
-    static func analyze(context: ModelContext, profile: PersonProfile) -> [Gap] {
+    static func analyze(context: ModelContext, profile: PersonProfile, weeks: Int = 1) -> [Gap] {
         let pid = ActiveProfile.id
         let sessionDescriptor = FetchDescriptor<TrainingSession>(
             predicate: #Predicate<TrainingSession> { $0.profileId == pid && $0.isCompleted == true }
         )
         let sessions = (try? context.fetch(sessionDescriptor)) ?? []
-        let volumes = VolumeLandmarkEngine.weeklyVolume(sessions: sessions)
-        let volumeByMuscle = Dictionary(uniqueKeysWithValues: volumes.map { ($0.muscleGroup, $0.sets) })
+        let volumeByMuscle = averageWeeklySets(sessions: sessions, weeks: weeks)
 
         let days = TrainingDayStore.allSnapshots(context: context)
         guard !days.isEmpty else { return [] }
@@ -107,6 +110,29 @@ enum ProgramGapEngine {
         }
 
         return gaps
+    }
+
+    /// Weekly sets per muscle, averaged over the trailing `weeks` 7-day windows (a new user is
+    /// averaged only over the weeks since their first logged workout, not divided by 4).
+    @MainActor
+    static func averageWeeklySets(sessions: [TrainingSession], weeks: Int, now: Date = .now) -> [String: Int] {
+        guard weeks > 1 else {
+            return Dictionary(VolumeLandmarkEngine.weeklyVolume(sessions: sessions, now: now).map { ($0.muscleGroup, $0.sets) },
+                              uniquingKeysWith: { a, _ in a })
+        }
+        // Weeks since the first logged workout, capped at `weeks`: a 2-week-old user is averaged
+        // over 2 weeks, while a week with no training still counts as a week (honest average).
+        let logged = sessions.filter { s in s.exercises.contains { !$0.sets.isEmpty } }
+        guard let first = logged.map(\.date).min() else { return [:] }
+        let days = max(1, Calendar.current.dateComponents([.day], from: first, to: now).day ?? 1)
+        let span = min(weeks, max(1, Int((Double(days) / 7).rounded(.up))))
+        var sum: [String: Int] = [:]
+        for w in 0..<span {
+            let end = Calendar.current.date(byAdding: .day, value: -7 * w, to: now) ?? now
+            let window = sessions.filter { $0.date < end }
+            for v in VolumeLandmarkEngine.weeklyVolume(sessions: window, now: end) { sum[v.muscleGroup, default: 0] += v.sets }
+        }
+        return sum.mapValues { Int((Double($0) / Double(span)).rounded()) }
     }
 
     /// Gaps relevant to one specific day — what PulseTrainView shows.

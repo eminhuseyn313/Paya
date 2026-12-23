@@ -69,7 +69,8 @@ enum SmartProgramEngine {
     static func generateRecommendations(
         context: ModelContext,
         exercises: [ExerciseDefinition],
-        appState: AppState
+        appState: AppState,
+        limit: Int? = 6
     ) -> [SmartRecommendation] {
         let calendar = Calendar.current
         let now = Date()
@@ -83,7 +84,13 @@ enum SmartProgramEngine {
             },
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
-        guard let sessions = try? context.fetch(descriptor), sessions.count >= 3 else {
+        // Only workouts that hold logged sets. Apple Health imports (walks, runs, rides and
+        // Apple Fitness strength sessions) have no exercise detail: they used to fill the
+        // "last 2 sessions" slots below, so "ready for more weight" was almost always 0,
+        // and they inflated the session count the weekly-set maths divides by.
+        let fetched = (try? context.fetch(descriptor)) ?? []
+        let sessions = fetched.filter { s in s.exercises.contains { log in log.sets.contains { $0.isCompleted } } }
+        guard sessions.count >= 3 else {
             return [SmartRecommendation(
                 type: .volumeAdjust,
                 exerciseId: nil,
@@ -140,11 +147,11 @@ enum SmartProgramEngine {
             all: allSummary
         ))
 
-        // Sort by priority, take top 6
-        return recommendations
-            .sorted { $0.priority < $1.priority }
-            .prefix(6)
-            .map { $0 }
+        // Sort by priority, take the top few (the Check-up passes nil: it counts every lift,
+        // a top-6 cut silently dropped "ready" and "stuck" items behind volume notes).
+        let sorted = recommendations.sorted { $0.priority < $1.priority }
+        guard let limit else { return sorted }
+        return Array(sorted.prefix(limit))
     }
 
     // MARK: - Summarize
@@ -278,69 +285,29 @@ enum SmartProgramEngine {
         let convert: (Double) -> Double = { useLbs ? $0 * WeightUnit.lbPerKg : $0 }
         let unit = WeightUnit.label(useLbs)
 
-        // Detect plateaued exercises (same weight ± 3% across 4+ sessions)
-        for exercise in exercises where exercise.measurement.showsWeightField {
-            let logs = sessions.flatMap { s in
-                s.exercises.filter { TrainViewModel.normalizeExerciseName($0.exerciseName) == TrainViewModel.normalizeExerciseName(exercise.name) }
-            }
-            guard logs.count >= 4 else { continue }
-
-            let weights = logs.compactMap { log -> Double? in
-                let completed = log.sets.filter(\.isCompleted)
-                guard !completed.isEmpty else { return nil }
-                // Was an average across that session's sets — any variance
-                // between sets (a drop set, a mid-exercise adjustment)
-                // produced a fractional "working weight" no plate combo
-                // could actually produce. Max working weight is the
-                // meaningful number here, same convention ProgressiveOverloadCard uses.
-                return completed.map(\.weightKg).max()
-            }
-            guard weights.count >= 4 else { continue }
-
-            let recentFour = Array(weights.prefix(4))
-            let avgWeight = recentFour.reduce(0, +) / Double(recentFour.count)
-            let maxDev = recentFour.map { abs($0 - avgWeight) / avgWeight }.max() ?? 0
-
-            if maxDev < 0.03 {
-                // Check if there are alternatives available
-                if !exercise.alternatives.isEmpty {
-                    let suggestion = exercise.alternatives.first ?? Tr.t("a similar movement")
-                    recs.append(SmartRecommendation(
-                        type: .exerciseSwap,
-                        exerciseId: exercise.id,
-                        exerciseName: exercise.name,
-                        title: Tr.f("Plateau: %@", exercise.name),
-                        detail: Tr.f("Weight has stayed at %@ %@ for 4 sessions. Try %@ for 3-4 weeks, or slow your reps down.", String(format: "%.0f", convert(avgWeight)), Tr.t(unit), suggestion),
-                        icon: "arrow.triangle.2.circlepath",
-                        color: Pulse.warning,
-                        priority: 1
-                    ))
-                } else {
-                    recs.append(SmartRecommendation(
-                        type: .repRangeShift,
-                        exerciseId: exercise.id,
-                        exerciseName: exercise.name,
-                        title: Tr.f("Plateau: %@", exercise.name),
-                        detail: Tr.f("Weight has stayed at %@ %@ for 4 sessions. Try a different rep range, like 4-6 for strength or 12-15 for a pump.", String(format: "%.0f", convert(avgWeight)), Tr.t(unit)),
-                        icon: "arrow.triangle.2.circlepath",
-                        color: Pulse.nutrition,
-                        priority: 2
-                    ))
-                }
-            }
-        }
+        var readyNames = Set<String>()
 
         // Detect exercises ready for weight increase
         for exercise in exercises where exercise.measurement.showsWeightField {
-            let recentLogs = sessions.prefix(2).flatMap { s in
-                s.exercises.filter { TrainViewModel.normalizeExerciseName($0.exerciseName) == TrainViewModel.normalizeExerciseName(exercise.name) }
+            // The last time THIS exercise was done (sessions are newest first). Was
+            // `sessions.prefix(2)`: only the two newest workouts of any kind, so on a
+            // 3-day split most lifts were never even looked at.
+            let key = TrainViewModel.normalizeExerciseName(exercise.name)
+            var found: ExerciseLog?
+            for s in sessions {
+                if let log = s.exercises.first(where: { log in
+                    TrainViewModel.normalizeExerciseName(log.exerciseName) == key
+                        && log.sets.contains { $0.isCompleted && !$0.isWarmUp }
+                }) { found = log; break }
             }
-            guard let lastLog = recentLogs.first else { continue }
-            let completed = lastLog.sets.filter(\.isCompleted)
+            guard let lastLog = found else { continue }
+            // Warm-up sets never count (they have fewer reps on purpose).
+            let completed = lastLog.sets.filter { $0.isCompleted && !$0.isWarmUp }
             guard completed.count >= exercise.sets else { continue }
 
             let allHitTop = completed.allSatisfy { $0.reps >= exercise.repRange.max }
             if allHitTop {
+                readyNames.insert(key)
                 // Was an average across sets — e.g. sets logged at 60/65/65kg
                 // averaged to 63.33kg, a weight no plate combination can
                 // actually produce, then got carried forward as the "next
@@ -381,6 +348,62 @@ enum SmartProgramEngine {
                     priority: 2,
                     newValueText: "\(String(format: "%.1f", convert(newWeight))) \(Tr.t(unit))"
                 ))
+            }
+        }
+
+
+        // Detect plateaued exercises (same weight ± 3% across 4+ sessions)
+        for exercise in exercises where exercise.measurement.showsWeightField {
+            // A lift that is ready for more weight is not stuck.
+            guard !readyNames.contains(TrainViewModel.normalizeExerciseName(exercise.name)) else { continue }
+            let logs = sessions.flatMap { s in
+                s.exercises.filter { TrainViewModel.normalizeExerciseName($0.exerciseName) == TrainViewModel.normalizeExerciseName(exercise.name) }
+            }
+            guard logs.count >= 4 else { continue }
+
+            let weights = logs.compactMap { log -> Double? in
+                let completed = log.sets.filter { $0.isCompleted && !$0.isWarmUp }
+                guard !completed.isEmpty else { return nil }
+                // Was an average across that session's sets — any variance
+                // between sets (a drop set, a mid-exercise adjustment)
+                // produced a fractional "working weight" no plate combo
+                // could actually produce. Max working weight is the
+                // meaningful number here, same convention ProgressiveOverloadCard uses.
+                return completed.map(\.weightKg).max()
+            }
+            guard weights.count >= 4 else { continue }
+
+            let recentFour = Array(weights.prefix(4))
+            let avgWeight = recentFour.reduce(0, +) / Double(recentFour.count)
+            guard avgWeight > 0 else { continue }
+            let maxDev = recentFour.map { abs($0 - avgWeight) / avgWeight }.max() ?? 0
+
+            if maxDev < 0.03 {
+                // Check if there are alternatives available
+                if !exercise.alternatives.isEmpty {
+                    let suggestion = exercise.alternatives.first ?? Tr.t("a similar movement")
+                    recs.append(SmartRecommendation(
+                        type: .exerciseSwap,
+                        exerciseId: exercise.id,
+                        exerciseName: exercise.name,
+                        title: Tr.f("Plateau: %@", exercise.name),
+                        detail: Tr.f("Weight has stayed at %@ %@ for 4 sessions. Try %@ for 3-4 weeks, or slow your reps down.", String(format: "%.0f", convert(avgWeight)), Tr.t(unit), suggestion),
+                        icon: "arrow.triangle.2.circlepath",
+                        color: Pulse.warning,
+                        priority: 1
+                    ))
+                } else {
+                    recs.append(SmartRecommendation(
+                        type: .repRangeShift,
+                        exerciseId: exercise.id,
+                        exerciseName: exercise.name,
+                        title: Tr.f("Plateau: %@", exercise.name),
+                        detail: Tr.f("Weight has stayed at %@ %@ for 4 sessions. Try a different rep range, like 4-6 for strength or 12-15 for a pump.", String(format: "%.0f", convert(avgWeight)), Tr.t(unit)),
+                        icon: "arrow.triangle.2.circlepath",
+                        color: Pulse.nutrition,
+                        priority: 2
+                    ))
+                }
             }
         }
 

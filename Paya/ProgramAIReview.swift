@@ -51,15 +51,23 @@ enum ProgramAIReview {
 }
 
 /// AI result card shown at the top of the Program Check-Up.
+///
+/// Reads the result CheckupDigest already made in the background, so it shows at once
+/// (no spinner). Only when there is no current result does it make one here, with a hard
+/// time limit that never waits on a stuck model call. The text is written by Apple's
+/// on-device model with the coach prompt (CheckupPrompt), or by Paya's own rules in the
+/// app language when the model is off or does not write that language.
 struct ProgramAIReviewCard: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AppState.self) private var appState
     let sessions: [TrainingSession]
     var autoStart = false
 
+    @State private var digest = CheckupDigest.shared
     @State private var confirming = false
     @State private var loading = false
     @State private var text: String?
+    @State private var fromModel = false
     @State private var failed = false
     @State private var started = false
     @State private var quotaNote: String?
@@ -77,26 +85,54 @@ struct ProgramAIReviewCard: View {
             sendTitle: Tr.t("Send a summary to the AI coach?"),
             sendLabel: Tr.t("Send summary"),
             detail: Tr.t("Only totals are sent: goal, exercises per day, sets per muscle, stalled lifts. No names, dates or raw logs.")
-        ) { Task { await run() } }
+        ) { Task { await run(force: true) } }
         .task {
-            // Auto-start only after consent. Without it, show the consent dialog instead of sending.
+            // The ready result first: instant, no spinner.
+            if showCached() { return }
+            // A background run may already be on its way: wait for it instead of starting a second one.
+            if digest.generating {
+                loading = true
+                while digest.generating { try? await Task.sleep(for: .milliseconds(300)) }
+                loading = false
+                if showCached() { return }
+            }
             if autoStart, !started {
                 started = true
-                await run()
+                await run(force: false)
             }
         }
+    }
+
+    /// True when a current cached result was put on screen.
+    private func showCached() -> Bool {
+        guard let e = digest.current(context: modelContext) else { return false }
+        text = e.text
+        fromModel = e.fromModel
+        failed = false
+        return true
     }
 
     @ViewBuilder private var content: some View {
         if let text, !text.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Label(Tr.t("AI review"), systemImage: "sparkles").font(.system(size: 17, weight: .semibold)).foregroundColor(Pulse.aiText)
+                if fromModel {
+                    Label(Tr.t("AI review"), systemImage: "sparkles").font(.system(size: 17, weight: .semibold)).foregroundColor(Pulse.aiText)
+                } else {
+                    Label(DeepL10n.t("Coach notes", az: "Məşqçi qeydləri", tr: "Koç notları", ru: "Заметки тренера"), systemImage: "sparkles")
+                        .font(.system(size: 17, weight: .semibold)).foregroundColor(Pulse.aiText)
+                }
                 Text(verbatim: text).font(.system(size: 15)).fixedSize(horizontal: false, vertical: true)
             }
         } else if loading {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 10) { ProgressView(); Text("Analyzing your last 4 weeks…").font(.system(size: 15)).foregroundColor(Pulse.textSecondary) }
-                if slow { Text("Taking longer than usual. Your internet may be slow. It stops by itself after 30 seconds.").font(.system(size: 13)).foregroundColor(Pulse.textSecondary) }
+                if slow {
+                    Text(verbatim: DeepL10n.t("Still working. It stops by itself within a minute.",
+                                              az: "Hələ işləyir. Bir dəqiqə ərzində özü dayanacaq.",
+                                              tr: "Hâlâ çalışıyor. Bir dakika içinde kendiliğinden durur.",
+                                              ru: "Ещё работает. Остановится само в течение минуты."))
+                        .font(.system(size: 13)).foregroundColor(Pulse.textSecondary)
+                }
             }
         } else if let quotaNote {
             Text(verbatim: quotaNote).font(.system(size: 15)).foregroundColor(Pulse.textSecondary).fixedSize(horizontal: false, vertical: true)
@@ -105,11 +141,11 @@ struct ProgramAIReviewCard: View {
                 Image(systemName: "sparkles").foregroundColor(Pulse.textTertiary)
                 Text(Tr.t("AI review unavailable right now")).font(.system(size: 15)).foregroundColor(Pulse.textSecondary)
                 Spacer()
-                Button(Tr.t("Retry")) { Task { await run() } }.font(.system(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText).frame(minHeight: 44)
+                Button(Tr.t("Retry")) { Task { await run(force: true) } }.font(.system(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText).frame(minHeight: 44)
             }
         } else {
             VStack(alignment: .leading, spacing: 10) {
-                Button { Task { await run() } } label: {
+                Button { Task { await run(force: true) } } label: {
                     Label(Tr.t("Analyze with AI"), systemImage: "sparkles")
                         .font(.system(size: 17, weight: .semibold)).foregroundColor(Pulse.onFill)
                         .frame(maxWidth: .infinity, minHeight: 48).background(Pulse.ai, in: Capsule())
@@ -119,32 +155,27 @@ struct ProgramAIReviewCard: View {
         }
     }
 
-    private func run() async {
+    private func run(force: Bool) async {
+        guard !loading else { return }
         loading = true; failed = false; quotaNote = nil
         defer { loading = false }
-        let s = ProgramAIReview.summary(context: modelContext, goal: appState.profile.goal, sessions: sessions)
         slow = false
         let slowTimer = Task { try? await Task.sleep(for: .seconds(10)); if !Task.isCancelled { slow = true } }
         defer { slowTimer.cancel(); slow = false }
-        do {
-            // Hard 30 s limit, whatever the network does: the spinner can never run forever.
-            text = try await withThrowingTaskGroup(of: String.self) { group in
-                group.addTask { try await AIQuota.shared.askCoach(summary: s) }
-                group.addTask { try await Task.sleep(for: .seconds(30)); throw URLError(.timedOut) }
-                let first = try await group.next() ?? ""
-                group.cancelAll()
-                return first
-            }
+        // The background job does the work (model with its own 45 s limit, then Paya's rules).
+        // If a background run is already going, wait for it rather than starting another.
+        while digest.generating { try? await Task.sleep(for: .milliseconds(300)) }
+        await digest.refreshIfNeeded(context: modelContext, appState: appState, force: force)
+        if showCached() {
             ProgramAIReview.markDone()
-        } catch is AIQuota.QuotaError {
-            quotaNote = AIQuota.shared.calmMessage
-        } catch {
+        } else {
             failed = true
         }
     }
 }
 
-/// The popup offered every 4 weeks.
+/// The popup that used to be offered every 4 weeks on launch. No longer shown by itself
+/// (owner, 23 Dec: do not push people in); the Home check-up pill replaced the trigger.
 struct FourWeekReviewPrompt: View {
     var onAnalyze: () -> Void
     var onLater: () -> Void
