@@ -293,3 +293,86 @@ struct CrewPictureShareButton: View {
         image = r.uiImage
     }
 }
+
+// MARK: 5A · Dose streak share: the filling jar (Emin's round-2 pick)
+
+/// A glass jar that gets one capsule per day of the streak (up to 30 shown), in the colours
+/// of today's supplements and medicines. Shared as a picture from the "all taken" sheet.
+struct DoseJarCard: View {
+    let streak: Int
+    let colors: [String]
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Text(verbatim: "PAYA · " + W3.t("Doses").uppercased())
+                .font(.pulse(size: 13, weight: .heavy))
+                .foregroundColor(Color.white.opacity(0.6))
+            ZStack(alignment: .bottom) {
+                // Jar
+                UnevenRoundedRectangle(bottomLeadingRadius: 34, bottomTrailingRadius: 34)
+                    .stroke(Color.white.opacity(0.35), lineWidth: 4)
+                    .frame(width: 170, height: 200)
+                // Capsules, 5 to a row from the bottom
+                ZStack(alignment: .bottomLeading) {
+                    ForEach(0..<min(30, streak), id: \.self) { i in
+                        capsule(colors.isEmpty ? "FF7A45" : colors[i % colors.count])
+                            .rotationEffect(.degrees(Double((i * 37) % 50) - 25))
+                            .offset(x: CGFloat(i % 5) * 28 + 8, y: -CGFloat(i / 5) * 26 - 10)
+                    }
+                }
+                .frame(width: 162, height: 196, alignment: .bottomLeading)
+                // Lid
+                RoundedRectangle(cornerRadius: 6).fill(Color(hex: "A3AAB7"))
+                    .frame(width: 190, height: 16)
+                    .offset(y: -206)
+            }
+            .frame(height: 230, alignment: .bottom)
+            Text(verbatim: W3.f("%lld days", streak))
+                .font(.pulse(size: 44, weight: .bold))
+                .monospacedDigit()
+                .foregroundColor(.white)
+            Text(W3.t("one capsule a day into the jar"))
+                .font(.pulse(size: 15))
+                .foregroundColor(Color.white.opacity(0.7))
+        }
+        .padding(28)
+        .frame(width: 360)
+        .background(LinearGradient(colors: [Color(hex: "1E1420"), Color(hex: "151922")], startPoint: .top, endPoint: .bottom))
+        .clipShape(RoundedRectangle(cornerRadius: 28))
+    }
+
+    private func capsule(_ hex: String) -> some View {
+        Capsule()
+            .fill(LinearGradient(stops: [.init(color: Color(hex: hex), location: 0), .init(color: Color(hex: hex), location: 0.5),
+                                         .init(color: .white, location: 0.5), .init(color: .white, location: 1)],
+                                 startPoint: .leading, endPoint: .trailing))
+            .frame(width: 26, height: 13)
+    }
+}
+
+struct DoseJarShareButton: View {
+    let streak: Int
+    @Environment(\.modelContext) private var modelContext
+    @State private var image: UIImage?
+
+    var body: some View {
+        Group {
+            if let image, streak > 0 {
+                ShareLink(item: Image(uiImage: image), preview: SharePreview(W3.f("%lld days", streak), image: Image(uiImage: image))) {
+                    Label(BW.t("Share"), systemImage: "square.and.arrow.up")
+                        .font(.pulse(size: 16, weight: .semibold))
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                }
+                .buttonStyle(.bordered)
+                .tint(Pulse.textPrimary)
+            }
+        }
+        .task {
+            var seen = Set<String>()
+            let colors = DoseStore.slots(context: modelContext).map(\.colorHex).filter { seen.insert($0).inserted }
+            let r = ImageRenderer(content: DoseJarCard(streak: streak, colors: colors))
+            r.scale = 3
+            image = r.uiImage
+        }
+    }
+}

@@ -27,6 +27,9 @@ nonisolated struct PayaSessionActivityAttributes: ActivityAttributes {
         var useLbs: Bool?
         /// One-sided exercises: "Left side" / "Right side" (nil otherwise).
         var sideText: String?
+        /// Backlog wave 5 · 1B: last set's effort during rest, "easy" / "ok" / "hard" (+ "*" when corrected), and its peak HR.
+        var effortRaw: String? = nil
+        var effortBPM: Int? = nil
     }
 
     var sessionLabel: String

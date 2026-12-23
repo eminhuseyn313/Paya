@@ -69,6 +69,7 @@ private struct LockScreenSetControls: ViewModifier {
             .onReceive(NotificationCenter.default.publisher(for: .payaLockSkipRest)) { _ in
                 vm?.skipRestFromActivity()
             }
+            .autoEffortControls(vm)   // backlog wave 5 · 1B: "It was easy / hard" from the lock screen
             .onAppear { LockScreenLanguage.share() }
             // Language changed in Settings while a workout runs: the next lock screen update uses it.
             .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in

@@ -2786,6 +2786,35 @@
         }
       }
     },
+    "Doses": {
+      "extractionState": "manual",
+      "localizations": {
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qəbullar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doses"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alımlar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приёмы"
+          }
+        }
+      }
+    },
     "Each person's sets go to their own account": {
       "extractionState": "manual",
       "localizations": {
@@ -8814,6 +8843,35 @@
           "stringUnit": {
             "state": "translated",
             "value": "kaldı · yaklaşık %lld gün"
+          }
+        }
+      }
+    },
+    "one capsule a day into the jar": {
+      "extractionState": "manual",
+      "localizations": {
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hər gün bir kapsul bankaya"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "one capsule a day into the jar"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "her gün kavanoza bir kapsül"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "каждый день капсула в банку"
           }
         }
       }

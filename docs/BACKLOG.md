@@ -825,12 +825,13 @@ Not compiled here. DONE means "code written, needs your build and screenshot". B
 - G4 A Yeməyi saxla (CreateSavedMealTemplateSheet, QuickMealTemplates.swift) — DONE: big name + description, 6 meal-type chips with icons, 2×2 coloured macro tiles (calorie tile shows the macro estimate as its placeholder; empty calories still calculated on save), price card with live "X ₼ / 10 q zülal", short note and tip, big Saxla at the bottom (moved from the top bar; stays above the keyboard), keyboard Done button. Same validation (name + protein > 0); "34,5" now accepted. All fields kept.
 - Nothing removed, hidden or merged.
 
-## Backlog wave 5 (Dec 23, Emin's picks: 2B, 3A, 4B, 6A; 1 and 5 got 2 new options each)
+## Backlog wave 5 (Dec 23, Emin's picks: 1B, 2B, 3A, 4B, 5A, 6A)
 Not compiled here. Coded on branch claude/project-thread-bfpb42 only; NOT on the build branch until Emin says so.
 - 2B Supplements in the workout, rest chip (RestDoseChip) — DONE: on the first rest of a workout, a before-workout dose that is still due shows as one chip with "I took it" (same take as Sağlamlıq). Later rests show nothing. Hook: LiveDock, under the smart rest hint.
 - 3A Supplements on Apple Watch, one list with medicines (WatchDoseBridge) — DONE: today's supplement doses go to the Watch with the medicines; the Watch's existing Taken button logs them on the phone. Taking a dose on the phone refreshes the Watch. No Watch code changed, so the Watch screen title still says Medications (proposal: rename to "Qəbullar" when Emin agrees).
 - 4B Stopwatch as its own tool (StopwatchSheet) — DONE: Workout tools → Exercises → Stopwatch. Start / Stop, Lap / Reset, lap list; screen stays awake while it runs.
 - 6A Gym Duo share as a picture (CrewShareCard, CrewPictureShareButton) — DONE: the Share button on the Gym Duo screen now shares a picture (you and your friend side by side, training days, who leads, days left, stake) with the old text as caption. Falls back to text if the picture can't be made.
 - Fix on the build branch (8c6d9fa): the wave 4 week strip's Start button said "Başlanğıc"; now "Başla".
-- 1 Effort and 5 Streak share: round 2 mocks on the same page (claude.ai/artifact/V9aQ8cefan6wqLwG9Tjm5U): 1A Dynamic Island / 1B automatic from Watch heart rate; 5A filling jar / 5B medal sticker.
+- 1B Effort, automatic from the Watch (Wave5Effort, EffortLockChip) — DONE: during rest the lock screen shows the last set's effort, "Ağır · nəbz 168", read from the Watch (reps left from rep speed when the Watch sent rep data, else peak heart rate vs your max). One button corrects it ("Asan idi" / "Ağır idi"). The read is saved as the set's effort only if you hadn't rated it; a correction always wins. Live Activity state got 2 optional fields (both targets). Needs the Watch: no Watch data, no chip.
+- 5A Dose streak share, filling jar (DoseJarCard, DoseJarShareButton) — DONE: the "all taken" sheet has a Share button with a picture of a jar holding one capsule per streak day (up to 30), in your doses' colours.
 - Nothing removed, hidden or merged.

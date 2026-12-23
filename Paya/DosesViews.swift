@@ -340,6 +340,7 @@ private struct DoneSheet: View {
                     }
                 }
             }
+            DoseJarShareButton(streak: streak)   // backlog wave 5 · 5A: the filling jar as a picture
             Button { dismiss() } label: {
                 Text(Tr.t("Close")).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.onFill)
                     .frame(maxWidth: .infinity, minHeight: 50).background(Pulse.positive, in: RoundedRectangle(cornerRadius: 16))

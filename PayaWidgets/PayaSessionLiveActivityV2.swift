@@ -109,6 +109,7 @@ private struct LockSetView: View {
                     Spacer(minLength: 0)
                 }
                 RestButtons(tint: tint)
+                EffortLockChip(state: state)   // backlog wave 5 · 1B
             } else {
                 SteppersRow(state: state, compact: false)
                 LogSetButton(tint: tint, height: 40)

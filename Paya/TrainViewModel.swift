@@ -2352,7 +2352,7 @@ class TrainViewModel {
             loadHint: LoadHintText.short(for: exercise.loadProfile, cable: ExerciseSetupStore.pulley(for: exercise.name))
         ))
 
-        let activityState = PayaSessionActivityAttributes.ContentState(
+        var activityState = PayaSessionActivityAttributes.ContentState(
             exerciseName: exercise.name,
             setLabel: setLabel,
             exerciseProgress: exerciseProgress,
@@ -2368,6 +2368,7 @@ class TrainViewModel {
                 ? UnilateralFlow.current(first: state.firstSide, done: set.sidesDone).map { sideName($0) }
                 : nil
         )
+        if let e = lockScreenEffort() { activityState.effortRaw = e.raw; activityState.effortBPM = e.bpm }   // backlog wave 5 · 1B
         if LiveActivityManager.shared.isRunning {
             LiveActivityManager.shared.update(activityState)
         } else {
