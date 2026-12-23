@@ -28,8 +28,9 @@ enum NutritionE2 {
         return "fork.knife"
     }
 
+    /// Display only: the food's name in the app language ("Beef steak, cooked" → "Mal bifşteksi, bişmiş").
     static func shortName(_ food: String) -> String {
-        food.components(separatedBy: " ·").first?.trimmingCharacters(in: .whitespaces) ?? food
+        FoodLabel.name(food.components(separatedBy: " ·").first?.trimmingCharacters(in: .whitespaces) ?? food)
     }
 
     /// The four meal windows of the day (start hour, end hour), Səhər · Günorta · Axşam · Gecə.
