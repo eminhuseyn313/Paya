@@ -86,10 +86,9 @@ final class MorningBriefPrefs {
         guard on else { isOn = false; return }
         isOn = true
         Task {
-            let center = UNUserNotificationCenter.current()
-            let status = await center.notificationSettings().authorizationStatus
+            let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
             if status == .notDetermined {
-                _ = try? await center.requestAuthorization(options: [.alert])
+                _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert])
             }
             await MorningBrief.shared.refresh(.settings)
         }
@@ -267,8 +266,7 @@ final class MorningBrief {
     // MARK: Notification (generic text, no health numbers)
 
     private func schedule(at: Date, wake w: Date) async -> Bool {
-        let center = UNUserNotificationCenter.current()
-        let s = await center.notificationSettings().authorizationStatus
+        let s = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
         guard s == .authorized || s == .provisional || s == .ephemeral else { return false }
 
         let content = UNMutableNotificationContent()
@@ -289,7 +287,7 @@ final class MorningBrief {
         // One identifier per wake: scheduling again replaces, never duplicates.
         let id = Self.notificationPrefix + WakeDetector.dayStamp(w)
         do {
-            try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+            try await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
             return true
         } catch {
             return false
@@ -297,10 +295,10 @@ final class MorningBrief {
     }
 
     func cancelPending() {
-        let center = UNUserNotificationCenter.current()
-        center.getPendingNotificationRequests { reqs in
-            let ids = reqs.map { $0.identifier }.filter { $0.hasPrefix(MorningBrief.notificationPrefix) }
-            if !ids.isEmpty { center.removePendingNotificationRequests(withIdentifiers: ids) }
+        let prefix = MorningBrief.notificationPrefix
+        UNUserNotificationCenter.current().getPendingNotificationRequests { reqs in
+            let ids = reqs.map { $0.identifier }.filter { $0.hasPrefix(prefix) }
+            if !ids.isEmpty { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids) }
         }
     }
 
@@ -309,7 +307,7 @@ final class MorningBrief {
     /// Sleep samples since `since` as plain tuples: kind 0 = asleep (any stage), 1 = in bed. "Awake" is left out.
     /// `nonisolated` because the query result arrives on a HealthKit queue.
     nonisolated static func fetchRaw(since: Date) async -> [(start: Double, end: Double, kind: Int, source: String)] {
-        guard SourcePrefs.appleHealthOn else { return [] }
+        guard await MainActor.run(body: { SourcePrefs.appleHealthOn }) else { return [] }
         guard HKHealthStore.isHealthDataAvailable(),
               let type = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else { return [] }
         let store = HKHealthStore()
