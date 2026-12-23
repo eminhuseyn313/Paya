@@ -58,6 +58,10 @@ struct SettingsView: View {
 
 // MARK: - Profil
 
+// Profil is "B · Bento, günlər həftə zolağı" (docs/mocks/next6.html, tab Profil, #v-p).
+// Four summary tiles open small pages with exactly the controls the old list had;
+// the week strip shows the real plan (TrainingDayConfig weekdays and their letters).
+
 struct ProfileSettingsPage: View {
     @Environment(AppState.self) private var appState
     @Environment(\.modelContext) private var modelContext
@@ -65,56 +69,136 @@ struct ProfileSettingsPage: View {
     @State private var showKnowsYou = false
     @State private var showSetupAgain = false
     @State private var showHealthJourney = false
+    @State private var showDaysManager = false
     @State private var rulesCount = LearnedRules.all().count
+    /// Monday-first. nil = rest day, "" = training day with no letter, else the day's letter.
+    @State private var week: [String?] = Array(repeating: nil, count: 7)
 
     var body: some View {
         SPage {
             // The mock's "Profillər" list is left out: one account per person (Emin, 22 Dec).
-            if let current {
-                ProfileFields(profile: current, commit: { commit(current) })
-            } else {
-                // No saved profile yet: the old rows still edit the in-memory profile.
-                SGroup(label: Tr.t("Basics")) {
+            SGroup {
+                if let current {
+                    SLinkTile(icon: "person.fill", tint: Pulse.ai, title: Tr.t("Basics"),
+                              sub: basicsLine(current)) {
+                        ProfileBasicsPage(profile: current, commit: { commit(current) })
+                    }
+                    SLinkTile(icon: "figure.stand", tint: Pulse.recovery, title: Tr.t("Body"),
+                              sub: bodyLine(current)) {
+                        ProfileBodyPage(profile: current, commit: { commit(current) })
+                    }
+                    SLinkTile(icon: "fork.knife", tint: Pulse.energy, title: Tr.t("Targets"),
+                              sub: targetsLine(current)) {
+                        ProfileTargetsPage(profile: current, commit: { commit(current) })
+                    }
+                    SLinkTile(icon: "target", tint: Pulse.positive, title: Tr.t("Goal"),
+                              sub: current.goal.displayName) {
+                        ProfileGoalPage(profile: current, commit: { commit(current) })
+                    }
+                } else {
+                    // No saved profile yet: the old rows still edit the in-memory profile.
                     SCard { ProfileNameRow() }
                     SCard { ProfileWeightRow() }
-                }
-                SGroup(label: Tr.t("Targets")) {
                     SCard { ProfileProteinRow() }
                     SCard { ProfileCalorieRows() }
                 }
-            }
 
-            SGroup(label: Tr.t("Training days")) {
-                // Old row kept as it was, letters included (removal only as a proposal).
-                SCard { TrainingDaysRow() }
-            }
+                daysCard
 
-            SGroup(label: Tr.t("How Paya knows you")) {
-                STile(icon: "brain.head.profile", tint: Pulse.ai, title: Tr.t("How Paya knows you"),
-                      sub: Tr.t("rules Paya learned"), value: "\(rulesCount)") { showKnowsYou = true }
-            }
-
-            SGroup {
+                if let current {
+                    SLinkTile(icon: "heart.text.clipboard", tint: Pulse.vitals, title: Tr.t("Chronic condition"),
+                              sub: current.hasInflammatoryCondition ? current.chronicCondition.displayName : nil,
+                              value: current.hasInflammatoryCondition ? Tr.t("On") : Tr.t("Off"),
+                              valueTint: current.hasInflammatoryCondition ? Pulse.vitals : Pulse.textSecondary) {
+                        ProfileConditionPage(profile: current, commit: { commit(current) })
+                    }
+                }
+                STile(icon: "brain.head.profile", tint: Pulse.ai, title: Tr.t("What Paya learned"),
+                      value: "\(rulesCount)") { showKnowsYou = true }
                 STile(icon: "heart.text.clipboard.fill", tint: Pulse.ai, title: Tr.t("Health Journey"),
-                      sub: (current?.healthJourneyCompleted ?? false) ? Tr.t("Completed · tap to update") : Tr.t("Set up your health profile")) {
+                      sub: (current?.healthJourneyCompleted ?? false)
+                        ? DeepL10n.t("Done", az: "Tamam", tr: "Tamam", ru: "Готово")
+                        : DeepL10n.t("Not set up", az: "Qurulmayıb", tr: "Kurulmadı", ru: "Не настроено")) {
                     showHealthJourney = true
                 }
                 STile(icon: "slider.horizontal.3", tint: Pulse.hydration, title: Tr.t("Redo setup")) { showSetupAgain = true }
             }
         }
-        .navigationTitle(Tr.t("Profile"))
-        .navigationBarTitleDisplayMode(.inline)
+        .profileHeader(Tr.t("Profile"))
         .onAppear(perform: reload)
         .sheet(isPresented: $showKnowsYou, onDismiss: { rulesCount = LearnedRules.all().count }) { KnowsYouView() }
-        .fullScreenCover(isPresented: $showSetupAgain) { AdaptiveSetupView { showSetupAgain = false }.environment(appState) }
+        .sheet(isPresented: $showDaysManager, onDismiss: loadWeek) {
+            SessionDaysManagerView(onSave: loadWeek)
+        }
+        .fullScreenCover(isPresented: $showSetupAgain, onDismiss: reload) {
+            AdaptiveSetupView { showSetupAgain = false }.environment(appState)
+        }
         .fullScreenCover(isPresented: $showHealthJourney) {
             if let p = ProfileStore.current(context: modelContext) { HealthJourneyView(profile: p) }
         }
     }
 
+    // MARK: Training days card
+
+    private var trainingCount: Int { week.compactMap { $0 }.count }
+
+    private var daysCard: some View {
+        Button { showDaysManager = true } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Text(verbatim: Tr.t("Training days"))
+                        .font(.pulse(size: 15, weight: .semibold))
+                        .foregroundColor(Pulse.textPrimary)
+                    Spacer(minLength: 4)
+                    Text(verbatim: Tr.f("%lld days", trainingCount))
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.textSecondary)
+                    Image(systemName: "chevron.right")
+                        .font(.pulse(size: 12, weight: .bold))
+                        .foregroundColor(Pulse.textTertiary)
+                }
+                ProfileWeekStrip(week: week)
+            }
+            .sTileChrome(minHeight: 56)
+        }
+        .buttonStyle(PulsePress())
+        .bentoWide()
+    }
+
+    /// Real plan: each training day card's weekday and letter (Manage Training Days).
+    /// If no card has a weekday yet, the weekdays from setup show as dots.
+    private func loadWeek() {
+        var byWeekday: [Int: String] = [:]
+        for day in TrainingDayStore.all(context: modelContext) where (1...7).contains(day.weekday) {
+            if byWeekday[day.weekday] == nil { byWeekday[day.weekday] = day.code }
+        }
+        if byWeekday.isEmpty {
+            for w in appState.profile.trainingDays where (1...7).contains(w) { byWeekday[w] = "" }
+        }
+        week = ProfileWeekStrip.order.map { byWeekday[$0] }
+    }
+
+    // MARK: Summary lines
+
+    private func basicsLine(_ p: PersonProfile) -> String {
+        let name = p.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let sex = p.sexRaw == "female" ? Tr.t("Female") : Tr.t("Male")
+        let parts = [name, "\(p.currentAge) \(Tr.t("years"))", sex].filter { !$0.isEmpty }
+        return parts.joined(separator: " · ")
+    }
+
+    private func bodyLine(_ p: PersonProfile) -> String {
+        "\(Int(p.heightCm)) \(Tr.t("cm")) · \(SFormat.dec(p.currentWeightKg)) → \(SFormat.dec(p.bodyWeightGoalKg)) \(Tr.t("kg"))"
+    }
+
+    private func targetsLine(_ p: PersonProfile) -> String {
+        "\(Int(p.proteinTargetG)) \(Tr.t("g")) · \(SFormat.thousands(Int(p.trainingDayCalories))) / \(SFormat.thousands(Int(p.restDayCalories))) \(Tr.t("kcal"))"
+    }
+
     private func reload() {
         current = ProfileStore.current(context: modelContext)
         rulesCount = LearnedRules.all().count
+        loadWeek()
     }
 
     private func commit(_ p: PersonProfile) {
@@ -123,104 +207,178 @@ struct ProfileSettingsPage: View {
     }
 }
 
-/// Age, sex, body, goal, condition and targets of the active profile (writes the saved profile).
-private struct ProfileFields: View {
-    @Bindable var profile: PersonProfile
-    let commit: () -> Void
-    @Environment(\.modelContext) private var modelContext
-    @State private var showGoalPicker = false
+/// Seven days, Monday first: short day name over a box. Lit box = training day with its letter.
+private struct ProfileWeekStrip: View {
+    static let order = [2, 3, 4, 5, 6, 7, 1]
+    let week: [String?]
 
     var body: some View {
-        SGroup(label: Tr.t("Basics")) {
-            SCard {
-                HStack {
-                    Text(verbatim: Tr.t("Name")).font(.pulse(size: 15, weight: .semibold))
-                    Spacer()
-                    TextField(Tr.t("Your name"), text: $profile.name)
-                        .multilineTextAlignment(.trailing)
-                        .font(.pulse(size: 15, weight: .bold))
-                        .submitLabel(.done)
-                        .onSubmit(commit)
+        let labels = ProgressC3L10n.weekdayShort
+        HStack(spacing: 4) {
+            ForEach(0..<7, id: \.self) { i in
+                let code: String? = i < week.count ? week[i] : nil
+                VStack(spacing: 4) {
+                    Text(verbatim: i < labels.count ? labels[i] : "")
+                        .font(.pulse(size: 11, weight: .semibold))
+                        .foregroundColor(Pulse.textSecondary)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(code != nil ? Pulse.energy : Pulse.surfaceElevatedFallback)
+                        if let code {
+                            if code.isEmpty {
+                                Circle().fill(Pulse.onFill).frame(width: 7, height: 7)
+                            } else {
+                                Text(verbatim: code)
+                                    .font(.pulse(size: 14, weight: .heavy))
+                                    .foregroundColor(Pulse.onFill)
+                                    .lineLimit(1).minimumScaleFactor(0.6)
+                                    .padding(.horizontal, 2)
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 36)
                 }
-                .frame(minHeight: 44)
+                .frame(maxWidth: .infinity)
             }
-            SStepTile(title: Tr.t("Age"), value: "\(profile.currentAge) \(Tr.t("years"))",
-                      canMinus: profile.currentAge > 12, canPlus: profile.currentAge < 90,
-                      minus: { setAge(profile.currentAge - 1) }, plus: { setAge(profile.currentAge + 1) })
-            SSegTile(title: Tr.t("Sex"), options: [("male", Tr.t("Male")), ("female", Tr.t("Female"))], selection: $profile.sexRaw)
         }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One title, solid bar: nothing scrolls under the header.
+fileprivate extension View {
+    func profileHeader(_ title: String) -> some View {
+        self
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Pulse.canvasFallback, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+    }
+}
+
+/// Rounding the old steppers used.
+private enum ProfileSteps {
+    static func half(_ v: Double) -> Double { (v * 2).rounded() / 2 }
+    static func step5(_ v: Double) -> Double { (v / 5).rounded() * 5 }
+    static func step50(_ v: Double) -> Double { (v / 50).rounded() * 50 }
+}
+
+/// Name, age, sex (writes the saved profile).
+private struct ProfileBasicsPage: View {
+    @Bindable var profile: PersonProfile
+    let commit: () -> Void
+
+    var body: some View {
+        SPage {
+            SGroup {
+                SCard {
+                    HStack {
+                        Text(verbatim: Tr.t("Name")).font(.pulse(size: 15, weight: .semibold))
+                        Spacer()
+                        TextField(Tr.t("Your name"), text: $profile.name)
+                            .multilineTextAlignment(.trailing)
+                            .font(.pulse(size: 15, weight: .bold))
+                            .submitLabel(.done)
+                            .onSubmit(commit)
+                    }
+                    .frame(minHeight: 44)
+                }
+                SStepTile(title: Tr.t("Age"), value: "\(profile.currentAge) \(Tr.t("years"))",
+                          canMinus: profile.currentAge > 12, canPlus: profile.currentAge < 90,
+                          minus: { setAge(profile.currentAge - 1) }, plus: { setAge(profile.currentAge + 1) })
+                SSegTile(title: Tr.t("Sex"), options: [("male", Tr.t("Male")), ("female", Tr.t("Female"))], selection: $profile.sexRaw)
+            }
+        }
+        .profileHeader(Tr.t("Basics"))
         .onChange(of: profile.sexRaw) { _, _ in commit() }
         .onDisappear(perform: commit)
-
-        SGroup(label: Tr.t("Body")) {
-            SStepTile(title: Tr.t("Height"), value: "\(Int(profile.heightCm)) \(Tr.t("cm"))",
-                      canMinus: profile.heightCm > 140, canPlus: profile.heightCm < 210,
-                      minus: { profile.heightCm = max(140, profile.heightCm.rounded() - 1); commit() },
-                      plus: { profile.heightCm = min(210, profile.heightCm.rounded() + 1); commit() })
-            SStepTile(title: Tr.t("Weight"), value: "\(SFormat.dec(profile.currentWeightKg)) \(Tr.t("kg"))",
-                      canMinus: profile.currentWeightKg > 40, canPlus: profile.currentWeightKg < 200,
-                      minus: { profile.currentWeightKg = max(40, half(profile.currentWeightKg) - 0.5); commit() },
-                      plus: { profile.currentWeightKg = min(200, half(profile.currentWeightKg) + 0.5); commit() })
-            SStepTile(title: Tr.t("Goal weight"), value: "\(SFormat.dec(profile.bodyWeightGoalKg)) \(Tr.t("kg"))",
-                      canMinus: profile.bodyWeightGoalKg > 40, canPlus: profile.bodyWeightGoalKg < 200,
-                      minus: { profile.bodyWeightGoalKg = max(40, half(profile.bodyWeightGoalKg) - 0.5); commit() },
-                      plus: { profile.bodyWeightGoalKg = min(200, half(profile.bodyWeightGoalKg) + 0.5); commit() })
-        }
-
-        VStack(alignment: .leading, spacing: 8) {
-            Text(verbatim: Tr.t("Training Goal"))
-                .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary).padding(.horizontal, 4)
-            SChips(options: TrainingGoal.allCases.map { ($0, $0.displayName) },
-                   isOn: { $0 == profile.goal },
-                   tap: { setGoal($0) })
-            BentoGrid {
-                SCTA(title: Tr.t("Recompute targets"), icon: "arrow.triangle.2.circlepath", primary: false) { recompute() }
-                SCTA(title: Tr.t("Compare goals"), icon: "target", primary: false) { showGoalPicker = true }
-            }
-        }
-        .sheet(isPresented: $showGoalPicker) { GoalPickerView() }
-
-        SGroup(label: Tr.t("Condition Tracking")) {
-            SToggleTile(title: Tr.t("Chronic condition"), sub: Tr.t("Tracks flare risk and lowers load on flare days"),
-                        isOn: $profile.hasInflammatoryCondition, tint: Pulse.vitals)
-            if profile.hasInflammatoryCondition {
-                Menu {
-                    ForEach(ChronicCondition.allCases) { c in
-                        Button(c.displayName) { profile.chronicCondition = c; commit() }
-                    }
-                } label: {
-                    STileFace(icon: "heart.text.clipboard", tint: Pulse.vitals, title: Tr.t("Condition"),
-                              sub: profile.chronicCondition.displayName)
-                }
-            }
-        }
-        .onChange(of: profile.hasInflammatoryCondition) { _, _ in commit() }
-
-        SGroup(label: Tr.t("Targets")) {
-            SStepTile(title: Tr.t("Protein"), sub: Tr.t("per day"), value: "\(Int(profile.proteinTargetG)) \(Tr.t("g"))",
-                      canMinus: profile.proteinTargetG > 60, canPlus: profile.proteinTargetG < 260,
-                      minus: { profile.proteinTargetG = max(60, step5(profile.proteinTargetG) - 5); commit() },
-                      plus: { profile.proteinTargetG = min(260, step5(profile.proteinTargetG) + 5); commit() })
-            SStepTile(title: Tr.t("Training day"), sub: Tr.t("kcal"), value: SFormat.thousands(Int(profile.trainingDayCalories)),
-                      canMinus: profile.trainingDayCalories > 1200, canPlus: profile.trainingDayCalories < 5000,
-                      minus: { profile.trainingDayCalories = max(1200, step50(profile.trainingDayCalories) - 50); commit() },
-                      plus: { profile.trainingDayCalories = min(5000, step50(profile.trainingDayCalories) + 50); commit() })
-            SStepTile(title: Tr.t("Rest day"), sub: Tr.t("kcal"), value: SFormat.thousands(Int(profile.restDayCalories)),
-                      canMinus: profile.restDayCalories > 1200, canPlus: profile.restDayCalories < 5000,
-                      minus: { profile.restDayCalories = max(1200, step50(profile.restDayCalories) - 50); commit() },
-                      plus: { profile.restDayCalories = min(5000, step50(profile.restDayCalories) + 50); commit() })
-        }
     }
-
-    private func half(_ v: Double) -> Double { (v * 2).rounded() / 2 }
-    private func step5(_ v: Double) -> Double { (v / 5).rounded() * 5 }
-    private func step50(_ v: Double) -> Double { (v / 50).rounded() * 50 }
 
     private func setAge(_ a: Int) {
         let age = min(90, max(12, a))
         profile.age = age
         profile.birthYear = Calendar.current.component(.year, from: Date()) - age
         commit()
+    }
+}
+
+/// Height, weight, goal weight.
+private struct ProfileBodyPage: View {
+    @Bindable var profile: PersonProfile
+    let commit: () -> Void
+
+    var body: some View {
+        SPage {
+            SGroup {
+                SStepTile(title: Tr.t("Height"), value: "\(Int(profile.heightCm)) \(Tr.t("cm"))",
+                          canMinus: profile.heightCm > 140, canPlus: profile.heightCm < 210,
+                          minus: { profile.heightCm = max(140, profile.heightCm.rounded() - 1); commit() },
+                          plus: { profile.heightCm = min(210, profile.heightCm.rounded() + 1); commit() })
+                SStepTile(title: Tr.t("Weight"), value: "\(SFormat.dec(profile.currentWeightKg)) \(Tr.t("kg"))",
+                          canMinus: profile.currentWeightKg > 40, canPlus: profile.currentWeightKg < 200,
+                          minus: { profile.currentWeightKg = max(40, ProfileSteps.half(profile.currentWeightKg) - 0.5); commit() },
+                          plus: { profile.currentWeightKg = min(200, ProfileSteps.half(profile.currentWeightKg) + 0.5); commit() })
+                SStepTile(title: Tr.t("Goal weight"), value: "\(SFormat.dec(profile.bodyWeightGoalKg)) \(Tr.t("kg"))",
+                          canMinus: profile.bodyWeightGoalKg > 40, canPlus: profile.bodyWeightGoalKg < 200,
+                          minus: { profile.bodyWeightGoalKg = max(40, ProfileSteps.half(profile.bodyWeightGoalKg) - 0.5); commit() },
+                          plus: { profile.bodyWeightGoalKg = min(200, ProfileSteps.half(profile.bodyWeightGoalKg) + 0.5); commit() })
+            }
+        }
+        .profileHeader(Tr.t("Body"))
+    }
+}
+
+/// Protein and the two calorie targets.
+private struct ProfileTargetsPage: View {
+    @Bindable var profile: PersonProfile
+    let commit: () -> Void
+
+    var body: some View {
+        SPage {
+            SGroup {
+                SStepTile(title: Tr.t("Protein"), sub: Tr.t("per day"), value: "\(Int(profile.proteinTargetG)) \(Tr.t("g"))",
+                          canMinus: profile.proteinTargetG > 60, canPlus: profile.proteinTargetG < 260,
+                          minus: { profile.proteinTargetG = max(60, ProfileSteps.step5(profile.proteinTargetG) - 5); commit() },
+                          plus: { profile.proteinTargetG = min(260, ProfileSteps.step5(profile.proteinTargetG) + 5); commit() })
+                SStepTile(title: Tr.t("Training day"), sub: Tr.t("kcal"), value: SFormat.thousands(Int(profile.trainingDayCalories)),
+                          canMinus: profile.trainingDayCalories > 1200, canPlus: profile.trainingDayCalories < 5000,
+                          minus: { profile.trainingDayCalories = max(1200, ProfileSteps.step50(profile.trainingDayCalories) - 50); commit() },
+                          plus: { profile.trainingDayCalories = min(5000, ProfileSteps.step50(profile.trainingDayCalories) + 50); commit() })
+                SStepTile(title: Tr.t("Rest day"), sub: Tr.t("kcal"), value: SFormat.thousands(Int(profile.restDayCalories)),
+                          canMinus: profile.restDayCalories > 1200, canPlus: profile.restDayCalories < 5000,
+                          minus: { profile.restDayCalories = max(1200, ProfileSteps.step50(profile.restDayCalories) - 50); commit() },
+                          plus: { profile.restDayCalories = min(5000, ProfileSteps.step50(profile.restDayCalories) + 50); commit() })
+            }
+        }
+        .profileHeader(Tr.t("Targets"))
+    }
+}
+
+/// Training goal chips, Recompute targets, Compare goals.
+private struct ProfileGoalPage: View {
+    @Bindable var profile: PersonProfile
+    let commit: () -> Void
+    @Environment(\.modelContext) private var modelContext
+    @State private var showGoalPicker = false
+
+    var body: some View {
+        SPage {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(verbatim: Tr.t("Training Goal"))
+                    .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary).padding(.horizontal, 4)
+                SChips(options: TrainingGoal.allCases.map { ($0, $0.displayName) },
+                       isOn: { $0 == profile.goal },
+                       tap: { setGoal($0) })
+                BentoGrid {
+                    SCTA(title: Tr.t("Recompute targets"), icon: "arrow.triangle.2.circlepath", primary: false) { recompute() }
+                    SCTA(title: Tr.t("Compare goals"), icon: "target", primary: false) { showGoalPicker = true }
+                }
+            }
+        }
+        .profileHeader(Tr.t("Goal"))
+        .sheet(isPresented: $showGoalPicker) { GoalPickerView() }
     }
 
     /// Same as the old goal picker: new goal, targets for it, supplements for it.
@@ -239,6 +397,33 @@ private struct ProfileFields: View {
         profile.restDayCalories = t.restDayCalories
         Haptics.medium()
         commit()
+    }
+}
+
+/// Chronic condition switch and the condition menu.
+private struct ProfileConditionPage: View {
+    @Bindable var profile: PersonProfile
+    let commit: () -> Void
+
+    var body: some View {
+        SPage {
+            SGroup {
+                SToggleTile(title: Tr.t("Chronic condition"), sub: Tr.t("Tracks flare risk and lowers load on flare days"),
+                            isOn: $profile.hasInflammatoryCondition, tint: Pulse.vitals)
+                if profile.hasInflammatoryCondition {
+                    Menu {
+                        ForEach(ChronicCondition.allCases) { c in
+                            Button(c.displayName) { profile.chronicCondition = c; commit() }
+                        }
+                    } label: {
+                        STileFace(icon: "heart.text.clipboard", tint: Pulse.vitals, title: Tr.t("Condition"),
+                                  sub: profile.chronicCondition.displayName)
+                    }
+                }
+            }
+        }
+        .profileHeader(Tr.t("Condition Tracking"))
+        .onChange(of: profile.hasInflammatoryCondition) { _, _ in commit() }
     }
 }
 
