@@ -818,3 +818,9 @@ Not compiled here. DONE means "code written, needs your build and screenshot". C
 - Hooks: PulseDashboard (3 lines: FriendStatusStrip, WeeklyDuelCard, WeekPlanStripCard in HomeWeekCard's spot), TrainToolsSheet (Invite friends row).
 - Proposal only, not done: Home now has two Start buttons (the big one and the strip's) and three crew cards. Combine later only if Emin says so.
 - Nothing removed, hidden or merged.
+
+## G3 B and G4 A (Dec 23, Emin's picks)
+Not compiled here. DONE means "code written, needs your build and screenshot". Branch claude/g-picks-b.
+- G3 B Həftən card (WeekReviewCard, NoopRound2Views.swift) — DONE: 7-day bar chart of Paya's daily load (same DailyLoad score as the Home load ring, number on each bar), three rings: workouts vs plan (training days, default 3) with "+6 keçən həftədən" under it, average daily load as % of today's target (same target and colours as the Home ring), sleep (nightly average vs 8 h). Heart-recovery % stays as the big number when both weeks have 3+ HRV days. "Şəkil kimi paylaş" opens WeekShareSheet: dark poster (load chart + rings + small "Paya" wordmark), Hekayə 9:16 (1080×1920) or Kvadrat (1080×1080), Share as PNG, Copy, Instagram Story (story size, when set up). The old text-only share is replaced by the image share (it was the card's only share action).
+- G4 A Yeməyi saxla (CreateSavedMealTemplateSheet, QuickMealTemplates.swift) — DONE: big name + description, 6 meal-type chips with icons, 2×2 coloured macro tiles (calorie tile shows the macro estimate as its placeholder; empty calories still calculated on save), price card with live "X ₼ / 10 q zülal", short note and tip, big Saxla at the bottom (moved from the top bar; stays above the keyboard), keyboard Done button. Same validation (name + protein > 0); "34,5" now accepted. All fields kept.
+- Nothing removed, hidden or merged.

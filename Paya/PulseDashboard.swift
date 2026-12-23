@@ -160,7 +160,7 @@ struct PulseDashboardView: View {
                         primaryAction
                         // Backlog wave 4 · 4A: the week strip with day status + Start (keeps everything HomeWeekCard showed).
                         WeekPlanStripCard(lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true }, onStart: { selectedTab = 1 })
-                        WeekReviewCard()   // Noop D16
+                        WeekReviewCard(readiness: hasReadiness ? readinessScore : nil)   // Noop D16 · G3 B
                         AdaptiveLevelUpCard(profile: adaptiveProfile) { adaptiveTick += 1 }
                         FriendStatusStrip()   // backlog wave 4 · 1A: who trains today (shows only with a crew)
                         CrewHomeCard()   // backlog wave 1: Gym Duo (3A duel for 2, 3B board for 3-6)
