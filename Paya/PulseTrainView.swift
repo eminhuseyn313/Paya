@@ -181,7 +181,19 @@ struct PulseTrainView: View {
                                 }
 
                                 if section == .history && !vm.isSessionActive {
-                                    SessionHistoryCardV2()
+                                    // Məşq C · Tarixçə: gym workouts first, walks marked, Təkrarla.
+                                    TrainHistoryPaneC(
+                                        canRepeat: { code in vm.availableDays.contains { $0.code == code } },
+                                        onRepeat: { code in
+                                            guard let day = vm.availableDays.first(where: { $0.code == code }) else { return }
+                                            withAnimation(Pulse.Motion.standard) {
+                                                vm.switchDay(to: day, context: modelContext)
+                                                section = .workout
+                                            }
+                                            Haptics.light()
+                                        },
+                                        onLogPast: { showRetroactiveLog = true }
+                                    )
                                 } else if section == .program && !vm.isSessionActive {
                                     programSection(vm: vm)
                                 } else {
@@ -559,23 +571,7 @@ struct PulseTrainView: View {
                 TrainToolsSheet(sessionActive: vm?.isSessionActive == true, hasUndoTidy: TidyDaysStore.hasBackup) { tool in
                     showTools = false
                     // Let the sheet finish closing before the next one opens.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
-                        switch tool {
-                        case .chooseProgram: showProgramPicker = true
-                        case .manageDays: showDaysManager = true
-                        case .tidyDays: showTidyDays = true
-                        case .undoTidy:
-                            if let vm, TidyDaysStore.undo(vm: vm, context: modelContext) {
-                                TidyDaysStore.syncWatch(vm: vm); showTidyToast = false; Haptics.success()
-                            }
-                        case .library: showLibrary = true
-                        case .customize: showSessionEditor = true
-                        case .logPast: showRetroactiveLog = true
-                        case .journey: showJourney = true
-                        case .checkup: showProgramCheckup = true
-                        case .roadmap: showRoadmap = true
-                        }
-                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { openTool(tool) }
                 }
                 .presentationDetents([.medium, .large])
             }
@@ -812,38 +808,40 @@ struct PulseTrainView: View {
         }
     }
 
-    /// "Program" tab: plan, coach, warm-up check, roadmap, tidy days, journey and the library in one place.
+    /// "Program" tab, Məşq C mock: prep rows, gym roadmap tiles, next 2 weeks, AI roadmap, tools,
+    /// journey and library. Everything the old tab had is still here (see TrainProgramPaneC).
     private func programSection(vm: TrainViewModel) -> some View {
-        VStack(spacing: Pulse.homeGap) {
-            ProgramGapCard(
-                dayCode: vm.selectedDay.code,
-                onAdded: { vm.buildExerciseStates(context: modelContext) }
-            )
-            PreSessionContextSection(
-                vm: vm,
-                hasMobilityCheckIn: hasTodaysMobilityCheckIn,
-                coachProfile: coachProfile,
-                onMobilityOpen: { showMobilityCheckIn = true },
-                onCoachOpen: { showTrainingCoach = true },
-                onRebuilt: { vm.reloadDays(context: modelContext) }
-            )
-            if DailyConsultant.shared.isOn && DailyConsultant.shared.roadmapOn {
-                GymRoadmapCard()
+        TrainProgramPaneC(
+            vm: vm,
+            hasMobilityCheckIn: hasTodaysMobilityCheckIn,
+            coachProfile: coachProfile,
+            onMobilityOpen: { showMobilityCheckIn = true },
+            onCoachOpen: { showTrainingCoach = true },
+            onRebuilt: { vm.reloadDays(context: modelContext) },
+            onTidyOpen: { showTidyDays = true },
+            onJourney: { showJourney = true },
+            onLibrary: { showLibrary = true },
+            onRoadmapOpen: { showRoadmap = true },
+            onTool: { openTool($0) }
+        )
+    }
+
+    /// One place for the ••• tools, used by the tools sheet and the Proqram tab.
+    private func openTool(_ tool: TrainToolsSheet.Tool) {
+        switch tool {
+        case .chooseProgram: showProgramPicker = true
+        case .manageDays: showDaysManager = true
+        case .tidyDays: showTidyDays = true
+        case .undoTidy:
+            if let vm, TidyDaysStore.undo(vm: vm, context: modelContext) {
+                TidyDaysStore.syncWatch(vm: vm); showTidyToast = false; Haptics.success()
             }
-            TidyDaysBanner(vm: vm, onOpen: { showTidyDays = true })
-            MyJourneyRow(onOpen: { showJourney = true })
-            Button { showLibrary = true } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: "books.vertical.fill").foregroundColor(Pulse.hydration)
-                    Text(verbatim: Tr.t("Exercise library")).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
-                }
-                .padding(.horizontal, 16)
-                .frame(minHeight: 52)
-                .pulseSurface(padding: 0)
-            }
-            .buttonStyle(PulsePress())
+        case .library: showLibrary = true
+        case .customize: showSessionEditor = true
+        case .logPast: showRetroactiveLog = true
+        case .journey: showJourney = true
+        case .checkup: showProgramCheckup = true
+        case .roadmap: showRoadmap = true
         }
     }
 
