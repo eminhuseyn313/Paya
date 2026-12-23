@@ -538,7 +538,7 @@ struct PulseTrainView: View {
                 ProgramTemplatePickerView(onInstalled: { vm?.reloadDays(context: modelContext) })
             }
             .sheet(isPresented: $showProgramImport, onDismiss: { vm?.reloadDays(context: modelContext) }) {
-                ProgramImportView().padding(16).presentationDetents([.medium, .large])
+                ProgramImportView().presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $showPlanSheet) {
                 if let vm = vm {

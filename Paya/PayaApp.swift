@@ -36,6 +36,10 @@ struct PayaApp: App {
                 .noopLiftImportHandler()   // Noop D13: Hevy / Strong CSV shared to Paya (file URLs only)
                 .wave3LinkHandler()        // backlog wave 3: partner sets + friend's plan links
                 .doseLifecycle()           // backlog wave 2: dose card, Lock Screen widget and dose reminders on time
+                // The three handlers above present sheets of their own: give those sheets the same
+                // AppState and language as the app (they sit outside ContentView's environment).
+                .environment(appState)
+                .environment(\.locale, language == "system" ? Locale.autoupdatingCurrent : Locale(identifier: language))
                 .onOpenURL { url in
                     if CrewInviteInbox.receive(url) { return }   // backlog wave 1: paya://crew/join invite links
                     if Wave3Inbox.receive(url) { return }        // backlog wave 3: paya://partner and paya://plan links

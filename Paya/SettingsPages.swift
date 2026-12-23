@@ -969,7 +969,12 @@ struct DataSettingsPage: View {
         .sheet(isPresented: $showCSV) { CSVExportSheet(csv: exportedCSV) }
         .sheet(isPresented: $showDoctorReport) { DoctorReportView() }
         .sheet(isPresented: $showNutritionImport) { NutritionImportView() }
-        .sheet(isPresented: $showDataImportHub) { NavigationStack { DataImportHubView() } }
+        .sheet(isPresented: $showDataImportHub) {
+            NavigationStack {
+                DataImportHubView()
+                    .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { showDataImportHub = false } } }
+            }
+        }
         .fileExporter(isPresented: $showExporter, document: backupFile, contentType: .json,
                       defaultFilename: "Paya-Backup-\(Date().formatted(.iso8601.year().month().day()))") { _ in }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in

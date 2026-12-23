@@ -46,7 +46,7 @@ struct TrainToolsSheet: View {
             .fullScreenCover(item: $together) { t in
                 switch t {
                 case .sideBySide: PartnerSideBySideView(plan: todayPlan)
-                case .sharedTimer: DuoTimerView(exerciseNames: todayPlan.map(\.name))
+                case .sharedTimer: DuoTimerView(exerciseNames: todayPlan.map(\.name), setTargets: todayPlan.map(\.sets))
                 case .sharePlan: PlanShareSheet()
                 }
             }
