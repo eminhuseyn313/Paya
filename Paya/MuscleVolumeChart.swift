@@ -51,7 +51,6 @@ struct MuscleVolumeChart: View {
 
                     HStack(spacing: 12) {
                         let totalVol = data.reduce(0.0) { $0 + $1.volumeKg }
-                        let displayTotal = useLbs ? totalVol * WeightUnit.lbPerKg : totalVol
                         miniStat(label: Tr.t("Total"), value: VolumeText.text(kg: totalVol, useLbs: useLbs))
                         miniStat(label: "Top muscle", value: data.last?.muscle ?? "—")   // data is smallest → biggest (reversed for the chart)
                         miniStat(label: "Groups", value: "\(data.count)")

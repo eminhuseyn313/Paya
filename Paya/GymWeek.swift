@@ -33,7 +33,7 @@ enum GymWeek {
     /// Week streak, the one number called "seriya" everywhere (Home, Məşq, İrəliləyiş, cards):
     /// consecutive weeks (Monday start) that reached the planned number of workout days.
     static func streak(_ sessions: [TrainingSession], planned: Int, now: Date = .now) -> Int {
-        WeekStreak.compute(dates: sessions.filter(isGym).map(\.date), planned: planned, calendar: calendar, now: now)
+        WeekStreak.compute(dates: sessions.filter { isGym($0) }.map(\.date), planned: planned, calendar: calendar, now: now)
     }
 
     static func dayCount(_ sessions: [TrainingSession], weekOf date: Date = .now) -> Int {

@@ -364,7 +364,7 @@ struct ProgressTypePickerList: View {
     let sessions: [TrainingSession]
 
     private var codes: Set<String> { Set(days.map(\.code)) }
-    private var gym: [TrainingSession] { sessions.filter(GymWeek.isGym) }
+    private var gym: [TrainingSession] { sessions.filter { GymWeek.isGym($0) } }
 
     var body: some View {
         let others = gym.filter { !codes.contains($0.sessionType) }.count
@@ -436,7 +436,7 @@ enum ProgressConsistency {
     /// Most gym days in a row, whole history.
     static func longestDayRun(_ sessions: [TrainingSession]) -> Int {
         let cal = Calendar.current
-        let days = Set(sessions.filter(GymWeek.isGym).map { cal.startOfDay(for: $0.date) }).sorted()
+        let days = Set(sessions.filter { GymWeek.isGym($0) }.map { cal.startOfDay(for: $0.date) }).sorted()
         var best = 0, run = 0
         var prev: Date?
         for d in days {

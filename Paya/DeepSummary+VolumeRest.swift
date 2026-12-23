@@ -284,7 +284,7 @@ extension DeepSummary {
     /// WorkoutIntensityScoreCard: the latest gym workout's effort score out of 100 (last 10 bars).
     static func workoutIntensityScore(_ sessions: [TrainingSession], _ context: ModelContext) async -> DeepTileData? {
         let recent = sessions
-            .filter(GymWeek.isGym)
+            .filter { GymWeek.isGym($0) }
             .sorted { $0.date > $1.date }
             .prefix(10)
         guard !recent.isEmpty else { return nil }

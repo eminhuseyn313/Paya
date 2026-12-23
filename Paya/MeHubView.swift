@@ -37,7 +37,7 @@ struct MeHubView: View {
 
     private func load() {
         let all = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(predicate: #Predicate { $0.isCompleted }))) ?? []
-        workouts = all.filter(GymWeek.isGym).count
+        workouts = all.filter { GymWeek.isGym($0) }.count
         weekGoal = max(1, TrainingDayStore.allSnapshots(context: modelContext).count)
         weekDone = min(GymWeek.dayCount(all), weekGoal)
     }

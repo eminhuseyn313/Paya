@@ -330,7 +330,7 @@ struct ACWRCard: View {
         acuteLoad = acute
         chronicLoad = chronic
         acwr = acute / chronic
-        sessionCountThisWeek = acuteSessions.filter(GymWeek.isGym).count
+        sessionCountThisWeek = acuteSessions.filter { GymWeek.isGym($0) }.count
         zone = WorkloadZone.from(acwr)
         hasData = true
 

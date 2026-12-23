@@ -38,7 +38,7 @@ struct WeekSheet: View {
             return [SheetTile(label: Tr.t("Workouts"), value: "\(lastWeekDays)", sub: Tr.t("last week"), tint: Pulse.energy),
                     SheetTile(label: Tr.t("Volume"), value: tons(week.lastWeekVolumeKg), sub: Tr.t("last week"), tint: Pulse.energy)]
         }
-        let last = gym.filter(GymWeek.isGym).map(\.date).max()
+        let last = gym.filter { GymWeek.isGym($0) }.map(\.date).max()
         let lastText = last.map { $0.formatted(.dateTime.day().month(.abbreviated)) } ?? "–"
         return [SheetTile(label: Tr.t("Last workout"), value: lastText, sub: Tr.t("Gym"), tint: Pulse.energy),
                 SheetTile(label: Tr.t("Goal"), value: Tr.f("%lld workouts", goalDays), sub: Tr.t("per week"), tint: Pulse.energy)]
@@ -164,7 +164,7 @@ struct WeekSheet: View {
         .task {
             let pid = ActiveProfile.id
             gym = ((try? modelContext.fetch(FetchDescriptor<TrainingSession>(
-                predicate: #Predicate { $0.profileId == pid && $0.isCompleted == true }))) ?? []).filter(GymWeek.isGym)
+                predicate: #Predicate { $0.profileId == pid && $0.isCompleted == true }))) ?? []).filter { GymWeek.isGym($0) }
             week = DayTotals.week(context: modelContext,
                                   proteinTarget: appState.profile.proteinTargetG,
                                   plannedPerWeek: max(1, TrainingDayStore.all(context: modelContext).count))

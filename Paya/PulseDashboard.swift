@@ -1253,7 +1253,7 @@ extension PulseDashboardView {
     private var stageNumber: Int {
         // Same count and same steps as Mənim yolum (gym days, JourneyEngine.sessionSteps).
         let cal = Calendar.current
-        let total = Set(viewModel.allCompletedSessions.filter(GymWeek.isGym).map { cal.startOfDay(for: $0.date) }).count
+        let total = Set(viewModel.allCompletedSessions.filter { GymWeek.isGym($0) }.map { cal.startOfDay(for: $0.date) }).count
         return JourneyEngine.sessionSteps.filter { total >= $0 }.count
     }
 

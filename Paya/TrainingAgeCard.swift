@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 // MARK: - Backlog wave 3 · 3B: training age as a timeline
 //
@@ -12,7 +13,7 @@ struct TrainingAge {
     var months: Int { Int((Double(weeks) / 4.345).rounded(.down)) }
 
     static func from(_ sessions: [TrainingSession]) -> TrainingAge {
-        let weeks = Set(sessions.filter(GymWeek.isGym).map { GymWeek.start(of: $0.date) })
+        let weeks = Set(sessions.filter { GymWeek.isGym($0) }.map { GymWeek.start(of: $0.date) })
         return TrainingAge(weeks: weeks.count)
     }
 

@@ -134,7 +134,7 @@ enum JourneyEngine {
 
     static func build(_ raw: JourneyRaw) -> JourneySummary {
         let lifts = buildLifts(raw.lifts)
-        let muscles = raw.muscles.map(muscle)
+        let muscles = raw.muscles.map { muscle($0) }
         let consistency = buildConsistency(raw.weeklyGymDays)
         let weight = buildWeight(raw)
 

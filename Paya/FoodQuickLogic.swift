@@ -130,7 +130,7 @@ enum TextFold {
         return w
     }
 
-    static func stemmedTokens(_ s: String) -> [String] { words(s).map(stem) }
+    static func stemmedTokens(_ s: String) -> [String] { words(s).map { stem($0) } }
 
     /// Small edit-distance check (<= 1 change) used for typos like "bananna".
     static func withinOneEdit(_ a: String, _ b: String) -> Bool {

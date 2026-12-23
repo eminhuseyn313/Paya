@@ -415,7 +415,7 @@ struct PulseProgressView: View {
         HStack(spacing: 8) {
             // Workouts and kg follow the type filter; the week streak is always all workouts (same as Home).
             let typed = ofType(rangeSessions)
-            ProgressC3Tile(title: Tr.t("workouts"), value: "\(typed.filter(GymWeek.isGym).count)", icon: nil,
+            ProgressC3Tile(title: Tr.t("workouts"), value: "\(typed.filter { GymWeek.isGym($0) }.count)", icon: nil,
                            tint: Pulse.textPrimary, center: true) { c3Sheet = .totals }
             ProgressC3Tile(title: Tr.t("week streak"), value: "\(weekStreak)", icon: nil,
                            tint: Pulse.textPrimary, center: true) { c3Sheet = .totals }
@@ -545,7 +545,7 @@ struct PulseProgressView: View {
 
     /// Weeks (Monday start) with at least one finished gym workout.
     private var trainedWeeks: Int {
-        Set(viewModel.allSessions.filter(GymWeek.isGym).map { GymWeek.start(of: $0.date) }).count
+        Set(viewModel.allSessions.filter { GymWeek.isGym($0) }.map { GymWeek.start(of: $0.date) }).count
     }
 
     /// Longest run of weeks that reached the plan (same rule as the week streak).
@@ -1200,7 +1200,7 @@ struct PulseProgressView: View {
 
     /// One plain sentence + three numbers for the chosen range (no jargon).
     private var loadSummaryCard: some View {
-        let ss = rangeSessions.filter(GymWeek.isGym)   // gym workouts only: walks are not "workouts"
+        let ss = rangeSessions.filter { GymWeek.isGym($0) }   // gym workouts only: walks are not "workouts"
         let weeks = max(1.0, Double(range.days ?? 84) / 7.0)
         let perWeek = Double(ss.count) / weeks
         let vol = volume(of: ss)
