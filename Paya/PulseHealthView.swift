@@ -820,7 +820,7 @@ struct PulseHealthView: View {
                 Image(systemName: "ellipsis")
                     .font(.pulse(size: 18, weight: .bold)).foregroundColor(Pulse.textPrimary)
                     .frame(width: 44, height: 44)
-                    .background(Circle().fill(Color.white.opacity(0.08)))
+                    .background(Circle().fill(Pulse.ink.opacity(0.08)))
             }
             .accessibilityLabel(Text(Tr.t("More")))
         }
@@ -1369,7 +1369,7 @@ struct PulseCollapsible<Content: View>: View {
             }
             .buttonStyle(PulsePress(scale: 0.99))
             // Plain list row (not a card): a thin line below, so sections read as one list.
-            .overlay(alignment: .bottom) { Rectangle().fill(Color.white.opacity(0.10)).frame(height: 1) }
+            .overlay(alignment: .bottom) { Rectangle().fill(Pulse.ink.opacity(0.10)).frame(height: 1) }
 
             if isExpanded {
                 VStack(spacing: 12) {

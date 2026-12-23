@@ -497,7 +497,7 @@ struct NutrientRow: View {
         .clipShape(RoundedRectangle(cornerRadius: PayaRadius.card))
         .overlay(
             RoundedRectangle(cornerRadius: PayaRadius.card)
-                .strokeBorder(Color.white.opacity(0.04), lineWidth: 1)
+                .strokeBorder(Pulse.ink.opacity(0.04), lineWidth: 1)
         )
     }
 

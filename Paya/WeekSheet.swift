@@ -109,15 +109,15 @@ struct WeekSheet: View {
                                    title: Tr.f("%lld of %lld workouts", week.workouts, max(week.plannedWorkouts, week.workouts)),
                                    sub: week.plannedWorkouts > 0 ? Tr.f("Plan: %lld this week", week.plannedWorkouts) : Tr.t("This week"),
                                    action: { detail = .workouts })
-                        Divider().overlay(Color.white.opacity(0.06))
+                        Divider().overlay(Pulse.ink.opacity(0.06))
                         PStatusRow(icon: "scalemass.fill", tint: Pulse.nutrition, title: tons(week.volumeKg), sub: volumeSub,
                                    action: { detail = .workouts })
-                        Divider().overlay(Color.white.opacity(0.06))
+                        Divider().overlay(Pulse.ink.opacity(0.06))
                         PStatusRow(icon: "fork.knife", tint: Pulse.nutrition,
                                    title: Tr.f("Protein goal on %lld of %lld days", week.proteinDays, daysSoFar),
                                    sub: Tr.f("Food logged on %lld days", week.loggedFoodDays),
                                    action: { detail = .protein })
-                        Divider().overlay(Color.white.opacity(0.06))
+                        Divider().overlay(Pulse.ink.opacity(0.06))
                         PStatusRow(icon: "moon.stars.fill", tint: Pulse.recovery,
                                    title: week.avgSleepHours.map { Tr.f("%@ average sleep", DurationText.hm($0)) } ?? Tr.t("No sleep data yet"),
                                    sub: week.avgSleepHours.map { $0 >= 7 ? Tr.t("At or above 7 hours") : Tr.t("Below 7 hours") } ?? Tr.t("Wear your watch tonight"),

@@ -716,7 +716,7 @@ struct PulseNutritionView: View {
                 Image(systemName: "ellipsis")
                     .font(.pulse(size: 18, weight: .bold)).foregroundColor(Pulse.textPrimary)
                     .frame(width: 44, height: 44)
-                    .background(Circle().fill(Color.white.opacity(0.08)))
+                    .background(Circle().fill(Pulse.ink.opacity(0.08)))
             }
             .accessibilityLabel(Text(Tr.t("More")))
         }

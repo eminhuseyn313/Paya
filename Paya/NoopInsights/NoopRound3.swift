@@ -27,7 +27,7 @@ struct HabitCalendarCard: View {
                                 Button { selected = id } label: {
                                     Text(name(id)).font(.pulse(.caption))
                                         .padding(.horizontal, 12).frame(minHeight: 36)
-                                        .background(Capsule().fill(id == tag ? Pulse.energy.opacity(0.22) : Color.white.opacity(0.06)))
+                                        .background(Capsule().fill(id == tag ? Pulse.energy.opacity(0.22) : Pulse.ink.opacity(0.06)))
                                         .foregroundColor(id == tag ? Pulse.energyText : Pulse.textSecondary)
                                 }
                                 .buttonStyle(.plain)
@@ -80,7 +80,7 @@ struct HabitCalendarCard: View {
     private func cell(_ d: Date, tag: String, normal: Double) -> some View {
         let tagged = has(tag, on: d)
         let v = tagged ? nextHRV(d) : nil
-        let color: Color = v == nil ? Color.white.opacity(tagged ? 0.25 : 0.06) : (v! >= normal ? Pulse.positive : Pulse.critical)
+        let color: Color = v == nil ? Pulse.ink.opacity(tagged ? 0.25 : 0.06) : (v! >= normal ? Pulse.positive : Pulse.critical)
         return Text("\(cal.component(.day, from: d))")
             .font(.pulse(.caption))
             .frame(maxWidth: .infinity, minHeight: 36)

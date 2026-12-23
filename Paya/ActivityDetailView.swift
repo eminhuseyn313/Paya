@@ -91,7 +91,6 @@ struct ActivityDetailView: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
         .task { await load() }
         .sheet(isPresented: $showShare) {
             if let img = shareImage {
@@ -413,7 +412,7 @@ struct ActivityShareSheet: View {
             .background(Pulse.canvas.ignoresSafeArea())
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } } }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.dark)   // share poster: stays dark in light mode too
     }
 }
 

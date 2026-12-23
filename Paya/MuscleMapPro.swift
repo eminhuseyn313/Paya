@@ -181,11 +181,11 @@ struct MuscleMapPro: View {
             .frame(minHeight: 44)
             .background(
                 RoundedRectangle(cornerRadius: 22)
-                    .fill(isOn ? Pulse.ai.opacity(0.28) : Color.white.opacity(0.07))
+                    .fill(isOn ? Pulse.ai.opacity(0.28) : Pulse.ink.opacity(0.07))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 22)
-                    .stroke(isOn ? Pulse.aiText : Color.white.opacity(0.14), lineWidth: isOn ? 2 : 1)
+                    .stroke(isOn ? Pulse.aiText : Pulse.ink.opacity(0.14), lineWidth: isOn ? 2 : 1)
             )
             .contentShape(Rectangle())
         }

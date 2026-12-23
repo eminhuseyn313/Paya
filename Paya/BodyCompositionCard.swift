@@ -49,7 +49,7 @@ struct BodyCompositionCard: View {
                         if let cat = category {
                             Text(cat)
                                 .font(.pulse(size: 13, weight: .bold))
-                                .foregroundColor(.white)
+                                .foregroundColor(Pulse.ink)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
                                 .background(categoryColor)

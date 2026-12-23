@@ -66,7 +66,6 @@ struct TrendJournalView: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
         .onAppear {
             entries = NarrativeHistoryStore.recent(days: 60, context: modelContext)
         }

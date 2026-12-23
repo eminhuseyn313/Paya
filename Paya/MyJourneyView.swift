@@ -149,7 +149,7 @@ struct MyJourneyView: View {
                     GeometryReader { geo in
                         let top = Double(max(1, m.high + 4))
                         ZStack(alignment: .leading) {
-                            Capsule().fill(Color.white.opacity(0.08))
+                            Capsule().fill(Pulse.ink.opacity(0.08))
                             Capsule().fill(Pulse.recovery.opacity(0.18))
                                 .frame(width: geo.size.width * CGFloat(Double(m.high - m.low) / top))
                                 .offset(x: geo.size.width * CGFloat(Double(m.low) / top))
@@ -182,7 +182,7 @@ struct MyJourneyView: View {
                 let top = CGFloat(max(1, c.weekBars.max() ?? 1))
                 ForEach(Array(c.weekBars.enumerated()), id: \.offset) { _, d in
                     RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(d > 0 ? Pulse.positive : Color.white.opacity(0.10))
+                        .fill(d > 0 ? Pulse.positive : Pulse.ink.opacity(0.10))
                         .frame(maxWidth: .infinity)
                         .frame(height: d > 0 ? max(10, 48 * CGFloat(d) / top) : 6)
                 }

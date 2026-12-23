@@ -60,7 +60,7 @@ struct EffortBudgetBar: View {
 
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.16))
+                        Capsule().fill(Pulse.ink.opacity(0.16))
                         Capsule()
                             .fill(barColor)
                             .frame(width: geo.size.width * min(1.0, fraction))

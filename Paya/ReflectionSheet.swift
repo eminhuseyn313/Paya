@@ -194,7 +194,6 @@ struct ReflectionSheet: View {
         .sheet(isPresented: $showShare) { SessionShareSheet(session: session) }
         .presentationDetents([.large])
         .presentationBackground(Pulse.canvasFallback)
-        .preferredColorScheme(.dark)
         .onAppear {
             // If reflecting on an existing session, prefill
             rpe = session.subjectiveRPE

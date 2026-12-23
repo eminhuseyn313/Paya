@@ -148,13 +148,13 @@ struct CrewHomeCard: View {
                 LinearGradient(colors: [Color(crewHex: person.colorHex).opacity(0.55), Color(crewHex: person.colorHex).opacity(0.15)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
                 Text(String(person.name.prefix(1)))
-                    .font(.pulse(size: 64, weight: .bold)).foregroundColor(.white.opacity(0.35))
+                    .font(.pulse(size: 64, weight: .bold)).foregroundColor(Color.white.opacity(0.35))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             LinearGradient(colors: [.clear, .black.opacity(0.8)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 1) {
-                Text(person.isMe ? BW.t("You") : person.name).font(.pulse(size: 15, weight: .semibold)).foregroundColor(.white)
-                Text(lastSessionText(person)).font(.pulse(size: 12)).foregroundColor(.white.opacity(0.85)).lineLimit(1)
+                Text(person.isMe ? BW.t("You") : person.name).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Color.white)
+                Text(lastSessionText(person)).font(.pulse(size: 12)).foregroundColor(Color.white.opacity(0.85)).lineLimit(1)
             }
             .padding(8)
         }
@@ -169,7 +169,7 @@ struct CrewHomeCard: View {
                 .frame(width: 44, alignment: .leading).lineLimit(1)
             HStack(spacing: 2) {
                 ForEach(service.duelAllDays, id: \.self) { d in
-                    Circle().fill(p.trained(on: d) ? Color(crewHex: p.colorHex) : Color.white.opacity(0.12))
+                    Circle().fill(p.trained(on: d) ? Color(crewHex: p.colorHex) : Pulse.ink.opacity(0.12))
                         .aspectRatio(1, contentMode: .fit)
                 }
             }
@@ -209,7 +209,7 @@ struct CrewHomeCard: View {
                         Text(p.isMe ? BW.t("You") : p.name).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary).lineLimit(1)
                         HStack(spacing: 3) {
                             ForEach(week, id: \.self) { d in
-                                Circle().fill(p.trained(on: d) ? Color(crewHex: p.colorHex) : Color.white.opacity(0.12)).frame(width: 8, height: 8)
+                                Circle().fill(p.trained(on: d) ? Color(crewHex: p.colorHex) : Pulse.ink.opacity(0.12)).frame(width: 8, height: 8)
                             }
                         }
                     }
@@ -290,7 +290,7 @@ struct CrewDetailView: View {
     @State private var confirmLeave = false
 
     enum Period: String, CaseIterable, Identifiable {
-        case duel, week, month, halfYear, year
+        case duel, week, month, halfYear, year, all   // all: wave 7 · 1A
         var id: String { rawValue }
         var title: String {
             switch self {
@@ -299,6 +299,7 @@ struct CrewDetailView: View {
             case .month: return BW.t("Month")
             case .halfYear: return BW.t("6 months")
             case .year: return BW.t("Year")
+            case .all: return W3.t("All")
             }
         }
     }
@@ -314,7 +315,15 @@ struct CrewDetailView: View {
         case .month: return CrewDay.lastDays(30)
         case .halfYear: return CrewDay.lastDays(182)
         case .year: return CrewDay.lastDays(365)
+        case .all: return allDays
         }
+    }
+
+    /// From the first day either person has data (loaded up to 10 years back) to today.
+    private var allDays: [String] {
+        let first = ([me, versus].compactMap { $0 }.flatMap { $0.days.keys }).min()
+        guard let first, let start = CrewDay.date(first) else { return CrewDay.lastDays(1) }
+        return CrewDay.range(from: start, to: .now)
     }
 
     var body: some View {
@@ -335,6 +344,10 @@ struct CrewDetailView: View {
                         }
                         .pickerStyle(.segmented)
                         bars(me: me, versus: versus)
+                        if period == .all, let first = allDays.first, let d = CrewDay.date(first) {
+                            Text(verbatim: W3.f("Since %@", d.formatted(.dateTime.day().month(.wide).year().locale(BW.locale))))
+                                .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
+                        }
                         stakeRow
                         heatmap(me: me, versus: versus)
                         YearRaceCard(me: me, versus: versus)   // backlog wave 6 · 3B: year race line
@@ -416,7 +429,7 @@ struct CrewDetailView: View {
     private func bar(value: Double?, max mx: Double, color: Color, metric: CrewMetric) -> some View {
         GeometryReader { g in
             ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 5).fill(Color.white.opacity(0.06))
+                RoundedRectangle(cornerRadius: 5).fill(Pulse.ink.opacity(0.06))
                 if let value {
                     RoundedRectangle(cornerRadius: 5).fill(color)
                         .frame(width: max(24, g.size.width * value / mx))
@@ -467,7 +480,7 @@ struct CrewDetailView: View {
                     VStack(spacing: 3) {
                         ForEach(weeks[w], id: \.self) { d in
                             RoundedRectangle(cornerRadius: 3)
-                                .fill(p.trained(on: d) ? Color(crewHex: p.colorHex) : Color.white.opacity(0.08))
+                                .fill(p.trained(on: d) ? Color(crewHex: p.colorHex) : Pulse.ink.opacity(0.08))
                                 .aspectRatio(1, contentMode: .fit)
                         }
                     }

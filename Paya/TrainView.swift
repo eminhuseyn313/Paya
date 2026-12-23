@@ -841,7 +841,6 @@ struct CompleteSessionSheet: View {
         .task { await vm.refreshResolvedHR() }
         .presentationDetents([.large])
         .presentationBackground(Pulse.canvasFallback)
-        .preferredColorScheme(.dark)
     }
 }
 
@@ -876,7 +875,7 @@ struct SummaryStatPill: View {
                 .fill(Pulse.surfaceFallback)
                 .overlay(
                     RoundedRectangle(cornerRadius: Pulse.Radius.md)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                        .stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5)
                 )
         )
     }
@@ -1042,7 +1041,7 @@ struct PreSessionContextSection: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                        .stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5)
                 )
             }
             .buttonStyle(PulsePress())
@@ -1100,7 +1099,7 @@ struct SlimExerciseRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: exercise.name)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.ink)
                         .lineLimit(1)
                     Text(verbatim: "\(exercise.sets) × \(exercise.repRange.display) · \(exercise.muscleGroup)")
                         .font(.pulse(.caption))

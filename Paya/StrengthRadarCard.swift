@@ -158,7 +158,7 @@ private struct RadarChartView: View {
                         }
                         path.closeSubpath()
                     }
-                    .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
+                    .stroke(Pulse.ink.opacity(0.08), lineWidth: 0.5)
                 }
 
                 // Spoke lines
@@ -169,7 +169,7 @@ private struct RadarChartView: View {
                         path.move(to: center)
                         path.addLine(to: pt)
                     }
-                    .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                    .stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5)
                 }
 
                 // Data polygon fill

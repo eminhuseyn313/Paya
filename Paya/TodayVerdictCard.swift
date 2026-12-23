@@ -104,11 +104,11 @@ struct TodayWhySheet: View {
             Text(verbatim: call.sentence).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
             VStack(spacing: 0) {
                 signalRow(Tr.t("Flare risk"), appState.todayState.flare ? Tr.t("Higher today") : Tr.t("No flare signs"), ok: !appState.todayState.flare)
-                Divider().overlay(Color.white.opacity(0.06))
+                Divider().overlay(Pulse.ink.opacity(0.06))
                 signalRow(Tr.t("Recovery"), recoveryWord.0, ok: recoveryWord.1)
-                Divider().overlay(Color.white.opacity(0.06))
+                Divider().overlay(Pulse.ink.opacity(0.06))
                 signalRow(Tr.t("Body stress"), appState.todayState.stressHigh ? Tr.t("High") : Tr.t("Usual"), ok: !appState.todayState.stressHigh)
-                Divider().overlay(Color.white.opacity(0.06))
+                Divider().overlay(Pulse.ink.opacity(0.06))
                 signalRow(Tr.t("Training week"), appState.todayState.deloadDue ? Tr.t("Time for a lighter week") : Tr.t("On track"), ok: !appState.todayState.deloadDue)
             }
             .padding(.horizontal, 14)

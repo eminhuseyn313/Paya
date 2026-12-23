@@ -201,7 +201,7 @@ private struct StandardRow: View {
                 ForEach(StrengthLevel.allCases, id: \.self) { level in
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            Capsule().fill(Color.white.opacity(0.08))
+                            Capsule().fill(Pulse.ink.opacity(0.08))
                             if level.order < standard.level.order {
                                 Capsule().fill(level.color)
                             } else if level.order == standard.level.order {

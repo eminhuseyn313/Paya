@@ -130,7 +130,7 @@ struct ReadinessDetailView: View {
                 if openDriver == driver.id {
                     DriverCard(driver: driver, bandColor: color).padding(.bottom, 10)
                 }
-                if i < report.drivers.count - 1 { Divider().overlay(Color.white.opacity(0.06)) }
+                if i < report.drivers.count - 1 { Divider().overlay(Pulse.ink.opacity(0.06)) }
             }
         }
         .padding(.horizontal, 16)

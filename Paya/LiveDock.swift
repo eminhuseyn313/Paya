@@ -150,7 +150,7 @@ struct LiveDock: View {
         // One opaque surface: nothing from the scroll content can show through the dock.
         .background(Pulse.surfaceFallback)
         .overlay(alignment: .top) {
-            Rectangle().fill(Color.white.opacity(0.08)).frame(height: 0.5)
+            Rectangle().fill(Pulse.ink.opacity(0.08)).frame(height: 0.5)
         }
         .background(
             GeometryReader { geo in
@@ -395,7 +395,7 @@ struct LiveDock: View {
             if rest.totalSeconds > 0 {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.16))
+                        Capsule().fill(Pulse.ink.opacity(0.16))
                         Capsule().fill(tint.opacity(0.85))
                             .frame(width: geo.size.width * CGFloat(max(0, min(1, Double(rest.secondsRemaining) / Double(rest.totalSeconds)))))
                             .animation(.linear(duration: 1), value: rest.secondsRemaining)
@@ -437,7 +437,7 @@ struct LiveDock: View {
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         .overlay(
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(Color.white.opacity(skipIsQuiet ? 0.30 : 0), lineWidth: 1)
+                                .stroke(Pulse.ink.opacity(skipIsQuiet ? 0.30 : 0), lineWidth: 1)
                         )
                 }
                 .buttonStyle(PulsePress())
@@ -452,7 +452,7 @@ struct LiveDock: View {
                 .monospacedDigit()
                 .foregroundColor(Pulse.textPrimary)
                 .frame(width: 64, height: 46)
-                .background(Color.white.opacity(0.08))
+                .background(Pulse.ink.opacity(0.08))
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -559,7 +559,7 @@ struct ExerciseCounterChip: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 ZStack {
-                    Circle().stroke(Color.white.opacity(0.12), lineWidth: 2.5)
+                    Circle().stroke(Pulse.ink.opacity(0.12), lineWidth: 2.5)
                     Circle().trim(from: 0, to: progress)
                         .stroke(vm.selectedDayColor, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                         .rotationEffect(.degrees(-90))

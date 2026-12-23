@@ -323,7 +323,7 @@ struct LogView: View {
                         Text("Log")
                             .font(.pulse(size: 13, weight: .bold))
                     }
-                    .foregroundColor(.white)
+                    .foregroundColor(Pulse.ink)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .frame(minHeight: 44)

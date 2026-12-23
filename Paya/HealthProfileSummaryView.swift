@@ -347,7 +347,7 @@ struct HealthProfileSummaryView: View {
         .padding(.vertical, 6)
         .background(
             RoundedRectangle(cornerRadius: 8)
-                .fill(Color.white.opacity(0.03))
+                .fill(Pulse.ink.opacity(0.03))
         )
     }
 

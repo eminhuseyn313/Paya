@@ -16,7 +16,7 @@ private struct NoopRing: View {
     var line: CGFloat = 7
     var body: some View {
         ZStack {
-            Circle().stroke(Color.white.opacity(0.08), lineWidth: line)
+            Circle().stroke(Pulse.ink.opacity(0.08), lineWidth: line)
             Circle().trim(from: 0, to: max(0, min(1, progress)))
                 .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
                 .rotationEffect(.degrees(-90))
@@ -418,8 +418,8 @@ struct StressByHourCard: View {
         case .normal: return Pulse.recovery
         case .tense: return Pulse.warning
         case .veryTense: return Pulse.critical
-        case .moving: return Color.white.opacity(0.25)
-        case .none: return Color.white.opacity(0.08)
+        case .moving: return Pulse.ink.opacity(0.25)
+        case .none: return Pulse.ink.opacity(0.08)
         }
     }
 }

@@ -666,7 +666,7 @@ struct WeekShareSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } } }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.dark)   // share poster: stays dark in light mode too
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .task { render(.story); render(.square) }

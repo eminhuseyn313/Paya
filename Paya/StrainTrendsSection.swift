@@ -35,21 +35,29 @@ struct HRRecoveryCard: View {
                     .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if let latest {
-                    let interp = interpretation(latest)
-                    Text("\(latest) bpm · \(Tr.t(interp.label))")
+                    // Wave 7 · 3B: one short word in its colour, the number sits big below.
+                    Text(verbatim: W3.t(latest >= 25 ? "Good" : latest >= 13 ? "Fair" : "Slow"))
                         .font(.pulse(size: 13, weight: .bold))
-                        .foregroundColor(Color(hex: interp.colorHex))
+                        .foregroundColor(Self.band(latest))
                 }
             }
 
             if recent.isEmpty {
                 EmptyChartHint(message: Tr.t("Train with your HR monitor and linger a minute on the completion screen to capture recovery"))
             } else {
+                if let latest {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(verbatim: "\(latest)").font(.pulse(size: 34, weight: .bold, design: .rounded)).monospacedDigit()
+                            .foregroundColor(Pulse.textPrimary)
+                        Text(W3.t("bpm in 1 minute")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    }
+                }
                 HStack(alignment: .bottom, spacing: 4) {
                     ForEach(Array(recent.enumerated()), id: \.offset) { _, point in
                         VStack(spacing: 2) {
+                            Text(verbatim: "\(point.hrr)").font(.pulse(size: 13)).monospacedDigit().foregroundColor(Pulse.textSecondary)
                             RoundedRectangle(cornerRadius: 2)
-                                .fill(Color(hex: interpretation(point.hrr).colorHex).opacity(0.75))
+                                .fill(Self.band(point.hrr))
                                 .frame(height: max(6, CGFloat(point.hrr) * 1.6))
                             Text(point.date.formatted(.dateTime.day()))
                                 .font(.pulse(.caption))
@@ -58,7 +66,7 @@ struct HRRecoveryCard: View {
                         .frame(maxWidth: .infinity)
                     }
                 }
-                .frame(height: 72, alignment: .bottom)
+                .frame(height: 92, alignment: .bottom)
 
                 Text(Tr.t("How fast your heart rate falls in the minute after your last effort. A bigger drop usually means better fitness."))
                     .font(.pulse(.caption))
@@ -68,6 +76,9 @@ struct HRRecoveryCard: View {
         }
         .payaCard(padding: 8)
     }
+
+    /// Green 25+, amber 13–24, red under 13 (same bands as the Puls dial).
+    static func band(_ hrr: Int) -> Color { hrr >= 25 ? Pulse.positive : hrr >= 13 ? Pulse.warning : Pulse.critical }
 }
 
 // MARK: - TRIMP Timeline Card
@@ -79,13 +90,18 @@ struct TrimpTimelineCard: View {
         SessionTrendsCalculator.trimpTimeline(sessions: sessions, daysBack: 30)
     }
 
-    func color(for type: String) -> Color {
-        switch type {
-        case "A": return Pulse.hydration
-        case "B": return Pulse.positive
-        case "C": return Pulse.warning
-        default:  return .secondary
-        }
+    @State private var selected: Date?
+
+    /// Wave 7 · 3B (Emin's pick B): each workout coloured by how heavy it was for you,
+    /// against your own usual (the median of these 30 days): usual green, more amber, heavy red.
+    private var usual: Double {
+        let v = points.map(\.trimp).sorted()
+        return v.isEmpty ? 0 : v[v.count / 2]
+    }
+    func color(for trimp: Double) -> Color {
+        guard usual > 0 else { return Pulse.positive }
+        let r = trimp / usual
+        return r <= 1.15 ? Pulse.positive : r <= 1.4 ? Pulse.warning : Pulse.critical
     }
 
     var body: some View {
@@ -109,15 +125,21 @@ struct TrimpTimelineCard: View {
                 EmptyChartHint(message: Tr.t("Complete a session with your HR monitor to see load trends"))
             } else {
                 Chart {
+                    if usual > 0 {
+                        // Your usual range, as a soft band.
+                        RectangleMark(yStart: .value("Low", usual * 0.85), yEnd: .value("High", usual * 1.15))
+                            .foregroundStyle(Pulse.positive.opacity(0.10))
+                    }
                     ForEach(points) { point in
                         BarMark(
                             x: .value("Date", point.date, unit: .day),
                             y: .value("TRIMP", point.trimp)
                         )
-                        .foregroundStyle(color(for: point.sessionType ?? "A"))
+                        .foregroundStyle(color(for: point.trimp).opacity(isPicked(point.date) ? 1 : 0.35))
                         .cornerRadius(3)
                     }
                 }
+                .chartXSelection(value: $selected)
                 .chartPlotStyle { $0.padding(.vertical, 4) }
                 .frame(height: 96)
                 .accessibilityLabel("30 day training load")
@@ -146,14 +168,25 @@ struct TrimpTimelineCard: View {
                 }
 
                 HStack(spacing: 12) {
-                    LegendDot(color: Pulse.hydration, label: "A")
-                    LegendDot(color: Pulse.positive, label: "B")
-                    LegendDot(color: Pulse.warning, label: "C")
+                    LegendDot(color: Pulse.positive, label: W3.t("usual"))
+                    LegendDot(color: Pulse.warning, label: W3.t("more"))
+                    LegendDot(color: Pulse.critical, label: W3.t("heavy"))
                     Spacer()
+                }
+                if let sel = selected, let p = points.first(where: { Calendar.current.isDate($0.date, inSameDayAs: sel) }) {
+                    Text(verbatim: "\(p.date.formatted(.dateTime.day().month(.wide).locale(BW.locale))) · \(W3.t("load")) \(Int(p.trimp))")
+                        .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                } else {
+                    Text(W3.t("Tap a bar")).font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
                 }
             }
         }
         .payaCard(padding: 8)
+    }
+
+    private func isPicked(_ d: Date) -> Bool {
+        guard let selected else { return true }
+        return Calendar.current.isDate(d, inSameDayAs: selected)
     }
 }
 

@@ -74,7 +74,7 @@ struct NutritionStrip: View {
                 }
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.08))
+                        Capsule().fill(Pulse.ink.opacity(0.08))
                         Capsule().fill(NutritionE2.protein)
                             .frame(width: geo.size.width * max(0.02, min(1, progress)))
                     }
@@ -83,7 +83,7 @@ struct NutritionStrip: View {
             }
             .padding(.horizontal, 16).padding(.vertical, 12)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.white.opacity(0.06), lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Pulse.ink.opacity(0.06), lineWidth: 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -256,7 +256,7 @@ struct NutritionClockLine: View {
             HStack(spacing: 8) {
                 Text(verbatim: item.time.clock24).font(.pulse(size: 13)).monospacedDigit()
                     .foregroundColor(Pulse.textTertiary).frame(width: 56, alignment: .leading)
-                lineDot(color: Color(hex: "2E3A52"), filled: false)
+                lineDot(color: Pulse.track2, filled: false)
                 Button { Haptics.select(); onAdd() } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "plus").font(.pulse(size: 14, weight: .bold)).foregroundColor(NutritionE2.accent)
@@ -268,7 +268,7 @@ struct NutritionClockLine: View {
                         }
                     }
                     .padding(.horizontal, 12).frame(minHeight: 48)
-                    .background(RoundedRectangle(cornerRadius: 14).stroke(Color.white.opacity(0.10), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                    .background(RoundedRectangle(cornerRadius: 14).stroke(Pulse.ink.opacity(0.10), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -321,7 +321,7 @@ struct NutritionClockLine: View {
     /// Vertical line segment with a dot. Filled up to now.
     private func lineDot(color: Color, filled: Bool) -> some View {
         ZStack {
-            Rectangle().fill(filled ? NutritionE2.protein.opacity(0.6) : Color.white.opacity(0.08)).frame(width: 2)
+            Rectangle().fill(filled ? NutritionE2.protein.opacity(0.6) : Pulse.ink.opacity(0.08)).frame(width: 2)
             Circle().fill(color).frame(width: 10, height: 10)
         }
         .frame(width: 12)
@@ -361,7 +361,7 @@ struct NutritionClockLine: View {
                     Button { Haptics.select(); sugIndex += 1 } label: {
                         Image(systemName: "arrow.triangle.2.circlepath").font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textSecondary).frame(width: 44, height: 44)
-                            .background(Circle().fill(Color.white.opacity(0.06)))
+                            .background(Circle().fill(Pulse.ink.opacity(0.06)))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(Tr.t("Another suggestion")))

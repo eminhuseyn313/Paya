@@ -76,7 +76,6 @@ struct ProgressReportView: View {
             }
             .task(id: range) { await build() }
         }
-        .preferredColorScheme(.dark)
     }
 
     private func build() async {

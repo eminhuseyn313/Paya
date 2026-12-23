@@ -257,7 +257,7 @@ struct PulseProgressView: View {
         .clipShape(Capsule())
         .overlay(
             Capsule()
-                .stroke(selected ? color.opacity(0.25) : Color.white.opacity(0.06), lineWidth: 0.5)
+                .stroke(selected ? color.opacity(0.25) : Pulse.ink.opacity(0.06), lineWidth: 0.5)
         )
         .contentShape(Capsule())
     }
@@ -291,7 +291,7 @@ struct PulseProgressView: View {
                         .font(.pulse(size: 13, weight: range == r ? .bold : .medium))
                         .foregroundColor(range == r ? Pulse.textPrimary : Pulse.textTertiary)
                         .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(range == r ? Color.white.opacity(0.10) : Color.clear)
+                        .background(range == r ? Pulse.ink.opacity(0.10) : Color.clear)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                         .contentShape(Rectangle())
                 }
@@ -302,7 +302,7 @@ struct PulseProgressView: View {
         .padding(3)
         .background(Pulse.surfaceFallback)
         .clipShape(RoundedRectangle(cornerRadius: 13))
-        .overlay(RoundedRectangle(cornerRadius: 13).stroke(Color.white.opacity(0.06), lineWidth: 0.5))
+        .overlay(RoundedRectangle(cornerRadius: 13).stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5))
     }
 
     /// Sessions inside the shared time range (whole history for "All").
@@ -372,7 +372,7 @@ struct PulseProgressView: View {
                 Image(systemName: "ellipsis")
                     .font(.pulse(size: 18, weight: .bold)).foregroundColor(Pulse.textPrimary)
                     .frame(width: 44, height: 44)
-                    .background(Circle().fill(Color.white.opacity(0.08)))
+                    .background(Circle().fill(Pulse.ink.opacity(0.08)))
             }
             .accessibilityLabel(Text(Tr.t("More")))
         }
@@ -935,7 +935,7 @@ struct PulseProgressView: View {
 }
                 .buttonStyle(PulsePress(scale: 0.99))
                 if idx < panes.count - 1 {
-                    Divider().background(Color.white.opacity(0.06)).padding(.leading, 58)
+                    Divider().background(Pulse.ink.opacity(0.06)).padding(.leading, 58)
                 }
             }
         }

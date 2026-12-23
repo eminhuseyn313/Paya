@@ -124,7 +124,6 @@ struct BodyPictureWizard: View {
             footer
         }
         .background(Pulse.canvasFallback.ignoresSafeArea())
-        .preferredColorScheme(.dark)
         .presentationDetents([.large])
         .interactiveDismissDisabled(saving)
         .photosPicker(isPresented: $showPicker, selection: $pickerItem, matching: .images)
@@ -292,7 +291,7 @@ struct BodyPictureWizard: View {
             }
             .frame(height: 210)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Pulse.surfaceFallback))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.white.opacity(0.06), lineWidth: 0.5))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5))
 
             Button {
                 UIPasteboard.general.string = prompt
@@ -444,7 +443,7 @@ struct BodyPictureWizard: View {
             .background(Pulse.surfaceFallback)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(picture != nil ? Pulse.energy : Color.white.opacity(0.08), lineWidth: picture != nil ? 1.5 : 1))
+                .stroke(picture != nil ? Pulse.energy : Pulse.ink.opacity(0.08), lineWidth: picture != nil ? 1.5 : 1))
             .frame(maxWidth: .infinity)
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .accessibilityElement(children: .ignore)
@@ -583,7 +582,6 @@ struct BodyPictureSheet: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
         .presentationDetents([.large])
         .sheet(isPresented: $showWizard) { BodyPictureWizard() }
         .confirmationDialog(BodyPictureText.deleteQuestion, isPresented: $confirmDelete, titleVisibility: .visible) {

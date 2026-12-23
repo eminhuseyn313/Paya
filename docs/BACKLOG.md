@@ -854,3 +854,11 @@ Not compiled here. Branch claude/project-thread-bfpb42 only.
 - Fatigue Index card: level badge, trend line and "N sessions" were English (plain strings never looked up); now translated.
 - Wave 7 design items (all-time period, light mode, Puls inner cards, food list) wait for Emin's picks: claude.ai/artifact/3MKVx1i9MJvBkkbffivFX3
 - Nothing removed, hidden or merged.
+
+## Backlog wave 7 picks (Dec 23, Emin: 1A, 2A, 3B, 4A)
+Not compiled here. Branch claude/project-thread-bfpb42 only, off the build branch.
+- 1A Gym Duo "All" option — DONE: the compare switch has a 6th choice, Hamısı, counted from the first day either of you has data to today, with "… -dən bəri" under the bars. Older history (more than 400 days back) loads trained days only, so the answer stays small.
+- 2A Light mode follows the phone — DONE (biggest change of the wave): the forced dark mode is gone from 20 screens; Paya now follows the phone. Colour tokens (canvas, cards, text, metric colours, tracks) have a light and a dark value, the 3 colour assets got light variants, about 220 fixed-white texts/lines in 84 files now use Pulse.ink (white in dark, near-black in light). Kept dark on purpose: share posters (share sheets, share gallery, week share, activity share), session celebration, camera scanners, text on photos. NOT checked: how each screen really looks in light mode; expect a few spots (white text on a picture, a dark-only image) that need a fix from screenshots.
+- 3B Puls inner cards coloured by load — DONE: 30-day load bars are green (your usual), amber (more) or red (heavy) against your own median, with a soft "usual" band, legend adi / çox / ağır, tap a bar for its date and load. A/B/C colours and legend are gone. HR recovery card: one word in colour (Yaxşı / Orta / Yavaş), the big number "26 vur, 1 dəqiqədə", the value over each bar, bars in the same 3 colours.
+- 4A Add food tiles — DONE: 3 even tiles per row, name on 2 lines (never shrunk below 13 pt), one line under it: the cooking note if there is one, else protein per 100 g. The three AI buttons (Təsvir et / Foto / Resept) moved into a bar pinned under the title, so the list scrolls under them and nothing overlaps.
+- Nothing removed, hidden or merged.

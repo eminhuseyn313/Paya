@@ -181,7 +181,7 @@ struct HealthJourneyView: View {
                 HStack(spacing: 3) {
                     ForEach(0..<Self.totalSteps, id: \.self) { i in
                         Capsule()
-                            .fill(i <= step ? accent : Color.white.opacity(0.1))
+                            .fill(i <= step ? accent : Pulse.ink.opacity(0.1))
                             .frame(height: 3)
                             .animation(.spring(response: 0.3), value: step)
                     }
@@ -1157,7 +1157,7 @@ struct HealthJourneyView: View {
                         Spacer()
 
                         Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                            .foregroundColor(isSelected ? color : Color.white.opacity(0.15))
+                            .foregroundColor(isSelected ? color : Pulse.ink.opacity(0.15))
                     }
                     .padding(.horizontal, 14)
                     .padding(.vertical, 12)
@@ -1246,10 +1246,10 @@ struct HealthJourneyView: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color.white.opacity(0.03))
+                .fill(Pulse.ink.opacity(0.03))
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color.white.opacity(0.05), lineWidth: 0.5)
+                        .stroke(Pulse.ink.opacity(0.05), lineWidth: 0.5)
                 )
         )
         .padding(.horizontal, 20)

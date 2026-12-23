@@ -1,3 +1,4 @@
+import UIKit
 import SwiftUI
 
 // MARK: - Pulse Design System
@@ -35,41 +36,42 @@ enum Pulse {
 
     // ━━━ Semantic state colors ━━━
     /// Energy / Training / Active — electric warm
-    static let energy = Color(hex: "FF6B3D")
+    static let energy = Color.adaptive(dark: "FF6B3D", light: "E8552A")
     /// Recovery / Sleep / Calm — cool teal
-    static let recovery = Color(hex: "3DD6C8")
+    static let recovery = Color.adaptive(dark: "3DD6C8", light: "0F9488")
     /// Nutrition / Growth — warm amber gold
-    static let nutrition = Color(hex: "FFB547")
+    static let nutrition = Color.adaptive(dark: "FFB547", light: "C27A0E")
     /// Heart / Vitals — rose
-    static let vitals = Color(hex: "FF5A8A")
+    static let vitals = Color.adaptive(dark: "FF5A8A", light: "D81B60")
     /// Hydration — ocean blue
-    static let hydration = Color(hex: "4A9BFF")
+    static let hydration = Color.adaptive(dark: "4A9BFF", light: "2563EB")
     /// AI / Premium — violet
-    static let ai = Color(hex: "8B7BF7")
+    static let ai = Color.adaptive(dark: "8B7BF7", light: "6D5AE6")
     /// On-track / Positive — luminous green
-    static let positive = Color(hex: "4AE68A")
+    static let positive = Color.adaptive(dark: "4AE68A", light: "16A34A")
     /// Caution / Warning — amber
-    static let warning = Color(hex: "FFB547")
+    static let warning = Color.adaptive(dark: "FFB547", light: "C27A0E")
     /// Alert / Critical — coral red
-    static let critical = Color(hex: "FF5A5A")
+    static let critical = Color.adaptive(dark: "FF5A5A", light: "DC2626")
 
     // ━━━ Text ━━━
-    static let textPrimary = Color.white
+    // Light mode (wave 7 · 2A, follows the phone): near-black ink on a light canvas.
+    static let textPrimary = Color.adaptive(dark: "FFFFFF", light: "10131B")
     // Contrast on the dark canvas (WCAG 2.x AA needs 4.5:1 for body text).
     // Decision 10_DECISIONS A.1: secondary 78%, tertiary 62% (about 7:1 on canvas,
     // about 6:1 on a 12% tint card). Nothing readable goes below 62%.
-    static let textSecondary = Color.white.opacity(0.78)
-    static let textTertiary  = Color.white.opacity(0.62)
+    static let textSecondary = Color.adaptive(dark: "FFFFFF", light: "10131B", darkAlpha: 0.78, lightAlpha: 0.72)
+    static let textTertiary  = Color.adaptive(dark: "FFFFFF", light: "10131B", darkAlpha: 0.62, lightAlpha: 0.58)
     /// Disabled / decoration only. Never information.
-    static let textDisabled  = Color.white.opacity(0.40)
+    static let textDisabled  = Color.adaptive(dark: "FFFFFF", light: "10131B", darkAlpha: 0.40, lightAlpha: 0.36)
 
     // ━━━ Text-on-tint metric colours (10_DECISIONS A.2) ━━━
     // For TEXT that names a metric. Fills, rings and icons keep the saturated colour.
-    static let aiText        = Color(hex: "B8AEFF")  // violet  (fill 8B7BF7)
-    static let energyText    = Color(hex: "FF8A63")  // orange  (fill FF6B3D)
-    static let vitalsText    = Color(hex: "FF7FA5")  // rose    (fill FF5A8A)
-    static let hydrationText = Color(hex: "78B4FF")  // blue    (fill 4A9BFF)
-    static let criticalText  = Color(hex: "FF8080")  // red     (fill FF5A5A), ERRORS ONLY
+    static let aiText        = Color.adaptive(dark: "B8AEFF", light: "5B48D6")  // violet  (fill 8B7BF7)
+    static let energyText    = Color.adaptive(dark: "FF8A63", light: "C2410C")  // orange  (fill FF6B3D)
+    static let vitalsText    = Color.adaptive(dark: "FF7FA5", light: "BE185D")  // rose    (fill FF5A8A)
+    static let hydrationText = Color.adaptive(dark: "78B4FF", light: "1D4ED8")  // blue    (fill 4A9BFF)
+    static let criticalText  = Color.adaptive(dark: "FF8080", light: "B91C1C")  // red     (fill FF5A5A), ERRORS ONLY
     /// Text on any solid bright metric fill (same as the canvas colour).
     static let onFill        = Color(hex: "0A0E1A")
 
@@ -129,15 +131,42 @@ enum Pulse {
     }
 }
 
+// MARK: - Light / dark (backlog wave 7 · 2A: Paya follows the phone's setting)
+
+extension Color {
+    /// One colour for dark mode and one for light mode, picked by the system at draw time.
+    static func adaptive(dark: String, light: String, darkAlpha: CGFloat = 1, lightAlpha: CGFloat = 1) -> Color {
+        let d = PulseHex.ui(dark, darkAlpha), l = PulseHex.ui(light, lightAlpha)
+        return Color(UIColor { $0.userInterfaceStyle == .light ? l : d })
+    }
+}
+
+nonisolated enum PulseHex {
+    static func ui(_ hex: String, _ alpha: CGFloat = 1) -> UIColor {
+        let v = UInt64(hex.trimmingCharacters(in: CharacterSet(charactersIn: "#")), radix: 16) ?? 0
+        return UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255,
+                       blue: CGFloat(v & 0xFF) / 255, alpha: alpha)
+    }
+}
+
+extension Pulse {
+    /// Plain "ink": white in dark mode, near-black in light mode. Replaces fixed Color.white for text,
+    /// hairlines and faint fills, so they stay visible on both canvases.
+    static let ink = Color.adaptive(dark: "FFFFFF", light: "10131B")
+    /// Empty part of a ring, bar or dot row.
+    static let track = Color.adaptive(dark: "252B37", light: "E2E5EC")
+    static let track2 = Color.adaptive(dark: "2E3A52", light: "D3D8E1")
+}
+
 // MARK: - Programmatic Canvas Colors (fallback when asset catalog colors not available)
 
 extension Pulse {
     /// Dark canvas — deep navy-black
-    static let canvasFallback = Color(red: 0.04, green: 0.055, blue: 0.1)
+    static let canvasFallback = Color.adaptive(dark: "0A0E1A", light: "F4F5F8")
     /// Surface — charcoal with warmth
-    static let surfaceFallback = Color(red: 0.08, green: 0.095, blue: 0.14)
+    static let surfaceFallback = Color.adaptive(dark: "141824", light: "FFFFFF")
     /// Elevated surface
-    static let surfaceElevatedFallback = Color(red: 0.12, green: 0.135, blue: 0.18)
+    static let surfaceElevatedFallback = Color.adaptive(dark: "1F222E", light: "ECEEF3")
 }
 
 // MARK: - Surface Modifiers
@@ -159,8 +188,7 @@ extension View {
             .padding(padding)
             .background(
                 RoundedRectangle(cornerRadius: radius)
-                    .fill(.ultraThinMaterial)
-                    .environment(\.colorScheme, .dark)
+                    .fill(.ultraThinMaterial)   // follows light / dark (wave 7 · 2A)
             )
     }
 }

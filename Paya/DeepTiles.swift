@@ -190,14 +190,14 @@ struct DeepSparkView: View {
             case .dots:
                 HStack(spacing: 4) {
                     ForEach(Array(values.prefix(12).enumerated()), id: \.offset) { _, v in
-                        Circle().fill(v > 0 ? color : Color(hex: "252B37")).frame(width: 9, height: 9)
+                        Circle().fill(v > 0 ? color : Pulse.track).frame(width: 9, height: 9)
                     }
                 }
                 .frame(maxHeight: .infinity)
             case .ring:
                 let p = min(max((values.first ?? 0) / 100, 0), 1)
                 ZStack {
-                    Circle().stroke(Color(hex: "252B37"), lineWidth: 4)
+                    Circle().stroke(Pulse.track, lineWidth: 4)
                     Circle().trim(from: 0, to: p)
                         .stroke(color, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                         .rotationEffect(.degrees(-90))

@@ -24,7 +24,7 @@ struct HealthGlowRing: View {
 
     var body: some View {
         ZStack {
-            Circle().stroke(Color(hex: "1E2330"), lineWidth: lineWidth)
+            Circle().stroke(Pulse.track, lineWidth: lineWidth)
             Circle().trim(from: 0, to: max(0.02, min(1, progress)))
                 .stroke(LinearGradient(colors: [c1, c2], startPoint: .topLeading, endPoint: .bottomTrailing),
                         style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
@@ -81,9 +81,9 @@ struct HealthHeroCard: View {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(RadialGradient(colors: [z.0.opacity(0.25), Color(hex: "151922")], center: .top, startRadius: 10, endRadius: 360))
+                .fill(RadialGradient(colors: [z.0.opacity(0.25), HS.card], center: .top, startRadius: 10, endRadius: 360))
         )
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(Color.white.opacity(0.06), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(Pulse.ink.opacity(0.06), lineWidth: 1))
     }
 
     private func small(_ p: Double, _ c1: Color, _ c2: Color, _ label: String, _ title: String, _ sub: String?,
@@ -98,7 +98,7 @@ struct HealthHeroCard: View {
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 120)
-            .background(RoundedRectangle(cornerRadius: 18).fill(Color(hex: "0B0E14").opacity(0.45)))
+            .background(RoundedRectangle(cornerRadius: 18).fill(Pulse.ink.opacity(0.05)))
         }
         .buttonStyle(.plain)
     }

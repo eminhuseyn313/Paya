@@ -146,7 +146,7 @@ struct DigestivePatternDetailView: View {
         VStack(spacing: 12) {
             ZStack {
                 Circle()
-                    .stroke(Color.white.opacity(0.06), lineWidth: 8)
+                    .stroke(Pulse.ink.opacity(0.06), lineWidth: 8)
                     .frame(width: 90, height: 90)
                 Circle()
                     .trim(from: 0, to: Double(report.digestiveScore) / 100)
@@ -219,7 +219,7 @@ struct DigestivePatternDetailView: View {
                         GeometryReader { geo in
                             ZStack(alignment: .leading) {
                                 RoundedRectangle(cornerRadius: 3)
-                                    .fill(Color.white.opacity(0.06))
+                                    .fill(Pulse.ink.opacity(0.06))
                                 RoundedRectangle(cornerRadius: 3)
                                     .fill(triggerColor(trigger.badOutcomeRate))
                                     .frame(width: max(4, trigger.badOutcomeRate * geo.size.width))

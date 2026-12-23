@@ -106,7 +106,7 @@ struct CycleAwareCard: View {
 
                 // Current position indicator
                 Circle()
-                    .fill(Color.white)
+                    .fill(Pulse.ink)
                     .frame(width: 8, height: 8)
                     .shadow(color: .black.opacity(0.3), radius: 2)
                     .offset(x: geo.size.width * progress - 4)
@@ -263,7 +263,7 @@ struct CycleAwareDetailView: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                .stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5)
         )
     }
 

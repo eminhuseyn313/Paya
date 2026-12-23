@@ -61,7 +61,7 @@ struct AuthGateView: View {
 
                     Text("Paya")
                         .font(.pulse(size: 42, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.ink)
 
                     Text("Fitness, done right.")
                         .font(.pulse(size: 17, weight: .medium))
@@ -94,13 +94,13 @@ struct AuthGateView: View {
                 // Divider
                 HStack(spacing: 12) {
                     Rectangle()
-                        .fill(Color.white.opacity(0.12))
+                        .fill(Pulse.ink.opacity(0.12))
                         .frame(height: 1)
                     Text("or")
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                     Rectangle()
-                        .fill(Color.white.opacity(0.12))
+                        .fill(Pulse.ink.opacity(0.12))
                         .frame(height: 1)
                 }
                 .padding(.horizontal, 40)
@@ -113,16 +113,16 @@ struct AuthGateView: View {
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                         .padding(16)
-                        .background(Color.white.opacity(0.08))
+                        .background(Pulse.ink.opacity(0.08))
                         .clipShape(RoundedRectangle(cornerRadius: 14))
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.ink)
 
                     SecureField("Password", text: $password)
                         .textContentType(isSignUp ? .newPassword : .password)
                         .padding(16)
-                        .background(Color.white.opacity(0.08))
+                        .background(Pulse.ink.opacity(0.08))
                         .clipShape(RoundedRectangle(cornerRadius: 14))
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.ink)
 
                     if isSignUp {
                         Text("Minimum 6 characters")
@@ -153,7 +153,7 @@ struct AuthGateView: View {
                     HStack(spacing: 8) {
                         if isLoading {
                             ProgressView()
-                                .tint(.white)
+                                .tint(Pulse.ink)
                         }
                         Text(isSignUp ? Tr.t("Create Account") : Tr.t("Sign In"))
                             .font(.pulse(size: 17, weight: .bold))
@@ -201,7 +201,7 @@ struct AuthGateView: View {
                         .frame(maxWidth: .infinity, minHeight: 50)
                         .background(
                             RoundedRectangle(cornerRadius: 14)
-                                .stroke(Color.white.opacity(0.28), lineWidth: 1.2)
+                                .stroke(Pulse.ink.opacity(0.28), lineWidth: 1.2)
                         )
                 }
                 .padding(.top, 4)
@@ -253,7 +253,7 @@ struct AuthGateView: View {
 
                 Text("Check Your Email")
                     .font(.title.weight(.bold))
-                    .foregroundColor(.white)
+                    .foregroundColor(Pulse.ink)
 
                 Text("We sent a confirmation link to\n**\(email)**\n\nTap the link to finish signing up,\nthen come back here.")
                     .font(.pulse(.bodySm))
@@ -341,7 +341,7 @@ struct AuthGateView: View {
 
                 Text("Reset Link Sent")
                     .font(.title.weight(.bold))
-                    .foregroundColor(.white)
+                    .foregroundColor(Pulse.ink)
 
                 Text("We sent a password reset link to\n**\(email)**\n\nTap the link to set a new password,\nthen come back and sign in.")
                     .font(.pulse(.bodySm))

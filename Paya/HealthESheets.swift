@@ -10,16 +10,16 @@ import SwiftData
 // numbers and opens the full card.
 
 enum HS {
-    static let sheetBG = Color(hex: "11141B")
-    static let card = Color(hex: "151922")
-    static let chip = Color(hex: "1E2330")
-    static let line = Color.white.opacity(0.06)
+    static let sheetBG = Color.adaptive(dark: "11141B", light: "F4F5F8")
+    static let card = Color.adaptive(dark: "151922", light: "FFFFFF")
+    static let chip = Color.adaptive(dark: "1E2330", light: "ECEEF3")
+    static let line = Pulse.ink.opacity(0.06)
     static let accent = Color(hex: "FF7A45")
     static let good = Color(hex: "4ADE80")
     static let warn = Color(hex: "FBBF24")
     static let bad = Color(hex: "F87171")
-    static let tx2 = Color(hex: "9AA1AE")
-    static let tx3 = Color(hex: "6B7280")
+    static let tx2 = Color.adaptive(dark: "9AA1AE", light: "4B5563")
+    static let tx3 = Color.adaptive(dark: "6B7280", light: "6B7280")
     static let blue = Color(hex: "60A5FA")
     static let teal = Color(hex: "2DD4BF")
     static let purple = Color(hex: "A594F9")
@@ -76,7 +76,6 @@ struct HSSheet<Content: View>: View {
             }
         }
         .presentationDragIndicator(.visible)
-        .preferredColorScheme(.dark)
     }
 }
 

@@ -140,7 +140,7 @@ struct CoachSummaryCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(8)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.white.opacity(0.06))
+                    .background(Pulse.ink.opacity(0.06))
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
         }

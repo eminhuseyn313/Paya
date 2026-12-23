@@ -82,7 +82,7 @@ struct MesqPHRow: View {
 }
 
 struct MesqPHDivider: View {
-    var body: some View { Rectangle().fill(Color.white.opacity(0.06)).frame(height: 1) }
+    var body: some View { Rectangle().fill(Pulse.ink.opacity(0.06)).frame(height: 1) }
 }
 
 /// Numbers in the app language ("2,5" in Azerbaijani).
@@ -390,11 +390,11 @@ struct TrainProgramPaneC: View {
         VStack(spacing: 8) {
             Button { heroTapped() } label: {
                 HStack(spacing: 8) {
-                    if loading { ProgressView().tint(.white) }
+                    if loading { ProgressView().tint(Pulse.ink) }
                     else { Image(systemName: "sparkles").font(.pulse(size: 16, weight: .semibold)) }
                     Text(verbatim: heroTitle).font(.pulse(size: 17, weight: .bold))
                 }
-                .foregroundColor(.white)
+                .foregroundColor(Pulse.ink)
                 .frame(maxWidth: .infinity, minHeight: 54)
                 .background(Pulse.ai, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }

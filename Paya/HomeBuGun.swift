@@ -96,12 +96,12 @@ struct HomeStatusRows: View {
             PStatusRow(icon: "moon.stars.fill", tint: Pulse.recovery,
                        title: sleepTitle, sub: sleepSub,
                        chip: (sleepHours ?? 0) >= 7 ? Tr.t("Good") : nil, action: onSleep)
-            Divider().overlay(Color.white.opacity(0.06))
+            Divider().overlay(Pulse.ink.opacity(0.06))
             PStatusRow(icon: "fork.knife", tint: Pulse.nutrition,
                        title: Tr.f("%lld / %lld g protein", Int(protein), Int(proteinTarget)),
                        sub: caloriesLeft.map { $0 >= 0 ? Tr.f("%lld kcal left", $0) : Tr.t("Calorie goal reached") } ?? Tr.t("Tap to log a meal"),
                        chip: proteinTarget > 0 && protein >= proteinTarget ? Tr.t("Goal reached") : nil, action: onFood)
-            Divider().overlay(Color.white.opacity(0.06))
+            Divider().overlay(Pulse.ink.opacity(0.06))
             PStatusRow(icon: "figure.walk", tint: Pulse.positive,
                        title: steps.map { Tr.f("%@ steps", spaced($0)) } ?? Tr.t("No step data yet"),
                        sub: stepsNormal.map { Tr.f("Your usual day: %@", spaced($0)) } ?? Tr.t("From Apple Health"),

@@ -309,7 +309,7 @@ struct LifestylePlanView: View {
                 }
                 .padding(.vertical, 3)
                 if food.id != proteins.prefix(5).last?.id {
-                    Divider().background(Color.white.opacity(0.04))
+                    Divider().background(Pulse.ink.opacity(0.04))
                 }
             }
         }
@@ -437,7 +437,7 @@ struct LifestylePlanView: View {
                 detail: sleepAdvice
             )
 
-            Divider().background(Color.white.opacity(0.04))
+            Divider().background(Pulse.ink.opacity(0.04))
 
             // Stress
             recoveryRow(
@@ -446,7 +446,7 @@ struct LifestylePlanView: View {
                 detail: stressAdvice
             )
 
-            Divider().background(Color.white.opacity(0.04))
+            Divider().background(Pulse.ink.opacity(0.04))
 
             // Training frequency
             recoveryRow(
@@ -549,7 +549,7 @@ struct LifestylePlanView: View {
                 HStack(spacing: 8) {
                     if isGenerating {
                         ProgressView()
-                            .tint(.white)
+                            .tint(Pulse.ink)
                             .scaleEffect(0.7)
                     } else {
                         Image(systemName: "sparkles")

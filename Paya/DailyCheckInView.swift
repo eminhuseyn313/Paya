@@ -215,13 +215,13 @@ struct DailyCheckInView: View {
                                 Text(didSave ? "Logged" : Tr.t("Log check-in"))
                                     .font(.pulse(size: 16, weight: .bold, design: .rounded))
                             }
-                            .foregroundColor(.white)
+                            .foregroundColor(Pulse.ink)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
                             .background(
                                 hasAnyData
                                     ? LinearGradient(colors: [Pulse.positive, Pulse.positive.opacity(0.8)], startPoint: .leading, endPoint: .trailing)
-                                    : LinearGradient(colors: [Color.white.opacity(0.1), Color.white.opacity(0.05)], startPoint: .leading, endPoint: .trailing)
+                                    : LinearGradient(colors: [Pulse.ink.opacity(0.1), Pulse.ink.opacity(0.05)], startPoint: .leading, endPoint: .trailing)
                             )
                             .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.sm))
                             .shadow(color: hasAnyData ? Pulse.positive.opacity(0.3) : .clear, radius: 12, y: 4)
@@ -396,7 +396,7 @@ struct MoodRow: View {
                         .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.sm))
                         .overlay(
                             RoundedRectangle(cornerRadius: Pulse.Radius.sm)
-                                .strokeBorder(isSelected ? accentColor.opacity(0.4) : Color.white.opacity(0.06), lineWidth: isSelected ? 1.5 : 0.5)
+                                .strokeBorder(isSelected ? accentColor.opacity(0.4) : Pulse.ink.opacity(0.06), lineWidth: isSelected ? 1.5 : 0.5)
                         )
                     }
                     .buttonStyle(PulsePress())
@@ -447,7 +447,7 @@ struct StiffnessRow: View {
                             .frame(minHeight: 44)
                             .background(isOn ? Pulse.vitals.opacity(0.18) : Pulse.surfaceElevatedFallback)
                             .clipShape(Capsule())
-                            .overlay(Capsule().strokeBorder(isOn ? Pulse.vitals.opacity(0.5) : Color.white.opacity(0.06), lineWidth: isOn ? 1.5 : 0.5))
+                            .overlay(Capsule().strokeBorder(isOn ? Pulse.vitals.opacity(0.5) : Pulse.ink.opacity(0.06), lineWidth: isOn ? 1.5 : 0.5))
                     }
                     .buttonStyle(PulsePress())
                 }

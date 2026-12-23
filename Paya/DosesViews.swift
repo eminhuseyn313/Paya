@@ -40,7 +40,7 @@ private struct DoseRing: View {
     var size: CGFloat = 84
     var body: some View {
         ZStack {
-            Circle().stroke(Color.white.opacity(0.10), lineWidth: size * 0.11)
+            Circle().stroke(Pulse.ink.opacity(0.10), lineWidth: size * 0.11)
             Circle().trim(from: 0, to: total == 0 ? 0 : CGFloat(done) / CGFloat(total))
                 .stroke(Pulse.positive, style: StrokeStyle(lineWidth: size * 0.11, lineCap: .round))
                 .rotationEffect(.degrees(-90))
@@ -761,7 +761,7 @@ struct RefillCalendarView: View {
             .font(.pulse(size: size * 0.55, weight: .bold)).foregroundColor(Pulse.onFill)
             .frame(width: size, height: size)
             .background(Color(doseHex: m.colorHex), in: RoundedRectangle(cornerRadius: size * 0.3))
-            .overlay { if m.isCourseEnd { RoundedRectangle(cornerRadius: size * 0.3).stroke(Color.white, lineWidth: 1.5) } }
+            .overlay { if m.isCourseEnd { RoundedRectangle(cornerRadius: size * 0.3).stroke(Pulse.ink, lineWidth: 1.5) } }
             .accessibilityLabel(m.name)
     }
 }
@@ -806,7 +806,7 @@ struct CapsulePourView: View {
                     }
                 }
                 .frame(height: 130)
-                Text(slot.name).font(.pulse(size: 32, weight: .bold)).foregroundColor(.white)
+                Text(slot.name).font(.pulse(size: 32, weight: .bold)).foregroundColor(Color.white)
                     .opacity(showName ? 1 : 0)
                 Text(BW.t("Taken")).font(.pulse(size: 15)).foregroundColor(Pulse.positive).opacity(showName ? 1 : 0)
             }

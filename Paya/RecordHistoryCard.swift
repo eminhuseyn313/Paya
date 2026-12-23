@@ -71,7 +71,7 @@ struct RecordHistoryCard: View {
                                 Text(verbatim: Tr.exercise(n)).font(.pulse(size: 14, weight: .semibold))
                                     .foregroundColor(n == name ? .black : Pulse.textPrimary)
                                     .padding(.horizontal, 14).frame(minHeight: 44)
-                                    .background(Capsule().fill(n == name ? Color.white : Pulse.surfaceFallback))
+                                    .background(Capsule().fill(n == name ? Pulse.ink : Pulse.surfaceFallback))
                             }.buttonStyle(.plain)
                         }
                     }
@@ -107,7 +107,7 @@ struct RecordHistoryCard: View {
                                 .font(.pulse(size: 15, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
                         }
                         .frame(minHeight: 44)
-                        Divider().overlay(Color.white.opacity(0.06))
+                        Divider().overlay(Pulse.ink.opacity(0.06))
                     }
                 }
             }

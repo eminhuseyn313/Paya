@@ -101,6 +101,7 @@ struct QuickAddView: View {
                     .padding(.bottom, 140)
                 }
                 .scrollDismissesKeyboard(.interactively)
+                .safeAreaInset(edge: .top, spacing: 0) { pinnedAIRow }
 
                 bottomBar
             }
@@ -125,7 +126,6 @@ struct QuickAddView: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
         .sheet(item: $route) { r in routeSheet(r) }
         .fullScreenCover(isPresented: $showLabelScanner) {
             NutritionLabelScannerView { parsedLabel in scannedLabel = parsedLabel }
@@ -345,7 +345,8 @@ struct QuickAddView: View {
                     }
                 }
             }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 84), spacing: 8)], spacing: 8) {
+            // Wave 7 · 4A: 3 even tiles, name on 2 lines, one small line under it.
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                 ForEach(QuickFoodCatalog.foods(inCategory: category)) { food in
                     Button { openPortion(for: food) } label: {
                         let tile = QuickFoodCatalog.tileName(food)
@@ -359,21 +360,18 @@ struct QuickAddView: View {
                                 .foregroundColor(Pulse.textPrimary)
                                 .multilineTextAlignment(.center)
                                 .lineLimit(2)
-                                .minimumScaleFactor(0.85)
-                                .fixedSize(horizontal: false, vertical: true)
-                            if let note = tile.note {
-                                Text(verbatim: note)
-                                    .font(.pulse(size: 11, weight: .medium))
-                                    .foregroundColor(Pulse.textSecondary)
-                                    .multilineTextAlignment(.center)
-                                    .lineLimit(2)
-                                    .minimumScaleFactor(0.85)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
+                                .frame(minHeight: 34, alignment: .top)
+                            // Cooking note when there is one ("qaynadılmış"), else protein per 100 g.
+                            Text(verbatim: tile.note ?? W3.f("%lld g protein", Int(food.per100.protein.rounded())))
+                                .font(.pulse(size: 13))
+                                .foregroundColor(Pulse.textSecondary)
+                                .multilineTextAlignment(.center)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.9)
                         }
                         .padding(.vertical, 8)
                         .padding(.horizontal, 4)
-                        .frame(maxWidth: .infinity, minHeight: 104)
+                        .frame(maxWidth: .infinity, minHeight: 116)
                         .background(Pulse.surfaceElevatedFallback, in: RoundedRectangle(cornerRadius: 14))
 
 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
@@ -395,14 +393,35 @@ struct QuickAddView: View {
                 wayButton(Tr.t("Scan label"), icon: "doc.text.viewfinder") { showLabelScanner = true }
                 wayButton(Tr.t("Just calories"), icon: "flame") { route = .calories("") }
             }
-            if FeatureFlags.externalAI {
-                HStack(spacing: 8) {
-                    wayButton(Tr.t("Describe (AI)"), icon: "sparkles") { openAIDescribe() }
-                    wayButton(Tr.t("Photo (AI)"), icon: "camera") { openAIPhoto() }
-                    wayButton(Tr.t("Recipe (AI)"), icon: "text.book.closed") { openAIRecipe() }
-                }
-            }
+            // The three AI buttons moved to a bar pinned under the title (wave 7 · 4A): pinnedAIRow.
         }
+    }
+
+    /// Wave 7 · 4A: Describe / Photo / Recipe (AI) stay on top while the list scrolls, so nothing slides over them.
+    @ViewBuilder private var pinnedAIRow: some View {
+        if FeatureFlags.externalAI {
+            HStack(spacing: 8) {
+                aiChip(Tr.t("Describe (AI)"), icon: "sparkles") { openAIDescribe() }
+                aiChip(Tr.t("Photo (AI)"), icon: "camera") { openAIPhoto() }
+                aiChip(Tr.t("Recipe (AI)"), icon: "text.book.closed") { openAIRecipe() }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(Color(uiColor: .systemBackground))
+        }
+    }
+
+    private func aiChip(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: icon).font(.pulse(size: 14, weight: .semibold))
+                Text(verbatim: title).font(.pulse(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.85)
+            }
+            .foregroundColor(Pulse.textPrimary)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(Pulse.surfaceElevatedFallback, in: Capsule())
+        }
+        .buttonStyle(PulsePress())
     }
 
     private func wayButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
@@ -437,7 +456,7 @@ struct QuickAddView: View {
                         .font(.pulse(size: 15, weight: .semibold)).monospacedDigit().foregroundColor(Pulse.textPrimary)
                     Spacer()
                     ZStack {
-                        Circle().stroke(Color.white.opacity(0.08), lineWidth: 5)
+                        Circle().stroke(Pulse.ink.opacity(0.08), lineWidth: 5)
                         Circle().trim(from: 0, to: pct).stroke(Pulse.nutrition, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                             .rotationEffect(.degrees(-90))
                         Text(verbatim: "\(Int((pct * 100).rounded()))%").font(.pulse(size: 13, weight: .bold)).monospacedDigit()
@@ -1072,7 +1091,6 @@ struct QuickCaloriesSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
-        .preferredColorScheme(.dark)
     }
 }
 

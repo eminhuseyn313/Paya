@@ -60,6 +60,5 @@ struct WhySheet: View {
             .padding(20)
         }
         .background(Pulse.canvasFallback.ignoresSafeArea())
-        .preferredColorScheme(.dark)
     }
 }

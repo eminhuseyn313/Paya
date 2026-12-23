@@ -246,7 +246,7 @@ struct CorrelationDetailView: View {
                                 .overlay(alignment: .leading) {
                                     Text(String(format: "%.2f", insight.r))
                                         .font(.pulse(size: 13, weight: .bold, design: .monospaced))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(Pulse.ink)
                                         .padding(.leading, 6)
                                 }
 

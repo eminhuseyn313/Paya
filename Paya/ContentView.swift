@@ -59,7 +59,6 @@ struct ContentView: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
         // S-13: hide health screens in the app-switcher snapshot.
         .overlay {
             if scenePhase != .active {

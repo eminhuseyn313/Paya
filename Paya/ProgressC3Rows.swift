@@ -123,7 +123,7 @@ struct C3List<Content: View>: View {
 }
 
 struct C3Divider: View {
-    var body: some View { Rectangle().fill(Color.white.opacity(0.06)).frame(height: 1) }
+    var body: some View { Rectangle().fill(Pulse.ink.opacity(0.06)).frame(height: 1) }
 }
 
 /// Mock `row()`: rounded icon square, title, value, chevron. 56pt tall.

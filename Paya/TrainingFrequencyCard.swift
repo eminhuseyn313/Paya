@@ -115,7 +115,7 @@ struct TrainingFrequencyCard: View {
                 .frame(width: 40, alignment: .leading)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.06))
+                    Capsule().fill(Pulse.ink.opacity(0.06))
                     Capsule()
                         .fill(Self.dayTint.opacity(on ? 1 : 0.45))
                         .frame(width: v == 0 ? 0 : Swift.max(6, geo.size.width * CGFloat(v) / CGFloat(mx)))

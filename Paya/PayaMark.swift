@@ -10,7 +10,7 @@ struct PayaMark: View {
     var body: some View {
         ZStack {
             Circle()
-                .stroke(Color.white.opacity(0.10), lineWidth: size * 0.082)
+                .stroke(Pulse.ink.opacity(0.10), lineWidth: size * 0.082)
             Circle()
                 .trim(from: 0, to: 0.74)
                 .stroke(
@@ -24,7 +24,7 @@ struct PayaMark: View {
                 )
                 .rotationEffect(.degrees(90))
             PulseLine()
-                .stroke(Color.white, style: StrokeStyle(lineWidth: size * 0.045, lineCap: .round, lineJoin: .round))
+                .stroke(Pulse.ink, style: StrokeStyle(lineWidth: size * 0.045, lineCap: .round, lineJoin: .round))
                 .frame(width: size * 0.52, height: size * 0.40)
                 .shadow(color: Color(red: 0.13, green: 0.83, blue: 0.93).opacity(0.7), radius: size * 0.03)
         }

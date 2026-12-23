@@ -94,7 +94,7 @@ struct TrainWeekStrip: View {
                         .fill(done ? Pulse.positive : (isSelected ? tint.opacity(0.9) : Color.clear))
                         .overlay(
                             Circle().stroke(
-                                (done || isSelected) ? Color.clear : (planned ? tint.opacity(0.7) : Color.white.opacity(0.10)),
+                                (done || isSelected) ? Color.clear : (planned ? tint.opacity(0.7) : Pulse.ink.opacity(0.10)),
                                 lineWidth: planned ? 2 : 1)
                         )
                     // Məşq C: the date inside each circle; today has an orange ring.

@@ -19,7 +19,6 @@ struct SettingsView: View {
         Group {
             if embedded { hub } else { NavigationStack { hub } }
         }
-        .preferredColorScheme(.dark)
     }
 
     private var hub: some View {

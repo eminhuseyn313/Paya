@@ -93,7 +93,7 @@ struct SessionComparisonBanner: View {
                 .clipShape(RoundedRectangle(cornerRadius: 14))
                 .overlay(
                     RoundedRectangle(cornerRadius: 14)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                        .stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5)
                 )
             }
         }

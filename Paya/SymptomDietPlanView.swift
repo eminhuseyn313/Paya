@@ -324,7 +324,7 @@ struct SymptomDietPlanView: View {
             // Expanded food list
             if isExpanded {
                 Divider()
-                    .background(Color.white.opacity(0.06))
+                    .background(Pulse.ink.opacity(0.06))
                     .padding(.vertical, 8)
 
                 VStack(spacing: 8) {
@@ -510,7 +510,7 @@ struct SymptomDietPlanView: View {
                 HStack(spacing: 8) {
                     if isGenerating {
                         ProgressView()
-                            .tint(.white)
+                            .tint(Pulse.ink)
                             .scaleEffect(0.7)
                     } else {
                         Image(systemName: "sparkles")

@@ -223,7 +223,7 @@ struct HabitGridCard: View {
             grid
             HStack(spacing: 6) {
                 Text(Tr.t("Not met")).foregroundColor(Pulse.textTertiary)
-                RoundedRectangle(cornerRadius: 2).fill(Color.white.opacity(0.08)).frame(width: 12, height: 12)
+                RoundedRectangle(cornerRadius: 2).fill(Pulse.ink.opacity(0.08)).frame(width: 12, height: 12)
                 RoundedRectangle(cornerRadius: 2).fill(habit.color).frame(width: 12, height: 12)
                 Text(Tr.t("Met")).foregroundColor(Pulse.textTertiary)
                 Spacer()
@@ -251,7 +251,7 @@ struct HabitGridCard: View {
                             let date = cal.date(byAdding: .day, value: w * 7 + d, to: gridStart) ?? today
                             let future = date > today
                             RoundedRectangle(cornerRadius: 2)
-                                .fill(future ? Color.clear : (met.contains(cal.startOfDay(for: date)) ? habit.color : Color.white.opacity(0.08)))
+                                .fill(future ? Color.clear : (met.contains(cal.startOfDay(for: date)) ? habit.color : Pulse.ink.opacity(0.08)))
                                 .frame(width: size, height: size)
                         }
                     }

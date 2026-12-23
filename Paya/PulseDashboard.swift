@@ -757,7 +757,7 @@ struct PulseDashboardView: View {
         let all = homeStatusRowsParts()
         return VStack(spacing: 0) {
             ForEach(Array(kinds.enumerated()), id: \.offset) { idx, k in
-                if idx > 0 { Divider().overlay(Color.white.opacity(0.06)) }
+                if idx > 0 { Divider().overlay(Pulse.ink.opacity(0.06)) }
                 switch k {
                 case .sleep: all.sleep
                 case .protein: all.protein
@@ -1271,7 +1271,7 @@ extension PulseDashboardView {
             Button { showReadinessDetail = true } label: {
                 HStack(spacing: 8) {
                     ZStack {
-                        Circle().stroke(Color.white.opacity(0.08), lineWidth: 5)
+                        Circle().stroke(Pulse.ink.opacity(0.08), lineWidth: 5)
                         Circle().trim(from: 0, to: Double(score) / 100)
                             .stroke(tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                             .rotationEffect(.degrees(-90))
@@ -1294,7 +1294,7 @@ extension PulseDashboardView {
                 }
                 .font(.pulse(size: 14, weight: .bold)).foregroundColor(Pulse.textPrimary)
                 .padding(.horizontal, 11).frame(minHeight: 32)
-                .background(Capsule().fill(Color.white.opacity(0.08)))
+                .background(Capsule().fill(Pulse.ink.opacity(0.08)))
                 .frame(minHeight: 44)
             }
             .buttonStyle(.plain)
@@ -1376,11 +1376,11 @@ extension PulseDashboardView {
     var homeList: some View {
         VStack(spacing: 0) {
             Button { showAskPaya = true } label: { listRow("sparkles", Pulse.ai, Tr.t("Virtual coach")) }.buttonStyle(.plain)
-            Divider().overlay(Color.white.opacity(0.06))
+            Divider().overlay(Pulse.ink.opacity(0.06))
             Button { showEndOfDay = true } label: { listRow("moon.fill", Pulse.ai, Tr.t("End of day"), "21:00") }.buttonStyle(.plain)
-            Divider().overlay(Color.white.opacity(0.06))
+            Divider().overlay(Pulse.ink.opacity(0.06))
             Button { showKnowsYou = true } label: { listRow("info.circle", Pulse.textSecondary, Tr.t("Why these")) }.buttonStyle(.plain)
-            Divider().overlay(Color.white.opacity(0.06))
+            Divider().overlay(Pulse.ink.opacity(0.06))
             Menu {
                 Button { showMorningBrief = true } label: { Label(Tr.t("Start your day"), systemImage: "sunrise") }
                 Button { showWeeklyReview = true } label: { Label(Tr.t("Week review"), systemImage: "calendar") }

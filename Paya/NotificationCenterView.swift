@@ -61,7 +61,6 @@ struct NotificationCenterView: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
     }
 
     private var emptyState: some View {

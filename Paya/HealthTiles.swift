@@ -208,7 +208,7 @@ struct HealthVitalTile: View {
                     .fill(Pulse.surfaceFallback)
                     .overlay(
                         RoundedRectangle(cornerRadius: Pulse.Radius.md)
-                            .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                            .stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5)
                     )
             )
             .contentShape(RoundedRectangle(cornerRadius: Pulse.Radius.md))

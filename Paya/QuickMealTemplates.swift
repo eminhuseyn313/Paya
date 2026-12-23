@@ -311,7 +311,6 @@ struct CreateSavedMealTemplateSheet: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
         .presentationDetents([.medium, .large])
     }
 
@@ -330,7 +329,7 @@ struct CreateSavedMealTemplateSheet: View {
                 .submitLabel(.next)
                 .onSubmit { focus = .food }
                 .frame(minHeight: 44)
-            Divider().overlay(Color.white.opacity(0.08))
+            Divider().overlay(Pulse.ink.opacity(0.08))
             TextField(Tr.t("Description (e.g. 40g whey + banana)"), text: $food, axis: .vertical)
                 .font(.pulse(size: 16))
                 .foregroundColor(Pulse.textSecondary)
@@ -454,7 +453,7 @@ struct CreateSavedMealTemplateSheet: View {
             Text(Tr.t("Save")).font(.pulse(size: 17, weight: .bold))
                 .frame(maxWidth: .infinity, minHeight: 54)
                 .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(canSave ? Pulse.energy : Color.white.opacity(0.08)))
+                    .fill(canSave ? Pulse.energy : Pulse.ink.opacity(0.08)))
                 .foregroundColor(canSave ? Pulse.onFill : Pulse.textTertiary)
         }
         .buttonStyle(PulsePress())

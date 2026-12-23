@@ -272,7 +272,7 @@ struct E2SheetBar: View {
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(Color(hex: "252B37"))
+                Capsule().fill(Pulse.track)
                 Capsule().fill(color).frame(width: geo.size.width * CGFloat(min(1, max(0, fraction))))
             }
         }
@@ -430,7 +430,7 @@ struct KcalBalanceSheet: View {
                 .foregroundColor(day.caloriesIn > 0 ? color(day) : .clear)
                 .lineLimit(1).minimumScaleFactor(0.5)
             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(day.caloriesIn > 0 ? (isToday ? Self.blue : color(day)) : Color(hex: "2E3A52"))
+                .fill(day.caloriesIn > 0 ? (isToday ? Self.blue : color(day)) : Pulse.track2)
                 .frame(maxWidth: 28).frame(height: h)
             Text(verbatim: payaWeekdayShort(day.date))
                 .font(.pulse(size: 12)).lineLimit(1).minimumScaleFactor(0.7)
@@ -722,7 +722,7 @@ struct NutrientBarRow: View {
             let total = max(nutrient.todayIntake, 0.0001)
             let barW = geo.size.width * CGFloat(min(1, nutrient.percentRDA / 100))
             ZStack(alignment: .leading) {
-                Capsule().fill(Color(hex: "252B37"))
+                Capsule().fill(Pulse.track)
                 HStack(spacing: 0) {
                     ForEach(Array(contributions.enumerated()), id: \.element.id) { i, item in
                         Rectangle().fill(Self.palette[i % Self.palette.count])
@@ -854,7 +854,7 @@ struct NutrientMacrosCard: View {
             GeometryReader { geo in
                 HStack(spacing: 2) {
                     ForEach(Array(parts.enumerated()), id: \.offset) { _, p in
-                        Rectangle().fill(kcal > 0 ? p.color : Color(hex: "252B37"))
+                        Rectangle().fill(kcal > 0 ? p.color : Pulse.track)
                             .frame(width: max(2, (geo.size.width - 4) * CGFloat(kcal > 0 ? p.share : 1.0 / 3)))
                     }
                 }
@@ -955,9 +955,9 @@ struct WeekProteinSheet: View {
                 .foregroundColor(met ? NutritionE2.protein : Pulse.textSecondary)
                 .lineLimit(1).minimumScaleFactor(0.5)
             ZStack(alignment: .bottom) {
-                RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color(hex: "2E3A52").opacity(0.45))
+                RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Pulse.track2.opacity(0.45))
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(met ? NutritionE2.protein : Color(hex: "2E3A52"))
+                    .fill(met ? NutritionE2.protein : Pulse.track2)
                     .frame(height: max(4, 60 * CGFloat(frac)))
             }
             .frame(maxWidth: 30).frame(height: 60)
@@ -1192,7 +1192,7 @@ struct SupplementsSheet: View {
     private var rows: some View {
         VStack(spacing: 0) {
             ForEach(Array(supplements.enumerated()), id: \.element.id) { i, s in
-                if i > 0 { Rectangle().fill(Color.white.opacity(0.06)).frame(height: 1) }
+                if i > 0 { Rectangle().fill(Pulse.ink.opacity(0.06)).frame(height: 1) }
                 row(s)
             }
         }
@@ -1276,7 +1276,7 @@ struct NutritionE2RowsCard: View {
     }
 
     private var divider: some View {
-        Rectangle().fill(Color.white.opacity(0.06)).frame(height: 1).padding(.leading, 50)
+        Rectangle().fill(Pulse.ink.opacity(0.06)).frame(height: 1).padding(.leading, 50)
     }
 
     private func row(icon: String, tint: Color, title: String, sub: String?, action: @escaping () -> Void) -> some View {

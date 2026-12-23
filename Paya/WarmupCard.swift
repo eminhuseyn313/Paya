@@ -167,7 +167,7 @@ struct WarmupCard: View {
         .overlay(
             RoundedRectangle(cornerRadius: 16)
                 .stroke(
-                    isComplete ? Pulse.positive.opacity(0.4) : Color.white.opacity(0.06),
+                    isComplete ? Pulse.positive.opacity(0.4) : Pulse.ink.opacity(0.06),
                     lineWidth: isComplete ? 1.5 : 0.5
                 )
         )

@@ -135,7 +135,7 @@ struct BathroomTrackingCard: View {
             }
             .frame(maxWidth: .infinity, minHeight: 56)
             .padding(.vertical, 4)
-            .overlay(RoundedRectangle(cornerRadius: Pulse.Radius.sm).stroke(Color.white.opacity(0.10), lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: Pulse.Radius.sm).stroke(Pulse.ink.opacity(0.10), lineWidth: 1))
             .contentShape(Rectangle())
 
 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
@@ -257,7 +257,7 @@ struct BathroomLogSheet: View {
                         .frame(maxWidth: .infinity)
                         .padding(14)
                         .background(Pulse.hydration)
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.ink)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
                 .padding(.horizontal, 20)

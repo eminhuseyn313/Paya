@@ -296,7 +296,7 @@ struct DailyCoachCard: View {
             if !vitals.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(vitals.prefix(3).enumerated()), id: \.element.id) { idx, v in
-                        if idx > 0 { Divider().overlay(Color.white.opacity(0.06)) }
+                        if idx > 0 { Divider().overlay(Pulse.ink.opacity(0.06)) }
                         vitalRow(v)
                     }
                 }

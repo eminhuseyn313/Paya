@@ -66,7 +66,7 @@ struct LiveStatusRow: View {
                     ForEach(visible, id: \.id) { ex in
                         let finished = vm.exerciseStates[ex.id]?.allSetsCompleted == true
                         Capsule()
-                            .fill(finished ? Pulse.positive : (ex.id == activeId ? Pulse.energy : Color.white.opacity(0.12)))
+                            .fill(finished ? Pulse.positive : (ex.id == activeId ? Pulse.energy : Pulse.ink.opacity(0.12)))
                             .frame(height: 5)
                     }
                 }

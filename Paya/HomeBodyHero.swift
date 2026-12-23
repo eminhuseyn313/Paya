@@ -197,7 +197,7 @@ struct HomeBodyHero: View {
                             let c = colors[r] ?? Self.protoGrey
                             HStack(spacing: 4) {
                                 ZStack {   // A · ring: progress of this muscle
-                                    Circle().stroke(Color.white.opacity(0.15), lineWidth: 2.5)
+                                    Circle().stroke(Pulse.ink.opacity(0.15), lineWidth: 2.5)
                                     Circle().trim(from: 0, to: chipProgress(r))
                                         .stroke(c, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                                         .rotationEffect(.degrees(-90))
@@ -248,18 +248,18 @@ struct HomeBodyHero: View {
             for r in BodyRegion.allCases {
                 // Rounded like the number on screen; 20 of 10–20 is still good (Emin's pick A, Dec 23).
                 let v = (weekSets[r] ?? 0).rounded()
-                map[r] = v > goodHigh ? Pulse.critical : v >= goodLow ? Pulse.positive : (v > 0 ? Pulse.warning : Color.white.opacity(0.18))
+                map[r] = v > goodHigh ? Pulse.critical : v >= goodLow ? Pulse.positive : (v > 0 ? Pulse.warning : Pulse.ink.opacity(0.18))
             }
         case .recovery:
             for r in BodyRegion.allCases {
                 if let p = shownRecovery(r) { map[r] = p >= 90 ? Pulse.positive : p >= 55 ? Pulse.warning : Pulse.critical }
-                else { map[r] = Color.white.opacity(0.18) }
+                else { map[r] = Pulse.ink.opacity(0.18) }
             }
         case .today:
             let today = sessions.filter { Calendar.current.isDateInToday($0.date) }
             var hit: [BodyRegion: Double] = [:]
             for s in today { for (r, v) in MuscleWork.sets(for: s) { hit[r, default: 0] += v } }
-            for r in BodyRegion.allCases { map[r] = hit[r] != nil ? Pulse.energy : Color.white.opacity(0.18) }
+            for r in BodyRegion.allCases { map[r] = hit[r] != nil ? Pulse.energy : Pulse.ink.opacity(0.18) }
         }
         return map
     }
@@ -441,16 +441,16 @@ struct HomeBodyHero: View {
                 .accessibilityValue(forecastHours == 0 ? Tr.t("now") : "+" + Tr.f("%lld h", Int(forecastHours)))
         }
         .padding(.horizontal, 12).padding(.vertical, 6)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color.white.opacity(0.05)))
+        .background(RoundedRectangle(cornerRadius: 16).fill(Pulse.ink.opacity(0.05)))
     }
 
     /// Prototype H3 card: soft teal glow behind the body (homex.css .hxhero). Old look when the own render is missing.
     @ViewBuilder private var heroBackground: some View {
         if ownArt {
             RoundedRectangle(cornerRadius: 26).fill(
-                EllipticalGradient(stops: [.init(color: Color(hex: "173235"), location: 0),
-                                           .init(color: Color(hex: "12161F"), location: 0.55),
-                                           .init(color: Color(hex: "0F1219"), location: 1)],
+                EllipticalGradient(stops: [.init(color: Color.adaptive(dark: "173235", light: "D6F1EE"), location: 0),
+                                           .init(color: Color.adaptive(dark: "12161F", light: "ECF2F4"), location: 0.55),
+                                           .init(color: Color.adaptive(dark: "0F1219", light: "F4F5F8"), location: 1)],
                                    center: UnitPoint(x: 0.5, y: 0.42), startRadiusFraction: 0, endRadiusFraction: 0.6))
         } else {
             RoundedRectangle(cornerRadius: 22).fill(Pulse.surfaceFallback)
@@ -508,7 +508,7 @@ struct HomeMuscleSheet: View {
 
     /// Same thresholds as the body's Bərpa colours.
     private var recoveryColor: Color {
-        guard let p = recovery else { return Color.white.opacity(0.18) }
+        guard let p = recovery else { return Pulse.ink.opacity(0.18) }
         return p >= 90 ? HomeBodyHero.protoGreen : p >= 55 ? HomeBodyHero.protoAmber : HomeBodyHero.protoRed
     }
 
@@ -596,7 +596,7 @@ struct HomeMuscleSheet: View {
                 let x1 = w * CGFloat(high / scaleMax)
                 let mx = min(max(w * CGFloat(sets / scaleMax), 5), w - 5)
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.08))
+                    Capsule().fill(Pulse.ink.opacity(0.08))
                     Rectangle().fill(HomeBodyHero.protoGreen.opacity(0.32))
                         .frame(width: max(0, x1 - x0)).offset(x: x0)
                     Capsule().fill(setsColor).frame(width: 4, height: 18)
@@ -627,7 +627,7 @@ struct HomeMuscleSheet: View {
             }
             GeometryReader { g in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.08))
+                    Capsule().fill(Pulse.ink.opacity(0.08))
                     Capsule().fill(recoveryColor)
                         .frame(width: g.size.width * CGFloat(min(100, max(0, recovery ?? 0)) / 100))
                 }
@@ -659,7 +659,7 @@ struct HomeMuscleSheet: View {
             Label(actionText, systemImage: "checkmark.circle.fill")
                 .font(.pulse(size: 15, weight: .semibold)).foregroundColor(HomeBodyHero.protoGreen)
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .background(Capsule().fill(Color.white.opacity(0.06)))
+                .background(Capsule().fill(Pulse.ink.opacity(0.06)))
         } else {
             Button {
                 Haptics.select()
@@ -673,7 +673,7 @@ struct HomeMuscleSheet: View {
                 .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .padding(.horizontal, 12)
-                .background(Capsule().fill(Color.white.opacity(0.06)))
+                .background(Capsule().fill(Pulse.ink.opacity(0.06)))
                 .overlay(Capsule().stroke(Pulse.aiText.opacity(0.35), lineWidth: 1))
             }
             .buttonStyle(.plain)

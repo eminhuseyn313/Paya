@@ -101,7 +101,7 @@ struct WeeklyVolumeBarsCard: View {
                     ForEach(Array(ws.enumerated()), id: \.element.id) { i, w in
                         VStack(spacing: 4) {
                             RoundedRectangle(cornerRadius: 4)
-                                .fill(i == ws.count - 1 ? Color(hex: "FF7A45") : Color(hex: "2E3A52"))
+                                .fill(i == ws.count - 1 ? Color(hex: "FF7A45") : Pulse.track2)
                                 .frame(height: max(4, 90 * w.kg / top))
                         }
                         .frame(maxWidth: .infinity, maxHeight: 90, alignment: .bottom)

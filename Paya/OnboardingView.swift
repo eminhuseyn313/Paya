@@ -128,7 +128,7 @@ struct OnboardingView: View {
                         .padding(.horizontal, 16)
                         .frame(minHeight: 44)
                         .background(Capsule().fill(Pulse.surfaceFallback))
-                        .overlay(Capsule().stroke(Color.white.opacity(0.14), lineWidth: 1))
+                        .overlay(Capsule().stroke(Pulse.ink.opacity(0.14), lineWidth: 1))
                     }
                 }
                 .padding(.top, 30)
@@ -238,11 +238,11 @@ struct OnboardingView: View {
                 } label: {
                     Text("Continue")
                         .font(.pulse(size: 20, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.ink)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(name.trimmingCharacters(in: .whitespaces).isEmpty
-                            ? Color.white.opacity(0.16)
+                            ? Pulse.ink.opacity(0.16)
                             : Color(hex: "2563EB"))
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
@@ -335,7 +335,7 @@ struct OnboardingView: View {
                     } label: {
                         Text("Continue")
                             .font(.pulse(size: 20, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(Pulse.ink)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 15)
                             .background(goal.color)
@@ -446,7 +446,7 @@ struct OnboardingView: View {
                     } label: {
                         Text("Continue")
                             .font(.pulse(size: 20, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(Pulse.ink)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 15)
                             .background(Color(hex: "2563EB"))
@@ -509,7 +509,7 @@ struct OnboardingView: View {
                 } label: {
                     Text("Continue")
                         .font(.pulse(size: 20, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.ink)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(Color(hex: "2563EB"))
@@ -572,7 +572,7 @@ struct OnboardingView: View {
                 } label: {
                     Text("Continue")
                         .font(.pulse(size: 20, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.ink)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(Color(hex: "059669"))
@@ -635,7 +635,7 @@ struct OnboardingView: View {
                     } label: {
                         Text("Continue")
                             .font(.pulse(size: 20, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(Pulse.ink)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 15)
                             .background(Color(hex: "2563EB"))
@@ -741,7 +741,7 @@ struct OnboardingView: View {
                 } label: {
                     Text("Continue")
                         .font(.pulse(size: 20, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.ink)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(Color(hex: "2563EB"))
@@ -796,7 +796,7 @@ struct OnboardingView: View {
                 } label: {
                     Text("Enable notifications")
                         .font(.pulse(size: 20, weight: .bold))
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.ink)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(Color(hex: "8B5CF6"))

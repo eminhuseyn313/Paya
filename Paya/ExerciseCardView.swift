@@ -728,7 +728,7 @@ struct ExerciseCardView: View {
                 .stroke(
                     state.allSetsCompleted
                         ? Pulse.positive.opacity(0.4)
-                        : Color.white.opacity(0.06),
+                        : Pulse.ink.opacity(0.06),
                     lineWidth: state.allSetsCompleted ? 2 : 0.5
                 )
         )
@@ -1480,7 +1480,7 @@ struct SetRowView: View {
                           onMinus: @escaping () -> Void, onPlus: @escaping () -> Void) -> some View {
         HStack(spacing: 0) {
             stepButton(minus, a11y: minusLabel, action: onMinus)
-            Rectangle().fill(Color.white.opacity(0.08)).frame(width: 1, height: 18)
+            Rectangle().fill(Pulse.ink.opacity(0.08)).frame(width: 1, height: 18)
             stepButton(plus, a11y: plusLabel, action: onPlus)
         }
         .background(sessionColor.opacity(0.10))

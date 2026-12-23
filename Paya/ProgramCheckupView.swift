@@ -516,7 +516,7 @@ struct CheckupTargetBar: View {
             let cw = geo.size.width * CGFloat(current) / mx
             let tx = geo.size.width * CGFloat(target) / mx
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.08)).frame(height: 12)
+                Capsule().fill(Pulse.ink.opacity(0.08)).frame(height: 12)
                 Capsule().fill(tint).frame(width: Swift.max(current > 0 ? 12 : 0, cw), height: 12)
                 RoundedRectangle(cornerRadius: 1.5).fill(Pulse.textPrimary)
                     .frame(width: 3, height: 20)

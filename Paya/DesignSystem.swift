@@ -88,7 +88,7 @@ extension View {
                     .fill(Pulse.surfaceFallback)
                     .overlay(
                         RoundedRectangle(cornerRadius: PayaRadius.card)
-                            .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                            .stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5)
                     )
             )
     }
@@ -102,7 +102,7 @@ extension View {
                     .fill(Pulse.surfaceElevatedFallback)
                     .overlay(
                         RoundedRectangle(cornerRadius: PayaRadius.card)
-                            .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
+                            .stroke(Pulse.ink.opacity(0.08), lineWidth: 0.5)
                     )
             )
             .shadow(color: .black.opacity(0.2), radius: 12, x: 0, y: 4)

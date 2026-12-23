@@ -451,7 +451,7 @@ struct NotesCard: View {
                 .foregroundColor(Pulse.textPrimary)
                 .lineLimit(3...6)
                 .padding(10)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.14), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Pulse.ink.opacity(0.14), lineWidth: 1))
                 .onChange(of: notesText) { _, val in
                     vm.updateNotes(val, context: modelContext)
                 }

@@ -217,8 +217,12 @@ final class CrewService {
             let since = CrewDay.key(Calendar.current.date(byAdding: .day, value: -400, to: .now) ?? .now)
             let daily = ids.isEmpty ? [] : try await api.fetch(table: "crew_daily", type: CrewDailyRow.self,
                                                                 query: "user_id=in.(\(ids))&day=gte.\(since)")
+            // Wave 7 · 1A "All": older history, trained days only (keeps the answer small).
+            let older = ids.isEmpty ? [] : ((try? await api.fetch(table: "crew_daily", type: CrewDailyRow.self,
+                                                                   query: "user_id=in.(\(ids))&day=lt.\(since)&trained=is.true&order=day.desc")) ?? [])
+            let allRows = daily + older
             people = visible.enumerated().map { i, m in
-                let rows = daily.filter { $0.userId == m.userId }
+                let rows = allRows.filter { $0.userId == m.userId }
                 return CrewPerson(id: m.userId, name: m.displayName, isMe: m.userId == uid,
                                   colorHex: m.userId == uid ? Self.colors[0] : Self.colors[(i % (Self.colors.count - 1)) + 1],
                                   days: Dictionary(rows.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a }))

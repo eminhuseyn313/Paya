@@ -71,7 +71,7 @@ struct TrainScoreRing: View {
     var body: some View {
         let tint = Pulse.scoreTint(.recovery, Double(score))
         return ZStack {
-            Circle().stroke(Color.white.opacity(0.08), lineWidth: 5)
+            Circle().stroke(Pulse.ink.opacity(0.08), lineWidth: 5)
             Circle().trim(from: 0, to: Double(score) / 100)
                 .stroke(tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
@@ -185,7 +185,7 @@ struct TrainMuscleSheet: View {
                         Label(front ? Tr.t("Show back") : Tr.t("Show front"), systemImage: "arrow.triangle.2.circlepath")
                             .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                             .padding(.horizontal, 18).frame(minHeight: 44)
-                            .background(Capsule().fill(Color.white.opacity(0.08)))
+                            .background(Capsule().fill(Pulse.ink.opacity(0.08)))
                     }
                     .buttonStyle(.plain)
                     TrainMuscleChips(counts: counts, color: color)

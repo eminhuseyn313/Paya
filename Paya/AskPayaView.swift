@@ -65,7 +65,6 @@ struct AskPayaView: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
         .aiConsentDialog(
             isPresented: $showConsent,
             sendTitle: Tr.t("Send your question to the AI coach?"),

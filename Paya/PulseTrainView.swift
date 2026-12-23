@@ -355,7 +355,7 @@ struct PulseTrainView: View {
                                     .font(.pulse(size: 15, weight: .semibold))
                                     .foregroundColor(vm.isSessionPaused ? Pulse.positive : Pulse.textSecondary)
                                     .frame(width: 44, height: 44)
-                                    .background((vm.isSessionPaused ? Pulse.positive : Color.white).opacity(0.12))
+                                    .background((vm.isSessionPaused ? Pulse.positive : Pulse.ink).opacity(0.12))
                                     .clipShape(Circle())
                             }
                             .accessibilityLabel(vm.isSessionPaused ? "Resume" : "Pause")
@@ -759,7 +759,7 @@ struct PulseTrainView: View {
                         .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.sm))
                         .overlay(
                             RoundedRectangle(cornerRadius: Pulse.Radius.sm)
-                                .stroke(isSelected ? Color.clear : Color.white.opacity(0.06), lineWidth: 0.5)
+                                .stroke(isSelected ? Color.clear : Pulse.ink.opacity(0.06), lineWidth: 0.5)
                         )
                     }
                 }
@@ -797,7 +797,7 @@ struct PulseTrainView: View {
                         Image(systemName: "rotate.3d")
                             .font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                             .frame(width: 44, height: 44)
-                            .background(Circle().fill(Color.white.opacity(0.08)))
+                            .background(Circle().fill(Pulse.ink.opacity(0.08)))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(Tr.t("Muscles today")))
@@ -1307,7 +1307,7 @@ struct VolumeVsLastRow: View {
                 }
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.08))
+                        Capsule().fill(Pulse.ink.opacity(0.08))
                         Capsule().fill(beaten ? Pulse.positive : vm.selectedDayColor)
                             .frame(width: geo.size.width * CGFloat(progress))
                             .animation(.spring(response: 0.4), value: progress)

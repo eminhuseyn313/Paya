@@ -463,7 +463,7 @@ struct APIKeyRow: View {
                             .background(saved
                                 ? Color(hex: "059669")
                                 : (trimmedInput.isEmpty ? Pulse.surfaceFallback : Color(hex: "2563EB")))
-                            .foregroundColor(.white)
+                            .foregroundColor(Pulse.ink)
                             .clipShape(RoundedRectangle(cornerRadius: 10))
                     }
                     .disabled(trimmedInput.isEmpty)
@@ -760,7 +760,7 @@ struct SettingsIcon: View {
                 .frame(width: 28, height: 28)
             Image(systemName: icon)
                 .font(.pulse(.caption))
-                .foregroundColor(.white)
+                .foregroundColor(Pulse.ink)
         }
     }
 }

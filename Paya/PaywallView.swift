@@ -49,7 +49,6 @@ struct PaywallView: View {
                 .padding(.bottom, 32)
             }
             .background(Pulse.canvasFallback)
-            .preferredColorScheme(.dark)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { dismiss() } label: {
@@ -106,7 +105,7 @@ struct PaywallView: View {
                     .frame(width: 64, height: 64)
                 Image(systemName: "star.fill")
                     .font(.pulse(size: 26, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(Pulse.ink)
             }
             .padding(.top, 8)
             .accessibilityHidden(true)
@@ -227,7 +226,7 @@ struct PaywallView: View {
             .background(Pulse.surfaceFallback)
             .overlay(
                 RoundedRectangle(cornerRadius: 14)
-                    .stroke(isSel ? Pulse.positive : Color.white.opacity(0.08), lineWidth: isSel ? 2 : 1)
+                    .stroke(isSel ? Pulse.positive : Pulse.ink.opacity(0.08), lineWidth: isSel ? 2 : 1)
             )
             .clipShape(RoundedRectangle(cornerRadius: 14))
 

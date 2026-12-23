@@ -19,7 +19,7 @@ extension View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .stroke(LinearGradient(colors: [tint.opacity(0.35), Color.white.opacity(0.04)],
+                    .stroke(LinearGradient(colors: [tint.opacity(0.35), Pulse.ink.opacity(0.04)],
                                            startPoint: .top, endPoint: .bottom), lineWidth: 1)
             )
             .shadow(color: tint.opacity(0.10), radius: 16, x: 0, y: 8)
@@ -154,7 +154,7 @@ struct TodayRingsHero: View {
                     Spacer(minLength: 0)
                 }
                 .padding(12)
-                .background(Color.white.opacity(0.05))
+                .background(Pulse.ink.opacity(0.05))
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
         }
@@ -216,7 +216,7 @@ struct PulseVitalTile: View {
                     Spacer(minLength: 0)
                     if let progress {
                         ZStack {
-                            Circle().stroke(Color.white.opacity(0.10), lineWidth: 6)
+                            Circle().stroke(Pulse.ink.opacity(0.10), lineWidth: 6)
                             Circle().trim(from: 0, to: CGFloat(min(max(progress, 0), 1)))
                                 .stroke(tint, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                                 .rotationEffect(.degrees(-90))

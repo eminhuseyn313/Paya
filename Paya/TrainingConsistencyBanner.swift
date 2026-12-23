@@ -55,7 +55,7 @@ struct TrainingConsistencyBanner: View {
                         HStack(spacing: 3) {
                             ForEach(0..<weekDots.count, id: \.self) { i in
                                 Circle()
-                                    .fill(weekDots[i] ? Pulse.positive : Color.white.opacity(0.16))
+                                    .fill(weekDots[i] ? Pulse.positive : Pulse.ink.opacity(0.16))
                                     .frame(width: 8, height: 8)
                             }
                         }

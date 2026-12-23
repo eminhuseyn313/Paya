@@ -593,7 +593,7 @@ struct ExerciseBigCard: View {
                     Spacer()
                     HStack(spacing: 5) {
                         ForEach(0..<urls.count, id: \.self) { i in
-                            Capsule().fill(Color.white.opacity(i == frame % urls.count ? 0.95 : 0.35))
+                            Capsule().fill(Pulse.ink.opacity(i == frame % urls.count ? 0.95 : 0.35))
                                 .frame(width: i == frame % urls.count ? 18 : 6, height: 6)
                         }
                     }

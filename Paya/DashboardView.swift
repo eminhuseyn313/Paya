@@ -187,7 +187,7 @@ struct DashboardView: View {
                         .clipShape(RoundedRectangle(cornerRadius: PayaRadius.card))
                         .overlay(
                             RoundedRectangle(cornerRadius: PayaRadius.card)
-                                .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                                .stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5)
                         )
                     }
                     .buttonStyle(PulsePress())
@@ -469,7 +469,7 @@ struct StatusHeader: View {
                     .clipShape(RoundedRectangle(cornerRadius: PayaRadius.card))
                     .overlay(
                         RoundedRectangle(cornerRadius: PayaRadius.card)
-                            .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                            .stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5)
                     )
 
 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
@@ -576,7 +576,7 @@ struct StatusHeader: View {
                 .frame(width: 44, height: 44)
                 .background(Pulse.surfaceFallback)
                 .clipShape(Circle())
-                .overlay(Circle().stroke(Color.white.opacity(0.06), lineWidth: 0.5))
+                .overlay(Circle().stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5))
         }
         .accessibilityLabel("Settings")
     }
@@ -957,7 +957,7 @@ struct VitalsStrip: View {
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .overlay(
                 RoundedRectangle(cornerRadius: 14)
-                    .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                    .stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5)
             )
 
 .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())

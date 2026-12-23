@@ -168,7 +168,6 @@ struct ActivityMapView: View {
             }
         }
         .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
-        .preferredColorScheme(.dark)
         .onAppear {
             camera = .rect(ActivityMapBuilder.rect(for: detail.track.map(\.coord)))
         }

@@ -125,7 +125,7 @@ struct AdaptiveSetupView: View {
                     .font(.pulse(size: 17, weight: .bold))
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background(Pulse.ai)
-                    .foregroundColor(.white)
+                    .foregroundColor(Pulse.ink)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
             }
         }
@@ -554,7 +554,7 @@ private struct KnowsBar: View {
     var body: some View {
         GeometryReader { g in
             ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.08))
+                Capsule().fill(Pulse.ink.opacity(0.08))
                 Capsule().fill(color).frame(width: g.size.width * max(0, min(1, progress)))
             }
         }

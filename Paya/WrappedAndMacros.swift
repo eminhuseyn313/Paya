@@ -249,7 +249,7 @@ struct MonthWrappedCard: View {
             }()
             ZStack {
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(on ? AnyShapeStyle(fill) : AnyShapeStyle(Color(hex: "1A1F2A")))
+                    .fill(on ? AnyShapeStyle(fill) : AnyShapeStyle(Pulse.track))
                 if isToday {
                     RoundedRectangle(cornerRadius: 7, style: .continuous)
                         .strokeBorder(Pulse.textPrimary, lineWidth: 2)
@@ -344,7 +344,7 @@ struct MacroBalanceCard: View {
                     .font(.pulse(size: 15))
                     .foregroundColor(Pulse.textSecondary)
             }
-            Divider().overlay(Color.white.opacity(0.06))
+            Divider().overlay(Pulse.ink.opacity(0.06))
             Label(Tr.t("Macronutrients"), systemImage: "chart.pie.fill")
                 .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textSecondary)

@@ -335,7 +335,7 @@ struct LoggedMealsCard: View {
                     }
                 }
                 if !supplementMeals.isEmpty {
-                    Divider().overlay(Color.white.opacity(0.06)).padding(.top, 4)
+                    Divider().overlay(Pulse.ink.opacity(0.06)).padding(.top, 4)
                     HStack(spacing: 8) {
                         Image(systemName: "pills.fill").foregroundColor(Pulse.nutrition)
                         Text(verbatim: Tr.f("Supplements · %lld", supplementMeals.count))

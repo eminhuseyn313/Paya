@@ -354,7 +354,7 @@ struct CloudAuthView: View {
                 HStack {
                     if isLoading {
                         ProgressView()
-                            .tint(.white)
+                            .tint(Pulse.ink)
                     }
                     Text(isSignUp ? Tr.t("Create Account") : Tr.t("Sign In"))
                         .font(.pulse(.headline))

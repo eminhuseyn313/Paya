@@ -334,7 +334,7 @@ struct ProgressPhotoThumb: View {
                     .padding(.horizontal, 5)
                     .padding(.vertical, 2)
                     .background(.black.opacity(0.6))
-                    .foregroundColor(.white)
+                    .foregroundColor(Pulse.ink)
                     .clipShape(Capsule())
                     .padding(4)
             }
@@ -477,13 +477,13 @@ struct PhotoCompareView: View {
 
                 // Slider handle
                 Rectangle()
-                    .fill(.white)
+                    .fill(Color.white)
                     .frame(width: 3, height: geo.size.height)
                     .shadow(color: .black.opacity(0.3), radius: 2)
                     .position(x: sliderPosition * geo.size.width, y: geo.size.height / 2)
 
                 Circle()
-                    .fill(.white)
+                    .fill(Color.white)
                     .frame(width: 32, height: 32)
                     .shadow(color: .black.opacity(0.3), radius: 4)
                     .overlay(

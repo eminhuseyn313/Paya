@@ -161,7 +161,7 @@ struct HomeTodayHero: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.05))
+        .background(Pulse.ink.opacity(0.05))
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 

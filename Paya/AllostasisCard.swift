@@ -80,7 +80,7 @@ struct AllostasisCard: View {
                                 .frame(height: 20)
                                 .background(
                                     RoundedRectangle(cornerRadius: 2)
-                                        .fill(Color.white.opacity(0.05))
+                                        .fill(Pulse.ink.opacity(0.05))
                                 )
 
                                 Image(systemName: driver.icon)
@@ -178,7 +178,7 @@ struct AllostasisDetailView: View {
             ZStack {
                 // Score ring
                 Circle()
-                    .stroke(Color.white.opacity(0.06), lineWidth: 8)
+                    .stroke(Pulse.ink.opacity(0.06), lineWidth: 8)
                     .frame(width: 100, height: 100)
                 Circle()
                     .trim(from: 0, to: Double(report.score) / 100)
@@ -247,7 +247,7 @@ struct AllostasisDetailView: View {
                         GeometryReader { geo in
                             ZStack(alignment: .leading) {
                                 RoundedRectangle(cornerRadius: 3)
-                                    .fill(Color.white.opacity(0.06))
+                                    .fill(Pulse.ink.opacity(0.06))
                                 RoundedRectangle(cornerRadius: 3)
                                     .fill(driverColor(driver.score))
                                     .frame(width: max(4, driver.score * geo.size.width))

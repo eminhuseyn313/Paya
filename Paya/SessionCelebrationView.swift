@@ -93,7 +93,7 @@ struct SessionCelebrationView: View {
             topBar
         }
         .safeAreaInset(edge: .bottom) { bottomButtons }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.dark)   // share poster: stays dark in light mode too
         .sheet(isPresented: $showShare) { SessionShareSheet(session: session, data: data) }
         .sheet(isPresented: $showPaywall) { PaywallView() }
         .alert("Get a nudge for your next session?", isPresented: $showNotifPrompt) {
