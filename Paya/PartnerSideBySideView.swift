@@ -47,6 +47,10 @@ struct PartnerSideBySideView: View {
     @State private var startedAt = Date.now
     @State private var finished: PartnerWorkout?
     @State private var savedMine = false
+    @State private var confirmLeave = false
+    /// Your last working set per exercise (lowercased name → kg, reps), so "You" starts at your
+    /// real weight instead of the program's start weight.
+    @State private var lastMine: [String: (kg: Double, reps: Int)] = [:]
 
     private var useLbs: Bool { appState.profile.prefersLbs }
     private var step: Double { useLbs ? WeightUnit.kg(fromLb: 5) : 2.5 }
@@ -64,11 +68,29 @@ struct PartnerSideBySideView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button(finished == nil ? Tr.t("Cancel") : Tr.t("Close")) { dismiss() }
+                    Button(finished == nil ? L.cancel : Tr.t("Close")) {
+                        // Logged sets are only saved by Finish: ask before throwing them away.
+                        if finished == nil && totalSets(me) + totalSets(partner) > 0 { confirmLeave = true } else { dismiss() }
+                    }
                 }
             }
+            .confirmationDialog(L.leaveTitle, isPresented: $confirmLeave, titleVisibility: .visible) {
+                Button(L.leave, role: .destructive) { dismiss() }
+                Button(L.keepGoing, role: .cancel) {}
+            }
         }
-        .onAppear { if exercises.isEmpty { exercises = plan } }
+        .onAppear {
+            if exercises.isEmpty { exercises = plan }
+            if lastMine.isEmpty { loadHistory() }
+        }
+    }
+
+    /// Text added in review (not in BacklogWave1.xcstrings).
+    private enum L {
+        static var cancel: String { DeepL10n.t("Cancel", az: "Ləğv et", tr: "İptal", ru: "Отмена") }
+        static var leaveTitle: String { DeepL10n.t("Leave without saving?", az: "Yadda saxlamadan çıxırsan?", tr: "Kaydetmeden çıkılsın mı?", ru: "Выйти без сохранения?") }
+        static var leave: String { DeepL10n.t("Leave", az: "Çıx", tr: "Çık", ru: "Выйти") }
+        static var keepGoing: String { DeepL10n.t("Keep training", az: "Davam et", tr: "Devam et", ru: "Продолжить") }
     }
 
     // MARK: Setup
@@ -103,7 +125,7 @@ struct PartnerSideBySideView: View {
                 Haptics.success()
                 startedAt = .now
                 started = true
-                prefill()
+                applyDefaults(for: index)
             } label: {
                 Text(W3.t("Start together"))
                     .font(.pulse(size: 17, weight: .bold))
@@ -298,12 +320,25 @@ struct PartnerSideBySideView: View {
 
     // MARK: Logic
 
-    private func prefill() {
-        guard let ex = current else { return }
-        if me.kg == 20 { me.kg = ex.startWeightKg > 0 ? ex.startWeightKg : 20 }
-        if partner.kg == 20 { partner.kg = me.kg }
-        me.reps = ex.repRange.min > 0 ? ex.repRange.min : 10
-        partner.reps = me.reps
+    /// Starting kg / reps when you land on an exercise: what you already logged here wins, then
+    /// your own last working set from history, then the program's start weight.
+    private func applyDefaults(for n: Int) {
+        guard exercises.indices.contains(n) else { return }
+        let ex = exercises[n]
+        if let last = me.sets[n]?.last {
+            me.kg = last.kg; me.reps = last.reps
+        } else if let h = lastMine[ex.name.lowercased()] {
+            me.kg = h.kg; me.reps = h.reps
+        } else {
+            me.kg = ex.startWeightKg > 0 ? ex.startWeightKg : 20
+            me.reps = ex.repRange.min > 0 ? ex.repRange.min : 10
+        }
+        // The partner's history isn't on this phone: start them at your numbers.
+        if let last = partner.sets[n]?.last {
+            partner.kg = last.kg; partner.reps = last.reps
+        } else {
+            partner.kg = me.kg; partner.reps = me.reps
+        }
     }
 
     private func move(_ by: Int) {
@@ -311,11 +346,26 @@ struct PartnerSideBySideView: View {
         guard exercises.indices.contains(n) else { return }
         Haptics.light()
         index = n
-        me.kg = exercises[n].startWeightKg > 0 ? exercises[n].startWeightKg : me.kg
-        partner.kg = me.kg
-        // Last logged weight wins if this exercise already has sets.
-        if let last = me.sets[n]?.last { me.kg = last.kg; me.reps = last.reps }
-        if let last = partner.sets[n]?.last { partner.kg = last.kg; partner.reps = last.reps }
+        applyDefaults(for: n)
+    }
+
+    private func loadHistory() {
+        let pid = ActiveProfile.id
+        var d = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate { $0.profileId == pid && $0.isCompleted == true },
+            sortBy: [SortDescriptor(\.date, order: .reverse)])
+        d.fetchLimit = 60
+        var out: [String: (kg: Double, reps: Int)] = [:]
+        for s in (try? modelContext.fetch(d)) ?? [] {
+            for log in s.exercises {
+                let key = log.exerciseName.lowercased()
+                guard out[key] == nil,
+                      let set = log.sets.filter({ $0.isCompleted && !$0.isWarmUp && $0.weightKg > 0 })
+                        .max(by: { $0.setNumber < $1.setNumber }) else { continue }
+                out[key] = (set.weightKg, set.reps)
+            }
+        }
+        lastMine = out
     }
 
     private func startRest() {
@@ -377,6 +427,8 @@ struct PartnerImportSheet: View {
     let payload: String
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    /// Optional: this sheet is shown from the app root, where AppState may not be in the environment.
+    @Environment(AppState.self) private var appState: AppState?
     @State private var saved = false
 
     private var workout: PartnerWorkout? { W3Payload.decode(PartnerWorkout.self, from: payload) }
@@ -425,16 +477,17 @@ struct PartnerImportSheet: View {
             .background(Pulse.canvasFallback.ignoresSafeArea())
             .navigationTitle(W3.t("Workout together"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarLeading) { Button(Tr.t("Cancel")) { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { Button(saved ? Tr.t("Close") : L.cancel) { dismiss() } } }
         }
     }
 
     private func save(_ w: PartnerWorkout) {
         // Same link opened twice: don't add the workout a second time.
         let key = "partner:\(Int(w.date.timeIntervalSince1970))|\(w.from)"
+        let optionalKey: String? = key        // #Predicate compares String? with String? only
         let pid = ActiveProfile.id
         let dupes = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
-            predicate: #Predicate { $0.externalWorkoutId == key && $0.profileId == pid }))) ?? []
+            predicate: #Predicate { $0.externalWorkoutId == optionalKey && $0.profileId == pid }))) ?? []
         guard dupes.isEmpty else { saved = true; return }
         let library = ExerciseDatabase.shared.exercises
         let s = TrainingSession(sessionType: TrainingDayStore.today(context: modelContext)?.code ?? "A",
@@ -456,7 +509,12 @@ struct PartnerImportSheet: View {
             }
         }
         try? modelContext.save()
+        appState?.dataRefreshTrigger = UUID()
         Haptics.success()
         saved = true
+    }
+
+    private enum L {
+        static var cancel: String { DeepL10n.t("Cancel", az: "Ləğv et", tr: "İptal", ru: "Отмена") }
     }
 }

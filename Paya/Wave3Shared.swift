@@ -161,6 +161,15 @@ struct W3QRCard: View {
                     .padding(12)
                     .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
                     .accessibilityLabel(Text(W3.t("QR code")))
+            } else {
+                // Too much for one QR code (very long plans): the link below still carries everything.
+                Text(verbatim: DeepL10n.t("Too long for a QR code. Send the link.",
+                                          az: "QR kod üçün çox uzundur. Linki göndər.",
+                                          tr: "QR kod için çok uzun. Bağlantıyı gönder.",
+                                          ru: "Слишком длинно для QR-кода. Отправь ссылку."))
+                    .font(.pulse(size: 14, weight: .semibold))
+                    .foregroundColor(Pulse.textSecondary)
+                    .multilineTextAlignment(.center)
             }
             Text(verbatim: caption)
                 .font(.pulse(size: 13))

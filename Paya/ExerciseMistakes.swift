@@ -24,8 +24,12 @@ enum ExerciseMistakes {
     private static func m(_ w: [String], _ f: [String]) -> M { M(wrong: w, fix: f) }
 
     // Most specific match first ("reverse pec deck" before "pec deck", "romanian" before "deadlift").
+    // Keys are specific on purpose: a bare "incline" matched incline curls, a bare "one-arm" matched
+    // one-arm curls and presses, and "reverse fly" fell through to the chest fly mistakes.
     private static let table: [(keys: [String], items: [M])] = [
-        (["reverse pec", "rear delt", "face pull"], [
+        // Names that would otherwise hit a wrong row (shoulder upright rows, forearm wrist curls): no list.
+        (["upright row", "upright barbell row", "upright cable row", "wrist curl"], []),
+        (["reverse pec", "rear delt", "face pull", "reverse fly", "rear fly", "back fly", "reverse machine fly"], [
             m(["Çiyinlər qalxır", "Shoulders shrug up", "Omuzlar kalkıyor", "Плечи поднимаются"],
               ["Çiyinləri aşağı saxla", "Keep shoulders down", "Omuzları aşağıda tut", "Держи плечи опущенными"]),
             m(["Çəki çox ağır", "Weight too heavy", "Ağırlık çok fazla", "Слишком большой вес"],
@@ -53,7 +57,7 @@ enum ExerciseMistakes {
               ["Dik dur", "Stand tall", "Dik dur", "Стой ровно"]),
             m(["Aşağıda dayanmır", "No lockout at the bottom", "Altta kilitlemiyor", "Нет фиксации внизу"],
               ["Aşağıda 1 saniyə sıx", "Squeeze 1 s at the bottom", "Altta 1 sn sık", "Задержись внизу на 1 с"])]),
-        (["shoulder press", "overhead press", "military"], [
+        (["shoulder press", "overhead press", "military", "arnold"], [
             m(["Bel çox əyilir", "Big lower-back arch", "Bel çok çukurlaşıyor", "Сильный прогиб"],
               ["Qarnı və sağrını sıx", "Brace abs and glutes", "Karın ve kalçayı sık", "Напряги пресс и ягодицы"]),
             m(["Dirsəklər çox geridə", "Elbows too far back", "Dirsekler çok geride", "Локти слишком сзади"],
@@ -67,7 +71,7 @@ enum ExerciseMistakes {
               ["Boynu uzun saxla", "Keep your neck long", "Boynu uzun tut", "Держи шею длинной"]),
             m(["Çox yuxarı qaldırır", "Lifting too high", "Çok yükseğe kaldırıyor", "Поднимает слишком высоко"],
               ["Çiyin səviyyəsində dayan", "Stop at shoulder height", "Omuz hizasında dur", "До уровня плеч"])]),
-        (["incline"], [
+        (["incline bench press", "incline press", "incline dumbbell press", "incline chest press", "incline dumbbell bench", "incline barbell press", "incline smith"], [
             m(["Oturacaq çox dikdir", "Bench too upright", "Sehpa çok dik", "Скамья слишком крутая"],
               ["30° bucaq yetər", "30° is enough", "30° yeterli", "Достаточно 30°"]),
             m(["Dirsəklər çox açıq", "Elbows flared wide", "Dirsekler çok açık", "Локти широко"],
@@ -116,7 +120,7 @@ enum ExerciseMistakes {
               ["Çiyinləri aşağı saxla", "Keep shoulders down", "Omuzları aşağıda tut", "Держи плечи опущенными"]),
             m(["Qısa çəkir", "Short pull", "Kısa çekiyor", "Короткая тяга"],
               ["Qarına qədər çək, sıx", "Pull to belly, squeeze", "Karna kadar çek, sık", "Тяни к животу, сожми"])]),
-        (["db row", "dumbbell row", "one-arm"], [
+        (["db row", "dumbbell row", "one-arm row", "one arm row", "single-arm row", "single arm row", "kettlebell row"], [
             m(["Gövdə fırlanır", "Twisting the torso", "Gövde dönüyor", "Скручивает корпус"],
               ["Kürək düz, kalça sabit", "Flat back, hips square", "Sırt düz, kalça sabit", "Спина ровная, таз прямо"]),
             m(["Qolla çəkir", "Curling it up", "Kolla çekiyor", "Тянет бицепсом"],
@@ -130,7 +134,7 @@ enum ExerciseMistakes {
               ["45° qabağa əyil", "Hinge to about 45°", "45° öne eğil", "Наклон около 45°"]),
             m(["Silkələyir", "Jerking the bar", "Barı savuruyor", "Рывками"],
               ["Nəzarətlə çək", "Controlled pull", "Kontrollü çek", "Тяни подконтрольно"])]),
-        (["romanian", "rdl", "stiff"], [
+        (["romanian", " rdl ", "stiff"], [
             m(["Bel yuvarlaqlaşır", "Rounded back", "Sırt yuvarlak", "Круглая спина"],
               ["Kalçanı geri apar", "Push hips back", "Kalçayı geriye it", "Отводи таз назад"]),
             m(["Dizlər çox bükülür", "Too much knee bend", "Dizler çok bükülüyor", "Сильно сгибает колени"],
@@ -238,7 +242,7 @@ enum ExerciseMistakes {
     ]
 
     static func forExercise(_ name: String) -> [ExerciseMistake] {
-        let n = name.lowercased()
+        let n = " " + name.lowercased() + " "      // padded, so " rdl " matches the word, not "hurdle"
         return table.first { row in row.keys.contains { n.contains($0) } }?.items ?? []
     }
 

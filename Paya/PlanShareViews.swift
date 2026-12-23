@@ -14,8 +14,9 @@ struct SharedPlan: Codable {
         var n: String      // name
         var m: String      // muscle group
         var s: Int         // sets
-        var r: Int         // reps (target)
+        var r: Int         // reps (target; top of the range)
         var rest: Int
+        var r0: Int? = nil // bottom of the rep range (added in review; old links without it still read)
     }
     struct Day: Codable {
         var n: String      // day name
@@ -33,10 +34,12 @@ struct SharedPlan: Codable {
             let custom = CustomSessionStore.fetch(code: cfg.code, context: context)?.sortedExercises
             let ex: [Ex]
             if let custom, !custom.isEmpty {
-                ex = custom.map { Ex(id: $0.exerciseId, n: $0.exerciseName, m: $0.muscleGroup, s: $0.sets, r: $0.repMax, rest: $0.restSeconds) }
+                ex = custom.map { Ex(id: $0.exerciseId, n: $0.exerciseName, m: $0.muscleGroup, s: $0.sets, r: $0.repMax, rest: $0.restSeconds,
+                                     r0: $0.repMin < $0.repMax ? $0.repMin : nil) }
             } else {
                 ex = CustomSessionStore.effectiveExercises(forCode: cfg.code, context: context)
-                    .map { Ex(id: $0.id, n: $0.name, m: $0.muscleGroup, s: $0.sets, r: $0.repRange.max, rest: 90) }
+                    .map { Ex(id: $0.id, n: $0.name, m: $0.muscleGroup, s: $0.sets, r: $0.repRange.max, rest: 90,
+                              r0: $0.repRange.min < $0.repRange.max ? $0.repRange.min : nil) }
             }
             return Day(n: cfg.name, f: cfg.focus, ex: ex)
         }
@@ -59,7 +62,7 @@ private struct PlanDayRow: View {
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(kind.color.opacity(0.18)))
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: name).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary).lineLimit(1)
+                Text(verbatim: DayText.name(name)).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary).lineLimit(1)
                 Text(verbatim: kind.title).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
             }
             Spacer()
@@ -121,7 +124,10 @@ struct PlanImportSheet: View {
     let payload: String
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    /// Optional: this sheet is shown from the app root, where AppState may not be in the environment.
+    @Environment(AppState.self) private var appState: AppState?
     @State private var added = false
+    @State private var addedCount = 0
 
     private var plan: SharedPlan? { W3Payload.decode(SharedPlan.self, from: payload) }
 
@@ -154,7 +160,11 @@ struct PlanImportSheet: View {
                         .tint(Pulse.energy)
                         .disabled(p.days.isEmpty)
                         if added {
-                            Text(W3.t("Added as new days. Pick their weekdays in Manage Training Days."))
+                            Text(addedCount > 0 ? W3.t("Added as new days. Pick their weekdays in Manage Training Days.")
+                                 : DeepL10n.t("These days are already in your plan.",
+                                              az: "Bu günlər artıq planındadır.",
+                                              tr: "Bu günler zaten planında.",
+                                              ru: "Эти дни уже есть в твоём плане."))
                                 .font(.pulse(size: 13))
                                 .foregroundColor(Pulse.positive)
                                 .multilineTextAlignment(.center)
@@ -168,24 +178,39 @@ struct PlanImportSheet: View {
             .background(Pulse.canvasFallback.ignoresSafeArea())
             .navigationTitle(W3.t("Copy a plan"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarLeading) { Button(Tr.t("Cancel")) { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(added ? Tr.t("Close") : DeepL10n.t("Cancel", az: "Ləğv et", tr: "İptal", ru: "Отмена")) { dismiss() }
+                }
+            }
         }
     }
 
     /// Adds each shared day as a new, unscheduled day (weekday 0) with its own exercise list.
+    /// Opening the same link twice adds nothing new (days with the same name are skipped).
     private func add(_ p: SharedPlan) {
         let pid = ActiveProfile.id
+        let existingNames = Set(TrainingDayStore.all(context: modelContext).map(\.name))
+        var count = 0
         for d in p.days {
+            let name = String((p.from.isEmpty ? d.n : "\(p.from) · \(d.n)").prefix(40))
+            guard !existingNames.contains(name) else { continue }
             let cfg = TrainingDayStore.addDay(context: modelContext)
-            cfg.name = String((p.from.isEmpty ? d.n : "\(p.from) · \(d.n)").prefix(40))
+            cfg.name = name
             cfg.focus = d.f
+            // A leftover exercise list can still sit under a freed day code (a day deleted earlier).
+            // Don't touch it and don't mix it in: move the new day to a code nobody has used.
+            if CustomSessionStore.fetch(code: cfg.code, context: modelContext) != nil {
+                cfg.code = freeCode()
+            }
             let custom = CustomSession(sessionTypeRaw: cfg.code)
             custom.profileId = pid
             modelContext.insert(custom)
             for (i, e) in d.ex.enumerated() {
+                let top = max(1, e.r)
                 let cse = CustomSessionExercise(
                     exerciseId: e.id, exerciseName: e.n, orderIndex: i,
-                    sets: max(1, e.s), repMin: max(1, e.r), repMax: max(1, e.r),
+                    sets: max(1, e.s), repMin: min(top, max(1, e.r0 ?? top)), repMax: top,
                     restSeconds: e.rest > 0 ? e.rest : 90,
                     muscleGroup: e.m,
                     sourceRaw: CustomSessionExercise.Source.library.rawValue
@@ -193,9 +218,23 @@ struct PlanImportSheet: View {
                 modelContext.insert(cse)
                 cse.session = custom
             }
+            count += 1
         }
         try? modelContext.save()
+        appState?.dataRefreshTrigger = UUID()
         Haptics.success()
+        addedCount = count
         added = true
+    }
+
+    /// A day code used by no day and no saved exercise list of this profile.
+    private func freeCode() -> String {
+        let pid = ActiveProfile.id
+        let lists = (try? modelContext.fetch(FetchDescriptor<CustomSession>(predicate: #Predicate { $0.profileId == pid }))) ?? []
+        let used = Set(TrainingDayStore.all(context: modelContext).map(\.code)).union(lists.map(\.sessionTypeRaw))
+        for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" where !used.contains(String(ch)) { return String(ch) }
+        var n = used.count
+        while used.contains("X\(n)") { n += 1 }
+        return "X\(n)"
     }
 }

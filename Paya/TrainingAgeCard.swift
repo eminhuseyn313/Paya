@@ -18,11 +18,12 @@ struct TrainingAge {
 
     /// Usual monthly strength gain for a lifter at this training age (rule of thumb).
     var expectedGain: String {
+        // Decimal comma and % position follow the app language (Turkish writes %3).
         switch months {
-        case ..<6: return "+3–5%"
-        case ..<12: return "+2–3%"
-        case ..<24: return "+1–2%"
-        default: return "+0,5–1%"
+        case ..<6: return DeepL10n.t("+3–5%", az: "+3–5%", tr: "+%3–5", ru: "+3–5%")
+        case ..<12: return DeepL10n.t("+2–3%", az: "+2–3%", tr: "+%2–3", ru: "+2–3%")
+        case ..<24: return DeepL10n.t("+1–2%", az: "+1–2%", tr: "+%1–2", ru: "+1–2%")
+        default: return DeepL10n.t("+0.5–1%", az: "+0,5–1%", tr: "+%0,5–1", ru: "+0,5–1%")
         }
     }
 
