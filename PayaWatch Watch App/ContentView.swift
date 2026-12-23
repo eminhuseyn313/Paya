@@ -36,6 +36,8 @@ struct ContentView: View {
                         .tag(5)
                     BreathworkView()
                         .tag(6)
+                    HRVCheckView()
+                        .tag(11)
                     QuickCheckInView()
                         .tag(7)
                     IntervalsView()

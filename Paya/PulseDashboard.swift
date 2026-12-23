@@ -152,6 +152,7 @@ struct PulseDashboardView: View {
                         if adaptiveProfile.isLearning(now: .now) { learningPill }
                         // Hero card: Hazırlıq · seriya · Mərhələ, switch, body, legend, signal, five rings.
                         HomeBodyHero(top: AnyView(heroTopRow), footer: AnyView(homeRings))
+                        IllnessWatchCard()
                         primaryAction
                         HomeWeekCard(days: weekDayStatuses, done: weekDoneCount, planned: weekPlannedCount,
                                      weeklyStreak: weeklyStreak, lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true })

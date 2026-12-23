@@ -765,6 +765,7 @@ struct PulseHealthView: View {
 
             // One stress card only (StressCard at the top). The 30-day AllostasisCard was a second,
             // contradicting stress number and is no longer shown.
+            StressByHourCard()
         }
     }
 
@@ -953,6 +954,7 @@ struct PulseHealthView: View {
                 // Sleep debt — accumulated deficit with decay model
                 // (Van Dongen 2003), grounded in NSF 7-9h recommendation
                 SleepDebtCard()
+                SleepTargetCard()
                 }
 
     @ViewBuilder private var movementContent: some View {

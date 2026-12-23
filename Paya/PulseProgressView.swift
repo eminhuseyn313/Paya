@@ -948,6 +948,7 @@ struct PulseProgressView: View {
             CarouselCard { BodyCompositionCard() }
             CarouselCard { BodyRecompCard() }
             CarouselCard { VO2MaxCard() }
+            CarouselCard { FitnessAgeCard() }
             if !bodySignals.isEmpty {
                 CarouselCard { BodySignalsCard(insights: bodySignals) }
             }
