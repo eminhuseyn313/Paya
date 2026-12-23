@@ -87,6 +87,8 @@ enum NoopL10n {
         "Readiness %d": ("Hazırlıq %d", "Hazırlık %d", "Готовность %d"),
         "Readiness": ("Hazırlıq", "Hazırlık", "Готовность"),
         "Target %d–%d": ("Hədəf %d–%d", "Hedef %d–%d", "Цель %d–%d"),
+        "of today's target": ("bu günün hədəfi", "bugünün hedefi", "от цели на сегодня"),
+        "Target %d–100%%": ("Hədəf %d–100%%", "Hedef %%%d–100", "Цель %d–100%%"),
         "Steps": ("Addım", "Adım", "Шаги"),
         "Weight": ("Çəki", "Kilo", "Вес"),
         "Your week": ("Həftən", "Haftan", "Ваша неделя"),

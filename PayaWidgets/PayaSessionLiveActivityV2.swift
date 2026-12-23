@@ -45,7 +45,7 @@ struct PayaSessionLiveActivityV2: Widget {
                 DynamicIslandExpandedRegion(.bottom) {
                     if context.state.restEndDate != nil {
                         VStack(spacing: 6) {
-                            NextSetLine(state: context.state)
+                            NextSetControls(state: context.state)
                             RestButtons(tint: tint)
                         }
                     } else {
@@ -105,7 +105,7 @@ private struct LockSetView: View {
             if let end = state.restEndDate {
                 HStack(spacing: 12) {
                     RestRing(end: end, total: state.restTotalSeconds)
-                    NextSetLine(state: state)
+                    NextSetControls(state: state)
                     Spacer(minLength: 0)
                 }
                 RestButtons(tint: tint)
@@ -143,6 +143,22 @@ private struct NextSetLine: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(LAText.t("Next")).font(.system(size: 12)).foregroundColor(Color.white.opacity(0.7))
             Text(valueText(state)).font(.system(size: 15, weight: .semibold).monospacedDigit()).lineLimit(1)
+        }
+    }
+}
+
+/// During rest: −/+ for the NEXT set (Emin's pick B, Dec 23). The view model already points
+/// the stepper intents at the next set while resting. Falls back to the plain "Next" line
+/// when the exercise has neither weight nor reps to change (e.g. a timed hold).
+private struct NextSetControls: View {
+    let state: PayaSessionActivityAttributes.ContentState
+    var body: some View {
+        let hasWeight = state.weightKg != nil && showsWeight(state)
+        let hasReps = state.reps != nil && state.measurementRaw != "timed"
+        if hasWeight || hasReps {
+            SteppersRow(state: state, compact: true)
+        } else {
+            NextSetLine(state: state)
         }
     }
 }

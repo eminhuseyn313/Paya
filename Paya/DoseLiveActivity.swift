@@ -10,7 +10,7 @@ import WidgetKit
 //  1. Reminder notification at the dose time, time-sensitive, with "I took it" / "In 10 min"
 //     buttons (DoseReminders in DoseStore.swift). Always fires, app open or not.
 //  2. Live Activity started AHEAD of time: whenever Paya is opened or closed and a dose is
-//     due within the next 7.5 hours (iOS keeps a Live Activity for at most 8 hours), the card
+//     due within the next 2 hours (Emin's pick; iOS allows up to 8), the card
 //     appears at once with a countdown; at the dose time iOS redraws it as "due" by itself
 //     (staleDate = dose time). Taking it from the card starts the next one.
 //  3. Lock Screen widget "Next dose" (PayaWidgets/DoseLiveActivityWidget.swift): a timeline
@@ -62,7 +62,7 @@ extension Notification.Name {
 enum DoseLiveActivity {
     /// How far ahead a coming dose may start its Lock Screen card. iOS ends a Live Activity
     /// after 8 hours, so this cannot be longer than that.
-    static let aheadHours: Double = 7.5
+    static let aheadHours: Double = 2   // Emin picked 2 h (Dec 23); was 7.5
 
     private struct Target {
         let slot: DoseSlot
