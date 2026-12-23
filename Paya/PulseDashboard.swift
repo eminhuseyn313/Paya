@@ -267,7 +267,10 @@ struct PulseDashboardView: View {
             }
             .sheet(isPresented: $showMorningBrief) { MorningBriefView() }
             .sheet(isPresented: $showWeeklyReview) { WeeklyReviewView() }
-            .sheet(isPresented: $showTrainingCalendar) { MonthIconCalendarView() }   // backlog wave 3 · 7A; the previous calendar opens from its toolbar
+            .sheet(isPresented: $showTrainingCalendar) {
+                // backlog wave 3 · 7A (Emin hasn't decided yet): flip HomeCalendarChoice.iconCalendar to go back.
+                if HomeCalendarChoice.iconCalendar { MonthIconCalendarView() } else { TrainingCalendarSheet() }
+            }
             .sheet(isPresented: $showWeekSheet) { WeekSheet() }
             .sheet(isPresented: $showWaterSheet) {
                 WaterQuickSheet()
@@ -1393,4 +1396,10 @@ extension PulseDashboardView {
             .presentationDetents([.medium])
         }
     }
+}
+
+/// Which calendar Home's "This week" card opens. true = the new icon calendar (wave 3 · 7A, the previous
+/// calendar is a tap away from its toolbar); false = the previous calendar straight away.
+enum HomeCalendarChoice {
+    static let iconCalendar = true
 }
