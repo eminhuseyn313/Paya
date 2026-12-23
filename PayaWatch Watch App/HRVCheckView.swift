@@ -31,6 +31,9 @@ private enum HRVL {
             "ms": ["az": "ms", "tr": "ms", "ru": "мс"],
             "No reading. Try again": ["az": "Ölçmə alınmadı. Yenidən cəhd et", "tr": "Ölçüm alınamadı. Tekrar dene", "ru": "Нет данных. Повторите"],
             "Finish your workout first": ["az": "Əvvəlcə məşqi bitir", "tr": "Önce antrenmanı bitir", "ru": "Сначала завершите тренировку"],
+            "low": ["az": "aşağı", "tr": "düşük", "ru": "ниже"],
+            "normal": ["az": "normal", "tr": "normal", "ru": "норма"],
+            "high": ["az": "yuxarı", "tr": "yüksek", "ru": "выше"],
         ]
         return row[en]?[lang] ?? en
     }
@@ -39,49 +42,94 @@ private enum HRVL {
 struct HRVCheckView: View {
     @StateObject private var check = HRVCheckSession()
 
+    private let tint = Color(hex: "3DD6C8")
+
+    // Emin's watch pick 10B "Şkala" (Dec 23): the title stays "HRV ölç"; an empty
+    // 1:00 ring to start, a time + bar while measuring, and the result as a number
+    // on a bar against the 14-day normal (±15 %, the same rule as before).
     var body: some View {
-        VStack(spacing: 8) {
-            switch check.phase {
-            case .ready:
-                Image(systemName: "heart.text.square.fill")
-                    .font(.system(size: 30)).foregroundColor(Color(hex: "3DD6C8"))
-                Text(HRVL.t("Check HRV")).font(.headline).multilineTextAlignment(.center)
-                Text(HRVL.t("Sit still · 1 min")).font(.footnote).foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                Button(HRVL.t("Start")) { check.start() }
-                    .tint(Color(hex: "3DD6C8"))
-                    .disabled(WorkoutManager.shared.isActive)
-                if WorkoutManager.shared.isActive {
-                    Text(HRVL.t("Finish your workout first")).font(.footnote).foregroundColor(.secondary)
+        ScrollView {
+            VStack(spacing: 8) {
+                HStack(spacing: 4) {
+                    Image(systemName: "heart.text.square.fill")
+                    Text(HRVL.t("Check HRV"))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
-            case .measuring(let left):
-                ZStack {
-                    Circle().stroke(Color.white.opacity(0.1), lineWidth: 8)
-                    Circle().trim(from: 0, to: CGFloat(60 - left) / 60)
-                        .stroke(Color(hex: "3DD6C8"), style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                    Text("\(left)").font(.system(size: 30, weight: .bold, design: .rounded))
+                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .foregroundColor(tint)
+
+                switch check.phase {
+                case .ready:
+                    ZStack {
+                        Circle().stroke(tint.opacity(0.2), lineWidth: 8)
+                        Text(verbatim: "1:00")
+                            .font(.system(size: 28, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                    }
+                    .frame(width: 88, height: 88)
+                    .accessibilityHidden(true)
+                    Text(HRVL.t("Sit still · 1 min")).font(.footnote).foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                    Button(HRVL.t("Start")) { check.start() }
+                        .buttonStyle(.payaWatch(tint))
+                        .disabled(WorkoutManager.shared.isActive)
+                        .opacity(WorkoutManager.shared.isActive ? 0.4 : 1)
+                    if WorkoutManager.shared.isActive {
+                        Text(HRVL.t("Finish your workout first")).font(.footnote).foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                case .measuring(let left):
+                    Image(systemName: "heart.fill")
+                        .font(.system(size: 24))
+                        .foregroundColor(tint)
+                        .accessibilityHidden(true)
+                    Text(String(format: "%d:%02d", left / 60, left % 60))
+                        .font(.system(size: 36, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                    progressBar(CGFloat(60 - left) / 60)
+                    Text(HRVL.t("Measuring")).font(.footnote).foregroundColor(.secondary)
+                    Button(HRVL.t("Stop"), role: .cancel) { check.cancel() }
+                        .buttonStyle(.payaWatch(Color.white, filled: false))
+                case .result(let r):
+                    resultView(r)
+                    Button(HRVL.t("Again")) { check.reset() }
+                        .buttonStyle(.payaWatch(Color.white, filled: false))
                 }
-                .frame(width: 100, height: 100)
-                Text(HRVL.t("Measuring")).font(.footnote).foregroundColor(.secondary)
-                Button(HRVL.t("Stop"), role: .cancel) { check.cancel() }
-            case .result(let r):
-                resultView(r)
-                Button(HRVL.t("Again")) { check.reset() }
+            }
+            .padding(.horizontal, 6)
+        }
+        .onDisappear { check.cancel() }
+    }
+
+    private func progressBar(_ fraction: CGFloat) -> some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(tint.opacity(0.2))
+                Capsule().fill(tint).frame(width: geo.size.width * max(0, min(1, fraction)))
             }
         }
-        .padding(.horizontal, 6)
-        .onDisappear { check.cancel() }
+        .frame(height: 6)
+        .padding(.horizontal, 8)
+        .accessibilityHidden(true)
     }
 
     @ViewBuilder private func resultView(_ r: HRVCheckSession.Reading) -> some View {
         switch r {
         case .hrv(let ms, let normal):
             Text("HRV").font(.footnote).foregroundColor(.secondary)
-            Text("\(Int(ms.rounded()))").font(.system(size: 40, weight: .bold, design: .rounded))
-                .foregroundColor(Color(hex: "3DD6C8"))
-            Text(compare(ms, normal).map { HRVL.t("ms") + " · " + HRVL.t($0) } ?? HRVL.t("ms")).font(.footnote).foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text("\(Int(ms.rounded()))").font(.system(size: 40, weight: .bold, design: .rounded))
+                    .foregroundColor(tint)
+                Text(HRVL.t("ms")).font(.footnote).foregroundColor(.secondary)
+            }
+            if let c = compare(ms, normal), let n = normal {
+                Label(HRVL.t(c), systemImage: icon(for: c))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(color(for: c))
+                    .multilineTextAlignment(.center)
+                normalScale(ms: ms, normal: n)
+            }
         case .pulse(let bpm):
             Text("\(bpm)").font(.system(size: 40, weight: .bold, design: .rounded))
             Text(HRVL.t("bpm")).font(.footnote).foregroundColor(.secondary)
@@ -92,11 +140,67 @@ struct HRVCheckView: View {
         }
     }
 
+    /// Bar from 60 % to 140 % of the 14-day normal; the middle band is the ±15 % "normal" zone.
+    private func normalScale(ms: Double, normal: Double) -> some View {
+        let lo = normal * 0.6
+        let hi = normal * 1.4
+        let pos = CGFloat(max(0, min(1, (ms - lo) / (hi - lo))))
+        let zoneStart = CGFloat((normal * 0.85 - lo) / (hi - lo))
+        let zoneEnd = CGFloat((normal * 1.15 - lo) / (hi - lo))
+        return VStack(spacing: 2) {
+            GeometryReader { geo in
+                let w = geo.size.width
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.white.opacity(0.12))
+                        .frame(height: 6)
+                    Capsule().fill(tint.opacity(0.45))
+                        .frame(width: w * (zoneEnd - zoneStart), height: 6)
+                        .offset(x: w * zoneStart)
+                    Circle().fill(Color.white)
+                        .frame(width: 12, height: 12)
+                        .overlay(Circle().stroke(tint, lineWidth: 2))
+                        .offset(x: min(max(0, w * pos - 6), w - 12))
+                }
+                .frame(height: 12)
+            }
+            .frame(height: 12)
+            HStack {
+                Text(HRVL.t("low"))
+                Spacer(minLength: 2)
+                Text(HRVL.t("normal"))
+                Spacer(minLength: 2)
+                Text(HRVL.t("high"))
+            }
+            .font(.system(size: 13, weight: .medium))
+            .foregroundColor(.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+        }
+        .padding(.horizontal, 4)
+        .accessibilityHidden(true)
+    }
+
     /// Within ±15 % of the 14-day normal counts as normal. No normal yet: no comparison shown.
     private func compare(_ ms: Double, _ normal: Double?) -> String? {
         guard let n = normal, n > 0 else { return nil }
         let r = ms / n
         return r > 1.15 ? "above your normal" : r < 0.85 ? "below your normal" : "like your normal"
+    }
+
+    private func icon(for comparison: String) -> String {
+        switch comparison {
+        case "above your normal": return "arrow.up.circle.fill"
+        case "below your normal": return "arrow.down.circle.fill"
+        default: return "checkmark.circle.fill"
+        }
+    }
+
+    private func color(for comparison: String) -> Color {
+        switch comparison {
+        case "above your normal": return WatchPulse.positive
+        case "below your normal": return WatchPulse.warning
+        default: return tint
+        }
     }
 }
 

@@ -38,6 +38,9 @@ struct ReadinessGlanceView: View {
     }
 
     // MARK: - Score View
+    // Emin's watch pick 5A "Halqa" (Dec 23): one big ring, the state word under the
+    // number, the first sentence of the advice, then HRV / resting pulse / sleep as
+    // three small tiles in one row.
 
     private func scoreView(_ score: Int) -> some View {
         VStack(spacing: 6) {
@@ -50,36 +53,41 @@ struct ReadinessGlanceView: View {
                 Circle()
                     .fill(WatchPulse.surface)
                 Circle()
-                    .stroke(bandState.color.opacity(0.15), lineWidth: 8)
+                    .stroke(bandState.color.opacity(0.2), lineWidth: 9)
                 Circle()
-                    .trim(from: 0, to: Double(score) / 100.0)
+                    .trim(from: 0, to: Double(max(0, min(100, score))) / 100.0)
                     .stroke(
                         AngularGradient(
-                            colors: [bandState.color.opacity(0.6), bandState.color],
+                            colors: [bandState.color.opacity(0.55), bandState.color],
                             center: .center,
-                            startAngle: .degrees(-90),
-                            endAngle: .degrees(-90 + 360 * Double(score) / 100.0)
+                            startAngle: .degrees(0),
+                            endAngle: .degrees(360 * Double(max(1, min(100, score))) / 100.0)
                         ),
-                        style: StrokeStyle(lineWidth: 8, lineCap: .round)
+                        style: StrokeStyle(lineWidth: 9, lineCap: .round)
                     )
                     .rotationEffect(.degrees(-90))
 
                 VStack(spacing: 0) {
                     Text("\(score)")
-                        .font(.pulse(size: 34, weight: .bold, design: .rounded))
+                        .font(.pulse(size: 36, weight: .bold, design: .rounded))
+                        .monospacedDigit()
                         .foregroundColor(WatchPulse.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     HStack(spacing: 3) {
                         Image(systemName: bandState.icon)
                             .font(.pulse(size: 13, weight: .semibold))
                         Text(bandState.label)
                             .font(.pulse(size: 13, weight: .bold, design: .rounded))
                             .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .minimumScaleFactor(0.7)
                     }
                     .foregroundColor(bandState.textColor)
+                    .padding(.horizontal, 12)
                 }
             }
-            .frame(width: 94, height: 94)
+            .frame(width: 100, height: 100)
+            .accessibilityElement(children: .combine)
 
             if isPhoneScore, let rec = wc.phoneReadinessRecommendation, !rec.isEmpty {
                 Text(rec.components(separatedBy: ".").first ?? rec)
@@ -90,41 +98,53 @@ struct ReadinessGlanceView: View {
                     .padding(.horizontal, 4)
             }
 
-            // Driver metrics
-            VStack(spacing: 6) {
-                if let hrv = hrv {
-                    metricRow(icon: "waveform.path.ecg", label: "HRV", value: String(format: "%.0fms", hrv), color: WatchPulse.recovery)
+            // Driver metrics: three tiles in one row (only the ones we have).
+            if hrv != nil || rhr != nil || sleepHours != nil {
+                HStack(spacing: 4) {
+                    if let hrv = hrv {
+                        metricTile(icon: "waveform.path.ecg", label: "HRV", value: String(format: "%.0f", hrv), unit: String(localized: "ms"), color: WatchPulse.recovery)
+                    }
+                    if let rhr = rhr {
+                        metricTile(icon: "heart.fill", label: "RHR", value: String(format: "%.0f", rhr), unit: String(localized: "bpm"), color: WatchPulse.vitals)
+                    }
+                    if let sleep = sleepHours {
+                        metricTile(icon: "moon.fill", label: String(localized: "Sleep"), value: sleep.formatted(.number.precision(.fractionLength(1))), unit: String(localized: "h"), color: WatchPulse.ai)
+                    }
                 }
-                if let rhr = rhr {
-                    metricRow(icon: "heart.fill", label: "RHR", value: String(format: "%.0fbpm", rhr), color: WatchPulse.vitals)
-                }
-                if let sleep = sleepHours {
-                    metricRow(icon: "moon.fill", label: String(localized: "Sleep"), value: String(format: "%.1fh", sleep), color: WatchPulse.ai)
-                }
+                .padding(.top, 2)
             }
-            .padding(.top, 2)
         }
     }
 
-    private func metricRow(icon: String, label: String, value: String, color: Color) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(.pulse(size: 13))
-                .foregroundColor(color)
-                .frame(width: 18)
-            Text(label)
-                .font(.pulse(size: 13, weight: .medium))
-                .foregroundColor(WatchPulse.textSecondary)
-            Spacer()
+    /// One small tile: coloured icon + name, the number, the unit.
+    private func metricTile(icon: String, label: String, value: String, unit: String, color: Color) -> some View {
+        VStack(spacing: 1) {
+            HStack(spacing: 2) {
+                Image(systemName: icon)
+                Text(label)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .font(.pulse(size: 13, weight: .semibold))
+            .foregroundColor(WatchPulse.text(on: color))
             Text(value)
-                .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                .font(.pulse(size: 18, weight: .bold, design: .rounded))
                 .monospacedDigit()
                 .foregroundColor(WatchPulse.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(unit)
+                .font(.pulse(size: 13, weight: .medium))
+                .foregroundColor(WatchPulse.textTertiary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
+        .padding(.horizontal, 2)
         .background(WatchPulse.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     private var unavailableView: some View {

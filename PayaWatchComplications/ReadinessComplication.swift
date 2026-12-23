@@ -124,14 +124,23 @@ struct ReadinessComplicationView: View {
         }
     }
 
+    // Emin's watch pick 20A "Ölçü halqası" (Dec 23): a closed gauge ring around the
+    // score with the small recovery icon on top of the number.
     private func circular(score: Int) -> some View {
-        Gauge(value: Double(score), in: 0...100) {
+        Gauge(value: Double(max(0, min(100, score))), in: 0...100) {
             Image(systemName: "bolt.heart.fill")
         } currentValueLabel: {
-            Text("\(score)")
-                .font(.system(size: 18, weight: .bold, design: .rounded))
+            VStack(spacing: 0) {
+                Image(systemName: "bolt.heart.fill")
+                    .font(.system(size: 10, weight: .semibold))
+                    .widgetAccentable()
+                Text("\(score)")
+                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+            }
         }
-        .gaugeStyle(.accessoryCircular)
+        .gaugeStyle(.accessoryCircularCapacity)
         .tint(compState(score).color)
     }
 
@@ -147,6 +156,9 @@ struct ReadinessComplicationView: View {
                 Label(st.word, systemImage: st.icon)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(st.color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .widgetAccentable()
             }
             if let line = snapshot.briefing ?? snapshot.sessionLabel {
                 Text(line)
