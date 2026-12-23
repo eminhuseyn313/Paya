@@ -119,7 +119,7 @@ struct CrewHomeCard: View {
                     Text(leadText(mine: mine, theirs: theirs, friend: friend.name))
                         .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     Spacer()
-                    Text(Tr.f(BW.t("%lld days left"), service.daysLeft))
+                    Text(BW.f("%lld days left", service.daysLeft))
                         .font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
                 }
                 dotRow(me, count: mine)
@@ -185,7 +185,7 @@ struct CrewHomeCard: View {
             HStack {
                 Text(BW.t("Crew · this week")).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                 Spacer()
-                Text(Tr.f(BW.t("You are #%lld"), myRank)).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                Text(BW.f("You are #%lld", myRank)).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
             }
             Picker("", selection: $boardMetric) {
                 Text(BW.t("Days")).tag(CrewMetric.days)
@@ -238,7 +238,7 @@ struct CrewHomeCard: View {
         }
         .buttonStyle(.plain)
         .disabled(done)
-        .accessibilityLabel(Tr.f(BW.t("Clap for %@"), p.name))
+        .accessibilityLabel(BW.f("Clap for %@", p.name))
     }
 
     private func avatar(_ p: CrewPerson, size: CGFloat) -> some View {
@@ -258,14 +258,14 @@ struct CrewHomeCard: View {
 
     private func leadText(mine: Int, theirs: Int, friend: String) -> String {
         if mine == theirs { return BW.t("Level") }
-        return mine > theirs ? Tr.f(BW.t("You lead by %lld"), mine - theirs) : Tr.f(BW.t("%@ leads by %lld"), friend, theirs - mine)
+        return mine > theirs ? BW.f("You lead by %lld", mine - theirs) : BW.f("%@ leads by %lld", friend, theirs - mine)
     }
 
     private func lastSessionText(_ p: CrewPerson) -> String {
         guard let last = p.lastSession, let at = last.sessionAt else { return BW.t("No session yet") }
         let name = last.sessionName ?? ""
-        let when = Calendar.current.isDateInToday(at) ? at.formatted(date: .omitted, time: .shortened)
-            : at.formatted(.dateTime.day().month(.abbreviated))
+        let when = Calendar.current.isDateInToday(at) ? at.formatted(.dateTime.hour().minute().locale(BW.locale))
+            : at.formatted(.dateTime.day().month(.abbreviated).locale(BW.locale))
         return name.isEmpty ? when : "\(name) · \(when)"
     }
 }
@@ -332,7 +332,7 @@ struct CrewDetailView: View {
                         stakeRow
                         heatmap(me: me, versus: versus)
                         HStack(spacing: 8) {
-                            smallButton(Tr.f(BW.t("What %@ sees"), versus.name)) { showSharing = true }
+                            smallButton(BW.f("What %@ sees", versus.name)) { showSharing = true }
                             ShareLink(item: shareText(me: me, versus: versus)) {
                                 Text(BW.t("Share")).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.onFill)
                                     .frame(maxWidth: .infinity, minHeight: 46)
@@ -344,7 +344,7 @@ struct CrewDetailView: View {
                             .frame(maxWidth: .infinity).pulseSurface()
                     }
                     if service.people.count < 6 {
-                        smallButton(Tr.f(BW.t("Invite · %lld places left"), 6 - service.people.count)) { showInvite = true }
+                        smallButton(BW.f("Invite · %lld places left", 6 - service.people.count)) { showInvite = true }
                     }
                     Button(role: .destructive) { confirmLeave = true } label: {
                         Text(BW.t("Leave the race")).font(.pulse(size: 14)).frame(maxWidth: .infinity, minHeight: 44)
@@ -393,7 +393,8 @@ struct CrewDetailView: View {
         let rows: [(String, CrewMetric)] = [(BW.t("Training days"), .days), (BW.t("Volume, kg"), .volume), (BW.t("Sets"), .sets), (BW.t("Records"), .records)]
         return VStack(spacing: 10) {
             ForEach(0..<rows.count, id: \.self) { i in
-                let (title, metric) = rows[i]
+                let title = rows[i].0
+                let metric = rows[i].1
                 let a = me.total(metric, over: d), b = versus.total(metric, over: d)
                 let mx = max(a ?? 0, b ?? 0, 1)
                 HStack(spacing: 10) {
@@ -483,7 +484,7 @@ struct CrewDetailView: View {
 
     private func shareText(me: CrewPerson, versus: CrewPerson) -> String {
         let d = service.duelDays
-        return Tr.f(BW.t("Paya race: me %lld days, %@ %lld days. %lld days left."),
+        return BW.f("Paya race: me %lld days, %@ %lld days. %lld days left.",
                     Int(me.total(.days, over: d) ?? 0), versus.name, Int(versus.total(.days, over: d) ?? 0), service.daysLeft)
     }
 }
@@ -673,14 +674,14 @@ struct CrewSharingSheet: View {
                     Text(BW.t("Your crew sees only what is switched on."))
                 }
                 Section {
-                    Button(Tr.f(BW.t("Block %@"), friend.name), role: .destructive) { confirmBlock = true }
-                    Button(reported ? BW.t("Report sent") : Tr.f(BW.t("Report %@"), friend.name)) {
+                    Button(BW.f("Block %@", friend.name), role: .destructive) { confirmBlock = true }
+                    Button(reported ? BW.t("Report sent") : BW.f("Report %@", friend.name)) {
                         Task { await CrewService.shared.report(friend, reason: nil); reported = true }
                     }
                     .disabled(reported)
                 }
             }
-            .navigationTitle(Tr.f(BW.t("What %@ sees"), friend.name))
+            .navigationTitle(BW.f("What %@ sees", friend.name))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -690,7 +691,7 @@ struct CrewSharingSheet: View {
                     }.fontWeight(.semibold)
                 }
             }
-            .confirmationDialog(Tr.f(BW.t("Block %@?"), friend.name), isPresented: $confirmBlock, titleVisibility: .visible) {
+            .confirmationDialog(BW.f("Block %@?", friend.name), isPresented: $confirmBlock, titleVisibility: .visible) {
                 Button(BW.t("Block"), role: .destructive) {
                     Task { await CrewService.shared.block(friend, context: modelContext); dismiss() }
                 }

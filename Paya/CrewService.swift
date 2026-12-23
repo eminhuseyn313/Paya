@@ -15,6 +15,18 @@ struct CrewRow: Codable, Identifiable, Hashable {
     var stake: String?
     var startsOn: String      // yyyy-MM-dd
     var endsOn: String
+
+    enum CodingKeys: String, CodingKey { case id, createdBy, stake, startsOn, endsOn }
+
+    /// stake is always written (null when removed), so taking a stake off really clears it.
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(createdBy, forKey: .createdBy)
+        if let stake { try c.encode(stake, forKey: .stake) } else { try c.encodeNil(forKey: .stake) }
+        try c.encode(startsOn, forKey: .startsOn)
+        try c.encode(endsOn, forKey: .endsOn)
+    }
 }
 
 struct CrewMemberRow: Codable, Hashable {
@@ -164,6 +176,8 @@ final class CrewService {
     var lastError: String? = nil
     var myShareVolume = true
     var myShareSets = true
+    /// My name as saved on my member row (so saving settings or leaving never renames me).
+    private var myDisplayName: String? = nil
 
     var me: CrewPerson? { people.first(where: \.isMe) }
     var isSignedIn: Bool { api.isSignedIn && api.userId != nil }
@@ -177,10 +191,12 @@ final class CrewService {
         do {
             let mine = try await api.fetch(table: "crew_members", type: CrewMemberRow.self,
                                            query: "user_id=eq.\(uid.uuidString)&left_at=is.null&order=joined_at.desc&limit=1")
-            guard let membership = mine.first else { crew = nil; people = []; return }
+            guard let membership = mine.first else { crew = nil; people = []; claps = []; myDisplayName = nil; return }
             myShareVolume = membership.shareVolume
             myShareSets = membership.shareSets
-            try await pushMyDays(context: context)
+            myDisplayName = membership.displayName
+            // Uploading my days must not stop me from seeing the crew (it retries on the next refresh).
+            try? await pushMyDays(context: context)
             crew = try await api.fetch(table: "crews", type: CrewRow.self, query: "id=eq.\(membership.crewId.uuidString)").first
             let members = try await api.fetch(table: "crew_members", type: CrewMemberRow.self,
                                               query: "crew_id=eq.\(membership.crewId.uuidString)&left_at=is.null&order=joined_at.asc")
@@ -238,7 +254,7 @@ final class CrewService {
 
     /// Starts a new crew with me in it and returns a 6-letter invite code.
     func createCrew(myName: String, stake: String?) async throws -> String {
-        guard let uid = api.userId else { throw SyncError.auth("Not signed in") }
+        guard let uid = api.userId else { throw SupabaseClient.SyncError.auth("Not signed in") }
         let id = UUID()
         let start = Calendar.current.startOfDay(for: .now)
         let row = CrewRow(id: id, createdBy: uid, stake: stake, startsOn: CrewDay.key(start),
@@ -250,7 +266,7 @@ final class CrewService {
     }
 
     func newInvite(crewId: UUID) async throws -> String {
-        guard let uid = api.userId else { throw SyncError.auth("Not signed in") }
+        guard let uid = api.userId else { throw SupabaseClient.SyncError.auth("Not signed in") }
         let letters = Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
         let code = String((0..<6).map { _ in letters.randomElement()! })
         try await api.upsert(table: "crew_invites", rows: [CrewInviteRow(code: code, crewId: crewId, createdBy: uid)])
@@ -263,9 +279,16 @@ final class CrewService {
     }
 
     func join(crewId: UUID, code: String, myName: String, context: ModelContext) async throws {
-        guard let uid = api.userId else { throw SyncError.auth("Not signed in") }
+        guard let uid = api.userId else { throw SupabaseClient.SyncError.auth("Not signed in") }
+        // The screens show one crew at a time: after joining a new one, leave the old one,
+        // so my days stop going to a crew I can no longer see.
+        let previous = (crew?.id != crewId) ? myMemberRow(uid: uid) : nil
         try await api.upsert(table: "crew_members", rows: [CrewMemberRow(crewId: crewId, userId: uid, displayName: clean(myName),
                                                                           inviteCode: code.uppercased(), shareVolume: true, shareSets: true, leftAt: nil)])
+        if var old = previous {
+            old.leftAt = .now
+            try? await api.upsert(table: "crew_members", rows: [old])
+        }
         await refresh(context: context)
     }
 
@@ -325,13 +348,15 @@ final class CrewService {
         try? await api.upsert(table: "crew_members", rows: [row])
         crew = nil
         people = []
+        claps = []
+        myDisplayName = nil
     }
 
     // MARK: Helpers
 
     private func myMemberRow(uid: UUID) -> CrewMemberRow? {
         guard let crew else { return nil }
-        return CrewMemberRow(crewId: crew.id, userId: uid, displayName: me?.name ?? "Paya",
+        return CrewMemberRow(crewId: crew.id, userId: uid, displayName: myDisplayName ?? me?.name ?? "Paya",
                              inviteCode: nil, shareVolume: myShareVolume, shareSets: myShareSets, leftAt: nil)
     }
 
@@ -346,10 +371,12 @@ final class CrewService {
         return max(0, Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: .now), to: end).day ?? 0)
     }
 
-    /// Day keys of the current duel, from its start to today.
+    /// Day keys of the current duel, from its start to today (never past its last day,
+    /// so the score counts the same 30 days the dot rows show).
     var duelDays: [String] {
         guard let crew, let s = CrewDay.date(crew.startsOn) else { return CrewDay.lastDays(30) }
-        return CrewDay.range(from: s, to: min(.now, CrewDay.date(crew.endsOn) ?? .now))
+        let lastDay = CrewDay.date(crew.endsOn)?.addingTimeInterval(-1) ?? .now
+        return CrewDay.range(from: s, to: min(.now, lastDay))
     }
 
     /// All day keys of the duel (past and coming), for the dot rows.
