@@ -60,6 +60,8 @@ struct ExercisePageTop: View {
 
             todayCard
             tiles
+            ExerciseMistakesCard(exerciseName: exercise.name, muscleGroup: exercise.muscleGroup,   // backlog wave 3 · 5A
+                                 alternatives: exercise.alternatives) { alt in vm.swapExerciseForToday(exerciseId: exercise.id, to: alt) }
             if history.count >= 2 { chartCard }
             if !history.isEmpty { recordsCard; lastSessions }
         }

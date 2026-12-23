@@ -9,6 +9,11 @@ struct TrainToolsSheet: View {
     let sessionActive: Bool
     let hasUndoTidy: Bool
     let onPick: (Tool) -> Void
+    /// Today's exercises, for the "Train together" tools (backlog wave 3). Empty = none planned.
+    var todayPlan: [ExerciseDefinition] = []
+
+    enum Together: String, Identifiable { case sideBySide, sharedTimer, sharePlan; var id: String { rawValue } }
+    @State private var together: Together?
 
     var body: some View {
         NavigationStack {
@@ -25,10 +30,24 @@ struct TrainToolsSheet: View {
                     row(.customize, "slider.horizontal.3", Tr.t("Customize Exercises"), sub: Tr.t("Swap or edit exercises in your plan"), locked: true)
                     row(.logPast, "clock.arrow.circlepath", Tr.t("Log Past Workout"), sub: Tr.t("Add a workout you forgot to log"), locked: true)
                 }
+                Section(W3.t("Train together")) {   // backlog wave 3 · 1B, 2B, 6A
+                    togetherRow(.sideBySide, "person.2.fill", W3.t("Partner on one phone"), sub: W3.t("Side by side, one rest timer"))
+                        .disabled(sessionActive)
+                        .opacity(sessionActive ? 0.4 : 1)
+                    togetherRow(.sharedTimer, "dot.radiowaves.left.and.right", W3.t("Shared timer"), sub: W3.t("Two phones, one workout"))
+                    togetherRow(.sharePlan, "qrcode", W3.t("Share my plan"), sub: W3.t("Link and QR for a friend"))
+                }
                 Section(Tr.t("Progress")) {
                     row(.journey, "chart.line.uptrend.xyaxis", Tr.t("My journey"), sub: Tr.t("Your progress over time"), locked: false)
                     row(.checkup, "wand.and.stars", Tr.t("Program Check-up"), sub: Tr.t("Is your plan balanced?"), locked: false)
                     row(.roadmap, "map", Tr.t("Gym roadmap"), sub: Tr.t("What to focus on next"), locked: false)
+                }
+            }
+            .fullScreenCover(item: $together) { t in
+                switch t {
+                case .sideBySide: PartnerSideBySideView(plan: todayPlan)
+                case .sharedTimer: DuoTimerView(exerciseNames: todayPlan.map(\.name))
+                case .sharePlan: PlanShareSheet()
                 }
             }
             .navigationTitle(Tr.t("Workout tools"))
@@ -37,6 +56,31 @@ struct TrainToolsSheet: View {
                 ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } }
             }
         }
+    }
+
+    private func togetherRow(_ t: Together, _ icon: String, _ title: String, sub: String) -> some View {
+        Button {
+            Haptics.light()
+            together = t
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: icon)
+                    .font(.pulse(size: 17, weight: .semibold))
+                    .foregroundColor(Pulse.aiText)
+                    .frame(width: 28)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: title).font(.pulse(size: 17)).foregroundColor(Pulse.textPrimary)
+                    Text(verbatim: sub).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.pulse(size: 13, weight: .semibold))
+                    .foregroundColor(Pulse.textTertiary)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func row(_ tool: Tool, _ icon: String, _ title: String, sub: String, locked: Bool) -> some View {

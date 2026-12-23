@@ -21,7 +21,7 @@ private extension Color {
 
 /// My picture for the duel card: latest front progress photo, else the app's render of me.
 @MainActor
-private func myCrewPicture(_ context: ModelContext) -> UIImage? {
+func myCrewPicture(_ context: ModelContext) -> UIImage? {
     let pid = ActiveProfile.id
     let photos = (try? context.fetch(FetchDescriptor<ProgressPhoto>(
         predicate: #Predicate<ProgressPhoto> { $0.profileId == pid },

@@ -267,7 +267,7 @@ struct PulseDashboardView: View {
             }
             .sheet(isPresented: $showMorningBrief) { MorningBriefView() }
             .sheet(isPresented: $showWeeklyReview) { WeeklyReviewView() }
-            .sheet(isPresented: $showTrainingCalendar) { TrainingCalendarSheet() }
+            .sheet(isPresented: $showTrainingCalendar) { MonthIconCalendarView() }   // backlog wave 3 · 7A; the previous calendar opens from its toolbar
             .sheet(isPresented: $showWeekSheet) { WeekSheet() }
             .sheet(isPresented: $showWaterSheet) {
                 WaterQuickSheet()

@@ -763,3 +763,27 @@ Not compiled here (no Swift compiler). DONE means "code written, needs your buil
   - Friends' photos: not shared yet (friend shows as a coloured letter). Proposal for later.
 - Hooks in shared files (one line each): PayaWidgetsBundle (V2), PulseTrainView (.lockScreenSetControls), TrainViewModel (activeExerciseForDisplay internal), BodyMeasuresView (row opens BodyMetricsView), PulseDashboard (CrewHomeCard), PayaApp (invite links).
 - Words: Paya/BacklogWave1.xcstrings (az, en, tr, ru).
+
+## Backlog wave 2: supplements and medicines (Dec 23, Emin liked all 3 mocks; inside Sağlamlıq; 1.0 = supplements + medicines)
+Not compiled here. DONE means "code written, needs your build and screenshot".
+- Today (DosesTodayCard in Sağlamlıq → DosesTodayView) — DONE: ring "2/4", next dose card with Skip / I took it, Add · Refill · History tiles, today's list (supplements and medicines, "as needed" medicines with their own Take), "after workout" doses become due when you finish a workout, protein shakes add their grams to Food, all-done sheet with streak and week row.
+- Item card (DoseItemCardView) — DONE: purpose tag, when (morning, lunch, evening, before/after workout, set times), stock + per dose + unit + refill, medicine course "Day 4 of 7" + finish course, prescriber (optional), protein per dose.
+- Refill calendar (RefillCalendarView) — DONE: run-out and course-end days with icons, page flip between months.
+- Lock Screen + Dynamic Island dose card (DoseLiveActivityWidget, TakeDoseIntent) — DONE: capsule, name, time, DUE tag, Take button, tick after. Shows when Paya is opened after a dose falls due (iOS rule); the workout keeps the island while it runs.
+- Capsule pour after "I took it" (CapsulePourView) — DONE, off with Reduce Motion.
+- Reminders: supplement times and refill reminder 5 days before stock runs out (local notifications). Medicine reminders stay with the existing scheduler.
+- Kept as they were: Medications screen (pharmacy, flare link), Supplements list in Qida, the supplement checklist.
+- New details (times, stock, course...) are saved in a small file on the phone, not in the database, so they are not in cloud backup yet. Proposal for later.
+- Hooks: PulseHealthView (DosesTodayCard after the check-in), PayaWidgetsBundle (DoseLiveActivityWidget).
+
+## Backlog wave 3: train with a friend + calendar (Dec 23, Emin's picks: 1B, 2B, 3B, 4A, 5A, 6A, 7A)
+Not compiled here. DONE means "code written, needs your build and screenshot".
+- 1B Partner on one phone, side by side (PartnerSideBySideView) — DONE: Workout tools → Train together. Two columns (You / partner) on today's exercises, kg and reps steppers, Log per person, one shared rest timer. Finish saves your sets as a normal workout in your account; the partner's sets become a QR + link (paya://partner/import) that their phone opens and adds to their own account (no second profile, Dec 22 rule). Locked while a normal workout is running.
+- 2B Two phones, shared timer (DuoTimerView) — DONE: Workout tools → Train together → Shared timer. Finds the partner's phone nearby (Wi-Fi / Bluetooth, no internet), asks before joining, one rest ring on both phones, both set counts, "I'm ready" ping. It counts sets for the timer only; the workout itself is still logged in the normal workout screen. Info.plist: NSLocalNetworkUsageDescription + NSBonjourServices added.
+- 3B Training age timeline (TrainingAgeCard) — DONE: İrəliləyiş overview, under the habit grid. Months of consistent weeks (weeks with a gym workout), line Start · 3 mo · 6 mo · 1 yr · 2 yr, your picture at today's spot (latest front progress photo, else your render), one line on normal strength gain per month for that age.
+- 4A Fatigue over time (FatigueWeeksCard) — DONE: İrəliləyiş → Load, under "This week". Same front + back body, buttons −3 · −2 · −1 · Now. Colour = that week's sets vs the muscle's own 8-week average (green fresh, amber recovering, red tired).
+- 5A Common mistakes + alternatives (ExerciseMistakesCard) — DONE: exercise page, under Swap / Skip / Library. 3 mistakes with the fix for 30 common exercises (az / en / tr / ru), then the exercise's alternatives tagged Home or Gym; a tap swaps for today with the same swap the Swap tile uses.
+- 6A Copy a friend's plan by link and QR (PlanShareSheet, PlanImportSheet) — DONE: Workout tools → Train together → Share my plan. Days with exercises, sets, reps, rest; weights are not shared. The friend's days are ADDED as new unscheduled days ("Tural · Push"); their own plan is never replaced.
+- 7A Month calendar with icons (MonthIconCalendarView) — DONE: Home's This week card now opens it. Push / pull / legs / full body / cardio / rest icons instead of A / B / C, green tint on done days, dimmed missed days, orange ring on today, page flip between months, tap a day then a workout to review / edit it. The previous calendar is kept: toolbar button "Classic view".
+- Hooks (one line each): PayaApp (.wave3LinkHandler + Wave3Inbox in onOpenURL), PulseProgressView (TrainingAgeCard, FatigueWeeksCard), ExercisePageTop (ExerciseMistakesCard), PulseDashboard (calendar sheet), TrainToolsSheet (Train together section) + PulseTrainView (passes today's exercises), CrewViews (myCrewPicture made internal).
+- Nothing removed, hidden or merged.
