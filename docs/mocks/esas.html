@@ -62,11 +62,184 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .tabs4{background:var(--s1);border-radius:16px;padding:4px;gap:4px}
 .tabs4 button{height:44px;border-radius:12px;background:transparent}
 .tabs4 button.on{background:#F4F5F7;color:#0B0E14}
-.k{text-transform:none!important;letter-spacing:0!important}</style>
+.k{text-transform:none!important;letter-spacing:0!important}
+.hxhero{position:relative;border-radius:26px;padding:14px 14px 16px;background:radial-gradient(120% 70% at 50% 42%,#173235 0%,#12161F 55%,#0F1219 100%);overflow:hidden;display:flex;flex-direction:column;gap:10px}
+.hxtop{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:3}
+.hxstage{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;background:rgba(255,122,69,.16);color:#FF9A6B;font-size:13px;font-weight:750;letter-spacing:.02em}
+.hxseg{display:inline-flex;background:rgba(255,255,255,.07);border-radius:15px;padding:3px;gap:2px}
+.hxseg button{height:26px;padding:0 11px;border-radius:12px;font-size:12.5px;font-weight:650;color:var(--tx2)}
+.hxseg button.on{background:#F4F5F7;color:#0B0E14}
+.hxstage2{position:relative;height:392px;margin:0 -4px}
+.hxlines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.hxbody{position:absolute;left:50%;top:8px;height:346px;aspect-ratio:564/1008;transform:translateX(-50%);z-index:0;border-radius:40px}
+.hxbody svg{width:100%;height:100%}
+.hxplat{position:absolute;left:50%;bottom:22px;width:210px;height:26px;transform:translateX(-50%);border-radius:50%;border:1.5px solid rgba(255,255,255,.12);background:radial-gradient(closest-side,rgba(45,212,191,.16),transparent);z-index:0}
+.hxnode{position:absolute;width:76px;display:flex;flex-direction:column;align-items:center;gap:3px;z-index:2}
+.hxnode.L{left:0}.hxnode.R{right:0}
+.hxr{position:relative;display:inline-flex;flex:none}
+.hxr svg{display:block}
+.hxri{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.hxri b{font-size:17px;font-weight:750}
+.hxnode .hxr{background:#0F131B;border-radius:50%;box-shadow:0 0 0 4px rgba(15,19,27,.6)}
+.hxv{font-size:14px;font-weight:720;line-height:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hxv span{font-size:11px;color:var(--tx2);font-weight:600}
+.hxl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3)}
+.hxunder{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:-6px;position:relative;z-index:3}
+.hxflip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:14px;background:rgba(255,255,255,.07);font-size:12.5px;font-weight:650;color:var(--tx)}
+.hxleg{display:flex;gap:10px;justify-content:center;font-size:11.5px;color:var(--tx2)}
+.hxleg span{display:inline-flex;align-items:center;gap:4px}.hxleg i{width:8px;height:8px;border-radius:4px;display:inline-block}
+.hxprog{display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--tx3)}
+.hxbar{display:block;width:62%;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.hxbar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#FF7A45,#FFB36B)}
+.hxsr{display:flex;align-items:center;gap:14px;padding:14px 14px}
+.hxstreak{display:flex;align-items:center;gap:4px;flex:none}
+.hxstreak b{font-size:46px;line-height:1;font-weight:800;letter-spacing:-1px}
+.hxsl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);line-height:14px;margin-left:4px}
+.hxfl{filter:drop-shadow(0 0 10px rgba(255,122,69,.45));display:inline-flex}
+.hxsr .wd{width:auto}
+.hxchip{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 12px;border-radius:15px;background:rgba(255,255,255,.07);font-size:13px;font-weight:650;color:var(--tx)}
+.hxchip b{font-size:15px}
+.hxring{position:relative;align-self:center;width:300px;max-width:100%;aspect-ratio:1}
+.hxring>.hxr{position:absolute;inset:0;width:100%!important;height:100%!important}
+.hxring>.hxr svg{width:100%;height:100%}
+.hxin{position:absolute;left:50%;top:7%;height:80%;aspect-ratio:564/1008;transform:translateX(-50%)}
+.hxin svg{width:100%;height:100%}
+.hxscore{position:absolute;left:50%;bottom:0;transform:translate(-50%,10%);display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;background:#0F131B;border:1.5px solid;font-size:14px;font-weight:700;white-space:nowrap}
+.hxscore b{font-size:22px}
+.hxE .hxunder{margin-top:8px}
+.hxmini{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+.hxmini button,.hxquest button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.hxF .hxsplit{display:flex;gap:12px;align-items:stretch}
+.hxbodyF{position:relative;width:132px;flex:none;aspect-ratio:564/1008;border-radius:22px;overflow:hidden;background:rgba(0,0,0,.18)}
+.hxbodyF svg{width:100%;height:100%}
+.hxflipm{position:absolute;right:6px;bottom:6px;width:26px;height:26px;border-radius:13px;background:rgba(11,14,20,.7);display:flex;align-items:center;justify-content:center}
+.hxside{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.hxbig{display:flex;align-items:baseline;gap:8px}
+.hxbig b{font-size:56px;line-height:.9;font-weight:800;letter-spacing:-1.5px;background:linear-gradient(180deg,#FFB36B,#FF7A45);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hxk{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+.hxF .hxprog{align-items:flex-start}.hxF .hxbar{width:100%}
+.hxF .hxchip{align-self:flex-start}
+.hxrd{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700}
+.hxF .hxseg{align-self:center}
+.hxquest{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.hxquest .hxv{font-size:12.5px}
+.hxwk{display:flex;flex-direction:column;gap:12px}
+.hxdays{display:flex;justify-content:space-between}
+.hxdays span{display:flex;flex-direction:column;align-items:center;gap:6px;width:36px}
+.hxdays i{width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.hxdays em{width:10px;height:10px;border-radius:5px;background:#2A303C}
+.hxdays em.hxring0{width:24px;height:24px;border-radius:12px;background:none;border:2.5px solid #FF7A45;border-right-color:rgba(255,122,69,.25)}
+.hxdays b{font-size:12px;font-weight:620;color:var(--tx3)}
+.hxdays .today b{color:var(--tx)}
+.hxt{min-height:96px}
+@media (max-width:380px){.hxstage2{height:372px}.hxbody{height:322px}.hxnode{width:70px}.hxring{width:270px}.hxbodyF{width:116px}.hxbig b{font-size:48px}}
+.hxdays2{flex:1;min-width:0}.hxdays2 span{width:auto;flex:1}.hxdays2 i{width:24px;height:24px}.hxdays2 em.hxring0{width:20px;height:20px}
+.hxbody,.hxbodyF{background:none}
+.hxstk{display:flex;align-items:center;gap:4px}.hxstk b{font-size:30px;line-height:1;font-weight:800}
+.hxG .hxtop{align-items:center}
+.hxav span{color:#C4B5FD}
+.hxng{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.hxseg2{align-self:stretch;display:grid;grid-template-columns:1fr 1fr}.hxseg2 button{height:36px;font-size:14px}
+.hxng2{display:grid;grid-template-columns:1fr 1px 1fr;align-items:center}
+.hxng2 i{width:1px;height:44px;background:var(--line)}
+.hxng2 button{display:flex;flex-direction:column;align-items:center;gap:4px}
+.hxng2 b{font-size:32px;font-weight:800;letter-spacing:-.5px}.hxng2 b span{font-size:15px;color:var(--tx2);font-weight:650}
+.avtabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));width:100%}.avtabs button{height:34px;font-size:13px}
+.avcol{display:flex;flex-direction:column;gap:10px}
+.avchips{display:flex;flex-wrap:wrap;gap:8px}.avchips .pill.on{background:#FF7A45;color:#1A0E08}
+.avpr{width:100%;min-height:150px;background:#1E2330;border:0;border-radius:14px;color:#D7DAE0;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;padding:12px;resize:none}
+.avbox{align-self:center;width:170px;aspect-ratio:564/1008;border-radius:18px;background:#1E2330;overflow:hidden}.avbox svg{width:100%;height:100%;display:block}
+.avup{display:flex;flex-direction:column;align-items:center;gap:12px}.avlab{cursor:pointer}
+.avsl{display:flex;flex-direction:column;gap:6px}.avsl input{width:100%;accent-color:#FF7A45}
+svg{flex-shrink:0}
+.close{min-height:44px;min-width:44px;display:flex;align-items:center;justify-content:flex-end}
+.hxtwin{display:grid;grid-template-columns:1fr 1fr;gap:6px;height:300px}
+.hxtwin>button,.hxtwin>svg{height:100%;display:flex;justify-content:center}
+.hxtwin svg{height:100%;width:auto;max-width:100%}
+.hxlds{display:flex;flex-direction:column;gap:10px}
+.hxld{display:grid;grid-template-columns:64px 1fr 30px;align-items:center;gap:10px}
+.hxln{font-size:14px;font-weight:650}
+.hxlb{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
+.hxband{position:absolute;top:0;bottom:0;background:rgba(74,222,128,.16)}
+.hxfill{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.hxld b{font-size:16px;text-align:right}
+.hxrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hx5{grid-template-columns:repeat(5,1fr)}.hx5 .hxv{font-size:12.5px}
+.hxone{position:relative;height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.hxghost{position:absolute;inset:0;display:flex;justify-content:center;opacity:.22;pointer-events:none}
+.hxghost svg{height:100%;width:auto}
+.hxone b{position:relative;font-size:132px;line-height:1;font-weight:800;letter-spacing:-5px;text-shadow:0 8px 40px rgba(0,0,0,.6)}
+.hxw{position:relative;font-size:20px;font-weight:750}
+.hxpills{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hxpl{display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;border-radius:16px;background:rgba(255,255,255,.05)}
+.hxpl .hxv{font-size:15px}
+.hxJ{display:flex;flex-direction:column;gap:10px}
+.hxswr0{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.hxswr0::-webkit-scrollbar{display:none}
+.hxswc{flex:0 0 86%;scroll-snap-align:center}
+.hxsw{height:400px;border-radius:26px;padding:16px;background:radial-gradient(120% 70% at 50% 42%,#173235 0%,#12161F 55%,#0F1219 100%);display:flex;flex-direction:column;gap:14px;justify-content:center}
+.hxsw1{flex-direction:row;align-items:center;gap:8px}
+.hxswb{height:100%;flex:1;display:flex;justify-content:center}.hxswb svg{height:100%;width:auto}
+.hxswr{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:16px;font-weight:700;flex:none}
+.hxg3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 6px}
+.hxg3 button{display:flex;flex-direction:column;align-items:center;gap:4px}
+.hxsw .hxstreak{align-self:center}
+.hxtwin2{height:220px}
+.hxdots{display:flex;justify-content:center;gap:6px}.hxdots i{width:6px;height:6px;border-radius:3px;background:#2A303C}.hxdots i.on{background:#F4F5F7;width:18px}
+.hxbr{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.hxvs{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;height:330px}
+.hxvs>button{position:relative;height:100%;display:flex;justify-content:center}
+.hxvs svg{height:100%;width:auto}
+.hxcap{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+.hxarr{display:flex;justify-content:center}
+.hxgoal{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin-top:6px}
+.hxgoal button{display:flex;align-items:baseline;gap:3px}.hxgoal b{font-size:24px;font-weight:800}.hxgoal span{font-size:12px;color:var(--tx2)}
+.hxgoal .hxbar{width:100%}
+@media (max-width:380px){.hxtwin{height:270px}.hxone b{font-size:112px}.hxsw{height:380px}.hxvs{height:300px}}
+.hx6{grid-template-columns:repeat(3,1fr);row-gap:12px}
+.hxpt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}.hxpl{height:54px}
+.vtabs{overflow-x:auto;scrollbar-width:none}.vtabs::-webkit-scrollbar{display:none}.vtabs button{flex:none;padding:0 12px;white-space:nowrap}
+.hmchips2{display:flex;gap:6px;align-items:center}
+.hmrd{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:750}
+.hmseg{align-self:center;display:grid;grid-template-columns:repeat(3,1fr);min-width:240px}
+.hmseg button{height:30px;font-size:13px}
+.hmtwin{display:grid;grid-template-columns:1fr 1fr;gap:4px;justify-items:center}
+.hmfig{position:relative;height:330px;aspect-ratio:564/1008}
+.hmfig>svg{width:100%;height:100%}
+.hmchip{position:absolute;transform:translate(-50%,-50%);min-width:30px;height:24px;padding:0 7px;border-radius:12px;background:rgba(11,14,20,.82);border:1.5px solid;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.hmcap{display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:11px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin-top:-4px}
+.hmu{color:var(--tx3)}
+.hmbars{display:flex;flex-direction:column;gap:9px}
+.hmbar{display:grid;grid-template-columns:56px 1fr 40px;align-items:center;gap:10px}
+.hmn{font-size:14px;font-weight:650}
+.hmbar b{font-size:16px;text-align:right}
+.hmtip{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border-radius:16px;background:rgba(255,255,255,.06);width:100%}
+.hmtip i{width:10px;height:10px;border-radius:5px;flex:none}
+.hmtip b{font-size:15px;font-weight:700;flex:1;text-align:left}
+.hmtip .n{font-size:14px;color:var(--tx2);font-weight:650}
+.hmlist{display:flex;flex-direction:column;gap:8px}
+.hmrow{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:18px;background:rgba(255,255,255,.04)}
+.hmthumb{width:46px;height:82px;flex:none;border-radius:12px;overflow:hidden;background:rgba(0,0,0,.2)}
+.hmthumb svg{width:100%;height:100%}
+.hmrow .mid{gap:8px}
+.hmv{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:52px}
+.hmv b{font-size:24px;font-weight:800;line-height:1}.hmv span{font-size:12px;font-weight:650}
+.hmone{display:flex;justify-content:center}
+.hmflipz{display:block}
+.hmH3 .hmfig{height:auto;width:min(235px,62vw)}
+.hmsh{display:flex;gap:14px;align-items:center}
+.hmshf{width:96px;height:172px;flex:none}.hmshf svg{width:100%;height:100%}
+.hmshs{display:flex;flex-direction:column;gap:14px}
+.hmshs div{display:flex;flex-direction:column;gap:1px}.hmshs b{font-size:34px;font-weight:800;line-height:1}
+@media (max-width:380px){.hmfig{height:290px}.hmH3 .hmfig{width:min(212px,60vw)}.hmseg{min-width:220px}}
+.hmtwin .hmfig{height:auto;width:min(100%,190px)}
+.hmflipz{display:flex;justify-content:center;width:100%}
+.hmchip::after{content:'';position:absolute;inset:-10px -6px}
+</style>
 </head>
 <body>
 <div id="app">
-<nav class="vtabs" aria-label="Variantlar"><button data-v="A" class="on">A · Hazırlıq</button><button data-v="B">B · Kartlar</button><button data-v="C">C · Gün axını</button></nav>
+<nav class="vtabs" aria-label="Variantlar"><button data-v="A" class="on">A · Hazırlıq</button><button data-v="B">B · Kartlar</button><button data-v="C">C · Gün axını</button><button data-v="D">D · Bədən</button><button data-v="E">E · Halqa</button><button data-v="F">F · Mərhələ</button><button data-v="G">G · Bədən+</button><button data-v="H">H · İstilik</button><button data-v="H1">H1 · Xəritə</button><button data-v="H2">H2 · Siyahı</button><button data-v="H3">H3 · Tək bədən</button><button data-v="I">I · Bir rəqəm</button><button data-v="J">J · Sürüşdür</button><button data-v="K">K · Hədəf</button></nav>
 
 <!-- ================= VARIANT A: readiness hero (Whoop / Oura) ================= -->
 <section class="v on" id="vA">
@@ -190,6 +363,22 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   </section>
 </section>
 
+<section class="v" id="vD"></section>
+<section class="v" id="vE"></section>
+<section class="v" id="vF"></section>
+<section class="v" id="vG"></section>
+<section class="v" id="vH"></section>
+<section class="v" id="vH1"></section>
+<section class="v" id="vH2"></section>
+<section class="v" id="vH3"></section>
+<section class="v" id="vI"></section>
+<section class="v" id="vJ"></section>
+<section class="v" id="vK"></section>
+<template data-hxhead>
+  <div class="r sb"><div><p class="k">Bazar ertəsi, 21 dek</p><p class="t1">Salam, Emin</p></div><div class="av">E</div></div>
+  <div class="r" style="gap:8px"><button class="pill" data-open="coach" style="color:var(--tx)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#A594F9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg> Soruş</button><button class="pill" data-open="learn">Paya öyrənir 5/7</button><span style="flex:1"></span><button class="ib" data-open="bell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg><i class="dot"></i></button><button class="ib" data-toast="Ayarlar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+
+  </template>
 <div class="ov" id="ov"></div>
 <div class="sheet" id="sh"><div class="grab"></div><div class="shh"><span style="width:50px"></span><p class="h" id="shT"></p><button class="close" data-close style="width:50px;text-align:right">Bağla</button></div><div id="shB" style="display:flex;flex-direction:column;gap:12px"></div></div>
 <div class="toast" id="toast"></div>
@@ -261,7 +450,290 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
 document.addEventListener('input',e=>{if(e.target.matches('[data-cinote]')){S.ci.note=e.target.value;return}const a=e.target.closest('[data-act="pain"]');if(a){S.pain=+a.value;const p=document.getElementById(a.dataset.pv);if(p)p.textContent=a.value+'/10';render()}});
 render();
 </script>
-<script>window.__LINKS=[['[data-men]',function(el){return 'men:'+el.dataset.men}],['[data-main]','live'],['[data-open="why"]','kartlar:why'],['[data-open="bərpa"]','kartlar:rec'],['[data-open="flare"]','kartlar:flare'],['[data-open="stress"]','kartlar:stress'],['[data-open="week"]','kartlar:week'],['[data-open="coach"]','men:coach'],['[data-toast="Ayarlar"]','men:settings'],['[data-open="bell"]','men:notif'],['.av','men:hub'],['[data-open="food"]','yemek']];(function(){if(window.parent===window)return;var q=new URLSearchParams(location.search);
+<script>/*homex*//* Paya muscle map · Fokus style (Emin picked C, 21 Dec). Shapes in the 564×1008 render frame. */
+const BM=(()=>{
+const P={F:{pecL:[[165,270],[178,240],[205,222],[248,216],[276,222],[278,255],[275,300],[255,318],[215,322],[186,310]],
+ deltL:[[135,300],[130,268],[140,236],[160,216],[188,210],[176,236],[165,268],[158,300]],
+ bicL:[[128,310],[150,302],[165,318],[166,360],[158,400],[140,408],[124,392],[120,350]],
+ abs:[[248,322],[312,322],[316,380],[314,440],[300,470],[260,470],[246,440],[244,380]],
+ oblL:[[200,330],[240,328],[244,380],[242,450],[220,455],[205,420],[198,375]],
+ quadL:[[188,512],[215,500],[255,504],[276,520],[273,600],[262,690],[245,718],[215,714],[200,690],[186,600]],
+ foreL:[[118,410],[140,410],[132,470],[110,520],[92,515],[100,460]]},
+B:{trap:[[262,165],[302,165],[325,188],[378,198],[345,214],[305,300],[282,340],[259,300],[219,214],[186,198],[239,188]],
+ rdeltL:[[146,250],[148,222],[168,200],[198,202],[206,224],[188,250],[160,266]],
+ triL:[[140,262],[165,252],[186,262],[190,305],[180,355],[160,370],[142,345],[136,300]],
+ upL:[[200,228],[238,218],[250,262],[240,280],[205,272],[195,250]],
+ latL:[[200,282],[248,270],[268,320],[268,400],[250,432],[228,410],[210,360],[200,320]],
+ low:[[262,340],[302,340],[312,410],[300,440],[282,448],[264,440],[252,410]],
+ gluL:[[205,445],[245,428],[278,448],[282,500],[275,535],[245,545],[215,535],[200,500]],
+ hamL:[[203,548],[272,548],[272,620],[262,700],[232,708],[208,688],[198,612]],
+ calfL:[[196,712],[225,702],[258,712],[262,775],[248,822],[220,828],[198,795],[190,752]]}};
+const AX={F:{quadL:568}};
+const mir=(v,k,p)=>{const a=(AX[v]||{})[k]||(v==='F'?560:564);return p.map(q=>[a-q[0],q[1]])};
+const D={pec:['F','pecL',1],delt:['F','deltL',1],bic:['F','bicL',1],abs:['F','abs',0],obl:['F','oblL',1],quad:['F','quadL',1],fore:['F','foreL',1],
+ trap:['B','trap',0],rdelt:['B','rdeltL',1],tri:['B','triL',1],up:['B','upL',1],lat:['B','latL',1],low:['B','low',0],glu:['B','gluL',1],ham:['B','hamL',1],calf:['B','calfL',1]};
+const MAP={'Sinə':['pec'],'Ön deltalar':['delt'],'Yan deltalar':['delt','rdelt'],'Çiyinlər':['delt','rdelt'],'Çiyin':['delt','rdelt'],'Arxa deltalar':['rdelt'],'Arxa delta':['rdelt'],
+ 'Biseps':['bic'],'Triseps':['tri'],'Qollar':['bic','tri','fore'],'Bilək':['fore'],'Kürək':['lat','up'],'Orta kürək':['up','trap'],'Trapes':['trap'],'Bel':['low'],
+ 'Core':['abs','obl'],'Qarın':['abs','obl'],'Omba':['glu'],'Kvadriseps':['quad'],'Arxa bud':['ham'],'Bud arxası':['ham'],'Baldır':['calf'],
+ 'Ayaq':['quad','ham','glu','calf'],'Bütün bədən':['pec','delt','abs','quad','lat','glu','ham','tri','bic','calf']};
+const sm=p=>{const n=p.length;let d=`M${p[0][0]} ${p[0][1]}`;for(let i=0;i<n;i++){const p0=p[(i-1+n)%n],p1=p[i],p2=p[(i+1)%n],p3=p[(i+2)%n];d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0]} ${p2[1]}`}return d+'Z'};
+// items: [[name, level 1|0.5, color?]]
+const ARM={bicL:1,foreL:1,triL:1,deltL:.5,rdeltL:.5};
+function wp(pts,k,w){if(!w)return pts;const ak=(ARM[k]||0)*(w.arm||0);return pts.map(([x,y])=>[282+(x-282)*w.sx+(x<282?ak:-ak),w.y0+(y-w.a0)*w.sy])}
+function shapes(v,items,w){const seen={},out=[];items.forEach(([m,lv,c])=>(MAP[m]||[]).forEach(r=>{const [vv,k,both]=D[r];if(vv!==v)return;if(seen[r]&&seen[r]>=lv)return;seen[r]=lv;const col=c||'#FF6A3D';out.push([sm(wp(P[v][k],k,w)),lv,col]);if(both)out.push([sm(wp(mir(v,k,P[v][k]),k,w)),lv,col])}));return out}
+const has=(v,items)=>shapes(v,items).length>0;
+let uid=0;
+function fig(v,items,o={}){const sh=shapes(v,items,o.warp),img=o.src?o.src:o.cut?(v==='F'?'anat-front-cut.png':'anat-back-cut.png'):(v==='F'?'anat-front-clean.jpg':'anat-back.jpg'),ft=o.fit||{s:1,dx:0,dy:0},IA=`x="${(282-282*ft.s+ft.dx).toFixed(1)}" y="${ft.dy.toFixed(1)}" width="${(564*ft.s).toFixed(1)}" height="${(1008*ft.s).toFixed(1)}" preserveAspectRatio="xMidYMid meet"`,u='bm'+(uid++),bl=o.small?4:6;
+ if(!sh.length&&o.plain)return `<svg viewBox="0 0 564 1008" style="display:block;width:100%;height:100%" role="img" aria-label="${v==='F'?'Ön':'Arxa'}"><image href="${img}" ${IA}/></svg>`;
+ return `<svg viewBox="0 0 564 1008" style="display:block;width:100%;height:100%" role="img" aria-label="${v==='F'?'Ön':'Arxa'} görünüş, işləyən əzələlər"><defs><filter id="${u}b" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${bl}"/></filter><filter id="${u}d"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope=".42"/><feFuncG type="linear" slope=".44"/><feFuncB type="linear" slope=".5"/></feComponentTransfer></filter><mask id="${u}m" maskUnits="userSpaceOnUse" x="0" y="0" width="564" height="1008"><g filter="url(#${u}b)">${sh.map(([d,l])=>`<path d="${d}" fill="#fff" fill-opacity="${l===1?1:.55}"/>`).join('')}</g></mask></defs><image href="${img}" ${IA} filter="url(#${u}d)"/><image href="${img}" ${IA} mask="url(#${u}m)"/><g filter="url(#${u}b)" style="mix-blend-mode:multiply">${sh.map(([d,l,c])=>`<path d="${d}" fill="${c}" fill-opacity="${l===1?.42:.22}"/>`).join('')}</g></svg>`}
+return {fig,has,MAP};})();
+
+/* Home options D/E/F (21 Dec, after Emin's example). Reuse every Home B hook. */
+(function(){
+const TODAY=[['Kvadriseps',1],['Sinə',1],['Kürək',1],['Core',1],['Yan deltalar',1],['Baldır',1],['Omba',.5],['Triseps',.5],['Biseps',.5],['Arxa deltalar',.5],['Ön deltalar',.5]];
+const WEEK=[['Kürək',1,'#F87171'],['Çiyinlər',1,'#F87171'],['Sinə',1,'#4ADE80'],['Core',.5,'#FBBF24'],['Ayaq',.5,'#6B7280']];
+const X={view:'F',mode:'d',steps:9646,stepGoal:10000,done:79,next:100,stage:4,streak:1};
+window.HX=X;
+const fl=(s=18,c='#FF7A45')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${c}" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-4.5-3.5-7-4.5-11-2.5 2.5-2.5 5-2.5 5s-1.5-1.5-1.5-4C8 7.5 5 10.5 5 15a7 7 0 0 0 7 7z"/></svg>`;
+const ICN={dumb:'<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',walk:'<circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M8 12l3-4 4 1 2 3M11 8l-1 5"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11"/>',leaf:'<path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l7-7"/>',flip:'<path d="M4 9h13l-3-3M20 15H7l3 3"/>',chk:'<path d="M5 12l5 5 9-10"/>'};
+const svg=(p,c='currentColor',s=20,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+function arc(v,c,size,w,inner){const r=50-w/2-1,C=2*Math.PI*r,o=C*(1-Math.max(0,Math.min(100,v))/100);return `<span class="hxr" style="width:${size}px;height:${size}px"><svg viewBox="0 0 100 100" width="${size}" height="${size}"><circle cx="50" cy="50" r="${r}" fill="none" stroke="#232935" stroke-width="${w}"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}" transform="rotate(-90 50 50)" style="transition:stroke-dashoffset .5s"/></svg><span class="hxri">${inner}</span></span>`}
+const fmt=n=>String(n).replace('.',',');
+const sp=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+function data(){const r=calc(),z=Z[r.z],w=S.water/2500*100;return {r,z,items:[
+ {k:'rd',v:r.sc,c:z.c,in:`<b class="n">${r.sc}</b>`,val:z.w,vc:z.c,lab:'Hazırlıq',at:'data-open="why"'},
+ {k:'tr',v:S.wk/3*100,c:'#FF7A45',in:svg(ICN.dumb,'#FF7A45',20),val:S.wk?'✓':'Hələ yox',lab:'Məşq',at:'data-go="live"'},
+ {k:'rc',v:rec(),c:'#2DD4BF',in:`<b class="n">${rec()}</b>`,val:'aşağı',lab:'Bərpa',at:'data-open="bərpa"'},
+ {k:'pr',v:S.prot/160*100,c:'#F5B544',in:svg(ICN.food,'#F5B544',19),val:`${S.prot}<span> / 160 q</span>`,lab:'Zülal',at:'data-open="food"'},
+ {k:'wa',v:w,c:'#60A5FA',in:svg(ICN.drop,'#60A5FA',19),val:`${S.water?fmt(+(S.water/1000).toFixed(2)):0}<span> l</span>`,lab:'Su',at:'data-act="water"'},
+ {k:'st',v:X.steps/X.stepGoal*100,c:'#4ADE80',in:svg(ICN.walk,'#4ADE80',19),val:sp(X.steps),lab:'Addım',at:'data-open="steps"'}]}}
+const items=()=>X.mode==='d'?TODAY:WEEK;
+function body(v,o={}){v=v||X.view;const a=X.av&&X.av[v];return typeof BM!=='undefined'?BM.fig(v,items(),Object.assign({cut:true},a&&a.src?{src:a.src,fit:a,warp:a.warp}:{},o)):''}
+const EMIN={F:{src:'emin-front-cut.webp',s:1,dx:0,dy:0,warp:{sx:.95,y0:63,a0:33,sy:.936,arm:18}},B:{src:'emin-back-cut.webp',s:1,dx:0,dy:0,warp:{sx:.95,y0:67,a0:20,sy:.932,arm:18}}};
+try{const v=localStorage.getItem('paya_av');X.av=v===null?JSON.parse(JSON.stringify(EMIN)):JSON.parse(v)}catch(e){X.av=JSON.parse(JSON.stringify(EMIN))}
+const saveAv=()=>{try{localStorage.setItem('paya_av',JSON.stringify(X.av))}catch(e){}};
+const stage=()=>`<button class="hxstage" data-men="path">${fl(14,'#FF9A6B')}<span>Mərhələ ${X.stage}</span></button>`;
+const prog=()=>`<button class="hxprog" data-men="path"><span class="hxbar"><i style="width:${X.done/X.next*100}%"></i></span><span>${X.next-X.done} məşq · ${X.next}-ə</span></button>`;
+const seg=()=>`<div class="hxseg" role="tablist"><button data-hxm="d" class="${X.mode==='d'?'on':''}">Bu gün</button><button data-hxm="w" class="${X.mode==='w'?'on':''}">Həftə</button></div>`;
+const avb=()=>`<button class="hxflip hxav" data-open="avatar" aria-label="Öz bədənin">${svg('<circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M19 3l.7 1.6L21 5l-1.3.5L19 7l-.7-1.5L17 5l1.3-.4z"/>','#C4B5FD',16)}<span>${X.av&&X.av.F&&X.av.F.src?'Mənim':'Öz bədənin'}</span></button>`;
+const flipb=()=>`<button class="hxflip" data-hxflip aria-label="Ön və arxa">${svg(ICN.flip,'#F4F5F7',16)}<span>${X.view==='F'?'Ön':'Arxa'}</span></button>`;
+const legend=()=>X.mode==='w'?`<div class="hxleg"><span><i style="background:#F87171"></i>çox</span><span><i style="background:#FBBF24"></i>yüksək</span><span><i style="background:#4ADE80"></i>yaxşı</span><span><i style="background:#6B7280"></i>az</span></div>`:'';
+/* D · Bədən mərkəzdə */
+const SLOT={L:[['tr',.11],['pr',.40],['rc',.70]],R:[['rd',.14],['wa',.47],['st',.80]]};
+/* Each line points to the body part the number is about. Water has no single body part, so it has no line. */
+const ANCH={F:{tr:[222,268],pr:[143,355],rc:[232,690],rd:[326,286],wa:null,st:[340,800]},B:{tr:[234,350],pr:[163,305],rc:[237,700],rd:[270,300],wa:null,st:[338,765]}};
+function heroD(d,g){const by={};d.items.forEach(i=>by[i.k]=i);
+ const nd=(side,[k,y])=>{const i=by[k];return `<button class="hxnode ${side}" style="top:calc(${(y*100).toFixed(1)}% - 30px)" ${i.at}>${arc(i.v,i.c,56,9,i.in)}<span class="hxv" ${i.vc?`style="color:${i.vc}"`:''}>${i.val}</span><span class="hxl">${i.lab}</span></button>`};
+ return `<section class="hxhero hxD${g?' hxG':''}"><div class="hxtop">${g?`<button class="hxstk" data-open="week"><span class="hxfl">${fl(30)}</span><b class="n">${X.streak}</b><span class="hxsl">həftə</span></button>`:seg()}${stage()}</div>
+ <div class="hxstage2"><svg class="hxlines" data-hxlines></svg><button class="hxbody" data-hxflip aria-label="Bədən, toxun: ön və arxa">${body()}</button>${SLOT.L.map(s=>nd('L',s)).join('')}${SLOT.R.map(s=>nd('R',s)).join('')}<div class="hxplat"></div></div>
+ <div class="hxunder">${g?seg():''}${flipb()}${avb()}${legend()}</div>${prog()}</section>`}
+function lines(){document.querySelectorAll('[data-hxlines]').forEach(sv=>{const box=sv.parentElement,W=box.clientWidth,H=box.clientHeight,b=box.querySelector('.hxbody').getBoundingClientRect(),bx=box.getBoundingClientRect();if(!W)return;const s=b.height/1008,ox=b.left-bx.left,oy=b.top-bx.top;let h='';
+ ['L','R'].forEach(side=>SLOT[side].forEach(([k,y])=>{let p=ANCH[X.view][k];if(!p)return;const aw=X.av&&X.av[X.view]&&X.av[X.view].warp;if(aw){const ak=k==='pr'?aw.arm:0;p=[282+(p[0]-282)*aw.sx+(p[0]<282?ak:-ak),aw.y0+(p[1]-aw.a0)*aw.sy]}const px=p[0];const tx=ox+px*s,ty=oy+p[1]*s,ny=y*H,nx=side==='L'?64:W-64;h+=`<path d="M${nx} ${ny} L${(nx+tx)/2} ${ny} L${tx} ${ty}" fill="none" stroke="rgba(160,190,255,.28)" stroke-width="1.2"/><circle cx="${tx}" cy="${ty}" r="4" fill="#0B0E14" stroke="rgba(160,190,255,.7)" stroke-width="1.5"/>`}));
+ sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=h})}
+function streak(){return `<button class="hxstreak" data-open="week"><span class="hxfl">${fl(46)}</span><b class="n">${X.streak}</b><span class="hxsl">həftə<br>ardıcıl</span></button>`}
+/* E · Halqa */
+function heroE(d){const z=d.z;return `<section class="hxhero hxE"><div class="hxtop"><button class="hxchip" data-open="week">${fl(15)}<b class="n">${X.streak}</b> həftə</button>${stage()}</div>
+ <button class="hxring" data-open="why" aria-label="Hazırlıq ${d.r.sc}">${arc(d.r.sc,z.c,300,4.2,'')}<span class="hxin" data-hxflip2>${body()}</span><span class="hxscore" style="border-color:${z.c}55"><b class="n" style="color:${z.c}">${d.r.sc}</b><span style="color:${z.c}">${z.w}</span></span></button>
+ <div class="hxunder">${seg()}${flipb()}${avb()}</div>${legend()}
+ <div class="hxmini">${d.items.filter(i=>['rc','pr','wa','st'].includes(i.k)).map(i=>`<button ${i.at}>${arc(i.v,i.c,58,10,i.in)}<span class="hxv">${i.val}</span><span class="hxl">${i.lab}</span></button>`).join('')}</div>${prog()}</section>`}
+/* F · Mərhələ */
+function heroF(d){const z=d.z;return `<section class="hxhero hxF"><div class="hxsplit"><button class="hxbodyF" data-hxflip aria-label="Bədən, toxun: ön və arxa">${body()}<span class="hxflipm">${svg(ICN.flip,'#F4F5F7',13)}</span></button>
+ <div class="hxside"><button class="hxbig" data-men="path"><span class="hxk">Mərhələ</span><b class="n">${X.stage}</b></button>${prog()}
+ <button class="hxchip" data-open="week">${fl(15)}<b class="n">${X.streak}</b> həftə ardıcıl</button>
+ <button class="hxrd" data-open="why">${arc(d.r.sc,z.c,46,10,`<b class="n" style="font-size:14px">${d.r.sc}</b>`)}<span style="color:${z.c}">${z.w}</span></button></div></div>
+ <div class="hxunder">${seg()}${avb()}</div>${legend()}
+ <div class="hxquest">${d.items.filter(i=>i.k!=='rd').map(i=>{const ok=i.v>=100;return `<button ${i.at}>${arc(i.v,i.c,54,10,ok?svg(ICN.chk,i.c,20,3):i.in)}<span class="hxv">${i.val}</span><span class="hxl">${i.lab}</span></button>`}).join('')}</div></section>`}
+function weekFl(){const d=['B.e','Ç.a','Ç','C.a','C','Ş','B'];return `<button class="card hxwk" data-open="week"><div class="r sb"><p class="h">Bu həftə <span class="n" style="color:var(--tx2)">${S.wk}/3</span></p><span class="s">son məşq 4 gün öncə</span></div><div class="hxdays">${d.map((x,i)=>`<span class="${i===0?'today':''}"><i>${i===0&&S.wk?fl(22):i===0?'<em class="hxring0"></em>':'<em></em>'}</i><b>${x}</b></span>`).join('')}</div></button>`}
+function rest(){return `<div class="g2">
+ <button class="tile hxt" data-open="weight"><span class="s">Çəki</span><p class="big"><span data-wt>${fmt(S.wt.toFixed(1))}</span><span class="s" style="font-size:15px"> kq</span></p></button>
+ <button class="tile hxt" data-open="record"><span class="s">Rekord</span><p class="big" style="color:#F5B544">+23 kq</p><span class="s">Face Pulls</span></button>
+ <button class="tile hxt" data-open="flare"><span class="s">Alovlanma</span><p class="h" data-flarelong></p><span class="s" data-painshort></span></button>
+ <button class="tile hxt" data-open="stress"><span class="s">Stress</span><p class="big">Adi</p><span class="s">ilkin · 5/7</span></button></div>
+ <div class="g4" data-quick></div>
+ <section class="card" style="padding:4px 16px"><button class="row" data-open="coach"><span class="ic">${svg('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>','#A594F9')}</span><span class="mid"><span class="h">Virtual məşqçi</span></span><span class="chev">›</span></button><div class="dv"></div>
+ <button class="row" data-open="eod"><span class="ic">${svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>','#A594F9')}</span><span class="mid"><span class="h">Günün sonu</span></span><span class="s">21:00</span><span class="chev">›</span></button><div class="dv"></div>
+ <button class="row" data-open="whythese"><span class="ic">${svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>','#9AA1AE')}</span><span class="mid"><span class="h">Niyə bunlar</span></span><span class="chev">›</span></button><div class="dv"></div>
+ <button class="row" data-open="more"><span class="ic">${svg('<path d="M12 5v14M5 12h14"/>')}</span><span class="mid"><span class="h">Daha çox</span></span><span class="chev">›</span></button></section>`}
+function nowGoal(){const g=X.ng==='g';const a=g?[['78','kq','Hədəf çəki','weight'],['100','məşq','Növbəti mərhələ','path']]:[[fmt(S.wt.toFixed(1)),'kq','Çəki','weight'],[String(X.done),'məşq','Cəmi məşq','path']];
+ return `<section class="card hxng"><div class="hxseg hxseg2"><button data-hxng="n" class="${g?'':'on'}">İndi</button><button data-hxng="g" class="${g?'on':''}">Hədəf</button></div><div class="hxng2">${a.map(x=>`<button ${x[3]==='path'?'data-men="path"':'data-open="weight"'}><b class="n">${x[0]}<span> ${x[1]}</span></b><span class="hxl">${x[2]}</span></button>`).join('<i></i>')}</div></section>`}
+function rx(){const d=data(),H=document.querySelector('[data-hxhead]');if(!H)return;const head=H.innerHTML;
+ const put=(id,hero,mid)=>{const el=document.getElementById(id);if(!el)return;const y=scrollY;el.innerHTML=head+hero+mid+rest();};
+ put('vD',heroD(d),`<button class="btn" data-main></button>${streakRow()}`);
+ put('vE',heroE(d),`<button class="btn" data-main></button>${weekFl()}`);
+ put('vF',heroF(d),`<button class="btn" data-main></button>${weekFl()}`);
+ X.extra&&X.extra(d);X.extra2&&X.extra2(d);
+ put('vG',heroD(d,1),`<button class="btn" data-main></button>${weekFl()}${nowGoal()}`);
+ baseFill();requestAnimationFrame(lines);if(window.ResizeObserver){if(!X.ro)X.ro=new ResizeObserver(()=>lines());document.querySelectorAll('.hxstage2').forEach(e=>X.ro.observe(e))}}
+function streakRow(){const d=['B.e','Ç.a','Ç','C.a','C','Ş','B'];return `<section class="card hxsr">${streak()}<button class="hxdays hxdays2" data-open="week">${d.map((x,i)=>`<span class="${i===0?'today':''}"><i>${i===0&&S.wk?fl(20):i===0?'<em class="hxring0"></em>':'<em></em>'}</i><b>${x}</b></span>`).join('')}</button></section>`}
+let busy=false;function baseFill(){if(busy)return;busy=true;try{_render()}finally{busy=false}}
+const _render=render;render=function(){_render();rx()};
+document.addEventListener('click',e=>{const ng=e.target.closest('[data-hxng]');if(ng){X.ng=ng.dataset.hxng;rx();return}
+ const m=e.target.closest('[data-hxm]');if(m){X.mode=m.dataset.hxm;rx();return}
+ const f=e.target.closest('[data-hxflip]');if(f){X.view=X.view==='F'?'B':'F';rx();return}
+ const g=e.target.closest('[data-go]');if(g&&window.parent===window){toast(g.dataset.go==='live'?'Məşq başladı':'Açılır');return}
+ const n=e.target.closest('[data-men]');if(n&&window.parent===window&&n.closest('.v')){toast('Mənim yolum açılır')}});
+addEventListener('resize',()=>requestAnimationFrame(lines));
+SH.steps=()=>['Addım',`<div class="card" style="display:flex;flex-direction:column;align-items:center;gap:8px">${arc(X.steps/X.stepGoal*100,'#4ADE80',130,9,`<b class="n" style="font-size:26px">${Math.round(X.steps/X.stepGoal*100)}%</b>`)}<p class="big" style="font-size:28px">${sp(X.steps)}</p><p class="s">Hədəf ${sp(X.stepGoal)}</p></div>
+ <div class="card"><div style="display:flex;align-items:flex-end;justify-content:space-between;height:90px;gap:8px">${[7420,11200,6100,9800,12500,8300,X.steps].map((v,i)=>`<span style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><i style="display:block;width:100%;border-radius:6px;height:${Math.round(v/12500*70)}px;background:${v>=X.stepGoal?'#4ADE80':'#2E3A33'}"></i><b class="s" style="font-size:11px">${['Ç.a','Ç','C.a','C','Ş','B','B.e'][i]}</b></span>`).join('')}</div></div>
+ <button class="btn" data-close>Bağla</button>`];/* More Home alternatives (21 Dec 21:24): H İstilik, I Bir rəqəm, J Sürüşdür, K İndi → Hədəf. */
+const LOAD=[['Sinə',16,10,20],['Kürək',21,10,20],['Çiyin',17,8,16],['Ayaq',6,10,20]];
+const GOALM=[['Ayaq',1,'#4ADE80'],['Kürək',1,'#4ADE80'],['Omba',.5,'#4ADE80']];
+function figWith(v,its,side){const a=X.av&&X.av[side||v];return typeof BM!=='undefined'?BM.fig(v,its,Object.assign({cut:true},a&&a.src?{src:a.src,fit:a,warp:a.warp}:{})):''}
+const minis=(d,keys,sz=50,w=10)=>d.items.filter(i=>keys.includes(i.k)).map(i=>`<button ${i.at}>${arc(i.v,i.c,sz,w,i.in)}<span class="hxv">${i.val}</span><span class="hxl">${i.lab}</span></button>`).join('');
+const topRow=()=>`<div class="hxtop"><button class="hxchip" data-open="week">${fl(15)}<b class="n">${X.streak}</b> həftə</button>${stage()}</div>`;
+/* H · İstilik */
+function heroH(d){const z=d.z;const lv=([n,v,lo,hi])=>{const c=v>hi?'#F87171':v<lo?'#6B7280':'#4ADE80';const w=Math.min(100,v/24*100);return `<button class="hxld" data-men="path"><span class="hxln">${n}</span><span class="hxlb"><i class="hxband" style="left:${lo/24*100}%;width:${(hi-lo)/24*100}%"></i><i class="hxfill" style="width:${w}%;background:${c}"></i></span><b class="n" style="color:${c}">${v}</b></button>`};
+ return `<section class="hxhero hxH">${topRow()}
+ <div class="hxtwin"><button data-open="week" aria-label="Həftənin yükü, ön">${figWith('F',WEEK)}</button><button data-open="week" aria-label="Həftənin yükü, arxa">${figWith('B',WEEK)}</button></div>
+ <div class="hxleg"><span><i style="background:#F87171"></i>çox</span><span><i style="background:#4ADE80"></i>yaxşı</span><span><i style="background:#6B7280"></i>az</span></div>
+ <div class="hxlds">${LOAD.map(lv).join('')}<p class="hxl" style="text-align:right">set / həftə</p></div>
+ <div class="hxrow"><button class="hxrd" data-open="why">${arc(d.r.sc,z.c,46,10,`<b class="n" style="font-size:14px">${d.r.sc}</b>`)}<span style="color:${z.c}">${z.w}</span></button>${avb()}</div>
+ <div class="hxmini hx5">${minis(d,['tr','rc','pr','wa','st'],48,10)}</div></section>`}
+/* I · Bir rəqəm */
+function heroI(d){const z=d.z;return `<section class="hxhero hxI">${topRow()}
+ <button class="hxone" data-open="why"><span class="hxghost">${figWith('F',items())}</span><b class="n" style="color:${z.c}">${d.r.sc}</b><span class="hxw" style="color:${z.c}">${z.w}</span></button>
+ <div class="hxpills">${d.items.filter(i=>i.k!=='rd').map(i=>`<button class="hxpl" ${i.at}>${arc(i.v,i.c,26,14,'')}<span class="hxpt"><span class="hxv">${i.val}</span><span class="hxl">${i.lab}</span></span></button>`).join('')}</div>
+ <div class="hxunder">${avb()}</div></section>`}
+/* J · Sürüşdür */
+function heroJ(d){const z=d.z;const ng=[[fmt(S.wt.toFixed(1)),'kq','İndi'],['78','kq','Hədəf']];
+ const cards=[
+ `<div class="hxsw hxsw1"><div class="hxswb" data-hxflip>${body()}</div><button class="hxswr" data-open="why">${arc(d.r.sc,z.c,92,8,`<b class="n" style="font-size:30px">${d.r.sc}</b>`)}<span style="color:${z.c}">${z.w}</span><span class="hxl">Hazırlıq</span></button></div>`,
+ `<div class="hxsw"><p class="hxk">Bu gün</p><div class="hxg3">${minis(d,['tr','rc','pr','wa','st'],60,10)}</div></div>`,
+ `<div class="hxsw"><p class="hxk">Ardıcıllıq</p>${streak()}<div class="hxdays">${['B.e','Ç.a','Ç','C.a','C','Ş','B'].map((x,i)=>`<span class="${i?'':'today'}"><i>${i===0?'<em class="hxring0"></em>':'<em></em>'}</i><b>${x}</b></span>`).join('')}</div>${prog()}</div>`,
+ `<div class="hxsw"><p class="hxk">Bədən</p><div class="hxng2">${ng.map(x=>`<button data-open="weight"><b class="n">${x[0]}<span> ${x[1]}</span></b><span class="hxl">${x[2]}</span></button>`).join('<i></i>')}</div><div class="hxtwin hxtwin2">${figWith('F',items())}${figWith('F',GOALM,X.av&&X.av.H?'H':'F')}</div></div>`];
+ return `<section class="hxJ"><div class="hxswr0" data-hxsw>${cards.map(c=>`<div class="hxswc">${c}</div>`).join('')}</div><div class="hxdots">${cards.map((c,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><div class="hxunder">${avb()}</div></section>`}
+/* K · İndi → Hədəf */
+function heroK(d){const p=Math.round((82-S.wt+0.0001)/(82-78)*100);const pc=Math.max(0,Math.min(100,p));
+ return `<section class="hxhero hxK">${topRow()}
+ <div class="hxvs"><button data-hxflip aria-label="İndi">${figWith(X.view,items())}<span class="hxcap">İndi</span></button><span class="hxarr">${svg('<path d="M5 12h14M13 6l6 6-6 6"/>','#FF9A6B',22)}</span><button data-open="avatar" aria-label="Hədəf bədən">${figWith(X.view,GOALM,X.av&&X.av.H?'H':X.view)}<span class="hxcap" style="color:#4ADE80">Hədəf</span></button></div>
+ <div class="hxgoal"><button data-open="weight"><b class="n">${fmt(S.wt.toFixed(1))}</b><span>kq</span></button><span class="hxbar"><i style="width:${pc}%"></i></span><button data-open="weight"><b class="n" style="color:#4ADE80">78</b><span>kq</span></button></div>
+ <div class="hxunder">${seg()}${flipb()}${avb()}</div>${legend()}
+ <div class="hxmini hx6">${minis(d,['rd','tr','rc','pr','wa','st'],48,10)}</div></section>`}
+X.extra=d=>{const put=(id,hero,mid)=>{const el=document.getElementById(id);if(!el)return;el.innerHTML=document.querySelector('[data-hxhead]').innerHTML+hero+mid+rest()};
+ put('vH',heroH(d),`<button class="btn" data-main></button>${weekFl()}`);
+ put('vI',heroI(d),`<button class="btn" data-main></button>${streakRow()}`);
+ put('vJ',heroJ(d),`<button class="btn" data-main></button><button class="card hxbr" data-open="bərpa">${arc(rec(),'#2DD4BF',40,10,`<b class="n" style="font-size:13px">${rec()}</b>`)}<span class="h">Bərpa</span><span class="s" style="margin-left:auto">aşağı</span><span class="chev">›</span></button>`);
+ put('vK',heroK(d),`<button class="btn" data-main></button>${weekFl()}${nowGoal()}`)};
+document.addEventListener('scroll',e=>{const r=e.target;if(!r.matches||!r.matches('[data-hxsw]'))return;const i=Math.round(r.scrollLeft/(r.firstElementChild.offsetWidth+12));r.parentElement.querySelectorAll('.hxdots i').forEach((x,k)=>x.classList.toggle('on',k===i))},true);
+setTimeout(()=>{const o=document.querySelector('.vtabs .on'),t=document.querySelector('.vtabs');if(o&&t)t.scrollLeft=o.offsetLeft-t.clientWidth/2+o.offsetWidth/2},400);
+
+/* H improved (22 Dec): H1 Xəritə, H2 Siyahı, H3 Tək bədən. Same data in all three. */
+const MG=[
+ {k:'Sinə',m:['Sinə'],set:16,lo:10,hi:20,rec:95,ex:'Machine Chest Press',kg:'82 kq',last:'4 gün öncə',pos:{F:[282,272]}},
+ {k:'Kürək',m:['Kürək'],set:21,lo:10,hi:20,rec:70,ex:'Lat Pulldown',kg:'71 kq',last:'4 gün öncə',pos:{B:[282,335]}},
+ {k:'Çiyin',m:['Çiyinlər'],set:17,lo:8,hi:16,rec:80,ex:'Leverage Shoulder Press',kg:'58 kq',last:'4 gün öncə',pos:{F:[150,240],B:[152,238]}},
+ {k:'Ayaq',m:['Ayaq'],set:6,lo:10,hi:20,rec:100,ex:'Leg Press',kg:'nümunə',last:'11 gün öncə',pos:{F:[232,700],B:[238,700]}}];
+X.hm=X.hm||'w';
+const st=g=>g.set>g.hi?['çox','#F87171']:g.set<g.lo?['az','#9AA1AE']:['yaxşı','#4ADE80'];
+const rc=g=>g.rec>=85?['hazır','#4ADE80']:g.rec>=60?['yorğun','#FBBF24']:['dincəlir','#F87171'];
+const mval=g=>X.hm==='r'?[g.rec+'%',rc(g)[1]]:[String(g.set),st(g)[1]];
+function mItems(){if(X.hm==='d')return TODAY;return MG.flatMap(g=>g.m.map(m=>[m,X.hm==='w'&&g.set<g.lo?.4:1,X.hm==='r'?rc(g)[1]:st(g)[1]])).concat(X.hm==='w'?[['Core',.5,'#FBBF24']]:[['Core',.5,'#4ADE80']])}
+function wpt(v,p){const a=X.av&&X.av[v],w=a&&a.warp;if(!w)return p;return [282+(p[0]-282)*w.sx,w.y0+(p[1]-w.a0)*w.sy]}
+function figChips(v,chips=true){const f=figWith(v,mItems());const cs=chips&&X.hm!=='d'?MG.filter(g=>g.pos[v]).map(g=>{const p=wpt(v,g.pos[v]),[t,c]=mval(g);return `<button class="hmchip" style="left:${(p[0]/564*100).toFixed(1)}%;top:${(p[1]/1008*100).toFixed(1)}%;border-color:${c};color:${c}" data-hmus="${g.k}" aria-label="${g.k} ${t}">${t}</button>`}).join(''):'';return `<div class="hmfig">${f}${cs}</div>`}
+const hmSeg=()=>`<div class="hxseg hmseg">${[['w','Həftə'],['r','Bərpa'],['d','Bu gün']].map(x=>`<button data-hmm="${x[0]}" class="${X.hm===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`;
+const hmLeg=()=>X.hm==='w'?`<div class="hxleg"><span><i style="background:#F87171"></i>çox</span><span><i style="background:#4ADE80"></i>yaxşı</span><span><i style="background:#9AA1AE"></i>az</span><span class="hmu">set / həftə</span></div>`:X.hm==='r'?`<div class="hxleg"><span><i style="background:#4ADE80"></i>hazır</span><span><i style="background:#FBBF24"></i>yorğun</span><span><i style="background:#F87171"></i>dincəlir</span></div>`:`<div class="hxleg"><span>Bugünkü məşqin əzələləri</span></div>`;
+const worst=()=>MG.find(g=>g.set<g.lo)||MG.find(g=>g.set>g.hi);
+const hmTip=()=>{const g=worst();if(!g)return '';const [w,c]=st(g);return `<button class="hmtip" data-hmus="${g.k}"><i style="background:${c}"></i><b>${g.k} ${w==='az'?'geri qalır':'çox yüklənib'}</b><span class="n">${g.set} / ${g.lo}–${g.hi}</span><span class="chev">›</span></button>`};
+const hmTop=d=>{const z=d.z;return `<div class="hxtop"><button class="hmrd" data-open="why">${arc(d.r.sc,z.c,40,11,`<b class="n" style="font-size:13px">${d.r.sc}</b>`)}<span style="color:${z.c}">${z.w}</span></button><div class="hmchips2"><button class="hxchip" data-open="week">${fl(14)}<b class="n">${X.streak}</b></button>${stage()}</div></div>`};
+const ring6=d=>`<div class="hxmini hx6">${minis(d,['tr','rc','pr','wa','st','rd'].filter(k=>k!=='rd'),46,10)}${''}</div>`;
+function hmBars(){const rows=[...MG].sort((a,b)=>{const s=g=>g.set>g.hi||g.set<g.lo?0:1;return s(a)-s(b)});return `<div class="hmbars">${rows.map(g=>{const [w,c]=X.hm==='r'?rc(g):st(g);const v=X.hm==='r'?g.rec:g.set,mx=X.hm==='r'?100:24;return `<button class="hmbar" data-hmus="${g.k}"><span class="hmn">${g.k}</span><span class="hxlb">${X.hm==='r'?'':`<i class="hxband" style="left:${g.lo/24*100}%;width:${(g.hi-g.lo)/24*100}%"></i>`}<i class="hxfill" style="width:${Math.min(100,v/mx*100)}%;background:${c}"></i></span><b class="n" style="color:${c}">${X.hm==='r'?g.rec+'%':g.set}</b></button>`}).join('')}</div>`}
+/* H1 · Xəritə */
+function heroH1(d){return `<section class="hxhero hmH1">${hmTop(d)}${hmSeg()}
+ <div class="hmtwin">${figChips('F')}${figChips('B')}</div><div class="hmcap"><span>Ön</span><span>Arxa</span></div>${hmLeg()}
+ ${X.hm==='d'?'':hmBars()}${hmTip()}<div class="hxunder">${avb()}</div>
+ <div class="hxmini hx5">${minis(d,['tr','rc','pr','wa','st'],46,10)}</div></section>`}
+/* H2 · Siyahı */
+function heroH2(d){return `<section class="hxhero hmH2">${hmTop(d)}${hmSeg()}${hmTip()}
+ <div class="hmlist">${(X.hm==='d'?MG:[...MG]).map(g=>{const v=g.pos.F?'F':'B';const [w,c]=X.hm==='r'?rc(g):st(g);const one=typeof BM!=='undefined'?BM.fig(v,g.m.map(m=>[m,1,X.hm==='d'?'#FF6A3D':c]),Object.assign({cut:true},X.av&&X.av[v]&&X.av[v].src?{src:X.av[v].src,fit:X.av[v],warp:X.av[v].warp}:{})):'';
+  return `<button class="hmrow" data-hmus="${g.k}"><span class="hmthumb">${one}</span><span class="mid"><span class="h">${g.k}</span><span class="hxlb">${X.hm==='r'?'':`<i class="hxband" style="left:${g.lo/24*100}%;width:${(g.hi-g.lo)/24*100}%"></i>`}<i class="hxfill" style="width:${Math.min(100,(X.hm==='r'?g.rec:g.set/24*100))}%;background:${c}"></i></span></span><span class="hmv"><b class="n" style="color:${c}">${X.hm==='r'?g.rec+'%':g.set}</b><span style="color:${c}">${w}</span></span></button>`}).join('')}</div>
+ <div class="hxunder">${avb()}</div><div class="hxmini hx5">${minis(d,['tr','rc','pr','wa','st'],46,10)}</div></section>`}
+/* H3 · Tək bədən */
+function heroH3(d){return `<section class="hxhero hmH3">${hmTop(d)}${hmSeg()}
+ <div class="hmone"><div class="hmflipz" data-hxflip role="button" aria-label="Ön və arxa">${figChips(X.view)}</div></div>
+ <div class="hxunder">${flipb()}${avb()}</div>${hmLeg()}${hmTip()}
+ <div class="hxmini hx5">${minis(d,['tr','rc','pr','wa','st'],46,10)}</div></section>`}
+SH.muscle=()=>{const g=MG.find(x=>x.k===X.mus)||MG[0];const [w,c]=st(g),[rw,rcc]=rc(g);const v=g.pos.F?'F':'B';
+ return [g.k,`<div class="card hmsh"><div class="hmshf">${typeof BM!=='undefined'?BM.fig(v,g.m.map(m=>[m,1,c]),Object.assign({cut:true},X.av&&X.av[v]&&X.av[v].src?{src:X.av[v].src,fit:X.av[v],warp:X.av[v].warp}:{})):''}</div>
+ <div class="hmshs"><div><b class="n" style="color:${c}">${g.set}</b><span class="s">set bu həftə</span><span class="s">yaxşı: ${g.lo}–${g.hi}</span></div><div><b class="n" style="color:${rcc}">${g.rec}%</b><span class="s">bərpa · ${rw}</span></div></div></div>
+ <div class="card" style="padding:4px 16px"><div class="row"><span class="mid"><span class="h">${g.ex}</span><span class="s">ən güclü hərəkət</span></span><span class="h">${g.kg}</span></div><div class="dv"></div><div class="row"><span class="mid"><span class="h">Son məşq</span></span><span class="s">${g.last}</span></div></div>
+ ${g.set<g.lo?`<button class="btn" data-men="road">Planıma ${g.k.toLowerCase()} əlavə et</button>`:g.set>g.hi?`<button class="btn" data-men="road">Bu həftə ${g.k.toLowerCase()} azalt</button>`:''}
+ <button class="btn" style="background:#1E2330;color:#F4F5F7" data-men="path">Bütün əzələlər</button>`]};
+X.extra2=d=>{const put=(id,hero,mid)=>{const el=document.getElementById(id);if(!el)return;el.innerHTML=document.querySelector('[data-hxhead]').innerHTML+hero+mid+rest()};
+ const tail=`<button class="btn" data-main></button>${weekFl()}`;
+ put('vH1',heroH1(d),tail);put('vH2',heroH2(d),tail);put('vH3',heroH3(d),tail)};
+document.addEventListener('click',e=>{const m=e.target.closest('[data-hmm]');if(m){X.hm=m.dataset.hmm;rx();return}
+ const u=e.target.closest('[data-hmus]');if(u){e.stopPropagation();X.mus=u.dataset.hmus;openS('muscle')}},true);
+
+/* 22 Dec: real pages for rows that only showed a toast; "Niyə bunları görürəm" for H3. */
+const _more=SH.more;
+SH.more=()=>{const [t,b]=_more();return [t,b.replace('data-toast="Trendlər"','data-open="trends"').replace('data-toast="Bugünkü rəy"','data-open="aifeed"').replace('data-toast="Bu günün hekayəsi"','data-open="story"').replace('data-toast="Gününə başla"','data-open="feel"')]};
+const kvr=(l,v,c)=>`<div class="row"><span class="mid"><span class="h">${l}</span></span><span class="h n" ${c?`style="color:${c}"`:''}>${v}</span></div>`;
+SH.whythese=()=>['Niyə bunları görürəm',`<div class="card" style="display:flex;flex-direction:column;gap:4px"><p class="s">Məqsədin</p><p class="h" style="font-size:20px">Əzələ qur</p></div>
+ <div class="card" style="padding:4px 16px">${[['Əzələ xəritəsi','hansı əzələ geri qalır'],['Hazırlıq','bu gün nə qədər ağır'],['Bərpa','əzələ dincəlibmi'],['Zülal','əzələ üçün yemək'],['Su','bərpaya kömək'],['Addım','gündəlik hərəkət']].map((x,i)=>`${i?'<div class="dv"></div>':''}<div class="row"><span class="mid"><span class="h">${x[0]}</span></span><span class="s">${x[1]}</span></div>`).join('')}</div>
+ <button class="btn" style="background:#1E2330;color:#F4F5F7" data-men="profile">Məqsədi dəyiş</button>`];
+SH.trends=()=>{const W=[24.1,27.8,22.4,30.2,31.5,28.9,34.0,0],mx=36;return ['Həftəlik trendlər',`<div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="r sb"><span class="s">Keçən həftə</span><b class="n" style="font-size:22px">34 044 kq</b></div>
+ <div style="display:flex;align-items:flex-end;gap:6px;height:110px">${W.map((v,i)=>`<span style="flex:1;display:flex;flex-direction:column;align-items:center;gap:5px"><i style="display:block;width:100%;border-radius:6px;height:${Math.max(4,v/mx*90)}px;background:${i===6?'#FF7A45':i===7?'#2A303C':'#3A4150'}"></i><b class="s" style="font-size:10px">${i===7?'Bu':i===6?'Son':''}</b></span>`).join('')}</div><p class="s">8 həftəlik orta: 28 400 kq</p></div>
+ <div class="card" style="padding:4px 16px">${kvr('Yorğunluq indeksi','72 / 100','#FBBF24')}<div class="dv"></div>${kvr('Orta nəbz məşqdə','118 vur/dəq')}<div class="dv"></div>${kvr('Məşq sayı, 4 həftə','11')}</div>
+ <p class="s" style="text-align:center">Rəqəmlər nümunədir</p>`]};
+SH.aifeed=()=>['Bugünkü rəy',`<div class="card" style="padding:4px 16px">${kvr('Yuxu','6 s 5 dəq','#FBBF24')}<div class="dv"></div>${kvr('Addımlar','9 646','#4ADE80')}<div class="dv"></div>${kvr('Su',(S.water?String(+(S.water/1000).toFixed(2)).replace('.',','):'0')+' l','#60A5FA')}<div class="dv"></div>${kvr('Zülal',S.prot+' / 160 q','#F5B544')}</div>
+ <div class="card" style="display:flex;flex-direction:column;gap:6px"><p class="s">Bu gün bunu edin</p><p class="h">Yüngül məşq et, zülalı 160 q-a çatdır.</p></div>
+ <div class="g2"><button class="btn" style="background:#1E2330;color:#F4F5F7;height:46px" data-toast="Faydalı qeyd olundu">Faydalı</button><button class="btn" style="background:#1E2330;color:#F4F5F7;height:46px" data-toast="Faydasız qeyd olundu">Faydasız</button></div>
+ <div class="card" style="padding:4px 16px"><button class="row" data-men="mbrief"><span class="mid"><span class="h">Səhər xülasəsini aç</span></span><span class="chev">›</span></button><div class="dv"></div><button class="row" data-men="s_ai"><span class="mid"><span class="h">AI bağlantısı</span></span><span class="chev">›</span></button></div>
+ <p class="s" style="text-align:center">Təxmindir, tibbi deyil.</p>`];
+SH.story=()=>{const z=Z[calc().z];return ['Bu günün hekayəsi',`<div class="card" style="display:flex;flex-direction:column;gap:6px"><p class="s">4 siqnaldan</p><p class="h" style="font-size:20px;color:${z.c}">${z.w}</p></div>
+ <div class="card" style="padding:4px 16px">${[['Alovlanma riski','yüksək','#F87171','flare'],['Bərpa','adidən aşağı','#FBBF24','bərpa'],['Yuxu','6 s 5 dəq','#FBBF24','sleep'],['Son məşq','4 gün öncə','#9AA1AE','week']].map((x,i)=>`${i?'<div class="dv"></div>':''}<button class="row" data-open="${x[3]}"><i style="width:10px;height:10px;border-radius:5px;background:${x[2]};flex:none"></i><span class="mid"><span class="h">${x[0]}</span></span><span class="s" style="color:${x[2]}">${x[1]}</span><span class="chev">›</span></button>`).join('')}</div>
+ <button class="btn" data-go="live">${z.b}</button>`]};
+const _water=SH.water;SH.water=()=>{const [t,b]=_water();return [t,b.replace('data-toast="Qida › İçkilər açılır"','data-go="tab:qida:drinks"')]};
+
+/* Personal body image: prompt -> upload -> fit. */
+X.avs={step:1,side:'F',bt:2};
+const AVP={sex:'Kişi',h:176,w:82,goal:'Əzələ qur'};
+const BT=[['Arıq','slim build'],['Orta','average build'],['Arıq, qarın yumşaq','slim build with a little softness around the waist'],['Atletik','athletic build'],['Dolu','heavier build']];
+function avPrompt(side){const b=BT[X.avs.bt][1];return `Create a full-body character image of me for a fitness app. Make two separate images of the same character: one front view and one back view.
+Me: adult ${AVP.sex==='Kişi'?'man':'woman'}, ${AVP.h} cm, ${AVP.w} kg, ${b}. Goal: build muscle. If I attach a photo of myself, keep my face, skin tone and hair.
+Style: semi-realistic 3D game character, natural skin, soft even studio light.
+Clothes: plain black ${AVP.sex==='Kişi'?'shorts only':'shorts and a black sports top'}, barefoot.
+Pose: standing straight, arms relaxed about 15 degrees away from the body, feet hip-width apart. Front image: facing the camera. Back image: the same pose, facing away from the camera.
+Framing: portrait 9:16, the whole body visible and centred, top of the head at 5% from the top, feet at 95% of the height.
+Background: plain flat light grey (#E6E6E6), no shadow, no floor, no text.`}
+const AVIMG=v=>v==='F'?'anat-front-cut.png':'anat-back-cut.png';
+function avFit(a){const s=a.s||1;return {x:282-282*s+(a.dx||0),y:a.dy||0,w:564*s,h:1008*s}}
+function avPreview(side){const a=X.av[side];const f=a?avFit(a):null;return `<div class="avbox"><svg viewBox="0 0 564 1008"><image href="${AVIMG(side)}" width="564" height="1008" opacity=".35"/>${a?`<image data-avimg href="${a.src}" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" preserveAspectRatio="xMidYMid meet" opacity=".8"/>`:''}</svg></div>`}
+const avTabs=()=>`<div class="hxseg avtabs">${['Prompt','Yüklə','Uyğunlaşdır'].map((t,i)=>`<button data-avstep="${i+1}" class="${X.avs.step===i+1?'on':''}">${i+1}. ${t}</button>`).join('')}</div>`;
+const avSide=()=>`<div class="hxseg avtabs">${[['F','Ön'],['B','Arxa']].map(x=>`<button data-avside="${x[0]}" class="${X.avs.side===x[0]?'on':''}">${x[1]}${X.av[x[0]]?' ✓':''}</button>`).join('')}</div>`;
+SH.avatar=()=>{const st=X.avs.step,sd=X.avs.side;let b='';
+ if(st===1)b=`<div class="card avcol"><p class="h">Bədən tipi</p><div class="avchips">${BT.map((x,i)=>`<button class="pill ${X.avs.bt===i?'on':''}" data-avbt="${i}">${x[0]}</button>`).join('')}</div><p class="s">${AVP.h} sm · ${AVP.w} kq · ${AVP.goal} (Profildən)</p></div>
+ <textarea class="avpr" readonly data-avpr aria-label="Prompt">${avPrompt(sd)}</textarea>
+ <button class="btn" data-avcopy>Promptu kopyala</button><p class="s" style="text-align:center">Gemini və ya istənilən şəkil alətinə yapışdır. Öz şəklini də əlavə edə bilərsən.</p>
+ <button class="btn" style="background:#1E2330;color:#F4F5F7" data-avstep="2">Növbəti: şəkli yüklə</button>`;
+ else if(st===2)b=`${avSide()}<div class="avup">${avPreview(sd)}<label class="btn avlab">${X.av[sd]?'Başqa şəkil seç':'Şəkil seç'}<input type="file" accept="image/*" data-avup hidden></label></div>
+ <p class="s" style="text-align:center">Fon avtomatik silinir. Ön və arxa ayrıca.</p>${X.av.F||X.av.B?`<button class="btn" style="background:#1E2330;color:#F4F5F7" data-avstep="3">Növbəti: uyğunlaşdır</button>`:''}`;
+ else {const a=X.av[sd];b=`${avSide()}${a?`<p class="s" style="text-align:center">Bədəni boz konturun üstünə gətir.</p>${avPreview(sd)}
+ <div class="card avcol">${[['s','Ölçü',.6,1.4,.01],['dy','Yuxarı / aşağı',-200,200,1],['dx','Sola / sağa',-150,150,1]].map(r=>`<label class="avsl"><span class="s">${r[1]}</span><input type="range" min="${r[2]}" max="${r[3]}" step="${r[4]}" value="${a[r[0]]??(r[0]==='s'?1:0)}" data-avfit="${r[0]}"></label>`).join('')}</div>
+ <button class="btn" data-avsave>Saxla</button>`:`<p class="s" style="text-align:center">Bu tərəf üçün şəkil yoxdur.</p><button class="btn" data-avstep="2">Şəkil yüklə</button>`}`}
+ if(X.av.F||X.av.B)b+=`<button class="btn" style="background:#1E2330;color:#F87171" data-avreset>Standart bədənə qayıt</button>`;
+ return ['Öz bədənin',avTabs()+b]};
+function cutBg(img){const H=Math.min(900,img.naturalHeight),W=Math.round(img.naturalWidth*H/img.naturalHeight),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0,W,H);
+ const d=x.getImageData(0,0,W,H),p=d.data;let r=0,g=0,b=0,n=0;[[0,0],[W-6,0],[0,H-6],[W-6,H-6]].forEach(([sx,sy])=>{for(let yy=sy;yy<sy+6;yy++)for(let xx=sx;xx<sx+6;xx++){const i=(yy*W+xx)*4;r+=p[i];g+=p[i+1];b+=p[i+2];n++}});r/=n;g/=n;b/=n;
+ const seen=new Uint8Array(W*H),st=[];const ok=k=>{const i=k*4;return Math.abs(p[i]-r)+Math.abs(p[i+1]-g)+Math.abs(p[i+2]-b)<54};
+ for(let i=0;i<W;i++){st.push(i,(H-1)*W+i)}for(let j=0;j<H;j++){st.push(j*W,j*W+W-1)}
+ while(st.length){const k=st.pop();if(seen[k]||!ok(k))continue;seen[k]=1;p[k*4+3]=0;const xx=k%W;if(xx>0)st.push(k-1);if(xx<W-1)st.push(k+1);if(k>=W)st.push(k-W);if(k<W*(H-1))st.push(k+W)}
+ x.putImageData(d,0,0);return c.toDataURL('image/png')}
+document.addEventListener('click',e=>{const t=e.target;let m;
+ if(m=t.closest('[data-avstep]')){X.avs.step=+m.dataset.avstep;openS('avatar');return}
+ if(m=t.closest('[data-avside]')){X.avs.side=m.dataset.avside;openS('avatar');return}
+ if(m=t.closest('[data-avbt]')){X.avs.bt=+m.dataset.avbt;openS('avatar');return}
+ if(t.closest('[data-avcopy]')){const ta=document.querySelector('[data-avpr]'),v=ta.value;const done=()=>toast('Prompt kopyalandı');(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(done).catch(()=>{ta.select();try{document.execCommand('copy');done()}catch(_){toast('Mətni seçib kopyala')}});return}
+ if(t.closest('[data-avsave]')){saveAv();closeS();rx();toast('Bədənin yeniləndi');return}
+ if(t.closest('[data-avreset]')){X.av={};saveAv();X.avs.step=1;closeS();rx();toast('Standart bədən');return}});
+document.addEventListener('change',e=>{const f=e.target.closest('[data-avup]');if(!f||!f.files[0])return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{let src;try{src=cutBg(im)}catch(_){src=rd.result}X.av[X.avs.side]={src,s:1,dx:0,dy:0};saveAv();X.avs.step=3;openS('avatar');rx()};im.src=rd.result};rd.readAsDataURL(f.files[0])});
+document.addEventListener('input',e=>{const r=e.target.closest('[data-avfit]');if(!r)return;const a=X.av[X.avs.side];if(!a)return;a[r.dataset.avfit]=+r.value;const f=avFit(a),im=document.querySelector('[data-avimg]');if(im){im.setAttribute('x',f.x);im.setAttribute('y',f.y);im.setAttribute('width',f.w);im.setAttribute('height',f.h)}});
+
+rx();
+if(window.parent!==window)setTimeout(()=>{const vt=document.querySelector('.vtabs');if(!vt)return;vt.querySelectorAll('[data-v="A"],[data-v="C"]').forEach(b=>b.style.display='none')},180);
+})();
+</script>
+<script>window.__LINKS=[['[data-go]',function(el){return el.dataset.go}],['[data-men]',function(el){return 'men:'+el.dataset.men}],['[data-main]','live'],['[data-open="why"]','kartlar:why'],['[data-open="bərpa"]','kartlar:rec'],['[data-open="flare"]','kartlar:flare'],['[data-open="stress"]','kartlar:stress'],['[data-open="week"]','kartlar:week'],['[data-open="coach"]','men:coach'],['[data-toast="Ayarlar"]','men:settings'],['[data-open="bell"]','men:notif'],['.av','men:hub'],['[data-open="food"]','yemek']];(function(){if(window.parent===window)return;var q=new URLSearchParams(location.search);
 function go(t){parent.postMessage({paya:t},'*')}
 function setup(){var v=q.get('v');if(v){var t=document.querySelector('.vtabs [data-v="'+v+'"]');if(t)t.click()}var vt=document.querySelector('.vtabs');if(vt)vt.style.display='none';
  var o=q.get('open');if(o&&typeof openS==='function'){try{openS(o)}catch(e){}}
