@@ -40,6 +40,26 @@
         }
       }
     },
+    "%lld / day · %@–%@" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / gün · %@–%@"
+          }
+        }
+      }
+    },
+    "%lld min · 7 days" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dəq · 7 gün"
+          }
+        }
+      }
+    },
     "-%@" : {
       "extractionState" : "stale",
       "generateSymbol" : false,
@@ -48,6 +68,146 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "-%@"
+          }
+        }
+      }
+    },
+    "Active calories" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiv kalori"
+          }
+        }
+      }
+    },
+    "Check-ins %lld/7 · Supplements %lld%% · Sleep 7h+ %lld/7" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qeyd %lld/7 · Əlavə %lld%% · 7+ s yuxu %lld/7"
+          }
+        }
+      }
+    },
+    "Condition analysis" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vəziyyət təhlili"
+          }
+        }
+      }
+    },
+    "Connected" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qoşulub"
+          }
+        }
+      }
+    },
+    "Experts" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekspertlər"
+          }
+        }
+      }
+    },
+    "How this score is worked out" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bal necə hesablanır"
+          }
+        }
+      }
+    },
+    "In Paya %lld min · Apple Health %lld min" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paya-da %lld dəq · Apple Health %lld dəq"
+          }
+        }
+      }
+    },
+    "New entry" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni qeyd"
+          }
+        }
+      }
+    },
+    "No entry yet" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qeyd yoxdur"
+          }
+        }
+      }
+    },
+    "Questions" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suallar"
+          }
+        }
+      }
+    },
+    "Recovery 60% · Sleep 20% · Feeling 20%" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bərpa 60% · Yuxu 20% · Hiss 20%"
+          }
+        }
+      }
+    },
+    "Save note" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qeydi saxla"
+          }
+        }
+      }
+    },
+    "Soreness and training" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağrı və məşq"
+          }
+        }
+      }
+    },
+    "Today's action" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü addım"
           }
         }
       }

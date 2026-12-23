@@ -44,6 +44,9 @@ struct PulseHealthView: View {
     @State private var sleepSummary: DailySummary? = nil
     @State private var stressToday: Int? = nil
     @State private var adviceFeedback: String? = nil
+    // Sağlamlıq E row sheets (Hərəkət, Bədən, Vəziyyət jurnalı, Cihazlar, Ekspertlər)
+    @State private var eDetail: HealthEDetail? = nil
+    @State private var trendCount = 0
 
     // Wellness composite score — integrates biometrics when available.
     //
@@ -199,7 +202,8 @@ struct PulseHealthView: View {
                 .sheet(isPresented: $showAppleHealth) { appleHealthSheet }
                 .sheet(isPresented: $showHealthActivities) { HealthActivitiesView() }
                 .sheet(isPresented: $showBodyMeasures) { BodyMeasuresView() }
-                .sheet(isPresented: $showTrendJournal) { TrendJournalView() }
+                .sheet(isPresented: $showTrendJournal, onDismiss: loadTrendCount) { TrendJournalView() }
+                .sheet(item: $eDetail) { d in eDetailView(d) }
         }
         .sheet(isPresented: $showWhyE) {
             TodayWhySheet(showNote: $showWhyNote)
@@ -227,6 +231,7 @@ struct PulseHealthView: View {
             withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true }
             sleepSummary = BiometricStore.shared.today
             stressToday = StressEngine.read().value
+            loadTrendCount()
         }
         .onChange(of: appState.dataRefreshTrigger) { _, _ in
             vm.load(context: modelContext)
@@ -871,10 +876,13 @@ struct PulseHealthView: View {
     private var eRows: some View {
         VStack(spacing: 8) {
             TrainLinkRow(icon: "figure.walk", tint: Color(hex: "FF7A45"), title: Tr.t("Movement"),
-                         value: vm.applHealthSteps.map { $0.formatted() }) { eSheet = .movement }
-            TrainLinkRow(icon: "figure.arms.open", tint: Color(hex: "2DD4BF"), title: Tr.t("Body")) { eSheet = .body }
-            TrainLinkRow(icon: "book.fill", tint: Color(hex: "F5B544"), title: Tr.t("Condition log")) { eSheet = .condition }
-            TrainLinkRow(icon: "applewatch", tint: Color(hex: "60A5FA"), title: Tr.t("Devices and reminders")) { eSheet = .devices }
+                         value: vm.applHealthSteps.map { HS.num($0) }) { eSheet = .movement }
+            TrainLinkRow(icon: "figure.arms.open", tint: Color(hex: "2DD4BF"), title: Tr.t("Body"),
+                         value: hasAnyWellnessInput ? "\(Int(wellnessScore))" : nil) { eSheet = .body }
+            TrainLinkRow(icon: "book.fill", tint: Color(hex: "F5B544"), title: Tr.t("Condition log"),
+                         value: trendCount > 0 ? "\(trendCount)" : nil) { eSheet = .condition }
+            TrainLinkRow(icon: "applewatch", tint: Color(hex: "60A5FA"), title: Tr.t("Devices and reminders"),
+                         value: HSDevices.count > 0 ? "\(HSDevices.count)" : nil) { eSheet = .devices }
             TrainLinkRow(icon: "person.2.fill", tint: Pulse.textSecondary, title: Tr.t("Experts, questions and your week")) { eSheet = .experts }
         }
     }
@@ -893,19 +901,15 @@ struct PulseHealthView: View {
         case .vitals:
             NutritionCardSheet(title: Tr.t("Vitals")) { vitalsSection }
         case .movement:
-            NutritionCardSheet(title: Tr.t("Movement")) { movementContent }
+            HSSheet(title: Tr.t("Movement")) { movementContent }
         case .body:
-            NutritionCardSheet(title: Tr.t("Body")) { bodyContent }
+            HSSheet(title: Tr.t("Body")) { bodyContent }
         case .condition:
-            NutritionCardSheet(title: Tr.t("Condition log")) { conditionContent }
+            HSSheet(title: Tr.t("Condition log")) { conditionContent }
         case .devices:
-            NutritionCardSheet(title: Tr.t("Devices and reminders")) { devicesContent }
+            HSSheet(title: Tr.t("Devices and reminders")) { devicesContent }
         case .experts:
-            NutritionCardSheet(title: Tr.t("Experts, questions and your week")) {
-                DailyConsultantEntry()
-                TrainLinkRow(icon: "calendar", tint: Pulse.aiText, title: Tr.t("My week")) { eSheet = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showRecap = true } }
-                TrainLinkRow(icon: "book.fill", tint: Color(hex: "F5B544"), title: Tr.t("Trend journal")) { eSheet = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showTrendJournal = true } }
-            }
+            HSSheet(title: Tr.t("Experts, questions and your week")) { expertsContent }
         case .advice:
             NutritionCardSheet(title: Tr.t("Today's advice")) {
                 Text(verbatim: appState.todayState.call.sentence)
@@ -957,100 +961,287 @@ struct PulseHealthView: View {
                 SleepTargetCard()
                 }
 
+    // MARK: Hərəkət (mock: two tiles, then one list)
+
     @ViewBuilder private var movementContent: some View {
         // Cumulative metrics: today's running total is not compared with full
         // days, so the caption shows the user's typical full-day average instead.
         let stepsSeries = VitalSeries.make(history: history, sampleDate: nil, partialToday: true, floor: 500) { $0.steps.map(Double.init) }
         let energySeries = VitalSeries.make(history: history, sampleDate: nil, partialToday: true, floor: 25) { $0.activeEnergy }
-                moreLink("See all", icon: "list.bullet") { showHealthActivities = true }
-            LazyVGrid(columns: tileColumns, spacing: 12) {
-                HealthVitalTile(
-                    icon: "figure.walk", label: "Steps",
-                    value: vm.applHealthSteps.map { $0 >= 10_000 ? compact(Double($0)) : "\($0)" }, unit: "", color: Pulse.energy,
-                    series: stepsSeries,
-                    freshness: vm.applHealthSteps == nil ? nil : Tr.t("Today"),
-                    caption: stepsSeries?.baseline.map { Tr.f("Avg %@ / day", compact($0)) },
-                    action: {
-                        whyItem = tileWhy(
-                            title: Tr.t("Steps"), valueText: vm.applHealthSteps.map { "\($0)" } ?? "—",
-                            freshness: vm.applHealthSteps == nil ? nil : Tr.t("Today"), series: stepsSeries,
-                            format: { compact($0) },
-                            meaning: "Steps so far today. Your usual is a full-day average, so it is normal to be below it until evening.")
-                    })
+        HStack(spacing: 10) {
+            HSTile(label: Tr.t("Steps"),
+                   value: vm.applHealthSteps.map { HS.num($0) } ?? "—",
+                   caption: stepsSeries?.baseline.map { Tr.f("Avg %@ / day", hsCompact($0)) },
+                   action: {
+                       whyItem = tileWhy(
+                           title: Tr.t("Steps"), valueText: vm.applHealthSteps.map { HS.num($0) } ?? "—",
+                           freshness: vm.applHealthSteps == nil ? nil : Tr.t("Today"), series: stepsSeries,
+                           format: { hsCompact($0) },
+                           meaning: "Steps so far today. Your usual is a full-day average, so it is normal to be below it until evening.")
+                   })
+            // "≈" marks calories estimated from steps (no watch energy today).
+            HSTile(label: Tr.t("Active calories"),
+                   value: vm.applHealthEnergyBurned.map { (vm.energyIsEstimate ? "≈" : "") + HS.num($0) } ?? "—",
+                   caption: Tr.t("kcal") + (energySeries?.baseline.map { " · " + Tr.f("Avg %@ / day", hsCompact($0)) } ?? ""),
+                   action: {
+                       whyItem = tileWhy(
+                           title: Tr.t("Burned"), valueText: vm.applHealthEnergyBurned.map { "\(HS.num($0)) \(Tr.t("kcal"))" } ?? "—",
+                           freshness: vm.applHealthEnergyBurned == nil ? nil : (vm.energyIsEstimate ? Tr.t("Estimate from steps") : Tr.t("Today")),
+                           series: energySeries,
+                           format: { hsCompact($0) + " " + Tr.t("kcal") },
+                           meaning: "Active calories burned so far today, not including resting metabolism.")
+                   })
+        }
+        HSList {
+            HSGoalsRow(modelContext: modelContext)
+            HSDivider()
+            HSMindfulRow()
+            HSDivider()
+            HSOutdoorRow()
+            HSDivider()
+            HSActivitiesRow(onOpen: { showHealthActivities = true })
+        }
+    }
 
-                HealthVitalTile(
-                    icon: "flame.fill", label: "Burned",
-                    value: vm.applHealthEnergyBurned.map { "\(Int($0))" }, unit: "kcal", color: Pulse.energy,
-                    series: energySeries,
-                    freshness: vm.applHealthEnergyBurned == nil ? nil : (vm.energyIsEstimate ? Tr.t("Estimate from steps") : Tr.t("Today")),
-                    caption: energySeries?.baseline.map { Tr.f("Avg %@ / day", compact($0)) },
-                    action: {
-                        whyItem = tileWhy(
-                            title: Tr.t("Burned"), valueText: vm.applHealthEnergyBurned.map { "\(Int($0)) \(Tr.t("kcal"))" } ?? "—",
-                            freshness: vm.applHealthEnergyBurned == nil ? nil : Tr.t("Today"), series: energySeries,
-                            format: { compact($0) + " kcal" },
-                            meaning: "Active calories burned so far today, not including resting metabolism.")
-                    })
-            }
+    /// "12,9k" with the app's decimal mark.
+    private func hsCompact(_ n: Double) -> String {
+        n >= 1000 ? HS.num(n / 1000, digits: 1) + "k" : HS.num(n)
+    }
 
-                WeeklyHealthGoalsCard(modelContext: modelContext)
-                MindfulMinutesCard()
-                OutdoorTimeCard()
-                HealthActivitiesCard(onOpen: { showHealthActivities = true })
-                }
+    // MARK: Bədən (mock: Çiçəklənir ring, list, notes)
 
     @ViewBuilder private var bodyContent: some View {
-                moreLink("Body measurements", icon: "scalemass.fill") { showBodyMeasures = true }
-                BloodPressureCard()
-                // Cycle-aware adaptation — menstrual phase × training/nutrition
-                // (McNulty 2020, Oosthuyse 2010, Hewett 2007, Barr 1995)
-                CycleAwareCard(sexRaw: appState.profile.sexRaw)
-                BathroomTrackingCard()
-                NotesCard(vm: vm, notesText: $notesText, modelContext: modelContext)
+        Button { Haptics.select(); eDetail = .flourish } label: {
+            HStack(spacing: 16) {
+                HealthGlowRing(progress: hasAnyWellnessInput ? Double(wellnessScore) / 100 : 0,
+                               c1: wellnessColor, c2: wellnessColor, size: 72,
+                               label: hasAnyWellnessInput ? "\(Int(wellnessScore))" : "—", lineWidth: 8)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: Tr.t(wellnessLabel))
+                        .font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    Text(verbatim: Tr.t("How this score is worked out"))
+                        .font(.pulse(size: 13)).foregroundColor(HS.tx2)
                 }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold)).foregroundColor(HS.tx3)
+            }
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(HS.card))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PulsePress())
+
+        HSList {
+            HSRow(icon: "scalemass.fill", tint: HS.teal, title: Tr.t("Body measurements"), sub: weightText,
+                  action: { showBodyMeasures = true })
+            HSDivider()
+            HSBloodPressureRow()
+            HSDivider()
+            HSBathroomRow()
+        }
+
+        // Cycle-aware adaptation — menstrual phase × training/nutrition
+        // (McNulty 2020, Oosthuyse 2010, Hewett 2007, Barr 1995). Shows only when cycle data exists.
+        CycleAwareCard(sexRaw: appState.profile.sexRaw)
+
+        TextField(text: $notesText,
+                  prompt: Text(verbatim: Tr.t("Symptoms, thoughts, observations")).foregroundColor(HS.tx3),
+                  axis: .vertical) { Text(Tr.t("Notes")) }
+            .font(.pulse(size: 16)).foregroundColor(Pulse.textPrimary)
+            .lineLimit(4...8)
+            .padding(12)
+            .frame(minHeight: 110, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(HS.chip))
+            .onChange(of: notesText) { _, val in vm.updateNotes(val, context: modelContext) }
+        HSButton(title: Tr.t("Save note"), primary: false) {
+            vm.updateNotes(notesText, context: modelContext)
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }
+    }
+
+    private var weightText: String {
+        let kg = appState.profile.currentWeightKg
+        let lbs = appState.profile.prefersLbs
+        return HS.num(lbs ? kg * WeightUnit.lbPerKg : kg, digits: 1) + " " + WeightUnit.label(lbs)
+    }
+
+    /// "Bu bal necə hesablanır": the parts behind the body score.
+    @ViewBuilder private var flourishContent: some View {
+        HStack {
+            Spacer()
+            HealthGlowRing(progress: hasAnyWellnessInput ? Double(wellnessScore) / 100 : 0,
+                           c1: wellnessColor, c2: wellnessColor, size: 110,
+                           label: hasAnyWellnessInput ? "\(Int(wellnessScore))" : "—")
+            Spacer()
+        }
+        HSList {
+            HSRow(title: Tr.t("Recovery"), value: (readinessReport?.score ?? vm.recoveryScore).map { "\($0)" } ?? "—", chevron: false)
+            HSDivider()
+            HSRow(title: Tr.t("Sleep"), value: eSleepText ?? "—", chevron: false)
+            HSDivider()
+            HSRow(title: Tr.t("Heart recovery"), value: vm.applHealthHRV.map { HS.num($0) + " ms" } ?? "—", chevron: false)
+            HSDivider()
+            HSRow(title: Tr.t("Resting heart rate"), value: vm.applHealthRestingHR.map { "\($0) " + Tr.t("bpm") } ?? "—", chevron: false)
+            if hasManualWellnessInput, let log = vm.todaysLog {
+                HSDivider()
+                HSRow(title: Tr.t("Pain"), value: "\(log.jointPainLevel)/10", chevron: false)
+                HSDivider()
+                HSRow(title: Tr.t("Energy"), value: "\(log.energyLevel)/3", chevron: false)
+            }
+        }
+        Text(verbatim: Tr.t("Recovery 60% · Sleep 20% · Feeling 20%"))
+            .font(.pulse(size: 13)).foregroundColor(HS.tx2)
+            .frame(maxWidth: .infinity)
+    }
+
+    // MARK: Vəziyyət jurnalı (mock: Trend jurnalı, Mənim həftəm, Vəziyyət təhlili, Yeni qeyd)
 
     @ViewBuilder private var conditionContent: some View {
-                moreLink("Trend journal", icon: "book.fill") { showTrendJournal = true }
-                if AdaptiveStore.flareAllowed(isFlareDay: appState.isFlareDay) {
-                    FlareRiskFactorsCard()
-                    MedicalDisclaimerFooter(kind: .flare)
-                }
-                ConditionInsightsCard()
-                SymptomLogCard()
-                MedicationsCard()
-                SorenessCorrelationCard()
-                    .requiresPro()
-                // Closed-loop tracking — did what you tried actually work.
-                ExperimentsCard()
-                }
+        HSList {
+            HSRow(icon: "book.fill", tint: HS.food, title: Tr.t("Trend journal"),
+                  sub: Tr.f("%lld entries", trendCount), action: { showTrendJournal = true })
+            HSDivider()
+            HSRow(icon: "calendar", tint: HS.blue, title: Tr.t("My week"), action: { eDetail = .recap })
+            HSDivider()
+            HSRow(icon: "chart.line.uptrend.xyaxis", tint: HS.teal, title: Tr.t("Condition analysis"),
+                  action: { eDetail = .conditionInsights })
+        }
+        HSList {
+            if AdaptiveStore.flareAllowed(isFlareDay: appState.isFlareDay) {
+                HSRow(icon: "flame.fill", tint: HS.bad, title: Tr.t("Flare risk"), action: { eDetail = .flareRisk })
+                HSDivider()
+            }
+            HSRow(icon: "list.bullet.clipboard", tint: HS.purple, title: Tr.t("Symptoms"), action: { eDetail = .symptoms })
+            HSDivider()
+            HSRow(icon: "pills.fill", tint: HS.blue, title: Tr.t("Medications"), action: { eDetail = .medications })
+            HSDivider()
+            HSRow(icon: "figure.strengthtraining.traditional", tint: HS.accent, title: Tr.t("Soreness and training"),
+                  action: { eDetail = .soreness })
+            HSDivider()
+            // Closed-loop tracking — did what you tried actually work.
+            HSRow(icon: "flask.fill", tint: HS.good, title: Tr.t("Experiments"), action: { eDetail = .experiments })
+        }
+        HSButton(title: Tr.t("New entry"), icon: "pencil") { eDetail = .checkIn }
+    }
+
+    private func loadTrendCount() {
+        trendCount = NarrativeHistoryStore.recent(days: 60, context: modelContext).count
+    }
+
+    // MARK: Cihazlar və xatırlatmalar (mock: devices, reminders)
 
     @ViewBuilder private var devicesContent: some View {
-                DailyConsultantEntry()
-                DailyActionCard()
-                AppleHealthCard(vm: vm)
-                NavigationLink { HeartRateMonitorView() } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: "heart.circle").foregroundColor(Pulse.hydration)
-                        Text(verbatim: Tr.t("Add a heart-rate strap")).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
-                    }
-                    .frame(minHeight: 48)
-                    .padding(.horizontal, 14)
-                    .pulseSurface(padding: 0)
-                }
-                NavigationLink { FocusModeSettingsView() } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: "moon.fill").foregroundColor(Pulse.aiText)
-                        Text(verbatim: Tr.t("Focus mode during workouts")).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
-                    }
-                    .frame(minHeight: 48)
-                    .padding(.horizontal, 14)
-                    .pulseSurface(padding: 0)
-                }
-                }
+        HSLabel(Tr.t("Devices"))
+        HSList {
+            HSRow(icon: "applewatch", tint: HS.blue, title: "Apple Watch",
+                  sub: HSDevices.watchOn ? Tr.t("Connected") : Tr.t("Not connected"),
+                  subColor: HSDevices.watchOn ? HS.good : HS.tx2, chevron: false,
+                  action: { showAppleHealth = true }) {
+                HSChip(label: HSDevices.watchOn ? Tr.t("Manage") : Tr.t("Connect")) { showAppleHealth = true }
+            }
+            HSDivider()
+            HSRow(icon: "figure.walk.motion", tint: HS.teal, title: "Fitbit",
+                  sub: HSDevices.fitbitOn ? Tr.t("Connected") : Tr.t("Not connected"),
+                  subColor: HSDevices.fitbitOn ? HS.good : HS.tx2, chevron: false,
+                  action: { eDetail = .connectWearable }) {
+                HSChip(label: HSDevices.fitbitOn ? Tr.t("Manage") : Tr.t("Connect")) { eDetail = .connectWearable }
+            }
+            HSDivider()
+            NavigationLink { HeartRateMonitorView() } label: {
+                HSRow(icon: "heart.circle", tint: Pulse.hydration, title: Tr.t("Heart Rate Monitor"),
+                      sub: HSDevices.strapName ?? Tr.t("Add a heart-rate strap"),
+                      subColor: HSDevices.strapName != nil ? HS.good : HS.tx2)
+            }
+            .buttonStyle(.plain)
+        }
+
+        HSLabel(Tr.t("Reminders"))
+        HSList {
+            reminderToggle(.hydration, Tr.t("Hydration reminders"))
+            HSDivider()
+            reminderToggle(.recovery, Tr.t("Recovery prompts"))
+            if AdaptiveStore.flareAllowed(isFlareDay: appState.isFlareDay) {
+                HSDivider()
+                reminderToggle(.flareRisk, Tr.t("Flare-risk alerts"))
+            }
+        }
+
+        HSLabel(Tr.t("More"))
+        HSList {
+            HSRow(icon: "sparkles", tint: HS.accent, title: Tr.t("Daily health consultant"),
+                  sub: DailyConsultant.shared.isOn ? Tr.t("On") : Tr.t("Off"), action: { eDetail = .consultant })
+            HSDivider()
+            HSRow(icon: "checkmark.circle", tint: HS.good, title: Tr.t("Today's action"), action: { eDetail = .dailyAction })
+            HSDivider()
+            NavigationLink { FocusModeSettingsView() } label: {
+                HSRow(icon: "moon.fill", tint: Pulse.aiText, title: Tr.t("Focus mode during workouts"),
+                      sub: FocusModeManager.shared.isEnabled ? Tr.t("On") : Tr.t("Off"))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func reminderToggle(_ c: NotificationCategory, _ title: String) -> some View {
+        HSToggleRow(title: title, isOn: Binding(
+            get: { appState.profile.notificationCategoryEnabled[c.rawValue] ?? false },
+            set: { appState.profile.notificationCategoryEnabled[c.rawValue] = $0 }))
+    }
+
+    // MARK: Ekspertlər, suallar və həftən (mock: four rows)
+
+    @ViewBuilder private var expertsContent: some View {
+        HSList {
+            HSRow(icon: "person.2.fill", tint: HS.tx2, title: Tr.t("Experts"),
+                  sub: DailyConsultant.shared.isOn ? Tr.t("On") : Tr.t("Off"), action: { eDetail = .consultant })
+            HSDivider()
+            HSRow(icon: "questionmark.bubble", tint: HS.tx2, title: Tr.t("Questions"), action: { eDetail = .ask })
+            HSDivider()
+            HSRow(icon: "calendar", tint: HS.tx2, title: Tr.t("My week"), action: { eDetail = .recap })
+            HSDivider()
+            HSRow(icon: "square.and.arrow.up", tint: HS.tx2, title: Tr.t("Share cards"), action: { eDetail = .share })
+            HSDivider()
+            HSRow(icon: "book.fill", tint: HS.tx2, title: Tr.t("Trend journal"),
+                  sub: Tr.f("%lld entries", trendCount), action: { showTrendJournal = true })
+        }
+    }
+
+    /// Cards that open one level deeper from the row sheets.
+    @ViewBuilder private func eDetailView(_ d: HealthEDetail) -> some View {
+        switch d {
+        case .flourish:
+            HSSheet(title: Tr.t(wellnessLabel)) { flourishContent }
+                .presentationDetents([.medium, .large])
+        case .conditionInsights:
+            HSSheet(title: Tr.t("Condition analysis")) { ConditionInsightsCard() }
+        case .flareRisk:
+            HSSheet(title: Tr.t("Flare risk")) {
+                FlareRiskFactorsCard()
+                MedicalDisclaimerFooter(kind: .flare)
+            }
+        case .symptoms:
+            HSSheet(title: Tr.t("Symptoms")) { SymptomLogCard() }
+        case .medications:
+            HSSheet(title: Tr.t("Medications")) { MedicationsCard() }
+        case .soreness:
+            HSSheet(title: Tr.t("Soreness and training")) { SorenessCorrelationCard().requiresPro() }
+        case .experiments:
+            HSSheet(title: Tr.t("Experiments")) { ExperimentsCard() }
+        case .consultant:
+            HSSheet(title: Tr.t("Experts")) { DailyConsultantEntry() }
+        case .dailyAction:
+            HSSheet(title: Tr.t("Today's action")) { DailyActionCard() }
+        case .ask:
+            AskPayaView()
+        case .share:
+            ShareCardsSheet()
+        case .recap:
+            WeeklyHealthRecapView(history: history, workouts: workoutsThisWeek())
+        case .checkIn:
+            DailyCheckInView(onDone: { vm.load(context: modelContext) })
+        case .connectWearable:
+            ConnectWearableView(biometrics: BiometricStore.shared)
+        }
+    }
 
     private func moreLink(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -1124,6 +1315,13 @@ struct PulseHealthView: View {
 /// Sheets of Sağlamlıq E.
 enum HealthESheet: String, Identifiable {
     case sleep, stress, vitals, movement, body, condition, devices, experts, advice
+    var id: String { rawValue }
+}
+
+/// Cards one level below the Sağlamlıq E row sheets.
+enum HealthEDetail: String, Identifiable {
+    case flourish, conditionInsights, flareRisk, symptoms, medications, soreness, experiments,
+         consultant, dailyAction, ask, share, recap, checkIn, connectWearable
     var id: String { rawValue }
 }
 
