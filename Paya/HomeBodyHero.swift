@@ -470,7 +470,8 @@ struct HomeBodyHero: View {
 
 extension BodyRegion: Identifiable { var id: String { rawValue } }
 
-/// Tap a muscle: sets this week vs range, how rested it is, when it was last trained, and one action.
+/// Tap a muscle (option B, docs/mocks/next6.html #v-b): two bars, sets of the last 7 days vs the good range
+/// and how rested it is, then one action. Small sheet so the body stays visible.
 struct HomeMuscleSheet: View {
     @Environment(\.dismiss) private var dismiss
     let region: BodyRegion
@@ -482,37 +483,174 @@ struct HomeMuscleSheet: View {
     /// Hours until fully recovered (0 = recovered, nil = no recent workout).
     var hoursLeft: Int? = nil
 
-    private func row(_ title: String, _ value: String) -> some View {
-        HStack {
-            Text(verbatim: title).font(.pulse(size: 16)).foregroundColor(Pulse.textSecondary)
-            Spacer()
-            Text(verbatim: value).font(.pulse(size: 16, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+    private var name: String { Tr.t(region.displayName) }
+    private var setsInt: Int { Int(sets.rounded()) }
+    private var setsUnit: String { DeepL10n.t("sets", az: "set", tr: "set", ru: "подх.") }
+
+    /// Bar 1 scale: a little past the top of the good range (or past the value if higher).
+    private var scaleMax: Double { max(high * 1.2, sets * 1.05, 1) }
+
+    /// Same thresholds as the body's Bərpa colours.
+    private var recoveryColor: Color {
+        guard let p = recovery else { return Color.white.opacity(0.18) }
+        return p >= 90 ? HomeBodyHero.protoGreen : p >= 55 ? HomeBodyHero.protoAmber : HomeBodyHero.protoRed
+    }
+
+    private var setsColor: Color {
+        sets >= high ? HomeBodyHero.protoRed : sets >= low ? HomeBodyHero.protoGreen : HomeBodyHero.protoGrey
+    }
+
+    private var recoveryText: String { recovery.map { "\(Int($0.rounded())) %" } ?? "—" }
+
+    private var fullRecoveryText: String {
+        guard let h = hoursLeft else { return "—" }
+        return h > 0 ? Tr.t("Full recovery in") + " " + Tr.f("%lld h", h) : Tr.t("Recovered")
+    }
+
+    /// Expected time the muscle is fully rested (same calc as `hoursLeft`). nil once recovered.
+    private var recoveredAt: Date? {
+        guard let h = hoursLeft, h > 0 else { return nil }
+        return Date.now.addingTimeInterval(Double(h) * 3600)
+    }
+
+    /// "Yesterday 19:10" / "Today 08:30" / "Tomorrow 13:00", else weekday and time.
+    private func when(_ d: Date) -> String {
+        let cal = Calendar.current
+        let time = d.formatted(date: .omitted, time: .shortened)
+        if cal.isDateInToday(d) { return DeepL10n.t("Today", az: "Bu gün", tr: "Bugün", ru: "Сегодня") + " " + time }
+        if cal.isDateInYesterday(d) { return DeepL10n.t("Yesterday", az: "Dünən", tr: "Dün", ru: "Вчера") + " " + time }
+        if cal.isDateInTomorrow(d) { return DeepL10n.t("Tomorrow", az: "Sabah", tr: "Yarın", ru: "Завтра") + " " + time }
+        return d.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+    }
+
+    private enum Action { case add, ease, good }
+    private var action: Action { sets < low ? .add : sets >= high ? .ease : .good }
+    private var actionText: String {
+        switch action {
+        case .add: return Tr.f("Add %@ to your plan this week", name.lowercased())
+        case .ease: return Tr.f("Ease off %@ this week", name.lowercased())
+        case .good: return Tr.t("This muscle is in the good range")
         }
-        .frame(minHeight: 48)
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text(verbatim: Tr.t(region.displayName)).font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                Text(verbatim: name).font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
                 Spacer()
                 Button(Tr.t("Close")) { dismiss() }.frame(minHeight: 44)
             }
-            row(Tr.t("This week"), Tr.f("%lld / %lld–%lld", Int(sets.rounded()), Int(low), Int(high)))
-            Divider().overlay(Color.white.opacity(0.06))
-            row(Tr.t("Rested"), recovery.map { "\(Int($0.rounded())) %" } ?? "—")
-            Divider().overlay(Color.white.opacity(0.06))
-            row(Tr.t("Full recovery in"), hoursLeft.map { $0 > 0 ? Tr.f("%lld h", $0) : Tr.t("Recovered") } ?? "—")
-            Divider().overlay(Color.white.opacity(0.06))
-            row(Tr.t("Last trained"), last.map { $0.formatted(.relative(presentation: .named)) } ?? "—")
-            Text(verbatim: sets < low ? Tr.f("Add %@ to your plan this week", Tr.t(region.displayName).lowercased())
-                                      : sets >= high ? Tr.f("Ease off %@ this week", Tr.t(region.displayName).lowercased())
-                                                     : Tr.t("This muscle is in the good range"))
-                .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText).padding(.top, 8)
-            Spacer()
+            setsBand
+            recoveryBand
+            actionButton
         }
-        .padding(20)
+        .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 12)
+        .frame(maxHeight: .infinity, alignment: .top)
         .background(Pulse.canvasFallback.ignoresSafeArea())
         .presentationDetents([.medium])
+        .presentationDragIndicator(.visible)
+    }
+
+    // MARK: Bar 1 · sets of the last 7 days vs the good range
+
+    private var setsBand: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(verbatim: DeepL10n.t("Sets · last 7 days", az: "Set · son 7 gün", tr: "Set · son 7 gün", ru: "Подходы · 7 дней"))
+                    .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+                Spacer(minLength: 8)
+                Text(verbatim: "\(setsInt)").font(.pulse(size: 20, weight: .bold, design: .rounded)).monospacedDigit()
+                    .foregroundColor(Pulse.textPrimary)
+                Text(verbatim: "/ \(Int(low))–\(Int(high)) " + setsUnit).font(.pulse(size: 14)).monospacedDigit()
+                    .foregroundColor(Pulse.textSecondary)
+            }
+            GeometryReader { g in
+                let w = g.size.width
+                let x0 = w * CGFloat(low / scaleMax)
+                let x1 = w * CGFloat(high / scaleMax)
+                let mx = min(max(w * CGFloat(sets / scaleMax), 5), w - 5)
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.white.opacity(0.08))
+                    Rectangle().fill(HomeBodyHero.protoGreen.opacity(0.32))
+                        .frame(width: max(0, x1 - x0)).offset(x: x0)
+                    Capsule().fill(setsColor).frame(width: 4, height: 18)
+                        .overlay(Capsule().stroke(Color.black.opacity(0.4), lineWidth: 1))
+                        .offset(x: mx - 2)
+                }
+                .frame(height: 10)
+                .frame(maxHeight: .infinity)
+            }
+            .frame(height: 18)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(DeepL10n.t("Sets · last 7 days", az: "Set · son 7 gün", tr: "Set · son 7 gün", ru: "Подходы · 7 дней"))
+        .accessibilityValue("\(setsInt) / \(Int(low))–\(Int(high)) " + setsUnit)
+    }
+
+    // MARK: Bar 2 · recovery
+
+    private var recoveryBand: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(Tr.t("Recovery")).font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+                Spacer(minLength: 8)
+                Text(verbatim: recoveryText).font(.pulse(size: 20, weight: .bold, design: .rounded)).monospacedDigit()
+                    .foregroundColor(Pulse.textPrimary)
+                Text(verbatim: "· " + fullRecoveryText).font(.pulse(size: 14)).monospacedDigit()
+                    .foregroundColor(Pulse.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.white.opacity(0.08))
+                    Capsule().fill(recoveryColor)
+                        .frame(width: g.size.width * CGFloat(min(100, max(0, recovery ?? 0)) / 100))
+                }
+            }
+            .frame(height: 10)
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(Tr.t("Last trained")).font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                    Text(verbatim: last.map { when($0) } ?? "—").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                }
+                Spacer(minLength: 8)
+                if let at = recoveredAt {
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(verbatim: DeepL10n.t("Recovered by", az: "Bərpa olunacaq", tr: "Toparlanma", ru: "Восстановится"))
+                            .font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                        Text(verbatim: when(at)).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Action
+
+    @ViewBuilder private var actionButton: some View {
+        if action == .good {
+            // Status, not a task: nothing to change in the plan.
+            Label(actionText, systemImage: "checkmark.circle.fill")
+                .font(.pulse(size: 15, weight: .semibold)).foregroundColor(HomeBodyHero.protoGreen)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(Capsule().fill(Color.white.opacity(0.06)))
+        } else {
+            Button {
+                Haptics.select()
+                MorningBrief.openTrainTab()   // same route the Morning Brief sheet uses to open the Train tab
+                dismiss()
+            } label: {
+                HStack(spacing: 6) {
+                    Text(verbatim: actionText).lineLimit(2).multilineTextAlignment(.center)
+                    Image(systemName: "chevron.right").font(.pulse(size: 12, weight: .semibold))
+                }
+                .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .padding(.horizontal, 12)
+                .background(Capsule().fill(Color.white.opacity(0.06)))
+                .overlay(Capsule().stroke(Pulse.aiText.opacity(0.35), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+        }
     }
 }
