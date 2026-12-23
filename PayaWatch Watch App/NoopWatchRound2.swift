@@ -44,14 +44,23 @@ struct RestReadyBanner: View {
     var body: some View {
         Group {
             if enabled && isReady {
-                VStack(spacing: 2) {
-                    Text(NW.t("Ready")).font(.system(size: 22, weight: .bold, design: .rounded))
-                    Text(nextSet ?? NW.t("Pulse recovered")).font(.footnote)
+                // Pick 17 B (Dec 23): compact green card above the rest screen, Pulse type and colours.
+                VStack(spacing: 0) {
+                    Text(NW.t("Ready"))
+                        .font(.pulse(size: 20, weight: .bold, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text(nextSet ?? NW.t("Pulse recovered"))
+                        .font(.pulse(size: 13, weight: .semibold, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
-                .foregroundColor(.black)
+                .foregroundColor(WatchPulse.onFill)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(RoundedRectangle(cornerRadius: 14).fill(Color(hex: "4AE68A")))
+                .padding(.vertical, 6)
+                .padding(.horizontal, 6)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(WatchPulse.positive))
+                .accessibilityElement(children: .combine)
                 .transition(.scale.combined(with: .opacity))
                 .onAppear { WKInterfaceDevice.current().play(.notification) }
             }
