@@ -299,8 +299,8 @@ struct HSGoalsRow: View {
     }
 }
 
-/// Minutes added with the "+5" chip. Kept in Paya (Apple Health is read-only for
-/// mindful sessions in this build), added to Apple Health's 7-day total.
+/// Minutes added with the "+5" chip when Apple Health won't take them (not allowed
+/// yet). Otherwise "+5" writes a mindful session to Apple Health.
 enum MindfulManualLog {
     private static let key = "paya_mindful_manual_v1"
     private static func dayKey(_ d: Date) -> String {
@@ -337,7 +337,15 @@ struct HSMindfulRow: View {
     var body: some View {
         HSRow(icon: "brain.head.profile", tint: HS.purple, title: Tr.t("Mindful Minutes"),
               sub: Tr.f("%lld min · 7 days", Int(health + manual)), chevron: false, action: { open = true }) {
-            HSChip(label: "+5") { MindfulManualLog.add(5); manual = MindfulManualLog.last7Days() }
+            HSChip(label: "+5") {
+                Task {
+                    if await HealthKitManager.shared.saveMindfulMinutes(5) {
+                        health = await HealthKitManager.shared.fetchWeeklyMindfulMinutes()
+                    } else {
+                        MindfulManualLog.add(5); manual = MindfulManualLog.last7Days()
+                    }
+                }
+            }
         }
         .task {
             manual = MindfulManualLog.last7Days()
