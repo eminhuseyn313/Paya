@@ -10,6 +10,12 @@ Rule: nothing leaves this list unless it is built. Status: DONE (built, needs yo
 ## Training
 - Per-set weight suggestions + reason — DONE
 - AI program review + 4-week popup + session-length limit — DONE
+- Check-up fix (23 Dec, owner report: opened by itself every launch, 0 / 0 / 0 "on track" with 59 workouts, endless spinner) — DONE, needs your device test:
+  - Counts fixed: "Ready" looked only at the 2 newest sessions of any kind (Apple Health walks/runs filled them); "Gaps" hid every gap whose day already had 7+ exercises; top-6 cut and walk-inflated session count removed for the Check-up.
+  - Too little data (under 3 logged workouts in 4 weeks) now says "Not enough data yet", never "on track".
+  - No auto-open on launch. Made in the background (launch, back to app, after a workout), cached per profile + language; Home shows a small "Yoxlama hazırdır" pill at most once a day when there is something new; ✕ hides it for the day. Train tab menu still opens it.
+  - Coach text: Apple on-device model with a strength-coach prompt and the real 4-week facts; Paya's own rules in az/tr/ru/en when the model is off or does not write the language (Azerbaijani).
+  - 4-week popup (FourWeekReviewPrompt) kept in code, no longer triggered.
 - Monthly muscle progress, anatomy picker, What's New — DONE
 - Exercise library +190 exercises, ~440 search aliases — DONE
 

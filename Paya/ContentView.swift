@@ -12,8 +12,6 @@ struct ContentView: View {
     @State private var isRestoringFromCloud = false
     @State private var restoreIsSlow = false
     @State private var showWhatsNew = false
-    @State private var showFourWeekPrompt = false
-    @State private var showProgramReview = false
 
     private var client = SupabaseClient.shared
 
@@ -50,20 +48,14 @@ struct ContentView: View {
                     mainTabs(state: state)
                         .onAppear {
                             if WhatsNew.shouldPresent() { showWhatsNew = true }
-                            else {
-                                let pid = ActiveProfile.id
-                                let done = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
-                                    predicate: #Predicate<TrainingSession> { $0.profileId == pid && $0.isCompleted == true }))) ?? []
-                                if FeatureFlags.externalAI, ProgramAIReview.shouldPrompt(sessions: done) { showFourWeekPrompt = true }
-                            }
+                            // The 4-week Check-up no longer opens by itself on launch (owner, 23 Dec).
+                            // It is prepared quietly in the background; Home shows a small
+                            // "Check-up ready" pill at most once a day when there is something new.
+                            refreshCheckup()
                         }
                         .sheet(isPresented: $showWhatsNew) { WhatsNewView(onShow: { selectedTab = $0 }) }
-                        .sheet(isPresented: $showFourWeekPrompt) {
-                            FourWeekReviewPrompt(
-                                onAnalyze: { showFourWeekPrompt = false; showProgramReview = true },
-                                onLater: { ProgramAIReview.snooze(); showFourWeekPrompt = false })
-                        }
-                        .sheet(isPresented: $showProgramReview) { ProgramCheckupView(autoAI: true) }
+                        // A finished workout is saved before the session ends: refresh the Check-up then.
+                        .onChange(of: appState.isSessionActive) { _, active in if !active { refreshCheckup() } }
                 }
             }
         }
@@ -157,6 +149,7 @@ struct ContentView: View {
             switch newPhase {
             case .active:
                 applyPendingIntentNavigation()
+                refreshCheckup()   // cheap when nothing changed (once a day / new workout)
                 // Morning Brief: look for fresh sleep every time the app opens (does nothing while off).
                 Task { await MorningBrief.shared.refresh(.foreground) }
                 // Re-check Pro access on every foreground — catches cases where
@@ -183,6 +176,7 @@ struct ContentView: View {
         .celebrationPendingPresenter()
         .onChange(of: appState.dataRefreshTrigger) { _, _ in
             Task { await ExternalWorkoutImporter.importRecent(context: modelContext) }
+            refreshCheckup()   // e.g. a workout that arrived from the watch
         }
         .onReceive(NotificationCenter.default.publisher(for: PayaNotificationDelegate.didNavigateNotification)) { _ in
             applyPendingIntentNavigation()
@@ -223,6 +217,16 @@ struct ContentView: View {
                 }
                 runCloudRestore()
             }
+        }
+    }
+
+    /// Prepares the Check-up result in the background (see CheckupDigest). Never opens a sheet.
+    private func refreshCheckup() {
+        guard !needsOnboarding, !isRestoringFromCloud else { return }
+        CheckupDigest.shared.warmUp()
+        Task {
+            try? await Task.sleep(for: .seconds(2))   // let launch work (dedup, imports) finish first
+            await CheckupDigest.shared.refreshIfNeeded(context: modelContext, appState: appState)
         }
     }
 

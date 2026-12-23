@@ -30,6 +30,8 @@ struct ProgramCheckupView: View {
     @State private var addedGapIds: Set<String> = []
     @State private var dayCounts: [String: Int] = [:]
     @State private var sessions: [TrainingSession] = []
+    @State private var enoughData = false
+    /// Kept for old callers; the sheet is no longer opened by itself on launch (owner, 23 Dec).
     var autoAI = false
 
     @State private var showInfo = false
@@ -49,8 +51,8 @@ struct ProgramCheckupView: View {
                         summaryStrip
                         if !readyRecs.isEmpty { readyCard }
                         if !plateauRecs.isEmpty { plateauCard }
-                        if !visibleGaps.isEmpty { gapsCard }
-                        if recommendations.isEmpty && visibleGaps.isEmpty { allGoodCard }
+                        if !openGaps.isEmpty { gapsCard }
+                        if enoughData && readyRecs.isEmpty && plateauRecs.isEmpty && openGaps.isEmpty { allGoodCard }
                         if FeatureFlags.externalAI { ProgramAIReviewCard(sessions: sessions, autoStart: autoAI) }   // S-04
                     }
                 }
@@ -70,15 +72,35 @@ struct ProgramCheckupView: View {
             .sheet(isPresented: $showInfo) { CheckupInfoSheet() }
         }
         .task { await load() }
+        .onAppear { CheckupDigest.shared.markPillSeen() }   // opened = seen, no Home pill for this result today
     }
 
     // MARK: - Headline + summary
 
     private var headline: some View {
         let n = readyRecs.count
-        return VStack(alignment: .leading, spacing: 6) {
+        return Group {
+            if !enoughData {
+                // Never a verdict on too little data (was "You're on track" with 0 / 0 / 0).
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(verbatim: DeepL10n.t("Not enough data yet", az: "Hələ kifayət qədər məlumat yoxdur",
+                                              tr: "Henüz yeterli veri yok", ru: "Пока мало данных"))
+                        .font(.system(size: 26, weight: .bold, design: .rounded))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(verbatim: DeepL10n.t("Log 3 workouts with sets in 4 weeks.", az: "4 həftədə setləri olan 3 məşq yaz.",
+                                              tr: "4 haftada setli 3 antrenman kaydet.", ru: "Запиши 3 тренировки с подходами за 4 недели."))
+                        .font(.system(size: 15)).foregroundColor(Pulse.textSecondary)
+                }
+            } else {
+                verdict(n)
+            }
+        }
+    }
+
+    private func verdict(_ n: Int) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
             Text(n > 0 ? Tr.f("%d lifts ready for more weight", n)
-                 : (plateauRecs.isEmpty && visibleGaps.isEmpty ? Tr.t("You're on track") : Tr.t("A few things to look at")))
+                 : (plateauRecs.isEmpty && openGaps.isEmpty ? Tr.t("You're on track") : Tr.t("A few things to look at")))
                 .font(.system(size: 26, weight: .bold, design: .rounded))
                 .fixedSize(horizontal: false, vertical: true)
             Text(n > 0 ? Tr.t("Paya will suggest the new weights next session.") : Tr.t("Based on your last 4 weeks."))
@@ -88,16 +110,17 @@ struct ProgramCheckupView: View {
 
     private var summaryStrip: some View {
         HStack(spacing: 8) {
-            tile(readyRecs.count, Tr.t("Ready"), Pulse.positive)
-            tile(plateauRecs.count, Tr.t("Stuck"), Pulse.warning)
-            tile(visibleGaps.count, Tr.t("Gaps"), Pulse.ai)
+            // Ready / Stuck need workout history: "–" (not a misleading 0) while there is too little.
+            tile(enoughData ? readyRecs.count : nil, Tr.t("Ready"), Pulse.positive)
+            tile(enoughData ? plateauRecs.count : nil, Tr.t("Stuck"), Pulse.warning)
+            tile(openGaps.count, Tr.t("Gaps"), Pulse.ai)   // every missing muscle, not only the ones that fit a day
         }
     }
 
-    private func tile(_ count: Int, _ label: String, _ tint: Color) -> some View {
+    private func tile(_ count: Int?, _ label: String, _ tint: Color) -> some View {
         VStack(spacing: 2) {
-            Text("\(count)").font(.system(size: 28, weight: .bold, design: .rounded))
-                .foregroundColor(count > 0 ? tint : Pulse.textTertiary)
+            Text(verbatim: count.map { "\($0)" } ?? "–").font(.system(size: 28, weight: .bold, design: .rounded))
+                .foregroundColor((count ?? 0) > 0 ? tint : Pulse.textTertiary)
             Text(label).font(.system(size: 13, weight: .medium)).foregroundColor(Pulse.textSecondary)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 12)
@@ -149,10 +172,10 @@ struct ProgramCheckupView: View {
 
     private var gapsCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            cardHeader(Tr.t("Missing muscle work"), icon: "chart.bar.doc.horizontal.fill", tint: Pulse.ai, count: visibleGaps.count)
+            cardHeader(Tr.t("Missing muscle work"), icon: "chart.bar.doc.horizontal.fill", tint: Pulse.ai, count: openGaps.count)
             ForEach(visibleGaps) { gap in
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(gap.reason).font(.system(size: 15)).foregroundColor(Pulse.textSecondary)
+                    Text(verbatim: gapLine(gap)).font(.system(size: 15)).foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -173,8 +196,31 @@ struct ProgramCheckupView: View {
                 }
                 .padding(.vertical, 6)
             }
+            // Gaps whose best day is already full (7+ exercises): shown, but as a swap, not an Add.
+            ForEach(fullDayGaps) { gap in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: gapLine(gap)).font(.system(size: 15)).foregroundColor(Pulse.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(verbatim: DeepL10n.t("\(gap.targetDayName) is full: swap one exercise for \(gap.recommendedExercise.name)",
+                                              az: "\(gap.targetDayName) doludur: bir hərəkəti \(gap.recommendedExercise.name) ilə əvəz et",
+                                              tr: "\(gap.targetDayName) dolu: bir hareketi \(gap.recommendedExercise.name) ile değiştir",
+                                              ru: "\(gap.targetDayName) заполнен: замени одно упражнение на \(gap.recommendedExercise.name)"))
+                        .font(.system(size: 13)).foregroundColor(Pulse.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 6)
+            }
         }
         .padding(16).background(Pulse.surfaceElevatedFallback, in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    /// "Hamstrings: 4 sets a week · aim 10" in the app language (gap.reason is English only).
+    private func gapLine(_ gap: ProgramGapEngine.Gap) -> String {
+        let m = DeepL10n.muscle(gap.muscleGroup)
+        return DeepL10n.t("\(m): \(gap.currentSets) sets a week · aim \(gap.targetSets)",
+                          az: "\(m): həftədə \(gap.currentSets) set · hədəf \(gap.targetSets)",
+                          tr: "\(m): haftada \(gap.currentSets) set · hedef \(gap.targetSets)",
+                          ru: "\(m): \(gap.currentSets) подх. в неделю · цель \(gap.targetSets)")
     }
 
     private var allGoodCard: some View {
@@ -203,6 +249,10 @@ struct ProgramCheckupView: View {
     private var plateauRecs: [SmartRecommendation] {
         recommendations.filter { $0.type == .exerciseSwap || $0.type == .repRangeShift }
     }
+    /// Every missing muscle not added yet (what the Gaps tile counts).
+    private var openGaps: [ProgramGapEngine.Gap] {
+        gaps.filter { !addedGapIds.contains($0.id + $0.targetDayCode) }
+    }
     private var visibleGaps: [ProgramGapEngine.Gap] {
         // Time budget: never push a day past the practical limit, and show at most 2 additions at once.
         Array(gaps
@@ -211,23 +261,24 @@ struct ProgramCheckupView: View {
             .sorted { $0.currentSets < $1.currentSets }
             .prefix(2))
     }
+    /// The gaps the tile counts but that cannot be added (their day is full). Was dropped
+    /// silently, so the Gaps tile read 0 for anyone with 7-8 exercises a day.
+    private var fullDayGaps: [ProgramGapEngine.Gap] {
+        Array(gaps
+            .filter { !addedGapIds.contains($0.id + $0.targetDayCode) }
+            .filter { (dayCounts[$0.targetDayCode] ?? 0) >= ProgramAIReview.maxExercisesPerDay }
+            .sorted { $0.currentSets < $1.currentSets }
+            .prefix(3))
+    }
 
     private func load() async {
-        let allExercises = CustomSessionStore.allExercisesAcrossDays(context: modelContext)
-        recommendations = SmartProgramEngine.generateRecommendations(
-            context: modelContext,
-            exercises: allExercises,
-            appState: appState
-        )
-        if let profile = ProfileStore.current(context: modelContext) {
-            gaps = ProgramGapEngine.analyze(context: modelContext, profile: profile)
-        }
-        for day in TrainingDayStore.allSnapshots(context: modelContext) {
-            dayCounts[day.code] = CustomSessionStore.fetch(code: day.code, context: modelContext)?.exercises.count ?? 0
-        }
-        let pid = ActiveProfile.id
-        sessions = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
-            predicate: #Predicate<TrainingSession> { $0.profileId == pid && $0.isCompleted == true }))) ?? []
+        // Same numbers the background job uses (CheckupDigest), all synchronous and local.
+        let a = CheckupAnalysis.compute(context: modelContext, appState: appState)
+        recommendations = a.recommendations
+        gaps = a.gaps
+        dayCounts = a.dayCounts
+        sessions = a.sessions
+        enoughData = a.enoughData
         isLoading = false
     }
 }
