@@ -1,0 +1,932 @@
+import SwiftUI
+import SwiftData
+import UniformTypeIdentifiers
+import CoreLocation
+
+// Ayarlar and its inner pages, rebuilt to "Mən B · Bento" (docs/mocks/men.html:
+// settings, profile, tprof, auth, devices, s_rem, s_notif, s_lang, s_data, s_ai, s_about).
+// Every control the old Settings list had is still here; see docs/FIXES-23DEC.md §6.
+
+// MARK: - Ayarlar (hub)
+
+struct SettingsView: View {
+    /// True when the caller already wraps this in a NavigationStack.
+    var embedded: Bool = false
+    @Environment(\.dismiss) private var dismiss
+    @State private var showTrainingProfile = false
+
+    var body: some View {
+        Group {
+            if embedded { hub } else { NavigationStack { hub } }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private var hub: some View {
+        SPage {
+            SGroup {
+                SLinkTile(icon: "person.crop.circle.fill", tint: Pulse.ai, title: Tr.t("Profile"),
+                          sub: Tr.t("Goal, body, how Paya knows you, account")) { ProfileSettingsPage() }
+                STile(icon: "figure.strengthtraining.traditional", tint: Pulse.energy, title: Tr.t("Training Profile"),
+                      sub: Tr.t("Level, equipment, goal")) { showTrainingProfile = true }
+                SLinkTile(icon: "person.badge.key.fill", tint: Pulse.recovery, title: Tr.t("Sign-in and account"),
+                          sub: Tr.t("With Apple or by email")) { AccountSettingsPage() }
+                SLinkTile(icon: "applewatch", tint: Pulse.recovery, title: Tr.t("Devices"),
+                          sub: Tr.t("Apple Watch, Fitbit, heart-rate monitor")) { DevicesSettingsPage() }
+                SLinkTile(icon: "alarm.fill", tint: Pulse.energy, title: Tr.t("Reminders"),
+                          sub: Tr.t("Morning check-in, focus, training")) { RemindersSettingsPage() }
+                SLinkTile(icon: "bell.badge.fill", tint: Pulse.warning, title: Tr.t("Notifications"),
+                          sub: Tr.t("What Paya may send")) { NotificationSettingsPage() }
+                SLinkTile(icon: "globe", tint: Pulse.hydration, title: Tr.t("Language"),
+                          sub: Tr.t("Language and haptics")) { LanguageSettingsPage() }
+                SLinkTile(icon: "lock.fill", tint: Pulse.positive, title: Tr.t("Data"),
+                          sub: Tr.t("Export, backup, delete, AI, account")) { DataSettingsPage() }
+                SLinkTile(icon: "info.circle.fill", tint: Pulse.textSecondary, title: Tr.t("About"),
+                          sub: Tr.t("Privacy, terms, version")) { AboutSettingsPage() }
+            }
+        }
+        .navigationTitle(Tr.t("Settings"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if !embedded {
+                ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } }
+            }
+        }
+        .sheet(isPresented: $showTrainingProfile) { TrainingProfileView() }
+    }
+}
+
+// MARK: - Profil
+
+struct ProfileSettingsPage: View {
+    @Environment(AppState.self) private var appState
+    @Environment(\.modelContext) private var modelContext
+    @State private var profiles: [PersonProfile] = []
+    @State private var current: PersonProfile?
+    @State private var showAdd = false
+    @State private var newName = ""
+    @State private var profileToEdit: PersonProfile?
+    @State private var showKnowsYou = false
+    @State private var showSetupAgain = false
+    @State private var showHealthJourney = false
+    @State private var rulesCount = LearnedRules.all().count
+
+    var body: some View {
+        SPage {
+            SGroup(label: Tr.t("Profiles")) {
+                ForEach(profiles, id: \.id) { p in
+                    let active = appState.currentProfileId == p.id
+                    STile(icon: "person.crop.circle.fill", tint: p.color, title: p.name.isEmpty ? Tr.t("New Profile") : p.name,
+                          sub: p.goal.displayName, value: active ? Tr.t("Active") : nil, valueTint: Pulse.positive) {
+                        if active { profileToEdit = p } else { select(p) }
+                    }
+                    .contextMenu { Button(Tr.t("Edit profile")) { profileToEdit = p } }
+                }
+                STile(icon: "plus", tint: Pulse.energy, title: Tr.t("Add profile")) { showAdd = true }
+            }
+
+            if let current {
+                ProfileFields(profile: current, commit: { commit(current) })
+            } else {
+                // No saved profile yet: the old rows still edit the in-memory profile.
+                SGroup(label: Tr.t("Basics")) {
+                    SCard { ProfileNameRow() }
+                    SCard { ProfileWeightRow() }
+                }
+                SGroup(label: Tr.t("Targets")) {
+                    SCard { ProfileProteinRow() }
+                    SCard { ProfileCalorieRows() }
+                }
+            }
+
+            SGroup {
+                trainingDaysTile
+            }
+
+            SGroup(label: Tr.t("How Paya knows you")) {
+                STile(icon: "brain.head.profile", tint: Pulse.ai, title: Tr.t("How Paya knows you"),
+                      sub: Tr.t("rules Paya learned"), value: "\(rulesCount)") { showKnowsYou = true }
+            }
+
+            SGroup {
+                STile(icon: "heart.text.clipboard.fill", tint: Pulse.ai, title: Tr.t("Health Journey"),
+                      sub: (current?.healthJourneyCompleted ?? false) ? Tr.t("Completed · tap to update") : Tr.t("Set up your health profile")) {
+                    showHealthJourney = true
+                }
+                STile(icon: "slider.horizontal.3", tint: Pulse.hydration, title: Tr.t("Redo setup")) { showSetupAgain = true }
+            }
+        }
+        .navigationTitle(Tr.t("Profile"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear(perform: reload)
+        .sheet(item: $profileToEdit) { p in
+            ProfileEditorView(profile: p, onSaved: {
+                reload()
+                if appState.currentProfileId == p.id { appState.syncFromPersonProfile(p) }
+            })
+        }
+        .sheet(isPresented: $showKnowsYou, onDismiss: { rulesCount = LearnedRules.all().count }) { KnowsYouView() }
+        .fullScreenCover(isPresented: $showSetupAgain) { AdaptiveSetupView { showSetupAgain = false }.environment(appState) }
+        .fullScreenCover(isPresented: $showHealthJourney) {
+            if let p = ProfileStore.current(context: modelContext) { HealthJourneyView(profile: p) }
+        }
+        .alert(Tr.t("New profile"), isPresented: $showAdd) {
+            TextField(Tr.t("Name"), text: $newName)
+            Button(Tr.t("Cancel"), role: .cancel) { newName = "" }
+            Button(Tr.t("Create")) {
+                let trimmed = newName.trimmingCharacters(in: .whitespaces)
+                guard !trimmed.isEmpty else { return }
+                let p = ProfileStore.add(name: trimmed, context: modelContext)
+                newName = ""
+                reload()
+                profileToEdit = p
+            }
+        }
+    }
+
+    /// Weekdays the profile trains on (1 = Sun … 7 = Sat), shown Monday first.
+    private var trainingDaysTile: some View {
+        let order = [2, 3, 4, 5, 6, 7, 1]
+        let keys = ["", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        let days = order.filter { appState.profile.trainingDays.contains($0) }
+        return STileFace(icon: "calendar", tint: Pulse.hydration, title: Tr.t("Training days"),
+                         sub: days.isEmpty ? Tr.t("No days configured yet") : days.map { Tr.t(keys[$0]) }.joined(separator: " · "),
+                         value: "\(days.count)")
+    }
+
+    private func reload() {
+        profiles = ProfileStore.all(context: modelContext)
+        current = ProfileStore.current(context: modelContext)
+        rulesCount = LearnedRules.all().count
+    }
+
+    private func select(_ p: PersonProfile) {
+        ProfileStore.setCurrent(p)
+        appState.syncFromPersonProfile(p)
+        Haptics.success()
+        reload()
+    }
+
+    private func commit(_ p: PersonProfile) {
+        try? modelContext.save()
+        appState.syncFromPersonProfile(p)
+    }
+}
+
+/// Age, sex, body, goal, condition and targets of the active profile (writes the saved profile).
+private struct ProfileFields: View {
+    @Bindable var profile: PersonProfile
+    let commit: () -> Void
+    @Environment(\.modelContext) private var modelContext
+
+    var body: some View {
+        SGroup(label: Tr.t("Basics")) {
+            SCard {
+                HStack {
+                    Text(verbatim: Tr.t("Name")).font(.pulse(size: 15, weight: .semibold))
+                    Spacer()
+                    TextField(Tr.t("Your name"), text: $profile.name)
+                        .multilineTextAlignment(.trailing)
+                        .font(.pulse(size: 15, weight: .bold))
+                        .submitLabel(.done)
+                        .onSubmit(commit)
+                }
+                .frame(minHeight: 44)
+            }
+            SStepTile(title: Tr.t("Age"), value: "\(profile.currentAge) \(Tr.t("years"))",
+                      canMinus: profile.currentAge > 12, canPlus: profile.currentAge < 90,
+                      minus: { setAge(profile.currentAge - 1) }, plus: { setAge(profile.currentAge + 1) })
+            SSegTile(title: Tr.t("Sex"), options: [("male", Tr.t("Male")), ("female", Tr.t("Female"))], selection: $profile.sexRaw)
+        }
+        .onChange(of: profile.sexRaw) { _, _ in commit() }
+        .onDisappear(perform: commit)
+
+        SGroup(label: Tr.t("Body")) {
+            SStepTile(title: Tr.t("Height"), value: "\(Int(profile.heightCm)) \(Tr.t("cm"))",
+                      canMinus: profile.heightCm > 140, canPlus: profile.heightCm < 210,
+                      minus: { profile.heightCm = max(140, profile.heightCm.rounded() - 1); commit() },
+                      plus: { profile.heightCm = min(210, profile.heightCm.rounded() + 1); commit() })
+            SStepTile(title: Tr.t("Weight"), value: "\(SFormat.dec(profile.currentWeightKg)) \(Tr.t("kg"))",
+                      canMinus: profile.currentWeightKg > 40, canPlus: profile.currentWeightKg < 200,
+                      minus: { profile.currentWeightKg = max(40, half(profile.currentWeightKg) - 0.5); commit() },
+                      plus: { profile.currentWeightKg = min(200, half(profile.currentWeightKg) + 0.5); commit() })
+            SStepTile(title: Tr.t("Goal weight"), value: "\(SFormat.dec(profile.bodyWeightGoalKg)) \(Tr.t("kg"))",
+                      canMinus: profile.bodyWeightGoalKg > 40, canPlus: profile.bodyWeightGoalKg < 200,
+                      minus: { profile.bodyWeightGoalKg = max(40, half(profile.bodyWeightGoalKg) - 0.5); commit() },
+                      plus: { profile.bodyWeightGoalKg = min(200, half(profile.bodyWeightGoalKg) + 0.5); commit() })
+        }
+
+        VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: Tr.t("Training Goal"))
+                .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary).padding(.horizontal, 4)
+            SChips(options: TrainingGoal.allCases.map { ($0, $0.displayName) },
+                   isOn: { $0 == profile.goal },
+                   tap: { setGoal($0) })
+            BentoGrid {
+                SCTA(title: Tr.t("Recompute targets"), icon: "arrow.triangle.2.circlepath", primary: false) { recompute() }
+            }
+        }
+
+        SGroup(label: Tr.t("Condition Tracking")) {
+            SToggleTile(title: Tr.t("Chronic condition"), sub: Tr.t("Tracks flare risk and lowers load on flare days"),
+                        isOn: $profile.hasInflammatoryCondition, tint: Pulse.vitals)
+            if profile.hasInflammatoryCondition {
+                Menu {
+                    ForEach(ChronicCondition.allCases) { c in
+                        Button(c.displayName) { profile.chronicCondition = c; commit() }
+                    }
+                } label: {
+                    STileFace(icon: "heart.text.clipboard", tint: Pulse.vitals, title: Tr.t("Condition"),
+                              sub: profile.chronicCondition.displayName)
+                }
+            }
+        }
+        .onChange(of: profile.hasInflammatoryCondition) { _, _ in commit() }
+
+        SGroup(label: Tr.t("Targets")) {
+            SStepTile(title: Tr.t("Protein"), sub: Tr.t("per day"), value: "\(Int(profile.proteinTargetG)) \(Tr.t("g"))",
+                      canMinus: profile.proteinTargetG > 60, canPlus: profile.proteinTargetG < 260,
+                      minus: { profile.proteinTargetG = max(60, step5(profile.proteinTargetG) - 5); commit() },
+                      plus: { profile.proteinTargetG = min(260, step5(profile.proteinTargetG) + 5); commit() })
+            SStepTile(title: Tr.t("Training day"), sub: Tr.t("kcal"), value: SFormat.thousands(Int(profile.trainingDayCalories)),
+                      canMinus: profile.trainingDayCalories > 1200, canPlus: profile.trainingDayCalories < 5000,
+                      minus: { profile.trainingDayCalories = max(1200, step50(profile.trainingDayCalories) - 50); commit() },
+                      plus: { profile.trainingDayCalories = min(5000, step50(profile.trainingDayCalories) + 50); commit() })
+            SStepTile(title: Tr.t("Rest day"), sub: Tr.t("kcal"), value: SFormat.thousands(Int(profile.restDayCalories)),
+                      canMinus: profile.restDayCalories > 1200, canPlus: profile.restDayCalories < 5000,
+                      minus: { profile.restDayCalories = max(1200, step50(profile.restDayCalories) - 50); commit() },
+                      plus: { profile.restDayCalories = min(5000, step50(profile.restDayCalories) + 50); commit() })
+        }
+    }
+
+    private func half(_ v: Double) -> Double { (v * 2).rounded() / 2 }
+    private func step5(_ v: Double) -> Double { (v / 5).rounded() * 5 }
+    private func step50(_ v: Double) -> Double { (v / 50).rounded() * 50 }
+
+    private func setAge(_ a: Int) {
+        let age = min(90, max(12, a))
+        profile.age = age
+        profile.birthYear = Calendar.current.component(.year, from: Date()) - age
+        commit()
+    }
+
+    /// Same as the old goal picker: new goal, targets for it, supplements for it.
+    private func setGoal(_ g: TrainingGoal) {
+        let changed = profile.goal != g
+        profile.goal = g
+        recompute()
+        if changed { UserSupplementStore.syncForGoal(g, context: modelContext) }
+    }
+
+    private func recompute() {
+        let t = GoalEngine.targets(goal: profile.goal, bodyWeightKg: profile.currentWeightKg,
+                                   age: profile.currentAge, heightCm: profile.heightCm, sexRaw: profile.sexRaw)
+        profile.proteinTargetG = t.proteinG
+        profile.trainingDayCalories = t.trainingDayCalories
+        profile.restDayCalories = t.restDayCalories
+        Haptics.medium()
+        commit()
+    }
+}
+
+// MARK: - Giriş və hesab
+
+struct AccountSettingsPage: View {
+    var body: some View {
+        SPage {
+            SGroup(label: Tr.t("Account")) { AccountTiles() }
+            SGroup(label: Tr.t("Cloud backup")) { SCard { CloudSyncSettingsRow() } }
+        }
+        .navigationTitle(Tr.t("Sign-in and account"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Local-only / signed-in account tiles with their confirmations (used on two pages).
+struct AccountTiles: View {
+    @State private var showSignOut = false
+    @State private var showDelete = false
+    @State private var showChangePassword = false
+    @State private var newPassword = ""
+    @State private var passwordChanged = false
+    @State private var errorText: String?
+
+    var body: some View {
+        if SupabaseClient.shared.isGuestMode {
+            STileFace(icon: "person.crop.circle.badge.questionmark", tint: Pulse.warning, title: Tr.t("Local-only mode"),
+                      sub: Tr.t("Data is only on this device"))
+            STile(icon: "person.crop.circle.badge.plus", tint: Pulse.hydration, title: Tr.t("Create Account"),
+                  sub: Tr.t("Turns on cloud backup"), titleTint: Pulse.hydrationText) {
+                SupabaseClient.shared.exitGuestMode()
+            }
+        } else {
+            if let email = SupabaseClient.shared.userEmail {
+                STileFace(icon: "person.crop.circle.fill", tint: Pulse.hydration, title: Tr.t("Signed in"), sub: email)
+            }
+            STile(icon: "key.fill", tint: Pulse.warning, title: Tr.t("Change Password")) { showChangePassword = true }
+                .alert(Tr.t("Change Password"), isPresented: $showChangePassword) {
+                    SecureField(Tr.t("New password (min 8 chars)"), text: $newPassword)
+                    Button(Tr.t("Cancel"), role: .cancel) { newPassword = "" }
+                    Button(Tr.t("Update")) {
+                        let pw = newPassword
+                        newPassword = ""
+                        Task {
+                            do { try await SupabaseClient.shared.updatePassword(newPassword: pw); passwordChanged = true }
+                            catch { errorText = error.localizedDescription }
+                        }
+                    }
+                    .disabled(newPassword.count < 8)
+                } message: { Text(verbatim: Tr.t("Enter a new password for your account.")) }
+                .alert(Tr.t("Password Updated"), isPresented: $passwordChanged) {
+                    Button(Tr.t("OK"), role: .cancel) {}
+                } message: { Text(verbatim: Tr.t("Your password has been changed successfully.")) }
+            STile(icon: "rectangle.portrait.and.arrow.right", tint: Pulse.textSecondary, title: Tr.t("Sign Out")) { showSignOut = true }
+                .alert(Tr.t("Sign Out"), isPresented: $showSignOut) {
+                    Button(Tr.t("Cancel"), role: .cancel) {}
+                    Button(Tr.t("Sign Out"), role: .destructive) { SupabaseClient.shared.signOut() }
+                } message: { Text(verbatim: Tr.t("Your data stays on this device. Sign back in with the same account to keep syncing.")) }
+            STile(icon: "person.crop.circle.badge.minus", tint: Pulse.critical, title: Tr.t("Delete Account"),
+                  titleTint: Pulse.criticalText) { showDelete = true }
+                .alert(Tr.t("Delete Account"), isPresented: $showDelete) {
+                    Button(Tr.t("Cancel"), role: .cancel) {}
+                    Button(Tr.t("Delete Forever"), role: .destructive) {
+                        Task {
+                            do { try await SupabaseClient.shared.deleteAccount() }
+                            catch { errorText = error.localizedDescription }
+                        }
+                    }
+                } message: { Text(verbatim: Tr.t("This permanently deletes your account and all data stored in the cloud. Data already on this device remains until you delete the app. This cannot be undone.")) }
+                .alert(Tr.t("Account Error"), isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
+                    Button(Tr.t("OK"), role: .cancel) {}
+                } message: { Text(verbatim: errorText ?? Tr.t("Something went wrong.")) }
+        }
+    }
+}
+
+// MARK: - Cihazlar
+
+struct DevicesSettingsPage: View {
+    @State private var store = BiometricStore.shared
+    @State private var syncing = false
+    @State private var showConnect = false
+    @State private var showHRM = false
+
+    private struct Device: Identifiable { let id: String; let source: BiometricSource; let signals: String; let last: Date }
+    private struct Signal: Identifiable { let id: String; let name: String; let last: Date }
+
+    /// Fresh = something arrived in the last 12 hours.
+    private func fresh(_ d: Date) -> Bool { Date().timeIntervalSince(d) < 12 * 3600 }
+
+    private static func name(_ t: BiometricType) -> String? {
+        switch t {
+        case .sleepHours, .sleepDeep, .sleepREM: return Tr.t("sleep")
+        case .restingHR: return Tr.t("heart rate")
+        case .hrv: return Tr.t("heart recovery")
+        case .steps: return Tr.t("steps")
+        case .activeEnergy: return Tr.t("active energy")
+        case .respiratoryRate: return Tr.t("breathing")
+        case .bloodOxygen: return Tr.t("oxygen")
+        case .wristTemp: return Tr.t("wrist temperature")
+        default: return nil
+        }
+    }
+
+    private var devices: [Device] {
+        var by: [BiometricSource: (names: [String], last: Date)] = [:]
+        for (t, o) in store.signalOrigins {
+            guard o.source != .manual, o.source != .unknown, let n = Self.name(t) else { continue }
+            var cur = by[o.source] ?? ([], o.lastDate)
+            if !cur.names.contains(n) { cur.names.append(n) }
+            if o.lastDate > cur.last { cur.last = o.lastDate }
+            by[o.source] = cur
+        }
+        return by.map { Device(id: $0.key.rawValue, source: $0.key, signals: $0.value.names.sorted().joined(separator: " · "), last: $0.value.last) }
+            .sorted { $0.source.displayName < $1.source.displayName }
+    }
+
+    private var signals: [Signal] {
+        var by: [String: Date] = [:]
+        for (t, o) in store.signalOrigins {
+            guard o.source != .manual, o.source != .unknown, let n = Self.name(t) else { continue }
+            by[n] = max(by[n] ?? .distantPast, o.lastDate)
+        }
+        return by.map { Signal(id: $0.key, name: $0.key, last: $0.value) }.sorted { $0.name < $1.name }
+    }
+
+    /// Sources Apple Health shows but that have no recent signal above.
+    private var otherSources: [BiometricSource] {
+        let shown = Set(devices.map(\.source))
+        return store.sourcesDetected.filter { !shown.contains($0) && $0 != .manual && $0 != .unknown }
+            .sorted { $0.displayName < $1.displayName }
+    }
+
+    var body: some View {
+        let watch = WatchSessionManager.shared
+        let ble = BLEHeartRateManager.shared
+        SPage {
+            SGroup(label: Tr.t("Wearables")) {
+                ForEach(devices) { d in
+                    STileFace(icon: d.source.icon, tint: fresh(d.last) ? Pulse.positive : Pulse.warning,
+                              title: d.source.displayName, sub: d.signals + " · " + SFormat.ago(d.last),
+                              value: fresh(d.last) ? Tr.t("Fresh") : Tr.t("Late"),
+                              valueTint: fresh(d.last) ? Pulse.positive : Pulse.warning)
+                }
+                ForEach(otherSources, id: \.self) { s in
+                    STileFace(icon: s.icon, tint: Pulse.hydration, title: s.displayName, sub: Tr.t("Detected in Apple Health"))
+                }
+                STile(icon: "applewatch.watchface", tint: Pulse.hydration, title: "Apple Watch", sub: watch.connectionLabel,
+                      value: watch.isConnected ? Tr.t("Connected") : nil, valueTint: Pulse.positive) { showConnect = true }
+                STile(icon: "plus", tint: Pulse.energy, title: Tr.t("Connect Wearable"), sub: "Apple Health") { showConnect = true }
+            }
+
+            SGroup(label: Tr.t("Your wristband")) {
+                ForEach(signals) { s in
+                    STileFace(title: s.name, value: SFormat.ago(s.last), valueTint: fresh(s.last) ? Pulse.positive : Pulse.warning)
+                }
+                if signals.isEmpty {
+                    STileFace(icon: "info.circle", tint: Pulse.textSecondary, title: Tr.t("No wearable data yet"),
+                              sub: Tr.t("Connect a device through Apple Health"))
+                }
+                SCTA(title: syncing ? Tr.t("Syncing…") : Tr.t("Sync now"), icon: "arrow.triangle.2.circlepath") {
+                    guard !syncing else { return }
+                    syncing = true
+                    Task { await store.loadHistory(); syncing = false; Haptics.success() }
+                }
+            }
+
+            SGroup {
+                let connectedName: String? = { if case .connected = ble.connectionState { return ble.connectedDeviceName }; return nil }()
+                STile(icon: "heart.fill", tint: Pulse.hydration, title: Tr.t("Heart Rate Monitor"),
+                      sub: connectedName ?? Tr.t("Bluetooth · live heart rate in workouts"),
+                      value: LiveHRManager.shared.currentBPM.map { "\($0) \(Tr.t("bpm"))" }, valueTint: Pulse.vitalsText) { showHRM = true }
+            }
+
+            SFoot(text: Tr.t("Wearable data uses Apple Health. Heart Rate Monitor pairs directly via Bluetooth."))
+        }
+        .navigationTitle(Tr.t("Devices"))
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showConnect) { ConnectWearableView(biometrics: BiometricStore.shared) }
+        .sheet(isPresented: $showHRM) { HeartRateMonitorView() }
+    }
+}
+
+// MARK: - Xatırlatmalar
+
+struct RemindersSettingsPage: View {
+    @Environment(AppState.self) private var appState
+    @Environment(\.modelContext) private var modelContext
+    @AppStorage(SmartRestCoach.enabledKey) private var smartRestNudges = true
+    @State private var liveCues = LiveSetCueSettings.isEnabled
+    @State private var effortCheck = SetEffortSettings.isEnabled
+    @State private var showFocus = false
+    private var air = AirQualityLocationMonitor.shared
+
+    private static let order = [2, 3, 4, 5, 6, 7, 1]
+    private static let dayKeys = ["", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+
+    private var reminderDays: [Bool] {
+        let set = Set(TrainingDayStore.allSnapshots(context: modelContext).map(\.weekday))
+        return Self.order.map { set.contains($0) }
+    }
+
+    var body: some View {
+        @Bindable var state = appState
+        SPage {
+            SGroup(label: Tr.t("During a workout")) {
+                STile(icon: "hand.raised.slash.fill", tint: Pulse.critical, title: Tr.t("Block Distractions"),
+                      sub: Tr.t("Block apps during training sessions"),
+                      value: FocusModeManager.shared.isEnabled ? Tr.t("On") : Tr.t("Off"),
+                      valueTint: FocusModeManager.shared.isEnabled ? Pulse.positive : Pulse.textSecondary) { showFocus = true }
+            }
+
+            SGroup(label: Tr.t("Morning")) {
+                SToggleTile(title: Tr.t("Morning Check-in"), sub: Tr.t("How you slept, how you feel"),
+                            isOn: Binding(get: { appState.morningCheckInEnabled }, set: { appState.morningCheckInEnabled = $0 }))
+            }
+
+            SGroup(label: Tr.t("Training")) {
+                SToggleTile(title: Tr.t("Training Reminders"),
+                            isOn: Binding(get: { appState.profile.reminderEnabled }, set: { trainingToggle($0) }), tint: Pulse.hydration)
+                SToggleTile(title: Tr.t("Smart rest nudges"), sub: Tr.t("Suggests the next set when your heart rate recovers"),
+                            isOn: $smartRestNudges)
+                if appState.profile.reminderEnabled {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text(verbatim: Tr.t("Remind me at")).font(.pulse(size: 15, weight: .semibold))
+                            Spacer()
+                            DatePicker("", selection: Binding(
+                                get: { appState.profile.reminderTime },
+                                set: { t in
+                                    appState.profile.reminderTime = t
+                                    Task { await NotificationManager.shared.scheduleTrainingReminders(at: t, profile: appState.profile, context: modelContext) }
+                                }), displayedComponents: .hourAndMinute)
+                                .labelsHidden()
+                        }
+                        SDays(labels: Self.order.map { Tr.t(Self.dayKeys[$0]) }, on: reminderDays)
+                        if !reminderDays.contains(true) {
+                            Text(verbatim: Tr.t("No days configured yet")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                        }
+                    }
+                    .foregroundColor(Pulse.textPrimary)
+                    .sTileChrome(minHeight: 64)
+                    .bentoWide()
+                }
+                SToggleTile(title: Tr.t("Live set cues"), sub: Tr.t("Your watch taps when you reach target reps"), isOn: $liveCues)
+                SToggleTile(title: Tr.t("Set effort check"), sub: Tr.t("Apple Watch checks reps and rhythm"), isOn: $effortCheck)
+            }
+            .onChange(of: liveCues) { _, v in
+                LiveSetCueSettings.isEnabled = v
+                WatchSessionManager.shared.pushPreferences(prefersLbs: WatchSessionManager.shared.prefersLbs)
+            }
+            .onChange(of: effortCheck) { _, v in SetEffortSettings.isEnabled = v }
+
+            SGroup(label: Tr.t("Focus")) {
+                SToggleTile(title: Tr.t("Quiet hours"), sub: quietLabel, isOn: $state.profile.notificationsQuietHoursEnabled)
+                if appState.profile.notificationsQuietHoursEnabled {
+                    VStack(spacing: 4) {
+                        DatePicker(Tr.t("Start"), selection: $state.profile.quietHoursStart, displayedComponents: .hourAndMinute)
+                        DatePicker(Tr.t("End"), selection: $state.profile.quietHoursEnd, displayedComponents: .hourAndMinute)
+                    }
+                    .font(.pulse(size: 15, weight: .semibold))
+                    .foregroundColor(Pulse.textPrimary)
+                    .sTileChrome(minHeight: 64)
+                    .bentoWide()
+                }
+            }
+
+            SGroup(label: Tr.t("Alerts")) {
+                SToggleTile(title: Tr.t("Pre-flare Alerts"), sub: Tr.t("At 9:00 when a flare gets more likely"),
+                            isOn: Binding(get: { appState.profile.preFlareAlertsEnabled }, set: { preFlareToggle($0) }), tint: Pulse.vitals)
+                SToggleTile(title: Tr.t("Air Quality Alerts"), sub: Tr.t("When you go somewhere with bad air"),
+                            isOn: Binding(get: { air.isMonitoring }, set: { $0 ? air.enable() : air.disable() }))
+                if air.isMonitoring && air.authorizationStatus != .authorizedAlways && air.authorizationStatus != .notDetermined {
+                    SCard {
+                        Text(verbatim: Tr.t("Location access is set to less than \"Always\" — open Settings app → Paya → Location to allow alerts while the app is closed."))
+                            .font(.pulse(size: 13)).foregroundColor(Pulse.warning)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+        .navigationTitle(Tr.t("Reminders"))
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showFocus) { FocusModeSettingsView() }
+    }
+
+    private var quietLabel: String {
+        "\(SFormat.clock(appState.profile.quietHoursStart))–\(SFormat.clock(appState.profile.quietHoursEnd))"
+    }
+
+    private func trainingToggle(_ on: Bool) {
+        Task {
+            if on {
+                let granted = await NotificationManager.shared.requestAuthorization()
+                appState.profile.reminderEnabled = granted
+                if granted {
+                    await NotificationManager.shared.scheduleTrainingReminders(at: appState.profile.reminderTime, profile: appState.profile, context: modelContext)
+                }
+            } else {
+                appState.profile.reminderEnabled = false
+                NotificationManager.shared.cancelAllTrainingReminders()
+            }
+        }
+    }
+
+    private func preFlareToggle(_ on: Bool) {
+        Task {
+            if on {
+                appState.profile.preFlareAlertsEnabled = await NotificationManager.shared.requestAuthorization()
+            } else {
+                appState.profile.preFlareAlertsEnabled = false
+                NotificationManager.shared.cancelPreFlareAlertForToday()
+            }
+        }
+    }
+}
+
+// MARK: - Bildirişlər (settings)
+
+/// The five groups in the mock; each switch turns every alert in its group on or off.
+enum NotificationGroupSetting: String, CaseIterable, Identifiable {
+    case workout, food, recovery, progress, brief
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .workout: return Tr.t("Training")
+        case .food: return Tr.t("Nutrition")
+        case .recovery: return Tr.t("Recovery")
+        case .progress: return Tr.t("Progress")
+        case .brief: return Tr.t("Morning summary")
+        }
+    }
+    var categories: [NotificationCategory] {
+        switch self {
+        case .workout: return [.training, .restTimer]
+        case .food: return [.meal, .supplement, .hydration, .postWorkoutNutrition]
+        case .recovery: return [.recovery, .weighIn, .flareRisk, .medication, .eyeCare, .circadian]
+        case .progress: return [.milestone, .weeklyDigest]
+        case .brief: return [.dailyBriefing]
+        }
+    }
+}
+
+struct NotificationSettingsPage: View {
+    @Environment(AppState.self) private var appState
+    @Query(sort: \NotificationRecord.createdAt, order: .reverse) private var records: [NotificationRecord]
+    @State private var showCenter = false
+
+    private func isOn(_ c: NotificationCategory) -> Bool { appState.profile.notificationCategoryEnabled[c.rawValue] ?? false }
+
+    private var myRecords: Int {
+        guard let pid = appState.currentProfileId else { return 0 }
+        return records.filter { $0.profileId == pid }.count
+    }
+
+    var body: some View {
+        let all = NotificationGroupSetting.allCases.flatMap(\.categories)
+        SPage {
+            SGroup(label: Tr.t("Notification preferences")) {
+                ForEach(NotificationGroupSetting.allCases) { g in
+                    let on = g.categories.filter(isOn).count
+                    SToggleTile(title: g.title, sub: g.categories.count > 1 ? "\(on) / \(g.categories.count)" : nil,
+                                isOn: Binding(get: { on > 0 }, set: { v in
+                                    for c in g.categories { appState.profile.notificationCategoryEnabled[c.rawValue] = v }
+                                }))
+                }
+                SLinkTile(icon: "slider.horizontal.3", tint: Pulse.textSecondary, title: Tr.t("One by one"),
+                          value: "\(all.filter(isOn).count) / \(all.count)") { NotificationCategoriesPage() }
+            }
+            SGroup {
+                STile(icon: "bell.fill", tint: Pulse.energy, title: Tr.t("Notification center"),
+                      value: "\(myRecords)") { showCenter = true }
+                    .disabled(appState.currentProfileId == nil)
+            }
+            SGroup(label: Tr.t("Move reminders")) { SCard { InactivityNudgeCard() } }
+        }
+        .navigationTitle(Tr.t("Notifications"))
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showCenter) {
+            if let pid = appState.currentProfileId {
+                // Opened from Settings: tapping a card marks it read and closes the list.
+                NotificationCenterView(profileId: pid) { _ in }
+            }
+        }
+    }
+}
+
+/// Every alert type with its own switch (the old "Notification preferences" list).
+struct NotificationCategoriesPage: View {
+    @Environment(AppState.self) private var appState
+
+    var body: some View {
+        SPage {
+            ForEach(NotificationGroupSetting.allCases) { g in
+                SGroup(label: g.title) {
+                    ForEach(g.categories) { c in
+                        SToggleTile(title: c.displayName, isOn: Binding(
+                            get: { appState.profile.notificationCategoryEnabled[c.rawValue] ?? false },
+                            set: { appState.profile.notificationCategoryEnabled[c.rawValue] = $0 }))
+                    }
+                }
+            }
+        }
+        .navigationTitle(Tr.t("One by one"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - Dil
+
+struct LanguageSettingsPage: View {
+    @Environment(AppState.self) private var appState
+    @AppStorage("hapticsEnabled") private var hapticsEnabled = true
+    @AppStorage("paya_language") private var language = "system"
+
+    private let options: [(String, String)] = [("system", "System default"), ("en", "English"), ("az", "Azərbaycanca"), ("tr", "Türkçe"), ("ru", "Русский")]
+
+    var body: some View {
+        SPage {
+            SGroup(label: Tr.t("Language")) {
+                ForEach(options, id: \.0) { opt in
+                    STile(icon: "globe", tint: Pulse.hydration, title: opt.0 == "system" ? Tr.t(opt.1) : opt.1,
+                          trailing: language == opt.0 ? "checkmark" : nil) { setLanguage(opt.0) }
+                        .accessibilityAddTraits(language == opt.0 ? .isSelected : [])
+                }
+            }
+            SGroup {
+                SToggleTile(title: Tr.t("Haptic feedback"), isOn: $hapticsEnabled)
+            }
+            SGroup(label: Tr.t("Weight Unit")) {
+                SSegTile(options: [(false, Tr.t("kg")), (true, "lb")], selection: Binding(
+                    get: { appState.profile.prefersLbs }, set: { appState.profile.prefersLbs = $0 }))
+            }
+        }
+        .navigationTitle(Tr.t("Language"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func setLanguage(_ code: String) {
+        language = code
+        if code == "system" {
+            UserDefaults.standard.removeObject(forKey: "AppleLanguages")
+        } else {
+            UserDefaults.standard.set([code], forKey: "AppleLanguages")
+        }
+        Haptics.select()
+    }
+}
+
+// MARK: - Məlumat
+
+struct DataSettingsPage: View {
+    @Environment(AppState.self) private var appState
+    @Environment(\.modelContext) private var modelContext
+    @State private var pm = PurchaseManager.shared
+    @State private var showDoctorReport = false
+    @State private var exportedCSV = ""
+    @State private var showCSV = false
+    @State private var backupFile: BackupJSONFile?
+    @State private var showExporter = false
+    @State private var showImporter = false
+    @State private var restoreMessage: String?
+    @State private var showNutritionImport = false
+    @State private var showClearConfirm = false
+    @State private var showAPIKeyField = false
+    @State private var apiKeyInput = ""
+    @State private var showGeminiField = false
+    @State private var geminiInput = ""
+    @State private var showUSDAField = false
+    @State private var usdaInput = ""
+
+    var body: some View {
+        SPage {
+            SGroup(label: Tr.t("Export and backup")) {
+                ProGate(featureName: Tr.t("Doctor Report (PDF)")) {
+                    STile(icon: "doc.text.fill", tint: Pulse.critical, title: Tr.t("Doctor Report (PDF)")) { showDoctorReport = true }
+                }
+                ProGate(featureName: Tr.t("Export Data as CSV")) {
+                    STile(icon: "square.and.arrow.up", tint: Pulse.positive, title: Tr.t("Export Data as CSV")) {
+                        exportedCSV = SettingsData.exportCSV(context: modelContext)
+                        showCSV = true
+                    }
+                }
+                STile(icon: "arrow.down.doc.fill", tint: Pulse.ai, title: Tr.t("Backup Data")) {
+                    if let data = DataBackupManager.export(context: modelContext) {
+                        backupFile = BackupJSONFile(data: data)
+                        showExporter = true
+                    }
+                }
+                STile(icon: "arrow.up.doc.fill", tint: Pulse.ai, title: Tr.t("Restore from Backup")) { showImporter = true }
+                STile(icon: "tray.and.arrow.down.fill", tint: Pulse.nutrition, title: Tr.t("Import food log from CSV")) { showNutritionImport = true }
+                SCard { CloudSyncSettingsRow() }
+            }
+
+            SGroup(label: Tr.t("Coach and daily advisor")) {
+                SLinkTile(icon: "text.bubble.fill", tint: Pulse.ai, title: Tr.t("Daily health advisor"),
+                          sub: Tr.t("Coaching comments, morning note, AI")) { ConsultantSettingsPage() }
+            }
+
+            if FeatureFlags.externalAI {
+                SGroup(label: Tr.t("AI & Privacy")) {
+                    SToggleTile(title: Tr.t("Allow External AI"), sub: Tr.t("Claude / Gemini. On-device AI works without this."),
+                                isOn: Bindable(appState).hasConsentedToExternalAI)
+                    SCard { APIKeyRow(showAPIKeyField: $showAPIKeyField, apiKeyInput: $apiKeyInput) }
+                    SCard {
+                        APIKeyRow(title: "Gemini API Key", placeholder: "AIza...", maskPrefix: "", iconColor: Color(hex: "8B5CF6"),
+                                  currentValue: { appState.geminiAPIKey }, save: { appState.geminiAPIKey = $0 },
+                                  getKeyURL: URL(string: "https://aistudio.google.com/apikey"),
+                                  showAPIKeyField: $showGeminiField, apiKeyInput: $geminiInput)
+                    }
+                    SCard {
+                        APIKeyRow(title: "USDA Food Database Key", placeholder: "DEMO_KEY or your own", maskPrefix: "", iconColor: Color(hex: "059669"),
+                                  currentValue: { appState.usdaAPIKey }, save: { appState.usdaAPIKey = $0 },
+                                  getKeyURL: URL(string: "https://api.data.gov/signup/"),
+                                  showAPIKeyField: $showUSDAField, apiKeyInput: $usdaInput)
+                    }
+                }
+                SFoot(text: Tr.t("API keys stored in iOS Keychain. Claude: console.anthropic.com · Gemini (free): aistudio.google.com · USDA (free, adds government-verified whole-food data to search): api.data.gov/signup"))
+            }
+
+            SGroup(label: Tr.t("Account")) { AccountTiles() }
+
+            SGroup {
+                SLinkTile(icon: "star.fill", tint: Pulse.ai, title: Tr.t("Paya Pro"),
+                          value: pm.isPro ? "Pro" : Tr.t("Free plan"), valueTint: pm.isPro ? Pulse.positive : Pulse.textSecondary) { ProSettingsPage() }
+                STile(icon: "trash", tint: Pulse.critical, title: Tr.t("Clear All Data"), titleTint: Pulse.criticalText) { showClearConfirm = true }
+            }
+        }
+        .navigationTitle(Tr.t("Data"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { apiKeyInput = appState.anthropicAPIKey }
+        .alert(Tr.t("Clear All Data"), isPresented: $showClearConfirm) {
+            Button(Tr.t("Cancel"), role: .cancel) {}
+            Button(Tr.t("Clear"), role: .destructive) { SettingsData.clearAllData(context: modelContext) }
+        } message: {
+            Text(verbatim: Tr.t("This will permanently delete all sessions, nutrition logs, health logs and weight entries. This cannot be undone."))
+        }
+        .sheet(isPresented: $showCSV) { CSVExportSheet(csv: exportedCSV) }
+        .sheet(isPresented: $showDoctorReport) { DoctorReportView() }
+        .sheet(isPresented: $showNutritionImport) { NutritionImportView() }
+        .fileExporter(isPresented: $showExporter, document: backupFile, contentType: .json,
+                      defaultFilename: "Paya-Backup-\(Date().formatted(.iso8601.year().month().day()))") { _ in }
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
+            switch result {
+            case .success(let url):
+                let accessed = url.startAccessingSecurityScopedResource()
+                defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                // S-19: refuse huge files BEFORE reading them (50 MB cap).
+                let fileSize = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+                guard fileSize <= 50_000_000, let data = try? Data(contentsOf: url) else {
+                    restoreMessage = Tr.t("Couldn't read that file.")
+                    return
+                }
+                do {
+                    let count = try DataBackupManager.importBackup(data: data, context: modelContext)
+                    restoreMessage = Tr.f("Restored %lld entries.", count)
+                    appState.dataRefreshTrigger = UUID()
+                } catch {
+                    restoreMessage = Tr.t("That file doesn't look like a Paya backup — restore failed.")
+                }
+            case .failure:
+                restoreMessage = Tr.t("Couldn't open that file.")
+            }
+        }
+        .alert(Tr.t("Restore"), isPresented: Binding(get: { restoreMessage != nil }, set: { if !$0 { restoreMessage = nil } })) {
+            Button(Tr.t("OK"), role: .cancel) {}
+        } message: { Text(verbatim: restoreMessage ?? "") }
+    }
+}
+
+/// Coaching comments + the daily advisor, kept as the tested list rows.
+struct ConsultantSettingsPage: View {
+    var body: some View {
+        List {
+            Section { DailyConsultantSettingsRows() }
+                .listRowBackground(Pulse.surfaceFallback)
+            Section { CoachSettingsRows() }
+                .listRowBackground(Pulse.surfaceFallback)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Pulse.canvasFallback.ignoresSafeArea())
+        .navigationTitle(Tr.t("Daily health advisor"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Plan, AI use, restore and redeem (the old Paya Pro rows).
+struct ProSettingsPage: View {
+    @State private var showPaywall = false
+    var body: some View {
+        List {
+            Section { SubscriptionSettingsRows(showPaywall: $showPaywall) }
+                .listRowBackground(Pulse.surfaceFallback)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Pulse.canvasFallback.ignoresSafeArea())
+        .navigationTitle(Tr.t("Paya Pro"))
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showPaywall) { PaywallView() }
+    }
+}
+
+// MARK: - Haqqında
+
+struct AboutSettingsPage: View {
+    @State private var showWhatsNew = false
+    @State private var showDiagnostics = false
+    @State private var showPrivacy = false
+    @State private var showTerms = false
+    @State private var showCredits = false
+
+    private var version: String {
+        let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+        let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
+        return "\(v) (\(b))"
+    }
+
+    var body: some View {
+        SPage {
+            SGroup {
+                STile(icon: "sparkles", tint: Pulse.energy, title: Tr.t("What's new")) { showWhatsNew = true }
+                STile(icon: "stethoscope", tint: Pulse.hydration, title: Tr.t("Diagnostics")) { showDiagnostics = true }
+                STileFace(icon: "number", tint: Pulse.textSecondary, title: Tr.t("App version"), value: version)
+                // Kept from the old About list (fixed text). Proposal: drop it, the line before shows the real version.
+                STileFace(icon: "app.fill", tint: Pulse.textSecondary, title: "Paya", value: "v1.0.0")
+                STile(icon: "hand.raised.fill", tint: Pulse.positive, title: Tr.t("Privacy Policy")) { showPrivacy = true }
+                STile(icon: "doc.plaintext", tint: Pulse.textSecondary, title: Tr.t("Terms of Service")) { showTerms = true }
+                STile(icon: "photo.on.rectangle", tint: Pulse.ai, title: Tr.t("Photo credits")) { showCredits = true }
+            }
+            SGroup(label: Tr.t("Developer")) {
+                SCard { PersonaSwitchSection() }
+            }
+            SFoot(text: Tr.t("Paya is a fitness tracking tool, not a medical device. Recovery scores, sleep analysis, and recovery suggestions are for informational purposes only — not medical advice. Consult a healthcare professional before making changes to your routine."))
+        }
+        .navigationTitle(Tr.t("About"))
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showWhatsNew) { WhatsNewView() }
+        .sheet(isPresented: $showDiagnostics) { DiagnosticsView() }
+        .sheet(isPresented: $showPrivacy) { PrivacyPolicyView() }
+        .sheet(isPresented: $showTerms) { TermsOfServiceView() }
+        .sheet(isPresented: $showCredits) { PhotoCreditsView() }
+    }
+}
