@@ -155,11 +155,13 @@ struct PulseDashboardView: View {
                         IllnessWatchCard()
                         ReadinessLoadRing(readiness: hasReadiness ? readinessScore : nil)   // Noop D8
                         primaryAction
-                        HomeWeekCard(days: weekDayStatuses, done: weekDoneCount, planned: weekPlannedCount,
-                                     weeklyStreak: weeklyStreak, lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true })
+                        // Backlog wave 4 · 4A: the week strip with day status + Start (keeps everything HomeWeekCard showed).
+                        WeekPlanStripCard(lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true }, onStart: { selectedTab = 1 })
                         WeekReviewCard()   // Noop D16
                         AdaptiveLevelUpCard(profile: adaptiveProfile) { adaptiveTick += 1 }
+                        FriendStatusStrip()   // backlog wave 4 · 1A: who trains today (shows only with a crew)
                         CrewHomeCard()   // backlog wave 1: Gym Duo (3A duel for 2, 3B board for 3-6)
+                        WeeklyDuelCard()      // backlog wave 4 · 2A: weekly duel, % of own goal (shows only with a crew)
                         homeTiles
                         HomeQuickLog(
                             kinds: [.food, .weight, .water, .feel], more: [],
