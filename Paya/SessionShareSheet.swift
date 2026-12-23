@@ -16,7 +16,7 @@ struct SessionShareSheet: View {
     enum Style: String, CaseIterable, Identifiable {
         case story, card
         var id: String { rawValue }
-        var title: String { self == .story ? Tr.t("Story") : Tr.t("Card") }
+        var title: String { self == .story ? Tr.t("Story") : DeepL10n.t("Square", az: "Kvadrat", tr: "Kare", ru: "Квадрат") }   // not "Card": a poster is called that (Emin, Dec 23)
     }
 
     /// One swipe page: the classic Paya card (story or card format) or one themed poster.

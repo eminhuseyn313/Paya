@@ -245,8 +245,9 @@ struct HomeBodyHero: View {
         switch mode {
         case .week:
             for r in BodyRegion.allCases {
-                let v = weekSets[r] ?? 0
-                map[r] = v >= goodHigh ? Pulse.critical : v >= goodLow ? Pulse.positive : (v > 0 ? Pulse.warning : Color.white.opacity(0.18))
+                // Rounded like the number on screen; 20 of 10–20 is still good (Emin's pick A, Dec 23).
+                let v = (weekSets[r] ?? 0).rounded()
+                map[r] = v > goodHigh ? Pulse.critical : v >= goodLow ? Pulse.positive : (v > 0 ? Pulse.warning : Color.white.opacity(0.18))
             }
         case .recovery:
             for r in BodyRegion.allCases {
@@ -268,8 +269,8 @@ struct HomeBodyHero: View {
         switch mode {
         case .week:
             for r in BodyRegion.allCases {
-                let v = weekSets[r] ?? 0
-                map[r] = v >= goodHigh ? Self.protoRed : v >= goodLow ? Self.protoGreen : Self.protoGrey
+                let v = (weekSets[r] ?? 0).rounded()
+                map[r] = v > goodHigh ? Self.protoRed : v >= goodLow ? Self.protoGreen : Self.protoGrey
             }
         case .recovery:
             for r in BodyRegion.allCases {
@@ -500,7 +501,7 @@ struct HomeMuscleSheet: View {
     private var shownSets: Double { Double(setsInt) }
 
     private var setsColor: Color {
-        shownSets >= high ? HomeBodyHero.protoRed : shownSets >= low ? HomeBodyHero.protoGreen : HomeBodyHero.protoGrey
+        shownSets > high ? HomeBodyHero.protoRed : shownSets >= low ? HomeBodyHero.protoGreen : HomeBodyHero.protoGrey
     }
 
     /// Never "100 %" while hours of recovery are still left (99.6 % used to round up next to "1 h").
@@ -534,7 +535,7 @@ struct HomeMuscleSheet: View {
 
     private enum Action { case add, ease, good }
     /// Same cut-offs as the body's Həftə colours (red from `high`), on the number shown.
-    private var action: Action { shownSets < low ? .add : shownSets >= high ? .ease : .good }
+    private var action: Action { shownSets < low ? .add : shownSets > high ? .ease : .good }
     private var actionText: String {
         switch action {
         case .add: return Tr.f("Add %@ to your plan this week", name.lowercased())
