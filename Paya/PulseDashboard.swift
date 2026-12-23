@@ -1337,9 +1337,9 @@ extension PulseDashboardView {
             tile(Tr.t("Weight"), w.map { Tr.f("%@ kg", String(format: "%.1f", $0)) } ?? "–", wSub, Pulse.textPrimary) { showWeightEntry = true }
             tile(Tr.t("Record"), recordValue(record), record.map { $0.components(separatedBy: ":").first ?? $0 },
                  Color(hex: "F5B544")) { selectedTab = 4 }
-            tile(Tr.t("Flare"), flare?.displayName ?? "–", nil,
+            tile(Tr.t("Flare"), flare.map { l in viewModel.flareAssessment.map { "\(l.displayName) · \($0.score)" } ?? l.displayName } ?? "–", nil,
                  flare == .high || flare == .elevated ? Pulse.critical : Pulse.textPrimary) { showFlareRiskDetail = true }
-            tile(Tr.t("Stress"), homeStress.map { Tr.t($0.band.rawValue) } ?? "–", nil, Pulse.textPrimary) { selectedTab = 3 }
+            tile(Tr.t("Stress"), homeStress.map { "\(Tr.t($0.band.rawValue)) · \($0.score)" } ?? "–", nil, Pulse.textPrimary) { selectedTab = 3 }
         }
         .task { if homeStress == nil { homeStress = await AllostasisEngine.compute() } }
     }

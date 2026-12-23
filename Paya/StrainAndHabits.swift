@@ -265,7 +265,7 @@ struct HabitGridCard: View {
         let start = gridStart
         switch habit {
         case .workouts:
-            met = Set(sessions.filter { $0.isCompleted && $0.date >= start }.map { cal.startOfDay(for: $0.date) })
+            met = Set(sessions.filter { GymWeek.isGym($0) && $0.date >= start }.map { cal.startOfDay(for: $0.date) })
         case .protein:
             let pid = ActiveProfile.id
             let logs = (try? modelContext.fetch(FetchDescriptor<NutritionLog>(

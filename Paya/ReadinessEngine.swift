@@ -121,7 +121,7 @@ enum ReadinessEngine {
             weighted.append((s, 0.25))
             drivers.append(Driver(
                 id: "sleep", label: "Sleep", score: s,
-                detail: Tr.f("%.1fh last night", hours)
+                detail: Tr.f("%@ last night", DurationText.hm(hours))
             ))
         }
 

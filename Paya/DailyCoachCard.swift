@@ -244,22 +244,22 @@ struct DailyCoachCard: View {
             return t.hasSuffix(".0") ? String(t.dropLast(2)) : t
         }
         if let h = y["sleepHours"] {
-            out.append(Vital(id: "sleep", icon: "moon.zzz.fill", label: Tr.t("Sleep"),
+            out.append(Vital(id: "sleep", icon: "moon.zzz.fill", label: Tr.t("Sleep") + " · " + Tr.t("Yesterday"),
                              detail: trim(h) + " " + Tr.t("hours"), progress: min(1, h / 7.5)))
         }
         if let st = y["steps"] {
-            out.append(Vital(id: "steps", icon: "figure.walk", label: Tr.t("Steps"),
+            out.append(Vital(id: "steps", icon: "figure.walk", label: Tr.t("Steps") + " · " + Tr.t("Yesterday"),
                              detail: (st >= 1000 ? trim(st / 1000) + "k" : "\(Int(st))") + " " + Tr.t("steps"),
                              progress: min(1, st / 7000)))
         }
         if let w = y["waterMl"] {
             let goal = s.targets["waterTargetMl"] ?? 2000
-            out.append(Vital(id: "water", icon: "drop.fill", label: Tr.t("Water"),
+            out.append(Vital(id: "water", icon: "drop.fill", label: Tr.t("Water") + " · " + Tr.t("Yesterday"),
                              detail: trim(w / 1000) + " L / " + trim(goal / 1000) + " L", progress: min(1, w / max(goal, 1))))
         }
         if let p = y["proteinG"] {
             let goal = s.targets["proteinTargetG"] ?? 100
-            out.append(Vital(id: "protein", icon: "fork.knife", label: Tr.t("Protein"),
+            out.append(Vital(id: "protein", icon: "fork.knife", label: Tr.t("Protein") + " · " + Tr.t("Yesterday"),
                              detail: "\(Int(p)) g / \(Int(goal)) \(Tr.t("g"))", progress: min(1, p / max(goal, 1))))
         }
         return out

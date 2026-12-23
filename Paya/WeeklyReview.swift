@@ -105,7 +105,7 @@ enum WeeklyReviewEngine {
             let prev = avg({ $0.sleepHours }, from: prevStart, to: thisStart)?.0
             rows.append(.init(
                 icon: "moon.fill", title: "Sleep",
-                value: Tr.f("%.1f h avg", sleep),
+                value: Tr.f("%@ avg", DurationText.hm(sleep)),
                 detail: prev.map { Tr.f("%+.1f h vs last week", sleep - $0) } ?? Tr.f("%lld nights", n),
                 color: Pulse.ai))
             if sleep < 7 {

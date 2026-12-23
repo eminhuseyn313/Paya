@@ -303,7 +303,7 @@ struct PulseHealthView: View {
     private func checkInHero(proxy: ScrollViewProxy) -> some View {
         let sleepLine: String = {
             if let h = vm.applHealthSleepHours {
-                return Tr.f("You slept %@ h last night", String(format: "%.1f", h))
+                return Tr.f("You slept %@ last night", DurationText.hm(h))
             }
             return Tr.t("Add last night's sleep to see your score")
         }()
@@ -424,7 +424,7 @@ struct PulseHealthView: View {
             rows.append((Tr.t("Recovery"), Tr.f("%lld / 100 from heart rate variability, resting heart rate and sleep", recovery)))
         }
         if let sleep = vm.applHealthSleepHours {
-            rows.append((Tr.t("Sleep"), Tr.f("%@ h last night", String(format: "%.1f", sleep))))
+            rows.append((Tr.t("Sleep"), Tr.f("%@ last night", DurationText.hm(sleep))))
         }
         if hasManualWellnessInput, let log = vm.todaysLog {
             let energy = ["Low", "OK", "High"][max(0, min(2, log.energyLevel - 1))]

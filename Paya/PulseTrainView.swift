@@ -898,7 +898,7 @@ struct PulseTrainView: View {
             if !vm.isSessionActive {
                 // Version: Yüngül · Tam · Bərpa. Default follows today's call (easy or rest day → Yüngül).
                 Picker("", selection: Binding(
-                    get: { isLight ? TrainVersion.light : TrainVersion.full },
+                    get: { (lightChoice == nil && appState.todayState.call == .rest) ? TrainVersion.recovery : (isLight ? TrainVersion.light : TrainVersion.full) },
                     set: { v in
                         Haptics.select()
                         switch v {
@@ -919,7 +919,7 @@ struct PulseTrainView: View {
                         let call = appState.todayState.call
                         let reasons = appState.todayState.reasons
                         if call == .easy || call == .rest {
-                            TrainChip(text: Tr.f("%@ · %lld reasons", call.word, reasons.count),
+                            TrainChip(text: Tr.f("%@ · why?", call.word),
                                       icon: call.icon, tint: Pulse.energyText) { showTrainWhy = true }
                         }
                         if vm.fullExerciseCountBeforeQuickMode == nil {

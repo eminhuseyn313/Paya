@@ -479,7 +479,7 @@ struct BodySection: View {
                             .foregroundColor(Pulse.ai)
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(Tr.f("%.1f hours", sleep))
+                        Text(verbatim: DurationText.hm(sleep))
                             .font(.pulse(size: 15, weight: .bold))
                         let quality = sleep >= 7 ? Tr.t("Within the usual 7-9 h") : sleep >= 6 ? Tr.t("A little below the usual 7-9 h") : Tr.t("Below the usual 7-9 h")
                         Text(quality)

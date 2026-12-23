@@ -104,7 +104,7 @@ struct ConsistencyScoreCard: View {
     private func compute() {
         let calendar = Calendar.current
         let now = Date()
-        let completed = sessions.filter(\.isCompleted)
+        let completed = sessions.filter(GymWeek.isGym)
 
         // Only weeks since the first logged session count — weeks before the
         // user started aren't "missed", they're outside the data.

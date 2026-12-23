@@ -744,8 +744,8 @@ struct PulseProgressView: View {
         }
         guard let curStart = cal.date(byAdding: .day, value: -days, to: now),
               let prevStart = cal.date(byAdding: .day, value: -2 * days, to: now) else { return nil }
-        let cur = all.filter { $0.date >= curStart }
-        let prev = all.filter { $0.date >= prevStart && $0.date < curStart }
+        let cur = all.filter { $0.date >= curStart && GymWeek.isGym($0) }
+        let prev = all.filter { $0.date >= prevStart && $0.date < curStart && GymWeek.isGym($0) }
 
         func bestE1RM(_ sessions: [TrainingSession]) -> [String: Double] {
             var best: [String: Double] = [:]
@@ -1042,7 +1042,7 @@ struct PulseProgressView: View {
 
     /// One plain sentence + three numbers for the chosen range (no jargon).
     private var loadSummaryCard: some View {
-        let ss = rangeSessions
+        let ss = rangeSessions.filter(GymWeek.isGym)   // gym workouts only: walks are not "workouts"
         let weeks = max(1.0, Double(range.days ?? 84) / 7.0)
         let perWeek = Double(ss.count) / weeks
         let vol = volume(of: ss)
