@@ -306,84 +306,259 @@ func locName(_ l: TrainLocation) -> String {
     switch l { case .gym: return "At the gym"; case .dumbbells: return "At home with dumbbells"; case .bodyweight: return "At home, no equipment" }
 }
 
-// MARK: - "How Paya knows you"
+// MARK: - "What Paya learned" (tile grid, option B "Plitələr", Dec 23)
 
 struct KnowsYouView: View {
-    @Environment(\.dismiss) private var dismiss
     @State private var rules = LearnedRules.all()
     @State private var profile = AdaptiveStore.loadReal() ?? AdaptiveProfile()
     @State private var confirmReset = false
+    @State private var showRules = false
+    @State private var learnDays = 0
+    @State private var origins: [BiometricType: BiometricStore.SignalOrigin] = [:]
     var onChanged: () -> Void = {}
 
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    if rules.isEmpty {
-                        Text(verbatim: Tr.t("Nothing learned yet. Paya only changes something after a habit repeats, and never more than one thing a week."))
-                            .font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary)
-                    }
-                    ForEach(rules) { r in
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(verbatim: Tr.t(r.observation)).font(.pulse(size: 16, weight: .semibold))
-                            Text(verbatim: r.evidenceN.map { Tr.f(r.evidence, $0) } ?? Tr.t(r.evidence)).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
-                            Text(verbatim: r.undone ? Tr.t("Undone") : Tr.t(r.change))
-                                .font(.pulse(size: 14, weight: .semibold))
-                                .foregroundColor(r.undone ? Pulse.textTertiary : Pulse.warning)
-                            if !r.undone {
-                                Button(Tr.t("Undo")) {
-                                    LearnedRules.undo(r.id); rules = LearnedRules.all(); onChanged()
-                                }
-                                .frame(minHeight: 44)
-                            }
-                        }
-                        .padding(.vertical, 4)
-                    }
-                } header: { Text(verbatim: Tr.t("What Paya learned")) }
+    private static let allTypes: [BiometricType] = [.restingHR, .hrv, .sleepHours, .sleepDeep, .sleepREM, .respiratoryRate,
+                                                    .bloodOxygen, .steps, .activeEnergy, .weight, .wristTemp, .walkingSteadiness]
+    private var activeCount: Int { rules.filter { !$0.undone }.count }
+    private var undoneCount: Int { rules.filter { $0.undone }.count }
+    private var learnProgress: Double { Double(learnDays) / Double(LearningProgress.fullDays) }
+    private var learnColor: Color { learnDays >= LearningProgress.fullDays ? HS.good : HS.warn }
+    private let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
-                Section {
+    var body: some View {
+        HSSheet(title: Tr.t("What Paya learned")) {
+            LazyVGrid(columns: cols, spacing: 10) {
+                // Learning: days of data out of 14 (same count as the learning ring on scores).
+                KnowsTile(label: DeepL10n.t("Learning", az: "Öyrənir", tr: "Öğreniyor", ru: "Учится"),
+                          value: "\(learnDays)/\(LearningProgress.fullDays)",
+                          caption: DeepL10n.t("days of data", az: "gün məlumat", tr: "gün veri", ru: "дней данных"),
+                          bar: learnProgress, barColor: learnColor)
+
+                // Rules: active and undone; tap shows the rule cards.
+                Button { Haptics.select(); withAnimation(Pulse.Motion.micro) { showRules.toggle() } } label: {
+                    KnowsTile(label: DeepL10n.t("Rules", az: "Qaydalar", tr: "Kurallar", ru: "Правила"),
+                              value: "\(activeCount)",
+                              caption: DeepL10n.t("active", az: "aktiv", tr: "aktif", ru: "активно") + " · \(undoneCount) "
+                                + DeepL10n.t("undone", az: "geri alınıb", tr: "geri alındı", ru: "отменено"),
+                              chevron: showRules ? "chevron.up" : "chevron.down")
+                }
+                .buttonStyle(PulsePress())
+
+                // Sources: On/Off and the signals each one gives; tap toggles.
+                Button { Haptics.select(); profile.appleHealth.toggle() } label: {
+                    KnowsTile(label: Tr.t("Apple Health"), value: onOff(profile.appleHealth),
+                              valueColor: profile.appleHealth ? HS.good : HS.tx3,
+                              caption: signals(for: nil), icon: "heart.fill", iconTint: HS.bad)
+                }
+                .buttonStyle(PulsePress())
+                Button { Haptics.select(); profile.fitbit.toggle() } label: {
+                    KnowsTile(label: Tr.t("Fitbit"), value: onOff(profile.fitbit),
+                              valueColor: profile.fitbit ? HS.good : HS.tx3,
+                              caption: signals(for: .fitbit), icon: "figure.walk", iconTint: HS.teal)
+                }
+                .buttonStyle(PulsePress())
+
+                // About you: same pickers and toggle as before.
+                Menu {
                     Picker(Tr.t("Goal"), selection: $profile.goal) {
                         ForEach(AdaptiveGoal.allCases, id: \.self) { Text(verbatim: Tr.t(goalName($0))).tag($0) }
                     }
+                } label: {
+                    KnowsTile(label: Tr.t("Goal"), value: Tr.t(goalName(profile.goal)), small: true, chevron: "chevron.up.chevron.down")
+                }
+                Menu {
                     Picker(Tr.t("Experience"), selection: $profile.level) {
                         ForEach(AdaptiveLevel.allCases, id: \.self) { Text(verbatim: Tr.t(levelName($0))).tag($0) }
                     }
-                    Toggle(Tr.t("Track pain or a condition"), isOn: $profile.trackFlare)
-                    Toggle(Tr.t("Apple Health"), isOn: $profile.appleHealth)
-                    Toggle(Tr.t("Fitbit"), isOn: $profile.fitbit)
+                } label: {
+                    KnowsTile(label: Tr.t("Experience"), value: Tr.t(levelName(profile.level)), small: true, chevron: "chevron.up.chevron.down")
+                }
+                Button { Haptics.select(); profile.trackFlare.toggle() } label: {
+                    KnowsTile(label: Tr.t("Track pain or a condition"), value: onOff(profile.trackFlare),
+                              valueColor: profile.trackFlare ? HS.good : HS.tx3, small: true)
+                }
+                .buttonStyle(PulsePress())
+                Menu {
                     Picker(Tr.t("Food logging"), selection: $profile.food) {
                         Text(verbatim: Tr.t("Every day")).tag(FoodLogging.daily)
                         Text(verbatim: Tr.t("Sometimes")).tag(FoodLogging.sometimes)
                         Text(verbatim: Tr.t("No")).tag(FoodLogging.never)
                     }
-                } header: { Text(verbatim: Tr.t("About you")) }
+                } label: {
+                    KnowsTile(label: Tr.t("Food logging"), value: foodName(profile.food), small: true, chevron: "chevron.up.chevron.down")
+                }
+            }
 
-                Section {
-                    Button(Tr.t("Reset everything Paya learned"), role: .destructive) { confirmReset = true }
-                        .frame(minHeight: 44)
-                } footer: {
-                    Text(verbatim: Tr.t("Safety checks (flare, pain, stale data, odd weights) never change."))
-                }
+            if showRules { rulesList.transition(.opacity) }
+
+            // Reset (red, with confirm) and the safety line.
+            Button { Haptics.select(); confirmReset = true } label: {
+                Text(verbatim: Tr.t("Reset everything Paya learned"))
+                    .font(.pulse(size: 16, weight: .semibold)).foregroundColor(HS.bad)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(HS.card))
             }
-            .navigationTitle(Tr.t("How Paya knows you"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(Tr.t("Close")) { dismiss() }
-                }
+            .buttonStyle(PulsePress())
+            .padding(.top, 6)
+            Text(verbatim: DeepL10n.t("Safety checks never change", az: "Təhlükəsizlik yoxlamaları dəyişmir",
+                                      tr: "Güvenlik kontrolleri değişmez", ru: "Проверки безопасности не меняются"))
+                .font(.pulse(size: 12)).foregroundColor(HS.tx3)
+                .frame(maxWidth: .infinity)
+                .accessibilityHint(Tr.t("Safety checks (flare, pain, stale data, odd weights) never change."))
+        }
+        .onChange(of: profile) { _, new in
+            var p = new; p.setupDone = true
+            if AdaptiveStore.personaName.isEmpty { AdaptiveStore.saveReal(p) }
+            Task { await BiometricStore.shared.loadHistory(); await loadLearning() }
+            onChanged()
+        }
+        .confirmationDialog(Tr.t("Reset everything Paya learned"), isPresented: $confirmReset, titleVisibility: .visible) {
+            Button(Tr.t("Reset"), role: .destructive) {
+                AdaptiveState.resetAll(); BehaviourLog.clear(); rules = []; onChanged()
             }
-            .onChange(of: profile) { _, new in
-                var p = new; p.setupDone = true
-                if AdaptiveStore.personaName.isEmpty { AdaptiveStore.saveReal(p) }
-                Task { await BiometricStore.shared.loadHistory() }
-                onChanged()
+        }
+        .task { await loadLearning() }
+    }
+
+    // MARK: Rule cards (observation, evidence, change / Undone, Undo)
+
+    @ViewBuilder private var rulesList: some View {
+        if rules.isEmpty {
+            // Empty state: one short line with the learning bar.
+            VStack(alignment: .leading, spacing: 8) {
+                Text(verbatim: DeepL10n.t("Nothing yet · max 1 change a week", az: "Hələ yoxdur · həftədə ən çox 1 dəyişiklik",
+                                          tr: "Henüz yok · haftada en fazla 1 değişiklik", ru: "Пока нет · не больше 1 изменения в неделю"))
+                    .font(.pulse(size: 14, weight: .semibold)).foregroundColor(HS.tx2)
+                KnowsBar(progress: learnProgress, color: learnColor)
             }
-            .confirmationDialog(Tr.t("Reset everything Paya learned"), isPresented: $confirmReset, titleVisibility: .visible) {
-                Button(Tr.t("Reset"), role: .destructive) {
-                    AdaptiveState.resetAll(); BehaviourLog.clear(); rules = []; onChanged()
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(HS.card))
+        } else {
+            HSList {
+                ForEach(Array(rules.enumerated()), id: \.element.id) { i, r in
+                    if i > 0 { HSDivider() }
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(verbatim: Tr.t(r.observation))
+                            .font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                        Text(verbatim: r.evidenceN.map { Tr.f(r.evidence, $0) } ?? Tr.t(r.evidence))
+                            .font(.pulse(size: 13)).foregroundColor(HS.tx2)
+                        HStack(spacing: 8) {
+                            Text(verbatim: r.undone ? Tr.t("Undone") : Tr.t(r.change))
+                                .font(.pulse(size: 14, weight: .semibold))
+                                .foregroundColor(r.undone ? HS.tx3 : HS.warn)
+                            Spacer(minLength: 4)
+                            if !r.undone {
+                                HSChip(label: Tr.t("Undo"), color: HS.accent) {
+                                    LearnedRules.undo(r.id); rules = LearnedRules.all(); onChanged()
+                                }
+                            }
+                        }
+                    }
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
+    }
+
+    // MARK: Helpers
+
+    private func onOff(_ on: Bool) -> String {
+        on ? DeepL10n.t("On", az: "Açıq", tr: "Açık", ru: "Вкл")
+           : DeepL10n.t("Off", az: "Bağlı", tr: "Kapalı", ru: "Выкл")
+    }
+
+    private func foodName(_ f: FoodLogging) -> String {
+        switch f {
+        case .daily: return Tr.t("Every day")
+        case .sometimes: return Tr.t("Sometimes")
+        case .never: return Tr.t("No")
+        }
+    }
+
+    /// Signals a source gives: read from the newest sample of each signal (`signalOrigins`).
+    /// `nil` = Apple Health (everything arrives through it). Falls back to what Paya reads from it.
+    private func signals(for source: BiometricSource?) -> String {
+        let sleep = DeepL10n.t("sleep", az: "yuxu", tr: "uyku", ru: "сон")
+        let pulse = DeepL10n.t("pulse", az: "nəbz", tr: "nabız", ru: "пульс")
+        let steps = DeepL10n.t("steps", az: "addım", tr: "adım", ru: "шаги")
+        let weight = DeepL10n.t("weight", az: "çəki", tr: "kilo", ru: "вес")
+        let groups: [(String, [BiometricType])] = [
+            (sleep, [.sleepHours]), (pulse, [.restingHR, .hrv]), (steps, [.steps]), (weight, [.weight])
+        ]
+        let found = groups.filter { g in
+            g.1.contains { (t: BiometricType) -> Bool in
+                guard let o = origins[t] else { return false }
+                return source == nil || o.source == source
+            }
+        }.map { $0.0 }
+        if !found.isEmpty { return found.prefix(3).joined(separator: " · ") }
+        // Nothing read yet: what Paya asks each source for (Fitbit shares steps, sleep, heart rate; no HRV).
+        return source == .fitbit ? [steps, sleep, pulse].joined(separator: " · ")
+                                 : [sleep, pulse, steps].joined(separator: " · ")
+    }
+
+    @MainActor private func loadLearning() async {
+        let store = BiometricStore.shared
+        if store.history.count < 20 { await store.loadHistory(daysBack: 35) }
+        learnDays = LearningProgress.days(Self.allTypes, history: WhoopHistoryStore.fill(store.history))
+        origins = store.signalOrigins
+    }
+}
+
+/// One tile of "What Paya learned": label, value, one short line, optional bar.
+private struct KnowsTile: View {
+    let label: String
+    let value: String
+    var valueColor: Color = Pulse.textPrimary
+    var caption: String? = nil
+    var bar: Double? = nil
+    var barColor: Color = HS.warn
+    var small: Bool = false
+    var chevron: String? = nil
+    var icon: String? = nil
+    var iconTint: Color = HS.tx2
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                if let icon { Image(systemName: icon).font(.pulse(size: 12, weight: .semibold)).foregroundColor(iconTint) }
+                Text(verbatim: label).font(.pulse(size: 13)).foregroundColor(HS.tx2)
+                    .lineLimit(1).minimumScaleFactor(0.75)
+                Spacer(minLength: 0)
+                if let chevron { Image(systemName: chevron).font(.pulse(size: 11, weight: .bold)).foregroundColor(HS.tx3) }
+            }
+            Text(verbatim: value)
+                .font(.pulse(size: small ? 18 : 26, weight: small ? .bold : .heavy, design: .rounded))
+                .foregroundColor(valueColor)
+                .monospacedDigit().lineLimit(2).minimumScaleFactor(0.6)
+                .multilineTextAlignment(.leading)
+            if let bar { KnowsBar(progress: bar, color: barColor) }
+            if let caption {
+                Text(verbatim: caption).font(.pulse(size: 12)).foregroundColor(HS.tx2)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(HS.card))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct KnowsBar: View {
+    let progress: Double
+    let color: Color
+    var body: some View {
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.08))
+                Capsule().fill(color).frame(width: g.size.width * max(0, min(1, progress)))
+            }
+        }
+        .frame(height: 6)
     }
 }
 
