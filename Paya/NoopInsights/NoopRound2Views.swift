@@ -288,76 +288,398 @@ struct MetricExplorerView: View {
 
 private struct ExplorerPoint: Identifiable { let date: Date; let value: Double; var id: Date { date } }
 
-// MARK: - D16 B Week in review, one card
+// MARK: - D16 B Week in review, one card (G3 B, Dec 23: daily-load bars + three rings + image share)
+
+/// Everything the Həftən card and its share poster show, worked out once.
+struct WeekShareData {
+    let range: String
+    let sessions: Int
+    let delta: Int
+    let plan: Int
+    /// Paya's daily load (0-21, same score as the Home load ring), Monday to Sunday.
+    let loads: [Double]
+    let dayLabels: [String]
+    /// Average daily load as % of today's target top (the Home ring shows load the same way).
+    let loadPct: Int
+    let loadColor: Color
+    let sleep: Double?
+    let hrvChange: Int?
+
+    var loadProgress: Double { Double(loadPct) / 100 }
+    var sessionsProgress: Double { plan > 0 ? Double(sessions) / Double(plan) : 0 }
+    var sleepProgress: Double { (sleep ?? 0) / 8 }
+    var sleepShort: String {
+        guard let s = sleep else { return "–" }
+        let m = Int((s * 60).rounded()); return String(format: "%d:%02d", m / 60, m % 60)
+    }
+    var deltaText: String {
+        if delta == 0 { return DeepL10n.t("same as last week", az: "keçən həftə qədər", tr: "geçen haftayla aynı", ru: "как на прошлой неделе") }
+        return (delta > 0 ? "+\(delta) " : "\(delta) ")
+            + DeepL10n.t("vs last week", az: "keçən həftədən", tr: "geçen haftaya göre", ru: "к прошлой неделе")
+    }
+    var deltaColor: Color { delta > 0 ? Pulse.positive : delta < 0 ? Pulse.warning : Pulse.textTertiary }
+
+    static var workoutsWord: String { DeepL10n.t("workouts", az: "məşq", tr: "antrenman", ru: "трениров.") }
+    static var dailyLoadWord: String { DeepL10n.t("Daily load", az: "Gündəlik yük", tr: "Günlük yük", ru: "Дневная нагрузка") }
+    static var loadWord: String { DeepL10n.t("avg load · of target", az: "orta yük · hədəfdən", tr: "ort. yük · hedefin", ru: "ср. нагрузка · от цели") }
+    static var sleepWord: String { DeepL10n.t("sleep · nightly avg", az: "yuxu · gecə orta", tr: "uyku · gece ort.", ru: "сон · в среднем") }
+    var planWord: String { DeepL10n.t("plan", az: "plan", tr: "plan", ru: "план") + " \(plan)" }
+    var hrvText: String? {
+        guard let c = hrvChange else { return nil }
+        return (c > 0 ? "+\(c)% " : "\(c)% ") + DeepL10n.t("heart recovery", az: "ürək bərpası", tr: "kalp toparlanması", ru: "восстановление сердца")
+    }
+}
+
+/// Seven bars with the number on top and the day on one baseline; the top day is bright.
+struct WeekLoadBars: View {
+    let values: [Double]
+    let labels: [String]
+    var color: Color = Pulse.energy
+    var barHeight: CGFloat = 86
+    var numberSize: CGFloat = 13
+    var labelSize: CGFloat = 13
+    /// Fixed sizes for the share poster (no Dynamic Type), pulse fonts in the app.
+    var fixedFonts = false
+
+    private func font(_ s: CGFloat, _ w: Font.Weight) -> Font {
+        fixedFonts ? .system(size: s, weight: w, design: .rounded) : .pulse(size: s, weight: w, design: .rounded)
+    }
+
+    var body: some View {
+        let top = max(values.max() ?? 0, 1)
+        let hi = values.indices.max { values[$0] < values[$1] }
+        HStack(alignment: .bottom, spacing: 6) {
+            ForEach(values.indices, id: \.self) { i in
+                let on = i == hi && values[i] > 0
+                VStack(spacing: 4) {
+                    Text(verbatim: "\(Int(values[i].rounded()))")
+                        .font(font(numberSize, .bold))
+                        .foregroundColor(on ? Pulse.textPrimary : Pulse.textSecondary)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                        .fill(color.opacity(on ? 1 : 0.42))
+                        .frame(height: max(3, barHeight * CGFloat(values[i] / top)))
+                    Text(verbatim: i < labels.count ? labels[i] : "")
+                        .font(font(labelSize, on ? .semibold : .medium))
+                        .foregroundColor(on ? Pulse.textPrimary : Pulse.textTertiary)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: zip(labels, values).map { "\($0.0) \(Int($0.1.rounded()))" }.joined(separator: ", ")))
+    }
+}
+
+/// One ring with a value inside and a short label under it.
+struct WeekStatRing: View {
+    let progress: Double
+    let color: Color
+    let value: String
+    let label: String
+    var sub: String? = nil
+    var subColor: Color = Pulse.textTertiary
+    var size: CGFloat = 62
+    var line: CGFloat = 6
+    var fixedFonts = false
+
+    private func font(_ s: CGFloat, _ w: Font.Weight) -> Font {
+        fixedFonts ? .system(size: s, weight: w, design: .rounded) : .pulse(size: s, weight: w, design: .rounded)
+    }
+
+    var body: some View {
+        VStack(spacing: 5) {
+            ZStack {
+                NoopR2Ring(progress: progress, color: color, size: size, line: line)
+                Text(verbatim: value).font(font(size * 0.26, .bold)).foregroundColor(Pulse.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.6).frame(width: size - line * 2 - 4)
+            }
+            Text(verbatim: label).font(font(size * 0.21, .medium)).foregroundColor(Pulse.textSecondary)
+                .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+            if let s = sub {
+                Text(verbatim: s).font(font(size * 0.21, .semibold)).foregroundColor(subColor)
+                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .top)
+    }
+}
 
 struct WeekReviewCard: View {
+    /// Today's readiness (Home passes it), so the load ring uses the same target as the Home load ring.
+    var readiness: Int? = nil
+    @Environment(AppState.self) private var appState
     @Query(sort: \TrainingSession.date, order: .reverse) private var sessions: [TrainingSession]
     @State private var result: WeekReview.Result?
+    @State private var loads: [Double] = Array(repeating: 0, count: 7)
+    @State private var showShare = false
 
     var body: some View {
         VStack(spacing: 0) {   // not Group: an empty Group never runs .task, so a hidden card would never load
             if let r = result {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Text(NoopL10n.t("Your week")).font(.pulse(.headline)).foregroundColor(Pulse.textPrimary)
+                let d = data(r)
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(NoopL10n.t("Your week")).font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
                         Spacer()
-                        Text(range(r)).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                        Text(d.range).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }
+                    // Heart recovery % stays the big number when both weeks have 3+ HRV days.
                     if let c = r.hrvChange {
-                        Text(c > 0 ? "+\(c)%" : "\(c)%")
-                            .font(.pulse(size: 44, weight: .bold, design: .rounded))
-                            .foregroundColor(c >= 0 ? Pulse.positive : Pulse.warning)
-                        Text(NoopL10n.t(c >= 0 ? "Heart recovery better than the week before" : "Heart recovery lower than the week before"))
-                            .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
-                    } else {
-                        Text("\(r.this.sessions)").font(.pulse(size: 44, weight: .bold, design: .rounded)).foregroundColor(Pulse.energy)
-                        Text(NoopL10n.t("Workouts")).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(verbatim: c > 0 ? "+\(c)%" : "\(c)%")
+                                .font(.pulse(size: 40, weight: .bold, design: .rounded))
+                                .foregroundColor(c >= 0 ? Pulse.positive : Pulse.warning)
+                            Text(NoopL10n.t(c >= 0 ? "Heart recovery better than the week before" : "Heart recovery lower than the week before"))
+                                .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        }
                     }
-                    HStack(spacing: 8) {
-                        chip("dumbbell.fill", "\(r.this.sessions)", delta: r.this.sessions - r.last.sessions)
-                        if let s = r.this.sleepAvg { chip("moon.fill", hm(s), delta: nil) }
-                        chip("bolt.fill", String(Int(DailyLoad.score(trimp: r.this.load / 7).rounded())) + "/21", delta: nil)
+                    HStack {
+                        Text(verbatim: WeekShareData.dailyLoadWord).font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                        Spacer()
+                        Text(verbatim: "0–21").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }
-                    ShareLink(item: shareText(r)) {
-                        Text(NoopL10n.t("Share")).font(.pulse(.headline))
+                    WeekLoadBars(values: d.loads, labels: d.dayLabels, color: Pulse.energy, barHeight: 84)
+                    HStack(alignment: .top, spacing: 8) {
+                        WeekStatRing(progress: d.sessionsProgress, color: Pulse.energy, value: "\(d.sessions)",
+                                     label: WeekShareData.workoutsWord + " · " + d.planWord,
+                                     sub: d.deltaText, subColor: d.deltaColor)
+                        WeekStatRing(progress: d.loadProgress, color: d.loadColor, value: "\(d.loadPct)%",
+                                     label: WeekShareData.loadWord)
+                        WeekStatRing(progress: d.sleepProgress, color: Pulse.ai, value: d.sleepShort,
+                                     label: WeekShareData.sleepWord)
+                    }
+                    Button { showShare = true; Haptics.select() } label: {
+                        Label { Text(verbatim: DeepL10n.t("Share as image", az: "Şəkil kimi paylaş", tr: "Görsel olarak paylaş", ru: "Поделиться картинкой")) }
+                            icon: { Image(systemName: "square.and.arrow.up") }
+                            .font(.pulse(.headline))
                             .frame(maxWidth: .infinity, minHeight: 48)
                             .background(RoundedRectangle(cornerRadius: 16).fill(Pulse.energy))
                             .foregroundColor(Pulse.onFill)
                     }
+                    .buttonStyle(PulsePress())
                 }
                 .padding(16)
                 .background(RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .fill(LinearGradient(colors: [Pulse.energy.opacity(0.18), Pulse.surface], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                .sheet(isPresented: $showShare) { WeekShareSheet(data: d) }
             }
         }
-        .task { result = WeekReview.compute(history: await noopHistory(), sessions: Array(sessions.prefix(120))) }
-    }
-
-    private func chip(_ icon: String, _ text: String, delta: Int?) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: icon)
-            Text(text)
-            if let d = delta, d != 0 { Text(d > 0 ? "+\(d)" : "\(d)").foregroundColor(d > 0 ? Pulse.positive : Pulse.warning) }
+        .task {
+            let history = await noopHistory()
+            let recent = Array(sessions.prefix(120))
+            guard let r = WeekReview.compute(history: history, sessions: recent) else { result = nil; return }
+            let byDay = DailyLoad.byDay(sessions: recent, history: history)
+            let cal = Calendar.current
+            loads = (0..<7).map { i in
+                guard let day = cal.date(byAdding: .day, value: i, to: r.start) else { return 0 }
+                return byDay[cal.startOfDay(for: day)] ?? 0
+            }
+            result = r
         }
-        .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
-        .padding(.horizontal, 10).frame(minHeight: 30)
-        .background(Capsule().fill(Color.white.opacity(0.07)))
     }
 
-    private func hm(_ h: Double) -> String { let m = Int((h * 60).rounded()); return NoopL10n.f("%dh %02dm", m / 60, m % 60) }
+    private func data(_ r: WeekReview.Result) -> WeekShareData {
+        let target = DailyLoad.target(readiness: readiness)
+        let avg = loads.reduce(0, +) / 7
+        let pct = target.upperBound > 0 ? Int((avg / target.upperBound * 100).rounded()) : 0
+        let color = avg < target.lowerBound ? Pulse.hydration : avg <= target.upperBound ? Pulse.positive : Pulse.warning
+        let days = appState.profile.trainingDays
+        return WeekShareData(range: range(r), sessions: r.this.sessions, delta: r.this.sessions - r.last.sessions,
+                             plan: max(1, days.isEmpty ? 3 : days.count), loads: loads, dayLabels: dayLabels(r.start),
+                             loadPct: pct, loadColor: color, sleep: r.this.sleepAvg, hrvChange: r.hrvChange)
+    }
+
+    /// Very short weekday names in the app language, Monday first (the week starts on r.start).
+    private func dayLabels(_ start: Date) -> [String] {
+        let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+        var c = Calendar.current
+        c.locale = lang == "system" ? .autoupdatingCurrent : Locale(identifier: lang)
+        let symbols = c.veryShortStandaloneWeekdaySymbols
+        return (0..<7).map { i in
+            guard let d = c.date(byAdding: .day, value: i, to: start) else { return "" }
+            let wd = c.component(.weekday, from: d)
+            return symbols.indices.contains(wd - 1) ? symbols[wd - 1] : ""
+        }
+    }
 
     private func range(_ r: WeekReview.Result) -> String {
         let f = DateFormatter(); f.locale = NoopL10n.locale; f.dateFormat = "d MMM"
         let last = Calendar.current.date(byAdding: .day, value: -1, to: r.end) ?? r.end
         return "\(f.string(from: r.start)) – \(f.string(from: last))"
     }
+}
 
-    private func shareText(_ r: WeekReview.Result) -> String {
-        var s = NoopL10n.t("Your week") + " · Paya\n"
-        s += "🏋️ \(r.this.sessions)"
-        if let sl = r.this.sleepAvg { s += "  🌙 \(hm(sl))" }
-        if let c = r.hrvChange { s += "  💚 \(c > 0 ? "+" : "")\(c)%" }
-        return s
+/// G3 B share poster: dark, the load chart and the three rings, small "Paya" wordmark.
+struct WeekSharePoster: View {
+    let data: WeekShareData
+    let story: Bool
+
+    var body: some View {
+        let w: CGFloat = 360, h: CGFloat = story ? 640 : 360
+        ZStack {
+            LinearGradient(colors: [Color(hex: "1A1310"), Pulse.canvasFallback, Color(hex: "07090F")],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+            Circle().fill(RadialGradient(colors: [Pulse.energy.opacity(0.28), .clear], center: .center, startRadius: 0, endRadius: 200))
+                .frame(width: 400, height: 400).offset(x: 130, y: story ? -250 : -150)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text(verbatim: "PAYA").font(.system(size: 13, weight: .heavy)).tracking(2.6).foregroundColor(Pulse.textPrimary)
+                    Spacer()
+                    Text(verbatim: story ? data.range : myWeek + " · " + data.range)
+                        .font(.system(size: 12, weight: .medium)).foregroundColor(Pulse.textSecondary)
+                }
+                if story {
+                    Text(verbatim: myWeek).font(.system(size: 34, weight: .heavy, design: .rounded))
+                        .foregroundColor(Pulse.textPrimary).padding(.top, 34)
+                    Text(verbatim: "\(data.sessions) " + WeekShareData.workoutsWord + " · " + data.deltaText)
+                        .font(.system(size: 15, weight: .bold)).foregroundColor(data.deltaColor).padding(.top, 4)
+                    if let hv = data.hrvText {
+                        Text(verbatim: hv).font(.system(size: 14, weight: .semibold))
+                            .foregroundColor((data.hrvChange ?? 0) >= 0 ? Pulse.positive : Pulse.warning).padding(.top, 4)
+                    }
+                    Spacer(minLength: 16)
+                    Text(verbatim: WeekShareData.dailyLoadWord).font(.system(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                    WeekLoadBars(values: data.loads, labels: data.dayLabels, color: Pulse.energy, barHeight: 150,
+                                 numberSize: 15, labelSize: 13, fixedFonts: true).padding(.top, 6)
+                    rings(size: 70).padding(.top, 26)
+                    Spacer(minLength: 12)
+                } else {
+                    Spacer(minLength: 8)
+                    HStack(alignment: .bottom, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(verbatim: WeekShareData.dailyLoadWord).font(.system(size: 12, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                            WeekLoadBars(values: data.loads, labels: data.dayLabels, color: Pulse.energy, barHeight: 140,
+                                         numberSize: 12, labelSize: 11, fixedFonts: true)
+                        }
+                        VStack(spacing: 10) {
+                            miniRing(data.sessionsProgress, Pulse.energy, "\(data.sessions)")
+                            miniRing(data.loadProgress, data.loadColor, "\(data.loadPct)%")
+                            miniRing(data.sleepProgress, Pulse.ai, data.sleepShort)
+                        }
+                    }
+                    Spacer(minLength: 8)
+                    HStack {
+                        Text(verbatim: [WeekShareData.workoutsWord, DeepL10n.t("load", az: "yük", tr: "yük", ru: "нагрузка"),
+                                        DeepL10n.t("sleep", az: "yuxu", tr: "uyku", ru: "сон")].joined(separator: " · "))
+                            .font(.system(size: 11, weight: .medium)).foregroundColor(Pulse.textTertiary)
+                        Spacer()
+                        Text(verbatim: data.deltaText).font(.system(size: 11, weight: .bold)).foregroundColor(data.deltaColor)
+                    }
+                }
+            }
+            .padding(story ? 28 : 22)
+        }
+        .frame(width: w, height: h)
+        .clipped()
+        .environment(\.colorScheme, .dark)
+    }
+
+    private var myWeek: String { DeepL10n.t("My week", az: "Həftəm", tr: "Haftam", ru: "Моя неделя") }
+
+    private func rings(size: CGFloat) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            WeekStatRing(progress: data.sessionsProgress, color: Pulse.energy, value: "\(data.sessions)",
+                         label: WeekShareData.workoutsWord + " · " + data.planWord, size: size, line: 7, fixedFonts: true)
+            WeekStatRing(progress: data.loadProgress, color: data.loadColor, value: "\(data.loadPct)%",
+                         label: WeekShareData.loadWord, size: size, line: 7, fixedFonts: true)
+            WeekStatRing(progress: data.sleepProgress, color: Pulse.ai, value: data.sleepShort,
+                         label: WeekShareData.sleepWord, size: size, line: 7, fixedFonts: true)
+        }
+    }
+
+    private func miniRing(_ p: Double, _ c: Color, _ v: String) -> some View {
+        ZStack {
+            NoopR2Ring(progress: p, color: c, size: 50, line: 5)
+            Text(verbatim: v).font(.system(size: 13, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                .lineLimit(1).minimumScaleFactor(0.6).frame(width: 38)
+        }
+    }
+}
+
+/// Share sheet for the Həftən poster: Hekayə 9:16 (1080×1920) or Kvadrat 1:1 (1080×1080), shared as a PNG.
+struct WeekShareSheet: View {
+    let data: WeekShareData
+    enum Size: String, CaseIterable, Identifiable {
+        case story, square
+        var id: String { rawValue }
+        var title: String {
+            self == .story ? DeepL10n.t("Story 9:16", az: "Hekayə 9:16", tr: "Hikâye 9:16", ru: "История 9:16")
+                : DeepL10n.t("Square", az: "Kvadrat", tr: "Kare", ru: "Квадрат")
+        }
+    }
+    @Environment(\.dismiss) private var dismiss
+    @State private var size: Size = .story
+    @State private var images: [Size: UIImage] = [:]
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 16) {
+                Picker("", selection: $size) {
+                    ForEach(Size.allCases) { s in Text(verbatim: s.title).tag(s) }
+                }
+                .pickerStyle(.segmented)
+                Group {
+                    if let img = images[size] {
+                        Image(uiImage: img).resizable().scaledToFit()
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if let img = images[size] {
+                    HStack(spacing: 8) {
+                        if InstagramStories.canShare, size == .story {
+                            Button { InstagramStories.share(img, asSticker: false); Haptics.select() } label: {
+                                Image(systemName: "camera.circle.fill").font(.pulse(size: 20, weight: .semibold))
+                                    .frame(width: 56, height: 56)
+                                    .background(RoundedRectangle(cornerRadius: 16).fill(Pulse.surfaceFallback))
+                                    .foregroundColor(Pulse.textPrimary)
+                            }
+                            .accessibilityLabel(Text(Tr.t("Instagram Story")))
+                        }
+                        Button { InstagramStories.copy(img); Haptics.success() } label: {
+                            Image(systemName: "doc.on.doc").font(.pulse(size: 20, weight: .semibold))
+                                .frame(width: 56, height: 56)
+                                .background(RoundedRectangle(cornerRadius: 16).fill(Pulse.surfaceFallback))
+                                .foregroundColor(Pulse.textPrimary)
+                        }
+                        .accessibilityLabel(Text(Tr.t("Copy")))
+                        ShareLink(item: ShareCardPNG(image: img),
+                                  preview: SharePreview(NoopL10n.t("Your week") + " · Paya", image: Image(uiImage: img))) {
+                            Label { Text(NoopL10n.t("Share")) } icon: { Image(systemName: "square.and.arrow.up") }
+                                .font(.pulse(.headline))
+                                .frame(maxWidth: .infinity, minHeight: 56)
+                                .background(RoundedRectangle(cornerRadius: 16).fill(Pulse.energy))
+                                .foregroundColor(Pulse.onFill)
+                        }
+                    }
+                }
+            }
+            .padding(20)
+            .background(Pulse.canvasFallback.ignoresSafeArea())
+            .navigationTitle(NoopL10n.t("Your week"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } } }
+        }
+        .preferredColorScheme(.dark)
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+        .task { render(.story); render(.square) }
+    }
+
+    @MainActor
+    private func render(_ s: Size) {
+        guard images[s] == nil else { return }
+        let story = s == .story
+        let r = ImageRenderer(content: WeekSharePoster(data: data, story: story))
+        r.scale = 3   // 360×640 → 1080×1920, 360×360 → 1080×1080
+        r.proposedSize = ProposedViewSize(width: 360, height: story ? 640 : 360)
+        if let img = r.uiImage { images[s] = img }
     }
 }
 

@@ -231,7 +231,7 @@ struct QuickSavedMealTemplatesCard: View {
     }
 }
 
-// MARK: - Create Meal Template Sheet
+// MARK: - Create Meal Template Sheet (G4 A, Dec 23: big fields, type chips, macro tiles, price card, big Save)
 
 struct CreateSavedMealTemplateSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -245,93 +245,222 @@ struct CreateSavedMealTemplateSheet: View {
     @State private var carbs = ""
     @State private var selectedSlot = "Snack"
     @State private var price = ""
+    @FocusState private var focus: Field?
 
     var onSaved: () -> Void
 
+    private enum Field: Hashable { case name, food, protein, calories, fat, carbs, price }
+
     private let slots = ["Breakfast", "Lunch", "Dinner", "Snack", "Pre-workout", "Post-workout"]
+
+    private static func icon(_ slot: String) -> String {
+        switch slot {
+        case "Breakfast": return "sunrise.fill"
+        case "Lunch": return "fork.knife"
+        case "Dinner": return "moon.stars.fill"
+        case "Pre-workout": return "bolt.fill"
+        case "Post-workout": return "figure.strengthtraining.traditional"
+        default: return "leaf.fill"
+        }
+    }
+
+    /// Accepts "34,5" as well as "34.5".
+    private static func num(_ s: String) -> Double { Double(s.replacingOccurrences(of: ",", with: ".")) ?? 0 }
+
+    private var canSave: Bool { !name.isEmpty && Self.num(protein) > 0 }
+    private var currency: String { Locale.current.currencySymbol ?? "₼" }
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Meal info") {
-                    TextField("Name (e.g. Post-workout shake)", text: $name)
-                    TextField("Description (e.g. 40g whey + banana)", text: $food)
-                    Picker("Meal slot", selection: $selectedSlot) {
-                        ForEach(slots, id: \.self) { Text(Tr.t($0)).tag($0) }
-                    }
-                }
-
-                Section("Macros") {
-                    HStack {
-                        Text("Protein (g)")
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    nameCard
+                    sectionLabel(Tr.t("Meal slot"))
+                    slotGrid
+                    HStack(alignment: .firstTextBaseline) {
+                        sectionLabel(Tr.t("Macros"))
                         Spacer()
-                        TextField("0", text: $protein)
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .frame(width: 80)
+                        Text(verbatim: DeepL10n.t("empty calories are calculated", az: "kalori boşdursa, hesablanır",
+                                                  tr: "kalori boşsa hesaplanır", ru: "пустые калории посчитаем"))
+                            .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }
-                    HStack {
-                        Text("Calories")
-                        Spacer()
-                        TextField("0", text: $calories)
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .frame(width: 80)
-                    }
-                    HStack {
-                        Text("Fat (g)")
-                        Spacer()
-                        TextField("0", text: $fat)
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .frame(width: 80)
-                    }
-                    HStack {
-                        Text("Carbs (g)")
-                        Spacer()
-                        TextField("0", text: $carbs)
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .frame(width: 80)
-                    }
-                }
-
-                Section("Price (optional)") {
-                    HStack {
-                        Text("Price per serving")
-                        Spacer()
-                        TextField("0", text: $price)
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .frame(width: 80)
-                    }
-                    Text("Used to show protein per price, so you can find your cheapest ways to hit protein.")
+                    macroGrid
+                    priceCard
+                    Text(verbatim: DeepL10n.t("Save what you eat often — log it with one tap",
+                                              az: "Tez-tez yediklərini saxla — bir toxunuşla qeyd et",
+                                              tr: "Sık yediklerini kaydet — tek dokunuşla ekle",
+                                              ru: "Сохрани частые блюда — добавляй в одно касание"))
                         .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                        .multilineTextAlignment(.center).frame(maxWidth: .infinity)
                 }
-
-                Section {
-                    Text("Save meals you eat often. Log them with one tap — no retyping. Most people eat the same 10-15 meals regularly.")
-                        .font(.pulse(.caption))
-                        .foregroundColor(Pulse.textTertiary)
-                }
+                .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 12)
             }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Pulse.canvasFallback.ignoresSafeArea())
+            // Save moved from the top bar to one big button at the bottom (Emin's pick G4 A); it stays above the keyboard.
+            .safeAreaInset(edge: .bottom) { saveButton }
             .navigationTitle(Tr.t("Save meal"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    Button(Tr.t("Cancel")) { dismiss() }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") {
-                        save()
-                        dismiss()
-                    }
-                    .disabled(name.isEmpty || (Double(protein) ?? 0) <= 0)
-                    .fontWeight(.bold)
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button(Tr.t("Done")) { focus = nil }
                 }
             }
         }
+        .preferredColorScheme(.dark)
         .presentationDetents([.medium, .large])
+    }
+
+    // MARK: Pieces
+
+    private func sectionLabel(_ s: String) -> some View {
+        Text(verbatim: s).font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+    }
+
+    private var nameCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            TextField(Tr.t("Name (e.g. Post-workout shake)"), text: $name)
+                .font(.pulse(size: 22, weight: .bold))
+                .foregroundColor(Pulse.textPrimary)
+                .focused($focus, equals: .name)
+                .submitLabel(.next)
+                .onSubmit { focus = .food }
+                .frame(minHeight: 44)
+            Divider().overlay(Color.white.opacity(0.08))
+            TextField(Tr.t("Description (e.g. 40g whey + banana)"), text: $food, axis: .vertical)
+                .font(.pulse(size: 16))
+                .foregroundColor(Pulse.textSecondary)
+                .lineLimit(1...3)
+                .focused($focus, equals: .food)
+                .frame(minHeight: 44)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Pulse.surfaceFallback))
+    }
+
+    private var slotGrid: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+            ForEach(slots, id: \.self) { slot in
+                let on = slot == selectedSlot
+                Button { selectedSlot = slot; Haptics.select() } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: Self.icon(slot)).font(.pulse(size: 17, weight: .semibold))
+                        Text(verbatim: Tr.t(slot)).font(.pulse(size: 13, weight: on ? .semibold : .medium))
+                            .lineLimit(1).minimumScaleFactor(0.75)
+                    }
+                    .foregroundColor(on ? Pulse.energy : Pulse.textSecondary)
+                    .frame(maxWidth: .infinity, minHeight: 58)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(on ? Pulse.energy.opacity(0.16) : Pulse.surfaceFallback))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(on ? Pulse.energy.opacity(0.6) : .clear, lineWidth: 1.5))
+                }
+                .buttonStyle(PulsePress())
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+    }
+
+    private var caloriePlaceholder: String {
+        let p = Self.num(protein), f = Self.num(fat), c = Self.num(carbs)
+        let est = (4 * p + 4 * c + 9 * f).rounded()
+        return est > 0 ? "≈ \(Int(est))" : "0"
+    }
+
+    private var macroGrid: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            macroTile(Tr.t("Protein") + " *", unit: DeepL10n.t("g", az: "q", tr: "g", ru: "г"), text: $protein,
+                      color: Pulse.positive, field: .protein, placeholder: "0")
+            macroTile(Tr.t("Calories"), unit: Tr.t("kcal"), text: $calories,
+                      color: Pulse.energy, field: .calories, placeholder: caloriePlaceholder)
+            macroTile(Tr.t("Fat"), unit: DeepL10n.t("g", az: "q", tr: "g", ru: "г"), text: $fat,
+                      color: Pulse.nutrition, field: .fat, placeholder: "0")
+            macroTile(Tr.t("Carbs"), unit: DeepL10n.t("g", az: "q", tr: "g", ru: "г"), text: $carbs,
+                      color: Pulse.hydration, field: .carbs, placeholder: "0")
+        }
+    }
+
+    private func macroTile(_ title: String, unit: String, text: Binding<String>, color: Color,
+                           field: Field, placeholder: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: title).font(.pulse(size: 13, weight: .semibold)).foregroundColor(color)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                TextField(placeholder, text: text)
+                    .keyboardType(.decimalPad)
+                    .font(.pulse(size: 28, weight: .bold, design: .rounded))
+                    .foregroundColor(Pulse.textPrimary)
+                    .focused($focus, equals: field)
+                Text(verbatim: unit).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(color.opacity(0.12)))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .stroke(color.opacity(focus == field ? 0.8 : 0.28), lineWidth: focus == field ? 2 : 1))
+        .contentShape(Rectangle())
+        .onTapGesture { focus = field }
+    }
+
+    private var priceCard: some View {
+        let p = Self.num(price), pr = Self.num(protein)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(Tr.t("Price per serving")).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                Spacer()
+                TextField("0", text: $price)
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .font(.pulse(size: 24, weight: .bold, design: .rounded))
+                    .foregroundColor(Pulse.textPrimary)
+                    .focused($focus, equals: .price)
+                    .frame(maxWidth: 110)
+                Text(verbatim: currency).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+            }
+            .frame(minHeight: 44)
+            HStack(alignment: .center, spacing: 8) {
+                Text(verbatim: DeepL10n.t("To find your cheapest protein · optional",
+                                          az: "Ən ucuz zülalı tapmaq üçün · ixtiyari",
+                                          tr: "En ucuz proteini bulmak için · isteğe bağlı",
+                                          ru: "Чтобы найти самый дешёвый белок · по желанию"))
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if p > 0, pr > 0 {
+                    // Live: price of 10 g protein from this portion's price and protein.
+                    Text(verbatim: String(format: "%.2f %@ / 10 %@ %@", p / pr * 10, currency,
+                                          DeepL10n.t("g", az: "q", tr: "g", ru: "г"),
+                                          DeepL10n.t("protein", az: "zülal", tr: "protein", ru: "белка")))
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.positive)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(Capsule().fill(Pulse.positive.opacity(0.14)))
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                }
+            }
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Pulse.surfaceFallback))
+    }
+
+    private var saveButton: some View {
+        Button {
+            save()
+            dismiss()
+        } label: {
+            Text(Tr.t("Save")).font(.pulse(size: 17, weight: .bold))
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(canSave ? Pulse.energy : Color.white.opacity(0.08)))
+                .foregroundColor(canSave ? Pulse.onFill : Pulse.textTertiary)
+        }
+        .buttonStyle(PulsePress())
+        .disabled(!canSave)
+        .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 8)
+        .background(Pulse.canvasFallback.opacity(0.96).ignoresSafeArea(edges: .bottom))
     }
 
     /// Empty calorie field: estimate from macros (4 per g protein/carbs, 9 per g fat) so a template never shows 0 kcal.
@@ -347,13 +476,13 @@ struct CreateSavedMealTemplateSheet: View {
         let template = SavedMealTemplate(
             name: name,
             food: food,
-            protein: Double(protein) ?? 0,
+            protein: Self.num(protein),
             calories: Self.caloriesOrEstimate(calories, protein: protein, fat: fat, carbs: carbs),
-            fatG: Double(fat) ?? 0,
-            carbsG: Double(carbs) ?? 0,
+            fatG: Self.num(fat),
+            carbsG: Self.num(carbs),
             mealSlot: selectedSlot
         )
-        template.price = Double(price.replacingOccurrences(of: ",", with: ".")) ?? 0
+        template.price = Self.num(price)
         modelContext.insert(template)
         try? modelContext.save()
         onSaved()
