@@ -745,3 +745,11 @@ NOT DONE (needs your call or more time): 2 Məşq default Light chip / "2 səbə
 - Still open: two sleep sources (store vs HealthKit), Ürək/Tənəffüs/Oksigen empty values, D3 dose, Həftən "Zülal hədəfi 0/1", roadmap 3/8 vs 4/8, remaining 15 screens in §6, decimal comma/thousands format.
 - Round 47b: Sağlamlıq vitals row always shows Ürək/Tənəffüs/Oksigen numbers; D3 text now notes plan vs program dose; Həftən protein "X of days-so-far"; Home Mərhələ uses same gym-day count and steps as Mənim yolum; Home Rekord tile says "est. max" for advanced level. Not found: roadmap 3/8 vs 4/8 source; two sleep sources unchanged. 15 §6 screens still old look.
 - Round 47c: merged Noop D3/D4/D6/D7/D10 (claude/project-thread-08k0gl); placed IllnessWatchCard (Home under hero), SleepTargetCard + StressByHourCard (Sağlamlıq), FitnessAgeCard (İrəliləyiş), HRVCheckView tag 11 (Watch). Not compiled.
+
+## Round 60 (23 Dec): "Share workout" pəncərəsi = S1 · Tam ekran
+BUILT, never compiled, never seen on a phone (SessionShareSheet: celebration, History, Reflection, Progress):
+- Top: "n / total" (21 designs: Klassik + 20 posters), Təsadüfi (dice; still never repeats a poster from the last 6 shares), grid of all designs.
+- One big card you swipe sideways; the sheet still opens on the auto-picked poster.
+- One options row: Hekayə / Kart (classic card format; picking one jumps to the classic card) · Quru / Coşqun / Yumşaq (tone, saved as before).
+- Destinations: Instagram Hekayə · Kopyala · Paylaş (filled hero tile; system sheet has WhatsApp and Save Image).
+- Kept below: the other share cards gallery and the muscle map. Nothing removed.

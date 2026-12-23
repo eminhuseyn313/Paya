@@ -184,6 +184,28 @@
         }
       }
     },
+    "Classic" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klassik"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klasik"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Классика"
+          }
+        }
+      }
+    },
     "Compare goals" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -450,6 +472,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugünkü addım"
+          }
+        }
+      }
+    },
+    "Tone" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тон"
           }
         }
       }
