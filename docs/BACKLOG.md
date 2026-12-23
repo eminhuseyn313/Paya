@@ -753,3 +753,13 @@ BUILT, never compiled, never seen on a phone (SessionShareSheet: celebration, Hi
 - One options row: Hekayə / Kart (classic card format; picking one jumps to the classic card) · Quru / Coşqun / Yumşaq (tone, saved as before).
 - Destinations: Instagram Hekayə · Kopyala · Paylaş (filled hero tile; system sheet has WhatsApp and Save Image).
 - Kept below: the other share cards gallery and the muscle map. Nothing removed.
+
+## Backlog wave 1 (Dec 23, Emin approved on the mock page; branch claude/project-thread-bfpb42)
+Not compiled here (no Swift compiler). DONE means "code written, needs your build and screenshot".
+- Body measurements on one screen (BodyMetricsView) — DONE: your front progress photo (or your render) with 7 tap points, weight + body fat estimate, change since start / since last time, colours follow your goal (smaller waist = green), update sheet with -/+, trend per measurement, estimated max and resting calories tools, Photos tile opens the old Body Tracking screen (nothing removed).
+- Lock Screen + Dynamic Island set logging (PayaSessionLiveActivityV2) — DONE: -/+ weight and reps, +15 s and Skip while resting, rest ring, next set, all words in the app's language. Old PayaSessionLiveActivity file kept.
+- Gym Duo (CrewHomeCard, CrewDetailView, CrewService) — DONE in the app: Home card shows 3A photo duel for 2 people and 3B weekly board for 3-6; compare by Race / Week / Month / 6 months / Year; stake; 12-week map; invite link + QR (7 days, up to 6 people); choose what friends see (training days always, volume, sets and records; set weights never); clap; block; report; leave.
+  - NEEDS: run supabase/migrations/20261223000000_gym_duo_crews.sql on Supabase (not run yet, waits for your yes). Until then the card shows an error when you start a race.
+  - Friends' photos: not shared yet (friend shows as a coloured letter). Proposal for later.
+- Hooks in shared files (one line each): PayaWidgetsBundle (V2), PulseTrainView (.lockScreenSetControls), TrainViewModel (activeExerciseForDisplay internal), BodyMeasuresView (row opens BodyMetricsView), PulseDashboard (CrewHomeCard), PayaApp (invite links).
+- Words: Paya/BacklogWave1.xcstrings (az, en, tr, ru).

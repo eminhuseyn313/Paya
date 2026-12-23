@@ -28,6 +28,7 @@ struct PayaApp: App {
                     }
                 )
                 .onOpenURL { url in
+                    if CrewInviteInbox.receive(url) { return }   // backlog wave 1: paya://crew/join invite links
                     // Supabase auth callback: paya://auth/callback#access_token=...
                     if url.scheme == "paya" && url.host == "auth" {
                         Task {

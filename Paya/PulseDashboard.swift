@@ -157,6 +157,7 @@ struct PulseDashboardView: View {
                         HomeWeekCard(days: weekDayStatuses, done: weekDoneCount, planned: weekPlannedCount,
                                      weeklyStreak: weeklyStreak, lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true })
                         AdaptiveLevelUpCard(profile: adaptiveProfile) { adaptiveTick += 1 }
+                        CrewHomeCard()   // backlog wave 1: Gym Duo (3A duel for 2, 3B board for 3-6)
                         homeTiles
                         HomeQuickLog(
                             kinds: [.food, .weight, .water, .feel], more: [],

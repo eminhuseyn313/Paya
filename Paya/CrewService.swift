@@ -1,0 +1,385 @@
+import Foundation
+import SwiftData
+
+// MARK: - Gym Duo / Crew: data (backlog wave 1, item 3 · Emin liked 3A and 3B, Dec 23)
+// Talks to the tables in supabase/migrations/20261223000000_gym_duo_crews.sql through the
+// existing SupabaseClient REST helpers (upsert / fetch). One crew = 2 people (shown as the
+// photo duel, 3A) or 3 to 6 people (shown as the weekly board, 3B).
+// Each phone uploads only its own daily summary: trained yes/no, total volume, set count,
+// record count, last session name and time. Per-set weights never leave the phone, and
+// volume / sets / records go up as NULL when the person turned that sharing off.
+
+struct CrewRow: Codable, Identifiable, Hashable {
+    var id: UUID
+    var createdBy: UUID
+    var stake: String?
+    var startsOn: String      // yyyy-MM-dd
+    var endsOn: String
+}
+
+struct CrewMemberRow: Codable, Hashable {
+    var crewId: UUID
+    var userId: UUID
+    var displayName: String
+    var inviteCode: String?
+    var shareVolume: Bool
+    var shareSets: Bool
+    var leftAt: Date?
+
+    enum CodingKeys: String, CodingKey { case crewId, userId, displayName, inviteCode, shareVolume, shareSets, leftAt }
+
+    /// left_at is always written (null when active) so a person who left can join again.
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(crewId, forKey: .crewId)
+        try c.encode(userId, forKey: .userId)
+        try c.encode(displayName, forKey: .displayName)
+        try c.encodeIfPresent(inviteCode, forKey: .inviteCode)
+        try c.encode(shareVolume, forKey: .shareVolume)
+        try c.encode(shareSets, forKey: .shareSets)
+        if let leftAt { try c.encode(leftAt, forKey: .leftAt) } else { try c.encodeNil(forKey: .leftAt) }
+    }
+}
+
+struct CrewInviteRow: Codable {
+    var code: String
+    var crewId: UUID
+    var createdBy: UUID
+}
+
+struct CrewDailyRow: Codable, Hashable {
+    var userId: UUID
+    var day: String           // yyyy-MM-dd
+    var trained: Bool
+    var volumeKg: Double?
+    var sets: Int?
+    var prs: Int?
+    var sessionName: String?
+    var sessionAt: Date?
+
+    enum CodingKeys: String, CodingKey { case userId, day, trained, volumeKg, sets, prs, sessionName, sessionAt }
+
+    /// Writes explicit nulls so turning sharing off also clears numbers uploaded earlier.
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(userId, forKey: .userId)
+        try c.encode(day, forKey: .day)
+        try c.encode(trained, forKey: .trained)
+        if let volumeKg { try c.encode(volumeKg, forKey: .volumeKg) } else { try c.encodeNil(forKey: .volumeKg) }
+        if let sets { try c.encode(sets, forKey: .sets) } else { try c.encodeNil(forKey: .sets) }
+        if let prs { try c.encode(prs, forKey: .prs) } else { try c.encodeNil(forKey: .prs) }
+        if let sessionName { try c.encode(sessionName, forKey: .sessionName) } else { try c.encodeNil(forKey: .sessionName) }
+        if let sessionAt { try c.encode(sessionAt, forKey: .sessionAt) } else { try c.encodeNil(forKey: .sessionAt) }
+    }
+}
+
+struct CrewClapRow: Codable, Hashable {
+    var crewId: UUID
+    var fromUser: UUID
+    var toUser: UUID
+    var day: String
+}
+
+struct CrewBlockRow: Codable { var blocker: UUID; var blocked: UUID }
+struct CrewReportRow: Codable { var id: UUID; var reporter: UUID; var reported: UUID; var crewId: UUID?; var reason: String? }
+
+/// One person in the crew, with what the screens need.
+struct CrewPerson: Identifiable, Hashable {
+    let id: UUID
+    let name: String
+    let isMe: Bool
+    let colorHex: String
+    var days: [String: CrewDailyRow]   // keyed by yyyy-MM-dd
+
+    func trained(on day: String) -> Bool { days[day]?.trained ?? false }
+    var lastSession: CrewDailyRow? {
+        days.values.filter { $0.trained && $0.sessionAt != nil }.max { ($0.sessionAt ?? .distantPast) < ($1.sessionAt ?? .distantPast) }
+    }
+
+    /// Totals over a list of days. nil when the person does not share that number.
+    func total(_ metric: CrewMetric, over list: [String]) -> Double? {
+        switch metric {
+        case .days: return Double(list.filter { trained(on: $0) }.count)
+        case .volume:
+            let v = list.compactMap { days[$0]?.volumeKg }
+            return list.contains { days[$0]?.trained == true } && v.isEmpty ? nil : v.reduce(0, +)
+        case .sets:
+            let v = list.compactMap { days[$0]?.sets }
+            return list.contains { days[$0]?.trained == true } && v.isEmpty ? nil : Double(v.reduce(0, +))
+        case .records:
+            let v = list.compactMap { days[$0]?.prs }
+            return list.contains { days[$0]?.trained == true } && v.isEmpty ? nil : Double(v.reduce(0, +))
+        }
+    }
+}
+
+enum CrewMetric: String, CaseIterable, Identifiable {
+    case days, volume, sets, records
+    var id: String { rawValue }
+}
+
+enum CrewDay {
+    static let fmt: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = .current
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+    static func key(_ d: Date) -> String { fmt.string(from: d) }
+    static func date(_ s: String) -> Date? { fmt.date(from: s) }
+    /// Day keys from `from` to `to`, both included.
+    static func range(from: Date, to: Date) -> [String] {
+        var out: [String] = []
+        var d = Calendar.current.startOfDay(for: from)
+        let end = Calendar.current.startOfDay(for: to)
+        while d <= end, out.count < 400 {
+            out.append(key(d))
+            d = Calendar.current.date(byAdding: .day, value: 1, to: d) ?? end.addingTimeInterval(86_400)
+        }
+        return out
+    }
+    static func lastDays(_ n: Int) -> [String] {
+        range(from: Calendar.current.date(byAdding: .day, value: -(n - 1), to: .now) ?? .now, to: .now)
+    }
+    static func thisWeek() -> [String] {
+        let cal = Calendar.current
+        let start = cal.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now
+        return range(from: start, to: cal.date(byAdding: .day, value: 6, to: start) ?? .now)
+    }
+}
+
+@MainActor @Observable
+final class CrewService {
+    static let shared = CrewService()
+
+    private let api = SupabaseClient.shared
+    static let colors = ["FF7A45", "60A5FA", "A594F9", "2DD4BF", "FBBF24", "F472B6"]
+
+    var crew: CrewRow? = nil
+    var people: [CrewPerson] = []
+    var claps: [CrewClapRow] = []
+    var loading = false
+    var lastError: String? = nil
+    var myShareVolume = true
+    var myShareSets = true
+
+    var me: CrewPerson? { people.first(where: \.isMe) }
+    var isSignedIn: Bool { api.isSignedIn && api.userId != nil }
+
+    // MARK: Load
+
+    func refresh(context: ModelContext) async {
+        guard let uid = api.userId, api.isSignedIn else { crew = nil; people = []; return }
+        loading = true
+        defer { loading = false }
+        do {
+            let mine = try await api.fetch(table: "crew_members", type: CrewMemberRow.self,
+                                           query: "user_id=eq.\(uid.uuidString)&left_at=is.null&order=joined_at.desc&limit=1")
+            guard let membership = mine.first else { crew = nil; people = []; return }
+            myShareVolume = membership.shareVolume
+            myShareSets = membership.shareSets
+            try await pushMyDays(context: context)
+            crew = try await api.fetch(table: "crews", type: CrewRow.self, query: "id=eq.\(membership.crewId.uuidString)").first
+            let members = try await api.fetch(table: "crew_members", type: CrewMemberRow.self,
+                                              query: "crew_id=eq.\(membership.crewId.uuidString)&left_at=is.null&order=joined_at.asc")
+            let blocks = try await api.fetch(table: "crew_blocks", type: CrewBlockRow.self, query: "blocker=eq.\(uid.uuidString)")
+            let blocked = Set(blocks.map(\.blocked))
+            let visible = members.filter { !blocked.contains($0.userId) }
+            let ids = visible.map { $0.userId.uuidString }.joined(separator: ",")
+            let since = CrewDay.key(Calendar.current.date(byAdding: .day, value: -400, to: .now) ?? .now)
+            let daily = ids.isEmpty ? [] : try await api.fetch(table: "crew_daily", type: CrewDailyRow.self,
+                                                                query: "user_id=in.(\(ids))&day=gte.\(since)")
+            people = visible.enumerated().map { i, m in
+                let rows = daily.filter { $0.userId == m.userId }
+                return CrewPerson(id: m.userId, name: m.displayName, isMe: m.userId == uid,
+                                  colorHex: m.userId == uid ? Self.colors[0] : Self.colors[(i % (Self.colors.count - 1)) + 1],
+                                  days: Dictionary(rows.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a }))
+            }
+            // Me first, then by join order.
+            people.sort { $0.isMe && !$1.isMe }
+            claps = try await api.fetch(table: "crew_claps", type: CrewClapRow.self,
+                                        query: "crew_id=eq.\(membership.crewId.uuidString)&day=eq.\(CrewDay.key(.now))")
+            lastError = nil
+        } catch {
+            lastError = BW.t("Couldn't load your crew. Check the connection.")
+        }
+    }
+
+    // MARK: Upload my last 35 days (only summaries)
+
+    func pushMyDays(context: ModelContext) async throws {
+        guard let uid = api.userId else { return }
+        let pid = ActiveProfile.id
+        let start = Calendar.current.date(byAdding: .day, value: -35, to: Calendar.current.startOfDay(for: .now)) ?? .now
+        let sessions = (try? context.fetch(FetchDescriptor<TrainingSession>(
+            predicate: #Predicate<TrainingSession> { $0.profileId == pid && $0.date >= start && $0.isCompleted },
+            sortBy: [SortDescriptor(\.date)]))) ?? []
+        var byDay: [String: [TrainingSession]] = [:]
+        for s in sessions { byDay[CrewDay.key(s.date), default: []].append(s) }
+        let rows: [CrewDailyRow] = CrewDay.range(from: start, to: .now).map { day in
+            let list = byDay[day] ?? []
+            let sets = list.flatMap(\.exercises).flatMap(\.sets).filter { $0.isCompleted && !$0.isWarmUp }
+            let volume = sets.reduce(0.0) { $0 + max(0, $1.volumeKg) }
+            let prs = list.flatMap(\.exercises).filter(\.isPersonalBest).count
+            let last = list.last
+            return CrewDailyRow(userId: uid, day: day, trained: !list.isEmpty,
+                                volumeKg: myShareVolume && !list.isEmpty ? (volume * 10).rounded() / 10 : nil,
+                                sets: myShareSets && !list.isEmpty ? sets.count : nil,
+                                prs: myShareSets && !list.isEmpty ? prs : nil,
+                                sessionName: last.map { String($0.sessionType.prefix(40)) },
+                                sessionAt: last?.date)
+        }
+        try await api.upsert(table: "crew_daily", rows: rows)
+    }
+
+    // MARK: Create, invite, join
+
+    /// Starts a new crew with me in it and returns a 6-letter invite code.
+    func createCrew(myName: String, stake: String?) async throws -> String {
+        guard let uid = api.userId else { throw SyncError.auth("Not signed in") }
+        let id = UUID()
+        let start = Calendar.current.startOfDay(for: .now)
+        let row = CrewRow(id: id, createdBy: uid, stake: stake, startsOn: CrewDay.key(start),
+                          endsOn: CrewDay.key(Calendar.current.date(byAdding: .day, value: 30, to: start) ?? start))
+        try await api.upsert(table: "crews", rows: [row])
+        try await api.upsert(table: "crew_members", rows: [CrewMemberRow(crewId: id, userId: uid, displayName: clean(myName),
+                                                                          inviteCode: nil, shareVolume: true, shareSets: true, leftAt: nil)])
+        return try await newInvite(crewId: id)
+    }
+
+    func newInvite(crewId: UUID) async throws -> String {
+        guard let uid = api.userId else { throw SyncError.auth("Not signed in") }
+        let letters = Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
+        let code = String((0..<6).map { _ in letters.randomElement()! })
+        try await api.upsert(table: "crew_invites", rows: [CrewInviteRow(code: code, crewId: crewId, createdBy: uid)])
+        return code
+    }
+
+    /// The text and link shared with a friend.
+    func inviteLink(crewId: UUID, code: String) -> URL {
+        URL(string: "paya://crew/join?c=\(crewId.uuidString)&k=\(code)")!
+    }
+
+    func join(crewId: UUID, code: String, myName: String, context: ModelContext) async throws {
+        guard let uid = api.userId else { throw SyncError.auth("Not signed in") }
+        try await api.upsert(table: "crew_members", rows: [CrewMemberRow(crewId: crewId, userId: uid, displayName: clean(myName),
+                                                                          inviteCode: code.uppercased(), shareVolume: true, shareSets: true, leftAt: nil)])
+        await refresh(context: context)
+    }
+
+    // MARK: Settings, claps, stake, block, report, leave
+
+    func setSharing(volume: Bool, sets: Bool, context: ModelContext) async {
+        guard let uid = api.userId, let mine = myMemberRow(uid: uid) else { return }
+        var row = mine
+        row.shareVolume = volume
+        row.shareSets = sets
+        myShareVolume = volume
+        myShareSets = sets
+        try? await api.upsert(table: "crew_members", rows: [row])
+        await refresh(context: context)
+    }
+
+    func setStake(_ text: String?) async {
+        guard var c = crew else { return }
+        c.stake = text.map { String($0.prefix(60)) }
+        crew = c
+        try? await api.upsert(table: "crews", rows: [c])
+    }
+
+    func clap(_ person: CrewPerson) async {
+        guard let uid = api.userId, let crew, !person.isMe else { return }
+        let row = CrewClapRow(crewId: crew.id, fromUser: uid, toUser: person.id, day: CrewDay.key(.now))
+        if !claps.contains(row) { claps.append(row) }
+        try? await api.upsert(table: "crew_claps", rows: [row])
+    }
+
+    func hasClapped(_ person: CrewPerson) -> Bool {
+        guard let uid = api.userId else { return false }
+        return claps.contains { $0.fromUser == uid && $0.toUser == person.id }
+    }
+
+    func clapsReceivedToday() -> Int {
+        guard let uid = api.userId else { return 0 }
+        return claps.filter { $0.toUser == uid }.count
+    }
+
+    func block(_ person: CrewPerson, context: ModelContext) async {
+        guard let uid = api.userId else { return }
+        try? await api.upsert(table: "crew_blocks", rows: [CrewBlockRow(blocker: uid, blocked: person.id)])
+        await refresh(context: context)
+    }
+
+    func report(_ person: CrewPerson, reason: String?) async {
+        guard let uid = api.userId else { return }
+        try? await api.upsert(table: "crew_reports", rows: [CrewReportRow(id: UUID(), reporter: uid, reported: person.id,
+                                                                          crewId: crew?.id, reason: reason.map { String($0.prefix(200)) })])
+    }
+
+    func leave(context: ModelContext) async {
+        guard let uid = api.userId, let mine = myMemberRow(uid: uid) else { return }
+        var row = mine
+        row.leftAt = .now
+        try? await api.upsert(table: "crew_members", rows: [row])
+        crew = nil
+        people = []
+    }
+
+    // MARK: Helpers
+
+    private func myMemberRow(uid: UUID) -> CrewMemberRow? {
+        guard let crew else { return nil }
+        return CrewMemberRow(crewId: crew.id, userId: uid, displayName: me?.name ?? "Paya",
+                             inviteCode: nil, shareVolume: myShareVolume, shareSets: myShareSets, leftAt: nil)
+    }
+
+    private func clean(_ name: String) -> String {
+        let t = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.isEmpty ? "Paya" : String(t.prefix(30))
+    }
+
+    /// Days left in the duel (0 when over).
+    var daysLeft: Int {
+        guard let crew, let end = CrewDay.date(crew.endsOn) else { return 0 }
+        return max(0, Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: .now), to: end).day ?? 0)
+    }
+
+    /// Day keys of the current duel, from its start to today.
+    var duelDays: [String] {
+        guard let crew, let s = CrewDay.date(crew.startsOn) else { return CrewDay.lastDays(30) }
+        return CrewDay.range(from: s, to: min(.now, CrewDay.date(crew.endsOn) ?? .now))
+    }
+
+    /// All day keys of the duel (past and coming), for the dot rows.
+    var duelAllDays: [String] {
+        guard let crew, let s = CrewDay.date(crew.startsOn), let e = CrewDay.date(crew.endsOn) else { return CrewDay.lastDays(30) }
+        return CrewDay.range(from: s, to: e.addingTimeInterval(-1))
+    }
+}
+
+/// paya://crew/join?c=<crew id>&k=<code> → kept until the Home card shows the join sheet.
+enum CrewInviteInbox {
+    static let key = "crew_pending_invite"
+    static func receive(_ url: URL) -> Bool {
+        guard url.scheme == "paya", url.host == "crew",
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+              let c = items.first(where: { $0.name == "c" })?.value, UUID(uuidString: c) != nil,
+              let k = items.first(where: { $0.name == "k" })?.value, k.count == 6 else { return false }
+        UserDefaults.standard.set("\(c)|\(k.uppercased())", forKey: key)
+        NotificationCenter.default.post(name: .payaCrewInviteReceived, object: nil)
+        return true
+    }
+    static func take() -> (crewId: UUID, code: String)? {
+        guard let s = UserDefaults.standard.string(forKey: key) else { return nil }
+        let parts = s.split(separator: "|")
+        guard parts.count == 2, let id = UUID(uuidString: String(parts[0])) else { return nil }
+        return (id, String(parts[1]))
+    }
+    static func clear() { UserDefaults.standard.removeObject(forKey: key) }
+}
+
+extension Notification.Name {
+    static let payaCrewInviteReceived = Notification.Name("payaCrewInviteReceived")
+}
