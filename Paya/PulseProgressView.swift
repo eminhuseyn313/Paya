@@ -132,6 +132,9 @@ struct PulseProgressView: View {
     @State private var hasAppeared = false
     // C3 sheets
     @State private var c3Sheet: ProgressC3Sheet? = nil
+    /// "Necə məşq edirsən" workout-type filter (nil = all). Changes the İcmal charts
+    /// (tiles, weekly volume, Sənin ayın calendar, Nə vaxt məşq edirsən).
+    @State private var typeFilter: String? = nil
 
     var body: some View {
         NavigationStack {
@@ -317,11 +320,12 @@ struct PulseProgressView: View {
         Group {
             strengthCard
             rangePicker
+            if typeFilter != nil { typeFilterChip }
             c3Tiles
             weekGoalCard
         }
         HabitGridCard(sessions: viewModel.allSessions)
-        WeeklyVolumeBarsCard(sessions: viewModel.allSessions) { c3Sheet = .volume }
+        WeeklyVolumeBarsCard(sessions: typedSessions) { c3Sheet = .volume }
         HStack(spacing: 8) {
             ProgressC3Tile(title: Tr.t("Weight"),
                            value: viewModel.weightLogs.count >= 2 ? String(format: "%.1f kq", abs(viewModel.totalWeightChange)).replacingOccurrences(of: ".", with: ",") : "—",
@@ -331,8 +335,8 @@ struct PulseProgressView: View {
                            tint: Pulse.textPrimary) { c3Sheet = .totals }
         }
         Group {
-            MonthWrappedCard(sessions: viewModel.allSessions)
-            TrainingTimeAnalysisCard()
+            MonthWrappedCard(sessions: viewModel.allSessions, filterCode: $typeFilter)
+            TrainingWhenCard(sessions: typedSessions) { c3Sheet = .when }
             if viewModel.totalSessionCount < 6 { unlockCard }
             c3Rows
         }
@@ -404,22 +408,52 @@ struct PulseProgressView: View {
     /// Three tiles for the range: workouts · week streak · kg volume. Tap → Ümumi.
     private var c3Tiles: some View {
         HStack(spacing: 8) {
-            ProgressC3Tile(title: Tr.t("workouts"), value: "\(rangeSessions.filter(GymWeek.isGym).count)", icon: nil,
+            // Workouts and kg follow the type filter; the week streak is always all workouts (same as Home).
+            let typed = ofType(rangeSessions)
+            ProgressC3Tile(title: Tr.t("workouts"), value: "\(typed.filter(GymWeek.isGym).count)", icon: nil,
                            tint: Pulse.textPrimary, center: true) { c3Sheet = .totals }
             ProgressC3Tile(title: Tr.t("week streak"), value: "\(weekStreak)", icon: nil,
                            tint: Pulse.textPrimary, center: true) { c3Sheet = .totals }
-            ProgressC3Tile(title: Tr.t("kg volume"), value: compactVolume(volume(of: rangeSessions)), icon: nil,
+            ProgressC3Tile(title: Tr.t("kg volume"), value: compactVolume(volume(of: typed)), icon: nil,
                            tint: Pulse.textPrimary, center: true) { c3Sheet = .totals }
         }
     }
 
-    /// Rows: Davamlılıq və kuboklar · Necə məşq edirsən · Paylaşım kartları.
+    /// Row 14 (mock `list()`): Davamlılıq və kuboklar · Necə məşq edirsən (chosen type) · Paylaşım kartları.
     private var c3Rows: some View {
-        VStack(spacing: 8) {
-            TrainLinkRow(icon: "trophy.fill", tint: Pulse.warning, title: Tr.t("Consistency & trophies"),
-                         value: Tr.f("%lld wk", weekStreak)) { c3Sheet = .consistency }
-            TrainLinkRow(icon: "line.3.horizontal.decrease", tint: Color(hex: "2DD4BF"), title: Tr.t("How you train")) { c3Sheet = .howYouTrain }
-            TrainLinkRow(icon: "square.and.arrow.up", tint: Pulse.textSecondary, title: Tr.t("Share cards")) { c3Sheet = .share }
+        C3List {
+            C3ListRow(icon: "trophy.fill", tint: Color(hex: "F5B544"), title: Tr.t("Consistency & trophies"),
+                      value: ProgressC3L10n.f("%lld wk", weekStreak)) { c3Sheet = .consistency }
+            C3Divider()
+            C3ListRow(icon: "line.3.horizontal.decrease", tint: Color(hex: "2DD4BF"), title: Tr.t("How you train"),
+                      value: ProgressTypeFilter.name(typeFilter, days: programDays)) { c3Sheet = .howYouTrain }
+            C3Divider()
+            C3ListRow(icon: "square.and.arrow.up", tint: Color(hex: "9AA1AE"), title: Tr.t("Share cards")) { c3Sheet = .share }
+        }
+    }
+
+    // MARK: Workout-type filter (Necə məşq edirsən)
+
+    private var programDays: [DaySnapshot] { TrainingDayStore.allSnapshots(context: modelContext) }
+
+    /// Sessions of the chosen type (all of them when no type is chosen). Program days are read once.
+    private func ofType(_ sessions: [TrainingSession]) -> [TrainingSession] {
+        guard let f = typeFilter else { return sessions }
+        let codes = Set(programDays.map(\.code))
+        return sessions.filter { ProgressTypeFilter.matches($0, filter: f, programCodes: codes) }
+    }
+
+    private var typedSessions: [TrainingSession] { ofType(viewModel.allSessions) }
+
+    private var typeFilterChip: some View {
+        let days = programDays
+        let color: Color = {
+            guard let f = typeFilter else { return Pulse.textSecondary }
+            if f == ProgressTypeFilter.otherCode { return Color(hex: "94A3B8") }
+            return days.first { $0.code == f }?.color ?? Pulse.textSecondary
+        }()
+        return ProgressTypeFilterChip(name: ProgressTypeFilter.name(typeFilter, days: days), color: color) {
+            withAnimation(Pulse.Motion.standard) { typeFilter = nil }
         }
     }
 
@@ -445,23 +479,56 @@ struct PulseProgressView: View {
             }
         case .volume:
             NutritionCardSheet(title: Tr.t("Weekly trends")) {
-                WeeklyVolumeTrendCard(sessions: viewModel.allSessions)
+                WeeklyVolumeTrendCard(sessions: typedSessions)
                 WeeklyVolumeChart(vm: viewModel)
             }
         case .body:
             NutritionCardSheet(title: Tr.t("Body")) { bodyPane }
         case .consistency:
+            // Mock: three trophy tiles (seriya · ən uzun ardıcıl · bu ay rekord); every old card kept below.
             NutritionCardSheet(title: Tr.t("Consistency & trophies")) {
+                let monthStart = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: Date())) ?? Date()
+                let gold = Color(hex: "F5B544")
+                HStack(spacing: 10) {
+                    C3IconTile(icon: "trophy.fill", tint: gold,
+                               value: ProgressC3L10n.f("%lld wk", weekStreak), label: ProgressC3L10n.t("streak"))
+                    C3IconTile(icon: "trophy.fill", tint: gold,
+                               value: ProgressC3L10n.f("%lld days", ProgressConsistency.longestDayRun(viewModel.allSessions)),
+                               label: ProgressC3L10n.t("longest in a row"))
+                    C3IconTile(icon: "trophy.fill", tint: gold,
+                               value: "\(MonthWrappedCard.prCount(sessions: viewModel.allSessions, monthStart: monthStart))",
+                               label: ProgressC3L10n.t("records this month"))
+                }
                 ConsistencyScoreCard(sessions: viewModel.allSessions, plannedPerWeek: TrainingDayStore.all(context: modelContext).count)
                 TrophyCaseCard()
                 WorkoutMilestonesCard(sessions: viewModel.allSessions)
             }
         case .howYouTrain:
+            // Mock: the workout-type list with a check on the chosen one (filters the İcmal charts);
+            // every old card kept below.
             NutritionCardSheet(title: Tr.t("How you train")) {
+                ProgressTypePickerList(filter: $typeFilter, days: programDays, sessions: viewModel.allSessions)
                 TrainingTimeAnalysisCard()
                 ExercisePreferenceCard()
                 TrainingSplitCard(sessions: viewModel.allSessions)
                 TrainingFrequencyCard()
+            }
+        case .when:
+            // Mock: the same card, then Ən çox gün and Pik vaxt; the old "best training time" card kept below.
+            NutritionCardSheet(title: ProgressC3L10n.t("When you train")) {
+                let st = TrainingWhenStats(sessions: typedSessions)
+                if typeFilter != nil { typeFilterChip }
+                TrainingWhenCard(sessions: typedSessions)
+                if st.total > 0 {
+                    C3List {
+                        C3KVRow(label: ProgressC3L10n.t("Busiest day"),
+                                value: st.topDay.map { ProgressC3L10n.weekdayFull[$0] } ?? "—")
+                        C3Divider()
+                        C3KVRow(label: ProgressC3L10n.t("Peak time"),
+                                value: st.topHour.map { TrainingWhenStats.hourText($0, long: true) } ?? "—")
+                    }
+                }
+                TrainingTimeAnalysisCard()
             }
         case .share:
             NutritionCardSheet(title: Tr.t("Share cards")) {
