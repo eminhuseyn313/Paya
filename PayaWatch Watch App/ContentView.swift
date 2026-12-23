@@ -991,6 +991,8 @@ struct ActiveWorkoutView: View {
 
 // MARK: Controls
 
+/// Pick 14 B "Şəbəkə" (Dec 23): End and Pause side by side on top, every switch as a tile in a
+/// 2-column grid, one-line privacy note (tap for the full text), Clear examples at the bottom.
 private struct ControlsPage: View {
     @State private var workout = WorkoutManager.shared
     @State private var wc = WatchConnectivityManager.shared
@@ -1001,75 +1003,123 @@ private struct ControlsPage: View {
     @State private var showNote = false
     @State private var showClearMotionSamples = false
     @State private var noteText = ""
+    @State private var privacyExpanded = false
+
+    private var offline: Bool { OfflineSessionManager.shared.isActive }
+    private let columns = [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)]
+
+    private func onOff(_ on: Bool) -> String { on ? String(localized: "ON") : String(localized: "OFF") }
 
     var body: some View {
         ScrollView {
-        VStack(spacing: 10) {
-            HStack(spacing: 16) {
-                control(symbol: "xmark", label: "End", color: WatchPulse.critical) {
+        VStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Button {
                     confirmEnd = true
+                } label: {
+                    iconLabel("xmark", String(localized: "End"))
                 }
-                control(symbol: workout.isPaused ? "play.fill" : "pause.fill",
-                        label: workout.isPaused ? String(localized: "Resume") : String(localized: "Pause"),
-                        color: WatchPulse.warning) {
+                .buttonStyle(.payaWatch(WatchPulse.critical, filled: false))
+                Button {
                     workout.isPaused ? workout.resume() : workout.pause()
                     WKInterfaceDevice.current().play(.click)
+                } label: {
+                    iconLabel(workout.isPaused ? "play.fill" : "pause.fill",
+                              workout.isPaused ? String(localized: "Resume") : String(localized: "Pause"))
                 }
+                .buttonStyle(.payaWatch(WatchPulse.warning, filled: false))
             }
-            Text(workout.kind.title + (workout.linkedToPhone ? " · synced with iPhone" : (OfflineSessionManager.shared.isActive ? " · saves to iPhone later" : "")))
+            Text(workout.kind.title + (workout.linkedToPhone ? " · " + String(localized: "synced with iPhone") : (offline ? " · " + String(localized: "saves to iPhone later") : "")))
                 .font(.pulse(size: 13, weight: .medium))
                 .foregroundColor(WatchPulse.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
 
-            if workout.linkedToPhone || OfflineSessionManager.shared.isActive {
-                if wc.flareEnabled && !OfflineSessionManager.shared.isActive {
-                    PillToggle(symbol: "exclamationmark.triangle.fill",
-                               title: String(localized: "Light day"),
-                               isOn: wc.isFlareDay,
-                               tint: WatchPulse.warning) {
-                        wc.setFlareDay(!wc.isFlareDay)
+            if workout.linkedToPhone || offline {
+                LazyVGrid(columns: columns, spacing: 6) {
+                    if wc.flareEnabled && !offline {
+                        ControlTile(symbol: "exclamationmark.triangle.fill",
+                                    title: String(localized: "Light day"),
+                                    state: onOff(wc.isFlareDay),
+                                    isOn: wc.isFlareDay,
+                                    tint: WatchPulse.warning) {
+                            wc.setFlareDay(!wc.isFlareDay)
+                        }
                     }
-                }
-                if wc.sessionActive && wc.showsWeightField && !OfflineSessionManager.shared.isActive {
-                    PillButton(symbol: "flame.fill", title: String(localized: "Add warm-up sets"), tint: WatchPulse.energy) {
+                    if wc.sessionActive && wc.showsWeightField && !offline {
+                        ControlTile(symbol: "flame.fill",
+                                    title: String(localized: "Warm-up"),
+                                    state: "+",
+                                    tint: WatchPulse.energy,
+                                    accessibilityText: String(localized: "Add warm-up sets")) {
+                            WKInterfaceDevice.current().play(.click)
+                            wc.requestWarmups()
+                        }
+                    }
+                    if wc.sessionActive && !offline {
+                        ControlTile(symbol: "mic.fill",
+                                    title: String(localized: "Note"),
+                                    tint: WatchPulse.hydration,
+                                    accessibilityText: String(localized: "Add note")) {
+                            noteText = ""
+                            showNote = true
+                        }
+                    }
+                    ControlTile(symbol: "metronome.fill",
+                                title: String(localized: "Tempo"),
+                                state: detector.tempoSeconds == 0 ? String(localized: "OFF") : String(localized: "\(detector.tempoSeconds) s"),
+                                isOn: detector.tempoSeconds > 0,
+                                tint: WatchPulse.positive,
+                                accessibilityText: detector.tempoSeconds == 0 ? String(localized: "Tempo taps · off") : String(localized: "Tempo taps · \(detector.tempoSeconds) s")) {
+                        let order = [0, 2, 3, 4]
+                        let i = order.firstIndex(of: detector.tempoSeconds) ?? 0
+                        detector.tempoSeconds = order[(i + 1) % order.count]
                         WKInterfaceDevice.current().play(.click)
-                        wc.requestWarmups()
+                    }
+                    ControlTile(symbol: "waveform.path",
+                                title: String(localized: "Auto sets"),
+                                state: onOff(detector.enabled) + " · " + String(localized: "beta"),
+                                isOn: detector.enabled,
+                                tint: WatchPulse.ai,
+                                accessibilityText: String(localized: "Auto sets · beta")) {
+                        detector.enabled.toggle()
+                        if detector.enabled { detector.start() }
+                    }
+                    ControlTile(symbol: "waveform.path.ecg",
+                                title: String(localized: "Examples · \(motionSamples.sampleCount)"),
+                                state: onOff(motionSamples.isEnabled),
+                                isOn: motionSamples.isEnabled,
+                                tint: WatchPulse.recovery,
+                                accessibilityText: String(localized: "Local motion examples · \(motionSamples.sampleCount)")) {
+                        motionSamples.setEnabled(!motionSamples.isEnabled)
                     }
                 }
-                if wc.sessionActive && !OfflineSessionManager.shared.isActive {
-                    PillButton(symbol: "mic.fill", title: String(localized: "Add note"), tint: WatchPulse.hydration) {
-                        noteText = ""
-                        showNote = true
+
+                // One short line; tap shows the full privacy text (nothing dropped).
+                Button { privacyExpanded.toggle() } label: {
+                    Group {
+                        if privacyExpanded {
+                            Text("Confirmed rhythmic sets save compact features labeled with the selected exercise, on this Watch only. Correct the exercise before logging if needed. No raw movement or heart rate is saved.")
+                        } else {
+                            Text("On this Watch only · no raw data")
+                        }
                     }
-                }
-                PillButton(symbol: "metronome.fill",
-                           title: detector.tempoSeconds == 0 ? String(localized: "Tempo taps · off") : String(localized: "Tempo taps · \(detector.tempoSeconds) s"),
-                           tint: WatchPulse.positive) {
-                    let order = [0, 2, 3, 4]
-                    let i = order.firstIndex(of: detector.tempoSeconds) ?? 0
-                    detector.tempoSeconds = order[(i + 1) % order.count]
-                    WKInterfaceDevice.current().play(.click)
-                }
-                PillToggle(symbol: "waveform.path",
-                           title: String(localized: "Auto sets · beta"),
-                           isOn: detector.enabled,
-                           tint: WatchPulse.ai) {
-                    detector.enabled.toggle()
-                    if detector.enabled { detector.start() }
-                }
-                PillToggle(symbol: "waveform.path.ecg",
-                           title: String(localized: "Local motion examples · \(motionSamples.sampleCount)"),
-                           isOn: motionSamples.isEnabled,
-                           tint: WatchPulse.recovery) {
-                    motionSamples.setEnabled(!motionSamples.isEnabled)
-                }
-                Text("Confirmed rhythmic sets save compact features labeled with the selected exercise, on this Watch only. Correct the exercise before logging if needed. No raw movement or heart rate is saved.")
                     .font(.pulse(size: 13))
                     .foregroundColor(WatchPulse.textTertiary)
+                    .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
                 if motionSamples.sampleCount > 0 {
-                    PillButton(symbol: "trash", title: String(localized: "Clear local examples"), tint: WatchPulse.critical) {
+                    Button {
                         showClearMotionSamples = true
+                    } label: {
+                        iconLabel("trash", String(localized: "Clear local examples"))
                     }
+                    .buttonStyle(.payaWatch(WatchPulse.critical, filled: false))
                 }
             }
         }
@@ -1086,17 +1136,33 @@ private struct ControlsPage: View {
                     if !t.isEmpty { wc.sendNote(t) }
                     showNote = false
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(WatchPulse.hydration)
+                .buttonStyle(.payaWatch(WatchPulse.hydration))
             }
             .padding(.horizontal, 6)
         }
-        .confirmationDialog("End workout?", isPresented: $confirmEnd) {
-            Button("End & Save", role: .destructive) {
-                WKInterfaceDevice.current().play(.stop)
-                if workout.linkedToPhone || OfflineSessionManager.shared.isActive { wc.endSession() } else { workout.end() }
+        // End confirm as in the mock: question, red "End & Save", grey "Keep Going".
+        .fullScreenCover(isPresented: $confirmEnd) {
+            VStack(spacing: 8) {
+                Spacer(minLength: 0)
+                Text("End workout?")
+                    .font(.pulse(size: 17, weight: .bold, design: .rounded))
+                    .foregroundColor(WatchPulse.textPrimary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 4)
+                Button("End & Save") {
+                    confirmEnd = false
+                    WKInterfaceDevice.current().play(.stop)
+                    if workout.linkedToPhone || offline { wc.endSession() } else { workout.end() }
+                }
+                .buttonStyle(.payaWatch(WatchPulse.critical))
+                Button("Keep Going") { confirmEnd = false }
+                    .buttonStyle(.payaWatch(WatchPulse.textSecondary, filled: false))
             }
-            Button("Keep Going", role: .cancel) {}
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(WatchPulse.canvas)
         }
         .alert("Clear saved motion examples?", isPresented: $showClearMotionSamples) {
             Button("Clear Examples", role: .destructive) {
@@ -1108,88 +1174,90 @@ private struct ControlsPage: View {
         }
     }
 
-    private func controlPlaceholder() {}
-
-    private func control(symbol: String, label: String, color: Color, action: @escaping () -> Void) -> some View {
-        VStack(spacing: 4) {
-            Button(action: action) {
+    /// Icon + word; on a narrow watch (41 mm) or a long word the icon steps aside so the word is never cut.
+    private func iconLabel(_ symbol: String, _ title: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 4) {
                 Image(systemName: symbol)
-                    .font(.pulse(size: 22, weight: .bold))
-                    .foregroundColor(color)
-                    .frame(width: 62, height: 62)
-                    .background(Circle().fill(color.opacity(0.22)))
+                Text(verbatim: title)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(label)
-            Text(label)
-                .font(.pulse(size: 13, weight: .semibold))
-                .foregroundColor(WatchPulse.textPrimary)
+            .fixedSize()
+            Text(verbatim: title)
+                .minimumScaleFactor(0.6)
         }
-        .accessibilityElement(children: .combine)
     }
 }
 
-private struct PillButton: View {
+/// One tile of the controls grid: icon, short title, state (ON / OFF / 2 s / +).
+/// Whole tile is the button, at least 56 pt tall; text shrinks instead of being cut.
+private struct ControlTile: View {
     let symbol: String
     let title: String
+    var state: String? = nil
+    /// nil = an action (always tinted); true / false = a switch (grey when off).
+    var isOn: Bool? = nil
     let tint: Color
+    var accessibilityText: String? = nil
     let action: () -> Void
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         Button(action: action) {
-            HStack(spacing: 6) {
-                Image(systemName: symbol).font(.pulse(size: 13, weight: .semibold)).foregroundColor(tint)
-                Text(title).font(.pulse(size: 13, weight: .semibold, design: .rounded)).foregroundColor(WatchPulse.text(on: tint)).lineLimit(1)
-                Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 1) {
+                Image(systemName: symbol)
+                    .font(.pulse(size: 15, weight: .semibold))
+                    .foregroundColor(tint)
+                Text(verbatim: title)
+                    .font(.pulse(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundColor(WatchPulse.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                if let state {
+                    Text(verbatim: state)
+                        .font(.pulse(size: 13, weight: .black, design: .rounded))
+                        .foregroundColor(isOn == false ? WatchPulse.textTertiary : WatchPulse.text(on: tint))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
             }
-            .padding(.horizontal, 10)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background(RoundedRectangle(cornerRadius: 12).fill(tint.opacity(0.18)))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .background(shape.fill(isOn == false ? WatchPulse.surface : tint.opacity(0.16)))
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
-    }
-}
-
-private struct PillToggle: View {
-    let symbol: String
-    let title: String
-    let isOn: Bool
-    let tint: Color
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                Image(systemName: symbol).font(.pulse(size: 13, weight: .semibold))
-                Text(title).font(.pulse(size: 13, weight: .semibold, design: .rounded)).lineLimit(1)
-                Spacer(minLength: 0)
-                Text(isOn ? String(localized: "ON") : String(localized: "OFF"))
-                    .font(.pulse(size: 13, weight: .black, design: .rounded))
-            }
-            .foregroundColor(isOn ? WatchPulse.text(on: tint) : WatchPulse.textSecondary)
-            .padding(.horizontal, 10)
-            .frame(maxWidth: .infinity, minHeight: 36)
-            .background(RoundedRectangle(cornerRadius: 12).fill(isOn ? tint.opacity(0.2) : WatchPulse.surface))
-        }
-        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText ?? title)
+        .accessibilityValue(state ?? "")
+        .accessibilityAddTraits(.isButton)
     }
 }
 
 // MARK: Metrics
 
+/// Pick 15 B "Nəbz zonası" (Dec 23): elapsed time big, pulse with its zone named and a
+/// 5-segment zone bar, active / total calories as two tiles.
 private struct MetricsPage: View {
     @State private var workout = WorkoutManager.shared
     @State private var wc = WatchConnectivityManager.shared
 
+    /// Same colours as `hrZone` (Z1…Z5).
+    private let zoneColors: [Color] = [WatchPulse.hydration, WatchPulse.positive, WatchPulse.warning, WatchPulse.energy, WatchPulse.vitals]
+
     var body: some View {
+        ScrollView {
         TimelineView(.periodic(from: .now, by: 1)) { _ in
-            VStack(alignment: .leading, spacing: 3) {
+            let zone = hrZone(workout.heartRate, maxHR: wc.maxHR)
+            VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 4) {
                     Image(systemName: workout.kind.symbol)
                         .font(.pulse(size: 13, weight: .semibold))
                     Text(workout.isPaused ? String(localized: "PAUSED") : workout.kind.title.uppercased())
                         .font(.pulse(size: 13, weight: .black, design: .rounded))
                         .tracking(0.8)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
                 .foregroundColor(workout.isPaused ? WatchPulse.warning : WatchPulse.textTertiary)
 
@@ -1197,46 +1265,76 @@ private struct MetricsPage: View {
                     .font(.pulse(size: 38, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .foregroundColor(WatchPulse.warning)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity)
 
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
                     Text(workout.heartRate.map(String.init) ?? "--")
                         .font(.pulse(size: 30, weight: .semibold, design: .rounded))
                         .monospacedDigit()
+                        .foregroundColor(WatchPulse.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                     Text("BPM")
                         .font(.pulse(size: 13, weight: .bold, design: .rounded))
                         .foregroundColor(WatchPulse.textSecondary)
+                        .lineLimit(1)
+                        .fixedSize()
                     Image(systemName: "heart.fill")
                         .font(.pulse(size: 13))
                         .foregroundColor(WatchPulse.vitals)
-                    if let z = hrZone(workout.heartRate, maxHR: wc.maxHR) {
-                        Text("Z\(z.n)")
+                    Spacer(minLength: 2)
+                    if let z = zone {
+                        Text("Zone \(z.n)")
                             .font(.pulse(size: 13, weight: .black, design: .rounded))
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
-                            .background(Capsule().fill(z.color.opacity(0.25)))
                             .foregroundColor(z.color)
+                            .lineLimit(1)
+                            .fixedSize()
                     }
                 }
-                .foregroundColor(WatchPulse.textPrimary)
 
-                metric(Int(workout.activeKcal.rounded()), "ACTIVE CAL")
-                metric(Int(workout.totalKcal.rounded()), "TOTAL CAL")
+                // Z1…Z5, the current zone lit; all dim when there is no reading or max HR.
+                HStack(spacing: 3) {
+                    ForEach(0..<5, id: \.self) { i in
+                        Capsule()
+                            .fill(zoneColors[i].opacity(zone?.n == i + 1 ? 1 : 0.25))
+                            .frame(height: 6)
+                    }
+                }
+                .accessibilityHidden(true)
+
+                HStack(spacing: 6) {
+                    metric(Int(workout.activeKcal.rounded()), "ACTIVE CAL")
+                    metric(Int(workout.totalKcal.rounded()), "TOTAL CAL")
+                }
+                .padding(.top, 2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 8)
         }
+        }
     }
 
-    private func metric(_ value: Int, _ label: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
+    private func metric(_ value: Int, _ label: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             Text("\(value)")
-                .font(.pulse(size: 22, weight: .semibold, design: .rounded))
+                .font(.pulse(size: 20, weight: .semibold, design: .rounded))
                 .monospacedDigit()
                 .foregroundColor(WatchPulse.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Text(label)
                 .font(.pulse(size: 13, weight: .bold, design: .rounded))
-                .foregroundColor(WatchPulse.energy)
+                .foregroundColor(WatchPulse.energyText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(WatchPulse.surface))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -1286,6 +1384,13 @@ private struct LogSetPage: View {
         guard parts.count >= 4, let n = Int(parts[1]), let total = Int(parts[3]) else { return false }
         return total > 1 && n == total
     }
+    /// "Set 3 of 4" → (3, 4) for the set dots next to the exercise name (pick 16 B).
+    private var setPosition: (n: Int, total: Int)? {
+        let parts = wc.setLabel.components(separatedBy: " ")
+        guard parts.count >= 4, let n = Int(parts[1]), let total = Int(parts[3]),
+              total > 1, total <= 10, n >= 1 else { return nil }
+        return (n, total)
+    }
     private var lbs: Bool { wc.prefersLbs }
     private var factor: Double { lbs ? 2.20462262 : 1 }
     private var unitLabel: String { lbs ? String(localized: "lb") : String(localized: "kg") }   // "kq" in Azerbaijani, like the phone
@@ -1309,11 +1414,16 @@ private struct LogSetPage: View {
     var body: some View {
         Group {
             if isResting {
+                // Pick 17 B: scrolls so nothing is cut on 41 mm; the Crown is free here (it edits values only on the set screen).
+                ScrollView {
                 VStack(spacing: 4) {
                     if let hint = recognitionHint {
-                        HStack(spacing: 6) {
+                        VStack(spacing: 2) {
                             Text(String(format: String(localized: "Looked like %@"), hint.name.isEmpty ? String(localized: "another exercise") : hint.name))
-                                .font(.pulse(size: 13, weight: .semibold)).lineLimit(2)
+                                .font(.pulse(size: 13, weight: .semibold))
+                                .multilineTextAlignment(.center)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.8)
                             Button(String(localized: "Switch")) {
                                 if let fp = pendingFingerprint {
                                     ExerciseRecognizer.learn(exerciseId: hint.exerciseId, name: hint.name, vector: fp)
@@ -1321,15 +1431,17 @@ private struct LogSetPage: View {
                                 wc.selectExercise(hint.exerciseId)
                                 recognitionHint = nil; pendingFingerprint = nil
                             }
-                            .font(.pulse(size: 13, weight: .semibold)).buttonStyle(.bordered).tint(WatchPulse.warning)
+                            .buttonStyle(.payaWatch(WatchPulse.warning, filled: false))
                         }
                     }
+                    // Noop D9: the green "Ready" card now sits above the rest screen instead of covering its top line.
+                    RestReadyBanner(isReady: hrCued)
                     RestingView(wc: wc, now: now, heartRate: workout.heartRate,
                             restStartPeak: workout.restStartPeak, hrReady: hrCued,
                             setSeconds: workout.lastSetSeconds, usualSetSeconds: workout.usualSetSeconds,
                             preSetHR: workout.lastPreSetHR,
                             setSummary: setSummary)
-                        .overlay(alignment: .top) { RestReadyBanner(isReady: hrCued) }   // Noop D9
+                }
                 }
             } else {
                 logContent
@@ -1547,8 +1659,97 @@ private struct LogSetPage: View {
         return why
     }
 
+    private var activeIsWeight: Bool { wc.showsWeightField && crownTarget == .weight }
+    private var repsUnit: String { wc.isTimed ? String(localized: "sec") : String(localized: "reps") }
+
+    private func minusActive() {
+        if activeIsWeight {
+            weight = max(0, weight - weightButtonStep); crownProxy = weight; select(.weight)
+        } else {
+            reps = max(1, reps - (wc.isTimed ? 5 : 1)); crownProxy = Double(reps); select(.reps)
+        }
+    }
+
+    private func plusActive() {
+        if activeIsWeight {
+            weight = min(weightMax, weight + weightButtonStep); crownProxy = weight; select(.weight)
+        } else {
+            reps = min(wc.isTimed ? 300 : 50, reps + (wc.isTimed ? 5 : 1)); crownProxy = Double(reps); select(.reps)
+        }
+    }
+
+    /// Pick 16 B "Tək böyük rəqəm": the value the Crown edits is big; the other one is a chip under it.
+    /// Tapping the number area swaps them (same as tapping the other tile before).
+    private var bigValueCenter: some View {
+        VStack(spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(verbatim: activeIsWeight ? fmt(weight) : "\(reps)")
+                    .font(.pulse(size: 38, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .contentTransition(.numericText())
+                Text(verbatim: activeIsWeight ? unitLabel : repsUnit)
+                    .font(.pulse(size: 13, weight: .semibold))
+                    .foregroundColor(WatchPulse.textTertiary)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            if wc.showsWeightField {
+                HStack(spacing: 3) {
+                    Image(systemName: "arrow.up.arrow.down")
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(WatchPulse.textTertiary)
+                    Text(verbatim: activeIsWeight ? "× \(reps) \(repsUnit)" : "\(fmt(weight)) \(unitLabel)")
+                        .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundColor(WatchPulse.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(WatchPulse.surfaceElevated))
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .contentShape(Rectangle())
+    }
+
+    private var bigValueRow: some View {
+        HStack(spacing: 0) {
+            Button(action: minusActive) { Image(systemName: "minus") }
+                .buttonStyle(PayaWatchRoundButtonStyle(tint: color, size: 34))
+                .accessibilityLabel(String(localized: "Decrease"))
+            Group {
+                if wc.showsWeightField {
+                    Button { select(activeIsWeight ? .reps : .weight) } label: { bigValueCenter }
+                        .buttonStyle(.plain)
+                } else {
+                    bigValueCenter
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: activeIsWeight ? "\(fmt(weight)) \(unitLabel)" : "\(reps) \(repsUnit)"))
+            .accessibilityValue(Text(verbatim: wc.showsWeightField ? (activeIsWeight ? "\(reps) \(repsUnit)" : "\(fmt(weight)) \(unitLabel)") : ""))
+            .accessibilityAddTraits(.isSelected)
+            .accessibilityAction { if wc.showsWeightField { select(activeIsWeight ? .reps : .weight) } }
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: plusActive()
+                case .decrement: minusActive()
+                @unknown default: break
+                }
+            }
+            Button(action: plusActive) { Image(systemName: "plus") }
+                .buttonStyle(PayaWatchRoundButtonStyle(tint: color, size: 34))
+                .accessibilityLabel(String(localized: "Increase"))
+        }
+    }
+
     private var logContent: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 3) {
             logHeader
 
             Button { showExercisePicker = true } label: {
@@ -1563,73 +1764,89 @@ private struct LogSetPage: View {
                             .font(.pulse(size: 13))
                             .foregroundColor(WatchPulse.textTertiary)
                     }
+                    if let pos = setPosition {
+                        // Set dots: done green, current in the exercise colour, rest grey.
+                        HStack(spacing: 3) {
+                            ForEach(1...pos.total, id: \.self) { i in
+                                Circle()
+                                    .fill(i < pos.n ? WatchPulse.positive : (i == pos.n ? color : WatchPulse.surfaceElevated))
+                                    .frame(width: 6, height: 6)
+                            }
+                        }
+                        .padding(.leading, 2)
+                        .fixedSize()
+                        .accessibilityHidden(true)
+                    }
                 }
             }
             .buttonStyle(.plain)
             .disabled(wc.exerciseList.count < 2)
             .sheet(isPresented: $showExercisePicker) {
+                // Each exercise with its sets done / total and a thin progress bar; tick on the current one.
                 List(wc.exerciseList) { item in
                     Button {
                         wc.selectExercise(item.id)
                         showExercisePicker = false
                     } label: {
-                        HStack {
-                            Text(item.name).lineLimit(2)
-                            Spacer()
-                            if item.id == wc.exerciseId { Image(systemName: "checkmark") }
-                            else { Text("\(item.done)/\(item.total)").font(.pulse(size: 13, weight: .semibold)).foregroundColor(WatchPulse.textSecondary) }
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 4) {
+                                Text(item.name).lineLimit(2)
+                                Spacer(minLength: 2)
+                                if item.id == wc.exerciseId {
+                                    Image(systemName: "checkmark").foregroundColor(color)
+                                }
+                                Text("\(item.done)/\(item.total)")
+                                    .font(.pulse(size: 13, weight: .semibold))
+                                    .monospacedDigit()
+                                    .foregroundColor(WatchPulse.textSecondary)
+                                    .fixedSize()
+                            }
+                            Capsule()
+                                .fill(WatchPulse.surfaceElevated)
+                                .frame(height: 3)
+                                .overlay(alignment: .leading) {
+                                    Capsule()
+                                        .fill(color)
+                                        .scaleEffect(x: item.total > 0 ? min(1, max(0, CGFloat(item.done) / CGFloat(item.total))) : 0,
+                                                     y: 1, anchor: .leading)
+                                }
+                                .accessibilityHidden(true)
                         }
+                        .frame(minHeight: 40)
                     }
                 }
             }
 
+            bigValueRow
+
             // Side / load / superset hints and the "why this weight" line, one line each; tap to read in full.
             if hintLine != nil || whyLine != nil {
+                // Collapsed: hints and the "why" share one line (room for the big number on 41 mm);
+                // tapped: each in full, up to 4 lines, as before.
                 Button { hintsExpanded.toggle() } label: {
                     VStack(spacing: 1) {
-                        if let line = hintLine {
-                            line
-                                .font(.pulse(size: 13, weight: .medium, design: .rounded))
-                                .foregroundColor(WatchPulse.textTertiary)
-                                .lineLimit(hintsExpanded ? 4 : 1)
-                                .minimumScaleFactor(0.7)
-                        }
-                        if let why = whyLine {
-                            Text(why)
-                                .font(.pulse(size: 13, weight: .medium, design: .rounded))
-                                .foregroundColor(WatchPulse.textTertiary)
-                                .lineLimit(hintsExpanded ? 4 : 1)
-                                .minimumScaleFactor(0.7)
+                        if hintsExpanded {
+                            if let line = hintLine {
+                                line.lineLimit(4)
+                            }
+                            if let why = whyLine {
+                                Text(why).lineLimit(4)
+                            }
+                        } else if let line = hintLine, let why = whyLine {
+                            (line + Text(verbatim: " · ") + Text(why)).lineLimit(1)
+                        } else if let line = hintLine {
+                            line.lineLimit(1)
+                        } else if let why = whyLine {
+                            Text(why).lineLimit(1)
                         }
                     }
+                    .font(.pulse(size: 13, weight: .medium, design: .rounded))
+                    .foregroundColor(WatchPulse.textTertiary)
+                    .minimumScaleFactor(0.7)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.plain)
-            }
-
-            // Two tiles: tap one to give it the Crown; on the selected tile, tap its left half for − and right half for +.
-            HStack(spacing: 6) {
-                if wc.showsWeightField {
-                    ValueTile(
-                        value: fmt(weight),
-                        unit: unitLabel,
-                        isActive: crownTarget == .weight,
-                        tint: color,
-                        onSelect: { select(.weight) },
-                        onMinus: { weight = max(0, weight - weightButtonStep); crownProxy = weight; select(.weight) },
-                        onPlus: { weight = min(weightMax, weight + weightButtonStep); crownProxy = weight; select(.weight) }
-                    )
-                }
-                ValueTile(
-                    value: "\(reps)",
-                    unit: wc.isTimed ? String(localized: "sec") : String(localized: "reps"),
-                    isActive: crownTarget == .reps,
-                    tint: color,
-                    onSelect: { select(.reps) },
-                    onMinus: { reps = max(1, reps - (wc.isTimed ? 5 : 1)); crownProxy = Double(reps); select(.reps) },
-                    onPlus: { reps = min(wc.isTimed ? 300 : 50, reps + (wc.isTimed ? 5 : 1)); crownProxy = Double(reps); select(.reps) }
-                )
             }
 
             Button {
@@ -1702,14 +1919,10 @@ private struct LogSetPage: View {
                           detected: (detector.completedResult?.confidence ?? 0) >= detector.trustThreshold ? detector.detectedReps : nil, hrRecovery: recovery, effort: effort)
                 detector.consume()
             } label: {
-                Text(logButtonText)
-                    .font(.pulse(size: 16, weight: .bold, design: .rounded))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(maxWidth: .infinity, minHeight: 38)
+                Text(verbatim: logButtonText)
             }
-            .buttonStyle(.borderedProminent)
-            .tint((wc.justLoggedSet || wc.logState == .confirmed) ? WatchPulse.positive : color)
+            // Shared watch button: full width, 44 pt, one line that shrinks instead of being cut.
+            .buttonStyle(.payaWatch((wc.justLoggedSet || wc.logState == .confirmed) ? WatchPulse.positive : color))
         }
         .focusable()
         .digitalCrownRotation(
@@ -1732,78 +1945,6 @@ private struct LogSetPage: View {
             crownProxy = t == .weight ? weight : Double(reps)
         }
         WKInterfaceDevice.current().play(.click)
-    }
-}
-
-/// One number tile (weight or reps). Not selected: a tap gives it the Crown.
-/// Selected: highlighted border, and the left / right half of the tile are − / + buttons
-/// (same steps as before) for anyone not using the Crown.
-private struct ValueTile: View {
-    let value: String
-    let unit: String
-    let isActive: Bool
-    let tint: Color
-    let onSelect: () -> Void
-    let onMinus: () -> Void
-    let onPlus: () -> Void
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(isActive ? tint.opacity(0.14) : WatchPulse.surface)
-            RoundedRectangle(cornerRadius: 12)
-                .stroke(isActive ? tint : Color.clear, lineWidth: 2)
-            VStack(spacing: 0) {
-                Text(verbatim: value)
-                    .font(.pulse(size: 26, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundColor(isActive ? tint : WatchPulse.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                Text(verbatim: unit)
-                    .font(.pulse(size: 12, weight: .medium))
-                    .foregroundColor(WatchPulse.textTertiary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            .padding(.horizontal, isActive ? 16 : 4)
-            if isActive {
-                HStack(spacing: 0) {
-                    stepButton("minus", alignment: .leading, action: onMinus)
-                    stepButton("plus", alignment: .trailing, action: onPlus)
-                }
-            } else {
-                Button(action: onSelect) {
-                    Color.clear.contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: 48, maxHeight: 58)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(value + " " + unit)
-        .accessibilityAddTraits(isActive ? .isSelected : [])
-        .accessibilityAction { onSelect() }
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: onPlus()
-            case .decrement: onMinus()
-            @unknown default: break
-            }
-        }
-    }
-
-    private func stepButton(_ symbol: String, alignment: Alignment, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.pulse(size: 11, weight: .bold))
-                .foregroundColor(WatchPulse.textSecondary)
-                .padding(.horizontal, 6)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(symbol == "plus" ? String(localized: "Increase") : String(localized: "Decrease"))
     }
 }
 
@@ -1838,7 +1979,8 @@ struct RestingView: View {
         return 1.0 - Double(remaining) / Double(wc.restTotalSeconds)
     }
 
-    private var nextLine: String {
+    /// "60 kg × 8" (or "45 s" when timed): the next set's target.
+    private var nextValue: String {
         var t = ""
         if wc.showsWeightField {
             let v = (wc.suggestedWeightKg * (wc.prefersLbs ? 2.20462262 : 1) * 10).rounded() / 10
@@ -1846,6 +1988,11 @@ struct RestingView: View {
             t += "\(w) \(wc.prefersLbs ? String(localized: "lb") : String(localized: "kg")) × "
         }
         t += "\(wc.suggestedReps)\(wc.isTimed ? " s" : "")"
+        return t
+    }
+
+    private var nextLine: String {
+        let t = nextValue
         return String(localized: "Next: \(t)")
     }
 
@@ -1887,7 +2034,7 @@ struct RestingView: View {
     }
 
     var body: some View {
-        VStack(spacing: 3) {
+        VStack(spacing: 4) {
             // Top line: set result (or the exercise) left, heart rate and its drop right.
             HStack(spacing: 4) {
                 Group {
@@ -1919,28 +2066,26 @@ struct RestingView: View {
                 .fixedSize()
             }
 
-            // Countdown ring: fills as rest passes, turns green when HR has settled.
-            ZStack {
-                Circle()
-                    .stroke(WatchPulse.surfaceElevated, lineWidth: 6)
-                Circle()
-                    .trim(from: 0, to: min(1, max(0, progress)))
-                    .stroke(hrReady ? WatchPulse.positive : Color(hex: wc.colorHex),
-                            style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(.linear(duration: 1), value: progress)
-                Text(verbatim: timeText)
-                    .font(.pulse(size: 30, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundColor(hrReady ? WatchPulse.positive : WatchPulse.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .padding(.horizontal, 12)
-            }
-            .aspectRatio(1, contentMode: .fit)
-            .frame(maxHeight: 84)
-            .padding(3)
-            .accessibilityElement(children: .combine)
+            // Pick 17 B "Böyük rəqəm": the countdown big, a bar that fills as rest passes;
+            // both turn green when HR has settled.
+            Text(verbatim: timeText)
+                .font(.pulse(size: 44, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundColor(hrReady ? WatchPulse.positive : WatchPulse.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .contentTransition(.numericText())
+                .frame(maxWidth: .infinity)
+            Capsule()
+                .fill(WatchPulse.surfaceElevated)
+                .frame(height: 6)
+                .overlay(alignment: .leading) {
+                    Capsule()
+                        .fill(hrReady ? WatchPulse.positive : Color(hex: wc.colorHex))
+                        .scaleEffect(x: min(1, max(0, progress)), y: 1, anchor: .leading)
+                        .animation(.linear(duration: 1), value: progress)
+                }
+                .accessibilityHidden(true)
 
             // One status line (record > rest done > HR settled > tip > coach > Resting).
             Text(verbatim: status.text)
@@ -1950,28 +2095,34 @@ struct RestingView: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
 
-            if let b = MotionSetDetector.shared.restBreathing {
-                Text("Breathing ~\(b.perMinute)/min")
-                    .font(.pulse(size: 12, weight: .medium, design: .rounded))
-                    .foregroundColor(WatchPulse.textSecondary)
+            // Next set as a small card: "Next" left, weight × reps right.
+            HStack(spacing: 4) {
+                Text("Next")
+                    .font(.pulse(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundColor(WatchPulse.textTertiary)
+                    .lineLimit(1)
+                Spacer(minLength: 2)
+                Text(verbatim: nextValue)
+                    .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(WatchPulse.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(WatchPulse.surface))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(nextLine)
 
-            VStack(spacing: 0) {
-                Text(nextLine)
-                    .font(.pulse(size: 13, weight: .medium, design: .rounded))
+            // Exercise (when the top line shows the set result) and breathing rate, one grey line.
+            if setSummary != nil || MotionSetDetector.shared.restBreathing != nil {
+                footLine
+                    .font(.pulse(size: 12, weight: .medium, design: .rounded))
                     .foregroundColor(WatchPulse.textSecondary)
+                    .multilineTextAlignment(.center)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                if setSummary != nil {
-                    // The exercise moves here when the top line shows the set result.
-                    Text(wc.exerciseName)
-                        .font(.pulse(size: 12, weight: .medium, design: .rounded))
-                        .foregroundColor(WatchPulse.textTertiary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
+                    .minimumScaleFactor(0.7)
             }
 
             HStack(spacing: 6) {
@@ -1979,36 +2130,45 @@ struct RestingView: View {
                     WKInterfaceDevice.current().play(.click)
                     wc.extendRest(by: 30)
                 } label: {
-                    Text("+0:30")
-                        .font(.pulse(size: 14, weight: .bold, design: .rounded))
-                        .frame(maxWidth: .infinity)
+                    Text(verbatim: "+0:30")
                 }
-                .buttonStyle(.bordered)
-                .tint(WatchPulse.textSecondary)
+                .buttonStyle(.payaWatch(WatchPulse.textSecondary, filled: false))
+                .fixedSize(horizontal: true, vertical: false)   // own width, so "Start Set" gets the rest
                 Button {
                     WKInterfaceDevice.current().play(.click)
                     wc.skipRest()
                 } label: {
                     Text(hrReady ? String(localized: "Start Set") : String(localized: "Skip"))
-                        .font(.pulse(size: 14, weight: .bold, design: .rounded))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .frame(maxWidth: .infinity)
+                        .minimumScaleFactor(0.6)
                 }
-                .buttonStyle(.bordered)
-                .tint(hrReady ? WatchPulse.positive : WatchPulse.textSecondary)
+                .buttonStyle(.payaWatch(hrReady ? WatchPulse.positive : WatchPulse.textSecondary, filled: hrReady))
             }
+            .padding(.top, 2)
         }
         .padding(.horizontal, 4)
+    }
+
+    /// "Squat · Breathing ~14/min": exercise only when the top line shows the set result.
+    private var footLine: Text {
+        var parts: [Text] = []
+        if setSummary != nil { parts.append(Text(verbatim: wc.exerciseName)) }
+        if let b = MotionSetDetector.shared.restBreathing { parts.append(Text("Breathing ~\(b.perMinute)/min")) }
+        guard var line = parts.first else { return Text(verbatim: "") }
+        for part in parts.dropFirst() { line = line + Text(verbatim: " · ") + part }
+        return line
     }
 }
 
 // MARK: - Summary
 
+/// Pick 18 A "Plitələr" (Dec 23): time big, the numbers as tiles, recovery card, Done.
 private struct SummaryView: View {
     let summary: WorkoutManager.Summary
     @State private var workout = WorkoutManager.shared
     @State private var wc = WatchConnectivityManager.shared
+    @State private var proteinExpanded = false
+
+    private let columns = [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)]
 
     var body: some View {
         ScrollView {
@@ -2018,21 +2178,38 @@ private struct SummaryView: View {
                         .foregroundColor(kindTint(for: summary.kind))
                     Text("Workout complete")
                         .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
-                row(clock(summary.duration), String(localized: "TIME"), WatchPulse.warning)
-                if let sets = summary.sets {
-                    row("\(sets)", String(localized: "SETS"), WatchPulse.ai)
+                Text(clock(summary.duration))
+                    .font(.pulse(size: 36, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(WatchPulse.warning)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .accessibilityLabel(Text("TIME") + Text(verbatim: " " + clock(summary.duration)))
+
+                LazyVGrid(columns: columns, spacing: 6) {
+                    if let sets = summary.sets {
+                        tile("\(sets)", String(localized: "SETS"), WatchPulse.ai)
+                    }
+                    if let kg = summary.volumeKg {
+                        let lbs = WatchConnectivityManager.shared.prefersLbs
+                        tile(String(format: "%.0f", kg * (lbs ? 2.20462262 : 1)), lbs ? String(localized: "LB LIFTED") : String(localized: "KG LIFTED"), WatchPulse.ai)
+                    }
+                    tile(summary.avgHeartRate.map(String.init) ?? "--", String(localized: "AVG BPM"), WatchPulse.vitals)
+                    tile("\(summary.activeKcal)", String(localized: "ACTIVE CAL"), WatchPulse.energy)
                 }
-                if let kg = summary.volumeKg {
-                    let lbs = WatchConnectivityManager.shared.prefersLbs
-                    row(String(format: "%.0f", kg * (lbs ? 2.20462262 : 1)), lbs ? String(localized: "LB LIFTED") : String(localized: "KG LIFTED"), WatchPulse.ai)
+                tile("\(summary.totalKcal)", String(localized: "TOTAL CAL"), WatchPulse.energy)
+
+                HStack(spacing: 4) {
+                    Image(systemName: "checkmark")
+                    Text("Saved to Apple Health")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
-                row(summary.avgHeartRate.map(String.init) ?? "--", String(localized: "AVG BPM"), WatchPulse.vitals)
-                row("\(summary.activeKcal)", String(localized: "ACTIVE CAL"), WatchPulse.energy)
-                row("\(summary.totalKcal)", String(localized: "TOTAL CAL"), WatchPulse.energy)
-                Text("Saved to Apple Health")
-                    .font(.pulse(size: 13))
-                    .foregroundColor(WatchPulse.textTertiary)
+                .font(.pulse(size: 13))
+                .foregroundColor(WatchPulse.textTertiary)
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text("RECOVERY")
@@ -2042,40 +2219,65 @@ private struct SummaryView: View {
                     if wc.postWorkoutProteinG > 0 {
                         Text("≈\(wc.postWorkoutProteinG) g protein in your next meal")
                             .font(.pulse(size: 13, weight: .semibold, design: .rounded))
-                        Text("About 0.3 g per kg of body weight, within the 0.25–0.4 range studies support.")
+                            .fixedSize(horizontal: false, vertical: true)
+                        // Short line; tap shows the full sentence (nothing dropped).
+                        Button { proteinExpanded.toggle() } label: {
+                            Group {
+                                if proteinExpanded {
+                                    Text("About 0.3 g per kg of body weight, within the 0.25–0.4 range studies support.")
+                                } else {
+                                    Text("≈0.3 g per kg")
+                                }
+                            }
                             .font(.pulse(size: 13))
                             .foregroundColor(WatchPulse.textTertiary)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
                     Button {
                         WKInterfaceDevice.current().play(.success)
                         wc.addWater(500)
                     } label: {
                         Text("+500 ml water")
-                            .font(.pulse(size: 13, weight: .bold, design: .rounded))
-                            .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
-                    .tint(WatchPulse.hydration)
+                    .buttonStyle(.payaWatch(WatchPulse.hydration, filled: false))
                 }
                 .padding(8)
-                .background(RoundedRectangle(cornerRadius: 12).fill(WatchPulse.surface))
-                Button("Done") { workout.dismissSummary() }
-                    .buttonStyle(.borderedProminent)
-                    .tint(WatchPulse.recovery)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(WatchPulse.surface))
+                Button {
+                    workout.dismissSummary()
+                } label: {
+                    Text("Done")
+                }
+                .buttonStyle(.payaWatch(WatchPulse.recovery))
             }
             .padding(.horizontal, 8)
         }
     }
 
-    private func row(_ value: String, _ label: String, _ color: Color) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(value)
-                .font(.pulse(size: 24, weight: .semibold, design: .rounded))
+    private func tile(_ value: String, _ label: String, _ color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: value)
+                .font(.pulse(size: 20, weight: .semibold, design: .rounded))
                 .monospacedDigit()
-            Text(label)
+                .foregroundColor(WatchPulse.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(verbatim: label)
                 .font(.pulse(size: 13, weight: .bold, design: .rounded))
                 .foregroundColor(WatchPulse.text(on: color))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
         }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(WatchPulse.surface))
+        .accessibilityElement(children: .combine)
     }
 }
 
