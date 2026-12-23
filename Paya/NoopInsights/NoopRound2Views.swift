@@ -156,6 +156,8 @@ struct ReadinessLoadRing: View {
     var body: some View {
         let target = DailyLoad.target(readiness: readiness)
         let loadColor = load < target.lowerBound ? Pulse.hydration : load <= target.upperBound ? Pulse.positive : Pulse.warning
+        let pct = target.upperBound > 0 ? Int((load / target.upperBound * 100).rounded()) : 0
+        let lowPct = target.upperBound > 0 ? Int((target.lowerBound / target.upperBound * 100).rounded()) : 0
         VStack(spacing: 12) {
             ZStack {
                 NoopR2Ring(progress: Double(readiness ?? 0) / 100, color: readiness == nil ? .gray : Pulse.recovery, size: 150, line: 10)
@@ -165,16 +167,18 @@ struct ReadinessLoadRing: View {
                     .stroke(Color.white.opacity(0.35), style: StrokeStyle(lineWidth: 2, dash: [2, 3]))
                     .rotationEffect(.degrees(-90))
                     .frame(width: 96, height: 96)
+                // Shown as a share of today's target (100 % = top of the target), Emin's pick B (Dec 23).
                 VStack(spacing: 0) {
-                    Text(String(format: "%.1f", load))
+                    Text(verbatim: "\(pct)%")
                         .font(.pulse(size: 32, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
-                    Text(NoopL10n.t("Load")).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                    Text(NoopL10n.t("of today's target")).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                        .multilineTextAlignment(.center).frame(width: 84)
                 }
             }
             HStack(spacing: 14) {
                 Label { Text(readiness.map { NoopL10n.f("Readiness %d", $0) } ?? NoopL10n.t("Readiness")) }
                     icon: { Circle().fill(Pulse.recovery).frame(width: 8, height: 8) }
-                Label { Text(NoopL10n.f("Target %d–%d", Int(target.lowerBound), Int(target.upperBound))) }
+                Label { Text(NoopL10n.f("Target %d–100%%", lowPct)) }
                     icon: { Circle().fill(loadColor).frame(width: 8, height: 8) }
             }
             .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)

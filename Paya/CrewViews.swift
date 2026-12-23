@@ -19,7 +19,7 @@ private extension Color {
     }
 }
 
-/// My picture for the duel card: latest front progress photo, else the app's render of me.
+/// My picture for the duel card: my latest front progress photo, else nothing (the card shows my initial).
 @MainActor
 func myCrewPicture(_ context: ModelContext) -> UIImage? {
     let pid = ActiveProfile.id
@@ -27,7 +27,8 @@ func myCrewPicture(_ context: ModelContext) -> UIImage? {
         predicate: #Predicate<ProgressPhoto> { $0.profileId == pid },
         sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
     if let p = photos.first(where: { $0.angle == .front }), let img = UIImage(data: p.imageData) { return img }
-    return UIImage(named: "emin-front-cut")
+    // No bundled picture of anyone as a stand-in (Emin, Dec 23): with no photo the card shows the initial.
+    return nil
 }
 
 private func shortNumber(_ v: Double) -> String {
@@ -119,7 +120,8 @@ struct CrewHomeCard: View {
                     Text(leadText(mine: mine, theirs: theirs, friend: friend.name))
                         .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
                     Spacer()
-                    Text(BW.f("%lld days left", service.daysLeft))
+                    Text(service.round > 1 ? BW.f("Round %lld", service.round) + " · " + BW.f("%lld days left", service.daysLeft)
+                                           : BW.f("%lld days left", service.daysLeft))
                         .font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
                 }
                 dotRow(me, count: mine)

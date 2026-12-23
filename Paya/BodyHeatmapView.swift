@@ -46,19 +46,27 @@ struct BodyHeatmapCard: View {
                     ForEach(sets.sorted { $0.value > $1.value }, id: \.key) { region, value in
                         HStack(spacing: 4) {
                             Circle().fill(regionColors[region] ?? .gray).frame(width: 8, height: 8)
-                            Text(verbatim: "\(Tr.t(region == .back ? "Back muscles" : region.displayName)) \(value == value.rounded() ? String(Int(value)) : String(format: "%.1f", value))")
+                            Text(verbatim: "\(Tr.t(region == .back ? "Back muscles" : region.displayName)) \(Self.setCount(value))")
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                         }
                     }
                 }
-                Text("Numbers are sets; helper muscles count half.")
-                    .font(.pulse(.caption))
-                    .foregroundColor(Pulse.textTertiary)
+                // "Numbers are sets; helper muscles count half." now lives only under the ⓘ above (Emin, Dec 23: no sentences on the card).
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .payaCard(padding: 14)
         }
+    }
+}
+
+extension BodyHeatmapCard {
+    /// 5.5 → "5½" (a helper muscle counts half a set), 5 → "5".
+    static func setCount(_ v: Double) -> String {
+        let halves = Int((v * 2).rounded())
+        let whole = halves / 2
+        guard halves % 2 == 1 else { return String(whole) }
+        return whole == 0 ? "½" : "\(whole)½"
     }
 }
 

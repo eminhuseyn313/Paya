@@ -19,7 +19,7 @@ private enum NW {
             "Pulse recovered": ["az": "Nəbz bərpa oldu", "tr": "Nabız toparlandı", "ru": "Пульс восстановился"],
             "Before": ["az": "Əvvəl", "tr": "Önce", "ru": "До"],
             "After": ["az": "Sonra", "tr": "Sonra", "ru": "После"],
-            "Heart recovery, ms": ["az": "Ürək bərpası, ms", "tr": "Kalp toparlanması, ms", "ru": "Восстановление, мс"],
+            "HRV, ms": ["az": "HRV, ms", "tr": "HRV, ms", "ru": "ВСР, мс"],
             "Pulse · no heart-recovery reading": ["az": "Nəbz · bərpa ölçülmədi", "tr": "Nabız · toparlanma ölçülemedi", "ru": "Пульс · восстановление не измерено"],
             "1 min breathing?": ["az": "1 dəq nəfəs?", "tr": "1 dk nefes?", "ru": "Подышать 1 мин?"],
             "Your heart recovery dropped": ["az": "Ürək bərpan düşdü", "tr": "Kalp toparlanman düştü", "ru": "Восстановление снизилось"],
@@ -72,7 +72,7 @@ struct BreathHRVResult: View {
 
     var body: some View {
         if let a = preHRV, let b = postHRV {
-            pair(Int(a.rounded()), Int(b.rounded()), better: b >= a, caption: NW.t("Heart recovery, ms"))
+            pair(Int(a.rounded()), Int(b.rounded()), better: b >= a, caption: NW.t("HRV, ms"))
         } else if let c = calm {
             pair(c.before, c.after, better: c.after <= c.before, caption: NW.t("Pulse · no heart-recovery reading"))
         }

@@ -15,8 +15,10 @@ struct CrewRow: Codable, Identifiable, Hashable {
     var stake: String?
     var startsOn: String      // yyyy-MM-dd
     var endsOn: String
+    /// Read only (never written): tells which 30-day round this is.
+    var createdAt: Date? = nil
 
-    enum CodingKeys: String, CodingKey { case id, createdBy, stake, startsOn, endsOn }
+    enum CodingKeys: String, CodingKey { case id, createdBy, stake, startsOn, endsOn, createdAt }
 
     /// stake is always written (null when removed), so taking a stake off really clears it.
     func encode(to encoder: Encoder) throws {
@@ -198,6 +200,14 @@ final class CrewService {
             // Uploading my days must not stop me from seeing the crew (it retries on the next refresh).
             try? await pushMyDays(context: context)
             crew = try await api.fetch(table: "crews", type: CrewRow.self, query: "id=eq.\(membership.crewId.uuidString)").first
+            // When the 30 days are over, the next 30-day round starts by itself (Emin's pick A, Dec 23).
+            // Any member's phone may do this; both write the same dates, so it is safe if two do.
+            if var c = crew, let next = Self.nextRound(startsOn: c.startsOn, endsOn: c.endsOn) {
+                c.startsOn = next.start
+                c.endsOn = next.end
+                crew = c
+                try? await api.upsert(table: "crews", rows: [c])
+            }
             let members = try await api.fetch(table: "crew_members", type: CrewMemberRow.self,
                                               query: "crew_id=eq.\(membership.crewId.uuidString)&left_at=is.null&order=joined_at.asc")
             let blocks = try await api.fetch(table: "crew_blocks", type: CrewBlockRow.self, query: "blocker=eq.\(uid.uuidString)")
@@ -363,6 +373,26 @@ final class CrewService {
     private func clean(_ name: String) -> String {
         let t = name.trimmingCharacters(in: .whitespacesAndNewlines)
         return t.isEmpty ? "Paya" : String(t.prefix(30))
+    }
+
+    /// The round after the one that ended, counted from the old end date in 30-day steps,
+    /// so every member's phone arrives at the same dates. nil while the round is still on.
+    static func nextRound(startsOn: String, endsOn: String, now: Date = .now) -> (start: String, end: String)? {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: now)
+        guard let end = CrewDay.date(endsOn), today >= end else { return nil }
+        var start = end
+        while let n = cal.date(byAdding: .day, value: 30, to: start), n <= today { start = n }
+        guard let newEnd = cal.date(byAdding: .day, value: 30, to: start) else { return nil }
+        return (CrewDay.key(start), CrewDay.key(newEnd))
+    }
+
+    /// 1 for the first 30 days, then 2, 3… as rounds restart by themselves (shown as "Round 2").
+    var round: Int {
+        guard let crew, let made = crew.createdAt, let s = CrewDay.date(crew.startsOn) else { return 1 }
+        let cal = Calendar.current
+        let days = cal.dateComponents([.day], from: cal.startOfDay(for: made), to: s).day ?? 0
+        return max(1, days / 30 + 1)
     }
 
     /// Days left in the duel (0 when over).
