@@ -510,7 +510,7 @@ struct HSBPEntrySheet: View {
         VStack(spacing: 8) {
             Text(verbatim: label).font(.pulse(size: 13)).foregroundColor(HS.tx2)
             HStack(spacing: 6) {
-                round("minus") { v.wrappedValue = max(range.lowerBound, v.wrappedValue - 1) }
+                stepButton("minus") { v.wrappedValue = max(range.lowerBound, v.wrappedValue - 1) }
                 TextField("", value: v, format: .number)
                     .keyboardType(.numberPad)
                     .multilineTextAlignment(.center)
@@ -519,7 +519,7 @@ struct HSBPEntrySheet: View {
                     .onChange(of: v.wrappedValue) { _, n in
                         if n > range.upperBound { v.wrappedValue = range.upperBound }
                     }
-                round("plus") { v.wrappedValue = min(range.upperBound, v.wrappedValue + 1) }
+                stepButton("plus") { v.wrappedValue = min(range.upperBound, v.wrappedValue + 1) }
             }
         }
         .padding(12)
@@ -527,7 +527,7 @@ struct HSBPEntrySheet: View {
         .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(HS.card))
     }
 
-    private func round(_ icon: String, _ action: @escaping () -> Void) -> some View {
+    private func stepButton(_ icon: String, _ action: @escaping () -> Void) -> some View {
         Button { Haptics.select(); action() } label: {
             Image(systemName: icon).font(.pulse(size: 15, weight: .bold)).foregroundColor(Pulse.textPrimary)
                 .frame(width: 40, height: 40)
