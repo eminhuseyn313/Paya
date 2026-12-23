@@ -29,6 +29,29 @@ extension DeepSummary {
 
     // MARK: - Strength details
 
+    /// The radar's six pattern labels in plain words ("H. Push" → "Horizontal push").
+    private static func strRadarLabel(_ label: String) -> String {
+        switch label {
+        case "H. Push": return DeepL10n.t("Horizontal push", az: "Üfüqi itələmə", tr: "Yatay itme", ru: "Горизонтальный жим")
+        case "V. Push": return DeepL10n.t("Overhead push", az: "Şaquli itələmə", tr: "Dikey itme", ru: "Вертикальный жим")
+        case "H. Pull": return DeepL10n.t("Horizontal pull", az: "Üfüqi çəkmə", tr: "Yatay çekme", ru: "Горизонтальная тяга")
+        case "V. Pull": return DeepL10n.t("Vertical pull", az: "Şaquli çəkmə", tr: "Dikey çekme", ru: "Вертикальная тяга")
+        case "Squat": return DeepL10n.t("Squat", az: "Squat (çömbəlmə)", tr: "Squat", ru: "Присед")
+        case "Hinge": return DeepL10n.t("Hip hinge", az: "Bel bükümü", tr: "Kalça menteşe", ru: "Тяга бёдрами")
+        default: return Tr.t(label)
+        }
+    }
+
+    /// StrengthToWeightCard's level words.
+    private static func strLevel(_ level: String) -> String {
+        switch level {
+        case "Elite": return DeepL10n.t("Elite", az: "Elit", tr: "Elit", ru: "Элита")
+        case "Advanced": return DeepL10n.t("Advanced", az: "Təcrübəli", tr: "İleri", ru: "Продвинутый")
+        case "Intermediate": return DeepL10n.t("Intermediate", az: "Orta", tr: "Orta", ru: "Средний")
+        default: return DeepL10n.t("Beginner", az: "Başlanğıc", tr: "Başlangıç", ru: "Начальный")
+        }
+    }
+
     /// Same six patterns and match words as StrengthRadarCard.
     private static let strRadarPatterns: [(key: String, label: String, matches: [String])] = [
         ("push_h", "H. Push", ["bench", "push-up", "chest press", "floor press"]),
@@ -58,7 +81,7 @@ extension DeepSummary {
         var line = ""
         if let weakest = best.filter({ $0.value > 0 }).min(by: { $0.value < $1.value }),
            let label = strRadarPatterns.first(where: { $0.key == weakest.key })?.label {
-            line = Tr.f("Weakest: %@", Tr.t(label))
+            line = DeepL10n.t("Weakest: ", az: "Ən zəif: ", tr: "En zayıf: ", ru: "Слабее всего: ") + strRadarLabel(label)
         }
         return DeepTileData(
             value: "\(best.count)/6",
@@ -109,7 +132,7 @@ extension DeepSummary {
             value: String(format: "%.2f×", top.ratio),
             unit: DeepL10n.t("body weight", az: "bədən çəkisi", tr: "vücut ağırlığı", ru: "веса тела"),
             spark: found.map { $0.ratio }, kind: .bars,
-            line: "\(Tr.exercise(top.name)) · \(Tr.t(top.level))")
+            line: "\(Tr.exercise(top.name)) · \(strLevel(top.level))")
     }
 
     /// EstimatedOneRMCard: value = the first chip's current max (the card sorts by current max, opens on the top one).
@@ -137,7 +160,7 @@ extension DeepSummary {
         var trend = ""
         if first > 0 {
             let change = ((ex.current - first) / first) * 100
-            trend = Pulse.positiveDelta(change) ?? Tr.t("Steady")
+            trend = Pulse.positiveDelta(change) ?? DeepL10n.steady
         }
         let spark = ex.points.suffix(20).suffix(10).map { strDisplay($0.e1rm, useLbs) }
         return DeepTileData(
@@ -167,7 +190,7 @@ extension DeepSummary {
         var trend = ""
         if let f = top.value.first, let l = top.value.last, f.weight > 0 {
             let change = ((l.weight - f.weight) / f.weight) * 100
-            trend = Pulse.positiveDelta(change) ?? Tr.t("Steady")
+            trend = Pulse.positiveDelta(change) ?? DeepL10n.steady
         }
         return DeepTileData(
             value: "\(lines.count)",
@@ -287,7 +310,7 @@ extension DeepSummary {
         if flagged {
             line = DeepL10n.t("Go easy on the marked area", az: "İşarəli yerə yüngül gün", tr: "İşaretli bölgeye hafif gün", ru: "Полегче с отмеченной зоной")
         } else {
-            let low = volumes.filter { $0.zone == .under }.suffix(2).map { Tr.t($0.muscleGroup) }
+            let low = volumes.filter { $0.zone == .under }.suffix(2).map { DeepL10n.muscle($0.muscleGroup) }
             line = low.isEmpty ? Tr.t("Last 7 days") : "\(Tr.t("Little")): \(low.joined(separator: ", "))"
         }
         return DeepTileData(
@@ -301,11 +324,11 @@ extension DeepSummary {
         let volumes = VolumeLandmarkEngine.weeklyVolume(sessions: sessions)
         let top = volumes.filter { $0.sets > 0 }.sorted { $0.sets > $1.sets }.prefix(2)
         guard let leader = top.first else { return nil }
-        let names = top.map { Tr.t($0.muscleGroup) }.joined(separator: " " + Tr.t("and") + " ")
+        let names = top.map { DeepL10n.muscle($0.muscleGroup) }.joined(separator: " " + DeepL10n.and + " ")
         let lead = DeepL10n.t("Most load: ", az: "Ən çox yük: ", tr: "En çok yük: ", ru: "Больше всего: ")
         return DeepTileData(
             value: "\(leader.sets)",
-            unit: Tr.t("sets"),
+            unit: DeepL10n.sets,
             spark: volumes.filter { $0.sets > 0 }.prefix(8).reversed().map { Double($0.sets) },
             kind: .bars,
             line: lead + names)
@@ -350,7 +373,7 @@ extension DeepSummary {
         }
         return DeepTileData(
             value: "\(best.count)",
-            unit: Tr.t("records"),
+            unit: DeepL10n.records,
             spark: strWeekly(best.values.map { $0.date }), kind: .bars, line: line)
     }
 
@@ -385,12 +408,12 @@ extension DeepSummary {
         let lifts = Set(events.map { $0.name }).count
         return DeepTileData(
             value: "\(events.count)",
-            unit: Tr.t("records"),
+            unit: DeepL10n.records,
             spark: strWeekly(events.map { $0.date }), kind: .bars,
             line: DeepL10n.t("Across \(lifts) lifts", az: "\(lifts) hərəkətdə", tr: "\(lifts) harekette", ru: "В \(lifts) упражнениях"))
     }
 
-    /// VolumePRCard: value = the top row's best one-session volume, in the card's own format (t / klbs).
+    /// VolumePRCard: value = the top row's best one-session volume (whole number, user's unit).
     static func volumePR(_ sessions: [TrainingSession], _ context: ModelContext, _ appState: AppState) async -> DeepTileData? {
         let useLbs = appState.profile.prefersLbs
         var best: [String: Double] = [:]
@@ -403,18 +426,10 @@ extension DeepSummary {
         }
         let rows = best.sorted { $0.value > $1.value }.prefix(15)
         guard let top = rows.first else { return nil }
+        // Same amount as the card, in plain customer words: "12 400 kg", never "12.4 t" / "klbs" (VolumeText rule).
         let vol = strDisplay(top.value, useLbs)
-        let value: String
-        let unit: String
-        if vol >= 1000 {
-            value = String(format: "%.1f", vol / 1000)
-            unit = useLbs ? "klbs" : Tr.t("t")
-        } else {
-            value = String(format: "%.0f", vol)
-            unit = WeightUnit.label(useLbs)
-        }
         return DeepTileData(
-            value: value, unit: unit,
+            value: VolumeText.number(vol), unit: WeightUnit.label(useLbs),
             spark: rows.prefix(8).reversed().map { strDisplay($0.value, useLbs) }, kind: .bars,
             line: Tr.exercise(top.key))
     }

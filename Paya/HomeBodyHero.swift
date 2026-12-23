@@ -496,11 +496,20 @@ struct HomeMuscleSheet: View {
         return p >= 90 ? HomeBodyHero.protoGreen : p >= 55 ? HomeBodyHero.protoAmber : HomeBodyHero.protoRed
     }
 
+    /// The whole number on screen. Colour and action follow it, so "10 / 10–20" is never called "add more".
+    private var shownSets: Double { Double(setsInt) }
+
     private var setsColor: Color {
-        sets >= high ? HomeBodyHero.protoRed : sets >= low ? HomeBodyHero.protoGreen : HomeBodyHero.protoGrey
+        shownSets >= high ? HomeBodyHero.protoRed : shownSets >= low ? HomeBodyHero.protoGreen : HomeBodyHero.protoGrey
     }
 
-    private var recoveryText: String { recovery.map { "\(Int($0.rounded())) %" } ?? "—" }
+    /// Never "100 %" while hours of recovery are still left (99.6 % used to round up next to "1 h").
+    private var recoveryText: String {
+        guard let r = recovery else { return "—" }
+        var v = Int(r.rounded())
+        if (hoursLeft ?? 0) > 0 { v = min(v, 99) }
+        return "\(v) %"
+    }
 
     private var fullRecoveryText: String {
         guard let h = hoursLeft else { return "—" }
@@ -524,7 +533,8 @@ struct HomeMuscleSheet: View {
     }
 
     private enum Action { case add, ease, good }
-    private var action: Action { sets < low ? .add : sets >= high ? .ease : .good }
+    /// Same cut-offs as the body's Həftə colours (red from `high`), on the number shown.
+    private var action: Action { shownSets < low ? .add : shownSets >= high ? .ease : .good }
     private var actionText: String {
         switch action {
         case .add: return Tr.f("Add %@ to your plan this week", name.lowercased())

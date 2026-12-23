@@ -468,12 +468,14 @@ struct GymRoadmapCard: View {
             return String(format: DeepL10n.t("%lld / %lld–%lld sets a week", az: "həftədə %lld / %lld–%lld set", tr: "haftada %lld / %lld–%lld set", ru: "%lld / %lld–%lld подходов в неделю"), m.sets, m.low, m.high)
         case "rep_range", "swap_exercise":
             guard let l = lift(for: p, in: s) else { return nil }
-            let kg = HS.num(l.e1rmKg, digits: l.e1rmKg.truncatingRemainder(dividingBy: 1) == 0 ? 0 : 1)
-            guard let c = l.changePct else {
-                return String(format: DeepL10n.t("≈%@ kg", az: "≈%@ kq", tr: "≈%@ kg", ru: "≈%@ кг"), kg)
-            }
+            // The user's unit (kg or lb), like every other weight in the app.
+            let lbs = appState.profile.prefersLbs
+            let shown = WeightUnit.display(l.e1rmKg, useLbs: lbs)
+            let weight = HS.num(shown, digits: lbs || shown.truncatingRemainder(dividingBy: 1) == 0 ? 0 : 1)
+                + " " + (lbs ? DeepL10n.t("lb", az: "lb", tr: "lb", ru: "фунт.") : DeepL10n.t("kg", az: "kq", tr: "kg", ru: "кг"))
+            guard let c = l.changePct else { return "≈" + weight }
             let pct = (c > 0 ? "+" : "") + HS.num(c) + "%"
-            return String(format: DeepL10n.t("≈%@ kg · %@ in 4 weeks", az: "≈%@ kq · 4 həftədə %@", tr: "≈%@ kg · 4 haftada %@", ru: "≈%@ кг · %@ за 4 нед."), kg, pct)
+            return String(format: DeepL10n.t("≈%@ · %@ in 4 weeks", az: "≈%@ · 4 həftədə %@", tr: "≈%@ · 4 haftada %@", ru: "≈%@ · %@ за 4 нед."), weight, pct)
         case "frequency":
             let avg = s.avgGymDays4 ?? Double(s.gymDaysLast7)
             return String(format: DeepL10n.t("%@ / %lld days a week", az: "həftədə %@ / %lld gün", tr: "haftada %@ / %lld gün", ru: "%@ / %lld дн. в неделю"), HS.num(avg, digits: 1), s.plannedDays)

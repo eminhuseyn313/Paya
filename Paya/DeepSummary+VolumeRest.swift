@@ -85,19 +85,19 @@ extension DeepSummary {
         let label: String
         let line: String
         if volChange < -0.3 && intChange < -0.1 {
-            label = Tr.t("Deload")
+            label = DeepL10n.t("Lighter week", az: "Yüngül həftə", tr: "Hafif hafta", ru: "Лёгкая неделя")
             line = DeepL10n.t("Lighter weeks: time to recover", az: "Yüngül həftələr: bərpa vaxtı", tr: "Hafif haftalar: toparlanma", ru: "Лёгкие недели: восстановление")
         } else if volChange < -0.15 && intChange > 0.05 {
-            label = Tr.t("Intensification")
+            label = DeepL10n.t("Intensification", az: "İntensivləşmə", tr: "Yoğunlaşma", ru: "Интенсификация")
             line = DeepL10n.t("Fewer sets, heavier weights", az: "Az set, ağır çəkilər", tr: "Daha az set, daha ağır", ru: "Меньше подходов, больше вес")
         } else if volChange > 0.1 && intChange < 0.05 {
-            label = Tr.t("Accumulation")
+            label = DeepL10n.t("Accumulation", az: "Yığılma", tr: "Birikim", ru: "Накопление")
             line = DeepL10n.t("More work week by week", az: "Həftədən həftəyə daha çox iş", tr: "Haftadan haftaya daha çok iş", ru: "Работы больше с каждой неделей")
         } else if volChange < -0.2 && intChange > 0.1 {
-            label = Tr.t("Peaking")
+            label = DeepL10n.t("Peaking", az: "Zirvə", tr: "Zirve", ru: "Пик формы")
             line = DeepL10n.t("Short, heavy workouts", az: "Qısa, ağır məşqlər", tr: "Kısa, ağır antrenmanlar", ru: "Короткие тяжёлые тренировки")
         } else {
-            label = Tr.t("General")
+            label = DeepL10n.t("General", az: "Ümumi", tr: "Genel", ru: "Общая")
             line = DeepL10n.t("Your load is steady", az: "Yükün sabitdir", tr: "Yükün dengeli", ru: "Нагрузка ровная")
         }
 
@@ -135,7 +135,10 @@ extension DeepSummary {
 
         var line = ""
         let trained = values.filter { $0 > 0 }
-        if trained.count >= 2, let previous = trained.dropLast().last, let current = trained.last, previous > 0 {
+        if (values.last ?? 0) <= 0 {
+            // The big number is this week (0 so far); the card's badge compares older weeks, so don't put it next to 0.
+            line = DeepL10n.t("No workouts this week yet", az: "Bu həftə hələ məşq yoxdur", tr: "Bu hafta henüz antrenman yok", ru: "На этой неделе тренировок ещё нет")
+        } else if trained.count >= 2, let previous = trained.dropLast().last, let current = trained.last, previous > 0 {
             let trend = ((current - previous) / previous) * 100
             let pct = String(format: "%+.0f%%", trend)
             line = String(format: DeepL10n.t("%@ vs the week before", az: "Əvvəlki həftəyə görə %@", tr: "Önceki haftaya göre %@", ru: "%@ к прошлой неделе"), pct)
@@ -182,7 +185,7 @@ extension DeepSummary {
 
         let pct = String(format: "%.0f%%", top.percent)
         let line = String(format: DeepL10n.t("%@ of all sets", az: "Setlərin %@ hissəsi", tr: "Setlerin %@ kadarı", ru: "%@ всех подходов"), pct)
-        return DeepTileData(value: top.range, unit: Tr.t("reps"),
+        return DeepTileData(value: top.range, unit: DeepL10n.reps,
                             spark: zones.map { $0.percent }.sorted(by: >),
                             kind: .split, line: line)
     }
@@ -215,7 +218,7 @@ extension DeepSummary {
         let lbs = DeepVR.useLbs
         let current = DeepVR.display(densities.last ?? 0, lbs)
         return DeepTileData(value: String(format: "%.0f", current),
-                            unit: WeightUnit.label(lbs) + "/" + Tr.t("min"),
+                            unit: WeightUnit.label(lbs) + "/" + DeepL10n.minutes,
                             spark: densities.suffix(10).map { DeepVR.display($0, lbs) },
                             kind: .bars, line: line)
     }
@@ -265,7 +268,7 @@ extension DeepSummary {
         var line = ""
         if lastWeek > 0, current > 0 {
             let trend = Int(((current - lastWeek) / lastWeek) * 100)
-            line = (trend >= 0 ? "↑ " : "↓ ") + Tr.f("%lld%% vs last week", abs(trend))
+            line = (trend >= 0 ? "↑ " : "↓ ") + String(format: DeepL10n.t("%lld%% vs last week", az: "Keçən həftəyə nisbətən %lld%%", tr: "Geçen haftaya göre %%%lld", ru: "%lld%% к прошлой неделе"), abs(trend))
         }
         return DeepTileData(value: "\(Int(current))",
                             unit: DeepL10n.t("load", az: "yük", tr: "yük", ru: "нагрузка"),
@@ -290,7 +293,7 @@ extension DeepSummary {
         let latest = scores.last ?? 0
         let label: String
         if latest >= 75 { label = Tr.t("Big effort") }
-        else if latest >= 55 { label = Tr.t("Steady") }
+        else if latest >= 55 { label = DeepL10n.steady }
         else { label = Tr.t("Light") }
 
         return DeepTileData(value: String(format: "%.0f", latest), unit: "/100",
@@ -348,7 +351,7 @@ extension DeepSummary {
 
         let level: String
         if fatigueScore >= 70 { level = Tr.t("High") }
-        else if fatigueScore >= 45 { level = Tr.t("Moderate") }
+        else if fatigueScore >= 45 { level = DeepL10n.t("Moderate", az: "Orta", tr: "Orta", ru: "Средняя") }
         else { level = Tr.t("Low") }
 
         let trendWord: String
@@ -497,16 +500,16 @@ extension DeepSummary {
         if let worst = pairs.min(by: { $0.ratio < $1.ratio }), worst.ratio < 0.7 { pick = worst }
 
         let verdict: String
-        if pick.ratio >= 0.8 && pick.ratio <= 1.2 { verdict = Tr.t("Balanced") }
-        else if pick.ratio < 0.8 { verdict = Tr.t("Push heavy") }
-        else { verdict = Tr.t("Pull heavy") }
+        if pick.ratio >= 0.8 && pick.ratio <= 1.2 { verdict = DeepL10n.t("Balanced", az: "Balanslı", tr: "Dengeli", ru: "Баланс") }
+        else if pick.ratio < 0.8 { verdict = DeepL10n.t("Push heavy", az: "İtələmə üstündür", tr: "İtme ağır basıyor", ru: "Больше жима") }
+        else { verdict = DeepL10n.t("Pull heavy", az: "Çəkmə üstündür", tr: "Çekme ağır basıyor", ru: "Больше тяги") }
 
         let prefix = pick.upper
             ? DeepL10n.t("Push vs pull", az: "İtələmə / çəkmə", tr: "İtme / çekme", ru: "Жим / тяга")
             : DeepL10n.t("Legs front vs back", az: "Ayaq ön / arxa", tr: "Bacak ön / arka", ru: "Ноги: перед / зад")
 
         return DeepTileData(value: String(format: "%.0f:%.0f", pick.push, pick.pull),
-                            unit: Tr.t("sets"),
+                            unit: DeepL10n.sets,
                             spark: [pick.push, pick.pull], kind: .split,
                             line: prefix + ": " + verdict)
     }
@@ -544,7 +547,7 @@ extension DeepSummary {
         let overallAvg = averages.reduce(0, +) / averages.count
         let line = String(format: DeepL10n.t("Over %lld exercises", az: "%lld hərəkət üzrə", tr: "%lld hareket üzerinden", ru: "По %lld упражнениям"), averages.count)
         return DeepTileData(value: String(format: "%ld:%02ld", overallAvg / 60, overallAvg % 60),
-                            unit: Tr.t("min"),
+                            unit: DeepL10n.minutes,
                             spark: averages.prefix(8).reversed().map { Double($0) },
                             kind: .bars, line: line)
     }

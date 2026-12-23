@@ -352,6 +352,10 @@ struct ACWRCard: View {
                 history.append((weekStart, weekAcute / weekChronic))
             }
         }
+        // This week's bar is the ring's number (last 7 days / 4-week average), so the highlighted bar
+        // and the big ratio never disagree. (A Monday-to-today total made the bar look low early in the week.)
+        history.removeAll { calendar.isDate($0.weekStart, equalTo: currentWeekStart, toGranularity: .weekOfYear) }
+        history.append((weekStart: currentWeekStart, acwr: acwr))
         weeklyHistory = history.suffix(8).map { $0 }
 
         // Sleep modifier
