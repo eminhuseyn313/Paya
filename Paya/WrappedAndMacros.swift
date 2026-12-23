@@ -120,7 +120,12 @@ struct MonthWrappedCard: View {
                 stat(monthVolumeKg > 0 ? volumeText : "—", ProgressC3L10n.t("lifted"))
             }
             calendarGrid
-            if days.count > 1 || hasOtherSessions { filterChips }
+            if days.count > 1 || hasOtherSessions {
+                filterChips
+                Text(verbatim: ProgressC3L10n.t("Tap a workout type to filter"))
+                    .font(.pulse(size: 13))
+                    .foregroundColor(Pulse.textTertiary)
+            }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)

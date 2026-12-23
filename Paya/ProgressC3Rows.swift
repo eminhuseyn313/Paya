@@ -106,6 +106,7 @@ enum ProgressC3L10n {
         "All": ("Hamısı", "Hepsi", "Все"),
         "Other": ("Digər", "Diğer", "Другое"),
         "Clear filter": ("Filtri təmizlə", "Filtreyi temizle", "Сбросить фильтр"),
+        "Tap a workout type to filter": ("Süzmək üçün növə toxun", "Süzmek için türe dokun", "Нажми тип, чтобы отфильтровать"),
     ]
 }
 

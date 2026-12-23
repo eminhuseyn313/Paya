@@ -11,5 +11,5 @@ Mock: docs/mocks/ir.html (C3 · Tarixçə; sheets `trophies`, `types`, `when`, m
 | Necə məşq edirsən | sheet `.howYouTrain` | workout-type list (Hamısı, each program day, Digər) with a check and a count; the choice filters İcmal: workouts/kg tiles, weekly volume, Sənin ayın calendar, Nə vaxt məşq edirsən. A chip under the range picker shows the filter and clears it | TrainingTimeAnalysisCard, ExercisePreferenceCard, TrainingSplitCard, TrainingFrequencyCard below |
 
 Not changed: week streak (always all workouts, same as Home), Bədən sheet with VO2MaxCard + FitnessAgeCard.
-Removed text only: the hint line "Tap a workout type to filter" under the month card (minimal text rule).
+Proposal only (not done, waits for Emin): drop the hint "Süzmək üçün növə toxun" under the month card, since the chips explain themselves (minimal text rule). The hint is still in the code.
 New strings are in ProgressC3L10n (az, tr, ru), not in Localizable.xcstrings.
