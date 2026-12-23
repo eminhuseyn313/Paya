@@ -362,13 +362,57 @@ struct ProgressTypePickerList: View {
     @Binding var filter: String?
     let days: [DaySnapshot]
     let sessions: [TrainingSession]
+    /// G1 B (23 Dec): the same choices as one row of chips above the cards. Same filter, same counts.
+    var chips = false
 
     private var codes: Set<String> { Set(days.map(\.code)) }
     private var gym: [TrainingSession] { sessions.filter { GymWeek.isGym($0) } }
 
     var body: some View {
+        if chips { chipRow } else { list }
+    }
+
+    private var chipRow: some View {
         let others = gym.filter { !codes.contains($0.sessionType) }.count
-        C3List {
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                chip(nil, name: ProgressC3L10n.t("All"), color: nil, count: gym.count)
+                ForEach(days, id: \.code) { d in
+                    chip(d.code, name: DayText.name(d.name), color: d.color, count: gym.filter { $0.sessionType == d.code }.count)
+                }
+                if others > 0 || filter == ProgressTypeFilter.otherCode {
+                    chip(ProgressTypeFilter.otherCode, name: ProgressC3L10n.t("Other"), color: Color(hex: "94A3B8"), count: others)
+                }
+            }
+            .padding(.vertical, 2)
+        }
+    }
+
+    private func chip(_ code: String?, name: String, color: Color?, count: Int) -> some View {
+        let on = filter == code
+        return Button {
+            Haptics.select()
+            withAnimation(Pulse.Motion.standard) { filter = code }
+        } label: {
+            HStack(spacing: 6) {
+                if let color { Circle().fill(color).frame(width: 8, height: 8) }
+                Text(verbatim: name).font(.pulse(size: 14, weight: .semibold))
+                    .foregroundColor(on ? Pulse.onFill : Pulse.textPrimary).lineLimit(1)
+                Text(verbatim: "\(count)").font(.pulse(size: 14, weight: .bold))
+                    .foregroundColor(on ? Pulse.onFill.opacity(0.75) : Pulse.textSecondary).monospacedDigit()
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .background(Capsule().fill(on ? Pulse.textPrimary : Pulse.surfaceElevatedFallback))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PulsePress())
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private var list: some View {
+        let others = gym.filter { !codes.contains($0.sessionType) }.count
+        return C3List {
             row(nil, name: ProgressC3L10n.t("All"), color: nil, count: gym.count)
             ForEach(days, id: \.code) { d in
                 C3Divider()
