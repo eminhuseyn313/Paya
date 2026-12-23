@@ -969,7 +969,7 @@ struct PulseHealthView: View {
                     caption: energySeries?.baseline.map { Tr.f("Avg %@ / day", compact($0)) },
                     action: {
                         whyItem = tileWhy(
-                            title: Tr.t("Burned"), valueText: vm.applHealthEnergyBurned.map { "\(Int($0)) kcal" } ?? "—",
+                            title: Tr.t("Burned"), valueText: vm.applHealthEnergyBurned.map { "\(Int($0)) \(Tr.t("kcal"))" } ?? "—",
                             freshness: vm.applHealthEnergyBurned == nil ? nil : Tr.t("Today"), series: energySeries,
                             format: { compact($0) + " kcal" },
                             meaning: "Active calories burned so far today, not including resting metabolism.")

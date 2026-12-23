@@ -37,7 +37,7 @@ struct NumberPadSheet: View {
     @AppStorage("plateCalculator_barWeight") private var storedBar: Double = PlateCalculator.BarWeight.olympic.rawValue
 
     private var useLbs: Bool { appState.profile.prefersLbs }
-    private var weightUnit: String { useLbs ? "lbs" : "kg" }
+    private var weightUnit: String { WeightUnit.label(useLbs) }
     private func toDisplay(_ kg: Double) -> Double { WeightUnit.display(kg, useLbs: useLbs) }
     private func toKg(_ display: Double) -> Double { WeightUnit.kg(fromDisplay: display, useLbs: useLbs) }
 

@@ -682,7 +682,7 @@ enum ThemedShareRenderer {
             let done = ex.sets.filter { $0.isCompleted }
             guard !done.isEmpty else { return nil }
             let best = (done.map(\.weightKg).max() ?? 0) * factor
-            return (ex.exerciseName, best > 0 ? "\(done.count)x · \(Int(best.rounded()))\(prefersLbs ? "lb" : "kg")" : Tr.f("%lld sets", done.count))
+            return (ex.exerciseName, best > 0 ? "\(done.count)x · \(Int(best.rounded()))\(WeightUnit.label(prefersLbs))" : Tr.f("%lld sets", done.count))
         }
         func vol(_ s: TrainingSession) -> Double {
             s.exercises.reduce(0) { t, ex in t + ex.sets.filter { $0.isCompleted }.reduce(0) { $0 + $1.volumeKg } }
@@ -741,7 +741,7 @@ enum ThemedShareRenderer {
             weekday: session.date.formatted(.dateTime.weekday(.wide)),
             hour: hour, volumeKgRaw: data.volumeKg,
             volumeText: data.hasVolume ? Int(v.rounded()).formatted() : "-",
-            volumeUnit: data.hasVolume ? Tr.t(prefersLbs ? "lbs" : "kg") : "",
+            volumeUnit: data.hasVolume ? Tr.t(pWeightUnit.label(refersLbs)) : "",
             headline: headline, emoji: emoji, ratio: ratio,
             durationText: SessionSummaryData.clock(data.durationSec),
             durationMin: data.durationSec / 60,

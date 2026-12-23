@@ -75,7 +75,7 @@ struct ExerciseInfoSheet: View {
                                     : exercise.repRange.display
                             )
                             if exercise.measurement.showsWeightField {
-                                InfoRow(label: "Starting Weight", value: String(format: "%.1f kg", exercise.startWeightKg))
+                                InfoRow(label: "Starting Weight", value: String(format: "%.1f \(Tr.t("kg"))", exercise.startWeightKg))
                             } else {
                                 InfoRow(label: "Load", value: exercise.measurement == .timed ? Tr.t("Bodyweight — hold for time") : Tr.t("Bodyweight — no added load"))
                             }
@@ -592,7 +592,7 @@ struct ExerciseCardView: View {
     // Progression Models in Resistance Training (2009).
 
     private var useLbs: Bool { appState.profile.prefersLbs }
-    private var unitLabel: String { useLbs ? "lbs" : "kg" }
+    private var unitLabel: String { WeightUnit.label(useLbs) }
 
     private func displayW(_ kg: Double) -> Double { useLbs ? kg * WeightUnit.lbPerKg : kg }
 
@@ -1103,7 +1103,7 @@ struct ExerciseCardView: View {
     private func progressiveOverloadBadge(prev: TrainViewModel.PreviousExerciseData) -> some View {
         let useLbs = appState.profile.prefersLbs
         let displayWeight = useLbs ? prev.rawWeightKg * WeightUnit.lbPerKg : prev.rawWeightKg
-        let weightUnit = useLbs ? "lbs" : "kg"
+        let weightUnit = WeightUnit.label(useLbs)
         let hasProgression = prev.incrementKg > 0
 
         HStack(spacing: 4) {
@@ -1401,7 +1401,7 @@ struct SetRowView: View {
                 valueField(
                     formatWeight(displayWeight(setState.weightKg)),
                     badge: exercise.isDualWeighted ? "×2" : nil,
-                    a11y: Tr.f("Weight %@ %@", formatWeight(displayWeight(setState.weightKg)), useLbs ? "lbs" : "kg")
+                    a11y: Tr.f("Weight %@ %@", formatWeight(displayWeight(setState.weightKg)), WeightUnit.label(useLbs))
                 )
             }
             valueField(
@@ -1695,7 +1695,7 @@ enum SetStatText {
         guard showsWeight, weightKg > 0, reps > 1, reps <= 12 else { return nil }
         let rm = LoadMath.e1RM(weight: weightKg, reps: reps)
         let shown = WeightUnit.display(rm, useLbs: useLbs)
-        return Tr.f("Est. 1RM %@", "\(String(format: "%.0f", shown)) \(useLbs ? "lbs" : "kg")")
+        return Tr.f("Est. 1RM %@", "\(String(format: "%.0f", shown)) \(WeightUnit.label(useLbs))")
     }
 
     /// ONE labelled line: "♥ 144 peak · 112 avg bpm" (it used to wrap into "14 / 4", "avg / 112").
@@ -1738,7 +1738,7 @@ struct LiveSetView: View {
 
     private var useLbs: Bool { appState.profile.prefersLbs }
     private var showsWeight: Bool { vm.showsWeightField(for: exercise) }
-    private var unit: String { useLbs ? "lbs" : "kg" }
+    private var unit: String { WeightUnit.label(useLbs) }
     private func displayWeight(_ kg: Double) -> Double { WeightUnit.display(kg, useLbs: useLbs) }
     private var valueText: String {
         LiveFormat.setValue(weightKg: setState.weightKg, reps: setState.reps, repsRight: setState.repsRight,

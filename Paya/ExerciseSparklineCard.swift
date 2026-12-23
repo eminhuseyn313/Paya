@@ -121,11 +121,11 @@ struct ExerciseSparklineCard: View {
                                     let endW = useLbs ? last.weightKg * WeightUnit.lbPerKg : last.weightKg
                                     miniStat(
                                         label: "Start",
-                                        value: String(format: "%.0f %@", startW, useLbs ? "lbs" : "kg")
+                                        value: String(format: "%.0f %@", startW, WeightUnit.label(useLbs))
                                     )
                                     miniStat(
                                         label: "Current",
-                                        value: String(format: "%.0f %@", endW, useLbs ? "lbs" : "kg")
+                                        value: String(format: "%.0f %@", endW, WeightUnit.label(useLbs))
                                     )
                                     miniStat(
                                         label: "Sessions",

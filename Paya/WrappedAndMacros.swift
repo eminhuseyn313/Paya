@@ -79,7 +79,7 @@ struct MonthWrappedCard: View {
     private var volumeText: String {
         let v = monthVolumeKg
         if v >= 1000 { return String(format: "%.1f t", v / 1000) }
-        return String(format: "%.0f kg", v)
+        return String(format: "%.0f \(Tr.t("kg"))", v)
     }
 
     private var shareText: String {
@@ -358,7 +358,7 @@ struct MacroBalanceCard: View {
             HStack {
                 Text(Tr.t("Fiber")).foregroundColor(Pulse.textSecondary)
                 Spacer()
-                Text(String(format: "%.1f g", fiber)).foregroundColor(Pulse.textPrimary).fontWeight(.semibold)
+                Text(String(format: "%.1f \(Tr.t("g"))", fiber)).foregroundColor(Pulse.textPrimary).fontWeight(.semibold)
             }
             .font(.pulse(size: 14))
         }
@@ -371,7 +371,7 @@ struct MacroBalanceCard: View {
             Circle().fill(color).frame(width: 10, height: 10)
             Text(verbatim: name).font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
             Spacer(minLength: 4)
-            Text("\(Int(grams)) g")
+            Text("\(Int(grams)) \(Tr.t("g"))")
                 .font(.pulse(size: 14, weight: .bold))
                 .foregroundColor(Pulse.textPrimary)
             Text("\(Int((share * 100).rounded()))%")

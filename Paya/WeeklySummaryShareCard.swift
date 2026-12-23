@@ -180,7 +180,7 @@ struct WeeklySummaryShareCard: View {
     private func renderWeeklyCard() -> UIImage {
         let useLbs = appState.profile.prefersLbs
         let volume = useLbs ? totalVolumeKg * WeightUnit.lbPerKg : totalVolumeKg
-        let unit = useLbs ? "lbs" : "kg"
+        let unit = WeightUnit.label(useLbs)
         let name = appState.profile.name
 
         let view = VStack(spacing: 0) {

@@ -102,7 +102,7 @@ enum AdaptiveCalorieEngine {
         deltaKcal: Double, goal: TrainingGoal, actual: Double, expected: Double
     ) -> (String, String) {
         let sign = deltaKcal > 0 ? "+" : ""
-        let headline = "\(sign)\(Int(deltaKcal)) kcal"
+        let headline = "\(sign)\(Int(deltaKcal)) \(Tr.t("kcal"))"
         let actualStr = String(format: "%.2f", abs(actual))
         let detail: String
         switch goal {

@@ -65,7 +65,7 @@ struct LastSessionCard: View {
                 miniMetric(value: "\(totalSets)", unit: "sets", icon: "checkmark", color: "059669")
                 if totalVolume > 0 {
                     let displayVol = appState.profile.prefersLbs ? totalVolume * WeightUnit.lbPerKg : totalVolume
-                    let unit = appState.profile.prefersLbs ? "lbs" : "kg"
+                    let unit = WeightUnit.label(appState.profile.prefersLbs)
                     miniMetric(
                         value: displayVol >= 1000 ? String(format: "%.1f", displayVol / 1000) : "\(Int(displayVol))",
                         unit: displayVol >= 1000 ? (appState.profile.prefersLbs ? "klbs" : "tonnes") : unit,

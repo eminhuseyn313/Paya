@@ -19,7 +19,7 @@ struct WorkoutDensityCard: View {
     @State private var bestSession: DensityPoint? = nil
 
     private var useLbs: Bool { appState.profile.prefersLbs }
-    private var unit: String { useLbs ? "lbs" : "kg" }
+    private var unit: String { WeightUnit.label(useLbs) }
 
     var body: some View {
         Group {

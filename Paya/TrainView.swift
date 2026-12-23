@@ -412,7 +412,7 @@ struct SessionLiveHeader: View {
                                 .font(.pulse(.micro))
                                 .foregroundColor(delta >= 0 ? Pulse.positive : Pulse.textSecondary)
                         } else {
-                            Text(appState.profile.prefersLbs ? "lbs" : "kg")
+                            Text(WeightUnit.label(appState.profile.prefersLbs))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
@@ -769,7 +769,7 @@ struct CompleteSessionSheet: View {
                             SummaryStatPill(
                                 icon: "scalemass.fill",
                                 value: String(format: "%.0f", appState.profile.prefersLbs ? vm.totalSessionVolume * WeightUnit.lbPerKg : vm.totalSessionVolume),
-                                label: Tr.f("%@ volume", Tr.t(appState.profile.prefersLbs ? "lbs" : "kg")),
+                                label: Tr.f("%@ volume", Tr.t(aWeightUnit.label(ppState.profile.prefersLbs))),
                                 color: vm.selectedDay.color
                             )
                         }
@@ -926,7 +926,7 @@ struct ExerciseSummaryList: View {
                                     let vol = completedSets.reduce(0.0) { $0 + vm.setVolume($1, definition: state.definition) }
                                     if vol > 0 {
                                         let displayVol = useLbs ? vol * WeightUnit.lbPerKg : vol
-                                        Text(String(format: "%.0f %@", displayVol, useLbs ? "lbs" : "kg"))
+                                        Text(String(format: "%.0f %@", displayVol, WeightUnit.label(useLbs)))
                                             .font(.pulse(.micro))
                                             .foregroundColor(vm.selectedDayColor)
                                     }

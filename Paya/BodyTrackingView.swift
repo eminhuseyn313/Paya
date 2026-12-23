@@ -522,7 +522,7 @@ struct PhotoCompareView: View {
             Text(date.formatted(date: .abbreviated, time: .omitted))
                 .font(.pulse(size: 13, weight: .semibold))
             if let weightKg {
-                Text(String(format: "%.1f kg", weightKg))
+                Text(String(format: "%.1f \(Tr.t("kg"))", weightKg))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.hydrationText)
             }

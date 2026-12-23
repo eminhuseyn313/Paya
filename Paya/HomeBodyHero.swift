@@ -20,13 +20,22 @@ struct HomeBodyHero: View {
     @State private var turn: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    enum Mode: String, CaseIterable { case week = "Week", recovery = "Recovery", today = "Today"
+    enum Mode: String, CaseIterable { case week = "Last 7 days", recovery = "Recovery", today = "Today"
         var title: String { Tr.t(rawValue) } }
+
+    @State private var addToSession: TrainingSession?
+
+    /// Gym workouts of the last 7 days that came without sets (Apple Fitness strength): the body can't fill in until exercises are added.
+    private var setlessGym: TrainingSession? {
+        let from = Calendar.current.date(byAdding: .day, value: -7, to: .now) ?? .now
+        return sessions.first { $0.date >= from && GymWeek.isGym($0) && MuscleWork.sets(for: $0).isEmpty }
+    }
 
     private let goodLow = 10.0, goodHigh = 20.0
 
     private var weekSets: [BodyRegion: Double] {
-        let start = GymWeek.start()   // same Monday-start week as every other screen
+        // Last 7 days (not Monday to today), so Monday to Wednesday is never empty after a training week.
+        let start = Calendar.current.date(byAdding: .day, value: -7, to: Calendar.current.startOfDay(for: .now)) ?? .now
         var out: [BodyRegion: Double] = [:]
         for s in sessions where s.date >= start && GymWeek.isGym(s) {
             for (r, v) in MuscleWork.sets(for: s) { out[r, default: 0] += v }
@@ -334,8 +343,25 @@ struct HomeBodyHero: View {
                 }
                 .buttonStyle(.plain)
             }
+            if let s = setlessGym {
+                Button { addToSession = s; Haptics.select() } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "plus.circle.fill").foregroundColor(Pulse.energy)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(verbatim: Tr.f("Strength · %lld min · no sets logged", s.durationMinutes))
+                                .font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary).lineLimit(1)
+                            Text(Tr.t("Add exercises")).font(.pulse(size: 13)).foregroundColor(Pulse.energy)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                    }
+                    .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+            }
             if let footer { footer }
         }
+        .sheet(item: $addToSession) { s in SessionEditView(session: s) }
         .padding(16)
         .background(heroBackground)
         .sheet(item: $picked) { r in HomeMuscleSheet(region: r, sets: weekSets[r] ?? 0, recovery: recovery(r),

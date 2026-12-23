@@ -257,7 +257,7 @@ struct SessionHeaderStrip: View {
     var body: some View {
         let useLbs = appState.profile.prefersLbs
         let vol = useLbs ? totalVolumeKg * WeightUnit.lbPerKg : totalVolumeKg
-        let unit = useLbs ? "lbs" : "kg"
+        let unit = WeightUnit.label(useLbs)
 
         HStack(spacing: 12) {
             if let type = sessionType {

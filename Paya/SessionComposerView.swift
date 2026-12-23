@@ -342,7 +342,7 @@ struct ComposerExerciseCard: View {
                 ParamPill(icon: "square.stack.3d.up.fill",
                           label: "\(exercise.sets) × \(exercise.repMin)-\(exercise.repMax)")
                 ParamPill(icon: "scalemass",
-                          label: String(format: "%.1f kg", exercise.startWeightKg))
+                          label: String(format: "%.1f \(Tr.t("kg"))", exercise.startWeightKg))
                 ParamPill(icon: "timer",
                           label: Tr.f("%llds rest", exercise.restSeconds))
             }
@@ -487,7 +487,7 @@ struct ExerciseParamEditor: View {
                     // Starting weight
                     ParamRow(
                         label: Tr.t("Starting weight"),
-                        value: String(format: "%.1f kg", exercise.startWeightKg)
+                        value: String(format: "%.1f \(Tr.t("kg"))", exercise.startWeightKg)
                     ) {
                         Stepper("", value: $exercise.startWeightKg, in: 0...500, step: 1.25)
                             .labelsHidden()

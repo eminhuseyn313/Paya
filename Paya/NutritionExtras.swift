@@ -172,7 +172,7 @@ struct WeightTrendCard: View {
                     HStack {
                         Text("Weight trend").font(.pulse(size: 15, weight: .bold))
                         Spacer()
-                        Text(String(format: "%.1f kg", trendKg)).font(.pulse(size: 15, weight: .semibold))
+                        Text(String(format: "%.1f \(Tr.t("kg"))", trendKg)).font(.pulse(size: 15, weight: .semibold))
                     }
                     Text(Tr.f("%+.2f%% per week (smoothed over %lld weigh-ins)", rate, count)).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     Text(advice(rate)).font(.pulse(.caption)).fixedSize(horizontal: false, vertical: true)

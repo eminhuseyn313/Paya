@@ -37,7 +37,7 @@ enum LiveFormat {
         let repText = (exercise.isUnilateral && !oneSide) ? UnilateralFlow.repsText(left: reps, right: repsRight) : "\(reps)"
         if vm.showsWeightField(for: exercise) {
             let w = WeightUnit.display(weightKg, useLbs: useLbs)
-            return "\(number(w)) \(useLbs ? "lbs" : "kg") × \(repText)"
+            return "\(number(w)) \(WeightUnit.label(useLbs)) × \(repText)"
         }
         return exercise.measurement == .timed ? "\(repText) s" : "\(repText) \(Tr.t("reps"))"
     }

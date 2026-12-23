@@ -3,10 +3,15 @@ import Charts
 
 struct ReadinessDetailView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppState.self) private var appState
     let report: ReadinessEngine.Report
 
-    private var recoveryState: PulseState { Pulse.state(.recovery, Double(report.score)) }
-    private var color: Color { Pulse.scoreTint(.recovery, Double(report.score)) }
+    /// ONE call everywhere: the number, word and advice here are TodayState's, the same as Home, Sağlamlıq and Məşq.
+    /// `report.score` stays as the "recovery input" that feeds it.
+    private var today: TodayState { appState.todayState }
+    private var shownScore: Int { today.score }
+    private var recoveryState: PulseState { Pulse.state(.recovery, Double(shownScore)) }
+    private var color: Color { Pulse.scoreTint(.recovery, Double(shownScore)) }
 
     @State private var hasAppeared = false
 
@@ -33,7 +38,9 @@ struct ReadinessDetailView: View {
                             }
                         }
 
-                        if !report.journeyNotes.isEmpty {
+                        // The story notes come from recovery signals only; with a rest or easy call they would
+                        // contradict it ("normal training day"), so they show only when the call is training.
+                        if !report.journeyNotes.isEmpty && (today.call == .asPlanned || today.call == .push) {
                             journeySection
                         }
 
@@ -70,20 +77,20 @@ struct ReadinessDetailView: View {
                     .stroke(color.opacity(0.15), lineWidth: 10)
                     .frame(width: 72, height: 72)
                 Circle()
-                    .trim(from: 0, to: Double(report.score) / 100.0)
+                    .trim(from: 0, to: Double(shownScore) / 100.0)
                     .stroke(color, style: StrokeStyle(lineWidth: 10, lineCap: .round))
                     .frame(width: 72, height: 72)
                     .rotationEffect(.degrees(-90))
-                HeroNumberText(value: "\(report.score)", size: 28, color: Pulse.textPrimary)
+                HeroNumberText(value: "\(shownScore)", size: 28, color: Pulse.textPrimary)
             }
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
                     Image(systemName: recoveryState.icon)
-                    Text(verbatim: recoveryState.label)
+                    Text(verbatim: today.scoreWord)
                 }
                 .font(.pulse(size: 20, weight: .bold))
                 .foregroundColor(recoveryState.textColor)
-                Text("Your score is built from the five things below.")
+                Text(verbatim: Tr.f("Recovery input %lld · built from the five things below", report.score))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -104,9 +111,18 @@ struct ReadinessDetailView: View {
                     .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textSecondary)
             }
-            Text(Tr.t(report.recommendation))
+            Text(verbatim: today.call.sentence)
                 .font(.pulse(size: 15, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
+            // The first reason is the one that set the number (for example the flare cap).
+            ForEach(Array(today.reasons.enumerated()), id: \.offset) { i, r in
+                HStack(alignment: .top, spacing: 8) {
+                    Circle().fill(color).frame(width: 4, height: 4).padding(.top, 7)
+                    Text(verbatim: (i == 0 && today.flare) ? Tr.f("%@ → at most %lld", r, shownScore) : r)
+                        .font(.pulse(size: 14)).foregroundColor(Pulse.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)

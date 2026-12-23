@@ -302,7 +302,7 @@ struct LifestylePlanView: View {
                         Text("\(Int(food.proteinG))g")
                             .font(.pulse(size: 13, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.energyText)
-                        Text("\(food.calories) kcal")
+                        Text("\(food.calories) \(Tr.t("kcal"))")
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }

@@ -1254,7 +1254,7 @@ struct MealMacroLine: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(Tr.t("protein")) \(Int(meal.protein)) g, \(Tr.t("fat")) \(Int(meal.fatG)) g, \(Tr.t("carbs")) \(Int(meal.carbsG)) g, \(Int(meal.calories)) kcal"))
+        .accessibilityLabel(Text(verbatim: "\(Tr.t("protein")) \(Int(meal.protein)) g, \(Tr.t("fat")) \(Int(meal.fatG)) g, \(Tr.t("carbs")) \(Int(meal.carbsG)) g, \(Int(meal.calories)) \(Tr.t("kcal"))"))
     }
     private func macro(_ letter: String, _ g: Int, _ tint: Color) -> some View {
         HStack(spacing: 4) {

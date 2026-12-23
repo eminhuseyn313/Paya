@@ -17,7 +17,7 @@ struct MyJourneyView: View {
     @State private var showRoadmap = false
 
     private var useLbs: Bool { appState.profile.prefersLbs }
-    private var unit: String { useLbs ? "lb" : "kg" }
+    private var unit: String { WeightUnit.label(useLbs) }
 
     private func weight(_ kg: Double) -> String { WeightUnit.text(kg: kg, useLbs: useLbs) + " " + unit }
 

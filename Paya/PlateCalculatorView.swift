@@ -19,7 +19,7 @@ struct PlateCalculatorView: View {
     @State private var barWeight: PlateCalculator.BarWeight = .olympic
 
     private var useLbs: Bool { appState.profile.prefersLbs }
-    private var unit: String { useLbs ? "lb" : "kg" }
+    private var unit: String { WeightUnit.label(useLbs) }
 
     /// Everything below is in the user's own unit (kg or lb), so pound gyms get 45 / 35 / 25 plates.
     private var breakdown: PlateMath.Breakdown {

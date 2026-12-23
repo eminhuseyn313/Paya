@@ -58,7 +58,7 @@ struct ProductDetailSheet: View {
 
                 // Per-100g reference line
                 let ref = product.nutritionFor(grams: 100)
-                Text(String(format: "Per 100g: %.1fg protein · %.0f kcal", ref.protein, ref.calories))
+                Text(String(format: "Per 100g: %.1fg protein · %.0f \(Tr.t("kcal"))", ref.protein, ref.calories))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
 
@@ -85,7 +85,7 @@ struct ProductDetailSheet: View {
                     Haptics.success()
                     dismiss()
                 } label: {
-                    Text(String(format: "Add %.0fg protein · %.0f kcal", nutrition.protein, nutrition.calories))
+                    Text(String(format: "Add %.0fg protein · %.0f \(Tr.t("kcal"))", nutrition.protein, nutrition.calories))
                         .font(.pulse(size: 20, weight: .bold))
                         .foregroundColor(Pulse.onFill)
                         .frame(maxWidth: .infinity)

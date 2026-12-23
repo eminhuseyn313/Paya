@@ -38,7 +38,7 @@ struct StrengthToWeightCard: View {
                             .font(.subheadline.weight(.semibold))
                         Spacer()
                         let bwDisplay = useLbs ? bw * WeightUnit.lbPerKg : bw
-                        Text(String(format: "@ %.0f %@", bwDisplay, useLbs ? "lbs" : "kg"))
+                        Text(String(format: "@ %.0f %@", bwDisplay, WeightUnit.label(useLbs)))
                             .font(.pulse(.micro))
                             .foregroundColor(Pulse.textTertiary)
                     }
@@ -83,7 +83,7 @@ struct StrengthToWeightCard: View {
 
                             HStack {
                                 let e1rmDisplay = useLbs ? ratio.e1rm * WeightUnit.lbPerKg : ratio.e1rm
-                                Text(String(format: "e1RM: %.0f %@", e1rmDisplay, useLbs ? "lbs" : "kg"))
+                                Text(String(format: "e1RM: %.0f %@", e1rmDisplay, WeightUnit.label(useLbs)))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                 Spacer()

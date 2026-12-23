@@ -447,7 +447,7 @@ struct ProgressWeightChart: View {
     var vm: ProgressViewModel
 
     private var useLbs: Bool { appState.profile.prefersLbs }
-    private var unit: String { useLbs ? "lbs" : "kg" }
+    private var unit: String { WeightUnit.label(useLbs) }
     private func convert(_ kg: Double) -> Double { useLbs ? kg * WeightUnit.lbPerKg : kg }
 
     /// Y range hugs the data (min-1 ... max+1) so the line is never flat against a 0 baseline.
@@ -575,7 +575,7 @@ struct WeeklyVolumeChart: View {
     var vm: ProgressViewModel
 
     private var useLbs: Bool { appState.profile.prefersLbs }
-    private var unit: String { useLbs ? "lbs" : "kg" }
+    private var unit: String { WeightUnit.label(useLbs) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {

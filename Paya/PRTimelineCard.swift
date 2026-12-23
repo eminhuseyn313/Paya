@@ -68,7 +68,7 @@ struct PRTimelineCard: View {
                                 }
                                 HStack(spacing: 8) {
                                     let w = useLbs ? event.weightKg * WeightUnit.lbPerKg : event.weightKg
-                                    Text(String(format: "%.0f %@ × %d", w, useLbs ? "lbs" : "kg", event.reps))
+                                    Text(String(format: "%.0f %@ × %d", w, WeightUnit.label(useLbs), event.reps))
                                         .font(.pulse(size: 13, weight: .semibold, design: .rounded))
                                         .foregroundColor(Pulse.warning)
                                     let e1rm = useLbs ? event.e1RM * WeightUnit.lbPerKg : event.e1RM

@@ -146,7 +146,7 @@ struct WeeklyVolumeTrendCard: View {
     }
 
     private func formatVolume(_ v: Double) -> String {
-        let unit = appState.profile.prefersLbs ? "lbs" : "kg"
+        let unit = WeightUnit.label(appState.profile.prefersLbs)
         if v >= 1000 { return String(format: "%.1fk %@", v / 1000, unit) }
         return String(format: "%.0f %@", v, unit)
     }

@@ -236,7 +236,7 @@ struct ACWRCard: View {
     private func loadRow(label: String, value: Double, icon: String, color: Color) -> some View {
         let useLbs = appState.profile.prefersLbs
         let display = useLbs ? value * WeightUnit.lbPerKg : value
-        let unit = useLbs ? "lbs" : "kg"
+        let unit = WeightUnit.label(useLbs)
         return HStack(spacing: 6) {
             Image(systemName: icon)
                 .font(.pulse(.caption))

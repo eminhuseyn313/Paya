@@ -73,7 +73,7 @@ struct SessionExercisesCard: View {
                                     .lineLimit(1).minimumScaleFactor(0.7)
                             }
                             if let gain {
-                                Text(verbatim: "+" + WeightUnit.text(kg: gain, useLbs: useLbs) + " " + Tr.t(useLbs ? "lbs" : "kg"))
+                                Text(verbatim: "+" + WeightUnit.text(kg: gain, useLbs: useLbs) + " " + Tr.t(uWeightUnit.label(seLbs)))
                                     .font(.pulse(size: 13, weight: .bold))
                                     .foregroundColor(Pulse.positive)
                             }
@@ -191,6 +191,6 @@ struct SetRowsView: View {
     static func text(_ s: SetLog, useLbs: Bool) -> String {
         let repsPart = s.repsText
         guard s.weightKg > 0 else { return Tr.f("%lld reps", s.totalReps) }
-        return "\(WeightUnit.text(kg: s.weightKg, useLbs: useLbs)) \(Tr.t(useLbs ? "lbs" : "kg")) × \(repsPart)"
+        return "\(WeightUnit.text(kg: s.weightKg, useLbs: useLbs)) \(Tr.t(uWeightUnit.label(seLbs))) × \(repsPart)"
     }
 }

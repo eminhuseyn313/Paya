@@ -481,7 +481,7 @@ struct PulseTrainView: View {
                 Button(Tr.t("Keep it as typed")) { vm?.keepOutlierWeight() }
             } message: { p in
                 Text(verbatim: Tr.f("%@ looks very heavy. Records and load ignore typos only if you fix them.",
-                                    String(format: "%.1f kg", p.finding.weightKg)))
+                                    String(format: "%.1f \(Tr.t("kg"))", p.finding.weightKg)))
             }
             .sheet(isPresented: $showTidyDays) {
                 if let vm { TidyDaysView(vm: vm, onApplied: { withAnimation { showTidyToast = true } }) }

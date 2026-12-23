@@ -170,7 +170,7 @@ private struct StandardRow: View {
     let standard: LiftStandard
     let useLbs: Bool
 
-    private var unit: String { useLbs ? "lbs" : "kg" }
+    private var unit: String { WeightUnit.label(useLbs) }
     private func disp(_ kg: Double) -> Double { useLbs ? kg * WeightUnit.lbPerKg : kg }
 
     /// 0…1 progress toward the next level (1 when already Elite).

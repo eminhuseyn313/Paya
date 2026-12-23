@@ -80,12 +80,12 @@ struct GoalPickerView: View {
                             )
                             TargetPill(
                                 label: "TRAIN DAY",
-                                value: "\(Int(previewTargets.trainingDayCalories)) kcal",
+                                value: "\(Int(previewTargets.trainingDayCalories)) \(Tr.t("kcal"))",
                                 colorHex: "059669"
                             )
                             TargetPill(
                                 label: "REST DAY",
-                                value: "\(Int(previewTargets.restDayCalories)) kcal",
+                                value: "\(Int(previewTargets.restDayCalories)) \(Tr.t("kcal"))",
                                 colorHex: "D97706"
                             )
                         }

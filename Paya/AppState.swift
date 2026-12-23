@@ -396,8 +396,8 @@ class AppState {
 
     func calorieTargetLabel() -> String {
         isTrainingDay
-            ? "Training Day — \(Int(profile.trainingDayCalories)) kcal"
-            : "Rest Day — \(Int(profile.restDayCalories)) kcal"
+            ? "Training Day — \(Int(profile.trainingDayCalories)) \(Tr.t("kcal"))"
+            : "Rest Day — \(Int(profile.restDayCalories)) \(Tr.t("kcal"))"
     }
 
     // MARK: - Energy Label

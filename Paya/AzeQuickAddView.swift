@@ -130,7 +130,7 @@ struct AzeFoodRow: View {
                             .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.hydrationText)
                             .monospacedDigit()
-                        Text(String(format: "%.0f kcal", portionNutrition.calories))
+                        Text(String(format: "%.0f \(Tr.t("kcal"))", portionNutrition.calories))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .monospacedDigit()
@@ -212,7 +212,7 @@ struct PortionSheet: View {
                     onConfirm(grams)
                     dismiss()
                 } label: {
-                    Text(String(format: "Add %.0fg protein · %.0f kcal", nutrition.protein, nutrition.calories))
+                    Text(String(format: "Add %.0fg protein · %.0f \(Tr.t("kcal"))", nutrition.protein, nutrition.calories))
                         .font(.pulse(size: 20, weight: .bold))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)

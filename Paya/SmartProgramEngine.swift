@@ -276,7 +276,7 @@ enum SmartProgramEngine {
         var recs: [SmartRecommendation] = []
         let useLbs = appState.profile.prefersLbs
         let convert: (Double) -> Double = { useLbs ? $0 * WeightUnit.lbPerKg : $0 }
-        let unit = useLbs ? "lbs" : "kg"
+        let unit = WeightUnit.label(useLbs)
 
         // Detect plateaued exercises (same weight ± 3% across 4+ sessions)
         for exercise in exercises where exercise.measurement.showsWeightField {

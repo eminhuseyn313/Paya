@@ -20,7 +20,7 @@ struct PersonalBestTimelineCard: View {
     private func convert(_ kg: Double) -> Double {
         useLbs ? kg * WeightUnit.lbPerKg : kg
     }
-    private var unit: String { useLbs ? "lbs" : "kg" }
+    private var unit: String { WeightUnit.label(useLbs) }
 
     var body: some View {
         Group {

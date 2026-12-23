@@ -219,7 +219,7 @@ struct WeeklyReportCard: View {
         }
         if totalVolume > 0 {
             let vol = appState.profile.prefersLbs ? totalVolume * WeightUnit.lbPerKg : totalVolume
-            let unit = appState.profile.prefersLbs ? "lbs" : "kg"
+            let unit = WeightUnit.label(appState.profile.prefersLbs)
             highlights.append(Tr.f("Total volume: %.0f %@", vol, Tr.t(unit)))
         }
 

@@ -75,7 +75,7 @@ struct VolumePRCard: View {
                             let vol = useLbs ? pr.volumeKg * WeightUnit.lbPerKg : pr.volumeKg
                             Text(vol >= 1000
                                 ? String(format: "%.1f%@", vol / 1000, useLbs ? "klbs" : "t")
-                                : String(format: "%.0f %@", vol, useLbs ? "lbs" : "kg"))
+                                : String(format: "%.0f %@", vol, WeightUnit.label(useLbs)))
                                 .font(.pulse(.caption))
                                 .foregroundColor(Pulse.aiText)
                         }

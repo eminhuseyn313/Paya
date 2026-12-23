@@ -145,7 +145,7 @@ enum WorkoutShareRenderer {
             title: SessionTitle.name(for: session),
             dateText: session.date.formatted(.dateTime.day().month(.abbreviated).year()),
             volumeText: data.hasVolume ? Int(v.rounded()).formatted() : "—",
-            volumeUnit: data.hasVolume ? Tr.f("Total %@ lifted", Tr.t(prefersLbs ? "lbs" : "kg")) : "",
+            volumeUnit: data.hasVolume ? Tr.f("Total %@ lifted", Tr.t(pWeightUnit.label(refersLbs))) : "",
             headline: headline,
             imageName: imageName,
             durationText: SessionSummaryData.clock(data.durationSec),

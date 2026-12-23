@@ -86,6 +86,6 @@ enum VolumeText {
         f.usesGroupingSeparator = true
         f.maximumFractionDigits = 0
         let n = f.string(from: NSNumber(value: v.rounded())) ?? "\(Int(v.rounded()))"
-        return n + " " + Tr.t(useLbs ? "lbs" : "kg")
+        return n + " " + Tr.t(uWeightUnit.label(seLbs))
     }
 }

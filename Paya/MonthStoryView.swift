@@ -195,7 +195,7 @@ struct MonthStoryView: View {
                 Text(Tr.t("STRONGEST MOMENT")).font(SC.mono(13)).foregroundColor(SC.lime)
                 if let pr = data.topPR {
                     Text(Tr.exercise(pr.name)).font(SC.body(20)).foregroundColor(.white).multilineTextAlignment(.center)
-                    Text(String(format: "%g kg", pr.kg)).font(SC.big(80)).foregroundColor(.white)
+                    Text(String(format: "%g \(Tr.t("kg"))", pr.kg)).font(SC.big(80)).foregroundColor(.white)
                     if let g = pr.gain {
                         Text(Tr.f("+%@ kg more than before", String(format: "%g", g))).font(SC.mono(13)).foregroundColor(SC.lime)
                     }

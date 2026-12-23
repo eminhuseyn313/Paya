@@ -107,7 +107,7 @@ private struct PRRow: View {
         let lbs = appState.profile.prefersLbs
         let w = lbs ? pr.weight * WeightUnit.lbPerKg : pr.weight
         let e = lbs ? pr.e1rm * WeightUnit.lbPerKg : pr.e1rm
-        let unit = lbs ? "lbs" : "kg"
+        let unit = WeightUnit.label(lbs)
 
         HStack(spacing: 12) {
             if let rank {

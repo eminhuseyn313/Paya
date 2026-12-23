@@ -73,7 +73,7 @@ struct TrainingTimeAnalysisCard: View {
                             VStack(spacing: 1) {
                                 Text(String(format: "%.0f", appState.profile.prefersLbs ? bracket.avgVolume * WeightUnit.lbPerKg : bracket.avgVolume))
                                     .font(.pulse(.micro))
-                                Text(appState.profile.prefersLbs ? "lbs" : "kg")
+                                Text(WeightUnit.label(appState.profile.prefersLbs))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }

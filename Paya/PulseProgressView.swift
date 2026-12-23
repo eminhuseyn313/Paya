@@ -519,7 +519,7 @@ struct PulseProgressView: View {
                         .font(.pulse(size: 18, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                         .lineLimit(2)
-                    Text(String(format: "%.1f kg", pr.value) + (pr.reps.map { " × \($0)" } ?? ""))
+                    Text(String(format: "%.1f \(Tr.t("kg"))", pr.value) + (pr.reps.map { " × \($0)" } ?? ""))
                         .font(.pulse(size: 15, weight: .medium))
                         .foregroundColor(Pulse.textSecondary)
                 }

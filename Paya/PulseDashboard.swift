@@ -538,6 +538,14 @@ struct PulseDashboardView: View {
                         : Tr.f("Resume %@", DayText.name(appState.activeSessionLabel)),
                     icon: "play.fill", tint: Pulse.energy
                 ) { selectedTab = 1 }
+            } else if appState.todayState.call == .rest && (day != nil || isTrainingToday) {
+                // One call everywhere: under 50 the hero is a short walk; the planned session stays one tap away.
+                HomePrimaryButton(title: Tr.t("15 min walk"), icon: "figure.walk", tint: Pulse.positive) {
+                    selectedTab = 1
+                }
+                HomeLinkButton(title: day.map { Tr.f("Train anyway: %@", Tr.t($0.name)) } ?? Tr.t("Train anyway")) {
+                    selectedTab = 1
+                }
             } else if let day {
                 HomePrimaryButton(title: Tr.f("Start %@", Tr.t(day.name)), icon: "figure.strengthtraining.traditional", tint: Pulse.energy) {
                     selectedTab = 1

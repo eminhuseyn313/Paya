@@ -824,7 +824,7 @@ class TrainViewModel {
         let number = abs(v - v.rounded()) < 0.05
             ? String(format: "%.0f", v)
             : String(format: "%.1f", v)
-        return "\(number) \(useLbs ? "lbs" : "kg")"
+        return "\(number) \(WeightUnit.label(useLbs))"
     }
 
     /// Readiness factor for today's weights. Flare / deload cuts are kept as
@@ -2510,7 +2510,7 @@ class TrainViewModel {
         if isPR {
             let useLbs = appStateRef?.profile.prefersLbs ?? false
             let w = WeightUnit.text(kg: weightKg, useLbs: useLbs)
-            WatchSessionManager.shared.latestPR = (UUID().uuidString, "\(exercise.name): \(w) \(useLbs ? "lb" : "kg") × \(reps)", exercise.id, Date())
+            WatchSessionManager.shared.latestPR = (UUID().uuidString, "\(exercise.name): \(w) \(WeightUnit.label(useLbs)) × \(reps)", exercise.id, Date())
         }
         pushWatchSnapshot()
     }

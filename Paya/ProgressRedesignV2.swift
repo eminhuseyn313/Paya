@@ -468,7 +468,7 @@ struct HistoryRowV2: View {
 
             VStack(alignment: .trailing, spacing: 2) {
                 if session.sourceRaw != "appleFitness" && totalVolume > 0 {
-                    Text(verbatim: String(format: "%.0f %@", appState.profile.prefersLbs ? totalVolume * WeightUnit.lbPerKg : totalVolume, appState.profile.prefersLbs ? "lbs" : "kg"))
+                    Text(verbatim: String(format: "%.0f %@", appState.profile.prefersLbs ? totalVolume * WeightUnit.lbPerKg : totalVolume, WeightUnit.label(appState.profile.prefersLbs)))
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textPrimary)
                         .monospacedDigit()

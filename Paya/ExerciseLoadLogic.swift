@@ -24,6 +24,9 @@ enum WeightUnit {
     /// Exact pounds per kilogram (1 lb = 0.45359237 kg by definition).
     static let lbPerKg = 1.0 / 0.45359237
 
+    /// Unit word on screen, in the app language (kq / lb in Azerbaijani).
+    static func label(_ useLbs: Bool) -> String { useLbs ? Tr.t("lbs") : Tr.t("kg") }
+
     static func lb(fromKg kg: Double) -> Double { kg * lbPerKg }
     static func kg(fromLb lb: Double) -> Double { lb / lbPerKg }
 

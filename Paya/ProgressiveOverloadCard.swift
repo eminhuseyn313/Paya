@@ -43,7 +43,7 @@ struct ProgressiveOverloadCard: View {
                                 HStack(spacing: 6) {
                                     let startW = useLbs ? item.startWeight * WeightUnit.lbPerKg : item.startWeight
                                     let endW = useLbs ? item.endWeight * WeightUnit.lbPerKg : item.endWeight
-                                    Text(String(format: "%.0f→%.0f %@", startW, endW, useLbs ? "lbs" : "kg"))
+                                    Text(String(format: "%.0f→%.0f %@", startW, endW, WeightUnit.label(useLbs)))
                                         .font(.pulse(size: 13, design: .rounded))
                                         .foregroundColor(Pulse.textTertiary)
                                     if item.repsChange != 0 {

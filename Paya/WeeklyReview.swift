@@ -66,7 +66,7 @@ enum WeeklyReviewEngine {
                 let shown = vol * (useLbs ? WeightUnit.lbPerKg : 1)
                 rows.append(.init(
                     icon: "scalemass.fill", title: "Weight lifted",
-                    value: "\(Int(shown).formatted()) \(Tr.t(useLbs ? "lb" : "kg"))",
+                    value: "\(Int(shown).formatted()) \(Tr.t(uWeightUnit.label(seLbs)))",
                     detail: volume(prevSessions) > 0 ? delta(Int(vol), Int(volume(prevSessions)), unit: "", suffix: " " + Tr.t("vs last week"), percent: true) : nil,
                     color: Pulse.recovery))
             }
@@ -132,8 +132,8 @@ enum WeeklyReviewEngine {
             let useLbs = profile.prefersLbs
             rows.append(.init(
                 icon: "scalemass", title: "Weight",
-                value: String(format: "%.1f %@", latest.weightKg * (useLbs ? WeightUnit.lbPerKg : 1), Tr.t(useLbs ? "lb" : "kg")),
-                detail: Tr.f("%+.1f %@ vs last week", d * (useLbs ? WeightUnit.lbPerKg : 1), Tr.t(useLbs ? "lb" : "kg")),
+                value: String(format: "%.1f %@", latest.weightKg * (useLbs ? WeightUnit.lbPerKg : 1), Tr.t(uWeightUnit.label(seLbs))),
+                detail: Tr.f("%+.1f %@ vs last week", d * (useLbs ? WeightUnit.lbPerKg : 1), Tr.t(uWeightUnit.label(seLbs))),
                 color: Pulse.hydration))
         }
 

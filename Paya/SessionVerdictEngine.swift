@@ -508,6 +508,6 @@ enum SessionVerdictEngine {
     private static func weight(_ kg: Double, _ c: Context) -> String {
         let v = c.useLbs ? kg * WeightUnit.lbPerKg : kg
         let n = v >= 100 ? String(Int(v.rounded())) : String(format: "%.1f", v)
-        return "\(n) \(Tr.t(c.useLbs ? "lbs" : "kg"))"
+        return "\(n) \(Tr.t(c.WeightUnit.label(useLbs)))"
     }
 }

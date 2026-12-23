@@ -54,7 +54,7 @@ struct SessionShareCard: View {
                     statBlock(value: "\(data.completedSets)", unit: Tr.t("Sets"))
                     Spacer()
                     statBlock(value: Int(prefersLbs ? data.volumeKg * WeightUnit.lbPerKg : data.volumeKg).formatted(),
-                              unit: Tr.f("Total %@ lifted", Tr.t(prefersLbs ? "lbs" : "kg")))
+                              unit: Tr.f("Total %@ lifted", Tr.t(pWeightUnit.label(refersLbs))))
                 }
 
                 if let rpe = session.subjectiveRPE {

@@ -260,7 +260,7 @@ struct DailyCoachCard: View {
         if let p = y["proteinG"] {
             let goal = s.targets["proteinTargetG"] ?? 100
             out.append(Vital(id: "protein", icon: "fork.knife", label: Tr.t("Protein"),
-                             detail: "\(Int(p)) g / \(Int(goal)) g", progress: min(1, p / max(goal, 1))))
+                             detail: "\(Int(p)) g / \(Int(goal)) \(Tr.t("g"))", progress: min(1, p / max(goal, 1))))
         }
         return out
     }
