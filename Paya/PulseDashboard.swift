@@ -1208,7 +1208,7 @@ struct HomeRingKind: Identifiable { let id: String }
 
 // MARK: - H3 Home pieces (prototype home-options/h2.js + homex.js)
 
-extension PulseDashboard {
+extension PulseDashboardView {
     /// Adaptive cards that have no place in the fixed H3 layout and stay as their own card.
     static func keepsOwnCard(_ slot: Slot) -> Bool {
         switch slot {
