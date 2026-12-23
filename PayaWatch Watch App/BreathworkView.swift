@@ -202,49 +202,12 @@ struct BreathworkView: View {
 
             BreathHRVResult(preHRV: preHRV, postHRV: postHRV, calm: nil)   // Noop D11
 
-            if let pre = preHRV, let post = postHRV {
-                VStack(spacing: 4) {
-                    HStack {
-                        Text("Before:")
-                            .font(.pulse(size: 13))
-                            .foregroundColor(WatchPulse.textSecondary)
-                        Spacer()
-                        Text(String(format: "%.0f ms", pre))
-                            .font(.pulse(size: 13, weight: .bold, design: .rounded))
-                            .foregroundColor(WatchPulse.textPrimary)
-                    }
-                    HStack {
-                        Text("After:")
-                            .font(.pulse(size: 13))
-                            .foregroundColor(WatchPulse.textSecondary)
-                        Spacer()
-                        Text(String(format: "%.0f ms", post))
-                            .font(.pulse(size: 13, weight: .bold, design: .rounded))
-                            .foregroundColor(post > pre ? WatchPulse.positive : WatchPulse.textPrimary)
-                    }
-
-                    let delta = post - pre
-                    let pct = pre > 0 ? abs(delta) / pre * 100 : 0
-                    HStack(spacing: 4) {
-                        Image(systemName: delta >= 0 ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
-                            .font(.pulse(size: 13))
-                        Text(String(format: "%+.0f ms (%.0f%%)", delta, pct))
-                            .font(.pulse(size: 13, weight: .bold, design: .rounded))
-                    }
-                    .foregroundColor(delta >= 0 ? WatchPulse.positive : WatchPulse.warning)
-                    .padding(.top, 2)
-                }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 6)
-                .background(WatchPulse.surface)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-            } else {
-                if calmResult == nil {
+            // Old Before/After rows removed (Emin, 23 Dec): the big result above shows the same numbers.
+            if preHRV == nil || postHRV == nil, calmResult == nil {
                 Text("No heart rate variability reading. Wear your watch snugly.")
                     .font(.pulse(size: 13))
                     .foregroundColor(WatchPulse.textSecondary)
                     .multilineTextAlignment(.center)
-                }
             }
 
             Button {
