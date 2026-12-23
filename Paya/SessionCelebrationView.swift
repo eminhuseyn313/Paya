@@ -329,8 +329,9 @@ struct SessionCelebrationView: View {
             VStack(alignment: .leading, spacing: 10) {
                 PulseCapsLabel(title: Tr.t("Muscles hit"), icon: "figure.strengthtraining.traditional", tint: Pulse.energy)
                 HStack(alignment: .center, spacing: 14) {
-                    BodyFigureView(isFront: true, regionColors: colors, fillOpacity: 0.65, height: 210)
-                    BodyFigureView(isFront: false, regionColors: colors, fillOpacity: 0.65, height: 210)
+                    // Own picture (when the person has one) is wider, so a little shorter.
+                    BodyFigureView(isFront: true, regionColors: colors, fillOpacity: 0.65, height: BodyArt.ownAvailable ? 190 : 210, art: .own)
+                    BodyFigureView(isFront: false, regionColors: colors, fillOpacity: 0.65, height: BodyArt.ownAvailable ? 190 : 210, art: .own)
                     VStack(alignment: .leading, spacing: 6) {
                         ForEach(Array(names.prefix(5)), id: \.self) { name in
                             Text(verbatim: name)

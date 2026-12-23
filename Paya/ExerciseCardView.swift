@@ -110,11 +110,13 @@ struct ExerciseInfoSheet: View {
                         VStack(spacing: 10) {
                             HStack(spacing: 16) {
                                 VStack(spacing: 4) {
-                                    AnimatedBodyFigure(isFront: true, regionColors: regionColors)
+                                    AnimatedBodyFigure(isFront: true, regionColors: regionColors,
+                                                       height: BodyArt.ownAvailable ? 270 : 340, art: .own)
                                     Text("Front").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                                 }
                                 VStack(spacing: 4) {
-                                    AnimatedBodyFigure(isFront: false, regionColors: regionColors)
+                                    AnimatedBodyFigure(isFront: false, regionColors: regionColors,
+                                                       height: BodyArt.ownAvailable ? 270 : 340, art: .own)
                                     Text("Back").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                                 }
                             }

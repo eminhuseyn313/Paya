@@ -99,7 +99,7 @@ struct TrainingAgeCard: View {
             }
         }
         .pulseSurface(radius: 24, padding: 16)
-        .task { picture = myCrewPicture(modelContext) }   // latest front progress photo, else his render
+        .task { picture = myCrewPicture(modelContext) }   // latest front progress photo, else the own body picture (when shown in Gym Duo)
     }
 
     private var face: some View {

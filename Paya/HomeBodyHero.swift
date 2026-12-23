@@ -3,8 +3,8 @@ import SwiftData
 
 /// Home hero (final brief H3): ONE body, three views of the same week.
 /// Həftə = work this week vs the good range, Bərpa = how rested each muscle is, Bu gün = what today's session hit.
-/// Shows Emin's own front/back render (assets emin-front-cut / emin-back-cut); falls back to the app's
-/// body artwork if those images are missing (see docs/H3_ASSETS.md).
+/// Shows the person's OWN front/back body picture (BodyPictureStore, made in BodyPictureWizard); falls back
+/// to the app's body artwork when they have none, with a small "+ Öz şəklini qoy" chip under the body.
 struct HomeBodyHero: View {
     @Environment(AppState.self) private var appState
     @Query(sort: \TrainingSession.date, order: .reverse) private var sessions: [TrainingSession]
@@ -24,6 +24,7 @@ struct HomeBodyHero: View {
         var title: String { Tr.t(rawValue) } }
 
     @State private var addToSession: TrainingSession?
+    @State private var showBodyWizard = false
 
     /// Gym workouts of the last 7 days that came without sets (Apple Fitness strength): the body can't fill in until exercises are added.
     private var setlessGym: TrainingSession? {
@@ -327,6 +328,19 @@ struct HomeBodyHero: View {
                 .buttonStyle(.plain)
             }
 
+            if !ownArt {
+                // No own body picture yet: one small way in to make it.
+                Button { showBodyWizard = true; Haptics.select() } label: {
+                    Label(BodyPictureText.addOwn, systemImage: "plus")
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.energy)
+                        .padding(.horizontal, 14).frame(minHeight: 32)
+                        .background(Capsule().fill(Pulse.energy.opacity(0.14)))
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+
             legend
 
             if mode == .recovery { forecastSlider }
@@ -363,6 +377,7 @@ struct HomeBodyHero: View {
             if let footer { footer }
         }
         .sheet(item: $addToSession) { s in SessionEditView(session: s) }
+        .sheet(isPresented: $showBodyWizard) { BodyPictureWizard() }
         .padding(16)
         .background(heroBackground)
         .sheet(item: $picked) { r in HomeMuscleSheet(region: r, sets: weekSets[r] ?? 0, recovery: recovery(r),

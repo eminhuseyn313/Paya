@@ -118,14 +118,21 @@ struct WeeklyBodyMapCard: View {
 
     @ViewBuilder
     private func warningOverlay(isFront: Bool) -> some View {
-        let positions: [(BodyRegion, CGPoint)] = isFront
-            ? [(.frontDelts, CGPoint(x: 48, y: 56)), (.frontDelts, CGPoint(x: 112, y: 56))]
-            : [(.rearDelts, CGPoint(x: 48, y: 56)), (.rearDelts, CGPoint(x: 112, y: 56)),
-               (.glutes, CGPoint(x: 80, y: 148)), (.hamstrings, CGPoint(x: 62, y: 190)), (.hamstrings, CGPoint(x: 98, y: 190))]
+        // The map shows the person's own picture when they have one (564 x 1008 space), else the artwork (160 x 340).
+        let own = BodyArt.ownAvailable
+        let positions: [(BodyRegion, CGPoint)] = own
+            ? (isFront
+                ? [(.frontDelts, CGPoint(x: 160, y: 262)), (.frontDelts, CGPoint(x: 404, y: 262))]
+                : [(.rearDelts, CGPoint(x: 168, y: 262)), (.rearDelts, CGPoint(x: 396, y: 262)),
+                   (.glutes, CGPoint(x: 282, y: 505)), (.hamstrings, CGPoint(x: 240, y: 630)), (.hamstrings, CGPoint(x: 324, y: 630))])
+            : (isFront
+                ? [(.frontDelts, CGPoint(x: 48, y: 56)), (.frontDelts, CGPoint(x: 112, y: 56))]
+                : [(.rearDelts, CGPoint(x: 48, y: 56)), (.rearDelts, CGPoint(x: 112, y: 56)),
+                   (.glutes, CGPoint(x: 80, y: 148)), (.hamstrings, CGPoint(x: 62, y: 190)), (.hamstrings, CGPoint(x: 98, y: 190))])
 
         GeometryReader { geo in
-            let sx = geo.size.width / 160
-            let sy = geo.size.height / 340
+            let sx = geo.size.width / (own ? BodyArt.ownSize.width : 160)
+            let sy = geo.size.height / (own ? BodyArt.ownSize.height : 340)
             ForEach(Array(positions.enumerated()), id: \.offset) { _, pair in
                 if flaggedRegions.contains(pair.0) {
                     Circle()

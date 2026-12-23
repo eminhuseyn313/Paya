@@ -7,10 +7,13 @@ import UIKit
 
 struct BodyHeatmapCard: View {
     let session: TrainingSession
+    @State private var showBodyWizard = false
 
     var body: some View {
         let sets = MuscleWork.sets(for: session)
         let regionColors = MuscleWork.colors(sets)
+        // The own picture is wider (564:1008 vs 160:340): a little shorter so both still fit the card.
+        let figureH: CGFloat = BodyArt.ownAvailable ? 260 : 300
 
         if !sets.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
@@ -24,6 +27,18 @@ struct BodyHeatmapCard: View {
                         explanation: "Each finished set counts 1 for the main muscles of the movement and half for helper muscles. Colours compare muscles within this session. It is a guide based on typical movement patterns, not a measurement."
                     )
                     Spacer()
+                    if !BodyArt.ownAvailable {
+                        // No own body picture yet: one small way in to the wizard.
+                        Button { showBodyWizard = true } label: {
+                            Image(systemName: "person.crop.square")
+                                .font(.pulse(size: 15, weight: .semibold))
+                                .foregroundColor(Pulse.textSecondary)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(BodyPictureText.addOwn)
+                    }
                 }
 
                 // Figures are sized to fit the card (2 x 160pt + gap overflowed 390pt
@@ -31,11 +46,11 @@ struct BodyHeatmapCard: View {
                 HStack(spacing: 20) {
                     Spacer(minLength: 0)
                     VStack(spacing: 4) {
-                        BodyFigureView(isFront: true, regionColors: regionColors, fillOpacity: 0.6, height: 300)
+                        BodyFigureView(isFront: true, regionColors: regionColors, fillOpacity: 0.6, height: figureH, art: .own)
                         Text("Front view").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }
                     VStack(spacing: 4) {
-                        BodyFigureView(isFront: false, regionColors: regionColors, fillOpacity: 0.6, height: 300)
+                        BodyFigureView(isFront: false, regionColors: regionColors, fillOpacity: 0.6, height: figureH, art: .own)
                         Text("Back view").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }
                     Spacer(minLength: 0)
@@ -56,6 +71,7 @@ struct BodyHeatmapCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .payaCard(padding: 14)
+            .sheet(isPresented: $showBodyWizard) { BodyPictureWizard() }
         }
     }
 }
@@ -76,39 +92,41 @@ extension BodyHeatmapCard {
 struct AnimatedBodyFigure: View {
     let isFront: Bool
     let regionColors: [BodyRegion: Color]
+    var height: CGFloat = 340
+    /// `.own` = the person's own picture when they have one (glow strength breathes instead of opacity).
+    var art: BodyArt = .standard
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if reduceMotion || regionColors.isEmpty {
-            BodyFigureView(isFront: isFront, regionColors: regionColors, fillOpacity: 0.55)
+            BodyFigureView(isFront: isFront, regionColors: regionColors, fillOpacity: 0.55, height: height, art: art)
         } else {
             TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
                 let t = timeline.date.timeIntervalSinceReferenceDate
                 let glow = 0.48 + 0.22 * sin(t * 2.6)
-                BodyFigureView(isFront: isFront, regionColors: regionColors, fillOpacity: glow)
+                // Own picture ignores fillOpacity: the same breath goes into each muscle's glow level.
+                let level = 0.55 + 0.45 * (glow - 0.26) / 0.44
+                let levels = Dictionary(uniqueKeysWithValues: regionColors.keys.map { ($0, level) })
+                BodyFigureView(isFront: isFront, regionColors: regionColors, fillOpacity: glow, height: height,
+                               art: art, regionLevels: levels)
             }
         }
     }
 }
 
 /// Which picture sits under the muscle glow.
-/// `.standard` is the app's anatomy artwork. `.own` is Emin's own front and back render
-/// (asset sets `emin-front-cut` / `emin-back-cut`, 564 x 1008); used on Home (H3).
-/// If those images are not in the app, `.own` quietly falls back to `.standard`.
+/// `.standard` is the app's anatomy artwork. `.own` is the person's OWN front and back picture
+/// (made in BodyPictureWizard, saved by BodyPictureStore, 564 x 1008, only on this phone).
+/// Nobody sees anybody else's picture. With no own picture, `.own` quietly falls back to `.standard`.
 enum BodyArt {
     case standard
     case own
 
     static let ownSize = CGSize(width: 564, height: 1008)
 
-    /// Checked once per launch.
-    static let ownAvailable: Bool = {
-        #if canImport(UIKit)
-        return UIImage(named: "emin-front-cut") != nil && UIImage(named: "emin-back-cut") != nil
-        #else
-        return false
-        #endif
-    }()
+    /// The active profile has its own front and back picture. Read through the observable store,
+    /// so a view that asks redraws when the picture is saved or deleted.
+    static var ownAvailable: Bool { BodyPictureStore.hasOwn }
 }
 
 struct BodyFigureView: View {
@@ -122,20 +140,27 @@ struct BodyFigureView: View {
     var height: CGFloat = 340
     /// When set, tapping a muscle on the figure reports which region was tapped.
     var onTapRegion: ((BodyRegion) -> Void)? = nil
-    /// Picture under the glow. Only Home asks for `.own`; every other screen keeps the standard artwork.
+    /// Picture under the glow. `.own` = the person's own picture when they have one, else the standard artwork.
     var art: BodyArt = .standard
+    /// `.own` only: draw this picture instead of the saved one (the wizard's preview before saving).
+    var ownImage: UIImage? = nil
     /// Own render only: muscles drawn softer (the prototype's "az" level).
     var weakRegions: Set<BodyRegion> = []
     /// Own render only: 0...1 per muscle, how strong its glow is (load or fatigue). Missing = full.
     var regionLevels: [BodyRegion: Double] = [:]
     private var h: CGFloat { height }
-    private var useOwn: Bool { art == .own && BodyArt.ownAvailable }
+    /// The own picture to draw for this side, or nil (then the standard artwork shows).
+    private var ownPicture: UIImage? {
+        guard art == .own else { return nil }
+        return ownImage ?? BodyPictureStore.image(front: isFront)
+    }
+    private var useOwn: Bool { ownPicture != nil }
     private var w: CGFloat { useOwn ? height * BodyArt.ownSize.width / BodyArt.ownSize.height : height * 160.0 / 340.0 }
 
     var body: some View {
         ZStack {
-          if useOwn {
-            ownLayers
+          if let own = ownPicture {
+            ownLayers(own)
           } else {
             // Fokus: with muscles lit, the rest of the body is grey and dimmed.
             Image(isFront ? "anatomy_front" : "anatomy_back")
@@ -217,16 +242,15 @@ struct BodyFigureView: View {
     /// fine fibre lines, a light core, an inner shadow at the edge (depth), a dark separation
     /// groove and a thin coloured edge. Muscles under the shorts stay soft, like before.
     /// `regionLevels` (0...1) sets how strong each muscle glows (load / fatigue).
-    private var ownLayers: some View {
-        let name = isFront ? "emin-front-cut" : "emin-back-cut"
+    private func ownLayers(_ picture: UIImage) -> some View {
         let lit = ownShapes.filter { regionColors[$0.region] != nil }
         return ZStack {
-            Image(name)
+            Image(uiImage: picture)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .grayscale(1)
                 .colorMultiply(Color(red: 0.674, green: 0.689, blue: 0.731))
-            Image(name)
+            Image(uiImage: picture)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .mask(

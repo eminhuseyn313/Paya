@@ -39,7 +39,8 @@ struct BodyExerciseBrowser: View {
                                onTapRegion: { r in
                                    region = r
                                    Haptics.select()
-                               })
+                               },
+                               art: .own)
 
                 Text(region.map { Tr.f("%@ exercises", Tr.t($0.displayName)) } ?? Tr.t("Tap a muscle"))
                     .font(.system(size: 17, weight: .semibold))
