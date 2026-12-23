@@ -98,6 +98,8 @@ struct TodayWhySheet: View {
 
     private var whyBody: some View {
         VStack(alignment: .leading, spacing: 14) {
+            SheetHeroRing(progress: Double(appState.todayState.score) / 100, tint: tint,
+                          big: "\(appState.todayState.score)", word: appState.todayState.scoreWord)
             Text(Tr.f("Readiness %lld · %@", appState.todayState.score, appState.todayState.scoreWord)).font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
             Text(verbatim: call.sentence).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
             VStack(spacing: 0) {

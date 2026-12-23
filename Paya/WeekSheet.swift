@@ -9,11 +9,42 @@ struct WeekSheet: View {
     @State private var week = DayTotals.Week()
     @State private var showRecap = false
     @State private var detail: WeekDetail?
+    @State private var gym: [TrainingSession] = []
+    @State private var showLast = false
 
     private var headline: String {
         if week.plannedWorkouts > 0 && week.workouts >= week.plannedWorkouts { return Tr.t("A strong training week") }
         if week.workouts == 0 { return Tr.t("A quiet week so far") }
         return Tr.t("The week is on its way")
+    }
+
+    private var goalDays: Int { max(1, week.plannedWorkouts) }
+    private var thisWeekDays: Int { GymWeek.dayCount(gym) }
+    private var streakWeeks: Int { GymWeek.streak(gym, planned: goalDays) }
+    private var lastWeekDays: Int {
+        let cal = Calendar.current
+        let ref = cal.date(byAdding: .day, value: -7, to: .now) ?? .now
+        return GymWeek.dayCount(gym, weekOf: ref)
+    }
+
+    private var weekTiles: [SheetTile] {
+        if showLast {
+            return [SheetTile(label: Tr.t("Workouts"), value: "\(lastWeekDays)", sub: Tr.t("last week"), tint: Pulse.energy),
+                    SheetTile(label: Tr.t("Volume"), value: tons(week.lastWeekVolumeKg), sub: Tr.t("last week"), tint: Pulse.energy)]
+        }
+        let last = gym.filter(GymWeek.isGym).map(\.date).max()
+        let lastText = last.map { $0.formatted(.dateTime.day().month(.abbreviated)) } ?? "–"
+        return [SheetTile(label: Tr.t("Last workout"), value: lastText, sub: Tr.t("Gym"), tint: Pulse.energy),
+                SheetTile(label: Tr.t("Goal"), value: Tr.f("%lld workouts", goalDays), sub: Tr.t("per week"), tint: Pulse.energy)]
+    }
+
+    private var dayBars: [Double?] {
+        let cal = Calendar.current
+        let offset = showLast ? -7 : 0
+        return SheetDays.last7().dates.map { d in
+            let day = cal.date(byAdding: .day, value: offset, to: d) ?? d
+            return gym.contains { cal.isDate($0.date, inSameDayAs: day) } ? 1.0 : nil
+        }
     }
 
     private func tons(_ kg: Double) -> String {
@@ -44,8 +75,22 @@ struct WeekSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Pulse.homeGap) {
-                    Text(verbatim: Tr.t("THIS WEEK")).font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
                     Text(verbatim: headline).font(.pulse(size: 24, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+
+                    // Hero: gym days this week vs the goal, one number, one word.
+                    SheetHeroRing(progress: Double(thisWeekDays) / Double(max(1, goalDays)), tint: Pulse.energy,
+                                  big: "\(thisWeekDays)/\(goalDays)",
+                                  word: streakWeeks > 0 ? Tr.f("%lld weeks in a row", streakWeeks) : Tr.t("workouts this week"))
+
+                    Picker("", selection: $showLast) {
+                        Text(Tr.t("This week")).tag(false)
+                        Text(Tr.t("Last week")).tag(true)
+                    }
+                    .pickerStyle(.segmented).frame(minHeight: 44)
+
+                    SheetTiles(tiles: weekTiles)
+                    SheetDayBars(values: dayBars, labels: SheetDays.last7().labels, tint: Pulse.energy,
+                                 caption: showLast ? Tr.t("Last 7 days before this week") : Tr.t("Last 7 days · gym"), maxValue: 1.3)
 
                     VStack(spacing: 0) {
                         PStatusRow(icon: "dumbbell.fill", tint: Pulse.energy,
@@ -105,6 +150,9 @@ struct WeekSheet: View {
             }
         }
         .task {
+            let pid = ActiveProfile.id
+            gym = ((try? modelContext.fetch(FetchDescriptor<TrainingSession>(
+                predicate: #Predicate { $0.profileId == pid && $0.isCompleted == true }))) ?? []).filter(GymWeek.isGym)
             week = DayTotals.week(context: modelContext,
                                   proteinTarget: appState.profile.proteinTargetG,
                                   plannedPerWeek: max(1, TrainingDayStore.all(context: modelContext).count))

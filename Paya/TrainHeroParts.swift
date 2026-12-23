@@ -117,16 +117,12 @@ struct TrainWhySheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    HStack(spacing: 14) {
-                        TrainScoreRing(score: state.score, size: 64)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(verbatim: state.call.word)
-                                .font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
-                            Text(verbatim: state.scoreWord)
-                                .font(.pulse(size: 14, weight: .semibold))
-                                .foregroundColor(Pulse.scoreTint(.recovery, Double(state.score)))
-                        }
-                    }
+                    SheetHeroRing(progress: Double(state.score) / 100,
+                                  tint: Pulse.scoreTint(.recovery, Double(state.score)),
+                                  big: "\(state.score)", word: state.scoreWord)
+                    Text(verbatim: state.call.word)
+                        .font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                        .frame(maxWidth: .infinity, alignment: .center)
                     Text(verbatim: state.call.sentence)
                         .font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)

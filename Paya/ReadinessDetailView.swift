@@ -71,31 +71,16 @@ struct ReadinessDetailView: View {
     // MARK: - Score Header
 
     private var scoreHeader: some View {
-        HStack(spacing: 14) {
-            ZStack {
-                Circle()
-                    .stroke(color.opacity(0.15), lineWidth: 10)
-                    .frame(width: 72, height: 72)
-                Circle()
-                    .trim(from: 0, to: Double(shownScore) / 100.0)
-                    .stroke(color, style: StrokeStyle(lineWidth: 10, lineCap: .round))
-                    .frame(width: 72, height: 72)
-                    .rotationEffect(.degrees(-90))
-                HeroNumberText(value: "\(shownScore)", size: 28, color: Pulse.textPrimary)
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
-                    Image(systemName: recoveryState.icon)
-                    Text(verbatim: today.scoreWord)
-                }
-                .font(.pulse(size: 20, weight: .bold))
-                .foregroundColor(recoveryState.textColor)
+        VStack(spacing: 12) {
+            SheetHeroRing(progress: Double(shownScore) / 100.0, tint: color, big: "\(shownScore)", word: today.scoreWord)
+            VStack(alignment: .center, spacing: 4) {
                 Text(verbatim: Tr.f("Recovery input %lld · built from the five things below", report.score))
-                    .font(.pulse(.caption))
+                    .font(.pulse(size: 14))
                     .foregroundColor(Pulse.textSecondary)
+                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer()
+            .frame(maxWidth: .infinity)
         }
         .payaCard(padding: 16)
     }
