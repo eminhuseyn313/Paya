@@ -74,6 +74,45 @@ struct CheckupAnalysis {
         return a
     }
 
+    // MARK: Trends for the Check-up charts (G2 A, 23 Dec)
+
+    /// Rolling week (0 = oldest … 3 = last 7 days) a date falls in, or nil when older than 28 days.
+    private static func weekSlot(_ date: Date, now: Date) -> Int? {
+        let cal = Calendar.current
+        let ago = cal.dateComponents([.day], from: cal.startOfDay(for: date), to: cal.startOfDay(for: now)).day ?? 0
+        let w = ago / 7
+        guard ago >= 0, w < 4 else { return nil }
+        return 3 - w
+    }
+
+    /// Training days in each of the last 4 rolling weeks, oldest first (last = the last 7 days).
+    /// Same workouts as `recent` (logged sets), so it agrees with the "per week" number.
+    func weeklyDays(now: Date = .now) -> [Int] {
+        let cal = Calendar.current
+        var days: [Set<Date>] = Array(repeating: [], count: 4)
+        for s in recent {
+            guard let w = Self.weekSlot(s.date, now: now) else { continue }
+            days[w].insert(cal.startOfDay(for: s.date))
+        }
+        return days.map(\.count)
+    }
+
+    /// Top working weight (kg) of one lift in each of the last 4 rolling weeks, oldest first.
+    /// nil = the lift was not done that week.
+    func weeklyTopKg(_ exerciseName: String, now: Date = .now) -> [Double?] {
+        let key = TrainViewModel.normalizeExerciseName(exerciseName)
+        var out: [Double?] = Array(repeating: nil, count: 4)
+        for s in recent {
+            guard let w = Self.weekSlot(s.date, now: now) else { continue }
+            for log in s.exercises where TrainViewModel.normalizeExerciseName(log.exerciseName) == key {
+                let kg = log.sets.filter { $0.isCompleted && !$0.isWarmUp }.map(\.weightKg).max() ?? 0
+                guard kg > 0 else { continue }
+                out[w] = Swift.max(out[w] ?? 0, kg)
+            }
+        }
+        return out
+    }
+
     /// Last 28 days, completed, this profile, with at least one done set. Newest first.
     static func recentLogged(context: ModelContext, now: Date = .now) -> [TrainingSession] {
         let pid = ActiveProfile.id

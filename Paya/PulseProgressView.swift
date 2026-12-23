@@ -512,11 +512,12 @@ struct PulseProgressView: View {
             // Mock: the workout-type list with a check on the chosen one (filters the İcmal charts);
             // every old card kept below.
             NutritionCardSheet(title: Tr.t("How you train")) {
-                ProgressTypePickerList(filter: $typeFilter, days: programDays, sessions: viewModel.allSessions)
+                // G1 B: the type list as a chip row; Nə vaxt məşq edirsən follows the chosen type.
+                ProgressTypePickerList(filter: $typeFilter, days: programDays, sessions: viewModel.allSessions, chips: true)
                 TrainingTimeAnalysisCard()
                 ExercisePreferenceCard()
                 TrainingSplitCard(sessions: viewModel.allSessions)
-                TrainingFrequencyCard()
+                TrainingFrequencyCard(sessions: typedSessions)
             }
         case .when:
             // Mock: the same card, then Ən çox gün and Pik vaxt; the old "best training time" card kept below.
