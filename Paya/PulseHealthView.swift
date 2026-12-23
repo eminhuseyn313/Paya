@@ -652,6 +652,20 @@ struct PulseHealthView: View {
                 .font(.pulse(size: 14, weight: .semibold))
                 .foregroundColor(allUsual ? Pulse.positive : Pulse.warning)
 
+            // The numbers always show, even when everything is usual (no empty tiles).
+            HStack(spacing: 10) {
+                ForEach([(Tr.t("Heart"), vm.applHealthRestingHR.map { "\($0) " + Tr.t("bpm") }),
+                         (Tr.t("Breathing"), vm.applHealthRespiratoryRate.map { String(format: "%.0f ", $0) + Tr.t("/min") }),
+                         (Tr.t("Oxygen"), vm.applHealthBloodOxygen.map { String(format: "%.0f%%", $0) })], id: \.0) { item in
+                    VStack(spacing: 2) {
+                        Text(verbatim: item.1 ?? "–").font(.pulse(size: 17, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                        Text(verbatim: item.0).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .pulseSurface(padding: 6)
+                }
+            }
+
             if !allUsual || liveBPM != nil || !vm.healthKitAuthorized {
             LazyVGrid(columns: tileColumns, spacing: 12) {
                 if let bpm = liveBPM {

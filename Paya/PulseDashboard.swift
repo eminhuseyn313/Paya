@@ -1244,8 +1244,10 @@ extension PulseDashboardView {
 
     /// Workouts done in total → Mərhələ (milestones 10 / 25 / 50 / 75 / 100 / 150, Mənim yolum).
     private var stageNumber: Int {
-        let total = viewModel.allCompletedSessions.filter(GymWeek.isGym).count
-        return [10, 25, 50, 75, 100, 150].filter { total >= $0 }.count
+        // Same count and same steps as Mənim yolum (gym days, JourneyEngine.sessionSteps).
+        let cal = Calendar.current
+        let total = Set(viewModel.allCompletedSessions.filter(GymWeek.isGym).map { cal.startOfDay(for: $0.date) }).count
+        return JourneyEngine.sessionSteps.filter { total >= $0 }.count
     }
 
     /// Hero row: Hazırlıq ring (→ Niyə), week streak (→ Bu həftə), Mərhələ (→ Mən / Mənim yolum).
@@ -1335,7 +1337,7 @@ extension PulseDashboardView {
         let flare = viewModel.flareForecast?.level ?? viewModel.flareAssessment?.level
         return LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
             tile(Tr.t("Weight"), w.map { Tr.f("%@ kg", String(format: "%.1f", $0)) } ?? "–", wSub, Pulse.textPrimary) { showWeightEntry = true }
-            tile(Tr.t("Record"), recordValue(record), record.map { $0.components(separatedBy: ":").first ?? $0 },
+            tile(Tr.t("Record"), recordValue(record), record.map { ($0.components(separatedBy: ":").first ?? $0) + (adaptiveProfile.level == .advanced ? " · " + Tr.t("est. max") : "") },
                  Color(hex: "F5B544")) { selectedTab = 4 }
             tile(Tr.t("Flare"), flare.map { l in viewModel.flareAssessment.map { "\(l.displayName) · \($0.score)" } ?? l.displayName } ?? "–", nil,
                  flare == .high || flare == .elevated ? Pulse.critical : Pulse.textPrimary) { showFlareRiskDetail = true }

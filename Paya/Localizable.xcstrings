@@ -113888,6 +113888,72 @@
           }
         }
       }
+    },
+    "1000–2000 IU daily (general). Your program lists 5,000 IU: confirm the dose with your doctor" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gündə 1000–2000 IU (ümumi). Proqramında 5 000 IU yazılıb: dozanı həkimlə dəqiqləşdir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günde 1000–2000 IU (genel). Programında 5.000 IU yazıyor: dozu doktorla netleştir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1000–2000 МЕ в день (общая). В программе 5 000 МЕ: уточни дозу у врача"
+          }
+        }
+      }
+    },
+    "Food logged on %lld days" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qida %lld gün qeyd olunub"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yemek %lld gün kaydedildi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Еда записана за %lld дн."
+          }
+        }
+      }
+    },
+    "est. max" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "təxmini max"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tahmini max"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "расчётный макс."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

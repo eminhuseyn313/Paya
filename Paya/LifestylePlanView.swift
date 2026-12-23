@@ -370,7 +370,7 @@ struct LifestylePlanView: View {
         supps.append(SupplementRec(
             name: Tr.t("Vitamin D3"),
             emoji: "☀️",
-            dosage: Tr.t("1000–2000 IU daily"),
+            dosage: Tr.t("1000–2000 IU daily (general). Your program lists 5,000 IU: confirm the dose with your doctor"),
             evidence: Tr.t("Widespread deficiency; supports immune & bone health (Holick 2007)")
         ))
 

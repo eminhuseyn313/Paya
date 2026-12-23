@@ -18,6 +18,12 @@ struct WeekSheet: View {
         return Tr.t("The week is on its way")
     }
 
+    /// Days of this week that have started (Monday = 1). The denominator people expect.
+    private var daysSoFar: Int {
+        let cal = Calendar.current
+        let start = cal.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now
+        return max(1, (cal.dateComponents([.day], from: start, to: cal.startOfDay(for: .now)).day ?? 0) + 1)
+    }
     private var goalDays: Int { max(1, week.plannedWorkouts) }
     private var thisWeekDays: Int { GymWeek.dayCount(gym) }
     private var streakWeeks: Int { GymWeek.streak(gym, planned: goalDays) }
@@ -102,8 +108,8 @@ struct WeekSheet: View {
                                    action: { detail = .workouts })
                         Divider().overlay(Color.white.opacity(0.06))
                         PStatusRow(icon: "fork.knife", tint: Pulse.nutrition,
-                                   title: Tr.f("Protein goal on %lld of %lld days", week.proteinDays, week.loggedFoodDays),
-                                   sub: Tr.t("Days with food logged"),
+                                   title: Tr.f("Protein goal on %lld of %lld days", week.proteinDays, daysSoFar),
+                                   sub: Tr.f("Food logged on %lld days", week.loggedFoodDays),
                                    action: { detail = .protein })
                         Divider().overlay(Color.white.opacity(0.06))
                         PStatusRow(icon: "moon.stars.fill", tint: Pulse.recovery,
