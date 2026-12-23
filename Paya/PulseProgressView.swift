@@ -329,6 +329,7 @@ struct PulseProgressView: View {
             weekGoalCard
         }
         HabitGridCard(sessions: viewModel.allSessions)
+        TrainingAgeCard(sessions: viewModel.allSessions)   // backlog wave 3 · 3B
         WeeklyVolumeBarsCard(sessions: typedSessions) { c3Sheet = .volume }
         HStack(spacing: 8) {
             ProgressC3Tile(title: Tr.t("Weight"),
@@ -1099,6 +1100,7 @@ struct PulseProgressView: View {
     private var loadPane: some View {
         // Yük (C3): his render front + back, lit by this week's sets, with set-count chips.
         WeekBodyLoadCard(sessions: viewModel.allSessions)
+        FatigueWeeksCard(sessions: viewModel.allSessions)   // backlog wave 3 · 4A
         paneHeader("Training load", "Are you doing enough, and not too much?")
         rangePicker
         let ss = rangeSessions

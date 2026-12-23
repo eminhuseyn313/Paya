@@ -572,11 +572,11 @@ struct PulseTrainView: View {
                 }
             }
             .sheet(isPresented: $showTools) {
-                TrainToolsSheet(sessionActive: vm?.isSessionActive == true, hasUndoTidy: TidyDaysStore.hasBackup) { tool in
+                TrainToolsSheet(sessionActive: vm?.isSessionActive == true, hasUndoTidy: TidyDaysStore.hasBackup, onPick: { tool in
                     showTools = false
                     // Let the sheet finish closing before the next one opens.
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { openTool(tool) }
-                }
+                }, todayPlan: vm?.effectiveExercises ?? [])   // backlog wave 3: Train together tools
                 .presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $showTrainingCoach) {

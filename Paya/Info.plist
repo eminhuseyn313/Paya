@@ -28,6 +28,15 @@
 	<string>Paya uses your microphone only while you dictate a food description, so you can log by voice instead of typing. If you use AI food logging, the short recording is sent to Google Gemini to turn it into text.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Paya uses Apple's speech recognition to turn your spoken words into text. For AI nutrition estimates, that text is sent to Google Gemini.</string>
+	<!-- Backlog wave 3 (2B shared timer): finds a training partner's phone nearby over
+	     Wi-Fi or Bluetooth (MultipeerConnectivity). Nothing goes over the internet. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Paya finds your training partner's phone nearby so you can share one rest timer. Nothing is sent over the internet.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_paya-duo._tcp</string>
+		<string>_paya-duo._udp</string>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>bluetooth-central</string>

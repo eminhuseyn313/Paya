@@ -1,0 +1,120 @@
+import SwiftUI
+
+// MARK: - Backlog wave 3 · 3B: training age as a timeline
+//
+// "Training age" = how long you've really trained, counted in consistent weeks (weeks with
+// at least one gym workout), not calendar time since your first session. A line from
+// Start to 2 years with milestones at 3, 6, 12 and 24 months, your picture at today's
+// spot, and one line on what strength gain is normal at this age.
+
+struct TrainingAge {
+    let weeks: Int
+    var months: Int { Int((Double(weeks) / 4.345).rounded(.down)) }
+
+    static func from(_ sessions: [TrainingSession]) -> TrainingAge {
+        let weeks = Set(sessions.filter(GymWeek.isGym).map { GymWeek.start(of: $0.date) })
+        return TrainingAge(weeks: weeks.count)
+    }
+
+    /// Usual monthly strength gain for a lifter at this training age (rule of thumb).
+    var expectedGain: String {
+        switch months {
+        case ..<6: return "+3–5%"
+        case ..<12: return "+2–3%"
+        case ..<24: return "+1–2%"
+        default: return "+0,5–1%"
+        }
+    }
+
+    var level: String {
+        switch months {
+        case ..<6: return W3.t("New")
+        case ..<24: return W3.t("Intermediate")
+        default: return W3.t("Experienced")
+        }
+    }
+}
+
+struct TrainingAgeCard: View {
+    let sessions: [TrainingSession]
+    @Environment(\.modelContext) private var modelContext
+    @State private var picture: UIImage?
+
+    private struct Milestone: Identifiable { let months: Int; let key: String; var id: Int { months } }
+    private let milestones = [Milestone(months: 0, key: "Start"), Milestone(months: 3, key: "3 mo"), Milestone(months: 6, key: "6 mo"),
+                              Milestone(months: 12, key: "1 yr"), Milestone(months: 24, key: "2 yr")]
+
+    var body: some View {
+        let age = TrainingAge.from(sessions)
+        let pos = min(1, Double(age.months) / 24)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(W3.t("Training age").uppercased())
+                    .font(.pulse(size: 13, weight: .semibold))
+                    .foregroundColor(Pulse.textSecondary)
+                Spacer()
+                Text(verbatim: W3.f("%lld mo", age.months))
+                    .font(.pulse(size: 22, weight: .bold))
+                    .monospacedDigit()
+                    .foregroundColor(Pulse.textPrimary)
+            }
+            GeometryReader { g in
+                let w = g.size.width
+                ZStack(alignment: .topLeading) {
+                    Capsule().fill(Pulse.textTertiary.opacity(0.25)).frame(height: 6).offset(y: 34)
+                    Capsule().fill(Pulse.positive).frame(width: max(6, w * pos), height: 6).offset(y: 34)
+                    ForEach(milestones) { m in
+                        let x = w * Double(m.months) / 24
+                        VStack(spacing: 6) {
+                            Circle()
+                                .fill(age.months >= m.months ? Pulse.positive : Pulse.textTertiary.opacity(0.4))
+                                .frame(width: 16, height: 16)
+                            Text(verbatim: W3.t(m.key))
+                                .font(.pulse(size: 13))
+                                .foregroundColor(Pulse.textSecondary)
+                                .fixedSize()
+                        }
+                        .frame(width: 60)
+                        .offset(x: min(max(x - 30, m.months == 0 ? -22 : -30), w - 38), y: 29)
+                    }
+                    face
+                        .offset(x: min(max(0, w * pos - 14), w - 28), y: 0)
+                }
+            }
+            .frame(height: 76)
+            .padding(.horizontal, 8)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: W3.f("%lld mo", age.months) + ", " + age.level))
+
+            HStack(spacing: 10) {
+                Text(verbatim: age.expectedGain)
+                    .font(.pulse(size: 17, weight: .bold))
+                    .foregroundColor(Pulse.positive)
+                Text(W3.t("strength gain a month is normal at this age"))
+                    .font(.pulse(size: 13))
+                    .foregroundColor(Pulse.textSecondary)
+                    .lineLimit(2)
+            }
+        }
+        .pulseSurface(radius: 24, padding: 16)
+        .task { picture = myCrewPicture(modelContext) }   // latest front progress photo, else his render
+    }
+
+    private var face: some View {
+        Group {
+            if let img = picture {
+                Image(uiImage: img)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 28, height: 28, alignment: .top)
+                    .clipShape(Circle())
+            } else {
+                Image(systemName: "person.crop.circle.fill")
+                    .font(.pulse(size: 26, weight: .regular))
+                    .foregroundColor(Pulse.energy)
+            }
+        }
+        .overlay(Circle().stroke(Pulse.positive, lineWidth: 2))
+        .frame(width: 28, height: 28)
+    }
+}
