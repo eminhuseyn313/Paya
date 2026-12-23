@@ -38,7 +38,7 @@ private func noopClock(_ minutes: Int) -> String {
 private func ensureHistory() async -> [DailySummary] {
     let store = BiometricStore.shared
     if store.history.count < 20 { await store.loadHistory(daysBack: 35) }
-    return store.history
+    return WhoopHistoryStore.fill(store.history)
 }
 
 // MARK: - D3 Illness early-warning (Home banner)
