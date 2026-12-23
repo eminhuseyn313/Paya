@@ -70,6 +70,10 @@ private struct LockScreenSetControls: ViewModifier {
                 vm?.skipRestFromActivity()
             }
             .onAppear { LockScreenLanguage.share() }
+            // Language changed in Settings while a workout runs: the next lock screen update uses it.
+            .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in
+                LockScreenLanguage.share()
+            }
     }
 }
 
@@ -84,6 +88,8 @@ extension View {
 enum LockScreenLanguage {
     static func share() {
         let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
-        UserDefaults(suiteName: "group.Paya.Paya.shared")?.set(lang, forKey: "paya_language")
+        guard let shared = UserDefaults(suiteName: "group.Paya.Paya.shared"),
+              shared.string(forKey: "paya_language") != lang else { return }   // write only on change (no notification loop)
+        shared.set(lang, forKey: "paya_language")
     }
 }

@@ -15,7 +15,11 @@ struct PayaSessionLiveActivityV2: Widget {
         ActivityConfiguration(for: PayaSessionActivityAttributes.self) { context in
             LockSetView(attributes: context.attributes, state: context.state)
                 .padding(12)
+                // The card is always dark, so its words must be light in Light Mode too
+                // (without this, primary text turned black on the dark card).
+                .environment(\.colorScheme, .dark)
                 .activityBackgroundTint(Color.black.opacity(0.55))
+                .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             let tint = Color(hexV2: context.attributes.colorHex)
             return DynamicIsland {

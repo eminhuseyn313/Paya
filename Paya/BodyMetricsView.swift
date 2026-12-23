@@ -16,6 +16,16 @@ enum BW {
     static func t(_ key: String) -> String {
         Tr.bundle.localizedString(forKey: key, value: key, table: "BacklogWave1")
     }
+    /// `BW.f("%lld days left", n)`: translated format from this table, then arguments applied.
+    /// (Tr.f would look the already translated text up a second time in Localizable.)
+    static func f(_ key: String, _ args: CVarArg...) -> String {
+        String(format: t(key), locale: locale, arguments: args)
+    }
+    /// Dates and month names in the in-app language, not the phone's.
+    static var locale: Locale {
+        let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+        return lang == "system" ? Locale.autoupdatingCurrent : Locale(identifier: lang)
+    }
 }
 
 struct BodyMetricsView: View {
@@ -77,7 +87,7 @@ struct BodyMetricsView: View {
                 case .restingKcal: RestingKcalSheet(profile: appState.profile, weightKg: currentWeight)
                 }
             }
-            .sheet(isPresented: $showPhotos) { BodyTrackingView() }
+            .sheet(isPresented: $showPhotos, onDismiss: reload) { BodyTrackingView() }   // photos or measurements added there show here at once
             .task { reload() }
         }
     }
@@ -525,9 +535,9 @@ struct BodyPointTrendSheet: View {
                 .frame(height: 180)
                 if let first = series.first, let last = series.last, series.count > 1 {
                     HStack {
-                        Text("\(first.date.formatted(.dateTime.day().month(.abbreviated))): \(String(format: "%.1f", first.value))")
+                        Text(verbatim: "\(first.date.formatted(.dateTime.day().month(.abbreviated).locale(BW.locale))): \(String(format: "%.1f", first.value))")
                         Spacer()
-                        Text("\(last.date.formatted(.dateTime.day().month(.abbreviated))): \(String(format: "%.1f", last.value))")
+                        Text(verbatim: "\(last.date.formatted(.dateTime.day().month(.abbreviated).locale(BW.locale))): \(String(format: "%.1f", last.value))")
                     }
                     .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
                 }
