@@ -118,20 +118,22 @@ struct PulseNutritionView: View {
             }
             .presentationDetents([.medium, .large])
         }
-        .sheet(isPresented: $showKcalSheet) {
-            NutritionCardSheet(title: Tr.t("Calorie balance")) { CalorieDeficitCard() }
+        // Rows 14–15 sheets, rebuilt to the approved mock (NutritionE2Sheets.swift).
+        .sheet(isPresented: $showKcalSheet, onDismiss: loadE2Stats) {
+            NutritionCardSheet(title: Tr.t("Calorie balance")) { KcalBalanceSheet() }
+                .presentationDetents([.medium, .large])
         }
-        .sheet(isPresented: $showNutrientSheet) {
-            NutritionCardSheet(title: Tr.t("Nutrient balance")) {
-                NutrientDashboardCard()
-                MacroBalanceCard(log: vm.todaysLog)
-            }
+        .sheet(isPresented: $showNutrientSheet, onDismiss: loadE2Stats) {
+            NutritionCardSheet(title: Tr.t("Nutrient balance")) { NutrientBalanceSheet(log: vm.todaysLog) }
+                .presentationDetents([.medium, .large])
         }
-        .sheet(isPresented: $showWeekSheet) {
-            NutritionCardSheet(title: Tr.t("Week protein")) { NutritionWeekCard(vm: vm, modelContext: modelContext) }
+        .sheet(isPresented: $showWeekSheet, onDismiss: loadE2Stats) {
+            NutritionCardSheet(title: FoodSheetsL10n.t("This week protein")) { WeekProteinSheet(vm: vm, modelContext: modelContext) }
+                .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $showSupplementsSheet, onDismiss: loadE2Stats) {
-            NutritionCardSheet(title: Tr.t("Supplements")) { NutritionSupplementsCard() }
+            NutritionCardSheet(title: Tr.t("Supplements")) { SupplementsSheet() }
+                .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $showShareCards) {
             NutritionCardSheet(title: Tr.t("Share cards")) { ShareCardGallery() }
@@ -497,7 +499,7 @@ struct PulseNutritionView: View {
                             vm.logMealFromRecent(meal, context: modelContext)
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: meal.food)
+                                Text(verbatim: FoodLabel.display(meal.food))
                                     .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textPrimary)
                                     .lineLimit(1)
@@ -644,24 +646,21 @@ struct PulseNutritionView: View {
         // Three tiles: Kalori balansı · Qida balansı · Həftə zülal (each opens its existing card).
         HStack(spacing: 8) {
             let kcalLeft = Int(appState.todayCalorieTarget - (vm.todaysLog?.totalCalories ?? 0))
-            NutritionStatTile(title: Tr.t("Calorie balance"), value: kcalLeft >= 0 ? kcalLeft.formatted() : Tr.t("Over"),
-                              tint: Color(hex: "60A5FA")) { showKcalSheet = true }
+            NutritionStatTile(title: Tr.t("Calorie balance"), value: kcalLeft >= 0 ? FoodNum.int(kcalLeft) : Tr.t("Over"),
+                              tint: kcalLeft >= 0 ? Color(hex: "60A5FA") : Pulse.warning) { showKcalSheet = true }
             NutritionStatTile(title: Tr.t("Nutrient balance"),
                               value: nutrientLow.map { $0 == 0 ? Tr.t("Good") : Tr.f("%lld low", $0) } ?? "—",
                               tint: (nutrientLow ?? 0) == 0 ? Pulse.positive : Color(hex: "FBBF24")) { showNutrientSheet = true }
-            NutritionStatTile(title: Tr.t("Week protein"), value: weekProtein.map { "\($0) \(Tr.t("g"))" } ?? "—",
+            NutritionStatTile(title: Tr.t("Week protein"), value: weekProtein.map { "\($0) \(FoodNum.g)" } ?? "—",
                               tint: Pulse.textPrimary) { showWeekSheet = true }
         }
 
-        // Rows: Əlavə qidalar N / M · Pəhriz planı · Paylaşım kartları
-        VStack(spacing: 8) {
-            TrainLinkRow(icon: "pills.fill", tint: Color(hex: "A594F9"), title: Tr.t("Supplements"),
-                         value: supplementsLine.isEmpty ? nil : supplementsLine) { showSupplementsSheet = true }
-            if lifestyleProfile != nil {
-                TrainLinkRow(icon: "list.bullet", tint: Color(hex: "2DD4BF"), title: Tr.t("Diet plan")) { showLifestylePlan = true }
-            }
-            TrainLinkRow(icon: "square.and.arrow.up", tint: Pulse.textSecondary, title: Tr.t("Share cards")) { showShareCards = true }
-        }
+        // Rows: Əlavə qidalar N / M · Pəhriz planı · Paylaşım kartları (one card, as the mock)
+        NutritionE2RowsCard(supplementsLine: supplementsLine,
+                            showDietPlan: lifestyleProfile != nil,
+                            onSupplements: { showSupplementsSheet = true },
+                            onDietPlan: { showLifestylePlan = true },
+                            onShareCards: { showShareCards = true })
 
         PulseCollapsible(title: "Calories and nutrients", icon: "chart.pie.fill", color: Pulse.nutrition) {
             CalorieDeficitCard()

@@ -133,123 +133,25 @@ struct NutritionSupplementsCard: View {
         .onChange(of: appState.dataRefreshTrigger) { _, _ in reload() }
     }
 
-    // MARK: - Data
-
-    private func todaysLog(createIfMissing: Bool) -> HealthLog? {
-        let pid = ActiveProfile.id
-        let calendar = Calendar.current
-        let startOfDay = calendar.startOfDay(for: Date())
-
-        let descriptor = FetchDescriptor<HealthLog>(
-            predicate: #Predicate { $0.profileId == pid && $0.date >= startOfDay },
-            sortBy: [SortDescriptor(\.date, order: .reverse)]
-        )
-        if let existing = (try? modelContext.fetch(descriptor))?.first {
-            return existing
-        }
-        guard createIfMissing else { return nil }
-        let log = HealthLog()
-        log.profileId = pid
-        modelContext.insert(log)
-        try? modelContext.save()
-        return log
-    }
+    // MARK: - Data (shared with the Əlavə qidalar sheet: SupplementDayStore)
 
     private func reload() {
         UserSupplementStore.seedIfNeeded(goal: appState.profile.goal, context: modelContext)
         supplements = UserSupplementStore.active(context: modelContext)
-        takenToday = Set(todaysLog(createIfMissing: false)?.supplementsTaken ?? [])
+        takenToday = Set(SupplementDayStore.todaysLog(createIfMissing: false, context: modelContext)?.supplementsTaken ?? [])
         computeStreak()
     }
 
     private func toggle(_ name: String) {
-        guard let log = todaysLog(createIfMissing: true) else { return }
-        if takenToday.contains(name) {
-            takenToday.remove(name)
-            removeSupplementMeal(name: name)
-        } else {
-            takenToday.insert(name)
-            addSupplementMeal(name: name)
-            Haptics.light()
-        }
-        log.supplementsTaken = Array(takenToday)
-        try? modelContext.save()
+        let wasTaken = takenToday.contains(name)
+        takenToday = SupplementDayStore.toggle(name, taken: takenToday, context: modelContext)
+        if !wasTaken { Haptics.light() }
         computeStreak()
         appState.dataRefreshTrigger = UUID()
     }
 
-    private func addSupplementMeal(name: String) {
-        let pid = ActiveProfile.id
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        let nutDescriptor = FetchDescriptor<NutritionLog>(
-            predicate: #Predicate<NutritionLog> { $0.profileId == pid && $0.date >= today },
-            sortBy: [SortDescriptor(\.date, order: .reverse)]
-        )
-        guard let nutLog = (try? modelContext.fetch(nutDescriptor))?.first else { return }
-        let info = SupplementNutrition.lookup(name)
-        guard info.calories > 0 || info.protein > 0 || info.hasAnyMicro else { return }
-        let meal = MealLog(
-            name: "Supplement",
-            food: name,
-            protein: info.protein,
-            calories: info.calories,
-            ironMg: info.ironMg,
-            calciumMg: info.calciumMg,
-            magnesiumMg: info.magnesiumMg,
-            zincMg: info.zincMg,
-            vitaminDMcg: info.vitaminDMcg,
-            potassiumMg: info.potassiumMg,
-            vitaminCMg: info.vitaminCMg
-        )
-        modelContext.insert(meal)
-        meal.nutritionLog = nutLog
-        nutLog.meals.append(meal)
-        nutLog.recalculateTotals()
-        try? modelContext.save()
-    }
-
-    private func removeSupplementMeal(name: String) {
-        let pid = ActiveProfile.id
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        let nutDescriptor = FetchDescriptor<NutritionLog>(
-            predicate: #Predicate<NutritionLog> { $0.profileId == pid && $0.date >= today },
-            sortBy: [SortDescriptor(\.date, order: .reverse)]
-        )
-        guard let nutLog = (try? modelContext.fetch(nutDescriptor))?.first else { return }
-        if let meal = nutLog.meals.first(where: { $0.name == "Supplement" && $0.food == name }) {
-            nutLog.meals.removeAll { $0.id == meal.id }
-            modelContext.delete(meal)
-            nutLog.recalculateTotals()
-            try? modelContext.save()
-        }
-    }
-
     private func computeStreak() {
-        let pid = ActiveProfile.id
-        let calendar = Calendar.current
-        let monthAgo = calendar.date(byAdding: .day, value: -35, to: Date()) ?? Date()
-        let descriptor = FetchDescriptor<HealthLog>(
-            predicate: #Predicate { $0.profileId == pid && $0.date >= monthAgo },
-            sortBy: [SortDescriptor(\.date, order: .reverse)]
-        )
-        let logs = (try? modelContext.fetch(descriptor)) ?? []
-
-        var streak = 0
-        var cursor = calendar.startOfDay(for: Date())
-        // Today counts if any taken; otherwise start from yesterday
-        let logsByDay = Dictionary(grouping: logs) { calendar.startOfDay(for: $0.date) }
-        if (logsByDay[cursor]?.first?.supplementsTaken.isEmpty ?? true) {
-            cursor = calendar.date(byAdding: .day, value: -1, to: cursor) ?? cursor
-        }
-        while let dayLogs = logsByDay[cursor],
-              let log = dayLogs.first,
-              !log.supplementsTaken.isEmpty {
-            streak += 1
-            cursor = calendar.date(byAdding: .day, value: -1, to: cursor) ?? cursor
-        }
-        streakDays = streak
+        streakDays = SupplementDayStore.streak(context: modelContext)
     }
 }
 
