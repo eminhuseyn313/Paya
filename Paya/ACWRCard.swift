@@ -1,6 +1,5 @@
 import SwiftUI
 import SwiftData
-import Charts
 
 // MARK: - Acute:Chronic Workload Ratio (ACWR) Card
 // A transparent, science-backed alternative to Whoop's opaque $30/mo
@@ -20,10 +19,10 @@ import Charts
 //
 // This card shows:
 // 1. Current ACWR ratio with color-coded zone
-// 2. 8-week ACWR trend chart
-// 3. Breakdown: acute load, chronic load, ratio
-// 4. Transparent explanation of each component
-// 5. Actionable recommendation based on current zone
+// 2. 8 weekly ratio bars (current week highlighted, 0.8–1.3 band)
+// 3. Acute (7-day) / chronic (28-day avg) volumes in one line
+// 4. Short recommendation on the face; explanation, legend and
+//    full recommendation behind ⓘ
 
 struct ACWRCard: View {
 
@@ -63,11 +62,13 @@ struct ACWRCard: View {
                 .payaCard(padding: 14)
             } else {
                 VStack(alignment: .leading, spacing: 10) {
-                    HStack {
+                    // Header: title + ⓘ + zone badge
+                    HStack(spacing: 6) {
                         Image(systemName: "waveform.path.ecg")
                             .foregroundColor(zone.color)
                         Text("Training load")
                             .font(.pulse(size: 15, weight: .semibold))
+                        CardInfoButton(title: "Training load", explanation: infoText)
                         Spacer()
                         HStack(spacing: 4) {
                             Image(systemName: zone.icon)
@@ -87,9 +88,8 @@ struct ACWRCard: View {
                             .foregroundColor(Pulse.textTertiary)
                     }
 
-                    // Main ACWR display
-                    HStack(spacing: 16) {
-                        // Gauge
+                    // Ring (ratio) + 7-day / 28-day volumes in one line
+                    HStack(spacing: 14) {
                         ZStack {
                             Circle()
                                 .stroke(zone.color.opacity(0.15), lineWidth: 7)
@@ -108,102 +108,44 @@ struct ACWRCard: View {
                             }
                         }
 
-                        // Breakdown
-                        VStack(alignment: .leading, spacing: 6) {
-                            loadRow(
-                                label: Tr.t("Acute (7d)"),
-                                value: acuteLoad,
-                                icon: "bolt.fill",
-                                color: Pulse.nutrition
-                            )
-                            loadRow(
-                                label: Tr.t("Chronic (28d avg)"),
-                                value: chronicLoad,
-                                icon: "chart.line.uptrend.xyaxis",
-                                color: Pulse.hydration
-                            )
-                            HStack(spacing: 4) {
-                                Image(systemName: "calendar")
-                                    .font(.pulse(.caption))
-                                    .foregroundColor(Pulse.textTertiary)
-                                Text(verbatim: Tr.f("%lld gym workouts in 7 days", sessionCountThisWeek))
-                                    .font(.pulse(.caption))
-                                    .foregroundColor(Pulse.textTertiary)
-                            }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: volumesLine)
+                                .font(.pulse(size: 15, weight: .bold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                            Text(verbatim: DeepL10n.t("7-day / 28-day avg",
+                                                      az: "7 gün / 28 gün orta",
+                                                      tr: "7 gün / 28 gün ort.",
+                                                      ru: "7 дн. / сред. за 28 дн."))
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textTertiary)
                         }
+                        Spacer(minLength: 0)
                     }
 
-                    // ACWR trend chart
+                    // 8 weekly bars (ratio per week), current week highlighted
                     if weeklyHistory.count >= 3 {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("8-week trend")
-                                .font(.pulse(size: 13, weight: .bold))
-                                .foregroundColor(Pulse.textTertiary)
-
-                            Chart {
-                                // Steady zone band
-                                RectangleMark(
-                                    xStart: .value("", weeklyHistory.first?.weekStart ?? Date()),
-                                    xEnd: .value("", weeklyHistory.last?.weekStart ?? Date()),
-                                    yStart: .value("Low", 0.8),
-                                    yEnd: .value("High", 1.3)
-                                )
-                                .foregroundStyle(Pulse.positive.opacity(0.08))
-
-                                ForEach(weeklyHistory, id: \.weekStart) { entry in
-                                    LineMark(
-                                        x: .value("Week", entry.weekStart),
-                                        y: .value("ACWR", entry.acwr)
-                                    )
-                                    .foregroundStyle(zone.color)
-                                    .interpolationMethod(.catmullRom)
-
-                                    PointMark(
-                                        x: .value("Week", entry.weekStart),
-                                        y: .value("ACWR", entry.acwr)
-                                    )
-                                    .foregroundStyle(colorForACWR(entry.acwr))
-                                    .symbolSize(16)
+                            weeklyBars
+                            HStack {
+                                if let first = weeklyHistory.first {
+                                    Text(verbatim: first.weekStart.formatted(.dateTime.day().month(.abbreviated)))
                                 }
+                                Spacer()
+                                Text(verbatim: lastBarLabel)
                             }
-                            .frame(height: trendChartHeight)
-                            .chartYScale(domain: 0...2)
-                            .chartXAxis {
-                                AxisMarks(values: .stride(by: .weekOfYear, count: 2)) {
-                                    AxisValueLabel(format: .dateTime.month(.abbreviated).day())
-                                        .font(.pulse(.caption))
-                                }
-                            }
-                            .chartYAxis {
-                                AxisMarks(values: [0.8, 1.3]) {
-                                    AxisValueLabel()
-                                        .font(.pulse(.caption))
-                                    AxisGridLine()
-                                }
-                            }
-
-                            ViewThatFits(in: .horizontal) {
-                                HStack(spacing: 12) {
-                                    legendDot(color: Pulse.positive, label: Tr.t("0.8–1.3 steady"))
-                                    legendDot(color: Pulse.warning, label: Tr.t(">1.3 building fast"))
-                                    legendDot(color: Pulse.warning, label: Tr.t(">1.5 big jump"))
-                                }
-                                VStack(alignment: .leading, spacing: 4) {
-                                    legendDot(color: Pulse.positive, label: Tr.t("0.8–1.3 steady"))
-                                    legendDot(color: Pulse.warning, label: Tr.t(">1.3 building fast"))
-                                    legendDot(color: Pulse.warning, label: Tr.t(">1.5 big jump"))
-                                }
-                            }
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textTertiary)
                         }
                     }
 
-                    // Recommendation
+                    // One short line: gym workouts + shortened recommendation
                     HStack(alignment: .top, spacing: 6) {
                         Image(systemName: "lightbulb.fill")
                             .font(.pulse(.caption))
                             .foregroundColor(zone.color)
                             .padding(.top, 1)
-                        Text(zone.recommendation(acwr: acwr, sessionsThisWeek: sessionCountThisWeek))
+                        Text(verbatim: Tr.f("%lld gym workouts in 7 days", sessionCountThisWeek) + " · " + zone.shortRecommendation)
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -222,10 +164,6 @@ struct ACWRCard: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-
-                    Text(Tr.t("Your last 7 days compared with your 4-week average. About 0.8 to 1.3 is a steady build for most people. Big jumps are linked to more injuries in studies of team sports. It is not a prediction for you. Estimate, not medical."))
-                        .font(.pulse(.caption))
-                        .foregroundColor(Pulse.textSecondary)
                 }
                 .payaCard(padding: 14)
             }
@@ -233,29 +171,86 @@ struct ACWRCard: View {
         .onAppear { compute() }
     }
 
-    private func loadRow(label: String, value: Double, icon: String, color: Color) -> some View {
+    // MARK: - Pieces
+
+    /// "23 079 / 23 977 kg" — acute (7-day) / chronic (28-day avg), space-grouped, user's unit.
+    private var volumesLine: String {
         let useLbs = appState.profile.prefersLbs
-        let display = useLbs ? value * WeightUnit.lbPerKg : value
+        let factor = useLbs ? WeightUnit.lbPerKg : 1
         let unit = WeightUnit.label(useLbs)
-        return HStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(.pulse(.caption))
-                .foregroundColor(color)
-                .frame(width: 14)
-            Text(label)
-                .font(.pulse(.caption))
-                .foregroundColor(Pulse.textTertiary)
-            Spacer()
-            Text(verbatim: VolumeText.number(display) + " " + unit)
-                .font(.pulse(size: 13, weight: .bold))
-        }
+        return VolumeText.number(acuteLoad * factor) + " / " + VolumeText.number(chronicLoad * factor) + " " + unit
     }
 
-    private func legendDot(color: Color, label: String) -> some View {
-        HStack(spacing: 3) {
-            Circle().fill(color).frame(width: 5, height: 5)
-            Text(label).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+    private var currentWeekStart: Date {
+        let cal = Calendar.current
+        return cal.date(from: cal.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date())) ?? Date()
+    }
+
+    private func isCurrentWeek(_ weekStart: Date) -> Bool {
+        Calendar.current.isDate(weekStart, equalTo: currentWeekStart, toGranularity: .weekOfYear)
+    }
+
+    /// Right-hand label under the bars: "This week" when the last bar is this week,
+    /// otherwise that bar's own date (never claims a week that isn't there).
+    private var lastBarLabel: String {
+        guard let last = weeklyHistory.last else { return "" }
+        return isCurrentWeek(last.weekStart)
+            ? Tr.t("This week")
+            : last.weekStart.formatted(.dateTime.day().month(.abbreviated))
+    }
+
+    /// Bars scaled to a 0–2 ratio axis with a faint 0.8–1.3 steady band behind them.
+    private var weeklyBars: some View {
+        let h = trendChartHeight
+        let maxRatio = 2.0
+        return ZStack(alignment: .bottom) {
+            // Steady band 0.8–1.3
+            Rectangle()
+                .fill(Pulse.positive.opacity(0.08))
+                .frame(height: h * CGFloat((1.3 - 0.8) / maxRatio))
+                .offset(y: -h * CGFloat(0.8 / maxRatio))
+            HStack(alignment: .bottom, spacing: 6) {
+                ForEach(weeklyHistory, id: \.weekStart) { entry in
+                    let current = isCurrentWeek(entry.weekStart)
+                    let fraction = CGFloat(min(max(entry.acwr, 0), maxRatio) / maxRatio)
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(colorForACWR(entry.acwr).opacity(current ? 1 : 0.4))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: max(3, h * fraction))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 3)
+                                .stroke(current ? Pulse.textPrimary.opacity(0.6) : Color.clear, lineWidth: 1)
+                        )
+                }
+            }
         }
+        .frame(height: h, alignment: .bottom)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: barsAccessibilityText))
+    }
+
+    private var barsAccessibilityText: String {
+        weeklyHistory.map {
+            $0.weekStart.formatted(.dateTime.day().month(.abbreviated)) + ": " + String(format: "%.2f", $0.acwr)
+        }.joined(separator: ", ")
+    }
+
+    /// Everything that used to sit on the card face as long text: the explanation,
+    /// the zone legend and the full recommendation. Kept, just behind ⓘ.
+    private var infoText: String {
+        var parts: [String] = []
+        parts.append(zone.recommendation(acwr: acwr, sessionsThisWeek: sessionCountThisWeek))
+        parts.append(Tr.t("Your last 7 days compared with your 4-week average. About 0.8 to 1.3 is a steady build for most people. Big jumps are linked to more injuries in studies of team sports. It is not a prediction for you. Estimate, not medical."))
+        parts.append(Tr.t("Acute (7d)") + ": " + volumeText(acuteLoad) + "\n" + Tr.t("Chronic (28d avg)") + ": " + volumeText(chronicLoad))
+        parts.append("• " + Tr.t("0.8–1.3 steady") + "\n• " + Tr.t(">1.3 building fast") + "\n• " + Tr.t(">1.5 big jump"))
+        return parts.filter { !$0.isEmpty }.joined(separator: "\n\n")
+    }
+
+    private func volumeText(_ value: Double) -> String {
+        let useLbs = appState.profile.prefersLbs
+        let display = useLbs ? value * WeightUnit.lbPerKg : value
+        return VolumeText.number(display) + " " + WeightUnit.label(useLbs)
     }
 
     private func colorForACWR(_ value: Double) -> Color {
@@ -404,6 +399,20 @@ private enum WorkloadZone {
         if acwr <= 1.3 { return .optimal }
         if acwr <= 1.5 { return .caution }
         return .danger
+    }
+
+    /// Card-face version of the recommendation (full sentence stays behind ⓘ).
+    var shortRecommendation: String {
+        switch self {
+        case .undertrained:
+            return DeepL10n.t("room to do a bit more", az: "bir az artıra bilərsən", tr: "biraz daha yapabilirsin", ru: "можно чуть больше")
+        case .optimal:
+            return DeepL10n.t("building steadily", az: "yük sabit artır", tr: "yük düzenli artıyor", ru: "нагрузка растёт ровно")
+        case .caution:
+            return DeepL10n.t("consider an easier day", az: "yüngül gün düşün", tr: "daha hafif bir gün düşün", ru: "стоит взять лёгкий день")
+        case .danger:
+            return DeepL10n.t("consider a lighter week", az: "yüngül həftə düşün", tr: "daha hafif bir hafta düşün", ru: "стоит взять лёгкую неделю")
+        }
     }
 
     func recommendation(acwr: Double, sessionsThisWeek: Int) -> String {
