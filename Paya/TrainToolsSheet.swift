@@ -12,7 +12,7 @@ struct TrainToolsSheet: View {
     /// Today's exercises, for the "Train together" tools (backlog wave 3). Empty = none planned.
     var todayPlan: [ExerciseDefinition] = []
 
-    enum Together: String, Identifiable { case sideBySide, sharedTimer, sharePlan, invite; var id: String { rawValue } }
+    enum Together: String, Identifiable { case sideBySide, sharedTimer, sharePlan, invite, stopwatch; var id: String { rawValue } }
     @State private var together: Together?
 
     var body: some View {
@@ -29,6 +29,7 @@ struct TrainToolsSheet: View {
                     row(.library, "books.vertical", Tr.t("Exercise Library"), sub: Tr.t("Browse and search every exercise"), locked: false)
                     row(.customize, "slider.horizontal.3", Tr.t("Customize Exercises"), sub: Tr.t("Swap or edit exercises in your plan"), locked: true)
                     row(.logPast, "clock.arrow.circlepath", Tr.t("Log Past Workout"), sub: Tr.t("Add a workout you forgot to log"), locked: true)
+                    togetherRow(.stopwatch, "stopwatch", W3.t("Stopwatch"), sub: W3.t("For timed sets, with laps"))   // wave 5 · 4B
                 }
                 Section(W3.t("Train together")) {   // backlog wave 3 · 1B, 2B, 6A
                     togetherRow(.sideBySide, "person.2.fill", W3.t("Partner on one phone"), sub: W3.t("Side by side, one rest timer"))
@@ -50,6 +51,7 @@ struct TrainToolsSheet: View {
                 case .sharedTimer: DuoTimerView(exerciseNames: todayPlan.map(\.name), setTargets: todayPlan.map(\.sets))
                 case .sharePlan: PlanShareSheet()
                 case .invite: InviteRewardSheet()
+                case .stopwatch: StopwatchSheet()
                 }
             }
             .navigationTitle(Tr.t("Workout tools"))

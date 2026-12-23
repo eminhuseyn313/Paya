@@ -215,6 +215,7 @@ struct LiveDock: View {
         }
         if SmartRestCoach.shared.isTracking {
             SmartRestHintView(compact: true)
+            RestDoseChip()   // backlog wave 5 · 2B: a due before-workout dose, first rest only
         }
         if let ex = activeExercise, let st = vm.exerciseStates[ex.id],
            let idx = st.sets.firstIndex(where: { !$0.isCompleted }),

@@ -338,11 +338,8 @@ struct CrewDetailView: View {
                         heatmap(me: me, versus: versus)
                         HStack(spacing: 8) {
                             smallButton(BW.f("What %@ sees", versus.name)) { showSharing = true }
-                            ShareLink(item: shareText(me: me, versus: versus)) {
-                                Text(BW.t("Share")).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.onFill)
-                                    .frame(maxWidth: .infinity, minHeight: 46)
-                                    .background(Pulse.energy, in: RoundedRectangle(cornerRadius: 14))
-                            }
+                            // backlog wave 5 · 6A: shares a picture (face to face), the text goes along as caption
+                            CrewPictureShareButton(me: me, versus: versus, days: days(for: period), text: shareText(me: me, versus: versus))
                         }
                     } else {
                         Text(BW.t("Waiting for your friend to join")).font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary)

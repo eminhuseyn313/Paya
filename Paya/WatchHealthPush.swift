@@ -128,17 +128,19 @@ enum WatchHealthPush {
     /// Medications that are due today or were already taken today.
     static func pushMeds(context: ModelContext) {
         let meds = MedicationStore.active(context: context)
-        let rows: [[String: Any]] = meds.compactMap { m in
+        var rows: [[String: Any]] = meds.compactMap { m in
             let taken = MedicationStore.takenToday(m, context: context)
             guard taken || MedicationStore.isDueToday(m, context: context) else { return nil }
             return ["id": m.id.uuidString, "name": m.name, "dose": m.dose, "taken": taken]
         }
+        rows += WatchDoseBridge.supplementRows(context: context)   // backlog wave 5 · 3A: supplements in the same list
         WatchSessionManager.shared.pushHealth(["meds": rows])
     }
 
     /// Logs a dose tapped on the watch. Never logs a second dose for a
     /// medication already taken today (a double-tap or a late retry).
     static func handleMedTaken(id: String, context: ModelContext) {
+        if WatchDoseBridge.handle(id: id, context: context) { pushMeds(context: context); return }   // wave 5 · 3A
         guard let uuid = UUID(uuidString: id),
               let med = MedicationStore.active(context: context).first(where: { $0.id == uuid }),
               !MedicationStore.takenToday(med, context: context) else {

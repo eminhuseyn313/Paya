@@ -365,6 +365,7 @@ enum DoseStore {
         if let newMeta { DoseReminders.rescheduleRefill(key: slot.key, name: slot.name, meta: newMeta) }
         DoseReminders.clearToday(slotId: slot.id)
         DoseLiveActivity.refresh(context: context)
+        WatchHealthPush.pushMeds(context: context)   // wave 5 · 3A: the Watch list shows supplements too
     }
 
     /// Ticks the Food tab checklist the same way the checklist itself does (its food entry
