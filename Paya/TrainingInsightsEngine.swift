@@ -146,8 +146,8 @@ struct TrainingInsightsEngine {
             return TrainingInsight(
                 icon: "exclamationmark.circle",
                 colorHex: "F59E0B",
-                title: Tr.f("%@ — %lld days untrained", Tr.t(group), days),
-                detail: Tr.f("Consider adding %@ work to your next session to maintain balance.", Tr.t(group).lowercased()),
+                title: Tr.f("%@ — %lld days untrained", DeepL10n.muscle(group), days),
+                detail: Tr.f("Consider adding %@ work to your next session to maintain balance.", DeepL10n.muscle(group).lowercased()),
                 priority: 50 + min(days, 14)
             )
         }

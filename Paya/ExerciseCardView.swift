@@ -117,7 +117,7 @@ struct ExerciseInfoSheet: View {
                                 VStack(spacing: 4) {
                                     AnimatedBodyFigure(isFront: false, regionColors: regionColors,
                                                        height: BodyArt.ownAvailable ? 270 : 340, art: .own)
-                                    Text("Back").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                                    Text(verbatim: DeepL10n.t("Back", az: "Arxa", tr: "Arka", ru: "Сзади")).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                                 }
                             }
                             .frame(maxWidth: .infinity)

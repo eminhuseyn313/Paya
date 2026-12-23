@@ -68,7 +68,7 @@ struct MuscleFreshnessMap: View {
                 .fill(muscle.statusColor)
                 .frame(width: 10, height: 10)
 
-            Text(muscle.name)
+            Text(verbatim: DeepL10n.muscle(muscle.name))
                 .font(.pulse(.caption))
                 .lineLimit(1)
 

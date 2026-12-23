@@ -845,3 +845,12 @@ Not compiled here. Coded on branch claude/project-thread-bfpb42 only; NOT on the
 - 5B Rest-day doses move to the morning (DoseStore, DoseReminders, DosesViews) — DONE: on a rest day (no planned training day, no workout done, none running), supplements and medicines set to before/after workout show at one morning time, "09:00 · istirahət günü saatı", and get a reminder then ("Bu gün istirahət günüdür"). Training days keep the workout timing. The time is one setting for all such doses, in the item card under When ("İstirahət günləri"), default 09:00.
 - Strings: 35 new keys in BacklogWave1 (az/en/tr/ru).
 - Nothing removed, hidden or merged.
+
+## Backlog wave 7 fixes (Dec 23, no pick needed; file order)
+Not compiled here. Branch claude/project-thread-bfpb42 only.
+- E1.9 Training Activity (TrainingHeatmapCard): Sessions / Active days / Avg per week now count only the 13 weeks the grid shows (they counted every workout ever).
+- "Back" showing "Geri" (the button word) where the muscle or the body side is meant: muscle names now go through DeepL10n.muscle ("Kürək") in Program science, Session advisor, Smart program, Training insights, Soreness gate, Muscle freshness, Personalization focus; front/back labels on body figures say "Arxa" (Soreness, Exercise card, Body exercise browser).
+- "t / klbs / tonnes": Last session card and Volume PR card now show "13 079 kq" (VolumeText). Share card posters keep their tonnes on purpose.
+- Fatigue Index card: level badge, trend line and "N sessions" were English (plain strings never looked up); now translated.
+- Wave 7 design items (all-time period, light mode, Puls inner cards, food list) wait for Emin's picks: claude.ai/artifact/3MKVx1i9MJvBkkbffivFX3
+- Nothing removed, hidden or merged.

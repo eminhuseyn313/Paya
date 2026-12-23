@@ -134,8 +134,12 @@ struct TrainingHeatmapCard: View {
         )
         let sessions = (try? modelContext.fetch(desc)) ?? []
         var data: [Date: Int] = [:]
+        // Only the 13 weeks the grid shows, so the stats under it match its "Last 13 weeks" header
+        // (they used to count every workout ever, E1.9).
+        let start = dateFor(column: 0, row: 0) ?? .distantPast
         for session in sessions {
             let day = calendar.startOfDay(for: session.date)
+            guard day >= start else { continue }
             data[day, default: 0] += 1
         }
         dayData = data

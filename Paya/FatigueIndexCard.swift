@@ -18,7 +18,7 @@ struct FatigueIndexCard: View {
                         .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
-                    Text(fatigueLabel)
+                    Text(verbatim: Tr.t(fatigueLabel))
                         .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 7)
@@ -67,13 +67,13 @@ struct FatigueIndexCard: View {
                     HStack(spacing: 6) {
                         Image(systemName: trend.icon)
                             .font(.pulse(size: 13, weight: .bold))
-                        Text(trend.message)
+                        Text(verbatim: Tr.t(trend.message))
                             .font(.pulse(.caption))
                     }
                     .foregroundColor(trend.color)
                 } else {
                     // No prior week logged → no trend to claim.
-                    Text("Early estimate · \(thisWeekCountLabel) — trend needs a prior week of sessions")
+                    Text(verbatim: Tr.f("Early estimate · %@ — trend needs a prior week of sessions", thisWeekCountLabel))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
@@ -129,7 +129,7 @@ struct FatigueIndexCard: View {
 
     private var thisWeekCountLabel: String {
         let n = sessions.filter { GymWeek.isGym($0) && $0.date >= Calendar.current.date(byAdding: .day, value: -7, to: Date())! }.count
-        return "\(n) session\(n == 1 ? "" : "s")"
+        return Tr.f(n == 1 ? "%lld session" : "%lld sessions", n)
     }
 
     private var fatigueColor: Color {

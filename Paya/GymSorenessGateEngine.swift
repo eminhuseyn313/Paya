@@ -95,7 +95,7 @@ enum GymSorenessGateEngine {
                               Int(abs(diff).rounded()))
             if let top = regionCounts.max(by: { $0.value < $1.value })?.key,
                let name = BodyRegionName.name(top) {
-                i.lines = [Tr.f("Most often it was %@.", Tr.t(name))]
+                i.lines = [Tr.f("Most often it was %@.", DeepL10n.muscle(name))]
             }
             i.suggestion = Tr.t("Consider waiting until soreness clears before training that muscle again, or lowering the load that day.")
         } else {

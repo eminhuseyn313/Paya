@@ -51,7 +51,7 @@ enum SessionAdvisor {
         for (muscle, sets) in input.weeklySets.sorted(by: { $0.key < $1.key }) {
             guard let l = lm[muscle], sets > l.mrv else { continue }
             out.append(Suggestion(kind: .remove,
-                title: Tr.f("Cut one %@ exercise", Tr.t(muscle)),
+                title: Tr.f("Cut one %@ exercise", DeepL10n.muscle(muscle)),
                 reason: Tr.f("%lld sets this week, above the ~%lld most people recover from.", sets, l.mrv),
                 muscle: muscle))
         }
@@ -62,7 +62,7 @@ enum SessionAdvisor {
                 let sets = input.weeklySets[muscle, default: 0]
                 if sets < l.mev {
                     out.append(Suggestion(kind: .add,
-                        title: Tr.f("Add a %@ exercise", Tr.t(muscle)),
+                        title: Tr.f("Add a %@ exercise", DeepL10n.muscle(muscle)),
                         reason: Tr.f("%lld sets this week. About %lld is the minimum that builds muscle.", sets, l.mev),
                         muscle: muscle))
                 }

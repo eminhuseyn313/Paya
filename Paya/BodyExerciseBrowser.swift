@@ -31,7 +31,7 @@ struct BodyExerciseBrowser: View {
             VStack(spacing: 14) {
                 Picker("", selection: $showFront) {
                     Text(Tr.t("Front")).tag(true)
-                    Text(Tr.t("Back")).tag(false)
+                    Text(verbatim: DeepL10n.t("Back", az: "Arxa", tr: "Arka", ru: "Сзади")).tag(false)
                 }
                 .pickerStyle(.segmented)
 

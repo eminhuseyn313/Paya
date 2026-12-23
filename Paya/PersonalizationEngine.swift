@@ -97,7 +97,7 @@ enum MusclePriority: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .none: return Tr.t("No particular focus")
         case .chest: return Tr.t("Chest")
-        case .back: return Tr.t("Back")
+        case .back: return DeepL10n.muscle("Back")   // the "Back" key means the Geri button
         case .shoulders: return Tr.t("Shoulders")
         case .legs: return Tr.t("Legs")
         case .arms: return Tr.t("Arms")

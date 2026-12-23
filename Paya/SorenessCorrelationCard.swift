@@ -65,7 +65,7 @@ struct SorenessCorrelationCard: View {
                                        height: BodyArt.ownAvailable ? 285 : 340, art: .own)
                         soreOverlay(isFront: false)
                     }
-                    Text("Back").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                    Text(verbatim: DeepL10n.t("Back", az: "Arxa", tr: "Arka", ru: "Сзади")).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
             }

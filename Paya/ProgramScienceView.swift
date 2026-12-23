@@ -133,7 +133,7 @@ struct ProgramScienceView: View {
                 let freq = muscleFrequency
                 ForEach(freq.sorted(by: { $0.value > $1.value }), id: \.key) { muscle, times in
                     HStack {
-                        Text(Tr.t(muscle))
+                        Text(verbatim: DeepL10n.muscle(muscle))
                             .font(.pulse(.caption))
                         Spacer()
                         HStack(spacing: 3) {
