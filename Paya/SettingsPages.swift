@@ -61,11 +61,7 @@ struct SettingsView: View {
 struct ProfileSettingsPage: View {
     @Environment(AppState.self) private var appState
     @Environment(\.modelContext) private var modelContext
-    @State private var profiles: [PersonProfile] = []
     @State private var current: PersonProfile?
-    @State private var showAdd = false
-    @State private var newName = ""
-    @State private var profileToEdit: PersonProfile?
     @State private var showKnowsYou = false
     @State private var showSetupAgain = false
     @State private var showHealthJourney = false
@@ -73,18 +69,7 @@ struct ProfileSettingsPage: View {
 
     var body: some View {
         SPage {
-            SGroup(label: Tr.t("Profiles")) {
-                ForEach(profiles, id: \.id) { p in
-                    let active = appState.currentProfileId == p.id
-                    STile(icon: "person.crop.circle.fill", tint: p.color, title: p.name.isEmpty ? Tr.t("New Profile") : p.name,
-                          sub: p.goal.displayName, value: active ? Tr.t("Active") : nil, valueTint: Pulse.positive) {
-                        if active { profileToEdit = p } else { select(p) }
-                    }
-                    .contextMenu { Button(Tr.t("Edit profile")) { profileToEdit = p } }
-                }
-                STile(icon: "plus", tint: Pulse.energy, title: Tr.t("Add profile")) { showAdd = true }
-            }
-
+            // The mock's "Profillər" list is left out: one account per person (Emin, 22 Dec).
             if let current {
                 ProfileFields(profile: current, commit: { commit(current) })
             } else {
@@ -99,8 +84,9 @@ struct ProfileSettingsPage: View {
                 }
             }
 
-            SGroup {
-                trainingDaysTile
+            SGroup(label: Tr.t("Training days")) {
+                // Old row kept as it was, letters included (removal only as a proposal).
+                SCard { TrainingDaysRow() }
             }
 
             SGroup(label: Tr.t("How Paya knows you")) {
@@ -119,52 +105,16 @@ struct ProfileSettingsPage: View {
         .navigationTitle(Tr.t("Profile"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: reload)
-        .sheet(item: $profileToEdit) { p in
-            ProfileEditorView(profile: p, onSaved: {
-                reload()
-                if appState.currentProfileId == p.id { appState.syncFromPersonProfile(p) }
-            })
-        }
         .sheet(isPresented: $showKnowsYou, onDismiss: { rulesCount = LearnedRules.all().count }) { KnowsYouView() }
         .fullScreenCover(isPresented: $showSetupAgain) { AdaptiveSetupView { showSetupAgain = false }.environment(appState) }
         .fullScreenCover(isPresented: $showHealthJourney) {
             if let p = ProfileStore.current(context: modelContext) { HealthJourneyView(profile: p) }
         }
-        .alert(Tr.t("New profile"), isPresented: $showAdd) {
-            TextField(Tr.t("Name"), text: $newName)
-            Button(Tr.t("Cancel"), role: .cancel) { newName = "" }
-            Button(Tr.t("Create")) {
-                let trimmed = newName.trimmingCharacters(in: .whitespaces)
-                guard !trimmed.isEmpty else { return }
-                let p = ProfileStore.add(name: trimmed, context: modelContext)
-                newName = ""
-                reload()
-                profileToEdit = p
-            }
-        }
-    }
-
-    /// Weekdays the profile trains on (1 = Sun … 7 = Sat), shown Monday first.
-    private var trainingDaysTile: some View {
-        let order = [2, 3, 4, 5, 6, 7, 1]
-        let keys = ["", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-        let days = order.filter { appState.profile.trainingDays.contains($0) }
-        return STileFace(icon: "calendar", tint: Pulse.hydration, title: Tr.t("Training days"),
-                         sub: days.isEmpty ? Tr.t("No days configured yet") : days.map { Tr.t(keys[$0]) }.joined(separator: " · "),
-                         value: "\(days.count)")
     }
 
     private func reload() {
-        profiles = ProfileStore.all(context: modelContext)
         current = ProfileStore.current(context: modelContext)
         rulesCount = LearnedRules.all().count
-    }
-
-    private func select(_ p: PersonProfile) {
-        ProfileStore.setCurrent(p)
-        appState.syncFromPersonProfile(p)
-        Haptics.success()
-        reload()
     }
 
     private func commit(_ p: PersonProfile) {
