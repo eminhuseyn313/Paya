@@ -805,7 +805,9 @@ struct PulseNutritionView: View {
         weekProtein = logs.isEmpty ? nil : Int(logs.reduce(0) { $0 + $1.totalProtein } / Double(logs.count))
 
         let active = UserSupplementStore.active(context: modelContext)
-        let taken = Set(vm.todaysLog?.supplementsTaken ?? [])
+        let hd = FetchDescriptor<HealthLog>(predicate: #Predicate<HealthLog> { $0.profileId == pid && $0.date >= from })
+        let healthToday = ((try? modelContext.fetch(hd)) ?? []).first { cal.isDateInToday($0.date) }
+        let taken = Set(healthToday?.supplementsTaken ?? [])
         supplementsLine = active.isEmpty ? "" : "\(active.filter { taken.contains($0.name) }.count) / \(active.count)"
     }
 
