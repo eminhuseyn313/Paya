@@ -1006,7 +1006,7 @@ struct WeekProteinSheet: View {
         days = out
         if let y = cal.date(byAdding: .day, value: -1, to: cal.startOfDay(for: .now)),
            let yl = logs.first(where: { cal.isDate($0.date, inSameDayAs: y) }) {
-            yesterdayMeals = yl.meals.filter { !NutritionE2.isSupplement($0) }.sorted { $0.loggedAt < $1.loggedAt }
+            yesterdayMeals = yl.meals.sorted { $0.loggedAt < $1.loggedAt }   // same as the old card: every entry, supplements too
         }
     }
 }
