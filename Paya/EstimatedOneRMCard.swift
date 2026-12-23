@@ -90,7 +90,7 @@ struct EstimatedOneRMCard: View {
                                     .foregroundColor(Pulse.textTertiary)
                                 if let best = ex.allTimeBest {
                                     let bestDisplay = useLbs ? best * WeightUnit.lbPerKg : best
-                                    Text(Tr.f("Best: %.0f %@", bestDisplay, Tr.t(uWeightUnit.label(seLbs))))
+                                    Text(Tr.f("Best: %.0f %@", bestDisplay, WeightUnit.label(useLbs)))
                                         .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textSecondary)
                                 }

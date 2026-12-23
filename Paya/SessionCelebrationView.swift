@@ -50,7 +50,7 @@ struct SessionCelebrationView: View {
 
     private var isCelebration: Bool { mode == .celebration }
     private var useLbs: Bool { appState.profile.prefersLbs }
-    private var unit: String { Tr.t(uWeightUnit.label(seLbs)) }
+    private var unit: String { WeightUnit.label(useLbs) }
 
     private var volumeKg: Double { data?.volumeKg ?? 0 }
     private var hasVolume: Bool { data?.hasVolume ?? false }

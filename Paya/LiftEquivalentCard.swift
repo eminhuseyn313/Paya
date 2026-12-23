@@ -180,7 +180,7 @@ struct LiftEquivalentCard: View {
 
     private func weightText(_ kg: Double) -> String {
         let value = prefersLbs ? kg * WeightUnit.lbPerKg : kg
-        return "\(Int(value.rounded()).formatted()) \(Tr.t(pWeightUnit.label(refersLbs)))"
+        return "\(Int(value.rounded()).formatted()) \(WeightUnit.label(prefersLbs))"
     }
 
     var body: some View {

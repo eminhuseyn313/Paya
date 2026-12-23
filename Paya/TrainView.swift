@@ -769,7 +769,7 @@ struct CompleteSessionSheet: View {
                             SummaryStatPill(
                                 icon: "scalemass.fill",
                                 value: String(format: "%.0f", appState.profile.prefersLbs ? vm.totalSessionVolume * WeightUnit.lbPerKg : vm.totalSessionVolume),
-                                label: Tr.f("%@ volume", Tr.t(aWeightUnit.label(ppState.profile.prefersLbs))),
+                                label: Tr.f("%@ volume", WeightUnit.label(appState.profile.prefersLbs)),
                                 color: vm.selectedDay.color
                             )
                         }

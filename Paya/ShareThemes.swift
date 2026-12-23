@@ -741,7 +741,7 @@ enum ThemedShareRenderer {
             weekday: session.date.formatted(.dateTime.weekday(.wide)),
             hour: hour, volumeKgRaw: data.volumeKg,
             volumeText: data.hasVolume ? Int(v.rounded()).formatted() : "-",
-            volumeUnit: data.hasVolume ? Tr.t(pWeightUnit.label(refersLbs)) : "",
+            volumeUnit: data.hasVolume ? WeightUnit.label(prefersLbs) : "",
             headline: headline, emoji: emoji, ratio: ratio,
             durationText: SessionSummaryData.clock(data.durationSec),
             durationMin: data.durationSec / 60,
