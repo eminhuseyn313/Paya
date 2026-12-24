@@ -24,6 +24,7 @@ struct HomeBodyHero: View {
         var title: String { Tr.t(rawValue) } }
 
     @State private var addToSession: TrainingSession?
+    @State private var askSetless: TrainingSession?   // backlog S11
     @State private var showBodyWizard = false
 
     /// Gym workouts of the last 7 days that came without sets (Apple Fitness strength): the body can't fill in until exercises are added.
@@ -426,6 +427,16 @@ struct HomeBodyHero: View {
             if let footer { footer }
         }
         .sheet(item: $addToSession) { s in SessionEditView(session: s) }
+        // Backlog S11 (FIXES-23DEC §7): an Apple Fitness strength workout with no sets asks once which exercises it was.
+        .sheet(item: $askSetless) { s in
+            SetlessAskSheet(session: s) { open in askSetless = nil; if open { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { addToSession = s } } }
+        }
+        .task(id: setlessGym?.id) {
+            guard let s = setlessGym, Date().timeIntervalSince(s.date) < 2 * 86_400, !SetlessAskSheet.wasAsked(s) else { return }
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            SetlessAskSheet.markAsked(s)
+            askSetless = s
+        }
         .sheet(isPresented: $showBodyWizard) { BodyPictureWizard() }
         .padding(16)
         .background(heroBackground)
