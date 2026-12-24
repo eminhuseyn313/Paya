@@ -126,6 +126,50 @@ class NotificationManager {
             )
             try? await UNUserNotificationCenter.current().add(request)
         }
+        await scheduleFuelNudges(context: context, profile: profile, fallbackHour: hour, fallbackMinute: minute)
+    }
+
+    // MARK: Backlog U7 A (Emin, Dec 24): one food nudge 90 min before the usual workout time
+
+    nonisolated static let fuelEnabledKey = "fuel_nudge_enabled"
+    static var fuelEnabled: Bool { UserDefaults.standard.object(forKey: fuelEnabledKey) as? Bool ?? true }
+
+    /// The usual start time of the last 10 workouts (median), or the reminder time.
+    private func usualWorkoutStart(context: ModelContext, fallbackHour: Int, fallbackMinute: Int) -> Int {
+        let pid = ActiveProfile.id
+        var d = FetchDescriptor<TrainingSession>(predicate: #Predicate { $0.profileId == pid && $0.isCompleted },
+                                                 sortBy: [SortDescriptor(\.date, order: .reverse)])
+        d.fetchLimit = 10
+        let cal = Calendar.current
+        let mins = ((try? context.fetch(d)) ?? []).map { cal.component(.hour, from: $0.date) * 60 + cal.component(.minute, from: $0.date) }
+        guard mins.count >= 3 else { return fallbackHour * 60 + fallbackMinute }
+        return mins.sorted()[mins.count / 2]
+    }
+
+    private func scheduleFuelNudges(context: ModelContext, profile: UserProfile, fallbackHour: Int, fallbackMinute: Int) async {
+        guard Self.fuelEnabled else { return }
+        let start = usualWorkoutStart(context: context, fallbackHour: fallbackHour, fallbackMinute: fallbackMinute)
+        let at = start - 90
+        guard at >= 6 * 60 else { return }   // no food nudges before 06:00
+        guard !isQuietHours(hour: at / 60, minute: at % 60, profile: profile) else { return }
+        let startText = String(format: "%02d:%02d", start / 60, start % 60)
+        for day in TrainingDayStore.allSnapshots(context: context) where (1...7).contains(day.weekday) {
+            let content = UNMutableNotificationContent()
+            content.title = NCopy.f("Workout at %@", "%@ məşq", startText)
+            content.body = NCopy.t("Eat something light now: a banana or yoghurt", "İndi yüngül ye: banan və ya yoqurt")
+            content.categoryIdentifier = NCopy.doneCategory
+            content.sound = .default
+            content.threadIdentifier = "training"
+            content.userInfo = ["destination": NotificationDestination.nutrition.rawValue]
+            var trigger = DateComponents()
+            trigger.weekday = day.weekday
+            trigger.hour = at / 60
+            trigger.minute = at % 60
+            try? await UNUserNotificationCenter.current().add(UNNotificationRequest(
+                identifier: "\(Self.trainingReminderPrefix)fuel_\(day.code)",
+                content: content,
+                trigger: UNCalendarNotificationTrigger(dateMatching: trigger, repeats: true)))
+        }
     }
 
     func cancelAllTrainingReminders() {

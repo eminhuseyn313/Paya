@@ -24,8 +24,8 @@ final class GymArrival: NSObject {
     private static let regionId = "paya_gym"
     private var wantsSample = false
 
-    var isEnabled: Bool { UserDefaults.standard.bool(forKey: Self.enabledKey) }
-    var hasGym: Bool { UserDefaults.standard.string(forKey: Self.gymKey) != nil }
+    private(set) var isEnabled: Bool = UserDefaults.standard.bool(forKey: "gym_arrival_enabled")
+    private(set) var hasGym: Bool = UserDefaults.standard.string(forKey: "gym_arrival_spot") != nil
 
     private override init() {
         super.init()
@@ -39,6 +39,7 @@ final class GymArrival: NSObject {
 
     func setEnabled(_ on: Bool) {
         UserDefaults.standard.set(on, forKey: Self.enabledKey)
+        isEnabled = on
         if on {
             if authorization == .authorizedAlways { startWatching() } else { manager.requestAlwaysAuthorization() }
         } else {
@@ -79,7 +80,7 @@ final class GymArrival: NSObject {
         var samples = d.stringArray(forKey: Self.samplesKey) ?? []
         let here = "\(loc.coordinate.latitude),\(loc.coordinate.longitude)"
         if samples == ["force"] {
-            d.set(here, forKey: Self.gymKey); d.set([String](), forKey: Self.samplesKey)
+            d.set(here, forKey: Self.gymKey); d.set([String](), forKey: Self.samplesKey); hasGym = true
             if isEnabled && authorization == .authorizedAlways { startWatching() }
             return
         }
@@ -89,7 +90,7 @@ final class GymArrival: NSObject {
         }
         if let n = near, !hasGym {
             let mid = "\((n.latitude + loc.coordinate.latitude) / 2),\((n.longitude + loc.coordinate.longitude) / 2)"
-            d.set(mid, forKey: Self.gymKey)
+            d.set(mid, forKey: Self.gymKey); hasGym = true
             if isEnabled && authorization == .authorizedAlways { startWatching() }
         }
         samples.append(here)
