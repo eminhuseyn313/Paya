@@ -15,7 +15,8 @@ a.btn{display:flex;align-items:center;justify-content:center;min-height:52px;mar
 <p>Dəvəti qəbul etmək üçün Paya-nı aç.</p>
 <a class="btn" id="open" href="#">Paya-da aç</a>
 <div class="code" id="code" aria-label="Dəvət kodu"></div>
-<p class="small">Paya telefonunda yoxdursa, əvvəl onu yüklə, sonra bu linkə yenidən toxun.</p>
+<p class="small" id="hint">Paya telefonunda yoxdursa, əvvəl onu yüklə, sonra bu linkə yenidən toxun.</p>
+<p class="small" id="miss" style="display:none">Paya açılmadı? Telefonda Paya-nın son versiyası olsun, sonra yenidən toxun.</p>
 </div>
 <div id="bad" class="bad"><h1>Link tam deyil</h1><p>Dəvət edən adamdan linki yenidən göndərməsini istə.</p></div>
 </div></main>
@@ -26,8 +27,15 @@ a.btn{display:flex;align-items:center;justify-content:center;min-height:52px;mar
   var okC=/^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$/.test(c), okK=/^[A-Z0-9]{6}$/.test(k);
   if(!okC||!okK){document.getElementById('ok').style.display='none';document.getElementById('bad').style.display='block';return}
   var app='paya://crew/join?c='+encodeURIComponent(c)+'&k='+encodeURIComponent(k);
-  document.getElementById('open').href=app;
+  var btn=document.getElementById('open');
+  btn.href=app;
   document.getElementById('code').textContent=k;
-  setTimeout(function(){location.href=app},400);
+  // No automatic jump: in-app browsers (WhatsApp, Telegram, Instagram) block it and Safari shows
+  // an error when the app can't take the link. A tap on the button always works.
+  btn.addEventListener('click',function(){
+    var left=false;
+    document.addEventListener('visibilitychange',function(){if(document.hidden)left=true},{once:true});
+    setTimeout(function(){if(!left)document.getElementById('miss').style.display='block'},1600);
+  });
 })();
 </script></body></html>
