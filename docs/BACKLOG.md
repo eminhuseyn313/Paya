@@ -964,3 +964,4 @@ Mocks: claude.ai/artifact/XQFbKq5H8Lbd7ppdgjKqmj. Each checked against the code 
   - None compiled yet.
   - W3 B coded (Emin's pick, Dec 24): VoiceCoach + Settings → Training → "Səsli məşqçi" (4 switches, all off until he chooses: rest over + next set, next exercise, new record, halfway; "Dinlə" preview). Hooks: RestTimer finish, TrainViewModel.toggleSet. Shares one voice with W4 so they don't talk over each other. Not compiled.
 - Dec 24: every backlog item built. Next: Emin builds and tests with the combined checklist.
+- Dec 24 (Emin "Fix week N too"): roadmap "Sən buradasan · həftə N" fixed. Cause: the start was saved the first time the card was opened, so it read week 1. Now RoadmapStart v2 starts at your first finished workout (backfilled once), repeats every round length (e.g. 12 weeks), and a goal change starts a new round that day. Not compiled. Goal / pain duplicate settings left as they are (his call).

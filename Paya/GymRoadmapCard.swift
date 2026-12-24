@@ -595,6 +595,7 @@ struct GymRoadmapCard: View {
     // MARK: Loading
 
     private func load() async {
+        RoadmapStart.backfill(context: modelContext, goal: appState.profile.goalRaw)   // week N fix
         let s = await GymRoadmapService.buildSummary(context: modelContext, appState: appState)
         let r = GymRoadmapTemplates.build(s, tr: Tr.t)
         rules = r
@@ -687,18 +688,40 @@ struct GymRoadmapSheet: View {
 
 
 /// When the current roadmap round started, so "You are here · week N" counts up.
+/// When the current roadmap round started, so "Sən buradasan · həftə N" counts up.
+/// Fix (Emin, 24 Dec "Fix week N too"): the old version saved the day you first OPENED the card, so everyone
+/// who already trained showed week 1. Now the start is your first finished workout (backfilled once from
+/// your history), rounds repeat every `lastWeek` weeks, and a new goal starts a new round from that day.
+@MainActor
 enum RoadmapStart {
-    private static var key: String { "roadmap_start_v1_" + (ActiveProfile.id?.uuidString ?? "none") }
+    private static var pid: String { ActiveProfile.id?.uuidString ?? "none" }
+    private static var key: String { "roadmap_start_v2_" + pid }
+    private static var goalKey: String { "roadmap_goal_v2_" + pid }
+    private static var oldKey: String { "roadmap_start_v1_" + pid }
 
+    /// Week of the current round, 1...lastWeek. 1 until `backfill` has run.
     static func week(lastWeek: Int, now: Date = .now) -> Int {
+        guard let start = UserDefaults.standard.object(forKey: key) as? Date else { return 1 }
+        let cal = Calendar.current
+        let days = max(0, cal.dateComponents([.day], from: cal.startOfDay(for: start), to: cal.startOfDay(for: now)).day ?? 0)
+        return (days / 7) % max(1, lastWeek) + 1
+    }
+
+    /// Sets the start once from your first finished workout, and restarts it when your goal changes.
+    static func backfill(context: ModelContext, goal: String) {
         let d = UserDefaults.standard
-        var start = d.object(forKey: key) as? Date ?? now
-        if d.object(forKey: key) == nil { d.set(start, forKey: key) }
-        var days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: start),
-                                                   to: Calendar.current.startOfDay(for: now)).day ?? 0
-        if days / 7 + 1 > max(1, lastWeek) {   // round finished: start the next one today
-            start = now; d.set(start, forKey: key); days = 0
+        if let saved = d.string(forKey: goalKey), saved != goal, d.object(forKey: key) != nil {
+            d.set(Date(), forKey: key)            // new goal → new round from today
+            d.set(goal, forKey: goalKey)
+            return
         }
-        return max(1, days / 7 + 1)
+        d.set(goal, forKey: goalKey)
+        guard d.object(forKey: key) == nil else { return }
+        let id = ActiveProfile.id
+        var fd = FetchDescriptor<TrainingSession>(predicate: #Predicate { $0.isCompleted && $0.profileId == id },
+                                                  sortBy: [SortDescriptor(\.date)])
+        fd.fetchLimit = 1
+        let first = (try? context.fetch(fd))?.first?.date
+        d.set(first ?? (d.object(forKey: oldKey) as? Date) ?? Date(), forKey: key)
     }
 }
