@@ -13,6 +13,8 @@ struct RingDetailSheet: View {
     let line: String
     let actionTitle: String
     let action: () -> Void
+    /// Backlog S1: where the number comes from (device + last reading), shown under the ring.
+    var source: String? = nil
 
     var body: some View {
         VStack(spacing: 18) {
@@ -33,6 +35,10 @@ struct RingDetailSheet: View {
             }
             .frame(width: 190, height: 190)
             Text(verbatim: line).font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary).multilineTextAlignment(.center)
+            if let source {
+                Label(source, systemImage: "info.circle")
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
+            }
             Button { dismiss(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { action() } } label: {
                 Text(verbatim: actionTitle).font(.pulse(size: 16, weight: .bold, design: .rounded)).foregroundColor(.black)
                     .frame(maxWidth: .infinity, minHeight: 52)

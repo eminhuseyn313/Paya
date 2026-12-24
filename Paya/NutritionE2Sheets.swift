@@ -565,6 +565,11 @@ struct NutrientBalanceSheet: View {
         E2SheetCard(spacing: 12) {
             ForEach(r.nutrients) { n in
                 NutrientBarRow(nutrient: n, todaysMeals: r.todaysMeals)
+                    // Backlog S1: tap a nutrient to see where its % comes from.
+                    .numberSource(title: NCopy.t("Nutrient %", "Qida maddəsi %"),
+                                  source: NCopy.t("Foods you logged today, from their labels or the USDA food list. Meals with no nutrient data count as no data, not 0.",
+                                                  "Bu gün yazdığın yeməklər: etiketdən və ya USDA qida siyahısından. Məlumatı olmayan yemək 0 sayılmır, \"məlumat yoxdur\" sayılır."),
+                                  meaning: NCopy.t("Share of the daily amount an adult needs (RDA).", "Böyüklər üçün gündəlik normanın (RDA) payı."))
             }
             legend
         }
