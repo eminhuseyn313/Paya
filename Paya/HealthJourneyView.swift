@@ -1004,6 +1004,12 @@ struct HealthJourneyView: View {
     private func saveAllToProfile() {
         profile.bloodTypeRaw = bloodType
         profile.chronicConditionsRaw = Array(selectedConditions)
+        // Decision Y2 (Dec 24, my suggested A while Emin's pick is open): choosing a chronic condition
+        // switches pain/condition tracking on, so the two settings never disagree. Turning it off stays manual.
+        if !selectedConditions.isEmpty, var ap = AdaptiveStore.loadReal(), ap.setupDone, !ap.trackFlare {
+            ap.trackFlare = true
+            AdaptiveStore.saveReal(ap)
+        }
         profile.geneticDisordersRaw = Array(selectedGenetics)
         profile.allergiesRaw = Array(selectedAllergies)
         profile.medicationsRaw = medications
