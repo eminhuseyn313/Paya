@@ -589,6 +589,9 @@ struct PulseNutritionView: View {
 
     @ViewBuilder
     private var todaySection: some View {
+        // Brought back on Emin's "Do all" (24 Dec): the "next food" suggestion, as before 22 Dec.
+        NextFoodCard(vm: vm, onOpenSearch: { showQuickAdd = true })
+
         // Loading indicator
         if vm.isLookingUpBarcode {
             HStack(spacing: 12) {

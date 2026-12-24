@@ -182,6 +182,11 @@ struct PulseDashboardView: View {
                         )
                         homeList
 
+                        // Brought back on Emin's "Do all" (24 Dec): the daily "why" pattern card and the
+                        // Share cards row, as they were on Home before 20 Dec. Nothing else moved.
+                        DailyWhyCard()
+                        ShareCardsRow()
+
                         // Cards the adaptive composer still adds on some days (tips, lessons, invites,
                         // weekly check-in, first weeks). Everything else above is fixed, as in the prototype.
                         ForEach(Array(adaptiveSlots.enumerated()), id: \.offset) { _, item in
