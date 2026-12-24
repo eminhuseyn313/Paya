@@ -16,6 +16,8 @@ enum ShareCardsWave7 {
                 s == .a ? duel17A(d) : duel17B(d) },
             ShareCardSpec(id: "429", name: NCopy.t("Loser cooks", "Uduzan bişirir"), wave: 7, needs: [.duel]) { s, d, _ in
                 s == .a ? cooks29A(d) : cooks29B(d) },
+            ShareCardSpec(id: "440", name: NCopy.t("Star sign", "Bürc"), wave: 7, needs: [.starSign]) { s, d, _ in
+                s == .a ? star40A(d) : star40B(d) },
             ShareCardSpec(id: "443", name: NCopy.t("Floors climbed", "Qalxılan mərtəbələr"), wave: 7, needs: [.flights]) { s, d, _ in
                 s == .a ? floors43A(d) : floors43B(d) },
             ShareCardSpec(id: "431", name: NCopy.t("Supplement passport", "Əlavə pasportu"), wave: 7, needs: [.doseStreak]) { s, d, _ in
@@ -201,6 +203,39 @@ enum ShareCardsWave7 {
         }
     }
 
+    // MARK: 40 Star sign (just for fun; only with a birth date)
+
+    static func star40A(_ d: ShareCardData) -> AnyView {
+        let i = d.starSign ?? 0
+        return scCard(NCopy.t("Star sign", "Bürc"), bg: scBG([Color(hex: "2A1B4A"), SC.ink])) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(verbatim: StarSign.glyph[i]).font(.system(size: 96))
+                Text(verbatim: StarSign.name(i)).font(SC.big(56))
+                Text(verbatim: StarSign.gymLine(i)).font(SC.serif(26))
+                Spacer()
+                Text(verbatim: NCopy.f("%@ workouts this week", "bu həftə %@ məşq", d.n("\(d.weekSessions)"))).font(SC.mono(13)).opacity(0.7)
+            }
+            .foregroundColor(.white)
+        }
+    }
+
+    static func star40B(_ d: ShareCardData) -> AnyView {
+        let i = d.starSign ?? 0
+        return scCard(NCopy.t("Star sign", "Bürc"), dark: false, bg: scBG(SC.paper)) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(verbatim: NCopy.t("GYM HOROSCOPE", "ZAL BÜRCÜ")).font(SC.mono(12)).opacity(0.7)
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(verbatim: StarSign.glyph[i]).font(.system(size: 54))
+                    Text(verbatim: StarSign.name(i)).font(SC.big(44))
+                }
+                Text(verbatim: StarSign.gymLine(i)).font(SC.serif(28))
+                Spacer()
+                Text(verbatim: NCopy.t("Just for fun.", "Sadəcə əyləncə üçün.")).font(SC.mono(12)).opacity(0.6)
+            }
+            .foregroundColor(SC.ink)
+        }
+    }
+
     // MARK: 43 Floors climbed (about 3 m a floor)
 
     private static func metres(_ d: ShareCardData) -> Int { d.weekFlights * 3 }
@@ -283,5 +318,45 @@ enum ShareCardsWave7 {
             }
             .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color(hex: "E8C77A").opacity(0.6), lineWidth: 1.5).padding(-6))
         }
+    }
+}
+
+
+/// Western zodiac by birth date (backlog S12). Lines are light-hearted, never advice.
+enum StarSign {
+    static let glyph = ["♈︎", "♉︎", "♊︎", "♋︎", "♌︎", "♍︎", "♎︎", "♏︎", "♐︎", "♑︎", "♒︎", "♓︎"]
+    static func index(for date: Date) -> Int {
+        let c = Calendar.current.dateComponents([.month, .day], from: date)
+        let md = (c.month ?? 1) * 100 + (c.day ?? 1)
+        switch md {
+        case 321..<420: return 0
+        case 420..<521: return 1
+        case 521..<621: return 2
+        case 621..<723: return 3
+        case 723..<823: return 4
+        case 823..<923: return 5
+        case 923..<1023: return 6
+        case 1023..<1122: return 7
+        case 1122..<1222: return 8
+        case 120..<219: return 10
+        case 219..<321: return 11
+        default: return 9   // Dec 22 – Jan 19
+        }
+    }
+    static func name(_ i: Int) -> String {
+        let en = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"]
+        let az = ["Qoç", "Buğa", "Əkizlər", "Xərçəng", "Şir", "Qız", "Tərəzi", "Əqrəb", "Oxatan", "Oğlaq", "Dolça", "Balıqlar"]
+        return NCopy.t(en[i], az[i])
+    }
+    static func gymLine(_ i: Int) -> String {
+        let en = ["Starts every set like it's a race.", "Never skips leg day. Never rushes it either.", "Two programs at once. Both half done.",
+                  "Trains best with a friend nearby.", "Mirror selfie between every set.", "Logs every rep. Even the warm-ups.",
+                  "Balanced split, balanced plates.", "Quiet in the gym. Loud on the scale.", "Always one more set.",
+                  "Same time, same rack, every week.", "Invented a new exercise again.", "Came for cardio, stayed for the sauna."]
+        let az = ["Hər seti yarış kimi başlayır.", "Ayaq gününü heç atlamır. Tələsmir də.", "Eyni anda iki proqram. İkisi də yarımçıq.",
+                  "Dost yanında olanda daha yaxşı məşq edir.", "Hər setdən sonra güzgü selfisi.", "Hər təkrarı yazır. Isınmanı da.",
+                  "Balanslı proqram, balanslı disklər.", "Zalda sakit, tərəzidə səs-küylü.", "Həmişə bir set də.",
+                  "Eyni saat, eyni yer, hər həftə.", "Yenə yeni hərəkət uydurdu.", "Kardio üçün gəldi, saunada qaldı."]
+        return NCopy.t(en[i], az[i])
     }
 }

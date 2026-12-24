@@ -54,7 +54,7 @@ enum SCFonts {
 
 enum ShareCardNeed: String {
     case workout, hr, week, sleep, steps, food, drinks, lateFood, readiness, lifetime, stats
-    case duel, doseStreak, flights    // audit Dec 24: Gym Duo friend cards (6, 17, 29) and the supplement passport (31)
+    case duel, doseStreak, flights, starSign    // audit Dec 24: Gym Duo friend cards (6, 17, 29) and the supplement passport (31)
 }
 
 // MARK: Data (plain values only, so ImageRenderer can draw it)
@@ -153,6 +153,7 @@ struct ShareCardData {
     var todayFriendVol: Double?
     var doseStreakDays = 0
     var weekFlights = 0      // floors climbed, last 7 days (Apple Health)
+    var starSign: Int?       // 0 = Aries … 11 = Pisces; only when the birth date is filled in (S12)
 
     // helpers
     func n(_ s: String) -> String { hideNumbers ? "–" : s }
@@ -179,6 +180,7 @@ struct ShareCardData {
         case .duel: return friendName != nil && duelMyDays + duelFriendDays > 0
         case .doseStreak: return doseStreakDays >= 3
         case .flights: return weekFlights >= 5
+        case .starSign: return starSign != nil
         }
     }
 }
