@@ -1046,11 +1046,10 @@ struct DataSettingsPage: View {
                 ProGate(featureName: Tr.t("Doctor Report (PDF)")) {
                     STile(icon: "doc.text.fill", tint: Pulse.critical, title: Tr.t("Doctor Report (PDF)")) { showDoctorReport = true }
                 }
-                ProGate(featureName: Tr.t("Export Data as CSV")) {
-                    STile(icon: "square.and.arrow.up", tint: Pulse.positive, title: Tr.t("Export Data as CSV")) {
-                        exportedCSV = SettingsData.exportCSV(context: modelContext)
-                        showCSV = true
-                    }
+                // Paywall back (Dec 24): your own data export stays free (release_prep/03 item 11).
+                STile(icon: "square.and.arrow.up", tint: Pulse.positive, title: Tr.t("Export Data as CSV")) {
+                    exportedCSV = SettingsData.exportCSV(context: modelContext)
+                    showCSV = true
                 }
                 STile(icon: "arrow.down.doc.fill", tint: Pulse.ai, title: Tr.t("Backup Data")) {
                     if let data = DataBackupManager.export(context: modelContext) {
