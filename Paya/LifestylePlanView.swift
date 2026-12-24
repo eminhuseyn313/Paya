@@ -65,17 +65,39 @@ struct LifestylePlanView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    // Profile summary hero
-                    profileHero
-
-                    // Nutrition strategy
-                    nutritionSection
-
-                    // Top protein sources for their diet
-                    proteinSourcesSection
-
-                    // Supplements
-                    supplementsSection
+                    // S7 (FIXES-23DEC §6): rebuilt to the Qida › Daha çox → Həyat tərzi planı mock:
+                    // one hero (protein + training/rest kcal), then three grouped lists. Recovery and coach notes stay below.
+                    mockHero
+                    lpGroup(NCopy.t("Tips", "Tövsiyələr")) {
+                        ForEach(Array(timingTips.enumerated()), id: \.offset) { i, t in
+                            if i > 0 { Divider().overlay(Pulse.ink.opacity(0.06)) }
+                            Text(verbatim: t).font(.pulse(size: 15)).foregroundColor(Pulse.textPrimary)
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        }
+                    }
+                    lpGroup(NCopy.t("Best picks for your diet", "Pəhrizin üçün ən yaxşı seçimlər")) {
+                        let foods = Array(FoodDatabase.highProteinFoods(for: profile.dietPreference).prefix(5))
+                        ForEach(Array(foods.enumerated()), id: \.offset) { i, f in
+                            if i > 0 { Divider().overlay(Pulse.ink.opacity(0.06)) }
+                            HStack {
+                                Text(verbatim: Tr.t(f.name)).font(.pulse(size: 15)).foregroundColor(Pulse.textPrimary)
+                                Spacer()
+                                Text(verbatim: NCopy.f("%lld g · %lld kcal", "%lld q · %lld kkal", Int(f.proteinG), f.calories))
+                                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).monospacedDigit()
+                            }
+                            .frame(minHeight: 44)
+                        }
+                    }
+                    lpGroup(NCopy.t("Supplements", "Əlavələr")) {
+                        ForEach(Array(recommendedSupplements.enumerated()), id: \.offset) { i, sp in
+                            if i > 0 { Divider().overlay(Pulse.ink.opacity(0.06)) }
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: Tr.t(sp.name)).font(.pulse(size: 15)).foregroundColor(Pulse.textPrimary)
+                                Text(verbatim: Tr.t(sp.dosage)).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                        }
+                    }
 
                     // Recovery & lifestyle
                     recoverySection
@@ -102,6 +124,55 @@ struct LifestylePlanView: View {
                     Button(Tr.t("Close")) { dismiss() }
                 }
             }
+        }
+    }
+
+    // MARK: - S7 mock pieces
+
+    private var mockHero: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: NCopy.t("Nutrition strategy", "Qidalanma strategiyası")).font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.nutrition)
+            Text(verbatim: NCopy.f("Protein: %lld g a day", "Zülal: gündə %lld q", Int(profile.proteinTargetG)))
+                .font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+            Text(verbatim: NCopy.f("Training day %@ kcal · Rest day %@ kcal", "Məşq günü %@ kkal · İstirahət günü %@ kkal",
+                                   Self.thousands(Int(profile.trainingDayCalories)), Self.thousands(Int(profile.restDayCalories))))
+                .font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary)
+            Text(verbatim: NCopy.f("%@ · %lld kg · %lld days a week", "%@ · %lld kq · həftədə %lld gün",
+                                   profile.goal.displayName, Int(profile.currentWeightKg), profile.preferredTrainingDaysPerWeek))
+                .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
+        }
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Pulse.nutrition.opacity(0.12)))
+        .padding(.horizontal, 20)
+    }
+
+    private static func thousands(_ n: Int) -> String {
+        let f = NumberFormatter(); f.numberStyle = .decimal; f.groupingSeparator = " "; f.usesGroupingSeparator = true
+        return f.string(from: NSNumber(value: n)) ?? "\(n)"
+    }
+
+    private func lpGroup<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: title).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary).padding(.leading, 4)
+            VStack(alignment: .leading, spacing: 0) { content() }
+                .padding(.horizontal, 14).padding(.vertical, 4)
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Pulse.ink.opacity(0.05)))
+        }
+        .padding(.horizontal, 20)
+    }
+
+    private var timingTips: [String] {
+        switch profile.goal {
+        case .fatLoss: return [NCopy.t("Protein at breakfast keeps hunger down", "Səhər yeməyində zülal aclığı azaldır"),
+                               NCopy.t("About 10 000 steps a day", "Gündə təxminən 10 000 addım")]
+        case .hypertrophy: return [NCopy.t("Eat 2 hours before and after training", "Məşqdən 2 saat əvvəl və sonra ye"),
+                                   NCopy.t("A protein-rich snack before bed", "Yatmazdan əvvəl zülallı qəlyanaltı")]
+        case .strength: return [NCopy.t("Carbs 60–90 min before training", "Məşqdən 60–90 dəq əvvəl karbohidrat"),
+                                NCopy.t("30–40 g protein within 60 min after training", "Məşqdən sonra 60 dəqiqədə 30–40 q zülal")]
+        case .endurance: return [NCopy.t("More carbs before long sessions", "Uzun məşqdən əvvəl daha çox karbohidrat"),
+                                 NCopy.t("Electrolytes in sessions over 60 min", "60 dəqiqədən uzun məşqdə elektrolit")]
+        case .stayFit: return [NCopy.t("Regular meal times", "Sabit yemək vaxtları"),
+                               NCopy.t("Whole foods over supplements", "Əlavələrdən çox tam qidalar")]
         }
     }
 
