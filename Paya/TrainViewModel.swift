@@ -2147,6 +2147,8 @@ class TrainViewModel {
         BehaviourLog.record("workoutStart", "session")
         // Backlog T5 A: before-workout doses still open get a reminder now.
         DoseAnchors.workoutStarted(context: SharedModelContainer.shared.mainContext)
+        // Backlog U6 A: learn where the gym is from where workouts start (only when turned on).
+        GymArrival.shared.workoutStarted()
 
         isSessionActive = true
         isSessionPaused = false
