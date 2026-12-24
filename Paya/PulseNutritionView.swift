@@ -32,6 +32,7 @@ struct PulseNutritionView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var vm = NutritionViewModel()
     @State private var showQuickAdd = false
+    @State private var showPlate = false      // backlog V1 A: log by dropping foods on a plate
     @State private var showManualLogSheet = false
     @State private var showAIImport = false
     @State private var showAzeQuickAdd = false
@@ -184,6 +185,7 @@ struct PulseNutritionView: View {
             }
         }
         .sheet(isPresented: $showQuickAdd) { QuickAddView(vm: vm) }
+        .sheet(isPresented: $showPlate, onDismiss: { vm.load(context: modelContext) }) { PlateLogView(vm: vm) }
         .sheet(isPresented: $vm.showSearchSheet) { FoodSearchSheet(vm: vm) }
         .sheet(isPresented: $vm.showServingSizeSheet) {
             if let product = vm.selectedProduct { ServingSizeSheet(vm: vm, product: product) }
@@ -590,7 +592,7 @@ struct PulseNutritionView: View {
     @ViewBuilder
     private var todaySection: some View {
         // Brought back on Emin's "Do all" (24 Dec): the "next food" suggestion, as before 22 Dec.
-        NextFoodCard(vm: vm, onOpenSearch: { showQuickAdd = true })
+        NextFoodCard(vm: vm, onOpenSearch: { showQuickAdd = true }, onOpenPlate: { showPlate = true })
 
         // Loading indicator
         if vm.isLookingUpBarcode {
