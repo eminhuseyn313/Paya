@@ -149,6 +149,8 @@ struct PulseDashboardView: View {
 
                         }
 
+                        // Backlog T5 · Home A (Emin, 24 Dec): a dose due now sits on top; hidden otherwise.
+                        HomeDoseDueCard()
                         // ━━━ H3 · Tək bədən (Emin picked 22 Dec), top to bottom as the prototype ━━━
                         if adaptiveProfile.isLearning(now: .now) { learningPill }
                         // 4-week Check-up made in the background: a small pill, at most once a day.

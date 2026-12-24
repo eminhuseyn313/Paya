@@ -1073,6 +1073,7 @@ enum SupplementDayStore {
             vitaminCMg: info.vitaminCMg
         )
         context.insert(meal)
+        DoseAnchors.mealLogged(context: context)   // backlog T5 A: meal doses remind now
         meal.nutritionLog = nutLog
         nutLog.meals.append(meal)
         nutLog.recalculateTotals()

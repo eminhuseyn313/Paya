@@ -297,12 +297,13 @@ enum DoseStore {
                 let taken = takenNames.contains(s.name) || (times.count > 1 && perTime.contains(id))
                 let rest = restToday && m.when.isWorkout
                 var state: DoseSlot.State
+                let at = DoseAnchors.effective(m.when, t)   // T5 A: wake / bedtime
                 if taken { state = .taken }
                 else if skipped.contains(id) { state = .skipped }
                 else if rest { state = restTime <= nowHM ? .due : .later }
                 else if m.when.isWorkout { state = (m.when == .afterWorkout ? trainedToday : true) ? .due : .waiting }
-                else { state = t <= nowHM ? .due : .later }
-                out.append(DoseSlot(id: id, key: k, kind: .supplement, name: s.name, dose: s.dose, time: rest ? restTime : t, when: m.when,
+                else { state = at <= nowHM ? .due : .later }
+                out.append(DoseSlot(id: id, key: k, kind: .supplement, name: s.name, dose: s.dose, time: rest ? restTime : at, when: m.when,
                                     purpose: m.purpose, colorHex: color(for: k), state: state, restDay: rest))
             }
         }
@@ -325,12 +326,13 @@ enum DoseStore {
                 let id = "\(k)@\(t)"
                 let rest = restToday && m.when.isWorkout
                 var state: DoseSlot.State
+                let at = DoseAnchors.effective(m.when, t)   // T5 A: wake / bedtime
                 if skipped.contains(id) { state = .skipped }
                 else if logsLeft > 0 { state = .taken; logsLeft -= 1 }
                 else if rest { state = restTime <= nowHM ? .due : .later }
                 else if m.when.isWorkout { state = (m.when == .afterWorkout ? trainedToday : true) ? .due : .waiting }
-                else { state = t <= nowHM ? .due : .later }
-                out.append(DoseSlot(id: id, key: k, kind: .medicine, name: med.name, dose: med.dose, time: rest ? restTime : t, when: m.when,
+                else { state = at <= nowHM ? .due : .later }
+                out.append(DoseSlot(id: id, key: k, kind: .medicine, name: med.name, dose: med.dose, time: rest ? restTime : at, when: m.when,
                                     purpose: m.purpose, colorHex: color(for: k), state: state, restDay: rest))
             }
         }
@@ -562,7 +564,7 @@ enum DoseReminders {
         syncTask = Task {
             let c = UNUserNotificationCenter.current()
             let old = await c.pendingNotificationRequests().map(\.identifier)
-                .filter { $0.hasPrefix("dose_") && !$0.hasSuffix("_refill") }   // also clears the old repeating ones
+                .filter { $0.hasPrefix("dose_") && !$0.hasSuffix("_refill") && !$0.hasSuffix("_event") }   // workout reminders (T5) stay   // also clears the old repeating ones
             guard !Task.isCancelled else { return }
             c.removePendingNotificationRequests(withIdentifiers: old)
             for r in plan {
@@ -572,11 +574,15 @@ enum DoseReminders {
         }
     }
 
+    static func reminderContent(name: String, dose: String, slotId: String, body: String? = nil) -> UNMutableNotificationContent {
+        content(name: name, dose: dose, slotId: slotId, body: body)
+    }
+
     private static func content(name: String, dose: String, slotId: String, body: String? = nil) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = name
         if !dose.isEmpty { content.subtitle = dose }
-        content.body = body ?? BW.t("Time for your dose")
+        content.body = body ?? NCopy.t("Now", "İndi")
         content.sound = .default
         content.interruptionLevel = .timeSensitive
         content.categoryIdentifier = categoryId
@@ -604,7 +610,8 @@ enum DoseReminders {
                 else { items.append(Item(key: k, name: med.name, dose: med.dose, meta: m)) }
             }
         }
-        let perDay = items.reduce(0) { $0 + $1.meta.doseTimes.count } + workoutItems.count
+        // Each timed dose has 2 requests now (reminder + one follow-up, T5 A); iOS keeps 64 at most.
+        let perDay = items.reduce(0) { $0 + $1.meta.doseTimes.count } * 2 + workoutItems.count
         guard perDay > 0 else { return [] }
         let days = max(1, min(7, 28 / perDay))
         let cal = Calendar.current
@@ -618,12 +625,22 @@ enum DoseReminders {
                    let last = cal.date(byAdding: .day, value: total - 1, to: cal.startOfDay(for: start)), day > last { continue }
                 for t in it.meta.doseTimes {
                     let slotId = "\(it.key)@\(t)"
-                    guard let at = DoseStore.date(of: t, on: day), at > .now else { continue }
+                    guard let at = DoseStore.date(of: DoseAnchors.effective(it.meta.when, t, on: day), on: day) else { continue }
                     if offset == 0, let st = todaySlots.first(where: { $0.id == slotId })?.state, st == .taken || st == .skipped { continue }
-                    let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: at)
-                    out.append(UNNotificationRequest(identifier: "dose_\(slotId)_\(dayKey)",
-                                                     content: content(name: it.name, dose: it.dose, slotId: slotId),
-                                                     trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+                    if at > .now {
+                        let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: at)
+                        out.append(UNNotificationRequest(identifier: "dose_\(slotId)_\(dayKey)",
+                                                         content: content(name: it.name, dose: it.dose, slotId: slotId),
+                                                         trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+                    }
+                    // T5 A: missed → one more reminder an hour later, then quiet.
+                    if let again = cal.date(byAdding: .hour, value: 1, to: at), again > .now {
+                        let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: again)
+                        out.append(UNNotificationRequest(identifier: "dose_\(slotId)_\(dayKey)_again",
+                                                         content: content(name: it.name, dose: it.dose, slotId: slotId,
+                                                                          body: NCopy.t("Not marked yet", "Hələ qeyd olunmayıb")),
+                                                         trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+                    }
                 }
             }
             // Rest day: workout-linked doses get one reminder at the rest-day time (5B).
@@ -649,7 +666,8 @@ enum DoseReminders {
 
     /// A dose was taken or skipped: drop today's reminder for it (pending and already shown).
     static func clearToday(slotId: String) {
-        let ids = ["dose_\(slotId)_\(DoseStore.dayKey)", "dosesnooze_\(slotId)"]
+        let ids = ["dose_\(slotId)_\(DoseStore.dayKey)", "dosesnooze_\(slotId)",
+                   "dose_\(slotId)_\(DoseStore.dayKey)_again", "dose_\(slotId)_\(DoseStore.dayKey)_event"]
         let c = UNUserNotificationCenter.current()
         c.removePendingNotificationRequests(withIdentifiers: ids)
         c.removeDeliveredNotifications(withIdentifiers: ids)

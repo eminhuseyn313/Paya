@@ -178,6 +178,7 @@ extension NutritionViewModel {
             fiberG: (n.fiber * 10).rounded() / 10
         )
         context.insert(meal)
+        DoseAnchors.mealLogged(context: context)   // backlog T5 A: meal doses remind now
         meal.nutritionLog = log
         log.meals.append(meal)
         log.recalculateTotals()

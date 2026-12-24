@@ -2145,6 +2145,8 @@ class TrainViewModel {
         // with zero sets completed could open already showing "resting."
         RestTimerManager.shared.stop()
         BehaviourLog.record("workoutStart", "session")
+        // Backlog T5 A: before-workout doses still open get a reminder now.
+        DoseAnchors.workoutStarted(context: SharedModelContainer.shared.mainContext)
 
         isSessionActive = true
         isSessionPaused = false
@@ -2864,6 +2866,8 @@ class TrainViewModel {
         WatchSessionManager.shared.pushSessionSnapshot(nil)
         LiveActivityManager.shared.end()
         FocusModeManager.shared.disableShield()
+        // Backlog T5 A: after-workout supplements and medicines get a reminder 5 min from now.
+        DoseAnchors.workoutFinished(context: context)
 
         // HealthKit can lag a few seconds behind the end of a watch workout: re-pull the
         // full window and upgrade the saved numbers if coverage improved.
