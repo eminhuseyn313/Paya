@@ -83,7 +83,6 @@ enum NoopL10n {
         // T1 A (Dec 24): number + band rows on the Bərpa sheet
         "Grey band = your normal · dot = today": ("Boz zolaq = sənin normalın · nöqtə = bu gün", "Gri alan = senin normalin · nokta = bugün", "Серая полоса = ваша норма · точка = сегодня"),
         "normal %@–%@": ("normal %@–%@", "normal %@–%@", "норма %@–%@"),
-        "Normal": ("Normal", "Normal", "Норма"),
         "Below your normal": ("Normaldan aşağı", "Normalin altında", "Ниже нормы"),
         "Above your normal": ("Normaldan yuxarı", "Normalin üstünde", "Выше нормы"),
         "Better than normal": ("Normaldan yaxşı", "Normalden iyi", "Лучше нормы"),
