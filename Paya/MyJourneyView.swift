@@ -26,21 +26,52 @@ struct MyJourneyView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if let s = summary {
-                        coachCard(s)
-                        if let next = s.next { nextCard(next) }
-                        if !s.lifts.isEmpty { strengthCard(s.lifts) }
-                        if !s.muscles.isEmpty { musclesCard(s.muscles) }
-                        if !sessions.isEmpty { PRTimelineCard(sessions: sessions) }
-                        consistencyCard(s.consistency)
-                        if let w = s.bodyWeight { bodyWeightCard(w) }
-                        if !s.reached.isEmpty { milestonesCard(s.reached) }
-                        Button { Haptics.select(); showRoadmap = true } label: {
-                            Label("Gym roadmap", systemImage: "map")
-                                .font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.aiText)
-                                .frame(maxWidth: .infinity, minHeight: 52)
+                        // S6 (FIXES-23DEC §6): rebuilt to the Mən B · Mənim yolum mock: one hero line, then
+                        // grouped rows. Every section of the old screen is still here, in the same order.
+                        pathHero(s)
+                        if let next = s.next { pathGroup(NCopy.t("Next milestone", "Növbəti mərhələ")) { nextRow(next) } }
+                        if !s.lifts.isEmpty {
+                            pathGroup(NCopy.t("Strength", "Qüvvə")) { ForEach(Array(s.lifts.enumerated()), id: \.offset) { i, l in if i > 0 { rowDivider }; liftRow(l) } }
                         }
-                        .buttonStyle(PulsePress())
-                        Text("Estimate, not medical.")
+                        if !s.muscles.isEmpty {
+                            pathGroup(NCopy.t("Muscles", "Əzələlər")) { ForEach(Array(s.muscles.enumerated()), id: \.offset) { i, m in if i > 0 { rowDivider }; muscleRow(m) } }
+                        }
+                        if !sessions.isEmpty { PRTimelineCard(sessions: sessions) }
+                        pathGroup(NCopy.t("Consistency", "Ardıcıllıq")) { consistencyRow(s.consistency) }
+                        if let w = s.bodyWeight {
+                            pathGroup(NCopy.t("Body weight", "Bədən çəkisi")) {
+                                Text(verbatim: JourneyCopy.weightLine(w, amount: weight(w.changeKg), Tr.t))
+                                    .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            }
+                        }
+                        if !s.reached.isEmpty {
+                            pathGroup(NCopy.t("Milestones reached", "Çatılan mərhələlər")) {
+                                ForEach(Array(s.reached.enumerated()), id: \.offset) { i, m in
+                                    if i > 0 { rowDivider }
+                                    HStack(spacing: 10) {
+                                        Image(systemName: "checkmark.circle.fill").foregroundColor(Pulse.positive).accessibilityHidden(true)
+                                        Text(verbatim: JourneyCopy.milestoneTitle(m, Tr.t)).font(.pulse(size: 15)).foregroundColor(Pulse.textPrimary)
+                                        Spacer(minLength: 0)
+                                    }
+                                    .frame(minHeight: 44)
+                                }
+                            }
+                        }
+                        pathGroup("") {
+                            Button { Haptics.select(); showRoadmap = true } label: {
+                                HStack(spacing: 10) {
+                                    Image(systemName: "map").foregroundColor(Pulse.hydration)
+                                    Text("Gym roadmap").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                    Spacer()
+                                    Image(systemName: "chevron.right").font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
+                                }
+                                .frame(minHeight: 44)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        Text(verbatim: NCopy.t("Estimated one-rep max, warm-up sets not counted. Muscles: average of the last 4 weeks. An estimate, not medical.",
+                                               "Təxmini bir təkrar maksimumu, isinmə setləri sayılmır. Əzələlər: son 4 həftənin ortalaması. Təxmindir, tibbi deyil."))
                             .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     } else {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 120)
@@ -67,6 +98,100 @@ struct MyJourneyView: View {
         let pid = ActiveProfile.id
         sessions = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
             predicate: #Predicate<TrainingSession> { $0.profileId == pid && $0.isCompleted == true }))) ?? []
+    }
+
+    // MARK: S6 mock pieces (Mən B · Mənim yolum)
+
+    private var rowDivider: some View { Divider().overlay(Pulse.ink.opacity(0.06)) }
+
+    private func pathGroup<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if !title.isEmpty {
+                Text(verbatim: title).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary).padding(.leading, 4)
+            }
+            VStack(alignment: .leading, spacing: 0) { content() }
+                .padding(.horizontal, 14).padding(.vertical, 4)
+                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Pulse.ink.opacity(0.05)))
+        }
+    }
+
+    private func pathHero(_ s: JourneySummary) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: NCopy.t("Your path", "Sizin yolunuz")).font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.ai)
+            Text(verbatim: JourneyCopy.coachLine(s, Tr.t))
+                .font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Pulse.ai.opacity(0.12)))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func nextRow(_ m: JourneyMilestone) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(verbatim: JourneyCopy.milestoneTitle(m, Tr.t)).font(.pulse(size: 15, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                Spacer()
+                Text(verbatim: "\(m.value) / \(m.target)").font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).monospacedDigit()
+            }
+            ProgressView(value: m.progress).tint(Pulse.energy)
+        }
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func liftRow(_ l: JourneyLift) -> some View {
+        let word: String = {
+            switch l.trend {
+            case .up: return NCopy.t("rising", "qalxır")
+            case .steady: return NCopy.t("steady", "sabit")
+            case .lower: return NCopy.t("a bit lower", "bir az aşağı")
+            case .new: return NCopy.t("new", "yeni")
+            case .idle: return NCopy.t("paused", "dayanıb")
+            }
+        }()
+        let tint: Color = l.trend == .up ? Pulse.positive : (l.trend == .idle || l.trend == .lower ? Pulse.warning : Pulse.textSecondary)
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: Tr.exercise(l.name)).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary).lineLimit(1)
+                Text(verbatim: NCopy.t("est. 1-rep max · ", "təxmini 1TM · ") + word).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+            }
+            Spacer(minLength: 6)
+            JourneyLine(points: l.points, tint: tint).frame(width: 54, height: 22).accessibilityHidden(true)
+            Text(verbatim: weight(l.e1rmKg)).font(.pulse(size: 15, weight: .bold)).foregroundColor(tint).monospacedDigit()
+        }
+        .frame(minHeight: 52)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func muscleRow(_ m: JourneyMuscle) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: Tr.t(m.group)).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                Text(verbatim: NCopy.f("%lld sets a week · good: %lld–%lld", "həftədə %lld set · yaxşı: %lld–%lld", m.sets, m.low, m.high))
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+            }
+            Spacer()
+            Text(verbatim: JourneyCopy.zoneWords(m.zone, Tr.t)).font(.pulse(size: 15, weight: .semibold)).foregroundColor(zoneTint(m.zone))
+        }
+        .frame(minHeight: 52)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func consistencyRow(_ c: JourneyConsistency) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(verbatim: NCopy.f("Trained in %lld of the last 8 weeks", "Son 8 həftənin %lld-də məşq etdin", c.weeksTrainedOf8))
+                .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+            HStack(spacing: 8) {
+                ForEach(Array(c.weekBars.enumerated()), id: \.offset) { _, d in
+                    Circle().fill(d > 0 ? Pulse.positive : Pulse.ink.opacity(0.12)).frame(width: 18, height: 18)
+                }
+            }
+            .accessibilityHidden(true)
+            Text(verbatim: JourneyCopy.runWords(c.run, Tr.t)).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+        }
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Coach line
