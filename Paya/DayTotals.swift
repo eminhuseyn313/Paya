@@ -28,12 +28,17 @@ enum DayTotals {
         let sDesc = FetchDescriptor<TrainingSession>(
             predicate: #Predicate<TrainingSession> { $0.profileId == pid && $0.date >= lastStart && $0.isCompleted }
         )
-        for s in (try? context.fetch(sDesc)) ?? [] {
+        // Gym workouts only (walks and other Apple Fitness activities are not "məşq" here),
+        // counted as days, the same rule as the week ring and the 7-day chart (Dec 24: the sheet
+        // said "7 / 7" with one gym day because every imported activity counted).
+        var gymDays = Set<Date>()
+        for s in (try? context.fetch(sDesc)) ?? [] where GymWeek.isGym(s) {
             let vol = s.exercises.reduce(0.0) { acc, e in
                 acc + e.sets.filter { $0.isCompleted && !$0.isWarmUp && !SetOutlierGuard.implausible(weightKg: $0.weightKg, exerciseName: e.exerciseName) }.reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
             }
-            if s.date >= interval.start { w.workouts += 1; w.volumeKg += vol } else { w.lastWeekVolumeKg += vol }
+            if s.date >= interval.start { gymDays.insert(cal.startOfDay(for: s.date)); w.volumeKg += vol } else { w.lastWeekVolumeKg += vol }
         }
+        w.workouts = gymDays.count
 
         let start = interval.start
         let nDesc = FetchDescriptor<NutritionLog>(
