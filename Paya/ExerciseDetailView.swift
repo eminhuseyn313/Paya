@@ -98,6 +98,8 @@ struct ExerciseDetailView: View {
 
                     // Backlog H 3B: the right form and one mistake, side by side.
                     Exercise3DFormCompare(name: exercise.name)
+                    // Backlog U1 A: film a set, every rep gets a colour and one tip.
+                    FormCheckButton(exerciseName: exercise.name)
 
                     // Muscles
                     VStack(alignment: .leading, spacing: 10) {
