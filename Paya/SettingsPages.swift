@@ -616,6 +616,9 @@ struct DevicesSettingsPage: View {
     @State private var syncing = false
     @State private var showConnect = false
     @State private var showHRM = false
+    @State private var showWorkoutKit = false   // N13
+    @State private var showGoogleHRV = false    // N24
+    @AppStorage(PhoneWorkoutHR.enabledKey) private var airpodsHR = false   // N20
 
     private struct Device: Identifiable { let id: String; let source: BiometricSource; let signals: String; let last: Date }
     private struct Signal: Identifiable { let id: String; let name: String; let last: Date }
@@ -707,12 +710,26 @@ struct DevicesSettingsPage: View {
                       value: LiveHRManager.shared.currentBPM.map { "\($0) \(Tr.t("bpm"))" }, valueTint: Pulse.vitalsText) { showHRM = true }
             }
 
+            SGroup(label: NCopy.t("More from your devices", "Cihazlardan daha çox")) {
+                SToggleTile(title: NCopy.t("AirPods pulse in workouts", "Məşqdə AirPods nəbzi"),
+                            sub: NCopy.t("AirPods Pro 3 or Powerbeats Pro 2, when no Watch is connected",
+                                         "AirPods Pro 3 və ya Powerbeats Pro 2, saat qoşulu olmayanda"),
+                            isOn: $airpodsHR)
+                STile(icon: "figure.run", tint: Pulse.energy, title: NCopy.t("Cardio plan to Apple Watch", "Kardio planı Apple Watch-a"),
+                      sub: NCopy.t("Intervals in the Workout app", "İntervallar Workout tətbiqində")) { showWorkoutKit = true }
+                STile(icon: "waveform.path.ecg", tint: Pulse.recovery, title: NCopy.t("Fitbit HRV", "Fitbit HRV"),
+                      sub: "Google Health",
+                      value: GoogleHealthHRV.shared.lastHRV.map { "\(Int($0.rounded())) ms" }) { showGoogleHRV = true }
+            }
+
             SFoot(text: Tr.t("Wearable data uses Apple Health. Heart Rate Monitor pairs directly via Bluetooth."))
         }
         .navigationTitle(Tr.t("Devices"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showConnect) { ConnectWearableView(biometrics: BiometricStore.shared) }
         .sheet(isPresented: $showHRM) { HeartRateMonitorView() }
+        .sheet(isPresented: $showWorkoutKit) { WorkoutKitSendView() }
+        .sheet(isPresented: $showGoogleHRV) { GoogleHealthHRVView() }
     }
 }
 

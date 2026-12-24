@@ -154,6 +154,12 @@ final class HeadphoneRepCounter {
     private(set) var connected = false
     private(set) var available = false
     var speak = true
+    /// N21: warn when the head drops forward (looking down in squats or deadlifts).
+    var watchHead = true
+    private(set) var headDown = false
+    @ObservationIgnored private var basePitch: Double?
+    @ObservationIgnored private var downSince: Date?
+    @ObservationIgnored private var lastHeadCue = Date.distantPast
 
     @ObservationIgnored private let manager = CMHeadphoneMotionManager()
     @ObservationIgnored private var lp = 0.0
@@ -188,14 +194,35 @@ final class HeadphoneRepCounter {
 
     func stop() { if manager.isDeviceMotionActive { manager.stopDeviceMotionUpdates() } }
 
-    func reset() { reps = 0; armed = false; lp = 0 }
+    func reset() { reps = 0; armed = false; lp = 0; basePitch = nil; headDown = false }
 
     func bump(_ d: Int) { reps = max(0, reps + d) }
+
+    /// Pitch at the start is "your straight head". 25°+ lower for 0.6 s = looking down.
+    private func checkHead(_ pitch: Double) {
+        guard watchHead else { headDown = false; return }
+        if basePitch == nil { basePitch = pitch; return }
+        let dropped = (basePitch! - pitch) > 0.44
+        if dropped {
+            if downSince == nil { downSince = Date() }
+            if let d = downSince, Date().timeIntervalSince(d) > 0.6, !headDown {
+                headDown = true
+                if Date().timeIntervalSince(lastHeadCue) > 10 {
+                    lastHeadCue = Date()
+                    VoiceCoach.shared.speak(NCopy.t("Head up", "Başını qaldır"))
+                }
+            }
+        } else {
+            downSince = nil
+            headDown = false
+        }
+    }
 
     private func feed(_ m: CMDeviceMotion) {
         let g = m.gravity, a = m.userAcceleration
         let gn = (g.x * g.x + g.y * g.y + g.z * g.z).squareRoot()
         guard gn > 0.5 else { return }
+        checkHead(m.attitude.pitch)
         let up = -(a.x * g.x + a.y * g.y + a.z * g.z) / gn     // in g, + = head accelerating up
         lp = 0.85 * lp + 0.15 * up
         // Down-then-up: arm when the head drops, count when it comes back up.
@@ -215,36 +242,59 @@ struct AirPodsRepCountView: View {
     var onDone: (Int) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var counter = HeadphoneRepCounter()
+    @State private var thigh = PhoneThighCounter()        // N18
     @AppStorage("paya_airpods_count_voice") private var voice = true
+    @AppStorage("paya_count_source") private var source = 0   // 0 AirPods, 1 phone on the thigh
+    @AppStorage("paya_airpods_head") private var head = true
+
+    private var reps: Int { source == 0 ? counter.reps : thigh.reps }
+    private func bump(_ d: Int) { if source == 0 { counter.bump(d) } else { thigh.bump(d) } }
+    private func startSource() {
+        counter.stop(); thigh.stop()
+        counter.speak = voice; thigh.speak = voice; counter.watchHead = head
+        if source == 0 { counter.start() } else { thigh.start() }
+    }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 18) {
-                Image(systemName: counter.connected ? "airpodspro" : "airpodspro.chargingcase.wireless")
+                Picker("", selection: $source) {
+                    Text(verbatim: "AirPods").tag(0)
+                    Text(NCopy.t("Phone on thigh", "Telefon budda")).tag(1)
+                }
+                .pickerStyle(.segmented)
+                Image(systemName: source == 1 ? "iphone" : (counter.connected ? "airpodspro" : "airpodspro.chargingcase.wireless"))
                     .font(.system(size: 44))
-                    .foregroundColor(counter.connected ? Pulse.positive : Pulse.textSecondary)
+                    .foregroundColor(source == 1 || counter.connected ? Pulse.positive : Pulse.textSecondary)
                     .accessibilityHidden(true)
                 Text(verbatim: exerciseName)
                     .font(.pulse(size: 17, weight: .semibold))
                     .foregroundColor(Pulse.textSecondary)
                     .lineLimit(1)
-                Text(verbatim: "\(counter.reps)")
+                Text(verbatim: "\(reps)")
                     .font(.system(size: 96, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundColor(Pulse.textPrimary)
                     .contentTransition(.numericText())
-                    .accessibilityLabel(NCopy.f("%lld reps", "%lld təkrar", counter.reps))
+                    .accessibilityLabel(NCopy.f("%lld reps", "%lld təkrar", reps))
                 HStack(spacing: 16) {
-                    Button { counter.bump(-1) } label: { Image(systemName: "minus").frame(width: 56, height: 56) }
+                    Button { bump(-1) } label: { Image(systemName: "minus").frame(width: 56, height: 56) }
                         .background(Circle().fill(Pulse.surfaceElevated))
                         .accessibilityLabel(NCopy.t("Minus one", "Bir az"))
-                    Button { counter.bump(1) } label: { Image(systemName: "plus").frame(width: 56, height: 56) }
+                    Button { bump(1) } label: { Image(systemName: "plus").frame(width: 56, height: 56) }
                         .background(Circle().fill(Pulse.surfaceElevated))
                         .accessibilityLabel(NCopy.t("Plus one", "Bir çox"))
                 }
                 .font(.pulse(size: 20, weight: .bold))
                 .foregroundColor(Pulse.textPrimary)
-                if !counter.available {
+                if source == 0, head, counter.headDown {
+                    Text(NCopy.t("Head up", "Başını qaldır"))
+                        .font(.pulse(size: 17, weight: .bold)).foregroundColor(Pulse.warning)
+                }
+                if source == 1 {
+                    Text(NCopy.t("Phone upright in a front pocket", "Telefon ön cibdə, dik"))
+                        .font(.pulse(size: 14, weight: .medium)).foregroundColor(Pulse.textSecondary)
+                } else if !counter.available {
                     Text(NCopy.t("Needs AirPods Pro, AirPods Max or AirPods 3 and newer",
                                  "AirPods Pro, Max və ya AirPods 3 və yenisi lazımdır"))
                         .font(.pulse(size: 14, weight: .medium))
@@ -258,9 +308,14 @@ struct AirPodsRepCountView: View {
                 Toggle(NCopy.t("Say each rep", "Hər təkrarı de"), isOn: $voice)
                     .font(.pulse(size: 15, weight: .medium))
                     .padding(.horizontal, 8)
+                if source == 0 {
+                    Toggle(NCopy.t("Watch my head position", "Başımın vəziyyətinə bax"), isOn: $head)
+                        .font(.pulse(size: 15, weight: .medium))
+                        .padding(.horizontal, 8)
+                }
                 Spacer()
                 Button {
-                    onDone(counter.reps)
+                    onDone(reps)
                     dismiss()
                 } label: {
                     Text(NCopy.t("Set done", "Set bitdi"))
@@ -269,24 +324,26 @@ struct AirPodsRepCountView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Pulse.positive)
-                .disabled(counter.reps == 0)
+                .disabled(reps == 0)
             }
             .padding(20)
             .background(Pulse.canvas.ignoresSafeArea())
-            .navigationTitle(NCopy.t("Count with AirPods", "AirPods ilə say"))
+            .navigationTitle(NCopy.t("Count reps", "Təkrarları say"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(NCopy.t("Close", "Bağla")) { dismiss() }
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                    Button(NCopy.t("Reset", "Sıfırla")) { counter.reset() }
+                    Button(NCopy.t("Reset", "Sıfırla")) { counter.reset(); thigh.reset() }
                 }
             }
         }
-        .onAppear { counter.speak = voice; counter.start() }
-        .onChange(of: voice) { _, v in counter.speak = v }
-        .onDisappear { counter.stop() }
+        .onAppear { startSource() }
+        .onChange(of: source) { _, _ in startSource() }
+        .onChange(of: voice) { _, v in counter.speak = v; thigh.speak = v }
+        .onChange(of: head) { _, v in counter.watchHead = v }
+        .onDisappear { counter.stop(); thigh.stop() }
     }
 }
 
@@ -448,7 +505,8 @@ enum RunForm {
         return await withCheckedContinuation { c in
             let p = HKQuery.predicateForSamples(withStart: a, end: b, options: .strictStartDate)
             let q = HKStatisticsQuery(quantityType: t, quantitySamplePredicate: p, options: .discreteAverage) { _, s, _ in
-                c.resume(returning: s?.averageQuantity()?.doubleValue(for: unit))
+                guard let qv = s?.averageQuantity(), qv.is(compatibleWith: unit) else { c.resume(returning: nil); return }
+                c.resume(returning: qv.doubleValue(for: unit))
             }
             store.execute(q)
         }

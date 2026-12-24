@@ -149,6 +149,7 @@ struct ContentView: View {
             case .active:
                 applyPendingIntentNavigation()
                 refreshCheckup()   // cheap when nothing changed (once a day / new workout)
+                AppleEffortSync.run(context: modelContext)   // N12: effort into Apple Fitness (once per session)
                 // Morning Brief: look for fresh sleep every time the app opens (does nothing while off).
                 Task { await MorningBrief.shared.refresh(.foreground) }
                 // Re-check Pro access on every foreground — catches cases where

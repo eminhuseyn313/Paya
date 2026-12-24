@@ -911,6 +911,11 @@ struct ExerciseCardView: View {
             } label: {
                 Label(NCopy.t("Count with AirPods", "AirPods ilə say"), systemImage: "airpodspro")
             }
+            Button {
+                NFCStickerWriter.shared.write(exercise: exercise.name)   // N16
+            } label: {
+                Label(NCopy.t("Write NFC sticker", "NFC stiker yaz"), systemImage: "wave.3.right")
+            }
         } label: {
             Image(systemName: "ellipsis")
                 .font(.pulse(size: 15, weight: .semibold))

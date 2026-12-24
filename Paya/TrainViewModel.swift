@@ -2286,6 +2286,7 @@ class TrainViewModel {
         BLEHeartRateManager.shared.attemptAutoReconnect()
         HRSampleBuffer.shared.startSampling()
         LiveHRManager.shared.startHealthKitFallback()
+        PhoneWorkoutHR.shared.startIfNeeded()   // N20: AirPods pulse when no Watch
         FocusModeManager.shared.enableShieldForSession()
 
         if let firstId = effectiveExercises.first?.id {
@@ -2330,6 +2331,7 @@ class TrainViewModel {
         HRSampleBuffer.shared.stopSampling()
         HRSampleBuffer.shared.clearSessionSamples()
         LiveHRManager.shared.stopHealthKitFallback()
+        PhoneWorkoutHR.shared.stop()   // N20
         resolvedHR = nil
         RestTimerManager.shared.stop()
         buildExerciseStates()
@@ -2983,6 +2985,7 @@ class TrainViewModel {
         HRSampleBuffer.shared.clearSessionSamples()
         resolvedHR = nil
         LiveHRManager.shared.stopHealthKitFallback()
+        PhoneWorkoutHR.shared.stop()   // N20
         WatchSessionManager.shared.pushSessionSnapshot(nil)
         LiveActivityManager.shared.end()
         FocusModeManager.shared.disableShield()

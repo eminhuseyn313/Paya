@@ -64,6 +64,7 @@ struct ActivityDetailView: View {
                             switch tab {
                             case .overview:
                                 overview(d)
+                                if [.run, .walk, .hike, .ride].contains(kind) { CardiacDriftCard(detail: d) }   // N7 pulse drift
                                 if kind == .run {   // Z8: running form from Apple Watch
                                     RunFormCard(start: session.date,
                                                 end: session.date.addingTimeInterval(Double(max(1, session.durationMinutes)) * 60))
