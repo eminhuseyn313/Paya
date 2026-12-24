@@ -898,3 +898,18 @@ Not compiled. Branch claude/project-thread-bfpb42 and the build branch.
 - Light-mode sweep found while fixing T2 (all from wave 7's white→ink change): 23 texts/icons on solid colour fills (Onboarding Continue buttons, Log, Log check-in, Save key, Bathroom, Describe food, Aze quick add, Profile "Active", Body composition, Fatigue, Wearable, Adaptive, Settings icons, photo angle badge) back to white; the check-in and Save buttons keep grey text when disabled. 20 tracks/bands/skeletons drawn in white at low opacity (invisible on the light canvas) now use Pulse.ink: PulseRing track, wave bar, shimmer/skeletons, cardio bar, activity cards, readiness bands, learning ring, metric explorer, baseline reset, program import.
 - T1 Bərpa dots — cause: band drawn in white (invisible in light mode), value only on tap, chart labels "3/4" are az one-letter weekdays. Chart fixed: short weekday names, always full 7/30 days, value over each bar (7 days), "· ms" in title. Signal rows: mocks A number + band / B word + arrow, waiting for Emin's pick (claude.ai/artifact/2XAjVK6ZFBrzpqLvLPLsxo). Nothing removed.
 - T3 tappable invite link (Dec 24) — CODED on branch claude/project-thread-bfpb42 only, NOT in the build yet: invites now share https://eminhuseyn313.github.io/Paya/join.html?c=…&k=… (WhatsApp makes https links tappable). The page (docs/join.html, new) checks the crew id and 6-letter code, then opens paya://crew/join; it has a "Paya-da aç" button and shows the code. Paya also accepts the https link directly (ready for universal links later). The site is served from the main branch's docs folder, so the page goes live only once docs/join.html is on main; until then the link would open an empty page, which is why this waits for Emin's OK before joining the build.
+
+# U. New ideas round (Dec 24, expert panel: product designer, QA, UX writer, fitness coach, competitor apps)
+Proposals only, for Emin to order. Checked against Paya's code first: none of these exist yet. Mocks before any code. Nothing existing removed.
+| # | Idea | What the user gets | Seen in | Effort |
+|---|---|---|---|---|
+| U1 | Form video check | Film one set with the phone, see it next to the 3D right form (uses H) | Coach, Hevy community, form-check apps | M |
+| U2 | Machine settings per exercise | Seat height, pin, grip saved once, shown when the exercise starts | Strong / Hevy notes | S |
+| U3 | My gym's equipment | Tick the machines your gym has; swaps and new plans use only those | Fitbod | M |
+| U4 | Streak freeze | One missed day a month doesn't break the streak (rest days already don't) | Duolingo, Apple Fitness | S |
+| U5 | Home Screen dose widget | Next dose with an "İçdim" button on the Home Screen (lock screen widget and Live Activity exist) | Medisafe | S |
+| U6 | Gym arrival | Phone notices you're at your gym and offers today's workout, one tap to start | Apple Fitness, Strava | M |
+| U7 | Pre-workout fuel nudge | 60–90 min before the planned workout: eat, coffee, water, from your plan time | Coach, Whoop | S |
+| U8 | Medicine buddy | A person you choose gets a message if an important medicine is missed (opt-in, per medicine) | Medisafe "Medfriend" | M |
+- Dec 24 check of everything listed as coded: two items exist in code but are on no screen: NextFoodCard (Qida, dropped in the E2 build, b263bfa) and ShareCardsRow (dropped from 4 screens Dec 20, 169a8ae; ShareCardsSheet still opens from Sağlamlıq). DailyWhyCard also left Home Dec 20. Everything else named in this file is in code and used by a screen. Not compiled.
+- T4 icon + notifications and T5 dose timing + Home nudge: mocks only (claude.ai/artifact/4Ek99TsCQjLi56nepewL6a), no code before Emin's picks.
