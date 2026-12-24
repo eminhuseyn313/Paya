@@ -19,7 +19,7 @@
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>If you turn on air quality alerts in Settings, Paya checks air quality when you move to a new area, even with the app closed, and notifies you if it is poor. Your approximate location is sent to the Open-Meteo air-quality service to look up conditions and is not stored by Paya. If you turn on "At the gym", Paya remembers where you usually start workouts, on your phone only, and offers today's workout when you arrive there. Both are optional and off by default.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Paya reads your sleep, steps, heart rate, heart rate variability, respiratory rate, blood oxygen, wrist temperature, walking steadiness, weight, workouts and workout routes from Apple Health to personalize your training, recovery and nutrition targets, and to show your walks and runs on a map. Route data stays on your device. This is wellness information, not medical advice.</string>
+	<string>Paya reads your sleep, steps, floors climbed, heart rate, heart rate variability, respiratory rate, blood oxygen, wrist temperature, walking steadiness, weight, workouts and workout routes from Apple Health to personalize your training, recovery and nutrition targets, and to show your walks and runs on a map. Route data stays on your device. This is wellness information, not medical advice.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Paya writes your logged weight, completed workouts and mindful minutes to Apple Health so they stay in sync with your other apps.</string>
 	<key>NSMotionUsageDescription</key>

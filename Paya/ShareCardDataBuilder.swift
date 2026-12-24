@@ -237,6 +237,7 @@ enum ShareCardDataBuilder {
             }
         }
         d.doseStreakDays = DoseStore.streak(context: context)
+        d.weekFlights = await HealthKitManager.shared.fetchWeekFlightsClimbed()
         return d
     }
 
