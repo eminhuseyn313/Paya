@@ -345,6 +345,7 @@ class TrainViewModel {
             }
             applySupersetPreferences()
             fullExerciseCountBeforeQuickMode = nil
+            timeBudgetMinutes = nil
         }
 
         exerciseStates = [:]
@@ -380,6 +381,7 @@ class TrainViewModel {
             newState.suggestionLastWeight = suggestionList[0].lastWeight
             exerciseStates[exercise.id] = newState
         }
+        applyTravelMode()
     }
 
     // MARK: - Quick Session (protect consistency on a bad day)
@@ -408,6 +410,66 @@ class TrainViewModel {
             state.sets = Array(state.sets.prefix(2))
             exerciseStates[exercise.id] = state
         }
+        Haptics.medium()
+    }
+
+    // MARK: - Travel mode (backlog W5 A, Emin 24 Dec)
+
+    /// Exercises swapped for travel today (new name → planned name), for the "Səfər" note on the card.
+    private(set) var travelSwaps: [String: String] = [:]
+
+    private func applyTravelMode() {
+        travelSwaps = [:]
+        guard TravelMode.isActive, !isSessionActive else { return }
+        var taken = Set(effectiveExercises.map(\.name))
+        for def in effectiveExercises {
+            guard let alt = TravelMode.standIn(for: def, avoiding: taken) else { continue }
+            swapExerciseForToday(exerciseId: def.id, to: alt)
+            taken.insert(alt)
+            travelSwaps[alt] = def.name
+        }
+    }
+
+    func setTravelMode(days: Int?, context: ModelContext) {
+        if let days { TravelMode.turnOn(days: days) } else { TravelMode.turnOff() }
+        buildExerciseStates(context: context)
+        Haptics.medium()
+    }
+
+    // MARK: - Time budget (backlog W1 A, Emin 24 Dec)
+    //
+    // "How many minutes do you have?" 20 / 30 / 45. Starts from today's full plan and keeps
+    // exercises in order until the time is used, at 2.5 min a set (the header's own estimate).
+    // An exercise that only partly fits keeps fewer sets (at least 2). Today only; the program is untouched.
+
+    private(set) var timeBudgetMinutes: Int? = nil
+
+    func applyTimeBudget(_ minutes: Int?, context: ModelContext) {
+        guard !isSessionActive else { return }
+        buildExerciseStates(context: context)
+        guard let minutes else { return }
+        let fullCount = effectiveExercises.count
+        var used = 0.0
+        var kept: [ExerciseDefinition] = []
+        for exercise in effectiveExercises {
+            guard let state = exerciseStates[exercise.id] else { continue }
+            let left = Double(minutes) - used
+            let fits = Int(left / 2.5)
+            if fits >= state.sets.count {
+                kept.append(exercise); used += Double(state.sets.count) * 2.5
+            } else if fits >= 2 {
+                var trimmed = state
+                trimmed.sets = Array(state.sets.prefix(fits))
+                exerciseStates[exercise.id] = trimmed
+                kept.append(exercise); used += Double(fits) * 2.5
+            }
+            if Double(minutes) - used < 5 { break }
+        }
+        if kept.isEmpty, let first = effectiveExercises.first { kept = [first] }
+        effectiveExercises = kept
+        exerciseStates = exerciseStates.filter { id, _ in kept.contains { $0.id == id } }
+        timeBudgetMinutes = minutes
+        if kept.count < fullCount { fullExerciseCountBeforeQuickMode = nil }
         Haptics.medium()
     }
 
@@ -1613,6 +1675,15 @@ class TrainViewModel {
         pushWatchSnapshot()
     }
 
+    /// Backlog W4 B: the spoken answer after a set ("8" or "80, 8") replaces that set's reps (and weight).
+    func applyVoiceAnswer(exerciseId: String, setIndex: Int, weight: Double?, reps: Int) {
+        guard var state = exerciseStates[exerciseId], state.sets.indices.contains(setIndex) else { return }
+        state.sets[setIndex].reps = reps
+        if state.definition.isUnilateral { state.sets[setIndex].repsRight = reps }
+        if let weight { state.sets[setIndex].weightKg = weight }
+        exerciseStates[exerciseId] = state
+    }
+
     func toggleSet(exerciseId: String, setIndex: Int) {
         guard var state = exerciseStates[exerciseId] else { return }
         let wasCompleted = state.sets[setIndex].isCompleted
@@ -1632,6 +1703,10 @@ class TrainViewModel {
                 state.sets[setIndex].restBeforeSeconds = nil
             }
             lastCompletedSet = (exerciseId, now)
+            // Backlog W4 B: earbuds ask "Neçə dəfə vurdun?" and correct this set from the answer.
+            VoiceSetLogger.shared.ask { [weak self] weight, reps in
+                self?.applyVoiceAnswer(exerciseId: exerciseId, setIndex: setIndex, weight: weight, reps: reps)
+            }
             let name = state.definition.name
             undoTarget = (exerciseId, setIndex, "\(name) · set \(state.sets[setIndex].setNumber)")
             undoClearTask?.cancel()

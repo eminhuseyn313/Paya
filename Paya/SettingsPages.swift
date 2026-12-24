@@ -663,6 +663,7 @@ struct RemindersSettingsPage: View {
     @State private var showFocus = false
     private var air = AirQualityLocationMonitor.shared
     @AppStorage(NotificationManager.fuelEnabledKey) private var fuelNudge = true   // backlog U7
+    @AppStorage(VoiceSetLogger.enabledKey) private var voiceSetLog = false        // backlog W4 B
 
     private static let order = [2, 3, 4, 5, 6, 7, 1]
     private static let dayKeys = ["", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
@@ -698,6 +699,10 @@ struct RemindersSettingsPage: View {
                                 ? NCopy.t("A Start button when you arrive", "Gələndə \"Başla\" düyməsi")
                                 : NCopy.t("Learns your gym from 2 workouts", "Zalını 2 məşqdən öyrənir"),
                             isOn: Binding(get: { GymArrival.shared.isEnabled }, set: { GymArrival.shared.setEnabled($0) }))
+                // Backlog W4 B: earbuds ask "how many reps?" after each set; say "8" or "80, 8".
+                SToggleTile(title: NCopy.t("Log sets by voice", "Seti səslə yaz"),
+                            sub: NCopy.t("AirPods ask after each set", "Hər setdən sonra AirPods soruşur"),
+                            isOn: $voiceSetLog)
                 if appState.profile.reminderEnabled {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {

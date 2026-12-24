@@ -24,8 +24,10 @@
 	<string>Paya writes your logged weight, completed workouts and mindful minutes to Apple Health so they stay in sync with your other apps.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>Paya uses motion data as a fallback to estimate steps and sleep when Apple Health data is unavailable.</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Paya shows the song that is playing and lets you pause or skip it from the workout screen. Paya does not read or change your music library.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Paya uses your microphone only while you dictate a food description, so you can log by voice instead of typing. If you use AI food logging, the short recording is sent to Google Gemini to turn it into text.</string>
+	<string>Paya uses your microphone only while you dictate a food description, or for a few seconds after a set when you turn on "Log sets by voice", so you can log by voice instead of typing. Set answers are turned into text by Apple speech recognition. If you use AI food logging, the short food recording is sent to Google Gemini to turn it into text.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Paya uses Apple's speech recognition to turn your spoken words into text. For AI nutrition estimates, that text is sent to Google Gemini.</string>
 	<!-- Backlog wave 3 (2B shared timer): finds a training partner's phone nearby over

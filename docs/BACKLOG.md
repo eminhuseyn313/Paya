@@ -952,3 +952,13 @@ Mocks: claude.ai/artifact/XQFbKq5H8Lbd7ppdgjKqmj. Each checked against the code 
 - W6 Alış-veriş siyahısı: A from your most-eaten foods / B to fill the protein gap
 - W7 Dostlarla həftə cədvəli: A gym days / B % of plan done
 - W8 Məşqdə musiqi (Apple Music): A mini player / B playlist starts with the workout
+- Dec 24 W picks (Emin): W1 A, W2 B, W3 Dəyiş, W4 B, W5 A, W6 A, W7 A, W8 A; order W1→W8.
+  - W1 A coded: "Vaxtım azdır" chip on Məşq (20/30/45 min → TrainViewModel.applyTimeBudget keeps exercises in order at 2.5 min/set; "Tam plan" undoes). The old "Short · 20 min" chip stays.
+  - W2 B coded: GoalPathCard on İrəliləyiş under the Weight tile (first weight → goal bar, "N kq getdi", "~date" from ProjectionEngine trend).
+  - W3: new options page claude.ai/artifact/1quLRqAqCFG9mqMeQ2fqz2 (A screen-free workout / B choose when it speaks). Waiting on pick.
+  - W4 B coded: VoiceSetLogger, off by default, Settings → Training "Seti səslə yaz". After a set: "Neçə dəfə vurdun?" (Turkish voice; iOS has no Azerbaijani), listens 5 s, "8" or "80, 8" fixes the set. Mic text + privacy line updated.
+  - W5 A coded: "Səfərdəyəm" chip on Məşq (3/5/7 days, "Qayıtdım"); TravelMode swaps barbell/cable/machine moves to dumbbell/bodyweight for today only, ends by itself.
+  - W6 A coded: GroceryListView + "Bazar siyahısı" row on Qidalanma (your most-logged foods of 30 days, usual portion, ticks reset weekly, Share).
+  - W7 A: already existed (Gym Duo weekly board for crews of 3+, ranks by Days with claps). My code check missed it; no new code.
+  - W8 A coded: WorkoutMusicBar on the live workout (Apple Music play/pause/next, song + art; asks Apple Music access on first tap). NSAppleMusicUsageDescription added.
+  - None compiled yet.
