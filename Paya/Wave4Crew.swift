@@ -103,8 +103,8 @@ struct CrewFace: View {
 
     var body: some View {
         Group {
-            if person.isMe, let picture {
-                Image(uiImage: picture).resizable().scaledToFill()
+            if let pic = person.isMe ? picture : CrewPhotoStore.shared.photo(for: person) {
+                CrewFill(image: pic)   // BF2: head-and-shoulders crop, friend photos too
             } else {
                 Text(verbatim: String(person.name.prefix(1)).uppercased())
                     .font(.pulse(size: size * 0.42, weight: .bold))
@@ -115,7 +115,7 @@ struct CrewFace: View {
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
-        .task { if person.isMe { picture = myCrewPicture(modelContext) } }
+        .task { if person.isMe { picture = myCrewPicture(modelContext).flatMap { CrewPhotoStore.portrait($0) } } }
         .accessibilityHidden(true)
     }
 }
