@@ -12,7 +12,6 @@ final class VoiceSetLogger: NSObject {
 
     var isEnabled: Bool { UserDefaults.standard.bool(forKey: Self.enabledKey) }
 
-    private let synth = AVSpeechSynthesizer()
     private let dictation = SpeechDictationService()
     private var transcript = ""
     private var pending: ((Double?, Int) -> Void)?
@@ -27,7 +26,9 @@ final class VoiceSetLogger: NSObject {
         transcript = ""
         speak(NCopy.t("How many reps?", "Neçə dəfə vurdun?"))
         listenTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 1_800_000_000)   // let the question finish
+            try? await Task.sleep(nanoseconds: 1_500_000_000)   // let the question finish
+            // Wait (up to ~6 s more) while the voice coach is still talking, so the mic doesn't hear it.
+            for _ in 0..<12 where VoiceCoach.shared.isSpeaking { try? await Task.sleep(nanoseconds: 500_000_000) }
             guard let self, !Task.isCancelled else { return }
             self.dictation.onTranscriptUpdate = { [weak self] t in self?.transcript = t }
             await self.dictation.start()
@@ -48,17 +49,7 @@ final class VoiceSetLogger: NSObject {
         Haptics.success()
     }
 
-    private func speak(_ text: String) {
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .mixWithOthers])
-        try? session.setActive(true)
-        let u = AVSpeechUtterance(string: text)
-        // iOS has no Azerbaijani voice; Turkish reads Azerbaijani text closely.
-        let lang = NCopy.t("en-US", "tr-TR")
-        u.voice = AVSpeechSynthesisVoice(language: lang) ?? AVSpeechSynthesisVoice(language: "en-US")
-        u.rate = AVSpeechUtteranceDefaultSpeechRate
-        synth.speak(u)
-    }
+    private func speak(_ text: String) { VoiceCoach.shared.speak(text) }
 
     private static func num(_ v: Double) -> String {
         v.truncatingRemainder(dividingBy: 1) == 0 ? String(Int(v)) : String(format: "%.1f", v)

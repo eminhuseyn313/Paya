@@ -214,6 +214,7 @@ class RestTimerManager {
         }
         cancelPendingNotification()
         AudioServicesPlaySystemSound(1322)
+        VoiceCoach.shared.restOver()   // backlog W3 B (only if "İstirahət bitəndə" is on)
         Haptics.success()
         let strong = UIImpactFeedbackGenerator(style: .heavy)
         strong.impactOccurred()

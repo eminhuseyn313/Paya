@@ -703,6 +703,19 @@ struct RemindersSettingsPage: View {
                 SToggleTile(title: NCopy.t("Log sets by voice", "Seti səslə yaz"),
                             sub: NCopy.t("AirPods ask after each set", "Hər setdən sonra AirPods soruşur"),
                             isOn: $voiceSetLog)
+                // Backlog W3 B: the voice coach speaks only at the moments switched on here.
+                NavigationLink { VoiceCoachSettingsView() } label: {
+                    HStack {
+                        Text(NCopy.t("Voice coach", "Səsli məşqçi")).font(.pulse(size: 15, weight: .semibold))
+                            .foregroundColor(Pulse.textPrimary)
+                        Spacer()
+                        Text(VoiceCoach.shared.anyOn ? NCopy.t("On", "Açıq") : NCopy.t("Off", "Bağlı"))
+                            .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                        Image(systemName: "chevron.right").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
+                    }
+                    .frame(minHeight: 48)
+                }
+                .buttonStyle(.plain)
                 if appState.profile.reminderEnabled {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
