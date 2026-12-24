@@ -1,5 +1,8 @@
 # Paya backlog — every request, with status
 
+> **Single source of truth from Dec 24: the master list https://claude.ai/artifact/GHgYDkL3kHAAu1C7vnavsj (copy: /mnt/project-files/paya-backlog/MASTER-BACKLOG.html). This file keeps the history.**
+
+
 Rule: nothing leaves this list unless it is built. Status: DONE (built, needs your device test) / IN PROGRESS.
 
 ## Watch
@@ -994,14 +997,17 @@ Checked the build branch: no other branch holds code missing from it (main has o
   - Older "open" notes from early rounds (paywall/StoreKit items, AI 429 message) stay parked: everyone gets Pro for now (his Dec 22 decision).
   - Not compiled.
 
-## Sensors — Apple Watch, AirPods, Fitbit (Dec 24, Emin: "Lets do all of them")
-Research and mocks: project files paya-sensors/ (RESEARCH.md, mocks page claude.ai/artifact/9w5SvYBywcRWHaHGnai7Wh). Called Z1–Z9 in the project backlog. Built in order 1→9, my recommended option for each; Emin can switch any to the other option. Nothing removed: "Log Set", live cues, rep counting and every card stay. NOT compiled here.
-1. Strength today — option A (Watch, after the set). SensorExtras.swift: first confident set at a weight vs your own last 3–6 days at that weight (rep cycle time). +6% or more: "+6% · Ağır gedə bilərsən" with "+2,5 kq" / "Eyni"; −10% or less: "Bu gün yüngül saxla" with "−5%". The button moves this exercise's next sets on the Watch only (phone plan unchanged). Needs 3 earlier days at that weight, so it is quiet at first.
-2. Hidden progress — option A (row per exercise). HiddenProgressCard on İrəliləyiş → Strength, under the header: exercise, weight, weeks, speed line, "+9%". Needs 3 days at the same weight over 2+ weeks; weight is saved with each effort read from now on (SetEffortRecord.weightKg), so older sets don't count.
-3. Never miss a set — option B (catch unlogged sets). A confident set (3–30 reps, slow enough not to be walking) that ended without "Log Set" before the next one started shows on the set screen: "Yazılmamış set · 60 kq × 8 · Əlavə et" or ×. Only for the same exercise, because the phone logs into its current exercise. Adding it starts the phone's rest timer like any logged set.
-4. Lowering speed — option A (live wrist cue). Vertical wrist speed splits reps into up/down; lowering under 0.9 s twice → one tap + "Yavaş endir" per set (same "Live cues" switch). Rest screen shows "Endirmə 1,4 s". Pulldowns, pushdowns, pull-ups count the hand going up as lowering; rows give no cue.
-5. AirPods counting — option A (count only). Exercise card "…" → "AirPods ilə say": big count from head motion, says each rep (Turkish voice, switch), ± buttons, "Set bitdi" puts the reps on the next open set. Needs AirPods Pro/Max/3+.
-6. Shake meter — option A (live bar on Watch). Timed exercises get "Saniyəölçən": timer + shake bar vs your first seconds, tap when shaking stays high ("Forma pozulur"), "Tutuşun 80%-i sabit" at the end; Stop fills the seconds. High-rate accelerometer: 800 Hz on Series 8/Ultra and newer (CMBatchedSensorManager), 100 Hz on older watches. Rep counting stays 25 Hz (batched data comes ~1 s late).
-7. Workout time split — option A (timeline). SessionDensityCard in session detail under the verdict: work / rest / idle bar + minutes + longest idle gap ("12 dəq boş · Bench sonrası"). Work time is estimated (~3 s a rep), marked "təxmini". Needs 4 sets with times.
-8. Run form — option A (after the run). RunFormCard on a run's detail: stride, ground contact, bounce, power vs your last 60 days. New Health read permissions; iOS asks again once.
-9. Fitbit / Pixel Watch — option A (guided sync). FitbitSyncGuideCard in Connect wearable: 3 steps in Google Health → Apple Health. Readiness already works without heart variability (uses resting pulse + sleep). Option B (direct Google Health connection) not built: needs Google's privacy review.
+## S — Sweep Dec 24: asks that never reached this file (Emin: "I gave you bugs, requests, features and more")
+Sources checked: paya channel (Dec 16-23), FIXES-23DEC, BUILD-BRIEF audit, Dec 19/20 review reports, code. Order = build order; my suggested option where he hasn't picked.
+- S1 Number source sheet also on nutrients, steps and the month story (Dec 20 leftover).
+- S2 Meal templates and quick meals keep iron, calcium, magnesium, zinc, vitamin D, potassium, vitamin C, sodium (Dec 19 "Iron 0%").
+- S3 AI card C (his Dec 19 pick): big number, 7-day line, 3 tips on the daily coach card.
+- S4 Share card 8: body drawing; share card 10: real video (Dec 18 "partly built").
+- S5 Workout coach review answers in the app language (English seen 23 Dec) + untranslated line.
+- S6 Mənim yolum to the Mən B mock (FIXES-23DEC §6).
+- S7 Həyat tərzi planı to its mock (FIXES-23DEC §6).
+- S8 Trend gündəliyi to the Bu həftə → Trend jurnalı mock (FIXES-23DEC §6).
+- S9 Günün sonu card and Daha çox menu to the H3 rows (FIXES-23DEC §6).
+- S10 Pick Apple Health or Fitbit per number (BUILD-BRIEF 3.9 gap; F3 "nothing shows which source").
+- S11 Apple Fitness strength with no sets: ask once "Hansı hərəkətləri etdin?" with the planned day filled in (FIXES-23DEC §7).
+- S12 Optional birth date in Profil; star sign share card 440 shows only when it is filled in.
