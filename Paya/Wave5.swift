@@ -197,7 +197,7 @@ struct CrewShareCard: View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 side(me, myDays, picture: myPicture, top: "3A2216")
-                side(versus, theirDays, picture: nil, top: "16263A")
+                side(versus, theirDays, picture: CrewPhotoStore.shared.photo(for: versus), top: "16263A")
             }
             VStack(spacing: 4) {
                 Text(verbatim: leadLine)
@@ -290,7 +290,7 @@ struct CrewPictureShareButton: View {
         let card = CrewShareCard(me: me, versus: versus,
                                  myDays: Int(me.total(.days, over: days) ?? 0),
                                  theirDays: Int(versus.total(.days, over: days) ?? 0),
-                                 daysLeft: left, stake: crew?.stake, myPicture: myCrewPicture(modelContext))
+                                 daysLeft: left, stake: crew?.stake, myPicture: myCrewPicture(modelContext).flatMap { CrewPhotoStore.portrait($0) })
         let r = ImageRenderer(content: card)
         r.scale = 3
         image = r.uiImage

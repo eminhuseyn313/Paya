@@ -50,6 +50,7 @@ struct CrewHomeCard: View {
     @State private var showInvite = false
     @State private var pendingJoin: (crewId: UUID, code: String)? = nil
     @State private var myPicture: UIImage? = nil
+    @State private var myPortrait: UIImage? = nil   // BF2: head and shoulders, fits tiles and circles
     @State private var boardMetric: CrewMetric = .days
 
     var body: some View {
@@ -68,11 +69,18 @@ struct CrewHomeCard: View {
         }
         .task {
             myPicture = myCrewPicture(modelContext)
+            myPortrait = myPicture.flatMap { CrewPhotoStore.portrait($0) }
             await service.refresh(context: modelContext)
             pendingJoin = CrewInviteInbox.take()
+            await CrewPhotoStore.shared.sync(myPicture: myPicture)    // BF2: my photo for my crew (only if switched on)
+            await CrewPhotoStore.shared.fetch(service.people)         // BF2: friends' photos
         }
         .onReceive(NotificationCenter.default.publisher(for: .payaCrewInviteReceived)) { _ in pendingJoin = CrewInviteInbox.take() }
-        .onReceive(NotificationCenter.default.publisher(for: .payaBodyPictureChanged)) { _ in myPicture = myCrewPicture(modelContext) }
+        .onReceive(NotificationCenter.default.publisher(for: .payaBodyPictureChanged)) { _ in
+            myPicture = myCrewPicture(modelContext)
+            myPortrait = myPicture.flatMap { CrewPhotoStore.portrait($0) }
+            Task { await CrewPhotoStore.shared.sync(myPicture: myPicture) }
+        }
         .sheet(isPresented: $showDetail) { CrewDetailView() }
         .sheet(isPresented: $showStart) { CrewStartSheet(defaultName: appState.profile.name) }
         .sheet(isPresented: $showInvite) { CrewInviteSheet() }
@@ -115,8 +123,8 @@ struct CrewHomeCard: View {
         return Button { showDetail = true } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 6) {
-                    photoHalf(person: me, image: myPicture)
-                    photoHalf(person: friend, image: nil)
+                    photoHalf(person: me, image: myPortrait)
+                    photoHalf(person: friend, image: CrewPhotoStore.shared.photo(for: friend))
                 }
                 .frame(height: 210)
                 HStack {
@@ -141,9 +149,7 @@ struct CrewHomeCard: View {
     private func photoHalf(person: CrewPerson, image: UIImage?) -> some View {
         ZStack(alignment: .bottomLeading) {
             if let image {
-                Image(uiImage: image).resizable().scaledToFill()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .clipped()
+                CrewFill(image: image)   // BF2: the photo can no longer spill out of its tile
             } else {
                 LinearGradient(colors: [Color(crewHex: person.colorHex).opacity(0.55), Color(crewHex: person.colorHex).opacity(0.15)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -237,9 +243,9 @@ struct CrewHomeCard: View {
         return Button { Task { await service.clap(p); Haptics.success() } } label: {
             Image(systemName: done ? "hands.clap.fill" : "hands.clap")
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundColor(done ? Pulse.energy : Pulse.textSecondary)
+                .foregroundColor(done ? Pulse.energy : .white)   // BF2: was faint grey on the blue tile
                 .frame(width: 44, height: 44)
-                .background(Color.black.opacity(0.35), in: RoundedRectangle(cornerRadius: 12))
+                .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
         .disabled(done)
@@ -248,8 +254,8 @@ struct CrewHomeCard: View {
 
     private func avatar(_ p: CrewPerson, size: CGFloat) -> some View {
         Group {
-            if p.isMe, let myPicture {
-                Image(uiImage: myPicture).resizable().scaledToFill()
+            if let pic = p.isMe ? myPortrait : CrewPhotoStore.shared.photo(for: p) {
+                CrewFill(image: pic)
             } else {
                 Text(String(p.name.prefix(1))).font(.pulse(size: size * 0.42, weight: .bold)).foregroundColor(Pulse.onFill)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -677,6 +683,7 @@ struct CrewSharingSheet: View {
     let friend: CrewPerson
     @State private var volume = CrewService.shared.myShareVolume
     @State private var sets = CrewService.shared.myShareSets
+    @State private var photo = CrewPhotoStore.shared.shareOn
     @State private var confirmBlock = false
     @State private var reported = false
 
@@ -687,9 +694,10 @@ struct CrewSharingSheet: View {
                     HStack { Text(BW.t("Training days")); Spacer(); Text(BW.t("Always")).foregroundColor(Pulse.textSecondary) }
                     Toggle(BW.t("Volume"), isOn: $volume)
                     Toggle(BW.t("Sets and records"), isOn: $sets)
+                    Toggle(NCopy.t("My photo", "Mənim şəklim"), isOn: $photo)   // BF2
                     HStack { Text(BW.t("Weight of each set")); Spacer(); Text(BW.t("Never")).foregroundColor(Pulse.textSecondary) }
                 } footer: {
-                    Text(BW.t("Your crew sees only what is switched on."))
+                    Text(BW.t("Your crew sees only what is switched on.") + " " + NCopy.t("My photo sends one small head-and-shoulders picture.", "Mənim şəklim: baş və çiyinlərin kiçik bir şəkli göndərilir."))
                 }
                 Section {
                     Button(BW.f("Block %@", friend.name), role: .destructive) { confirmBlock = true }
@@ -704,7 +712,10 @@ struct CrewSharingSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(Tr.t("Save")) {
-                        Task { await CrewService.shared.setSharing(volume: volume, sets: sets, context: modelContext) }
+                        Task {
+                            await CrewService.shared.setSharing(volume: volume, sets: sets, context: modelContext)
+                            await CrewPhotoStore.shared.setShare(photo, myPicture: myCrewPicture(modelContext))
+                        }
                         dismiss()
                     }.fontWeight(.semibold)
                 }
