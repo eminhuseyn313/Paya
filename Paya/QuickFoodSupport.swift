@@ -166,7 +166,7 @@ extension NutritionViewModel {
     /// Writes one MealLog with protein, calories, fat, carbs and fibre (the older paths dropped fat and carbs).
     /// Returns the new meal's id so the screen can offer Undo.
     @discardableResult
-    func logQuickFood(name: String? = nil, food: String, nutrients n: FoodNutrients, context: ModelContext) -> UUID? {
+    func logQuickFood(name: String? = nil, food: String, nutrients n: FoodNutrients, micros: FoodMicros? = nil, context: ModelContext) -> UUID? {
         guard let log = todaysLog else { return nil }
         let meal = MealLog(
             name: name ?? Self.mealSlot(),
@@ -177,6 +177,7 @@ extension NutritionViewModel {
             carbsG: (n.carbs * 10).rounded() / 10,
             fiberG: (n.fiber * 10).rounded() / 10
         )
+        meal.applyMicros(micros)   // backlog S2: minerals and vitamins travel with quick logs
         context.insert(meal)
         DoseAnchors.mealLogged(context: context)   // backlog T5 A: meal doses remind now
         meal.nutritionLog = log

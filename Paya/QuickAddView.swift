@@ -861,7 +861,8 @@ struct QuickAddView: View {
 
     @discardableResult
     private func logFood(_ food: CommonFood, grams: Double, amountText: String) -> UUID? {
-        let id = vm.logQuickFood(food: "\(food.name) · \(amountText)", nutrients: food.nutrients(grams: grams), context: modelContext)
+        let id = vm.logQuickFood(food: "\(food.name) · \(amountText)", nutrients: food.nutrients(grams: grams),
+                                 micros: FoodMicros.forFood(id: food.id, grams: grams), context: modelContext)
         FoodMemoryStore.remember(food: food, grams: grams, amountText: amountText)
         return id
     }
@@ -880,7 +881,8 @@ struct QuickAddView: View {
 
     private func logRemembered(_ entry: FoodMemoryEntry) {
         let n = entry.nutrients
-        let id = vm.logQuickFood(food: "\(entry.name) · \(entry.amountText)", nutrients: n, context: modelContext)
+        let id = vm.logQuickFood(food: "\(entry.name) · \(entry.amountText)", nutrients: n,
+                                 micros: FoodMicros.forFood(id: entry.key, grams: entry.grams), context: modelContext)
         // count it again so favourites float up
         if let food = QuickFoodCatalog.food(id: entry.key) {
             FoodMemoryStore.remember(food: food, grams: entry.grams, amountText: entry.amountText)
@@ -911,6 +913,7 @@ struct QuickAddView: View {
                                          fatG: n.fat.rounded(), carbsG: n.carbs.rounded(), fiberG: n.fiber.rounded(),
                                          mealSlot: NutritionViewModel.mealSlot())
         template.profileId = ActiveProfile.id
+        template.setMicros(FoodMicros.sum(items.map { (id: $0.food.id, grams: $0.grams) }))   // backlog S2
         modelContext.insert(template)
         try? modelContext.save()
         reloadShortcuts()
@@ -920,7 +923,8 @@ struct QuickAddView: View {
 
     private func logSaved(_ meal: SavedMealTemplate) {
         let n = FoodNutrients(kcal: meal.calories, protein: meal.protein, carbs: meal.carbsG, fat: meal.fatG, fiber: meal.fiberG)
-        let id = vm.logQuickFood(name: meal.mealSlot, food: meal.food.isEmpty ? meal.name : meal.food, nutrients: n, context: modelContext)
+        let id = vm.logQuickFood(name: meal.mealSlot, food: meal.food.isEmpty ? meal.name : meal.food, nutrients: n,
+                                 micros: meal.microsValue, context: modelContext)
         meal.useCount += 1
         meal.lastUsed = Date()
         try? modelContext.save()

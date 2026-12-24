@@ -225,7 +225,8 @@ struct PlateLogView: View {
             }
         }
         let text = items.map { "\(Tr.t($0.name)) · \($0.amountText)" }.joined(separator: ", ")
-        _ = vm.logQuickFood(name: mealName, food: text, nutrients: total, context: modelContext)
+        _ = vm.logQuickFood(name: mealName, food: text, nutrients: total,
+                            micros: FoodMicros.sum(items.map { (id: $0.id, grams: $0.grams) }), context: modelContext)
         loggedKcal = Int(total.kcal.rounded())
         Haptics.success()
         withAnimation { logged = true }

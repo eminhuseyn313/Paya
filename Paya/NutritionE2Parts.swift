@@ -366,7 +366,8 @@ struct NutritionClockLine: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(Tr.t("Another suggestion")))
                     Button {
-                        _ = vm.logQuickFood(food: "\(e.name) · \(e.amountText)", nutrients: e.nutrients, context: modelContext)
+                        _ = vm.logQuickFood(food: "\(e.name) · \(e.amountText)", nutrients: e.nutrients,
+                                            micros: FoodMicros.forFood(id: e.key, grams: e.grams), context: modelContext)
                         if let food = QuickFoodCatalog.food(id: e.key) {
                             FoodMemoryStore.remember(food: food, grams: e.grams, amountText: e.amountText)
                         }

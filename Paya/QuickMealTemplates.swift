@@ -29,6 +29,25 @@ class SavedMealTemplate {
     var profileId: UUID? = nil
     /// Optional price per serving (your currency); powers "protein per price".
     var price: Double = 0
+    // Backlog S2 (Dec 24 sweep): minerals and vitamins, copied from the meal it was saved from.
+    var ironMg: Double = 0
+    var calciumMg: Double = 0
+    var magnesiumMg: Double = 0
+    var zincMg: Double = 0
+    var vitaminDMcg: Double = 0
+    var potassiumMg: Double = 0
+    var vitaminCMg: Double = 0
+    var sodiumMg: Double = 0
+
+    func setMicros(_ m: FoodMicros?) {
+        guard let m else { return }
+        ironMg = m.ironMg; calciumMg = m.calciumMg; magnesiumMg = m.magnesiumMg; zincMg = m.zincMg
+        vitaminDMcg = m.vitaminDMcg; potassiumMg = m.potassiumMg; vitaminCMg = m.vitaminCMg; sodiumMg = m.sodiumMg
+    }
+    var microsValue: FoodMicros {
+        FoodMicros(ironMg: ironMg, calciumMg: calciumMg, magnesiumMg: magnesiumMg, zincMg: zincMg,
+                   vitaminDMcg: vitaminDMcg, potassiumMg: potassiumMg, vitaminCMg: vitaminCMg, sodiumMg: sodiumMg)
+    }
 
     init(
         name: String,
@@ -217,6 +236,7 @@ struct QuickSavedMealTemplatesCard: View {
             carbsG: template.carbsG,
             fiberG: template.fiberG
         )
+        meal.applyMicros(template.microsValue)   // backlog S2
         modelContext.insert(meal)
         DoseAnchors.mealLogged(context: modelContext)   // backlog T5 A: meal doses remind now
         meal.nutritionLog = log

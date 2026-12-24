@@ -102,6 +102,7 @@ enum WatchHealthPush {
         }
         let meal = MealLog(name: template.mealSlot, food: template.food, protein: template.protein,
                            calories: template.calories, fatG: template.fatG, carbsG: template.carbsG, fiberG: template.fiberG)
+        meal.applyMicros(template.microsValue)   // backlog S2
         context.insert(meal)
         meal.nutritionLog = log
         log.recalculateTotals()
