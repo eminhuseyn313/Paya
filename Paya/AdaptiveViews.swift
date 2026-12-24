@@ -125,7 +125,7 @@ struct AdaptiveSetupView: View {
                     .font(.pulse(size: 17, weight: .bold))
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background(Pulse.ai)
-                    .foregroundColor(Pulse.ink)
+                    .foregroundColor(Color.white)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
             }
         }

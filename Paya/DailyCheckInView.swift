@@ -215,7 +215,7 @@ struct DailyCheckInView: View {
                                 Text(didSave ? "Logged" : Tr.t("Log check-in"))
                                     .font(.pulse(size: 16, weight: .bold, design: .rounded))
                             }
-                            .foregroundColor(Pulse.ink)
+                            .foregroundColor(hasAnyData ? Color.white : Pulse.textSecondary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
                             .background(

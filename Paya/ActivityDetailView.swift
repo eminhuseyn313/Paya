@@ -164,7 +164,7 @@ struct ActivityDetailView: View {
                     selectedDistance: tab == .splits ? selectedDistance : nil)
                     .frame(height: 300)
                     .clipShape(RoundedRectangle(cornerRadius: 20))
-                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.08), lineWidth: 0.5))
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(Pulse.ink.opacity(0.08), lineWidth: 0.5))
 
                 HStack(spacing: 6) {
                     ForEach(ActivityRouteColorMode.allCases.filter { $0 != .heart || !d.hrSamples.isEmpty }) { m in
@@ -207,7 +207,7 @@ struct ActivityDetailView: View {
         }
         .frame(height: 130)
         .clipShape(RoundedRectangle(cornerRadius: 20))
-        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.white.opacity(0.08), lineWidth: 0.5))
+        .overlay(RoundedRectangle(cornerRadius: 20).stroke(Pulse.ink.opacity(0.08), lineWidth: 0.5))
     }
 
     // MARK: Headline numbers
@@ -694,7 +694,7 @@ struct ActivitySplitsTab: View {
                     }
                     if let x = selX {
                         RuleMark(x: .value("Selected", x))
-                            .foregroundStyle(Color.white.opacity(0.5))
+                            .foregroundStyle(Pulse.ink.opacity(0.5))
                     }
                 }
                 .chartXSelection(value: $selX)
@@ -703,7 +703,7 @@ struct ActivitySplitsTab: View {
                              : .automatic(includesZero: false))
                 .chartYAxis {
                     AxisMarks(position: .leading) { v in
-                        AxisGridLine().foregroundStyle(Color.white.opacity(0.08))
+                        AxisGridLine().foregroundStyle(Pulse.ink.opacity(0.08))
                         AxisValueLabel {
                             if let d = v.as(Double.self) { Text(formatted(d)).font(.pulse(.caption)) }
                         }

@@ -335,7 +335,7 @@ struct OnboardingView: View {
                     } label: {
                         Text("Continue")
                             .font(.pulse(size: 20, weight: .bold))
-                            .foregroundColor(Pulse.ink)
+                            .foregroundColor(Color.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 15)
                             .background(goal.color)
@@ -446,7 +446,7 @@ struct OnboardingView: View {
                     } label: {
                         Text("Continue")
                             .font(.pulse(size: 20, weight: .bold))
-                            .foregroundColor(Pulse.ink)
+                            .foregroundColor(Color.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 15)
                             .background(Color(hex: "2563EB"))
@@ -509,7 +509,7 @@ struct OnboardingView: View {
                 } label: {
                     Text("Continue")
                         .font(.pulse(size: 20, weight: .bold))
-                        .foregroundColor(Pulse.ink)
+                        .foregroundColor(Color.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(Color(hex: "2563EB"))
@@ -572,7 +572,7 @@ struct OnboardingView: View {
                 } label: {
                     Text("Continue")
                         .font(.pulse(size: 20, weight: .bold))
-                        .foregroundColor(Pulse.ink)
+                        .foregroundColor(Color.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(Color(hex: "059669"))
@@ -635,7 +635,7 @@ struct OnboardingView: View {
                     } label: {
                         Text("Continue")
                             .font(.pulse(size: 20, weight: .bold))
-                            .foregroundColor(Pulse.ink)
+                            .foregroundColor(Color.white)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 15)
                             .background(Color(hex: "2563EB"))
@@ -741,7 +741,7 @@ struct OnboardingView: View {
                 } label: {
                     Text("Continue")
                         .font(.pulse(size: 20, weight: .bold))
-                        .foregroundColor(Pulse.ink)
+                        .foregroundColor(Color.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(Color(hex: "2563EB"))
@@ -796,7 +796,7 @@ struct OnboardingView: View {
                 } label: {
                     Text("Enable notifications")
                         .font(.pulse(size: 20, weight: .bold))
-                        .foregroundColor(Pulse.ink)
+                        .foregroundColor(Color.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(Color(hex: "8B5CF6"))

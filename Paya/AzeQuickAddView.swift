@@ -214,7 +214,7 @@ struct PortionSheet: View {
                 } label: {
                     Text(String(format: "Add %.0fg protein · %.0f \(Tr.t("kcal"))", nutrition.protein, nutrition.calories))
                         .font(.pulse(size: 20, weight: .bold))
-                        .foregroundColor(Pulse.ink)
+                        .foregroundColor(Color.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(Pulse.positive)

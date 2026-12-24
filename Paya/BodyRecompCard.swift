@@ -36,7 +36,7 @@ struct BodyRecompCard: View {
                         Spacer()
                         Text(a.statusLabel)
                             .font(.pulse(size: 13, weight: .bold))
-                            .foregroundColor(Pulse.ink)
+                            .foregroundColor(Color.white)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
                             .background(a.statusColor)

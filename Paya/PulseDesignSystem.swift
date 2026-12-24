@@ -153,6 +153,8 @@ extension Pulse {
     /// Plain "ink": white in dark mode, near-black in light mode. Replaces fixed Color.white for text,
     /// hairlines and faint fills, so they stay visible on both canvases.
     static let ink = Color.adaptive(dark: "FFFFFF", light: "10131B")
+    /// Text on a Pulse.ink fill (a selected chip): near-black in dark mode, white in light mode.
+    static let onInk = Color.adaptive(dark: "0A0E1A", light: "FFFFFF")
     /// Empty part of a ring, bar or dot row.
     static let track = Color.adaptive(dark: "252B37", light: "E2E5EC")
     static let track2 = Color.adaptive(dark: "2E3A52", light: "D3D8E1")
@@ -201,7 +203,7 @@ struct PulseRing: View {
     var size: CGFloat = 160
     var lineWidth: CGFloat = 12
     var color: Color = Pulse.positive
-    var trackColor: Color = Color.white.opacity(0.10)
+    var trackColor: Color = Pulse.ink.opacity(0.10)
     var showGlow: Bool = true
 
     @State private var animatedProgress: CGFloat = 0
@@ -655,7 +657,7 @@ struct WaveProgressBar: View {
             ZStack(alignment: .leading) {
                 // Track
                 Capsule()
-                    .fill(Color.white.opacity(0.16))
+                    .fill(Pulse.ink.opacity(0.16))
                     .frame(height: height)
 
                 // Fill
@@ -825,7 +827,7 @@ struct PulseShimmer: ViewModifier {
                 LinearGradient(
                     colors: [
                         .clear,
-                        Color.white.opacity(reduceMotion ? 0.03 : 0.06),
+                        Pulse.ink.opacity(reduceMotion ? 0.03 : 0.06),
                         .clear
                     ],
                     startPoint: .leading,
@@ -860,12 +862,12 @@ struct PulseSkeletonRow: View {
         VStack(alignment: .leading, spacing: 10) {
             // Title skeleton
             RoundedRectangle(cornerRadius: 4)
-                .fill(Color.white.opacity(0.06))
+                .fill(Pulse.ink.opacity(0.06))
                 .frame(width: 120, height: 14)
 
             ForEach(0..<lineCount, id: \.self) { i in
                 RoundedRectangle(cornerRadius: 3)
-                    .fill(Color.white.opacity(0.04))
+                    .fill(Pulse.ink.opacity(0.04))
                     .frame(height: 10)
                     .frame(maxWidth: i == lineCount - 1 ? 180 : .infinity)
             }
@@ -882,11 +884,11 @@ struct PulseSkeletonOrb: View {
     var body: some View {
         VStack(spacing: 6) {
             Circle()
-                .fill(Color.white.opacity(0.05))
+                .fill(Pulse.ink.opacity(0.05))
                 .frame(width: size, height: size)
 
             RoundedRectangle(cornerRadius: 3)
-                .fill(Color.white.opacity(0.04))
+                .fill(Pulse.ink.opacity(0.04))
                 .frame(width: 40, height: 8)
         }
         .pulseShimmer()

@@ -257,7 +257,7 @@ struct BathroomLogSheet: View {
                         .frame(maxWidth: .infinity)
                         .padding(14)
                         .background(Pulse.hydration)
-                        .foregroundColor(Pulse.ink)
+                        .foregroundColor(Color.white)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
                 .padding(.horizontal, 20)

@@ -37,7 +37,7 @@ private struct NoopR2Ring: View {
     let progress: Double; let color: Color; var size: CGFloat; var line: CGFloat
     var body: some View {
         ZStack {
-            Circle().stroke(Color.white.opacity(0.08), lineWidth: line)
+            Circle().stroke(Pulse.ink.opacity(0.08), lineWidth: line)
             Circle().trim(from: 0, to: max(0, min(1, progress)))
                 .stroke(color, style: StrokeStyle(lineWidth: line, lineCap: .round))
                 .rotationEffect(.degrees(-90))
@@ -130,8 +130,8 @@ struct ReadinessBandsCard: View {
             }
             GeometryReader { g in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.08))
-                    Capsule().fill(Color.white.opacity(0.16))
+                    Capsule().fill(Pulse.ink.opacity(0.08))
+                    Capsule().fill(Pulse.ink.opacity(0.16))
                         .frame(width: max(6, g.size.width * (x(b.high) - x(b.low))))
                         .offset(x: g.size.width * x(b.low))
                     Circle().fill(color).frame(width: 14, height: 14)
@@ -164,7 +164,7 @@ struct ReadinessLoadRing: View {
                 NoopR2Ring(progress: load / 21, color: loadColor, size: 114, line: 10)
                 // Target band marks on the inner ring
                 Circle().trim(from: target.lowerBound / 21, to: target.upperBound / 21)
-                    .stroke(Color.white.opacity(0.35), style: StrokeStyle(lineWidth: 2, dash: [2, 3]))
+                    .stroke(Pulse.ink.opacity(0.35), style: StrokeStyle(lineWidth: 2, dash: [2, 3]))
                     .rotationEffect(.degrees(-90))
                     .frame(width: 96, height: 96)
                 // Shown as a share of today's target (100 % = top of the target), Emin's pick B (Dec 23).
@@ -246,7 +246,7 @@ struct MetricExplorerView: View {
                         } label: {
                             Text(m.title).font(.pulse(.caption))
                                 .padding(.horizontal, 12).frame(minHeight: 36)
-                                .background(Capsule().fill(chosen.contains(m) ? m.color.opacity(0.22) : Color.white.opacity(0.06)))
+                                .background(Capsule().fill(chosen.contains(m) ? m.color.opacity(0.22) : Pulse.ink.opacity(0.06)))
                                 .foregroundColor(chosen.contains(m) ? m.color : Pulse.textSecondary)
                         }
                         .buttonStyle(.plain)
@@ -276,7 +276,7 @@ struct MetricExplorerView: View {
                     LineMark(x: .value("d", p.date), y: .value("v", p.value)).foregroundStyle(m.color)
                         .interpolationMethod(.catmullRom)
                 }
-                if let s = selectedDate { RuleMark(x: .value("s", s)).foregroundStyle(Color.white.opacity(0.3)) }
+                if let s = selectedDate { RuleMark(x: .value("s", s)).foregroundStyle(Pulse.ink.opacity(0.3)) }
             }
             .chartXAxis(.hidden).chartYAxis(.hidden)
             .chartYScale(domain: .automatic(includesZero: false))
@@ -709,7 +709,7 @@ struct BaselineResetRow: View {
                         Button { reason = r.1; step = 1 } label: {
                             Text("\(r.0) \(NoopL10n.t(r.1))").font(.pulse(.caption))
                                 .padding(.horizontal, 10).frame(minHeight: 40)
-                                .background(Capsule().fill(Color.white.opacity(0.07)))
+                                .background(Capsule().fill(Pulse.ink.opacity(0.07)))
                                 .foregroundColor(Pulse.textPrimary)
                         }
                         .buttonStyle(.plain)
@@ -822,7 +822,7 @@ struct ProgramImportView: View {
                         Spacer()
                         Text(NoopL10n.f("%d exercises", d.items.count)).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                     }
-                    .padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.06)))
+                    .padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Pulse.ink.opacity(0.06)))
                 }
                 Text(NoopL10n.t("Added as new days. Your current days stay as they are."))
                     .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)

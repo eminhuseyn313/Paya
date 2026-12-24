@@ -334,7 +334,7 @@ struct ProgressPhotoThumb: View {
                     .padding(.horizontal, 5)
                     .padding(.vertical, 2)
                     .background(.black.opacity(0.6))
-                    .foregroundColor(Pulse.ink)
+                    .foregroundColor(Color.white)
                     .clipShape(Capsule())
                     .padding(4)
             }

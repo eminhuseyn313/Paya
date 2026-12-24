@@ -69,7 +69,7 @@ struct RecordHistoryCard: View {
                         ForEach(list, id: \.self) { n in
                             Button { lift = n } label: {
                                 Text(verbatim: Tr.exercise(n)).font(.pulse(size: 14, weight: .semibold))
-                                    .foregroundColor(n == name ? .black : Pulse.textPrimary)
+                                    .foregroundColor(n == name ? Pulse.onInk : Pulse.textPrimary)
                                     .padding(.horizontal, 14).frame(minHeight: 44)
                                     .background(Capsule().fill(n == name ? Pulse.ink : Pulse.surfaceFallback))
                             }.buttonStyle(.plain)

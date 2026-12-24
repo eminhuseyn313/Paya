@@ -44,7 +44,7 @@ struct ProfileSwitcherView: View {
                                 if appState.currentProfileId == profile.id {
                                     Text("Active")
                                         .font(.pulse(size: 13, weight: .bold))
-                                        .foregroundColor(Pulse.ink)
+                                        .foregroundColor(Color.white)
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 4)
                                         .background(profile.color)

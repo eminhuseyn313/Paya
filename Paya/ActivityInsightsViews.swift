@@ -54,7 +54,7 @@ struct GoalInsightCard: View {
                     }
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
-                            Capsule().fill(Color.white.opacity(0.08))
+                            Capsule().fill(Pulse.ink.opacity(0.08))
                             Capsule().fill(minutes >= target ? Pulse.positive : insight.goal.color)
                                 .frame(width: geo.size.width * min(1, Double(minutes) / Double(max(1, target))))
                         }

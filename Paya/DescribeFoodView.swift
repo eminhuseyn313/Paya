@@ -178,7 +178,7 @@ struct DescribeFoodView: View {
                         } else {
                             Text("Estimate")
                                 .font(.pulse(size: 15, weight: .semibold))
-                                .foregroundColor(Pulse.ink)
+                                .foregroundColor(Color.white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
                                 .background(Pulse.ai)
@@ -249,7 +249,7 @@ struct DescribeFoodView: View {
                             } label: {
                                 Text("Log this")
                                     .font(.pulse(size: 15, weight: .semibold))
-                                    .foregroundColor(Pulse.ink)
+                                    .foregroundColor(Color.white)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
                                     .background(Pulse.positive)

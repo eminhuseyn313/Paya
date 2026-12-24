@@ -394,7 +394,7 @@ struct TrainProgramPaneC: View {
                     else { Image(systemName: "sparkles").font(.pulse(size: 16, weight: .semibold)) }
                     Text(verbatim: heroTitle).font(.pulse(size: 17, weight: .bold))
                 }
-                .foregroundColor(Pulse.ink)
+                .foregroundColor(Color.white)
                 .frame(maxWidth: .infinity, minHeight: 54)
                 .background(Pulse.ai, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }

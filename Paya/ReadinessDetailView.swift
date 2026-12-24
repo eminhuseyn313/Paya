@@ -167,7 +167,7 @@ struct ReadinessDetailView: View {
         let days = bio.history.filter { $0.date >= from && $0.hrv != nil }.sorted { $0.date < $1.date }
         let normal = bio.baseline(for: .hrv, days: 30)?.mean
         return VStack(alignment: .leading, spacing: 10) {
-            Text(verbatim: Tr.t("Heart variability"))
+            Text(verbatim: Tr.t("Heart variability") + " · ms")
                 .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
             if days.isEmpty {
                 Text(verbatim: Tr.t("Collecting data"))
@@ -179,6 +179,13 @@ struct ReadinessDetailView: View {
                         BarMark(x: .value("Day", d.date, unit: .day), y: .value("ms", d.hrv ?? 0))
                             .foregroundStyle(cal.isDateInToday(d.date) ? color : color.opacity(0.45))
                             .cornerRadius(4)
+                            // T1: the value over each bar (7 days only; 30 bars are too narrow).
+                            .annotation(position: .top, spacing: 2) {
+                                if rangeDays == 7 {
+                                    Text(verbatim: "\(Int((d.hrv ?? 0).rounded()))")
+                                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                                }
+                            }
                     }
                     if let normal {
                         RuleMark(y: .value("Normal", normal))
@@ -187,9 +194,12 @@ struct ReadinessDetailView: View {
                     }
                 }
                 .chartYAxis(.hidden)
+                // T1: always the whole 7 or 30 days, so 2 days of data don't fill the width as 2 huge bars.
+                .chartXScale(domain: from...(cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: .now)) ?? .now))
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .day, count: rangeDays == 7 ? 1 : 7)) { _ in
-                        AxisValueLabel(format: rangeDays == 7 ? .dateTime.weekday(.narrow) : .dateTime.day())
+                        // Azerbaijani narrow weekdays are digits ("3", "4"), so use the short names.
+                        AxisValueLabel(format: rangeDays == 7 ? .dateTime.weekday(.abbreviated) : .dateTime.day().month(.abbreviated))
                     }
                 }
                 .frame(height: 120)

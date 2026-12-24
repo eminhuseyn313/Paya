@@ -198,7 +198,7 @@ struct AmazfitWalkthroughCard: View {
                     Text("Open Zepp app")
                         .font(.pulse(size: 15, weight: .semibold))
                 }
-                .foregroundColor(Pulse.ink)
+                .foregroundColor(Color.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .background(Color(hex: "B45309"))
