@@ -12,6 +12,7 @@ struct DailyWhyCard: View {
     @State private var days: [CorrelationEngine.DailyMetrics] = []
     @State private var showDetail = false
     @State private var started = false
+    @State private var loaded = false
 
     private var top: CorrelationEngine.Insight? {
         insights.max { abs($0.r) < abs($1.r) }
@@ -98,9 +99,15 @@ struct DailyWhyCard: View {
                     CorrelationDetailView(insights: insights, laggedInsights: lagged,
                                           days: days, sampleDays: days.count)
                 }
+            } else {
+                // Keeps .task running while there is nothing to show yet (an empty Group never appears).
+                Color.clear.frame(width: 1, height: 1)
             }
         }
         .task {
+            // Once per app run: this reads 60+ days of data, so it shouldn't redo it on every return to Home.
+            guard !loaded else { return }
+            loaded = true
             days = await CorrelationEngine.gatherDailyMetrics(context: modelContext)
             insights = CorrelationEngine.discoverInsights(from: days)
             lagged = CorrelationEngine.discoverLaggedInsights(from: days)
