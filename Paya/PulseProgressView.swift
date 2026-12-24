@@ -346,6 +346,7 @@ struct PulseProgressView: View {
             if viewModel.totalSessionCount < 6 { unlockCard }
             c3Rows
         }
+        ProgressReturnedCards()   // Dec 24 "everything": correlation builder (+ fold-out)
     }
 
     // MARK: C3 pieces

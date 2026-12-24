@@ -223,6 +223,7 @@ struct PulseTrainView: View {
                                     DeloadCard(onChanged: {
                                         Task { await vm.loadRecoveryContext(context: modelContext, appState: appState) }
                                     })
+                                    TrainReturnedCards()   // Dec 24 "everything": warm-up, volume check (+ fold-out)
 
                                 } else if appState.flareEngineEnabled && appState.isFlareDay {
                                     FlareNotice(text: appState.flareWarningText)

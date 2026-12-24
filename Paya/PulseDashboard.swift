@@ -186,6 +186,7 @@ struct PulseDashboardView: View {
                         // Share cards row, as they were on Home before 20 Dec. Nothing else moved.
                         DailyWhyCard()
                         ShareCardsRow()
+                        HomeReturnedCards()   // Dec 24 "everything": hidden cards back (repeats in a fold-out)
 
                         // Cards the adaptive composer still adds on some days (tips, lessons, invites,
                         // weekly check-in, first weeks). Everything else above is fixed, as in the prototype.

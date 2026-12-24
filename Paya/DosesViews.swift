@@ -146,6 +146,7 @@ struct DosesTodayView: View {
                     if let next = DoseStore.next(slots) { nextCard(next) }
                     tiles
                     list
+                    SupplementTimingCard()   // Dec 24 "everything": when to take each supplement
                 }
                 .padding(16)
             }

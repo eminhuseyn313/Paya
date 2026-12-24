@@ -183,6 +183,8 @@ struct PulseHealthView: View {
 
                         eRows
 
+                        HealthReturnedCards()   // Dec 24 "everything": habits, sleep stages (+ fold-out)
+
                         Text(Tr.t("Estimate, not medical advice."))
                             .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
                             .frame(maxWidth: .infinity)
