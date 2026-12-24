@@ -23,6 +23,9 @@ struct SorenessCorrelationCard: View {
         Group {
             if let result, result.referenceSession != nil {
                 content(result)
+            } else {
+                // A 1 pt placeholder so the loading below runs: an empty Group never appears.
+                Color.clear.frame(width: 1, height: 1)
             }
         }
         .onAppear { load() }

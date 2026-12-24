@@ -192,6 +192,9 @@ struct CoachNotesSection: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .payaCard(padding: 14)
+            } else {
+                // A 1 pt placeholder so the loading below runs: an empty Group never appears.
+                Color.clear.frame(width: 1, height: 1)
             }
         }
         .onAppear { notes = CoachNotesStore.load(sessionId: sessionId) }
