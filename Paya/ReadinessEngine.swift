@@ -14,7 +14,7 @@ import SwiftData
 // data is sparse.
 //
 // On the exact component weights (HRV 40% / RHR 25% / sleep 25% / load 10%
-// / check-in 15%): the baseline-relative (z-score) METHODOLOGY is the
+// / variety 10% / check-in 15%): the baseline-relative (z-score) METHODOLOGY is the
 // well-established part — it's what WHOOP's Recovery score and Oura's
 // Readiness score are both built on, and HRV-as-dominant-signal is
 // consistent with autonomic-nervous-system recovery research (HRV reflects
@@ -131,6 +131,17 @@ enum ReadinessEngine {
             drivers.append(Driver(
                 id: "load", label: "Training load", score: loadScore.score,
                 detail: loadScore.detail
+            ))
+        }
+
+        // 6. Training variety this week (Foster monotony, the same number as the
+        // "Variety this week" card) — every day at the same effort leaves no easy
+        // day to recover on (10%). Emin, Dec 24: "Count variety".
+        if let variety = trainingVarietyScore(context: context) {
+            weighted.append((variety.score, 0.10))
+            drivers.append(Driver(
+                id: "variety", label: "Training variety", score: variety.score,
+                detail: variety.detail
             ))
         }
 
@@ -294,6 +305,36 @@ enum ReadinessEngine {
         let word = ratio >= 1.4 ? Tr.t("Yesterday's workout was heavier than usual")
                  : (ratio <= 0.7 ? Tr.t("Yesterday's workout was lighter than usual") : Tr.t("Yesterday's workout was about usual"))
         return (score, word)
+    }
+
+    /// Same 7 days and the same daily volume as LoadVarietyCard, so the card and the
+    /// score never disagree. Nil with fewer than 3 training days (too little to judge).
+    @MainActor
+    private static func trainingVarietyScore(context: ModelContext) -> (score: Double, detail: String)? {
+        let cal = Calendar.current
+        let pid = ActiveProfile.id
+        let today = cal.startOfDay(for: Date())
+        guard let start = cal.date(byAdding: .day, value: -6, to: today) else { return nil }
+        let desc = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate<TrainingSession> {
+                $0.profileId == pid && $0.isCompleted && $0.date >= start
+            }
+        )
+        guard let sessions = try? context.fetch(desc), !sessions.isEmpty else { return nil }
+        var loads = [Double](repeating: 0, count: 7)
+        for s in sessions {
+            let day = cal.dateComponents([.day], from: start, to: cal.startOfDay(for: s.date)).day ?? -1
+            guard (0..<7).contains(day) else { continue }
+            loads[day] += s.exercises.reduce(0.0) { t, ex in
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
+            }
+        }
+        guard let r = LoadVarietyEngine.evaluate(dailyLoads: loads) else { return nil }
+        switch r.band {
+        case .varied: return (85, Tr.t("Hard and easy days are mixed"))
+        case .steady: return (65, Tr.t("Your days look quite alike"))
+        case .same:   return (45, Tr.t("Almost every day is the same effort"))
+        }
     }
 
     // MARK: - Copy

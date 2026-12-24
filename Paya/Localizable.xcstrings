@@ -148323,6 +148323,72 @@
           }
         }
       }
+    },
+    "Training variety" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Məşq müxtəlifliyi"
+          }
+        }
+      }
+    },
+    "Hard and easy days are mixed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağır və yüngül günlər qarışıqdır"
+          }
+        }
+      }
+    },
+    "Your days look quite alike" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlərin bir-birinə çox oxşayır"
+          }
+        }
+      }
+    },
+    "Almost every day is the same effort" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demək olar ki, hər gün eyni yükdür"
+          }
+        }
+      }
+    },
+    "How much your training days differ this week. Every day at the same effort leaves no easy day to recover." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu həftə məşq günlərin bir-birindən nə qədər fərqlənir. Hər gün eyni yük olanda bərpa üçün yüngül gün qalmır."
+          }
+        }
+      }
+    },
+    "Your days look alike. Make one session lighter or take a rest day." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlərin bir-birinə oxşayır. Bir məşqi yüngül et və ya istirahət günü götür."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

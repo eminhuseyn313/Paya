@@ -365,6 +365,7 @@ struct DriverCard: View {
         case "rhr": return "heart.fill"
         case "sleep": return "moon.fill"
         case "load": return "flame.fill"
+        case "variety": return "chart.bar.fill"
         case "checkin": return "figure.mind.and.body"
         default: return "circle.fill"
         }
@@ -376,6 +377,7 @@ struct DriverCard: View {
         case "rhr": return Tr.t("Resting heart rate often runs higher when you are tired, stressed or unwell.")
         case "sleep": return Tr.t("Last night's sleep, compared with the 7 to 9 hours most adults need and with your own pattern.")
         case "load": return Tr.t("Yesterday's training compared with your 7-day average. A much harder day can lower today's score.")
+        case "variety": return Tr.t("How much your training days differ this week. Every day at the same effort leaves no easy day to recover.")
         case "checkin": return Tr.t("Your morning check-in. How sore and how energised you feel, which a watch cannot see.")
         default: return ""
         }
@@ -391,6 +393,8 @@ struct DriverCard: View {
             return Tr.t("Sleep was short. Keep training moderate today. A 20 minute nap can help.")
         case "load":
             return Tr.t("Yesterday was heavier than your usual. Consider mobility or lighter work today.")
+        case "variety":
+            return Tr.t("Your days look alike. Make one session lighter or take a rest day.")
         case "checkin":
             return Tr.t("You said you feel below average. Trust that. Consider an easier session.")
         default:

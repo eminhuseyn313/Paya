@@ -143,10 +143,10 @@ enum RecoveryPerformanceEngine {
     }
 
     // ReadinessEngine's documented relative weights (HRV 40 / RHR 25 / sleep 25 /
-    // load 10 / check-in 15). Duplicated here because they are private literals
+    // load 10 / variety 10 / check-in 15). Duplicated here because they are private literals
     // there; if they change, update this table (display only).
     private static let readinessWeights: [(component: String, weight: Double)] = [
-        ("HRV", 0.40), ("Resting HR", 0.25), ("Sleep", 0.25), ("Training load", 0.10), ("Check-in", 0.15)
+        ("HRV", 0.40), ("Resting HR", 0.25), ("Sleep", 0.25), ("Training load", 0.10), ("Training variety", 0.10), ("Check-in", 0.15)
     ]
 
     // MARK: Pair building (pure)
