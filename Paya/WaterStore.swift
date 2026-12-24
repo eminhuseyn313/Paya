@@ -31,6 +31,7 @@ enum WaterStore {
         }
 
         try? context.save()
+        WidgetSnapshotWriter.patchToday(waterMl: log.waterMl)   // audit fix: widget updates right away
         return log.waterMl
     }
 

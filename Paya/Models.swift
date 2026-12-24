@@ -217,6 +217,10 @@ class NutritionLog {
     func recalculateTotals() {
         totalProtein = meals.reduce(0) { $0 + $1.protein }
         totalCalories = meals.reduce(0) { $0 + $1.calories }
+        // Audit fix (Dec 24): the widget shows today's food right away, not only after Home loads.
+        if Calendar.current.isDateInToday(date), profileId == ActiveProfile.id {
+            WidgetSnapshotWriter.patchToday(proteinG: totalProtein, calories: totalCalories)
+        }
     }
 
     var totalFat: Double { meals.reduce(0) { $0 + $1.fatG } }

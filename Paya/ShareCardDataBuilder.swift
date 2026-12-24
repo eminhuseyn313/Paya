@@ -218,6 +218,25 @@ enum ShareCardDataBuilder {
                                 DrinkType.energyDrink.rawValue]
         d.lateCaffeine = todayDrinks.contains { caf.contains($0.drinkTypeRaw) && cal.component(.hour, from: $0.date) >= 15 }
         d.waterMl = todayDrinks.filter { $0.drinkTypeRaw == DrinkType.water.rawValue }.reduce(0) { $0 + $1.ml }
+
+        // Gym Duo friend cards: the crew data Paya already loaded (no extra network call here).
+        let crew = CrewService.shared
+        if let me = crew.me {
+            let week = CrewDay.thisWeek(), todayKey = CrewDay.key(Date())
+            let friends = crew.people.filter { !$0.isMe }
+            if let f = friends.max(by: { ($0.total(.days, over: week) ?? 0) < ($1.total(.days, over: week) ?? 0) }) {
+                d.friendName = f.name
+                d.duelMyDays = Int(me.total(.days, over: week) ?? 0)
+                d.duelFriendDays = Int(f.total(.days, over: week) ?? 0)
+                d.duelMyVol = me.total(.volume, over: week)
+                d.duelFriendVol = f.total(.volume, over: week)
+                d.duelMySets = me.total(.sets, over: week).map { Int($0) }
+                d.duelFriendSets = f.total(.sets, over: week).map { Int($0) }
+                d.todayMyVol = me.days[todayKey]?.volumeKg
+                d.todayFriendVol = f.days[todayKey]?.volumeKg
+            }
+        }
+        d.doseStreakDays = DoseStore.streak(context: context)
         return d
     }
 

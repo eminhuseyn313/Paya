@@ -1,0 +1,245 @@
+import SwiftUI
+
+// MARK: - Wave 7 (audit Dec 24): the original ideas 6, 17, 29 and 31 from the owner's card sheet.
+// The ids 6/17/29/31 were already used by Wave 6 stand-ins, so these get 406/417/429/431.
+// Friend cards use only the Gym Duo data the friend chose to share (training days always; volume/sets
+// only when shared). Each card hides itself when that number is missing. Nothing is invented.
+
+enum ShareCardsWave7 {
+    static var cards: [ShareCardSpec] {
+        var together = ShareCardSpec(id: "406", name: NCopy.t("Training together", "Birlikdə məşq"), wave: 7, needs: [.duel]) { s, d, _ in
+            s == .a ? together6A(d) : together6B(d) }
+        together.extra = { ($0.todayMyVol ?? 0) > 0 && ($0.todayFriendVol ?? 0) > 0 }
+        return [
+            together,
+            ShareCardSpec(id: "417", name: NCopy.t("Weekly duel", "Həftəlik duel"), wave: 7, needs: [.duel]) { s, d, _ in
+                s == .a ? duel17A(d) : duel17B(d) },
+            ShareCardSpec(id: "429", name: NCopy.t("Loser cooks", "Uduzan bişirir"), wave: 7, needs: [.duel]) { s, d, _ in
+                s == .a ? cooks29A(d) : cooks29B(d) },
+            ShareCardSpec(id: "431", name: NCopy.t("Supplement passport", "Əlavə pasportu"), wave: 7, needs: [.doseStreak]) { s, d, _ in
+                s == .a ? passport31A(d) : passport31B(d) },
+        ]
+    }
+
+    private static func friend(_ d: ShareCardData) -> String { d.friendName ?? NCopy.t("Partner", "Partnyor") }
+    private static func t(_ kg: Double?) -> String { kg.map { String(format: $0 >= 10000 ? "%.0f" : "%.1f", $0 / 1000) + " t" } ?? "–" }
+    /// Leader by gym days, then volume. nil = tie.
+    private static func meAhead(_ d: ShareCardData) -> Bool? {
+        if d.duelMyDays != d.duelFriendDays { return d.duelMyDays > d.duelFriendDays }
+        if let a = d.duelMyVol, let b = d.duelFriendVol, a != b { return a > b }
+        return nil
+    }
+
+    // MARK: 6 Training together
+
+    static func together6A(_ d: ShareCardData) -> AnyView {
+        let me = d.todayMyVol ?? 0, fr = d.todayFriendVol ?? 0
+        return scCard(NCopy.t("Training together", "Birlikdə məşq"), dark: false, bg: scBG([SC.lime, SC.coral], .leading, .trailing)) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(d.dateText.uppercased()).font(SC.mono(12)).opacity(0.7)
+                Text(NCopy.t("Trained together", "Məşq birlikdə")).font(SC.big(44)).minimumScaleFactor(0.6)
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading) {
+                        Text(NCopy.t("Me", "Mən")).font(SC.mono(12)); Text(d.n(t(me))).font(SC.big(30))
+                    }
+                    Spacer()
+                    VStack(alignment: .trailing) {
+                        Text(friend(d).uppercased()).font(SC.mono(12)).lineLimit(1); Text(d.n(t(fr))).font(SC.big(30))
+                    }
+                }
+                Spacer()
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(NCopy.t("TOGETHER", "BİRLİKDƏ")).font(SC.mono(12)).opacity(0.7)
+                    Text(d.n(t(me + fr))).font(SC.big(48))
+                }
+                .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                .background(SC.ink.opacity(0.9)).foregroundColor(SC.lime)
+                .clipShape(RoundedRectangle(cornerRadius: 18))
+            }
+            .foregroundColor(SC.ink)
+        }
+    }
+
+    static func together6B(_ d: ShareCardData) -> AnyView {
+        let me = d.todayMyVol ?? 0, fr = d.todayFriendVol ?? 0
+        return scCard(NCopy.t("Training together", "Birlikdə məşq"), bg: scBG(SC.ink)) {
+            VStack(spacing: 18) {
+                Text(NCopy.t("Same gym. Same time.", "Eyni zal. Eyni saat.")).font(SC.big(40)).multilineTextAlignment(.center).minimumScaleFactor(0.6)
+                ZStack {
+                    Circle().fill(SC.lime.opacity(0.35)).frame(width: 190).offset(x: -55)
+                    Circle().fill(SC.coral.opacity(0.35)).frame(width: 190).offset(x: 55)
+                    Text(d.n(t(me + fr))).font(SC.big(30)).foregroundColor(.white)
+                    Text(d.n(t(me))).font(SC.mono(14)).offset(x: -110)
+                    Text(d.n(t(fr))).font(SC.mono(14)).offset(x: 110)
+                }
+                .frame(height: 200)
+                HStack {
+                    Text(NCopy.t("Me", "Mən")).font(SC.mono(12)); Spacer(); Text(friend(d).uppercased()).font(SC.mono(12)).lineLimit(1)
+                }
+            }
+            .foregroundColor(.white)
+        }
+    }
+
+    // MARK: 17 Weekly duel
+
+    static func duel17A(_ d: ShareCardData) -> AnyView {
+        scCard(NCopy.t("Weekly duel", "Həftəlik duel"), dark: false, bg: scBG(SC.paper)) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(NCopy.t("THIS WEEK'S DUEL", "BU HƏFTƏNİN DUELİ")).font(SC.mono(12)).opacity(0.6)
+                Text(NCopy.t("ME", "MƏN")).font(SC.big(64)).foregroundColor(Color(hex: "2563EB"))
+                Text("vs").font(SC.serif(30)).italic()
+                Text(friend(d).uppercased()).font(SC.big(56)).foregroundColor(SC.coral).lineLimit(1).minimumScaleFactor(0.5)
+                HStack(spacing: 10) {
+                    box(NCopy.t("Me", "Mən"), d.n("\(d.duelMyDays)"), Color(hex: "2563EB"))
+                    box(friend(d), d.n("\(d.duelFriendDays)"), SC.coral)
+                }
+                Text(NCopy.t("gym days", "zal günü")).font(SC.body(14)).opacity(0.7)
+                Spacer()
+            }
+            .foregroundColor(SC.ink)
+        }
+    }
+
+    private static func box(_ who: String, _ v: String, _ c: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(who.uppercased()).font(SC.mono(11)).foregroundColor(c).lineLimit(1)
+            Text(v).font(SC.big(32)).foregroundColor(SC.ink)
+        }
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(c, lineWidth: 2))
+    }
+
+    static func duel17B(_ d: ShareCardData) -> AnyView {
+        scCard(NCopy.t("Weekly duel", "Həftəlik duel"), bg: scBG(Color(hex: "151A2E"))) {
+            VStack(spacing: 14) {
+                HStack {
+                    Text(NCopy.t("ME", "MƏN")).font(SC.mono(12)).foregroundColor(Color(hex: "7CC4FF"))
+                    Spacer()
+                    Text(friend(d).uppercased()).font(SC.mono(12)).foregroundColor(SC.z4).lineLimit(1)
+                }
+                HStack(spacing: 18) {
+                    Text(d.n("\(d.duelMyDays)")).font(SC.big(96)).foregroundColor(Color(hex: "7CC4FF"))
+                    Text(":").font(SC.big(60)).opacity(0.5)
+                    Text(d.n("\(d.duelFriendDays)")).font(SC.big(96)).foregroundColor(SC.z4)
+                }
+                row(NCopy.t("Gym days", "Zal günü"), d.n("\(d.duelMyDays)"), d.n("\(d.duelFriendDays)"))
+                if let a = d.duelMyVol, let b = d.duelFriendVol { row(NCopy.t("Lifted", "Qaldırılıb"), d.n(t(a)), d.n(t(b))) }
+                if let a = d.duelMySets, let b = d.duelFriendSets { row(NCopy.t("Sets", "Set"), d.n("\(a)"), d.n("\(b)")) }
+                Spacer()
+            }
+            .foregroundColor(.white)
+        }
+    }
+
+    private static func row(_ label: String, _ a: String, _ b: String) -> some View {
+        HStack {
+            Text(a).font(SC.mono(15)).frame(width: 80, alignment: .leading)
+            Spacer()
+            Text(label.uppercased()).font(SC.mono(11)).opacity(0.6)
+            Spacer()
+            Text(b).font(SC.mono(15)).frame(width: 80, alignment: .trailing)
+        }
+        .padding(.vertical, 6)
+        .overlay(Rectangle().frame(height: 1).opacity(0.15), alignment: .bottom)
+    }
+
+    // MARK: 29 Loser cooks
+
+    static func cooks29A(_ d: ShareCardData) -> AnyView {
+        let lead = meAhead(d)
+        let line = lead == nil ? NCopy.t("Tied so far", "Hələlik bərabər") : (lead! ? NCopy.f("%@ cooks", "%@ bişirir", friend(d)) : NCopy.t("I cook", "Mən bişirirəm"))
+        return scCard(NCopy.t("Loser cooks", "Uduzan bişirir"), dark: false, bg: scBG(SC.paper)) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(NCopy.t("Loser cooks on Friday.", "Uduzan Cümə bişirir.")).font(SC.big(46)).minimumScaleFactor(0.6)
+                HStack {
+                    Text(NCopy.t("Me", "Mən")).font(SC.mono(12)); Spacer(); Text(friend(d).uppercased()).font(SC.mono(12)).lineLimit(1)
+                }
+                row(NCopy.t("Gym days", "Zal günü"), d.n("\(d.duelMyDays)"), d.n("\(d.duelFriendDays)"))
+                if let a = d.duelMyVol, let b = d.duelFriendVol { row(NCopy.t("Lifted", "Qaldırılıb"), d.n(t(a)), d.n(t(b))) }
+                Spacer()
+                Text(d.hideNumbers ? NCopy.t("Loser cooks on Friday.", "Uduzan Cümə bişirir.") : line).font(SC.big(28))
+                    .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(SC.lime).clipShape(RoundedRectangle(cornerRadius: 14))
+            }
+            .foregroundColor(SC.ink)
+        }
+    }
+
+    static func cooks29B(_ d: ShareCardData) -> AnyView {
+        // Rope position: my share of gym days (0.5 = tie).
+        let total = max(1, d.duelMyDays + d.duelFriendDays)
+        let share = Double(d.duelMyDays) / Double(total)
+        let gap = abs(d.duelMyDays - d.duelFriendDays)
+        let headline = meAhead(d) == true ? NCopy.f("I'm %lld days ahead.", "%lld gün öndəyəm.", gap)
+            : meAhead(d) == false ? NCopy.f("%@ is ahead. For now.", "%@ öndədir. Hələlik.", friend(d)) : NCopy.t("Neck and neck.", "Baş-başa.")
+        return scCard(NCopy.t("Loser cooks", "Uduzan bişirir"), dark: false, bg: scBG(SC.lime)) {
+            VStack(alignment: .leading, spacing: 18) {
+                Text(d.hideNumbers ? NCopy.t("Loser cooks on Friday.", "Uduzan Cümə bişirir.") : headline).font(SC.big(44)).minimumScaleFactor(0.6)
+                GeometryReader { g in
+                    ZStack(alignment: .leading) {
+                        Rectangle().fill(SC.ink).frame(height: 4).offset(y: 0)
+                        Rectangle().fill(SC.coral).frame(width: 4, height: 30)
+                            .offset(x: g.size.width * CGFloat(1 - share) - 2)
+                        Text("🧍").font(.system(size: 34)).offset(x: -6, y: -36)
+                        Text("🧍").font(.system(size: 34)).offset(x: g.size.width - 30, y: -36)
+                    }
+                    .frame(maxHeight: .infinity)
+                }
+                .frame(height: 90)
+                HStack {
+                    Text(NCopy.t("Me", "Mən") + " · " + d.n("\(d.duelMyDays)")).font(SC.mono(13))
+                    Spacer()
+                    Text(friend(d) + " · " + d.n("\(d.duelFriendDays)")).font(SC.mono(13)).lineLimit(1)
+                }
+                Text(NCopy.t("gym days this week", "bu həftə zal günü")).font(SC.body(14)).opacity(0.7)
+                Spacer()
+            }
+            .foregroundColor(SC.ink)
+        }
+    }
+
+    // MARK: 31 Supplement passport
+
+    static func passport31A(_ d: ShareCardData) -> AnyView {
+        let n = d.doseStreakDays
+        let stamps = Array(max(1, n - 5)...n)
+        return scCard(NCopy.t("Supplement passport", "Əlavə pasportu"), bg: scBG(Color(hex: "1F2430"))) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(NCopy.t("SUPPLEMENT PASSPORT", "ƏLAVƏ PASPORTU")).font(SC.mono(12)).opacity(0.7)
+                Text(NCopy.f("%@ days, no gaps.", "%@ gün, fasiləsiz.", d.n("\(n)"))).font(SC.big(44)).minimumScaleFactor(0.6)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 12) {
+                    ForEach(stamps, id: \.self) { day in
+                        VStack(spacing: 0) {
+                            Text(NCopy.t("DAY", "GÜN")).font(SC.mono(9))
+                            Text(d.n("\(day)")).font(SC.big(26))
+                        }
+                        .foregroundColor([SC.coral, SC.z12, SC.lime][day % 3])
+                        .frame(width: 84, height: 84)
+                        .overlay(Circle().stroke([SC.coral, SC.z12, SC.lime][day % 3], style: StrokeStyle(lineWidth: 2.5, dash: [5, 3])))
+                        .rotationEffect(.degrees(Double((day * 37) % 30) - 15))
+                    }
+                }
+                .padding(16).background(SC.paper.opacity(0.95)).clipShape(RoundedRectangle(cornerRadius: 16))
+                Spacer()
+            }
+            .foregroundColor(.white)
+        }
+    }
+
+    static func passport31B(_ d: ShareCardData) -> AnyView {
+        scCard(NCopy.t("Supplement passport", "Əlavə pasportu"), bg: scBG(Color(hex: "6B1E2B"))) {
+            VStack(spacing: 18) {
+                Spacer()
+                Text(NCopy.t("REPUBLIC OF PROGRESS", "İRƏLİLƏYİŞ RESPUBLİKASI")).font(SC.mono(12)).tracking(2).foregroundColor(Color(hex: "E8C77A"))
+                Image(systemName: "pills.circle").font(.system(size: 70, weight: .light)).foregroundColor(Color(hex: "E8C77A"))
+                Text(NCopy.t("Supplement Passport", "Əlavə Pasportu")).font(SC.serif(36)).foregroundColor(Color(hex: "E8C77A"))
+                    .multilineTextAlignment(.center)
+                Text(NCopy.f("Holder: %@ · Streak: %@ days", "Sahib: %@ · Seriya: %@ gün", d.name.isEmpty ? NCopy.t("Me", "Mən") : d.name, d.n("\(d.doseStreakDays)")))
+                    .font(SC.mono(12)).foregroundColor(Color(hex: "E8C77A")).multilineTextAlignment(.center)
+                Spacer()
+            }
+            .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color(hex: "E8C77A").opacity(0.6), lineWidth: 1.5).padding(-6))
+        }
+    }
+}
