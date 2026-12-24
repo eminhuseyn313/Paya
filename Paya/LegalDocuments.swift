@@ -51,7 +51,9 @@ struct PrivacyPolicyView: View {
                         • Progress photos — stay on your device.
                         • Location data — used to fetch local weather, UV, air quality, pollen and pressure \
                         (Open-Meteo) and, if you opt in, background air-quality alerts. Coordinates are sent to \
-                        those services; we do not store your location history.
+                        those services; we do not store your location history. If you turn on "At the gym", \
+                        your phone keeps one gym spot (learned from where you start workouts) to offer \
+                        today's workout when you arrive; it never leaves your device.
                         """)
 
                         sectionHeader("AI features")

@@ -691,6 +691,12 @@ struct RemindersSettingsPage: View {
                             isOn: Binding(get: { appState.profile.reminderEnabled }, set: { trainingToggle($0) }), tint: Pulse.hydration)
                 SToggleTile(title: Tr.t("Smart rest nudges"), sub: Tr.t("Suggests the next set when your heart rate recovers"),
                             isOn: $smartRestNudges)
+                // Backlog U6 A: one notification when you arrive at your gym on a training day.
+                SToggleTile(title: NCopy.t("At the gym", "Zala gələndə"),
+                            sub: GymArrival.shared.hasGym
+                                ? NCopy.t("A Start button when you arrive", "Gələndə \"Başla\" düyməsi")
+                                : NCopy.t("Learns your gym from 2 workouts", "Zalını 2 məşqdən öyrənir"),
+                            isOn: Binding(get: { GymArrival.shared.isEnabled }, set: { GymArrival.shared.setEnabled($0) }))
                 if appState.profile.reminderEnabled {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {

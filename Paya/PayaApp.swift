@@ -15,6 +15,8 @@ struct PayaApp: App {
         // Set before launch finishes, so a notification button pressed while Paya is closed
         // (dose "I took it", water) reaches the delegate when iOS wakes the app in the background.
         UNUserNotificationCenter.current().delegate = PayaNotificationDelegate.shared
+        // Backlog U6: region entry for the gym can wake the app while closed; the delegate must exist.
+        GymArrival.shared.wake()
     }
 
     var body: some Scene {
