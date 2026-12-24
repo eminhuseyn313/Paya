@@ -993,3 +993,18 @@ Checked the build branch: no other branch holds code missing from it (main has o
   - Share card 443 Floors climbed CODED (Apple Health flights climbed: new line in the Health permission list). Star sign NOT built: Paya keeps only the birth year, no birth date to read; needs a birth-date field (ask).
   - Older "open" notes from early rounds (paywall/StoreKit items, AI 429 message) stay parked: everyone gets Pro for now (his Dec 22 decision).
   - Not compiled.
+
+## S — Sweep Dec 24: asks that never reached this file (Emin: "I gave you bugs, requests, features and more")
+Sources checked: paya channel (Dec 16-23), FIXES-23DEC, BUILD-BRIEF audit, Dec 19/20 review reports, code. Order = build order; my suggested option where he hasn't picked.
+- S1 Number source sheet also on nutrients, steps and the month story (Dec 20 leftover).
+- S2 Meal templates and quick meals keep iron, calcium, magnesium, zinc, vitamin D, potassium, vitamin C, sodium (Dec 19 "Iron 0%").
+- S3 AI card C (his Dec 19 pick): big number, 7-day line, 3 tips on the daily coach card.
+- S4 Share card 8: body drawing; share card 10: real video (Dec 18 "partly built").
+- S5 Workout coach review answers in the app language (English seen 23 Dec) + untranslated line.
+- S6 Mənim yolum to the Mən B mock (FIXES-23DEC §6).
+- S7 Həyat tərzi planı to its mock (FIXES-23DEC §6).
+- S8 Trend gündəliyi to the Bu həftə → Trend jurnalı mock (FIXES-23DEC §6).
+- S9 Günün sonu card and Daha çox menu to the H3 rows (FIXES-23DEC §6).
+- S10 Pick Apple Health or Fitbit per number (BUILD-BRIEF 3.9 gap; F3 "nothing shows which source").
+- S11 Apple Fitness strength with no sets: ask once "Hansı hərəkətləri etdin?" with the planned day filled in (FIXES-23DEC §7).
+- S12 Optional birth date in Profil; star sign share card 440 shows only when it is filled in.
