@@ -185,9 +185,11 @@ enum ShareCardsWave5 {
         let hi = Double(d.muscleSets.map { $0.sets }.max() ?? 1)
         return scCard(Tr.t("Muscle map"), bg: scBG(SC.ink)) {
             VStack(alignment: .leading, spacing: 8) {
-                Spacer()
+                // Backlog S4 (Dec 18 "8 has no body drawing"): a front figure lit by today's sets.
+                SCBodyFigure(sets: d.muscleSets, hot: SC.lime)
+                    .frame(maxWidth: .infinity).frame(height: 300)
                 Text(Tr.t("SETS PER MUSCLE")).font(SC.mono(12)).foregroundColor(SC.lime)
-                ForEach(Array(d.muscleSets.prefix(8).enumerated()), id: \.offset) { _, m in
+                ForEach(Array(d.muscleSets.prefix(5).enumerated()), id: \.offset) { _, m in
                     HStack {
                         Text(m.muscle).font(SC.body(14)).frame(width: 96, alignment: .leading).lineLimit(1)
                         GeometryReader { g in Capsule().fill(SC.lime.opacity(0.35 + 0.65 * Double(m.sets) / hi)).frame(width: g.size.width * CGFloat(Double(m.sets) / hi)) }.frame(height: 14)
@@ -237,5 +239,46 @@ enum ShareCardsWave5 {
                 Spacer()
             }
         }
+    }
+}
+
+
+// MARK: - S4 body figure for share card 8 (simple shapes, no photo, works for anyone)
+
+struct SCBodyFigure: View {
+    let sets: [(muscle: String, sets: Int)]
+    let hot: Color
+
+    private func level(_ keys: [String]) -> Double {
+        let hi = Double(max(1, sets.map(\.sets).max() ?? 1))
+        let n = sets.filter { m in keys.contains { m.muscle.lowercased().contains($0) } }.map(\.sets).reduce(0, +)
+        return min(1, Double(n) / hi)
+    }
+    private func fill(_ keys: [String]) -> Color {
+        let l = level(keys)
+        return l > 0 ? hot.opacity(0.35 + 0.65 * l) : Color.white.opacity(0.10)
+    }
+
+    var body: some View {
+        let chest = fill(["chest", "pec", "sinə"]), sh = fill(["shoulder", "delt", "çiyin"])
+        let arms = fill(["bicep", "tricep", "forearm", "arm", "biseps", "triseps", "qol"])
+        let core = fill(["ab", "core", "oblique", "qarın"]), back = fill(["back", "lat", "trap", "bel", "kürək"])
+        let legs = fill(["leg", "quad", "hamstring", "glute", "calf", "calves", "ayaq", "bud", "baldır"])
+        return GeometryReader { g in
+            let w = g.size.width, h = g.size.height, cx = w / 2, u = h / 10
+            ZStack {
+                Circle().fill(Color.white.opacity(0.14)).frame(width: u * 1.1, height: u * 1.1).position(x: cx, y: u * 0.7)
+                Capsule().fill(back).frame(width: u * 3.6, height: u * 3.0).position(x: cx, y: u * 2.9)
+                RoundedRectangle(cornerRadius: u * 0.4).fill(chest).frame(width: u * 2.6, height: u * 1.2).position(x: cx, y: u * 2.2)
+                Circle().fill(sh).frame(width: u * 1.0).position(x: cx - u * 1.75, y: u * 1.75)
+                Circle().fill(sh).frame(width: u * 1.0).position(x: cx + u * 1.75, y: u * 1.75)
+                Capsule().fill(arms).frame(width: u * 0.7, height: u * 2.8).position(x: cx - u * 2.15, y: u * 3.4)
+                Capsule().fill(arms).frame(width: u * 0.7, height: u * 2.8).position(x: cx + u * 2.15, y: u * 3.4)
+                RoundedRectangle(cornerRadius: u * 0.3).fill(core).frame(width: u * 1.8, height: u * 1.7).position(x: cx, y: u * 3.75)
+                Capsule().fill(legs).frame(width: u * 0.95, height: u * 4.6).position(x: cx - u * 0.6, y: u * 7.2)
+                Capsule().fill(legs).frame(width: u * 0.95, height: u * 4.6).position(x: cx + u * 0.6, y: u * 7.2)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

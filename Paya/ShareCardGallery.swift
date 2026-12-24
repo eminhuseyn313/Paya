@@ -26,6 +26,9 @@ struct ShareCardGallery: View {
     // S1 · Tam ekran: one big swipeable card, "n / total", shuffle, grid; one options row; destinations row.
     @State private var cache: [String: UIImage] = [:]
     @State private var showGrid = false
+    // Backlog S4: card 10 as a video
+    @State private var videoURL: URL?
+    @State private var makingVideo = false
 
     var body: some View {
         VStack(spacing: 12) {
@@ -146,6 +149,24 @@ struct ShareCardGallery: View {
                 ShareLink(item: ShareCardPNG(image: image), preview: SharePreview(Tr.t("My Paya card"), image: Image(uiImage: image))) {
                     destination("square.and.arrow.up", Tr.t("Share"))
                 }
+                if selected == "10", let s = spec, let d = data {
+                    Button {
+                        guard !makingVideo else { return }
+                        makingVideo = true
+                        Task {
+                            var dd = d; dd.hideNumbers = hide
+                            videoURL = await ShareCardVideo.make(spec: s, style: style, data: dd)
+                            makingVideo = false
+                            if videoURL != nil { Haptics.success() }
+                        }
+                    } label: {
+                        destination(makingVideo ? "hourglass" : "play.rectangle.fill", makingVideo ? NCopy.t("Making…", "Hazırlanır…") : NCopy.t("Video", "Video"))
+                    }
+                    .disabled(makingVideo)
+                }
+            }
+            .sheet(isPresented: Binding(get: { videoURL != nil }, set: { if !$0 { videoURL = nil } })) {
+                if let u = videoURL { ShareVideoSheet(url: u) }
             }
         }
     }
