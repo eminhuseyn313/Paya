@@ -27,3 +27,28 @@ extension AdaptiveStore {
         return p.trackFlare
     }
 }
+
+
+// MARK: - S10 (Dec 24 sweep): pick Apple Watch, iPhone, Fitbit… per number
+
+extension SourcePrefs {
+    /// The numbers a person can pin to one device.
+    static let pickable: [BiometricType] = [.steps, .restingHR, .hrv, .activeEnergy, .weight]
+
+    private static func key(_ t: BiometricType) -> String { "source_pick_v1_\(t.rawValue)" }
+
+    /// nil = automatic (every device, as before).
+    static func preferred(_ t: BiometricType) -> BiometricSource? {
+        UserDefaults.standard.string(forKey: key(t)).flatMap(BiometricSource.init(rawValue:))
+    }
+    static func setPreferred(_ s: BiometricSource?, for t: BiometricType) {
+        if let s { UserDefaults.standard.set(s.rawValue, forKey: key(t)) } else { UserDefaults.standard.removeObject(forKey: key(t)) }
+    }
+
+    /// Keeps only the chosen device's samples, but never empties a number: if that device sent nothing, all stay.
+    static func pick(_ xs: [BiometricSample], _ t: BiometricType) -> [BiometricSample] {
+        guard let p = preferred(t) else { return xs }
+        let only = xs.filter { $0.source == p }
+        return only.isEmpty ? xs : only
+    }
+}

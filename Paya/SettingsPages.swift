@@ -670,6 +670,17 @@ struct DevicesSettingsPage: View {
         let watch = WatchSessionManager.shared
         let ble = BLEHeartRateManager.shared
         SPage {
+            // S10 (Dec 24 sweep): when two devices send the same number, choose which one counts.
+            if store.sourcesDetected.filter({ $0 != .manual && $0 != .unknown }).count >= 2 {
+                SGroup(label: NCopy.t("Which device counts", "Hansı cihaz sayılır")) {
+                    ForEach(SourcePrefs.pickable, id: \.self) { t in
+                        SourcePickRow(type: t, title: Self.name(t) ?? t.rawValue,
+                                      options: store.sourcesDetected.filter { $0 != .manual && $0 != .unknown }.sorted { $0.displayName < $1.displayName }) {
+                            Task { await store.loadHistory(daysBack: 30) }
+                        }
+                    }
+                }
+            }
             SGroup(label: Tr.t("Wearables")) {
                 ForEach(devices) { d in
                     STileFace(icon: d.source.icon, tint: fresh(d.last) ? Pulse.positive : Pulse.warning,
@@ -1222,5 +1233,34 @@ struct AboutSettingsPage: View {
         .sheet(isPresented: $showTerms) { TermsOfServiceView() }
         .sheet(isPresented: $showCredits) { PhotoCreditsView() }
         .sheet(isPresented: $showLicenses) { LicensesView() }
+    }
+}
+
+
+/// S10: one number, one picker: Automatic or a device. Automatic is the old behaviour.
+private struct SourcePickRow: View {
+    let type: BiometricType
+    let title: String
+    let options: [BiometricSource]
+    let changed: () -> Void
+    @State private var pick: String = ""
+
+    var body: some View {
+        HStack {
+            Text(verbatim: title.prefix(1).uppercased() + title.dropFirst()).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+            Spacer()
+            Picker("", selection: $pick) {
+                Text(verbatim: NCopy.t("Automatic", "Avtomatik")).tag("")
+                ForEach(options, id: \.self) { o in Text(verbatim: o.displayName).tag(o.rawValue) }
+            }
+            .pickerStyle(.menu)
+        }
+        .frame(minHeight: 44)
+        .onAppear { pick = SourcePrefs.preferred(type)?.rawValue ?? "" }
+        .onChange(of: pick) { _, v in
+            guard v != (SourcePrefs.preferred(type)?.rawValue ?? "") else { return }
+            SourcePrefs.setPreferred(BiometricSource(rawValue: v), for: type)
+            changed()
+        }
     }
 }
