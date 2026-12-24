@@ -144,6 +144,9 @@ struct DailyCoachCard: View {
     @State private var asked: DailyCoachQuestion?
     @State private var answer: String?
     @State private var showSource = false
+    /// Backlog S3 (AI card C, Emin's Dec 19 pick): today's readiness and the last 7 days.
+    @State private var scoreToday: Int?
+    @State private var week: [Int?] = []
 
     private enum Pending: Equatable { case refresh, ask(DailyCoachQuestion) }
 
@@ -289,6 +292,7 @@ struct DailyCoachCard: View {
 
     private func summary(_ m: DailyCoachMessage) -> some View {
         VStack(alignment: .leading, spacing: 14) {
+            if let sc = scoreToday { bigNumberRow(sc) }
             Text(verbatim: m.headline)
                 .font(.pulse(size: 24, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textPrimary)
@@ -311,10 +315,43 @@ struct DailyCoachCard: View {
                         .font(.pulse(size: 17, weight: .medium))
                         .foregroundColor(Pulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
+                    // AI card C: up to two more short tips from the experts, one line each.
+                    ForEach(Array(extraTips(m).enumerated()), id: \.offset) { i, tip in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(verbatim: "\(i + 2)").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.aiText)
+                            Text(verbatim: tip).font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary)
+                                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// The first sentence of the first two expert notes that are not the focus line.
+    private func extraTips(_ m: DailyCoachMessage) -> [String] {
+        m.experts.compactMap { e -> String? in
+            let first = e.note.split(whereSeparator: { ".!?".contains($0) }).first.map { String($0).trimmingCharacters(in: .whitespaces) } ?? ""
+            return first.count >= 8 && first != m.focus ? first : nil
+        }
+        .prefix(2).map { $0 }
+    }
+
+    /// AI card C: one big number with its word, and a 7-day line (days with no reading are gaps).
+    private func bigNumberRow(_ sc: Int) -> some View {
+        let word = sc >= 80 ? NCopy.t("Ready", "Hazırsan") : (sc >= 60 ? NCopy.t("Steady", "Normal") : NCopy.t("Go easy", "Yüngül get"))
+        let tint = Pulse.scoreTint(.recovery, Double(sc))
+        return HStack(alignment: .center, spacing: 14) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: "\(sc)").font(.pulse(size: 44, weight: .heavy, design: .rounded)).foregroundColor(tint).monospacedDigit()
+                Text(verbatim: word).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+            }
+            WeekLine(values: week, tint: tint)
+                .frame(height: 44)
+                .accessibilityLabel(Text(verbatim: NCopy.t("Readiness, last 7 days", "Hazırlıq, son 7 gün")))
+        }
+        .accessibilityElement(children: .combine)
     }
 
     /// Where the note came from (small, quiet) and a compact refresh. The big button only shows
@@ -557,6 +594,9 @@ struct DailyCoachCard: View {
         let r = DailyCoachTemplates.daily(s, tr: Tr.t)
         rules = r
         vitals = Self.makeVitals(s)
+        scoreToday = ReadinessEngine.compute(store: BiometricStore.shared, context: modelContext)?.score
+        if let sc = scoreToday { ReadinessDayStore.save(sc) }
+        week = ReadinessDayStore.last7()
         if !hold, let cached = DailyCoachStore.load("daily"), cached.source == "ai", aiOn || onDevice {
             message = cached
         } else { message = r }
@@ -943,6 +983,53 @@ struct DailyCoachSharesSheet: View {
             text = s.previewText()
             let r = await GymRoadmapService.buildSummary(context: modelContext, appState: appState)
             roadmapText = r.previewText()
+        }
+    }
+}
+
+
+// MARK: AI card C helpers (backlog S3)
+
+/// One readiness score per day, kept on the phone for the 7-day line.
+enum ReadinessDayStore {
+    private static var key: String { "readinessDays_v1_\(ActiveProfile.id?.uuidString ?? "none")" }
+    static func save(_ score: Int, on day: Date = Date()) {
+        var d = UserDefaults.standard.dictionary(forKey: key) as? [String: Int] ?? [:]
+        d[DailyCoachStore.dayStamp(day)] = score
+        if d.count > 40 { for k in d.keys.sorted().prefix(d.count - 40) { d[k] = nil } }
+        UserDefaults.standard.set(d, forKey: key)
+    }
+    static func last7() -> [Int?] {
+        let d = UserDefaults.standard.dictionary(forKey: key) as? [String: Int] ?? [:]
+        let cal = Calendar.current
+        return (0..<7).reversed().map { back in
+            cal.date(byAdding: .day, value: -back, to: Date()).flatMap { d[DailyCoachStore.dayStamp($0)] }
+        }
+    }
+}
+
+/// A small 7-point line; missing days break the line, today gets a dot.
+struct WeekLine: View {
+    let values: [Int?]
+    let tint: Color
+    var body: some View {
+        GeometryReader { g in
+            let n = max(values.count, 2)
+            let step = g.size.width / CGFloat(n - 1)
+            let y: (Int) -> CGFloat = { v in g.size.height * (1 - CGFloat(max(0, min(100, v))) / 100) }
+            Path { p in
+                var open = false
+                for (i, v) in values.enumerated() {
+                    guard let v else { open = false; continue }
+                    let pt = CGPoint(x: CGFloat(i) * step, y: y(v))
+                    if open { p.addLine(to: pt) } else { p.move(to: pt); open = true }
+                }
+            }
+            .stroke(tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+            if let last = values.last, let v = last {
+                Circle().fill(tint).frame(width: 8, height: 8)
+                    .position(x: CGFloat(values.count - 1) * step, y: y(v))
+            }
         }
     }
 }
