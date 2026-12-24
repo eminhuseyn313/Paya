@@ -247,8 +247,10 @@ final class MotionSetDetector {
         let wasInSet = detector.isInSet
         let result = detector.feed(x, y, z, gyro: rot, gravity: grav)
         isInSet = detector.isInSet
+        SensorExtras.shared.feedMotion(x, y, z, grav: grav, inSet: isInSet || wasInSet)   // Z4 lowering speed
 
         if !wasInSet && isInSet {
+            SensorExtras.shared.setStarted(previous: completedResult, trust: trustThreshold)   // Z3 unlogged set
             completedFeatures = nil; completedResult = nil; completedPeakHR = nil; completedAt = nil
             completedStartHR = WorkoutManager.shared.heartRate
             completedOrientation = nil
@@ -260,6 +262,7 @@ final class MotionSetDetector {
 
         if isInSet || wasInSet { accumulateOrientation(rot: rot, grav: grav) }
         if let result {
+            SensorExtras.shared.setEnded()   // Z4: keep this set's lowering time
             completedOrientation = summarizeOrientation()
             resetOrientation()
             detectedReps = result.reps

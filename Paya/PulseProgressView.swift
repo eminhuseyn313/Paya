@@ -168,6 +168,7 @@ struct PulseProgressView: View {
                                 case .insights:
                                     insightsPane
                                     LifestyleInsightsCard()
+                                    SensorTrendsCard()   // N9 walking pulse, N10 night breathing, N22 music volume, N23 fat and muscle
                                     PulseCollapsible(title: "More discoveries", icon: "sparkles", color: Pulse.recovery) {
             DeepTileGrid(refresh: DeepTileKey.of(viewModel.allSessions, appState.dataRefreshTrigger)) {
                 DeepTile(title: Tr.t("Gym extras"), color: Pulse.recovery, summary: { await DeepSummary.gymExtras(viewModel.allSessions, modelContext) }) {
@@ -950,6 +951,8 @@ struct PulseProgressView: View {
     private var strengthPane: some View {
         OutlierFixCard()
         paneHeader("Am I getting stronger?", "Your lifts against standards and over time")
+        HiddenProgressCard()   // Z2: same weight, faster reps (Apple Watch)
+        VelocityMaxCard()      // N3: estimated max from rep speed
         RecordHistoryCard(sessions: viewModel.allSessions)
         StrengthStandardsCard(sessions: viewModel.allSessions)
         ExerciseProgressionCard(sessions: viewModel.allSessions)

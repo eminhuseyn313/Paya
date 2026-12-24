@@ -111,6 +111,9 @@ class HealthKitManager {
         // app's blocked Family Controls entitlement. Blood pressure stays
         // manual-entry-only until this is safely root-caused.
         types.insert(HKObjectType.workoutType())
+        types.formUnion(RunForm.readTypes)   // Z8: stride, ground contact, bounce, power
+        types.formUnion(SensorTrends.readTypes)   // N9, N10, N22, N23
+        if let effort = HKObjectType.quantityType(forIdentifier: .workoutEffortScore) { types.insert(effort) }   // N12
         // Activity detail (route map, splits, pace, cadence). Route points are
         // read on demand and never stored or uploaded.
         types.insert(HKSeriesType.workoutRoute())
@@ -134,6 +137,8 @@ class HealthKitManager {
         if let mindful = HKObjectType.categoryType(forIdentifier: .mindfulSession) {
             types.insert(mindful)
         }
+        // N12: each Paya workout's effort shows in Apple Fitness.
+        if let effort = HKObjectType.quantityType(forIdentifier: .workoutEffortScore) { types.insert(effort) }
 
         return types
     }

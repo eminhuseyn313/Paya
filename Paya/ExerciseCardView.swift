@@ -476,6 +476,7 @@ struct ExerciseCardView: View {
     var totalExercises: Int = 0
 
     @State private var showInfoSheet = false
+    @State private var showAirPodsCount = false   // Z5
     @State private var showMoreSheet = false
 
     // Text-only rows with a repeated generic C/I badge were the single
@@ -742,6 +743,14 @@ struct ExerciseCardView: View {
                     lineWidth: state.allSetsCompleted ? 2 : 0.5
                 )
         )
+        .sheet(isPresented: $showAirPodsCount) {
+            // Z5: AirPods head motion counts the reps; "Set bitdi" puts them on the next open set.
+            AirPodsRepCountView(exerciseName: exercise.name) { reps in
+                if let i = state.sets.firstIndex(where: { !$0.isCompleted }) {
+                    vm.updateReps(exerciseId: exercise.id, setIndex: i, reps: reps)
+                }
+            }
+        }
         .sheet(isPresented: $showInfoSheet) {
             ExerciseInfoSheet(
                 exercise: exercise,
@@ -896,6 +905,16 @@ struct ExerciseCardView: View {
                 showInfoSheet = true
             } label: {
                 Label("Exercise info", systemImage: "info.circle")
+            }
+            Button {
+                showAirPodsCount = true
+            } label: {
+                Label(NCopy.t("Count with AirPods", "AirPods ilə say"), systemImage: "airpodspro")
+            }
+            Button {
+                NFCStickerWriter.shared.write(exercise: exercise.name)   // N16
+            } label: {
+                Label(NCopy.t("Write NFC sticker", "NFC stiker yaz"), systemImage: "wave.3.right")
             }
         } label: {
             Image(systemName: "ellipsis")

@@ -44,6 +44,10 @@ struct ContentView: View {
                         .tag(9)
                     SmartAlarmView()
                         .tag(10)
+                    CardioCounterView()      // N5 rower / ski-erg, N6 jump rope, N14 stair machine
+                        .tag(12)
+                    OrthostaticTestView()    // N8 morning stand-up test
+                        .tag(13)
                 }
                 // Digital Crown moves between screens (Apple's recommended
                 // watchOS navigation); the active-workout pager stays
@@ -1085,6 +1089,14 @@ private struct ControlsPage: View {
                         detector.enabled.toggle()
                         if detector.enabled { detector.start() }
                     }
+                    ControlTile(symbol: "checkmark.circle.badge.questionmark",
+                                title: SW.t("Log by itself", "Özü yazsın"),
+                                state: onOff(SensorExtras.shared.autoLogEnabled),
+                                isOn: SensorExtras.shared.autoLogEnabled,
+                                tint: WatchPulse.positive,
+                                accessibilityText: SW.t("Log sets by itself", "Setləri özü yazsın")) {
+                        SensorExtras.shared.autoLogEnabled.toggle()   // N1
+                    }
                     ControlTile(symbol: "waveform.path.ecg",
                                 title: String(localized: "Examples · \(motionSamples.sampleCount)"),
                                 state: onOff(motionSamples.isEnabled),
@@ -1434,6 +1446,7 @@ private struct LogSetPage: View {
                             .buttonStyle(.payaWatch(WatchPulse.warning, filled: false))
                         }
                     }
+                    SensorRestExtras()   // Z1 strength today + Z4 lowering time
                     // Noop D9: the green "Ready" card now sits above the rest screen instead of covering its top line.
                     RestReadyBanner(isReady: hrCued)
                     RestingView(wc: wc, now: now, heartRate: workout.heartRate,
@@ -1468,7 +1481,7 @@ private struct LogSetPage: View {
             now = new
         }
         .onAppear {
-            weight = toDisplay(wc.suggestedWeightKg)
+            weight = toDisplay(wc.suggestedWeightKg + SensorExtras.shared.nudgeKg(for: wc.exerciseId))
             reps = wc.suggestedReps
             crownProxy = crownTarget == .weight ? weight : Double(reps)
             detector.suspended = isResting || workout.isPaused
@@ -1487,13 +1500,14 @@ private struct LogSetPage: View {
         }
         .onChange(of: wc.snapshotRevision) { _, _ in
             // Phone moved to another exercise/set: show its weight and reps, not our old edit.
-            weight = toDisplay(wc.suggestedWeightKg)
+            weight = toDisplay(wc.suggestedWeightKg + SensorExtras.shared.nudgeKg(for: wc.exerciseId))
             reps = wc.suggestedReps
             crownProxy = crownTarget == .weight ? weight : Double(reps)
         }
         .onChange(of: detector.isInSet) { _, active in
             if active { setSummary = nil }
         }
+        .onChange(of: detector.completedResult) { _, r in autoLogIfReady(r) }   // N1 auto-log (off by default)
         .onChange(of: wc.prBanner) { _, text in
             guard text != nil else { return }
             WKInterfaceDevice.current().play(.success)
@@ -1516,8 +1530,13 @@ private struct LogSetPage: View {
             reps = wc.suggestedReps
             if crownTarget == .reps { crownProxy = Double(reps) }
         }
+        .onChange(of: SensorExtras.shared.nudgeRevision) { _, _ in
+            // Z1: "+2,5 kq" / "−5%" accepted on the rest screen moves the next sets of this exercise.
+            weight = toDisplay(wc.suggestedWeightKg + SensorExtras.shared.nudgeKg(for: wc.exerciseId))
+            if crownTarget == .weight { crownProxy = weight }
+        }
         .onChange(of: wc.suggestedWeightKg) { _, v in
-            weight = toDisplay(v)
+            weight = toDisplay(v + SensorExtras.shared.nudgeKg(for: wc.exerciseId))
             if crownTarget == .weight { crownProxy = weight }
         }
         .onChange(of: wc.suggestedReps) { _, v in
@@ -1751,6 +1770,7 @@ private struct LogSetPage: View {
     private var logContent: some View {
         VStack(spacing: 3) {
             logHeader
+            SensorLogExtras()   // Z4 "lower slowly" cue + Z3 unlogged set
 
             Button { showExercisePicker = true } label: {
                 HStack(spacing: 4) {
@@ -1818,6 +1838,7 @@ private struct LogSetPage: View {
             }
 
             bigValueRow
+            if wc.isTimed { HoldTimerButton(seconds: $reps) }   // Z6 hold timer + shake meter
 
             // Side / load / superset hints and the "why this weight" line, one line each; tap to read in full.
             if hintLine != nil || whyLine != nil {
@@ -1849,80 +1870,12 @@ private struct LogSetPage: View {
                 .buttonStyle(.plain)
             }
 
-            Button {
-                WKInterfaceDevice.current().play(.success)
-                let recovery = workout.currentRecovery
-                let actualWeightKg = (weight / factor * 100).rounded() / 100
-                let targetWeightKg = wc.suggestedWeightKg
-                let targetStatus = reps >= wc.suggestedReps
-                    ? "target met"
-                    : "\(wc.suggestedReps - reps) below target"
-                setSummary = SetCoachSummary(
-                    actualReps: reps,
-                    targetReps: wc.suggestedReps,
-                    repTargetStatus: targetStatus,
-                    actualLoad: wc.showsWeightField ? fmt(weight) : nil,
-                    targetLoad: wc.showsWeightField ? fmt(toDisplay(targetWeightKg)) : nil,
-                    unit: unitLabel,
-                    peakHeartRate: workout.setPeakHR ?? workout.heartRate
-                )
-                workout.recordSetMeasurement(
-                    exerciseId: wc.exerciseId,
-                    seconds: detector.completedResult?.durationSeconds,
-                    confidence: detector.completedResult?.confidence ?? 0,
-                    preSetHR: detector.completedStartHR)
-                workout.markSetEnd()
-                var effort: [String: Any] = [:]
-                if let r = detector.completedResult {
-                    effort["repTimes"] = r.repTimes.map { ($0 * 100).rounded() / 100 }
-                    effort["repAmps"] = r.repAmplitudes.map { ($0 * 10000).rounded() / 10000 }
-                    effort["setSeconds"] = r.durationSeconds
-                    effort["tempoPaced"] = detector.tempoSeconds > 0
-                    effort["detConf"] = (r.confidence * 100).rounded() / 100
-                    if let d = motionSamples.distanceFromUsual(exerciseID: wc.exerciseId, features: r.features) {
-                        effort["motionDistance"] = (d * 100).rounded() / 100
-                    }
-                    if let hr = detector.completedStartHR { effort["hrStart"] = hr }
-                    if let hr = detector.completedPeakHR { effort["hrPeak"] = hr }
-                    if let hr = workout.heartRate { effort["hrEnd"] = hr }
-                }
-                if let r = detector.completedResult {
-                    if let loss = DetectionTrust.amplitudeLoss(r.repAmplitudes) {
-                        effort["ampLoss"] = (loss * 100).rounded() / 100
-                    }
-                    DebugLog.log("motion", "ex=\(wc.exerciseId) detected=\(detector.detectedReps ?? -1) logged=\(reps) conf=\(String(format: "%.2f", r.confidence)) thr=\(String(format: "%.2f", detector.trustThreshold)) dur=\(String(format: "%.1f", r.durationSeconds)) cad=\(String(format: "%.2f", r.features.cadenceSeconds)) per=\(String(format: "%.2f", r.features.periodicity)) smooth=\(String(format: "%.2f", r.features.smoothness)) axes=\(r.features.axisEnergyShares.map { String(format: "%.2f", $0) }) ampLoss=\(DetectionTrust.amplitudeLoss(r.repAmplitudes).map { String(format: "%.2f", $0) } ?? "-") gyro=\(detector.completedOrientation?.rotationShares.map { String(format: "%.2f", $0) } ?? []) grav=\(detector.completedOrientation?.meanGravity.map { String(format: "%.2f", $0) } ?? [])")
-                    // Exercise recognition: learn from trusted sets; if this set looks like another exercise, offer a switch.
-                    recognitionHint = nil
-                    pendingFingerprint = nil
-                    if !wc.isTimed, let d = detector.detectedReps, r.confidence >= 0.7, abs(d - reps) <= 1,
-                       let fp = ExerciseRecognizer.fingerprint(features: r.features,
-                                                               gyro: detector.completedOrientation?.rotationShares,
-                                                               gravity: detector.completedOrientation?.meanGravity) {
-                        if let hint = ExerciseRecognizer.suggest(vector: fp, current: wc.exerciseId) {
-                            recognitionHint = hint
-                            pendingFingerprint = fp
-                        } else {
-                            ExerciseRecognizer.learn(exerciseId: wc.exerciseId, name: wc.exerciseName, vector: fp)
-                        }
-                    }
-                    if !wc.isTimed, let d = detector.detectedReps {
-                        DetectionTrust.record(exerciseId: wc.exerciseId, detected: d, logged: reps)
-                        detector.trustThreshold = DetectionTrust.threshold(for: wc.exerciseId)
-                    }
-                } else {
-                    DebugLog.log("motion", "ex=\(wc.exerciseId) no detection logged=\(reps)")
-                }
-                if let features = detector.completedFeatures {
-                    motionSamples.record(exerciseID: wc.exerciseId, features: features)
-                }
-                wc.logSet(weightKg: actualWeightKg, reps: reps,
-                          detected: (detector.completedResult?.confidence ?? 0) >= detector.trustThreshold ? detector.detectedReps : nil, hrRecovery: recovery, effort: effort)
-                detector.consume()
-            } label: {
+            Button { logCurrentSet() } label: {
                 Text(verbatim: logButtonText)
             }
             // Shared watch button: full width, 44 pt, one line that shrinks instead of being cut.
             .buttonStyle(.payaWatch((wc.justLoggedSet || wc.logState == .confirmed) ? WatchPulse.positive : color))
+            .modifier(DoubleTapPrimary())   // N11: pinch twice to log the set (Series 9 / Ultra 2+)
         }
         .focusable()
         .digitalCrownRotation(
@@ -1936,6 +1889,93 @@ private struct LogSetPage: View {
         )
         .onChange(of: crownProxy) { _, v in
             if crownTarget == .weight { weight = v } else { reps = Int(v.rounded()) }
+        }
+    }
+
+    /// The Log Set action (moved here unchanged so N1 auto-log can call it too).
+    private func logCurrentSet() {
+            WKInterfaceDevice.current().play(.success)
+            let recovery = workout.currentRecovery
+            let actualWeightKg = (weight / factor * 100).rounded() / 100
+            let targetWeightKg = wc.suggestedWeightKg
+            let targetStatus = reps >= wc.suggestedReps
+                ? "target met"
+                : "\(wc.suggestedReps - reps) below target"
+            setSummary = SetCoachSummary(
+                actualReps: reps,
+                targetReps: wc.suggestedReps,
+                repTargetStatus: targetStatus,
+                actualLoad: wc.showsWeightField ? fmt(weight) : nil,
+                targetLoad: wc.showsWeightField ? fmt(toDisplay(targetWeightKg)) : nil,
+                unit: unitLabel,
+                peakHeartRate: workout.setPeakHR ?? workout.heartRate
+            )
+            workout.recordSetMeasurement(
+                exerciseId: wc.exerciseId,
+                seconds: detector.completedResult?.durationSeconds,
+                confidence: detector.completedResult?.confidence ?? 0,
+                preSetHR: detector.completedStartHR)
+            workout.markSetEnd()
+            var effort: [String: Any] = [:]
+            if let r = detector.completedResult {
+                effort["repTimes"] = r.repTimes.map { ($0 * 100).rounded() / 100 }
+                effort["repAmps"] = r.repAmplitudes.map { ($0 * 10000).rounded() / 10000 }
+                effort["setSeconds"] = r.durationSeconds
+                effort["tempoPaced"] = detector.tempoSeconds > 0
+                effort["detConf"] = (r.confidence * 100).rounded() / 100
+                if let d = motionSamples.distanceFromUsual(exerciseID: wc.exerciseId, features: r.features) {
+                    effort["motionDistance"] = (d * 100).rounded() / 100
+                }
+                if let hr = detector.completedStartHR { effort["hrStart"] = hr }
+                if let hr = detector.completedPeakHR { effort["hrPeak"] = hr }
+                if let hr = workout.heartRate { effort["hrEnd"] = hr }
+            }
+            if let r = detector.completedResult {
+                if let loss = DetectionTrust.amplitudeLoss(r.repAmplitudes) {
+                    effort["ampLoss"] = (loss * 100).rounded() / 100
+                }
+                DebugLog.log("motion", "ex=\(wc.exerciseId) detected=\(detector.detectedReps ?? -1) logged=\(reps) conf=\(String(format: "%.2f", r.confidence)) thr=\(String(format: "%.2f", detector.trustThreshold)) dur=\(String(format: "%.1f", r.durationSeconds)) cad=\(String(format: "%.2f", r.features.cadenceSeconds)) per=\(String(format: "%.2f", r.features.periodicity)) smooth=\(String(format: "%.2f", r.features.smoothness)) axes=\(r.features.axisEnergyShares.map { String(format: "%.2f", $0) }) ampLoss=\(DetectionTrust.amplitudeLoss(r.repAmplitudes).map { String(format: "%.2f", $0) } ?? "-") gyro=\(detector.completedOrientation?.rotationShares.map { String(format: "%.2f", $0) } ?? []) grav=\(detector.completedOrientation?.meanGravity.map { String(format: "%.2f", $0) } ?? [])")
+                // Exercise recognition: learn from trusted sets; if this set looks like another exercise, offer a switch.
+                recognitionHint = nil
+                pendingFingerprint = nil
+                if !wc.isTimed, let d = detector.detectedReps, r.confidence >= 0.7, abs(d - reps) <= 1,
+                   let fp = ExerciseRecognizer.fingerprint(features: r.features,
+                                                           gyro: detector.completedOrientation?.rotationShares,
+                                                           gravity: detector.completedOrientation?.meanGravity) {
+                    if let hint = ExerciseRecognizer.suggest(vector: fp, current: wc.exerciseId) {
+                        recognitionHint = hint
+                        pendingFingerprint = fp
+                    } else {
+                        ExerciseRecognizer.learn(exerciseId: wc.exerciseId, name: wc.exerciseName, vector: fp)
+                    }
+                }
+                if !wc.isTimed, let d = detector.detectedReps {
+                    DetectionTrust.record(exerciseId: wc.exerciseId, detected: d, logged: reps)
+                    detector.trustThreshold = DetectionTrust.threshold(for: wc.exerciseId)
+                }
+            } else {
+                DebugLog.log("motion", "ex=\(wc.exerciseId) no detection logged=\(reps)")
+            }
+            if let features = detector.completedFeatures {
+                motionSamples.record(exerciseID: wc.exerciseId, features: features)
+            }
+            SensorExtras.shared.afterLog(exerciseId: wc.exerciseId, weightKg: actualWeightKg,
+                                         isTimed: wc.isTimed, result: detector.completedResult, effort: &effort)
+            wc.logSet(weightKg: actualWeightKg, reps: reps,
+                      detected: (detector.completedResult?.confidence ?? 0) >= detector.trustThreshold ? detector.detectedReps : nil, hrRecovery: recovery, effort: effort)
+            detector.consume()
+    }
+
+    /// N1: a confident set that ended 3 s ago and is still unlogged gets logged with the Watch's count.
+    private func autoLogIfReady(_ r: RepDetector.Result?) {
+        guard SensorExtras.shared.autoLogEnabled, let r, !wc.isTimed, !isResting,
+              r.confidence >= max(detector.trustThreshold, 0.75), let d = detector.detectedReps, (2...40).contains(d) else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(3))
+            guard detector.completedResult == r, !detector.isInSet, !isResting else { return }
+            reps = min(50, max(1, d + wc.repOffset))
+            logCurrentSet()
+            SensorExtras.shared.flashAutoLogged()
         }
     }
 

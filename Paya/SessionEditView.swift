@@ -51,6 +51,9 @@ struct SessionEditView: View {
                                         // Plain-language read of the session
                                         SessionVerdictCard(session: session)
 
+                                        // Z7: where the workout's time went (work / rest / idle)
+                                        SessionDensityCard(session: session)
+
                                         // Effort map — which exercises actually drove HR up
                                         SessionIntensityCard(session: session)
                                         BodyHeatmapCard(session: session)

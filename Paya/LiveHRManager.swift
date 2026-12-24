@@ -115,6 +115,7 @@ class LiveHRManager {
            Date().timeIntervalSince(ts) < 30 {
             return watchBPM
         }
+        if let airpods = PhoneWorkoutHR.shared.freshBPM { return airpods }   // N20: AirPods Pro 3 / Powerbeats Pro 2
         if hkPollTask != nil, let bpm = hkFallbackBPM, let ts = hkFallbackDate,
            Date().timeIntervalSince(ts) < 60 {
             return bpm

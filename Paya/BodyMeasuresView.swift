@@ -18,6 +18,7 @@ struct BodyMeasuresView: View {
                     BodyCompositionCard()
                     BodyRecompCard()
                     VO2MaxCard()
+                    BodyScanRow()   // N19: shoulder-to-hip scan with the camera
                     if !bodySignals.isEmpty { BodySignalsCard(insights: bodySignals) }
                     Button { showBodyTracking = true } label: {
                         HStack(spacing: 12) {
