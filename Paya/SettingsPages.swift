@@ -332,6 +332,28 @@ private struct ProfileBasicsPage: View {
                           canMinus: profile.currentAge > 12, canPlus: profile.currentAge < 90,
                           minus: { setAge(profile.currentAge - 1) }, plus: { setAge(profile.currentAge + 1) })
                 SSegTile(title: Tr.t("Sex"), options: [("male", Tr.t("Male")), ("female", Tr.t("Female"))], selection: $profile.sexRaw)
+                // Backlog S12: optional birth date, only for the star sign share card.
+                VStack(alignment: .leading, spacing: 6) {
+                    Toggle(isOn: Binding(get: { profile.birthDate != nil }, set: { on in
+                        profile.birthDate = on ? (Calendar.current.date(from: DateComponents(year: profile.birthYear ?? 1995, month: 6, day: 15))) : nil
+                        commit()
+                    })) {
+                        Text(verbatim: NCopy.t("Birth date (optional)", "Doğum tarixi (istəyə bağlı)")).font(.pulse(size: 15, weight: .semibold))
+                    }
+                    .frame(minHeight: 44)
+                    if let bd = profile.birthDate {
+                        DatePicker(NCopy.t("Date", "Tarix"), selection: Binding(get: { bd }, set: { v in
+                            profile.birthDate = v
+                            profile.birthYear = Calendar.current.component(.year, from: v)
+                            profile.age = profile.currentAge
+                            commit()
+                        }), in: ...Date(), displayedComponents: .date)
+                        .font(.pulse(size: 15))
+                        .frame(minHeight: 44)
+                        Text(verbatim: NCopy.t("Used only for the star sign share card.", "Yalnız bürc paylaşım kartı üçün."))
+                            .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    }
+                }
             }
         }
         .profileHeader(Tr.t("Basics"))
