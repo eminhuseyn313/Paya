@@ -472,6 +472,20 @@ struct DoseItemCardView: View {
 
                     stockCard
                     if kind == .medicine { courseCard }
+                    if kind == .medicine {
+                        // Backlog U8 A: Watch keeps tapping, every 10 min, 3 times, until marked.
+                        VStack(alignment: .leading, spacing: 4) {
+                            Toggle(isOn: $meta.important) {
+                                Text(verbatim: NCopy.t("Important: keep reminding", "Vacib: israrla xatırlat"))
+                                    .font(.pulse(size: 15, weight: .semibold))
+                            }
+                            .tint(Pulse.energy)
+                            .frame(minHeight: 44)
+                            Text(verbatim: NCopy.t("Every 10 min, 3 times, also on your Watch", "Hər 10 dəq, 3 dəfə, saatda da"))
+                                .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                        }
+                        .pulseSurface()
+                    }
                     scheduleCard
                     if kind == .supplement { proteinCard }
                     if kind == .medicine {

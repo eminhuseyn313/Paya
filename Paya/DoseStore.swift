@@ -51,13 +51,16 @@ struct DoseMeta: Codable, Equatable {
     var prescriber: String = ""       // optional, medicines
     var proteinGrams: Double = 0      // > 0: a dose adds this much protein to Qida
     var refillLeadDays: Int = 5
+    /// Backlog U8 A (Emin, Dec 24): important medicine — if not marked, the reminder comes back
+    /// every 10 minutes, 3 times (iPhone and, while the iPhone is locked, Apple Watch taps).
+    var important: Bool = false
 
     init(when: DoseWhen = .morning) { self.when = when }
 
     // Every field is read with a fallback, so a file or backup written by an older or newer
     // version of Paya still opens (a missing or unknown value never drops all the details).
     private enum CodingKeys: String, CodingKey {
-        case when, times, purpose, stock, perDose, unit, courseDays, courseStart, courseDone, prescriber, proteinGrams, refillLeadDays
+        case when, times, purpose, stock, perDose, unit, courseDays, courseStart, courseDone, prescriber, proteinGrams, refillLeadDays, important
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -73,6 +76,7 @@ struct DoseMeta: Codable, Equatable {
         prescriber = (try? c.decodeIfPresent(String.self, forKey: .prescriber)) ?? ""
         proteinGrams = (try? c.decodeIfPresent(Double.self, forKey: .proteinGrams)) ?? 0
         refillLeadDays = (try? c.decodeIfPresent(Int.self, forKey: .refillLeadDays)) ?? 5
+        important = (try? c.decodeIfPresent(Bool.self, forKey: .important)) ?? false
     }
 
     var doseTimes: [String] {
@@ -611,7 +615,7 @@ enum DoseReminders {
             }
         }
         // Each timed dose has 2 requests now (reminder + one follow-up, T5 A); iOS keeps 64 at most.
-        let perDay = items.reduce(0) { $0 + $1.meta.doseTimes.count } * 2 + workoutItems.count
+        let perDay = items.reduce(0) { $0 + $1.meta.doseTimes.count * ($1.meta.important ? 4 : 2) } + workoutItems.count   // U8: 3 extra for important
         guard perDay > 0 else { return [] }
         let days = max(1, min(7, 28 / perDay))
         let cal = Calendar.current
@@ -633,8 +637,19 @@ enum DoseReminders {
                                                          content: content(name: it.name, dose: it.dose, slotId: slotId),
                                                          trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
                     }
+                    // U8 A: important medicine → back every 10 minutes, 3 times, then quiet.
+                    if it.meta.important {
+                        for n in 1...3 {
+                            guard let again = cal.date(byAdding: .minute, value: 10 * n, to: at), again > .now else { continue }
+                            let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: again)
+                            out.append(UNNotificationRequest(identifier: "dose_\(slotId)_\(dayKey)_tap\(n)",
+                                                             content: content(name: it.name, dose: it.dose, slotId: slotId,
+                                                                              body: NCopy.f("Not marked yet · %lld/3", "Hələ qeyd olunmayıb · %lld/3", n)),
+                                                             trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+                        }
+                    }
                     // T5 A: missed → one more reminder an hour later, then quiet.
-                    if let again = cal.date(byAdding: .hour, value: 1, to: at), again > .now {
+                    else if let again = cal.date(byAdding: .hour, value: 1, to: at), again > .now {
                         let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: again)
                         out.append(UNNotificationRequest(identifier: "dose_\(slotId)_\(dayKey)_again",
                                                          content: content(name: it.name, dose: it.dose, slotId: slotId,
@@ -667,7 +682,9 @@ enum DoseReminders {
     /// A dose was taken or skipped: drop today's reminder for it (pending and already shown).
     static func clearToday(slotId: String) {
         let ids = ["dose_\(slotId)_\(DoseStore.dayKey)", "dosesnooze_\(slotId)",
-                   "dose_\(slotId)_\(DoseStore.dayKey)_again", "dose_\(slotId)_\(DoseStore.dayKey)_event"]
+                   "dose_\(slotId)_\(DoseStore.dayKey)_again", "dose_\(slotId)_\(DoseStore.dayKey)_event",
+                   "dose_\(slotId)_\(DoseStore.dayKey)_tap1", "dose_\(slotId)_\(DoseStore.dayKey)_tap2",
+                   "dose_\(slotId)_\(DoseStore.dayKey)_tap3"]
         let c = UNUserNotificationCenter.current()
         c.removePendingNotificationRequests(withIdentifiers: ids)
         c.removeDeliveredNotifications(withIdentifiers: ids)
