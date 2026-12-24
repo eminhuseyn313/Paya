@@ -40,6 +40,22 @@ final class SensorExtras {
     private var nudges: [String: Double] = [:]
     private(set) var nudgeRevision = 0
 
+    // MARK: N4 state ("when to stop")
+    struct StopRead: Equatable { let exerciseId: String; let dropPercent: Int }
+    private(set) var stopRead: StopRead?
+    private var sessionFirstCycle: [String: Double] = [:]
+
+    // MARK: N1 state (auto-log)
+    static let autoLogKey = "paya_auto_log_sets"
+    var autoLogEnabled: Bool = UserDefaults.standard.bool(forKey: SensorExtras.autoLogKey) {
+        didSet { UserDefaults.standard.set(autoLogEnabled, forKey: Self.autoLogKey) }
+    }
+    private(set) var autoLoggedFlash = false
+    func flashAutoLogged() {
+        autoLoggedFlash = true
+        Task { [weak self] in try? await Task.sleep(for: .seconds(3)); self?.autoLoggedFlash = false }
+    }
+
     // MARK: Z3 state
     struct MissedSet: Identifiable, Equatable {
         let id = UUID()
@@ -68,6 +84,8 @@ final class SensorExtras {
         let now = Date()
         if elapsed + 5 < lastElapsed || now.timeIntervalSince(lastActivity) > 3 * 3600 {
             seenThisSession = []
+            sessionFirstCycle = [:]
+            stopRead = nil
             nudges = [:]
             missed = []
             strengthRead = nil
@@ -89,9 +107,20 @@ final class SensorExtras {
         if let u = lastSetLift { effort["eccUp"] = (u * 100).rounded() / 100 }
         lastSetLowering = nil; lastSetLift = nil
         strengthRead = nil
+        stopRead = nil
         guard !isTimed, weightKg > 0, let r = result, r.confidence >= 0.6, r.repTimes.count >= 4,
               let cycle = Self.medianCycle(r.repTimes) else { return }
         let key = "\(exerciseId)|\(Self.roundedWeight(weightKg))"
+        // N4: same weight later in the workout, reps 25 %+ slower than the first set → offer to finish.
+        if let first = sessionFirstCycle[key] {
+            let drop = 1 - first / cycle
+            if drop >= 0.25 {
+                stopRead = StopRead(exerciseId: exerciseId, dropPercent: Int((drop * 100).rounded()))
+                WKInterfaceDevice.current().play(.retry)
+            }
+        } else {
+            sessionFirstCycle[key] = cycle
+        }
         guard !seenThisSession.contains(key) else { return }
         seenThisSession.insert(key)
         var hist = StrengthHistory.load(key)
@@ -123,6 +152,7 @@ final class SensorExtras {
     }
 
     func dismissStrength() { strengthRead = nil }
+    func dismissStop() { stopRead = nil }
 
     static func roundedWeight(_ kg: Double) -> Double { (kg * 2).rounded() / 2 }
 
@@ -272,6 +302,28 @@ struct SensorRestExtras: View {
             if let r = extras.strengthRead, r.exerciseId == wc.exerciseId {
                 strengthCard(r)
             }
+            if let st = extras.stopRead, st.exerciseId == wc.exerciseId {
+                // N4: speed fell enough that more sets add fatigue more than strength.
+                Button { extras.dismissStop() } label: {
+                    VStack(spacing: 2) {
+                        Text(verbatim: "−\(st.dropPercent)%")
+                            .font(.pulse(size: 24, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundColor(WatchPulse.warning)
+                        Text(SW.t("You can finish this exercise", "Bu hərəkəti bitirə bilərsən"))
+                            .font(.pulse(size: 13, weight: .semibold))
+                            .foregroundColor(WatchPulse.textPrimary)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .padding(6)
+                    .background(RoundedRectangle(cornerRadius: 14).fill(WatchPulse.surface))
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(SW.t("Tap to hide", "Gizlətmək üçün toxun"))
+            }
             if let d = extras.lastSetLowering {
                 HStack(spacing: 6) {
                     Image(systemName: "arrow.down").foregroundColor(d < 0.9 ? WatchPulse.warning : WatchPulse.positive)
@@ -331,6 +383,11 @@ struct SensorLogExtras: View {
 
     var body: some View {
         VStack(spacing: 3) {
+            if extras.autoLoggedFlash {
+                Text(SW.t("Logged by itself", "Özü yazıldı"))
+                    .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                    .foregroundColor(WatchPulse.positive)
+            }
             if extras.liveLoweringCue {
                 Text(SW.t("Lower slowly", "Yavaş endir"))
                     .font(.pulse(size: 14, weight: .bold, design: .rounded))
@@ -367,5 +424,16 @@ struct SensorLogExtras: View {
             }
         }
         .animation(.easeOut(duration: 0.2), value: extras.liveLoweringCue)
+    }
+}
+
+/// N11: on Apple Watch Series 9 / Ultra 2 and newer, the double-tap gesture presses this button.
+struct DoubleTapPrimary: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(watchOS 11.0, *) {
+            content.handGestureShortcut(.primaryAction)
+        } else {
+            content
+        }
     }
 }
