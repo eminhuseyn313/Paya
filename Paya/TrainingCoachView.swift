@@ -13,7 +13,7 @@ struct TrainingCoachCard: View {
     var onOpen: () -> Void
 
     var body: some View {
-        Button(action: onOpen) {
+        Button(action: { TrainingCoachEngine.dropStaleLanguage(profile); onOpen() }) {
             HStack(spacing: 12) {
                 ZStack {
                     Circle()
@@ -192,7 +192,7 @@ struct TrainingCoachView: View {
                     .font(.pulse(.caption))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text("Rebuilding adds a \(target.displayName.lowercased())-focused slot to your program using the same generator onboarding uses — your logged history and PRs aren't affected.")
+            Text(verbatim: NCopy.f("Rebuilding adds a %@ focus day to your program. Your history and records stay as they are.", "Yenidən qurmaq proqramına %@ günü əlavə edir. Tarixçən və rekordların dəyişmir.", target.displayName.lowercased()))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -205,7 +205,7 @@ struct TrainingCoachView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
                 } else {
-                    Text("Rebuild program with \(target.displayName) focus")
+                    Text(verbatim: NCopy.f("Rebuild program with %@ focus", "Proqramı %@ üçün yenidən qur", target.displayName))
                         .font(.pulse(.caption))
                         .foregroundColor(Pulse.onFill)
                         .frame(maxWidth: .infinity)

@@ -32,13 +32,16 @@ enum TrainingCoachEngine {
         for that muscle). \
         5) Keep it to 3-5 short sentences, plain and direct. This appears in \
         a fitness app, not a report.
-        """
+        """ + (NCopy.t("", "az") == "az"
+            ? " 6) Write the whole answer in Azerbaijani (Latin script), plain everyday words, no English terms, units kq and dəq."
+            : "")
 
         let userMessage = buildUserMessage(profile: profile, context: context)
         let result = await AIService.shared.generate(system: system, userMessage: userMessage, apiKey: apiKey, requiresReasoning: true)
         if let result {
             profile.cachedCoachRecommendation = result
             profile.coachRecommendationGeneratedAt = .now
+            UserDefaults.standard.set(NCopy.t("en", "az"), forKey: "coachReviewLang_\(profile.id.uuidString)")   // backlog S5
         }
         return result
     }
@@ -124,7 +127,15 @@ enum TrainingCoachEngine {
     /// from logged volume data — this is what "rebuild my program" actually
     /// acts on, kept separate from anything the AI writes so a program
     /// change is never driven by a hallucinated suggestion.
-    static func suggestedPriorityMuscle(sessions: [TrainingSession]) -> MusclePriority? {
+    /// Backlog S5: a review written in another language (e.g. English before the language rule) is dropped,
+    /// so the next review comes in the app's language. The person taps "Get" again; nothing else changes.
+    static func dropStaleLanguage(_ profile: PersonProfile) {
+        guard profile.cachedCoachRecommendation != nil else { return }
+        let saved = UserDefaults.standard.string(forKey: "coachReviewLang_\(profile.id.uuidString)") ?? "en"
+        if saved != NCopy.t("en", "az") { profile.cachedCoachRecommendation = nil }
+    }
+
+        static func suggestedPriorityMuscle(sessions: [TrainingSession]) -> MusclePriority? {
         let volumes = VolumeLandmarkEngine.weeklyVolume(sessions: sessions)
         let underTrained = volumes
             .filter { $0.zone == .under }
