@@ -68,6 +68,10 @@ class HealthKitManager {
         if let steps = HKObjectType.quantityType(forIdentifier: .stepCount) {
             types.insert(steps)
         }
+        // Share card 43 "Floors climbed" (Emin, Dec 24: build everything): shows in Apple's permission list.
+        if let flights = HKObjectType.quantityType(forIdentifier: .flightsClimbed) {
+            types.insert(flights)
+        }
         if let resp = HKObjectType.quantityType(forIdentifier: .respiratoryRate) {
             types.insert(resp)
         }
@@ -713,6 +717,20 @@ class HealthKitManager {
     // based daylight metric (watchOS 9+ / iOS 17+), a direct sensor reading
     // rather than the weather+steps inference PersonalHealthTimelineEngine
     // previously had to rely on.
+
+    /// Floors climbed over the last 7 days (0 when none or not allowed). Share card 443.
+    func fetchWeekFlightsClimbed() async -> Int {
+        guard SourcePrefs.appleHealthOn else { return 0 }
+        guard let type = HKObjectType.quantityType(forIdentifier: .flightsClimbed) else { return 0 }
+        let start = Calendar.current.date(byAdding: .day, value: -6, to: Calendar.current.startOfDay(for: .now)) ?? .now
+        let pred = HKQuery.predicateForSamples(withStart: start, end: .now, options: .strictStartDate)
+        return await withCheckedContinuation { c in
+            let q = HKStatisticsQuery(quantityType: type, quantitySamplePredicate: pred, options: .cumulativeSum) { _, st, _ in
+                c.resume(returning: Int(st?.sumQuantity()?.doubleValue(for: .count()) ?? 0))
+            }
+            healthStore.execute(q)
+        }
+    }
 
     /// Today's daylight minutes from the Watch light sensor (0 when none).
     func fetchTodayDaylightMinutes() async -> Double {

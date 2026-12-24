@@ -16,6 +16,8 @@ enum ShareCardsWave7 {
                 s == .a ? duel17A(d) : duel17B(d) },
             ShareCardSpec(id: "429", name: NCopy.t("Loser cooks", "Uduzan bişirir"), wave: 7, needs: [.duel]) { s, d, _ in
                 s == .a ? cooks29A(d) : cooks29B(d) },
+            ShareCardSpec(id: "443", name: NCopy.t("Floors climbed", "Qalxılan mərtəbələr"), wave: 7, needs: [.flights]) { s, d, _ in
+                s == .a ? floors43A(d) : floors43B(d) },
             ShareCardSpec(id: "431", name: NCopy.t("Supplement passport", "Əlavə pasportu"), wave: 7, needs: [.doseStreak]) { s, d, _ in
                 s == .a ? passport31A(d) : passport31B(d) },
         ]
@@ -194,6 +196,46 @@ enum ShareCardsWave7 {
                 }
                 Text(NCopy.t("gym days this week", "bu həftə zal günü")).font(SC.body(14)).opacity(0.7)
                 Spacer()
+            }
+            .foregroundColor(SC.ink)
+        }
+    }
+
+    // MARK: 43 Floors climbed (about 3 m a floor)
+
+    private static func metres(_ d: ShareCardData) -> Int { d.weekFlights * 3 }
+
+    static func floors43A(_ d: ShareCardData) -> AnyView {
+        let n = min(30, max(1, d.weekFlights / 5))
+        return scCard(NCopy.t("Floors climbed", "Qalxılan mərtəbələr"), bg: scBG([Color(hex: "1B2A4A"), SC.ink])) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(NCopy.t("THIS WEEK", "BU HƏFTƏ")).font(SC.mono(12)).opacity(0.7)
+                Text(d.n("\(d.weekFlights)")).font(SC.big(96))
+                Text(NCopy.t("floors climbed", "mərtəbə qalxdım")).font(SC.body(18)).opacity(0.8)
+                Spacer()
+                HStack(alignment: .bottom, spacing: 4) {
+                    ForEach(0..<n, id: \.self) { i in
+                        RoundedRectangle(cornerRadius: 2).fill(i == n - 1 ? SC.lime : SC.z12.opacity(0.5))
+                            .frame(height: CGFloat(10 + i * 7))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .foregroundColor(.white)
+        }
+    }
+
+    static func floors43B(_ d: ShareCardData) -> AnyView {
+        // Baku landmarks: Maiden Tower 29.5 m, Flame Towers 182 m.
+        let m = metres(d)
+        let line = m >= 182 ? NCopy.f("Higher than the Flame Towers (%@ m).", "Alov Qüllələrindən hündür (%@ m).", d.n("\(m)"))
+            : NCopy.f("%@ times the Maiden Tower.", "Qız Qalası %@ dəfə.", d.n(String(format: "%.1f", Double(m) / 29.5)))
+        return scCard(NCopy.t("Floors climbed", "Qalxılan mərtəbələr"), dark: false, bg: scBG(SC.paper)) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(d.n("\(m) m")).font(SC.big(80))
+                Text(line).font(SC.serif(28))
+                Spacer()
+                Text(NCopy.f("%@ floors this week", "bu həftə %@ mərtəbə", d.n("\(d.weekFlights)"))).font(SC.mono(13)).opacity(0.7)
             }
             .foregroundColor(SC.ink)
         }
