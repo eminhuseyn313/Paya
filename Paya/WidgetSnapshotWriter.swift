@@ -108,6 +108,31 @@ enum WidgetSnapshotWriter {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    // MARK: Quick patch (audit fix, Dec 24): the widget used to change only when Home loaded.
+    // Logging water or food now updates those numbers in the saved snapshot right away.
+    // Widget reloads are batched (1.5 s) because iOS limits how often a widget may refresh.
+
+    @MainActor private static var reloadTask: Task<Void, Never>?
+
+    @MainActor
+    static func patchToday(waterMl: Int? = nil, proteinG: Double? = nil, calories: Double? = nil) {
+        guard let defaults = UserDefaults(suiteName: appGroupId),
+              let data = defaults.data(forKey: snapshotKey),
+              var snap = try? JSONDecoder().decode(PayaWidgetSnapshot.self, from: data) else { return }
+        if let waterMl { snap.waterMl = waterMl }
+        if let proteinG { snap.proteinG = proteinG }
+        if let calories { snap.calories = calories }
+        snap.updatedAt = .now
+        guard let out = try? JSONEncoder().encode(snap) else { return }
+        defaults.set(out, forKey: snapshotKey)
+        reloadTask?.cancel()
+        reloadTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            guard !Task.isCancelled else { return }
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+
     /// Training-widget numbers: how many exercises today, and workouts done this
     /// week (Mon-Sun) out of the days the user scheduled. Days with weekday 0 are unscheduled.
     static func trainingExtras(

@@ -54,6 +54,7 @@ enum SCFonts {
 
 enum ShareCardNeed: String {
     case workout, hr, week, sleep, steps, food, drinks, lateFood, readiness, lifetime, stats
+    case duel, doseStreak    // audit Dec 24: Gym Duo friend cards (6, 17, 29) and the supplement passport (31)
 }
 
 // MARK: Data (plain values only, so ImageRenderer can draw it)
@@ -140,6 +141,18 @@ struct ShareCardData {
     var weekWaterHitDays = 0
     var weekFoodDays = 0
 
+    // Gym Duo friend (cached crew data; only what the friend chose to share) + doses
+    var friendName: String?
+    var duelMyDays = 0
+    var duelFriendDays = 0
+    var duelMyVol: Double?
+    var duelFriendVol: Double?
+    var duelMySets: Int?
+    var duelFriendSets: Int?
+    var todayMyVol: Double?
+    var todayFriendVol: Double?
+    var doseStreakDays = 0
+
     // helpers
     func n(_ s: String) -> String { hideNumbers ? "–" : s }
     func v(_ x: Double, _ digits: Int = 0) -> String { n(String(format: "%.\(digits)f", x)) }
@@ -162,6 +175,8 @@ struct ShareCardData {
         case .readiness: return readiness != nil
         case .lifetime: return lifetimeSessions > 0
         case .stats: return weekSessions > 0 && (weekSleep.compactMap { $0 }.count >= 3)
+        case .duel: return friendName != nil && duelMyDays + duelFriendDays > 0
+        case .doseStreak: return doseStreakDays >= 3
         }
     }
 }
@@ -196,7 +211,8 @@ enum ShareCardRegistry {
     /// Wave order follows the brief. Each wave file adds its own cards.
     static var all: [ShareCardSpec] {
         (ShareCardsWave1.cards + ShareCardsWave2.cards + ShareCardsWave3.cards
-         + ShareCardsWave3b.cards + ShareCardsWave4.cards + ShareCardsWave5.cards + ShareCardsWave6.cards)
+         + ShareCardsWave3b.cards + ShareCardsWave4.cards + ShareCardsWave5.cards + ShareCardsWave6.cards
+         + ShareCardsWave7.cards)
             .sorted { ($0.wave, Int($0.id) ?? 0) < ($1.wave, Int($1.id) ?? 0) }
     }
     static func available(for d: ShareCardData) -> [ShareCardSpec] { all.filter { $0.available(d) } }
