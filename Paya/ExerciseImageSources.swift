@@ -111,6 +111,14 @@ struct PhotoCreditsView: View {
                 } footer: {
                     Text("Other exercise photos come from the free-exercise-db project (public domain). Images are unmodified apart from automatic resizing.")
                 }
+                Section {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(verbatim: "MoveKit").font(.pulse(size: 15, weight: .semibold))
+                        Text(verbatim: MoveKit.credit).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                        Link("CC BY 4.0", destination: URL(string: "https://creativecommons.org/licenses/by/4.0/")!)
+                            .font(.pulse(size: 13, weight: .semibold))
+                    }
+                }
             }
             .navigationTitle("Photo credits")
             .navigationBarTitleDisplayMode(.inline)

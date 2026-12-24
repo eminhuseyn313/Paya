@@ -78,6 +78,8 @@ struct PrivacyPolicyView: View {
 
                         • Open-Meteo (open-meteo.com) — weather and UV data. Your approximate location is sent \
                         to retrieve local conditions. Open-Meteo is open-source and does not track users.
+                        • Hugging Face (huggingface.co) — Paya downloads the public MoveKit exercise list from it \
+                        about once a month. Nothing about you is sent besides the request itself.
                         • Open Food Facts (openfoodfacts.org) — barcode lookup and packaged-food search, with \
                         product photos. Only the barcode number or the search words you typed are sent, with a \
                         generic app name. No name, account or device ID.

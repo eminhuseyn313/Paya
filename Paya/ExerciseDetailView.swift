@@ -56,6 +56,9 @@ struct ExerciseDetailView: View {
                         }
                     }
 
+                    // MoveKit free data (Emin Dec 24): muscles, level, push/pull, with credit.
+                    MoveKitInfoCard(exerciseName: exercise.name)
+
                     // Header info
                     VStack(alignment: .leading, spacing: 8) {
                         Text(exercise.name)
