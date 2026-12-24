@@ -35,6 +35,9 @@ cat > "$B/ExportOptions.plist" <<PL
 </dict></plist>
 PL
 
+# Stop before building if a Swift table has the same key twice (it compiles, then crashes the app).
+python3 scripts/check_duplicate_keys.py || { echo "Fix the lines above, then run again."; exit 1; }
+
 HEAD_NOW=$(git rev-parse HEAD)
 if [ -d "$B/Paya.xcarchive" ] && [ -f "$B/pending" ] && [ "$(cat "$B/pending_commit" 2>/dev/null)" = "$HEAD_NOW" ]; then
   echo "Re-using the finished build of THIS code (no rebuild needed)."
