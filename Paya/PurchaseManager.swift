@@ -82,7 +82,7 @@ final class PurchaseManager {
 
     /// Owner's decision (22 Dec): for now every user gets Paya Pro, nobody buys it.
     /// Set to false to turn the paywall back on; the purchase code below is unchanged.
-    static let everyoneIsPro = true
+    static let everyoneIsPro = false   // Emin Dec 24 "All three": paywall back on (was true since Dec 22)
     // MARK: Role (server-side, set only in Supabase `user_roles`; the app can read but never write it)
     //   free  → default, no row needed
     //   pro   → paying customer granted outside StoreKit (web purchase, comp, support)

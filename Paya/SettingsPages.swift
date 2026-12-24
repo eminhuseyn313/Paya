@@ -64,7 +64,11 @@ struct SettingsView: View {
 struct ProfileSettingsPage: View {
     @Environment(AppState.self) private var appState
     @Environment(\.modelContext) private var modelContext
+    @State private var profiles: [PersonProfile] = []
     @State private var current: PersonProfile?
+    @State private var showAdd = false
+    @State private var newName = ""
+    @State private var profileToEdit: PersonProfile?
     @State private var showKnowsYou = false
     @State private var showSetupAgain = false
     @State private var showHealthJourney = false
@@ -78,7 +82,19 @@ struct ProfileSettingsPage: View {
 
     var body: some View {
         SPage {
-            // The mock's "Profillər" list is left out: one account per person (Emin, 22 Dec).
+            // Second profile back (Emin, Dec 24 "All three"): two people on one phone, beside separate accounts.
+            SGroup(label: Tr.t("Profiles")) {
+                ForEach(profiles, id: \.id) { p in
+                    let active = appState.currentProfileId == p.id
+                    STile(icon: "person.crop.circle.fill", tint: p.color, title: p.name.isEmpty ? Tr.t("New Profile") : p.name,
+                          sub: p.goal.displayName, value: active ? Tr.t("Active") : nil, valueTint: Pulse.positive) {
+                        if active { profileToEdit = p } else { select(p) }
+                    }
+                    .contextMenu { Button(Tr.t("Edit profile")) { profileToEdit = p } }
+                }
+                STile(icon: "plus", tint: Pulse.energy, title: Tr.t("Add profile")) { showAdd = true }
+            }
+
             SGroup {
                 if let current {
                     SLinkTile(icon: "person.fill", tint: Pulse.ai, title: Tr.t("Basics"),
@@ -130,6 +146,24 @@ struct ProfileSettingsPage: View {
         }
         .profileHeader(Tr.t("Profile"))
         .onAppear(perform: reload)
+        .sheet(item: $profileToEdit) { p in
+            ProfileEditorView(profile: p, onSaved: {
+                reload()
+                if appState.currentProfileId == p.id { appState.syncFromPersonProfile(p) }
+            })
+        }
+        .alert(Tr.t("New profile"), isPresented: $showAdd) {
+            TextField(Tr.t("Name"), text: $newName)
+            Button(Tr.t("Cancel"), role: .cancel) { newName = "" }
+            Button(Tr.t("Create")) {
+                let trimmed = newName.trimmingCharacters(in: .whitespaces)
+                guard !trimmed.isEmpty else { return }
+                let p = ProfileStore.add(name: trimmed, context: modelContext)
+                newName = ""
+                reload()
+                profileToEdit = p
+            }
+        }
         .sheet(isPresented: $showKnowsYou, onDismiss: { rulesCount = LearnedRules.all().filter { !$0.undone }.count }) { KnowsYouView() }
         .sheet(isPresented: $showDaysManager, onDismiss: loadWeek) {
             SessionDaysManagerView(onSave: loadWeek)
@@ -239,9 +273,17 @@ struct ProfileSettingsPage: View {
     }
 
     private func reload() {
+        profiles = ProfileStore.all(context: modelContext)
         current = ProfileStore.current(context: modelContext)
         rulesCount = LearnedRules.all().filter { !$0.undone }.count
         loadWeek()
+    }
+
+    private func select(_ p: PersonProfile) {
+        ProfileStore.setCurrent(p)
+        appState.syncFromPersonProfile(p)
+        Haptics.success()
+        reload()
     }
 
     private func commit(_ p: PersonProfile) {
