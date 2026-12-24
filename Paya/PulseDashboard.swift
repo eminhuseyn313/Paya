@@ -61,6 +61,7 @@ struct PulseDashboardView: View {
     @State private var weeklyStreak: Int = 0
     @State private var streakFrozen = false   // backlog U4 A: a short week was saved this month
     @State var showEndOfDay = false
+    @State var showMoreToday = false   // S9
     @State var homeStress: AllostasisEngine.AllostasisReport? = nil
 
     private var readinessScore: Int {
@@ -1397,23 +1398,45 @@ extension PulseDashboardView {
         VStack(spacing: 0) {
             Button { showAskPaya = true } label: { listRow("sparkles", Pulse.ai, Tr.t("Virtual coach")) }.buttonStyle(.plain)
             Divider().overlay(Pulse.ink.opacity(0.06))
-            Button { showEndOfDay = true } label: { listRow("moon.fill", Pulse.ai, Tr.t("End of day"), "21:00") }.buttonStyle(.plain)
+            Button { showEndOfDay = true } label: {
+                listRow("moon.fill", Pulse.ai, Tr.t("End of day"), eodReady ? NCopy.t("Ready", "Hazırdır") : NCopy.t("Ready at 21:00", "21:00-da hazır olur"))
+            }.buttonStyle(.plain)
             Divider().overlay(Pulse.ink.opacity(0.06))
             Button { showKnowsYou = true } label: { listRow("info.circle", Pulse.textSecondary, Tr.t("Why these")) }.buttonStyle(.plain)
             Divider().overlay(Pulse.ink.opacity(0.06))
-            Menu {
-                Button { showMorningBrief = true } label: { Label(Tr.t("Start your day"), systemImage: "sunrise") }
-                Button { showWeeklyReview = true } label: { Label(Tr.t("Week review"), systemImage: "calendar") }
-                Button { showHealthJourney = true } label: { Label(Tr.t("Sleep and lifestyle"), systemImage: "bed.double") }
-                Button { showTrainingCalendar = true } label: { Label(Tr.t("Training calendar"), systemImage: "calendar.badge.clock") }
-                Button { selectedTab = 4 } label: { Label(Tr.t("Trends"), systemImage: "chart.line.uptrend.xyaxis") }
-            } label: { listRow("plus", Pulse.textSecondary, Tr.t("More")) }
+            // S9 (FIXES-23DEC §6): "Daha çox" opens a sheet of rows like the H3 mock (was a menu); same 5 items.
+            Button { showMoreToday = true } label: { listRow("plus", Pulse.textSecondary, Tr.t("More")) }.buttonStyle(.plain)
         }
         .padding(.horizontal, 16).padding(.vertical, 4)
         .background(RoundedRectangle(cornerRadius: 20).fill(Pulse.surfaceFallback))
+        .sheet(isPresented: $showMoreToday) {
+            MoreTodaySheet { pick in
+                showMoreToday = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    switch pick {
+                    case 0: showMorningBrief = true
+                    case 1: showWeeklyReview = true
+                    case 2: showHealthJourney = true
+                    case 3: showTrainingCalendar = true
+                    default: selectedTab = 4
+                    }
+                }
+            }
+        }
         .sheet(isPresented: $showEndOfDay) {
             let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
             VStack(spacing: 14) {
+                if !eodReady {
+                    // S9: before 21:00 the sheet says when it is ready, like the mock.
+                    VStack(spacing: 6) {
+                        Image(systemName: "moon.stars.fill").font(.system(size: 36)).foregroundColor(Pulse.ai)
+                        Text(verbatim: NCopy.t("Ready at 21:00", "21:00-da hazır olur")).font(.pulse(size: 17, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                        Text(verbatim: NCopy.t("A summary of your day and one step for tomorrow", "Günün xülasəsi və sabah üçün bir addım"))
+                            .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary).multilineTextAlignment(.center)
+                    }
+                    .padding(20).frame(maxWidth: .infinity)
+                    .background(RoundedRectangle(cornerRadius: 20).fill(Pulse.surfaceFallback))
+                }
                 AdaptiveWindDownCard(tomorrowTrains: adaptiveProfile.days.contains(Calendar.current.component(.weekday, from: tomorrow)))
                 Spacer()
             }
@@ -1439,5 +1462,45 @@ extension PulseDashboardView {
         }
         let f = DateFormatter(); f.dateFormat = "HH:mm"
         return NCopy.f("Source: %@ · updated %@", "Mənbə: %@ · yeniləndi %@", o.source.displayName, f.string(from: o.lastDate))
+    }
+}
+
+
+// S9: end of day is ready from 21:00.
+extension PulseDashboardView {
+    var eodReady: Bool { Calendar.current.component(.hour, from: Date()) >= 21 }
+}
+
+/// S9: "Bu gün üçün daha çox", rows like the H3 mock.
+struct MoreTodaySheet: View {
+    let open: (Int) -> Void
+    var body: some View {
+        let items: [(String, String)] = [("sunrise", Tr.t("Start your day")), ("calendar", Tr.t("Week review")),
+                                         ("bed.double", Tr.t("Sleep and lifestyle")), ("calendar.badge.clock", Tr.t("Training calendar")),
+                                         ("chart.line.uptrend.xyaxis", Tr.t("Trends"))]
+        VStack(alignment: .leading, spacing: 12) {
+            Text(verbatim: NCopy.t("More for today", "Bu gün üçün daha çox")).font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
+            VStack(spacing: 0) {
+                ForEach(Array(items.enumerated()), id: \.offset) { i, it in
+                    if i > 0 { Divider().overlay(Pulse.ink.opacity(0.06)) }
+                    Button { open(i) } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: it.0).foregroundColor(Pulse.textSecondary).frame(width: 24)
+                            Text(verbatim: it.1).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.pulse(size: 12, weight: .semibold)).foregroundColor(Pulse.textTertiary)
+                        }
+                        .frame(minHeight: 52).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16).padding(.vertical, 4)
+            .background(RoundedRectangle(cornerRadius: 20).fill(Pulse.surfaceFallback))
+            Spacer(minLength: 0)
+        }
+        .padding(20)
+        .background(Pulse.canvasFallback.ignoresSafeArea())
+        .presentationDetents([.medium])
     }
 }
