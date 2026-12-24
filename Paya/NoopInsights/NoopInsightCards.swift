@@ -133,6 +133,7 @@ struct IllnessWatchCard: View {
         c.title = NoopL10n.t("Paya: your body looks strained")
         c.body = NoopL10n.f("%d signs moved together. Keep today light.", count)
         c.sound = .default
+        c.categoryIdentifier = NCopy.viewCategory
         try? await UNUserNotificationCenter.current()
             .add(UNNotificationRequest(identifier: "noop.illness.\(Int(today))", content: c, trigger: nil))
     }

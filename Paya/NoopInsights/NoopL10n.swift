@@ -42,8 +42,8 @@ enum NoopL10n {
         "Breathing rate": ("Nəfəs tezliyi", "Solunum hızı", "Частота дыхания"),
         "Last 2 days vs your 28-day normal": ("Son 2 gün · 28 günlük normalınla", "Son 2 gün · 28 günlük normalinle", "Последние 2 дня · к норме за 28 дней"),
         "Not a diagnosis. If you feel unwell, see a doctor.": ("Diaqnoz deyil. Özünü pis hiss edirsənsə, həkimə müraciət et.", "Teşhis değildir. Kendini kötü hissedersen doktora başvur.", "Это не диагноз. Если плохо себя чувствуете, обратитесь к врачу."),
-        "Paya: your body looks strained": ("Paya: bədənin yorğun görünür", "Paya: vücudun yorgun görünüyor", "Paya: организм выглядит уставшим"),
-        "%d signs moved together. Keep today light.": ("%d əlamət birlikdə dəyişdi. Bu gün yüngül saxla.", "%d belirti birlikte değişti. Bugün hafif tut.", "%d признака изменились вместе. Сегодня полегче."),
+        "Paya: your body looks strained": ("Bədən yorğundur", "Paya: vücudun yorgun görünüyor", "Paya: организм выглядит уставшим"),
+        "%d signs moved together. Keep today light.": ("Bu gün yüngül saxla · %d əlamət", "%d belirti birlikte değişti. Bugün hafif tut.", "%d признака изменились вместе. Сегодня полегче."),
 
         // Sleep target (D4)
         "Tonight's sleep": ("Bu gecənin yuxusu", "Bu gecenin uykusu", "Сон на эту ночь"),

@@ -114,8 +114,9 @@ enum InactivityNudge {
         await removePending()
         for (index, fire) in fireDates.enumerated() {
             let content = UNMutableNotificationContent()
-            content.title = Tr.t("Time to move")
-            content.body = Tr.t("Time to stand and move for 2 minutes")
+            content.title = NCopy.t("Move for 2 minutes", "2 dəqiqə hərəkət")
+            content.body = NCopy.t("Stand up and walk a little", "Qalx və bir az gəz")
+            content.categoryIdentifier = NCopy.doneCategory
             content.sound = .default
             content.threadIdentifier = "inactivity"
             content.userInfo = ["destination": NotificationDestination.home.rawValue]

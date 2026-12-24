@@ -118,8 +118,8 @@ class RestTimerManager {
 
     private func scheduleCompletionNotification(in seconds: Int, exerciseName: String) {
         let content = UNMutableNotificationContent()
-        content.title = Tr.t("⏱ Rest over — next set")
-        content.body = Tr.f("%@ is ready. Tap to open.", exerciseName)
+        content.title = NCopy.t("Rest is over", "İstirahət bitdi")
+        content.body = NCopy.f("Next set: %@", "Növbəti set: %@", exerciseName)
         content.sound = .default
         content.interruptionLevel = .timeSensitive
         content.userInfo = ["destination": NotificationDestination.train.rawValue]
@@ -136,8 +136,8 @@ class RestTimerManager {
         // get a countdown cue.
         if seconds > 15 {
             let headsUpContent = UNMutableNotificationContent()
-            headsUpContent.title = Tr.t("10s left")
-            headsUpContent.body = Tr.f("%@ — get ready for the next set", exerciseName)
+            headsUpContent.title = NCopy.t("10 s left", "10 san qaldı")
+            headsUpContent.body = NCopy.f("%@ · get ready", "%@ · hazırlaş", exerciseName)
             headsUpContent.sound = .default
             headsUpContent.interruptionLevel = .timeSensitive
             headsUpContent.userInfo = ["destination": NotificationDestination.train.rawValue]

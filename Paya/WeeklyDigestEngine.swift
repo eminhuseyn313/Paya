@@ -99,8 +99,9 @@ enum WeeklyDigestEngine {
 
         guard !NotificationManager.shared.isQuietHoursNow(profile: userProfile) else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Your Week in Review 📋"
-        content.body = result
+        content.title = NCopy.t("Your week is ready", "Həftən hazırdır")
+        content.body = NCopy.oneLine(result)
+        content.categoryIdentifier = NCopy.viewCategory
         content.sound = .default
         content.threadIdentifier = "weekly_digest"
         content.userInfo = ["destination": NotificationDestination.progress.rawValue]

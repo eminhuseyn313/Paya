@@ -40,8 +40,8 @@ enum LifestyleReminderScheduler {
         apply(
             Reminder(
                 category: .supplement, idPrefix: "lifestyle_supp", hour: 20, minute: 0,
-                title: Tr.t("Supplement check 💊"),
-                body: Tr.t("Some of today's stack is still unchecked — knock it out before the day ends."),
+                title: NCopy.t("Supplements 💊", "Qida əlavələri 💊"),
+                body: NCopy.t("Some are still not taken today", "Bu gün bəziləri hələ qəbul olunmayıb"),
                 destination: .nutrition
             ),
             condition: supplementsOutstanding, profile: profile, context: context
@@ -54,8 +54,8 @@ enum LifestyleReminderScheduler {
             Reminder(
                 category: .hydration, idPrefix: "lifestyle_water",
                 hour: LifestyleReminderSettings.hydrationCheckHour, minute: 0,
-                title: Tr.t("Hydration check 💧"),
-                body: Tr.t("You're under 40% of your water target — a glass now keeps the afternoon on track."),
+                title: NCopy.t("Water 💧", "Su 💧"),
+                body: NCopy.t("Under 40% of your target. Drink a glass", "Hədəfin 40%-dən azdır. Bir stəkan iç"),
                 destination: .health
             ),
             condition: waterBehind, profile: profile, context: context
@@ -78,8 +78,8 @@ enum LifestyleReminderScheduler {
         apply(
             Reminder(
                 category: .meal, idPrefix: "lifestyle_meal", hour: 18, minute: 30,
-                title: Tr.t("Protein check 🍽️"),
-                body: Tr.t("You're under 60% of your protein target — dinner is the catch-up window."),
+                title: NCopy.t("Protein 🍽️", "Zülal 🍽️"),
+                body: NCopy.t("Under 60% of your target. Add it at dinner", "Hədəfin 60%-dən azdır. Axşam yeməyində tamamla"),
                 destination: .nutrition
             ),
             condition: proteinBehind, profile: profile, context: context
@@ -97,8 +97,8 @@ enum LifestyleReminderScheduler {
         apply(
             Reminder(
                 category: .weighIn, idPrefix: "lifestyle_weigh", hour: 9, minute: 0,
-                title: Tr.t("Weekly weigh-in ⚖️"),
-                body: Tr.t("It's been a week since your last weigh-in — morning is the most consistent time."),
+                title: NCopy.t("Weigh-in ⚖️", "Çəki ⚖️"),
+                body: NCopy.t("A week since the last one. Morning is best", "Sonuncudan bir həftə keçib. Səhər ən yaxşısıdır"),
                 destination: .home
             ),
             condition: weighInDue, profile: profile, context: context
@@ -125,10 +125,10 @@ enum LifestyleReminderScheduler {
             return (total / 60, total % 60, i % 2 == 0)
         }
         for (index, slot) in eyeCareSlots.enumerated() {
-            let title = slot.isDropReminder ? Tr.t("Eye drops 👁️") : Tr.t("20-20-20 break 👁️")
+            let title = slot.isDropReminder ? NCopy.t("Eye drops 👁️", "Göz damcısı 👁️") : NCopy.t("Rest your eyes 👁️", "Gözlərə fasilə 👁️")
             let body = slot.isDropReminder
-                ? Tr.t("A good time for lubricating eye drops if you use them — especially on a long screen day.")
-                : Tr.t("Look at something 20 feet away for 20 seconds — the American Optometric Association's rule of thumb for reducing digital eye strain.")
+                ? NCopy.t("Good time for your drops", "Damcı üçün yaxşı vaxtdır")
+                : NCopy.t("Look 6 m away for 20 seconds", "20 saniyə 6 metr uzağa bax")
             apply(
                 Reminder(
                     category: .eyeCare, idPrefix: "lifestyle_eyecare_\(index)", hour: slot.hour, minute: slot.minute,
@@ -153,8 +153,8 @@ enum LifestyleReminderScheduler {
                 category: .circadian, idPrefix: "lifestyle_circadian",
                 hour: LifestyleReminderSettings.morningLightHour,
                 minute: LifestyleReminderSettings.morningLightMinute,
-                title: Tr.t("Morning light ☀️"),
-                body: Tr.t("A few minutes outside now does more for tonight's sleep than the same minutes later in the day — bright morning light is the strongest daily anchor for your circadian rhythm."),
+                title: NCopy.t("Morning light ☀️", "Səhər işığı ☀️"),
+                body: NCopy.t("5 minutes outside, better sleep tonight", "5 dəqiqə çölə çıx, gecə yaxşı yatarsan"),
                 destination: .health
             ),
             condition: true, profile: profile, context: context
@@ -173,8 +173,8 @@ enum LifestyleReminderScheduler {
             apply(
                 Reminder(
                     category: .medication, idPrefix: "lifestyle_med_\(medication.id.uuidString)", hour: 9, minute: 30,
-                    title: Tr.f("%@ is due 💊", medication.name),
-                    body: Tr.f("%@ · %@ — mark it taken once you've had it.", medication.dose, Tr.t(medication.frequency.displayName)),
+                    title: NCopy.f("%@ 💊", "%@ 💊", medication.name),
+                    body: NCopy.f("%@ · now", "%@ · indi", medication.dose),
                     destination: .health
                 ),
                 condition: due, profile: profile, context: context
@@ -184,8 +184,8 @@ enum LifestyleReminderScheduler {
             apply(
                 Reminder(
                     category: .medication, idPrefix: "lifestyle_medfollow_\(medication.id.uuidString)", hour: 10, minute: 0,
-                    title: Tr.f("Did you take %@?", medication.name),
-                    body: Tr.t("Still not marked as taken — log it if you've had it."),
+                    title: NCopy.f("Did you take %@?", "%@ qəbul etdin?", medication.name),
+                    body: NCopy.t("Not marked yet", "Hələ qeyd olunmayıb"),
                     destination: .health
                 ),
                 condition: due, profile: profile, context: context, quietInbox: true
@@ -198,8 +198,8 @@ enum LifestyleReminderScheduler {
                     apply(
                         Reminder(
                             category: .medication, idPrefix: "lifestyle_med_\(medication.id.uuidString)", hour: 9, minute: 30,
-                            title: Tr.f("%@ is due 💊", medication.name),
-                            body: Tr.f("%@ · %@ — mark it taken once you've had it.", medication.dose, Tr.t(medication.frequency.displayName)),
+                            title: NCopy.f("%@ 💊", "%@ 💊", medication.name),
+                            body: NCopy.f("%@ · now", "%@ · indi", medication.dose),
                             destination: .health
                         ),
                         condition: true, profile: profile, context: context,
@@ -260,6 +260,10 @@ enum LifestyleReminderScheduler {
         content.userInfo = ["destination": reminder.destination.rawValue]
         if reminder.category == .hydration {
             content.categoryIdentifier = PayaNotificationDelegate.hydrationCategoryId
+        } else {
+            // T4 A: one button. Morning light gets "Etdim", the rest open the screen.
+            content.categoryIdentifier = reminder.category == .circadian || reminder.category == .eyeCare
+                ? NCopy.doneCategory : NCopy.viewCategory
         }
 
         let trigger = UNCalendarNotificationTrigger(
