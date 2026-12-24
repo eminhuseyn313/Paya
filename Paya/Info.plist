@@ -11,7 +11,7 @@
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Paya reads your calendar events to show them alongside your health data on the Personal Health Management timeline.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Paya uses your camera to scan barcodes and nutrition labels and to photograph meals. If you use AI food recognition, the meal photo is sent to Google Gemini to estimate calories and protein.</string>
+	<string>Paya uses your camera to scan barcodes and nutrition labels and to photograph meals. If you use AI food recognition, the meal photo is sent to Google Gemini to estimate calories and protein. If you use "Check my form", the camera watches one set on your phone to score each rep; the video is not saved or sent anywhere.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Paya accesses your photo library so you can save and review progress photos over time.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
