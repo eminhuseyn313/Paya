@@ -204,12 +204,14 @@ enum PersonalizationEngine {
         alternatives: [String],
         equipment: EquipmentAccess
     ) -> String {
+        // Backlog U3: with a full gym, also skip gear the user said their gym doesn't have.
+        let gymOK: (String) -> Bool = { equipment != .fullGym || GymInventory.has($0) }
         let originalTag = ExerciseEquipmentTag.classify(original)
-        if fits(originalTag, equipment: equipment) { return original }
+        if fits(originalTag, equipment: equipment) && gymOK(original) { return original }
 
         for alt in alternatives {
             let tag = ExerciseEquipmentTag.classify(alt)
-            if fits(tag, equipment: equipment) { return alt }
+            if fits(tag, equipment: equipment) && gymOK(alt) { return alt }
         }
         // Nothing fits perfectly — keep the original rather than guess wrong.
         return original
