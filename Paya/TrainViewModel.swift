@@ -1675,6 +1675,45 @@ class TrainViewModel {
         pushWatchSnapshot()
     }
 
+    // MARK: Voice coach (backlog W3 B)
+
+    /// "Bench press, 80 kq, 8 dəfə" for the set that is up next.
+    func spokenNextSet() -> String? {
+        guard let cur = activeExerciseForDisplay(), let st = exerciseStates[cur.exerciseId],
+              st.sets.indices.contains(cur.setIndex) else { return nil }
+        let set = st.sets[cur.setIndex]
+        let w = set.weightKg > 0 ? NCopy.f("%@ kilos, ", "%@ kq, ", Self.spokenNumber(set.weightKg)) : ""
+        return "\(st.definition.name), \(w)" + NCopy.f("%lld reps", "%lld dəfə", set.reps)
+    }
+
+    private static func spokenNumber(_ v: Double) -> String {
+        v.truncatingRemainder(dividingBy: 1) == 0 ? String(Int(v)) : String(format: "%.1f", v)
+    }
+
+    /// Called right after a set is ticked, with the exercise's updated (not yet stored) state.
+    private func voiceCoachAfterSet(state: ExerciseState, setIndex: Int) {
+        let coach = VoiceCoach.shared
+        guard coach.anyOn else { return }
+        coach.nextSetLine = { [weak self] in self?.spokenNextSet() }
+        let set = state.sets[setIndex]
+        if coach.isOn(.record), !set.isWarmup, set.weightKg > 0,
+           isPersonalRecord(exerciseId: state.id, weightKg: set.weightKg, reps: set.reps, context: coachContext) {
+            coach.record(NCopy.f("%@ kilos", "%@ kq", Self.spokenNumber(set.weightKg)))
+        }
+        if state.sets.allSatisfy(\.isCompleted),
+           let next = effectiveExercises.first(where: { $0.id != state.id && !(exerciseStates[$0.id]?.allSetsCompleted ?? true) }),
+           let nst = exerciseStates[next.id], let first = nst.sets.first(where: { !$0.isCompleted }) {
+            let w = first.weightKg > 0 ? NCopy.f(", %@ kilos", ", %@ kq", Self.spokenNumber(first.weightKg)) : ""
+            coach.nextExercise(next.name + w)
+        }
+        var done = 0, total = 0
+        for (id, st) in exerciseStates {
+            let sets = id == state.id ? state.sets : st.sets
+            total += sets.count; done += sets.filter(\.isCompleted).count
+        }
+        coach.progress(done: done, total: total)
+    }
+
     /// Backlog W4 B: the spoken answer after a set ("8" or "80, 8") replaces that set's reps (and weight).
     func applyVoiceAnswer(exerciseId: String, setIndex: Int, weight: Double?, reps: Int) {
         guard var state = exerciseStates[exerciseId], state.sets.indices.contains(setIndex) else { return }
@@ -1703,6 +1742,7 @@ class TrainViewModel {
                 state.sets[setIndex].restBeforeSeconds = nil
             }
             lastCompletedSet = (exerciseId, now)
+            voiceCoachAfterSet(state: state, setIndex: setIndex)   // backlog W3 B
             // Backlog W4 B: earbuds ask "Neçə dəfə vurdun?" and correct this set from the answer.
             VoiceSetLogger.shared.ask { [weak self] weight, reps in
                 self?.applyVoiceAnswer(exerciseId: exerciseId, setIndex: setIndex, weight: weight, reps: reps)
@@ -2213,6 +2253,8 @@ class TrainViewModel {
     // MARK: - Session Start / End
 
     func startSession(appState: AppState) {
+        VoiceCoach.shared.sessionStarted()   // backlog W3 B: halfway is said once per workout
+        VoiceCoach.shared.nextSetLine = { [weak self] in self?.spokenNextSet() }
         // Defensive: RestTimerManager is a singleton, not scoped to a
         // session, so any prior session that ended without a clean stop —
         // completeSession() didn't call this at all until now — left its
