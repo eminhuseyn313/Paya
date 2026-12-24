@@ -49,6 +49,7 @@ struct PrivacyPolicyView: View {
                         • Nutrition data — meals, calories, macronutrients, and supplement schedules you enter.
                         • Profile information — name, age, height, weight, and fitness goals you provide during setup.
                         • Progress photos — stay on your device.
+                        • Form check — the camera watches one set on your device to score each rep; the video is not saved or sent.
                         • Location data — used to fetch local weather, UV, air quality, pollen and pressure \
                         (Open-Meteo) and, if you opt in, background air-quality alerts. Coordinates are sent to \
                         those services; we do not store your location history. If you turn on "At the gym", \
