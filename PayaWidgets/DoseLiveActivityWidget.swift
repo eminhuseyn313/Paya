@@ -168,6 +168,10 @@ enum DoseText {
         "NEXT":  ["az": "NÖVBƏTİ", "tr": "SIRADAKİ", "ru": "ДАЛЕЕ", "en": "NEXT"],
         "Next dose": ["az": "Növbəti doza", "tr": "Sıradaki doz", "ru": "Следующий приём", "en": "Next dose"],
         "All taken today": ["az": "Bu gün hamısı qəbul edildi", "tr": "Bugün hepsi alındı", "ru": "Сегодня всё принято", "en": "All taken today"],
+        "Now": ["az": "İndi", "tr": "Şimdi", "ru": "Сейчас", "en": "Now"],
+        "I took it": ["az": "Qəbul etdim", "tr": "Aldım", "ru": "Принял", "en": "I took it"],
+        "All done": ["az": "Hamısı", "tr": "Hepsi", "ru": "Всё", "en": "All done"],
+        "today": ["az": "bu gün", "tr": "bugün", "ru": "сегодня", "en": "today"],
         "Open Paya": ["az": "Paya-nı açın", "tr": "Paya'yı açın", "ru": "Откройте Paya", "en": "Open Paya"],
         "Supplements and medicines": ["az": "Əlavələr və dərmanlar", "tr": "Takviyeler ve ilaçlar", "ru": "Добавки и лекарства", "en": "Supplements and medicines"],
         "Your next supplement or medicine, with a Take button.": [
@@ -259,10 +263,44 @@ struct DoseNextWidgetView: View {
 
     var body: some View {
         switch family {
-        case .accessoryInline: inline
-        case .accessoryCircular: circular
-        default: rectangular
+        case .accessoryInline: inline.containerBackground(Color.clear, for: .widget)
+        case .accessoryCircular: circular.containerBackground(Color.clear, for: .widget)
+        case .systemSmall: small.containerBackground(Color(.systemBackground), for: .widget)
+        default: rectangular.containerBackground(Color.clear, for: .widget)
         }
+    }
+
+    // Backlog U5 A (Emin, Dec 24): small Home Screen widget, next dose + one button.
+    private var small: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let item = entry.item {
+                let tint = Color(doseHex: item.colorHex)
+                ZStack {
+                    Circle().fill(tint.opacity(0.18)).frame(width: 34, height: 34)
+                    Image(systemName: "pills.fill").font(.system(size: 16, weight: .semibold)).foregroundColor(tint)
+                }
+                Spacer(minLength: 0)
+                Text(item.name).font(.system(size: 16, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                Text(item.dose.isEmpty ? (entry.isDue ? DoseText.t("Now") : timeText)
+                                       : "\(item.dose) · \(entry.isDue ? DoseText.t("Now") : timeText)")
+                    .font(.system(size: 13)).foregroundColor(.secondary).lineLimit(1)
+                if entry.isDue {
+                    Button(intent: TakeDoseIntent(slotId: item.slotId)) {
+                        Text(DoseText.t("I took it")).font(.system(size: 14, weight: .bold))
+                            .frame(maxWidth: .infinity, minHeight: 34)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color(red: 1, green: 0.42, blue: 0.24))
+                }
+            } else {
+                Image(systemName: "checkmark.circle.fill").font(.system(size: 28)).foregroundColor(.green)
+                Spacer(minLength: 0)
+                Text(entry.hasData ? DoseText.t("All done") : DoseText.t("Open Paya"))
+                    .font(.system(size: 17, weight: .bold)).lineLimit(1)
+                if entry.hasData { Text(DoseText.t("today")).font(.system(size: 13)).foregroundColor(.secondary) }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
     private var timeText: String {
@@ -329,10 +367,9 @@ struct DoseNextWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: DoseProvider()) { entry in
             DoseNextWidgetView(entry: entry)
-                .containerBackground(Color.clear, for: .widget)
         }
         .configurationDisplayName(DoseText.t("Supplements and medicines"))
         .description(DoseText.t("Your next supplement or medicine, with a Take button."))
-        .supportedFamilies([.accessoryRectangular, .accessoryCircular, .accessoryInline])
+        .supportedFamilies([.accessoryRectangular, .accessoryCircular, .accessoryInline, .systemSmall])   // U5 A: Home Screen
     }
 }
