@@ -8,6 +8,8 @@ struct NextFoodCard: View {
     @Environment(AppState.self) private var appState
     var vm: NutritionViewModel
     var onOpenSearch: () -> Void
+    /// Backlog V1 A: opens the plate. Nil hides the button (other screens keep the card as it was).
+    var onOpenPlate: (() -> Void)? = nil
     @State private var done: String?
 
     private var hour: Int { Calendar.current.component(.hour, from: Date()) }
@@ -65,12 +67,22 @@ struct NextFoodCard: View {
                 .buttonStyle(.plain)
                 .disabled(done == e.key)
             }
-            Button(action: onOpenSearch) {
-                Label(Tr.t("Add food"), systemImage: "plus")
-                    .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
-                    .frame(maxWidth: .infinity, minHeight: 44)
+            HStack(spacing: 8) {
+                Button(action: onOpenSearch) {
+                    Label(Tr.t("Add food"), systemImage: "plus")
+                        .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                if let onOpenPlate {
+                    Button(action: onOpenPlate) {
+                        Label(NCopy.t("Plate", "Boşqab"), systemImage: "circle.circle")
+                            .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
-            .buttonStyle(.plain)
         }
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 22).fill(Pulse.surfaceFallback))
