@@ -102,7 +102,7 @@ struct ReadinessBandsCard: View {
                         } label: { bandRow(b) }
                         .buttonStyle(.plain)
                     }
-                    Text(NoopL10n.t("Grey zone = your normal"))
+                    Text(NoopL10n.t("Grey band = your normal · dot = today"))
                         .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 16)
@@ -114,31 +114,54 @@ struct ReadinessBandsCard: View {
         }
     }
 
+    private func num(_ v: Double) -> String {
+        v < 20 ? String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",") : String(Int(v.rounded()))
+    }
+
+    /// T1 A (Emin, Dec 24): today's number always shown, a visible grey band for your normal,
+    /// the range under it and one word; a tap adds one plain sentence.
     private func bandRow(_ b: ReadinessBands.Band) -> some View {
         let lo = min(b.today, b.low) - (b.high - b.low) * 0.4
         let hi = max(b.today, b.high) + (b.high - b.low) * 0.4
         let x: (Double) -> CGFloat = { CGFloat((($0 - lo) / max(0.0001, hi - lo))) }
         let color = b.good ? Pulse.positive : Pulse.warning
+        let word: String = b.inside ? NoopL10n.t("Normal")
+            : (b.good ? NoopL10n.t("Better than normal") : (b.today < b.low ? NoopL10n.t("Below your normal") : NoopL10n.t("Above your normal")))
+        let sentence: String = b.inside ? NoopL10n.t("Inside your usual range.")
+            : (b.good ? NoopL10n.t("Better than your usual.")
+               : (b.today < b.low ? NoopL10n.t("Lower than your usual. A lighter day and an earlier night help.")
+                                  : NoopL10n.t("Higher than your usual. Stress, little sleep or hard training can do this.")))
         return VStack(alignment: .leading, spacing: 6) {
-            HStack {
+            HStack(alignment: .firstTextBaseline) {
                 Text(b.label).font(.pulse(.body)).foregroundColor(Pulse.textPrimary)
                 Spacer()
-                if open.contains(b.id) {
-                    Text("\(b.today < 20 ? String(format: "%.1f", b.today) : String(Int(b.today.rounded()))) \(b.unit)")
-                        .font(.pulse(size: 15, weight: .semibold, design: .rounded)).foregroundColor(color)
-                }
+                Text(verbatim: num(b.today))
+                    .font(.pulse(size: 17, weight: .bold, design: .rounded)).foregroundColor(color)
+                Text(verbatim: b.unit).font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
             }
             GeometryReader { g in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Pulse.ink.opacity(0.08))
-                    Capsule().fill(Pulse.ink.opacity(0.16))
-                        .frame(width: max(6, g.size.width * (x(b.high) - x(b.low))))
+                    Capsule().fill(Pulse.track).frame(height: 6)
+                    Capsule().fill(Pulse.textTertiary.opacity(0.45))
+                        .frame(width: max(6, g.size.width * (x(b.high) - x(b.low))), height: 12)
                         .offset(x: g.size.width * x(b.low))
                     Circle().fill(color).frame(width: 14, height: 14)
+                        .overlay(Circle().stroke(Pulse.canvasFallback, lineWidth: 2))
                         .offset(x: g.size.width * x(b.today) - 7)
                 }
+                .frame(maxHeight: .infinity)
             }
-            .frame(height: 14)
+            .frame(height: 16)
+            HStack {
+                Text(verbatim: NoopL10n.f("normal %@–%@", num(b.low), num(b.high)))
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
+                Spacer()
+                Text(verbatim: word).font(.pulse(size: 13, weight: .semibold)).foregroundColor(color)
+            }
+            if open.contains(b.id) {
+                Text(verbatim: sentence).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())
