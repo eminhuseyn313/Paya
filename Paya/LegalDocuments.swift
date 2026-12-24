@@ -80,7 +80,7 @@ struct PrivacyPolicyView: View {
                         key stays on that server). OpenStreetMap — place lookups.
                         • A meal you type in Quick Add is read on your phone. Nothing is sent. (Speaking uses Apple speech recognition.)
                         • Supabase — account authentication and cloud backup.
-                        • GitHub raw content — exercise demonstration images.
+                        • GitHub raw content — exercise demonstration images and 3D exercise animations (only your IP address reaches GitHub).
 
                         We do not use any analytics SDKs, advertising networks, crash reporting services, \
                         or tracking pixels.

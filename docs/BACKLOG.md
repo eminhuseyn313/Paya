@@ -879,3 +879,12 @@ Not compiled here (no Swift compiler). Branch claude/project-thread-bfpb42 only,
 - Not checked: build, how the 3D looks in light and dark mode, speed with 3 players on one page, download on a slow network. Privacy policy does not mention the GitHub download yet (it sends only the phone's IP to GitHub, no user data): proposal to add one line.
 - Nothing removed, hidden or merged.
 - Dec 24 06:34 (Emin: "Add all"): waves 5, 6, 7 and H merged into the build branch feature/health-tracking-and-ux-falxux (40374a1). Still not compiled; waiting on his build.
+
+## Open-items pass + code check (Dec 24, Emin: "Continue backlog task")
+- Backlog read in file order for anything still open. All picked items are coded and in the build branch (Noop D1–D18 all placed on screens, E, F, G, Watch 20, waves 1–7, H).
+- Privacy policy: the GitHub line now also names the 3D exercise animations (app policy + website/privacy.html). Only the IP address reaches GitHub.
+- Still open, need Emin: (1) dose reminders by server push (APNs) are not built; they need an Apple push key from his developer account; the phone's own reminders work without it. (2) Noop idea 2: training variety ("monotony") is shown on İrəliləyiş but is not part of the readiness verdict; adding it would change how readiness is scored, so it waits for his OK.
+- Code check of everything since 2c46b7c (44 commits, 175 Swift files): no duplicate types in any target, no unknown type names, no unknown Pulse/BW/DeepL10n/Haptics members, all BW keys present, no Paya-only code in the Watch/widget targets, no new screen left unlinked, no new English-only text, no SwiftData model changes.
+- Fixed from the check: the 3D small loop (2A) and the right/wrong pair (3B) looked up their exercise in onAppear on an empty Group, which never runs, so they would never have shown; now looked up when the view is made. Same bug fixed in two wave 5 items: the rest-day dose chip (2B) and the jar share button (5A).
+- Same pattern in 7 older cards (not from the backlog, left as they are): Muscle freshness map, Muscle volume chart, Soreness correlation, Strength radar, Training consistency banner, Coach feedback notes, Adaptive "steady 8 weeks" ask. If one of these never shows on his phone, this is the likely cause.
+- Not verified: anything a compiler would catch beyond these pattern checks (types, optionals, argument types). Build errors pasted from Xcode get fixed right away.

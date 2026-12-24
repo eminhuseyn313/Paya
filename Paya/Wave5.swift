@@ -47,6 +47,9 @@ struct RestDoseChip: View {
                 .padding(.horizontal, 12)
                 .background(RoundedRectangle(cornerRadius: 14).fill(Pulse.energy.opacity(0.12)))
                 .accessibilityElement(children: .combine)
+            } else {
+                // A 1 pt placeholder so .task runs: an empty Group never appears.
+                Color.clear.frame(width: 1, height: 1)
             }
         }
         .task { load() }
@@ -365,6 +368,9 @@ struct DoseJarShareButton: View {
                 }
                 .buttonStyle(.bordered)
                 .tint(Pulse.textPrimary)
+            } else {
+                // A 1 pt placeholder so .task runs: an empty Group never appears.
+                Color.clear.frame(width: 1, height: 1)
             }
         }
         .task {

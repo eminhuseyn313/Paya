@@ -209,12 +209,19 @@ struct Exercise3DHero<Photos: View>: View {
     let name: String
     var height: CGFloat = 260
     var showsSwitch: Bool = true
-    @ViewBuilder var photos: () -> Photos
+    let photos: () -> Photos
 
     @State private var showPhotos = false
     @State private var muscle = 0
     @State private var match: Exercise3D?
-    @State private var looked = false
+
+    init(name: String, height: CGFloat = 260, showsSwitch: Bool = true, @ViewBuilder photos: @escaping () -> Photos) {
+        self.name = name
+        self.height = height
+        self.showsSwitch = showsSwitch
+        self.photos = photos
+        _match = State(initialValue: Exercise3DStore.shared.exercise(for: name))
+    }
 
     var body: some View {
         VStack(spacing: 10) {
@@ -234,11 +241,6 @@ struct Exercise3DHero<Photos: View>: View {
             } else {
                 photos()
             }
-        }
-        .onAppear {
-            guard !looked else { return }
-            looked = true
-            match = Exercise3DStore.shared.exercise(for: name)
         }
     }
 
@@ -310,7 +312,14 @@ struct Exercise3DFormCompare: View {
 
     @State private var match: Exercise3D?
     @State private var picked: Exercise3D.Mistake?
-    @State private var looked = false
+
+    // Looked up here, not in onAppear: an empty Group never appears, so onAppear would never run.
+    init(name: String) {
+        self.name = name
+        let m = Exercise3DStore.shared.exercise(for: name)
+        _match = State(initialValue: m)
+        _picked = State(initialValue: m?.mistakes.first)
+    }
 
     var body: some View {
         Group {
@@ -354,12 +363,6 @@ struct Exercise3DFormCompare: View {
                 }
             }
         }
-        .onAppear {
-            guard !looked else { return }
-            looked = true
-            match = Exercise3DStore.shared.exercise(for: name)
-            picked = match?.mistakes.first
-        }
     }
 
     private func side(_ e: Exercise3D, _ m: Exercise3D.Mistake, wrong: Bool) -> some View {
@@ -388,8 +391,13 @@ struct Exercise3DMini: View {
     var size: CGFloat = 56
 
     @State private var match: Exercise3D?
-    @State private var looked = false
     @State private var open = false
+
+    init(name: String, size: CGFloat = 56) {
+        self.name = name
+        self.size = size
+        _match = State(initialValue: Exercise3DStore.shared.exercise(for: name))
+    }
 
     var body: some View {
         Group {
@@ -413,11 +421,6 @@ struct Exercise3DMini: View {
                 .accessibilityLabel(DeepL10n.t("Show 3D demo", az: "3D nümayişi göstər", tr: "3D göster", ru: "Показать 3D"))
                 .sheet(isPresented: $open) { Exercise3DSheet(name: name, exercise: match) }
             }
-        }
-        .onAppear {
-            guard !looked else { return }
-            looked = true
-            match = Exercise3DStore.shared.exercise(for: name)
         }
     }
 }
