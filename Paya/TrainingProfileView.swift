@@ -103,6 +103,18 @@ struct TrainingProfileView: View {
                             }
                         }
                     }
+                    // Backlog U3 B: tick what your gym has, as picture tiles.
+                    if equipment == .fullGym {
+                        NavigationLink {
+                            GymInventoryView()
+                        } label: {
+                            HStack(spacing: 12) {
+                                SettingsIcon(icon: "square.grid.3x3.fill", color: Pulse.energy)
+                                Text(verbatim: NCopy.t("My gym's equipment", "Zalımdakı avadanlıq"))
+                                    .foregroundColor(Pulse.textPrimary)
+                            }
+                        }
+                    }
                 } header: {
                     SectionHeader(title: "Equipment", icon: "dumbbell.fill")
                 } footer: {

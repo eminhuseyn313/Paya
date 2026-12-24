@@ -710,6 +710,9 @@ struct ExerciseCardView: View {
                         .padding(.horizontal, 14)
                     }
 
+                    // Backlog U2 A: seat, pin, grip… saved once, shown every time.
+                    MachineSettingsRow(exerciseName: exercise.name)
+
                     if vm.isSessionActive {
                         liveSets
                             .padding(.horizontal, 10)
