@@ -662,6 +662,7 @@ struct RemindersSettingsPage: View {
     @State private var effortCheck = SetEffortSettings.isEnabled
     @State private var showFocus = false
     private var air = AirQualityLocationMonitor.shared
+    @AppStorage(NotificationManager.fuelEnabledKey) private var fuelNudge = true   // backlog U7
 
     private static let order = [2, 3, 4, 5, 6, 7, 1]
     private static let dayKeys = ["", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
@@ -718,6 +719,16 @@ struct RemindersSettingsPage: View {
                     .foregroundColor(Pulse.textPrimary)
                     .sTileChrome(minHeight: 64)
                     .bentoWide()
+                }
+                if appState.profile.reminderEnabled {
+                    // Backlog U7 A: one food nudge 90 min before your usual workout time.
+                    SToggleTile(title: NCopy.t("Food before workout", "Məşqdən əvvəl yemək"),
+                                sub: NCopy.t("90 min before, once", "90 dəq əvvəl, bir dəfə"),
+                                isOn: Binding(get: { fuelNudge },
+                                              set: { v in
+                                                  fuelNudge = v
+                                                  Task { await NotificationManager.shared.scheduleTrainingReminders(at: appState.profile.reminderTime, profile: appState.profile, context: modelContext) }
+                                              }))
                 }
                 SToggleTile(title: Tr.t("Live set cues"), sub: Tr.t("Your watch taps when you reach target reps"), isOn: $liveCues)
                 SToggleTile(title: Tr.t("Set effort check"), sub: Tr.t("Apple Watch checks reps and rhythm"), isOn: $effortCheck)
