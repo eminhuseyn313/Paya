@@ -911,6 +911,7 @@ Proposals only, for Emin to order. Checked against Paya's code first: none of th
 | U6 | Gym arrival | Phone notices you're at your gym and offers today's workout, one tap to start | Apple Fitness, Strava | M |
 | U7 | Pre-workout fuel nudge | 60–90 min before the planned workout: eat, coffee, water, from your plan time | Coach, Whoop | S |
 | U8 | Medicine buddy | A person you choose gets a message if an important medicine is missed (opt-in, per medicine) | Medisafe "Medfriend" | M |
+- U1–U8 mocks (Dec 24, Emin picked "New ideas" next): one page, 2 options each, tap to pick; the order he taps = build order (claude.ai/artifact/63DNKCoR3QciBVewcp6qr8). No code before his picks.
 - Dec 24 check of everything listed as coded: two items exist in code but are on no screen: NextFoodCard (Qida, dropped in the E2 build, b263bfa) and ShareCardsRow (dropped from 4 screens Dec 20, 169a8ae; ShareCardsSheet still opens from Sağlamlıq). DailyWhyCard also left Home Dec 20. Everything else named in this file is in code and used by a screen. Not compiled.
 - T1 pick A (Dec 24) — CODED (46d9da9): every Bərpa row shows the number, a grey band for your normal range, "normal lo–hi" and one word; tap for one sentence. Legend "Grey band = your normal · dot = today".
 - T4 icon B (Dec 24) — CODED (46d9da9): three-rings icon for iPhone (light, dark, tinted) and Watch. Old icon kept in docs/old-app-icon.
