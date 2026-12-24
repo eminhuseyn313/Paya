@@ -62,7 +62,12 @@ struct ActivityDetailView: View {
                             headline(d)
                             if tabs.count > 1 { tabPicker }
                             switch tab {
-                            case .overview: overview(d)
+                            case .overview:
+                                overview(d)
+                                if kind == .run {   // Z8: running form from Apple Watch
+                                    RunFormCard(start: session.date,
+                                                end: session.date.addingTimeInterval(Double(max(1, session.durationMinutes)) * 60))
+                                }
                             case .splits: ActivitySplitsTab(detail: d, selectedDistance: $selectedDistance)
                             case .insights:
                                 ActivityInsightsTab(detail: d, summaries: summaries, sessions: sessions, goal: appState.profile.goal)

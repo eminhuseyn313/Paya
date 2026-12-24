@@ -17,6 +17,8 @@ struct ConnectWearableView: View {
 
                     DetectedSourcesCard(sources: biometrics.sourcesDetected)
 
+                    FitbitSyncGuideCard()   // Z9: Google Health → Apple Health
+
                     LiveWorkoutCapabilityCard()
 
                     AmazfitWalkthroughCard()

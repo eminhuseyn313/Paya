@@ -15,6 +15,8 @@ struct SetEffortRecord: Codable, Identifiable, Equatable {
     /// Saved TrainingSession id, so a reopened session can read its effort reads back. nil for older records.
     var sessionId: String? = nil
     var setNumber: Int? = nil
+    /// Logged weight (kg), so the same weight can be compared over weeks (Z2 hidden progress). nil for older records.
+    var weightKg: Double? = nil
 }
 
 enum SetEffortHistory {

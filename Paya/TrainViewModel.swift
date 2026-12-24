@@ -1605,7 +1605,8 @@ class TrainViewModel {
                     id: set.id.uuidString, date: set.completedAt ?? Date(), exercise: state.definition.name,
                     medianRepSeconds: r.medianRepSeconds, velocityLossPercent: r.velocityLossPercent,
                     kind: "\(r.kind)", confidence: r.confidenceScore,
-                    sessionId: sessionId?.uuidString, setNumber: set.setNumber))
+                    sessionId: sessionId?.uuidString, setNumber: set.setNumber,
+                    weightKg: set.weightKg > 0 ? set.weightKg : nil))
             }
         }
         SetEffortHistory.upsert(out)
