@@ -51,7 +51,8 @@ struct NextFoodCard: View {
                 }
                 Button {
                     let n = e.nutrients
-                    _ = vm.logQuickFood(food: "\(e.name) · \(e.amountText)", nutrients: n, context: modelContext)
+                    _ = vm.logQuickFood(food: "\(e.name) · \(e.amountText)", nutrients: n,
+                                        micros: FoodMicros.forFood(id: e.key, grams: e.grams), context: modelContext)
                     if let food = QuickFoodCatalog.food(id: e.key) {
                         FoodMemoryStore.remember(food: food, grams: e.grams, amountText: e.amountText)
                     }
