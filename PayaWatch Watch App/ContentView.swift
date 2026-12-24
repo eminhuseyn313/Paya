@@ -1434,6 +1434,7 @@ private struct LogSetPage: View {
                             .buttonStyle(.payaWatch(WatchPulse.warning, filled: false))
                         }
                     }
+                    SensorRestExtras()   // Z1 strength today + Z4 lowering time
                     // Noop D9: the green "Ready" card now sits above the rest screen instead of covering its top line.
                     RestReadyBanner(isReady: hrCued)
                     RestingView(wc: wc, now: now, heartRate: workout.heartRate,
@@ -1468,7 +1469,7 @@ private struct LogSetPage: View {
             now = new
         }
         .onAppear {
-            weight = toDisplay(wc.suggestedWeightKg)
+            weight = toDisplay(wc.suggestedWeightKg + SensorExtras.shared.nudgeKg(for: wc.exerciseId))
             reps = wc.suggestedReps
             crownProxy = crownTarget == .weight ? weight : Double(reps)
             detector.suspended = isResting || workout.isPaused
@@ -1487,7 +1488,7 @@ private struct LogSetPage: View {
         }
         .onChange(of: wc.snapshotRevision) { _, _ in
             // Phone moved to another exercise/set: show its weight and reps, not our old edit.
-            weight = toDisplay(wc.suggestedWeightKg)
+            weight = toDisplay(wc.suggestedWeightKg + SensorExtras.shared.nudgeKg(for: wc.exerciseId))
             reps = wc.suggestedReps
             crownProxy = crownTarget == .weight ? weight : Double(reps)
         }
@@ -1516,8 +1517,13 @@ private struct LogSetPage: View {
             reps = wc.suggestedReps
             if crownTarget == .reps { crownProxy = Double(reps) }
         }
+        .onChange(of: SensorExtras.shared.nudgeRevision) { _, _ in
+            // Z1: "+2,5 kq" / "−5%" accepted on the rest screen moves the next sets of this exercise.
+            weight = toDisplay(wc.suggestedWeightKg + SensorExtras.shared.nudgeKg(for: wc.exerciseId))
+            if crownTarget == .weight { crownProxy = weight }
+        }
         .onChange(of: wc.suggestedWeightKg) { _, v in
-            weight = toDisplay(v)
+            weight = toDisplay(v + SensorExtras.shared.nudgeKg(for: wc.exerciseId))
             if crownTarget == .weight { crownProxy = weight }
         }
         .onChange(of: wc.suggestedReps) { _, v in
@@ -1751,6 +1757,7 @@ private struct LogSetPage: View {
     private var logContent: some View {
         VStack(spacing: 3) {
             logHeader
+            SensorLogExtras()   // Z4 "lower slowly" cue + Z3 unlogged set
 
             Button { showExercisePicker = true } label: {
                 HStack(spacing: 4) {
@@ -1818,6 +1825,7 @@ private struct LogSetPage: View {
             }
 
             bigValueRow
+            if wc.isTimed { HoldTimerButton(seconds: $reps) }   // Z6 hold timer + shake meter
 
             // Side / load / superset hints and the "why this weight" line, one line each; tap to read in full.
             if hintLine != nil || whyLine != nil {
@@ -1915,6 +1923,8 @@ private struct LogSetPage: View {
                 if let features = detector.completedFeatures {
                     motionSamples.record(exerciseID: wc.exerciseId, features: features)
                 }
+                SensorExtras.shared.afterLog(exerciseId: wc.exerciseId, weightKg: actualWeightKg,
+                                             isTimed: wc.isTimed, result: detector.completedResult, effort: &effort)
                 wc.logSet(weightKg: actualWeightKg, reps: reps,
                           detected: (detector.completedResult?.confidence ?? 0) >= detector.trustThreshold ? detector.detectedReps : nil, hrRecovery: recovery, effort: effort)
                 detector.consume()
