@@ -14,6 +14,7 @@ struct TrainingBlockCard: View {
     var onRebuilt: () -> Void
 
     @Environment(\.modelContext) private var modelContext
+    @Environment(AppState.self) private var appState
     @State private var status: PeriodizationEngine.BlockStatus? = nil
     @State private var isRebuilding = false
 
@@ -85,6 +86,8 @@ struct TrainingBlockCard: View {
         profile.goalRaw = newGoal.rawValue
         TrainingCoachEngine.rebuildProgram(profile: profile, context: modelContext, priorityMuscle: profile.priorityMuscle)
         try? modelContext.save()
+        // Decision Y1 (Dec 24, my suggested A): the goal is one value; the roadmap and Profil read the same one.
+        if profile.id == ActiveProfile.id { appState.syncFromPersonProfile(profile) }
         isRebuilding = false
         reload()
         onRebuilt()
