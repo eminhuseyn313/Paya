@@ -59,6 +59,7 @@ struct PulseDashboardView: View {
     @State private var showKnowsYou = false
     @State private var brief = MorningBrief.shared
     @State private var weeklyStreak: Int = 0
+    @State private var streakFrozen = false   // backlog U4 A: a short week was saved this month
     @State var showEndOfDay = false
     @State var homeStress: AllostasisEngine.AllostasisReport? = nil
 
@@ -1223,6 +1224,7 @@ struct PulseDashboardView: View {
             let planned = max(1, viewModel.thisWeekPossibleSessions)
             let weeks = GymWeek.streak(completed, planned: planned)
             weeklyStreak = weeks
+            streakFrozen = GymWeek.freezeUsedThisMonth(completed, planned: planned)
         }
     }
 }
@@ -1293,6 +1295,10 @@ extension PulseDashboardView {
                 HStack(spacing: 4) {
                     Image(systemName: "flame.fill").foregroundColor(Pulse.energy)
                     Text(verbatim: "\(weeklyStreak)").monospacedDigit()
+                    if streakFrozen {
+                        Image(systemName: "snowflake").foregroundColor(Pulse.hydration)
+                            .accessibilityLabel(Text(verbatim: NCopy.t("protected this month", "bu ay qorundu")))
+                    }
                 }
                 .font(.pulse(size: 14, weight: .bold)).foregroundColor(Pulse.textPrimary)
                 .padding(.horizontal, 11).frame(minHeight: 32)

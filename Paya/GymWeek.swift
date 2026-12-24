@@ -36,6 +36,12 @@ enum GymWeek {
         WeekStreak.compute(dates: sessions.filter { isGym($0) }.map(\.date), planned: planned, calendar: calendar, now: now)
     }
 
+    /// Backlog U4 A: did this month's one saved short week keep the streak alive?
+    static func freezeUsedThisMonth(_ sessions: [TrainingSession], planned: Int, now: Date = .now) -> Bool {
+        let d = WeekStreak.detail(dates: sessions.filter { isGym($0) }.map(\.date), planned: planned, calendar: calendar, now: now)
+        return WeekStreak.usedThisMonth(d.frozen, calendar: calendar, now: now)
+    }
+
     static func dayCount(_ sessions: [TrainingSession], weekOf date: Date = .now) -> Int {
         let from = start(of: date)
         let to = calendar.date(byAdding: .day, value: 7, to: from) ?? .distantFuture
