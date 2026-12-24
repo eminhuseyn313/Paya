@@ -218,6 +218,7 @@ struct QuickSavedMealTemplatesCard: View {
             fiberG: template.fiberG
         )
         modelContext.insert(meal)
+        DoseAnchors.mealLogged(context: modelContext)   // backlog T5 A: meal doses remind now
         meal.nutritionLog = log
         log.recalculateTotals()
 

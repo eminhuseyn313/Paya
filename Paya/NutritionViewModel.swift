@@ -282,6 +282,7 @@ class NutritionViewModel {
             SupplementFoodLink.tick(supplementName, context: context)
         }
         context.insert(meal)
+        DoseAnchors.mealLogged(context: context)   // backlog T5 A: meal doses remind now
         meal.nutritionLog = log
         log.meals.append(meal)
         log.recalculateTotals()
