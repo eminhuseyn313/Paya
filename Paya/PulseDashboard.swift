@@ -279,7 +279,7 @@ struct PulseDashboardView: View {
                 // backlog wave 3 · 7A (Emin hasn't decided yet): flip HomeCalendarChoice.iconCalendar to go back.
                 if HomeCalendarChoice.iconCalendar { MonthIconCalendarView() } else { TrainingCalendarSheet() }
             }
-            .sheet(isPresented: $showWeekSheet) { WeekSheet() }
+            .sheet(isPresented: $showWeekSheet) { WeekSheet(onClose: { showWeekSheet = false }) }
             .sheet(isPresented: $showCheckup) { ProgramCheckupView() }
             .sheet(isPresented: $showWaterSheet) {
                 WaterQuickSheet()

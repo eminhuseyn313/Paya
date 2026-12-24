@@ -3,6 +3,8 @@ import SwiftData
 
 /// "Your week": one sheet that replaces the four weekly summaries.
 struct WeekSheet: View {
+    /// Set by Home so "Bağla" always closes the sheet, even if the environment dismiss is lost.
+    var onClose: (() -> Void)? = nil
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var appState
@@ -106,11 +108,14 @@ struct WeekSheet: View {
 
                     VStack(spacing: 0) {
                         PStatusRow(icon: "dumbbell.fill", tint: Pulse.energy,
-                                   title: Tr.f("%lld of %lld workouts", week.workouts, max(week.plannedWorkouts, week.workouts)),
+                                   title: Tr.f("%lld of %lld workouts", week.workouts, max(1, week.plannedWorkouts)),
                                    sub: week.plannedWorkouts > 0 ? Tr.f("Plan: %lld this week", week.plannedWorkouts) : Tr.t("This week"),
                                    action: { detail = .workouts })
                         Divider().overlay(Pulse.ink.opacity(0.06))
-                        PStatusRow(icon: "scalemass.fill", tint: Pulse.nutrition, title: tons(week.volumeKg), sub: volumeSub,
+                        // "0 kq" read as a failure; with no weighted sets say that plainly instead.
+                        PStatusRow(icon: "scalemass.fill", tint: Pulse.nutrition,
+                                   title: week.volumeKg > 0 ? tons(week.volumeKg) : NCopy.t("No weights logged", "Çəki qeyd olunmayıb"),
+                                   sub: week.volumeKg > 0 ? volumeSub : NCopy.t("This week", "Bu həftə"),
                                    action: { detail = .workouts })
                         Divider().overlay(Pulse.ink.opacity(0.06))
                         PStatusRow(icon: "fork.knife", tint: Pulse.nutrition,
@@ -153,7 +158,7 @@ struct WeekSheet: View {
                     Text(verbatim: Tr.t("Your week")).font(.pulse(size: 17, weight: .bold))
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(Tr.t("Close")) { dismiss() }.frame(minHeight: 44)
+                    Button(Tr.t("Close")) { if let onClose { onClose() } else { dismiss() } }.frame(minHeight: 44)
                 }
             }
             .sheet(item: $detail) { WeekDetailSheet(kind: $0) }
