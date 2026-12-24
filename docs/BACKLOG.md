@@ -1042,3 +1042,15 @@ Not needed (Emin): N2 range trend, N15 video bar path, N17 smart treadmill/bike,
 17. N20 AirPods pulse — Settings → Devices switch (off by default): with no Watch connected, a Paya workout also runs an iPhone workout session so AirPods Pro 3 / Powerbeats Pro 2 pulse shows in the live pill; that phone workout is discarded (no duplicate in Health).
 18. N21 Head position — in the AirPods count sheet (switch on): head 25°+ down for 0.6 s → "Başını qaldır" (voice, at most every 10 s).
 21. N24 Fitbit HRV — Settings → Devices → "Fitbit HRV": Google sign-in (PKCE) with your own Google Cloud iOS client ID; reads last night's RMSSD and shows it on its own (not mixed into readiness). Waits on Emin: Google Cloud project + Google Health API + iOS OAuth client + his account as test user; Google review only needed for other users. API path and scope URL could not be confirmed from Google's pages here.
+
+## Do-everything round (Dec 24 night, Emin: "Do: Yarımçıq 5 / Yoxdur 7 / Sənin seçimin 26 / Sənin addımın 10 / Dayandırılıb 4")
+All coded and pushed to the build branch, NOT compiled. Nothing removed.
+- S1–S12 (section S above) — all CODED: number sources on nutrients/steps/month; minerals on quick logs, plate, saved meals (USDA per 100 g, ~90 foods); AI card C on the daily coach card; card 8 body figure + card 10 as a 5 s video; workout coach review in Azerbaijani; Mənim yolum, Həyat tərzi planı, Trend jurnalı, Günün sonu + Daha çox to their mocks; pick the device per number; ask once after a setless strength workout; optional birth date + star sign card 440.
+- Earlier "not built" items: share card 443 floors climbed — CODED.
+- Stopped items brought back (his message reverses them):
+  1. Turkish and Russian — BACK: all 1,550 short texts (buttons, titles, labels) translated, about 3,050 lines added. Longer sentences (about 2,900) still show in English in TR/RU. Coach/notification texts are AZ/EN only.
+  2. Paywall — BACK (everyoneIsPro = false). CSV export of your own data stays free. Testers keep Pro through "6 Give Pro to Testers".
+  3. Second profile — BACK (Profiles list on Profil: add, switch, edit).
+  4. MoveKit — free CC BY 4.0 data on the exercise page (muscles, level, push/pull, one side); no paid video pack.
+- Sensor picks N1–N24 — done by the sensor session (section above).
+- His steps — one page: docs/HIS-STEPS.md (build, database, Pro for testers, AI server, Mənim şəklim, Facebook App ID, App Store products, wife's build, push key, Fitbit HRV, screenshots).
