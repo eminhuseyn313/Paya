@@ -339,6 +339,7 @@ struct PulseProgressView: View {
             ProgressC3Tile(title: Tr.t("Overall"), value: "\(viewModel.totalSessionCount)", icon: nil,
                            tint: Pulse.textPrimary) { c3Sheet = .totals }
         }
+        GoalPathCard(logs: viewModel.weightLogs) { c3Sheet = .body }   // backlog W2 B
         Group {
             MonthWrappedCard(sessions: viewModel.allSessions, filterCode: $typeFilter)
             TrainingWhenCard(sessions: typedSessions) { c3Sheet = .when }

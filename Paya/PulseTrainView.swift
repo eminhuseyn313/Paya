@@ -172,6 +172,9 @@ struct PulseTrainView: View {
                                     VolumeVsLastRow(vm: vm)
                                 }
 
+                                // Backlog W8 A: Apple Music mini player while training.
+                                if vm.isSessionActive { WorkoutMusicBar() }
+
                                 if !vm.isSessionActive {
                                     Picker("Workout section", selection: $section) {
                                         ForEach(TrainSection.allCases) { Text(Tr.t($0.rawValue)).tag($0) }
@@ -934,6 +937,48 @@ struct PulseTrainView: View {
                             TrainChip(text: Tr.t("Short · on"), icon: "bolt.fill", tint: Pulse.aiText, on: true) {
                                 vm.buildExerciseStates(context: modelContext)
                             }
+                        }
+                        // Backlog W1 A: "Vaxtım azdır" — fit today's plan into 20 / 30 / 45 minutes.
+                        Menu {
+                            ForEach([20, 30, 45], id: \.self) { m in
+                                Button(NCopy.f("%lld min", "%lld dəq", m)) { vm.applyTimeBudget(m, context: modelContext) }
+                            }
+                            if vm.timeBudgetMinutes != nil {
+                                Button(NCopy.t("Full plan", "Tam plan")) { vm.applyTimeBudget(nil, context: modelContext) }
+                            }
+                        } label: {
+                            let on = vm.timeBudgetMinutes != nil
+                            HStack(spacing: 5) {
+                                Image(systemName: "timer").font(.pulse(size: 12, weight: .bold))
+                                Text(verbatim: on ? NCopy.f("%lld min", "%lld dəq", vm.timeBudgetMinutes ?? 0)
+                                                  : NCopy.t("Short on time", "Vaxtım azdır"))
+                                    .font(.pulse(size: 13, weight: .semibold)).lineLimit(1)
+                            }
+                            .foregroundColor(on ? Pulse.onFill : Pulse.aiText)
+                            .padding(.horizontal, 12).frame(minHeight: 32)
+                            .background(Capsule().fill(on ? Pulse.aiText : Pulse.aiText.opacity(0.14)))
+                            .frame(minHeight: 44)
+                        }
+                        // Backlog W5 A: "Səfərdəyəm" — dumbbell / bodyweight plan for a few days.
+                        Menu {
+                            ForEach([3, 5, 7], id: \.self) { d in
+                                Button(NCopy.f("%lld days", "%lld gün", d)) { vm.setTravelMode(days: d, context: modelContext) }
+                            }
+                            if TravelMode.isActive {
+                                Button(NCopy.t("I'm back", "Qayıtdım"), role: .destructive) { vm.setTravelMode(days: nil, context: modelContext) }
+                            }
+                        } label: {
+                            let on = TravelMode.isActive
+                            HStack(spacing: 5) {
+                                Image(systemName: "airplane").font(.pulse(size: 12, weight: .bold))
+                                Text(verbatim: on ? NCopy.f("Travel · %lld d", "Səfər · %lld gün", TravelMode.daysLeft)
+                                                  : NCopy.t("Travelling", "Səfərdəyəm"))
+                                    .font(.pulse(size: 13, weight: .semibold)).lineLimit(1)
+                            }
+                            .foregroundColor(on ? Pulse.onFill : Pulse.hydration)
+                            .padding(.horizontal, 12).frame(minHeight: 32)
+                            .background(Capsule().fill(on ? Pulse.hydration : Pulse.hydration.opacity(0.14)))
+                            .frame(minHeight: 44)
                         }
                         if !exercises.isEmpty {
                             TrainChip(text: showFinishClock
