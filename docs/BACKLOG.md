@@ -1,5 +1,8 @@
 # Paya backlog — every request, with status
 
+> **Single source of truth from Dec 24: the master list https://claude.ai/artifact/GHgYDkL3kHAAu1C7vnavsj (copy: /mnt/project-files/paya-backlog/MASTER-BACKLOG.html). This file keeps the history.**
+
+
 Rule: nothing leaves this list unless it is built. Status: DONE (built, needs your device test) / IN PROGRESS.
 
 ## Watch
