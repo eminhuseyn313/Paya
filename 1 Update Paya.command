@@ -11,6 +11,8 @@ NEWB=$(git rev-list --count HEAD)
 if [ "$NEWB" -gt "$CUR" ]; then
   sed -i '' -E "s/CURRENT_PROJECT_VERSION = [0-9]+;/CURRENT_PROJECT_VERSION = $NEWB;/" Paya.xcodeproj/project.pbxproj
 fi
+# Warns if a Swift table has the same key twice (it builds fine, then crashes the app on open).
+python3 scripts/check_duplicate_keys.py || echo "⚠️  Send this message to Claude before you build."
 echo ""
 echo "✅ Up to date: $(git log -1 --oneline)"
 echo "✅ Build number: $(grep -m1 -o 'CURRENT_PROJECT_VERSION = [0-9]*' Paya.xcodeproj/project.pbxproj | grep -o '[0-9]*$')"
