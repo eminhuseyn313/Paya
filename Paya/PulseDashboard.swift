@@ -461,7 +461,8 @@ struct PulseDashboardView: View {
             RingDetailSheet(title: Tr.t("Steps"), icon: "figure.walk", tint: Pulse.positive,
                             value: steps > 0 ? "\(Int(steps))" : "—", unit: Tr.t("steps"), progress: steps / 10000,
                             line: Tr.t("A daily goal of 10 000 steps keeps recovery easy."),
-                            actionTitle: Tr.t("Open Health"), action: { selectedTab = 3 })
+                            actionTitle: Tr.t("Open Health"), action: { selectedTab = 3 },
+                            source: stepsSourceLine)
         }
     }
 
@@ -1427,4 +1428,16 @@ extension PulseDashboardView {
 /// calendar is a tap away from its toolbar); false = the previous calendar straight away.
 enum HomeCalendarChoice {
     static let iconCalendar = true
+}
+
+
+// Backlog S1 (Dec 24 sweep): the steps number says where it comes from.
+extension PulseDashboardView {
+    var stepsSourceLine: String {
+        guard let o = BiometricStore.shared.signalOrigins[.steps] else {
+            return NCopy.t("Source: Apple Health", "Mənbə: Apple Health")
+        }
+        let f = DateFormatter(); f.dateFormat = "HH:mm"
+        return NCopy.f("Source: %@ · updated %@", "Mənbə: %@ · yeniləndi %@", o.source.displayName, f.string(from: o.lastDate))
+    }
 }
