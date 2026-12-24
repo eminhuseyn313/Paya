@@ -1,0 +1,33 @@
+<!doctype html><html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Paya · Zal yoldaşı dəvəti</title><style>
+:root{color-scheme:light dark;--bg:#F4F5F8;--card:#fff;--fg:#10131B;--mut:#5B6170;--ac:#FF7A45}
+@media(prefers-color-scheme:dark){:root{--bg:#0A0E1A;--card:#151922;--fg:#F4F5F7;--mut:#A3AAB7}}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;display:flex;min-height:100dvh;align-items:center;justify-content:center}
+main{max-width:380px;width:100%;padding:24px}
+.card{background:var(--card);border-radius:24px;padding:28px 22px;text-align:center}
+h1{font-size:24px;margin:0 0 6px}p{margin:0;color:var(--mut);font-size:15px}
+a.btn{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:22px;border-radius:16px;background:var(--ac);color:#fff;font-weight:650;text-decoration:none}
+.code{margin-top:18px;font:600 22px/1 ui-monospace,Menlo,monospace;letter-spacing:4px}
+.small{margin-top:14px;font-size:13px}
+.bad{display:none}
+</style></head><body><main><div class="card">
+<div id="ok">
+<h1>Paya-da 30 gün yarış</h1>
+<p>Dəvəti qəbul etmək üçün Paya-nı aç.</p>
+<a class="btn" id="open" href="#">Paya-da aç</a>
+<div class="code" id="code" aria-label="Dəvət kodu"></div>
+<p class="small">Paya telefonunda yoxdursa, əvvəl onu yüklə, sonra bu linkə yenidən toxun.</p>
+</div>
+<div id="bad" class="bad"><h1>Link tam deyil</h1><p>Dəvət edən adamdan linki yenidən göndərməsini istə.</p></div>
+</div></main>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search), c=q.get('c')||'', k=(q.get('k')||'').toUpperCase();
+  // Only a crew id and a 6-character code; anything else is not built into the app link.
+  var okC=/^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$/.test(c), okK=/^[A-Z0-9]{6}$/.test(k);
+  if(!okC||!okK){document.getElementById('ok').style.display='none';document.getElementById('bad').style.display='block';return}
+  var app='paya://crew/join?c='+encodeURIComponent(c)+'&k='+encodeURIComponent(k);
+  document.getElementById('open').href=app;
+  document.getElementById('code').textContent=k;
+  setTimeout(function(){location.href=app},400);
+})();
+</script></body></html>
