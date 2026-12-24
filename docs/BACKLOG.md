@@ -863,3 +863,18 @@ Not compiled here. Branch claude/project-thread-bfpb42 only, off the build branc
 - 4A Add food tiles — DONE: 3 even tiles per row, name on 2 lines (never shrunk below 13 pt), one line under it: the cooking note if there is one, else protein per 100 g. The three AI buttons (Təsvir et / Foto / Resept) moved into a bar pinned under the title, so the list scrolls under them and nothing overlaps.
 - Nothing removed, hidden or merged.
 - Turkish and Russian translation: dropped by Emin (Dec 23, "No need turkish and russian"). Strings already translated stay.
+
+## Backlog H: 3D exercises (Dec 24, Emin's picks 1A 2A 3B 4A 5A 6A)
+Not compiled here (no Swift compiler). Branch claude/project-thread-bfpb42 only, off the build branch until Emin says so.
+- Source: github.com/cihataykas/talktofit-3d-exercises, MIT (copyright Mustafa Cihat Aykaş), commit 80680b7. The TalktoFit name and logo are not shown anywhere.
+- Package check (done before coding): the Swift player has everything the picks need: drag/pinch/turn, good form vs each mistake (camera moves to that body part), tap or pick one muscle to light it. iOS 18, same as Paya.
+- Name check: 64 of Paya's 68 program exercise names (warm-ups included) map to a 3D clip, and 128 of 134 swap exercises. No clip for: band pull-aparts, elbow circles, wrist circles, overhead reach & hold (they keep photos). Library exercises (873) are matched by name at run time; the ones that don't match keep photos.
+- How it is added: a local Swift package in the repo, LocalPackages/Paya3D (the player code copied, two types renamed so they don't clash with Paya's own "Exercise"), linked to the Paya app target in project.pbxproj. Nothing is downloaded at build time.
+- 4A Program exercises inside the app — DONE: 58 program moves (male model) ship in the app, about 30 MB. Everything else, and the female model (profile sex = female), downloads on first open from GitHub (pinned commit) and stays in the phone's cache.
+- 1A 3D on top of the exercise page — DONE: program exercise page (ExerciseInfoSheet) and library page (ExerciseDetailView). Switch "3D | Şəkillər" on top; the photo cross-fade / carousel is one tap away, nothing removed. No match or download failed: photos as before.
+- 6A Muscle highlight — DONE: chips under the 3D model, one per worked muscle (dot strength = how hard it works). Tap a chip: only that muscle lights; tap again: all. Tapping the body itself also works.
+- 3B Right and wrong form side by side — DONE: "Düzgün və səhv forma" on both exercise pages: a chip per mistake (Boyun, Bel, Dirsəklər …), two players under it, green "Düzgün" left, red "Səhv" right.
+- 2A Small loop in the set card — DONE: the current set's card shows a 48 pt looping 3D at the left of "Aim 8–10 reps". Tap opens a big 3D sheet (with muscle chips and the right/wrong pair). Shown only when the clip is already on the phone, so a workout never waits on a download.
+- 5A License notice — DONE: Settings → About → Lisenziyalar, full MIT text word for word.
+- Not checked: build, how the 3D looks in light and dark mode, speed with 3 players on one page, download on a slow network. Privacy policy does not mention the GitHub download yet (it sends only the phone's IP to GitHub, no user data): proposal to add one line.
+- Nothing removed, hidden or merged.

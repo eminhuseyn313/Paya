@@ -1088,6 +1088,7 @@ struct AboutSettingsPage: View {
     @State private var showPrivacy = false
     @State private var showTerms = false
     @State private var showCredits = false
+    @State private var showLicenses = false
 
     private var version: String {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
@@ -1106,6 +1107,9 @@ struct AboutSettingsPage: View {
                 STile(icon: "hand.raised.fill", tint: Pulse.positive, title: Tr.t("Privacy Policy")) { showPrivacy = true }
                 STile(icon: "doc.plaintext", tint: Pulse.textSecondary, title: Tr.t("Terms of Service")) { showTerms = true }
                 STile(icon: "photo.on.rectangle", tint: Pulse.ai, title: Tr.t("Photo credits")) { showCredits = true }
+                // Backlog H 5A: MIT notice for the 3D exercises.
+                STile(icon: "doc.text.magnifyingglass", tint: Pulse.textSecondary,
+                      title: DeepL10n.t("Licenses", az: "Lisenziyalar", tr: "Lisanslar", ru: "Лицензии")) { showLicenses = true }
             }
             SGroup(label: Tr.t("Developer")) {
                 SCard { PersonaSwitchSection() }
@@ -1119,5 +1123,6 @@ struct AboutSettingsPage: View {
         .sheet(isPresented: $showPrivacy) { PrivacyPolicyView() }
         .sheet(isPresented: $showTerms) { TermsOfServiceView() }
         .sheet(isPresented: $showCredits) { PhotoCreditsView() }
+        .sheet(isPresented: $showLicenses) { LicensesView() }
     }
 }

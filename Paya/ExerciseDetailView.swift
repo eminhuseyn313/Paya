@@ -38,12 +38,14 @@ struct ExerciseDetailView: View {
                     // Hərəkət A: YOUR numbers first (best set, last time, gain), then the how-to below.
                     myNumbersHero
 
-                    // Image carousel
-                    ExerciseImageCarousel(
-                        urls: exercise.imageURLs,
-                        currentIndex: $currentImageIndex,
-                        localAssetName: exercise.localIllustrationAssetName
-                    )
+                    // Backlog H 1A + 6A: 3D on top (muscle chips light the model), photos one tap away.
+                    Exercise3DHero(name: exercise.name) {
+                        ExerciseImageCarousel(
+                            urls: exercise.imageURLs,
+                            currentIndex: $currentImageIndex,
+                            localAssetName: exercise.localIllustrationAssetName
+                        )
+                    }
 
                     if let credit = exercise.photoCredit {
                         Link(destination: credit.sourcePageURL) {
@@ -93,6 +95,9 @@ struct ExerciseDetailView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
+
+                    // Backlog H 3B: the right form and one mistake, side by side.
+                    Exercise3DFormCompare(name: exercise.name)
 
                     // Muscles
                     VStack(alignment: .leading, spacing: 10) {

@@ -29,22 +29,24 @@ struct ExerciseInfoSheet: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: Pulse.homeGap) {
 
-                    // Hero demo area
+                    // Hero demo area. Backlog H 1A: 3D on top, photos one tap away.
                     VStack(alignment: .leading, spacing: 10) {
-                        ExerciseDemoView(
-                            exerciseName: exercise.name,
-                            urlString: exercise.gifURL,
-                            muscleGroup: exercise.muscleGroup,
-                            sessionColor: sessionColor,
-                            height: 200
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.md))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: Pulse.Radius.md)
-                                .stroke(sessionColor.opacity(0.15), lineWidth: 1)
-                        )
-                        .shadow(color: sessionColor.opacity(0.1), radius: 20, y: 8)
-                        .padding(.horizontal)
+                        Exercise3DHero(name: exercise.name) {
+                            ExerciseDemoView(
+                                exerciseName: exercise.name,
+                                urlString: exercise.gifURL,
+                                muscleGroup: exercise.muscleGroup,
+                                sessionColor: sessionColor,
+                                height: 200
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.md))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: Pulse.Radius.md)
+                                    .stroke(sessionColor.opacity(0.15), lineWidth: 1)
+                            )
+                            .shadow(color: sessionColor.opacity(0.1), radius: 20, y: 8)
+                            .padding(.horizontal)
+                        }
                     }
                     .opacity(hasAppeared ? 1 : 0)
                     .scaleEffect(hasAppeared ? 1 : 0.95)
@@ -85,6 +87,9 @@ struct ExerciseInfoSheet: View {
                         }
                         .payaCard(padding: 12)
                     }
+
+                    // Backlog H 3B: the right form and one mistake, side by side.
+                    Exercise3DFormCompare(name: exercise.name)
 
                     // Muscles worked — reuses the same anatomy figure
                     // (BodyFigureView) already built for the Progress tab's
@@ -2124,6 +2129,8 @@ struct LiveSetView: View {
     private var hero: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
+                // Backlog H 2A: small looping 3D of the move; tap to make it big.
+                Exercise3DMini(name: exercise.name, size: 48)
                 Text(verbatim: Tr.f(exercise.measurement == .timed ? "Aim %@ s" : "Aim %@ reps", exercise.repRange.display))
                     .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)

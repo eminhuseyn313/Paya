@@ -15,6 +15,7 @@
 		444A7C437521C5DF65843F96 /* PayaWatchComplications.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2C251D6C1B53BAA5497F8FC0 /* PayaWatchComplications.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		4804240386E35853036C5021 /* PayaWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C660FF3256AC8849048203FD /* PayaWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		86B3F7BF396DEF47F3D6D56F /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E3BF4EE8D88EDA6F132AEF9D /* Foundation.framework */; };
+		AD3D0A032FFF3D0000000001 /* Paya3D in Frameworks */ = {isa = PBXBuildFile; productRef = AD3D0A022FFF3D0000000001 /* Paya3D */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -169,6 +170,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AD3D0A032FFF3D0000000001 /* Paya3D in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -309,6 +311,9 @@
 				3A0DF4D82FCF6AE600B8591D /* Paya */,
 			);
 			name = Paya;
+			packageProductDependencies = (
+				AD3D0A022FFF3D0000000001 /* Paya3D */,
+			);
 			productName = Paya;
 			productReference = 3A0DF4D62FCF6AE600B8591D /* Paya.app */;
 			productType = "com.apple.product-type.application";
@@ -385,6 +390,9 @@
 			);
 			mainGroup = 3A0DF4CD2FCF6AE600B8591D;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				AD3D0A012FFF3D0000000001 /* XCLocalSwiftPackageReference "LocalPackages/Paya3D" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 3A0DF4D72FCF6AE600B8591D /* Products */;
 			projectDirPath = "";
@@ -916,6 +924,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		AD3D0A012FFF3D0000000001 /* XCLocalSwiftPackageReference "LocalPackages/Paya3D" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = LocalPackages/Paya3D;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AD3D0A022FFF3D0000000001 /* Paya3D */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Paya3D;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 3A0DF4CE2FCF6AE600B8591D /* Project object */;
 }
