@@ -1,0 +1,133 @@
+import SwiftUI
+import SwiftData
+
+// MARK: - Hidden cards brought back (Emin, Dec 24: "Lets do all of them … everything")
+// 21 cards were still in the code but no screen showed them after earlier redesigns.
+// The 9 I suggested sit on their screen; the 12 that repeat an existing card sit inside a
+// "More cards" fold-out on the same screen, closed by default. Nothing was removed.
+
+/// Closed-by-default fold-out that holds the cards which repeat something already on the screen.
+struct MoreCardsFold<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+    @State private var open = false
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Button { withAnimation(Pulse.Motion.standard) { open.toggle() }; Haptics.select() } label: {
+                HStack {
+                    Text(verbatim: NCopy.t("More cards", "Daha çox kart"))
+                        .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    Spacer()
+                    Image(systemName: open ? "chevron.up" : "chevron.down")
+                        .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
+                }
+                .padding(.horizontal, 16).frame(minHeight: 48)
+                .background(RoundedRectangle(cornerRadius: 18).fill(Pulse.surfaceFallback))
+            }
+            .buttonStyle(.plain)
+            if open { content() }
+        }
+    }
+}
+
+/// Home: recent achievements, rest-day ideas, the fresh morning brief; fold-out with the repeats.
+struct HomeReturnedCards: View {
+    @Environment(AppState.self) private var appState
+    @Environment(\.modelContext) private var modelContext
+    @State private var showBrief = false
+
+    var body: some View {
+        VStack(spacing: Pulse.homeGap) {
+            MorningBriefHeroCard(onOpen: { showBrief = true })
+            MilestoneCelebrationCard()
+            if !appState.isTrainingDay { RestDayCard(readinessScore: appState.todayState.score) }
+            MoreCardsFold {
+                MomentumCard()
+                ReadyToTrainCard(readinessScore: appState.todayState.score, freshMuscles: [], sorenessLevel: nil)
+                OfflineCoachCard()
+                QuickHydrationCard(modelContext: modelContext)
+            }
+        }
+        .sheet(isPresented: $showBrief) { MorningBriefView() }
+    }
+}
+
+/// Məşq, before a workout: warm-up and weekly volume check; fold-out with the repeats.
+struct TrainReturnedCards: View {
+    @Environment(\.modelContext) private var modelContext
+    @State private var last: TrainingSession?
+
+    var body: some View {
+        VStack(spacing: 12) {
+            DynamicWarmUpCard()
+            VolumeAlertCard()
+            MoreCardsFold {
+                PreSessionMoodCheck(onComplete: {})
+                WeeklyPlanCard()
+                if let last { LastSessionCard(session: last) }
+            }
+        }
+        .task {
+            let pid = ActiveProfile.id
+            var fd = FetchDescriptor<TrainingSession>(predicate: #Predicate { $0.isCompleted && $0.profileId == pid },
+                                                      sortBy: [SortDescriptor(\.date, order: .reverse)])
+            fd.fetchLimit = 1
+            last = (try? modelContext.fetch(fd))?.first
+        }
+    }
+}
+
+/// İrəliləyiş: build your own correlation; fold-out with weekly review, consistency and weekly numbers.
+struct ProgressReturnedCards: View {
+    @Environment(\.modelContext) private var modelContext
+    @State private var showBuilder = false
+    @State private var showReview = false
+    @State private var week = DayTotals.Week()
+    @State private var streak = 0
+
+    var body: some View {
+        VStack(spacing: 12) {
+            CorrelationBuilderCard(onOpen: { showBuilder = true })
+            MoreCardsFold {
+                WeeklyReviewCard(onTap: { showReview = true })
+                TrainingConsistencyBanner()
+                WeeklyStatsCard(thisWeekSessions: week.workouts, plannedSessions: week.plannedWorkouts,
+                                weekStreak: streak, thisWeekVolume: week.volumeKg)
+            }
+        }
+        .sheet(isPresented: $showBuilder) { CorrelationBuilderView() }
+        .sheet(isPresented: $showReview) { WeeklyReviewView() }
+        .task {
+            week = DayTotals.week(context: modelContext, proteinTarget: 0, plannedPerWeek: 3)
+            let pid = ActiveProfile.id
+            let done = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
+                predicate: #Predicate { $0.isCompleted && $0.profileId == pid }))) ?? []
+            streak = WeekStreak.detail(dates: done.filter { GymWeek.isGym($0) }.map(\.date),
+                                       planned: max(1, week.plannedWorkouts)).weeks
+        }
+    }
+}
+
+/// Sağlamlıq: habits vs recovery and sleep stages; fold-out with strain and the health story.
+struct HealthReturnedCards: View {
+    @Environment(AppState.self) private var appState
+    @Environment(\.modelContext) private var modelContext
+    @State private var narrative: DailyNarrativeEngine.Narrative?
+    @State private var loading = true
+
+    var body: some View {
+        VStack(spacing: Pulse.homeGap) {
+            BehaviorRecoveryCard()
+            SleepStagesCard()
+            MoreCardsFold {
+                StrainCard(readiness: appState.todayState.score)
+                NarrativeCard(narrative: narrative, isLoading: loading)
+            }
+        }
+        .task {
+            narrative = await DailyNarrativeEngine.build(context: modelContext, sexRaw: appState.profile.sexRaw,
+                                                         flareAssessment: nil, wellnessInsights: [])
+            loading = false
+        }
+    }
+}
