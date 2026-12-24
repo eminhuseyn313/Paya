@@ -288,8 +288,10 @@ final class CrewService {
     }
 
     /// The text and link shared with a friend.
+    /// T3 (Dec 24): an https link, so WhatsApp and Messages make it tappable. The page
+    /// (docs/join.html on Paya's website) opens paya://crew/join with the same c and k.
     func inviteLink(crewId: UUID, code: String) -> URL {
-        URL(string: "paya://crew/join?c=\(crewId.uuidString)&k=\(code)")!
+        URL(string: "\(CrewInviteInbox.webBase)?c=\(crewId.uuidString)&k=\(code)")!
     }
 
     func join(crewId: UUID, code: String, myName: String, context: ModelContext) async throws {
@@ -423,8 +425,13 @@ final class CrewService {
 /// paya://crew/join?c=<crew id>&k=<code> → kept until the Home card shows the join sheet.
 enum CrewInviteInbox {
     static let key = "crew_pending_invite"
+    /// The web page an invite link points to (T3). Also accepted here, for when it
+    /// opens Paya directly (a universal link, once Paya's site is set up for one).
+    static let webBase = "https://eminhuseyn313.github.io/Paya/join.html"
     static func receive(_ url: URL) -> Bool {
-        guard url.scheme == "paya", url.host == "crew",
+        let isApp = url.scheme == "paya" && url.host == "crew"
+        let isWeb = url.scheme == "https" && url.host == "eminhuseyn313.github.io" && url.path == "/Paya/join.html"
+        guard isApp || isWeb,
               let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
               let c = items.first(where: { $0.name == "c" })?.value, UUID(uuidString: c) != nil,
               let k = items.first(where: { $0.name == "k" })?.value, k.count == 6 else { return false }

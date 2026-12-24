@@ -601,6 +601,7 @@ struct CrewInviteContent: View {
                     .background(Color.white, in: RoundedRectangle(cornerRadius: 16))
                     .accessibilityLabel(BW.t("Invite QR code"))
             }
+            // T3: the link is https now, so chat apps make it tappable; it opens Paya through Paya's site.
             ShareLink(item: link, message: Text(BW.t("Race me on Paya for 30 days:"))) {
                 Text(BW.t("Share the link")).font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.onFill)
                     .frame(maxWidth: .infinity, minHeight: 50)
