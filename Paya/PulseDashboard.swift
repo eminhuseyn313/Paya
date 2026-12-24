@@ -1289,8 +1289,13 @@ extension PulseDashboardView {
                     }
                     .frame(width: 40, height: 40)
                     .noopLearningRing([.hrv, .restingHR, .sleepHours], size: 40, toggleOnTap: false)   // Noop D1
-                    Text(verbatim: appState.todayState.scoreWord)
-                        .font(.pulse(size: 15, weight: .bold)).foregroundColor(tint).lineLimit(1)
+                    // Backlog BF (Dec 24): the ring's number is named, so "46" isn't a mystery.
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: NCopy.t("Readiness", "Hazırlıq"))
+                            .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                        Text(verbatim: appState.todayState.scoreWord)
+                            .font(.pulse(size: 15, weight: .bold)).foregroundColor(tint).lineLimit(1)
+                    }
                 }
                 .frame(minHeight: 44)
             }

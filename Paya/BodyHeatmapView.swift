@@ -123,6 +123,8 @@ enum BodyArt {
     case own
 
     static let ownSize = CGSize(width: 564, height: 1008)
+    nonisolated static let ownSizeW: CGFloat = 564
+    nonisolated static let ownSizeH: CGFloat = 1008
 
     /// The active profile has its own front and back picture. Read through the observable store,
     /// so a view that asks redraws when the picture is saved or deleted.
@@ -357,6 +359,15 @@ struct BodyFigureView: View {
         let fibres: Path?
         let soft: Bool
 
+        fileprivate init(region: BodyRegion, path: Path, fibres: Path?, soft: Bool) {
+            self.region = region; self.path = path; self.fibres = fibres; self.soft = soft
+        }
+
+        /// The same shape moved by `t` (Z1 A body fit).
+        func applying(_ t: CGAffineTransform) -> OwnPart {
+            t.isIdentity ? self : OwnPart(region: region, path: path.applying(t), fibres: fibres?.applying(t), soft: soft)
+        }
+
         init(_ region: BodyRegion, _ pts: [CGPoint], fibre: Double?, soft: Bool) {
             self.region = region
             self.soft = soft
@@ -435,10 +446,20 @@ struct BodyFigureView: View {
 
     /// The muscle shapes for this side. The neck has no anatomical shape yet, so it keeps the app's own, drawn soft.
     private var ownShapes: [OwnPart] {
+        let base: [OwnPart]
         if isFront {
-            return Self.ownFront + [OwnPart(region: .neck, path: fitted(neckFront, to: CGRect(x: 258, y: 198, width: 48, height: 24)), soft: true)]
+            base = Self.ownFront + [OwnPart(region: .neck, path: fitted(neckFront, to: CGRect(x: 258, y: 198, width: 48, height: 24)), soft: true)]
+        } else {
+            base = Self.ownBack + [OwnPart(region: .neck, path: fitted(neckBack, to: CGRect(x: 260, y: 194, width: 44, height: 20)), soft: true)]
         }
-        return Self.ownBack + [OwnPart(region: .neck, path: fitted(neckBack, to: CGRect(x: 260, y: 194, width: 44, height: 20)), soft: true)]
+        // Backlog Z1 A: fit each shape to this person's joints. The wizard's preview (ownImage) has no
+        // joints yet, so it keeps the drawn shapes; the saved picture gets fitted.
+        guard ownImage == nil, BodyFit.shared.joints(front: isFront) != nil else { return base }
+        return base.map { part in
+            let b = part.path.cgPath.boundingBoxOfPath
+            let t = BodyFit.shared.transform(region: part.region, center: CGPoint(x: b.midX, y: b.midY), front: isFront)
+            return part.applying(t)
+        }
     }
 
     /// Same idea as `hitRegion`, on the own render. Small regions are checked first.
