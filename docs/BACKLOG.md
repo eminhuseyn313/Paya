@@ -1023,3 +1023,22 @@ Research and mocks: project files paya-sensors/ (RESEARCH.md, mocks page claude.
 7. Workout time split — option A (timeline). SessionDensityCard in session detail under the verdict: work / rest / idle bar + minutes + longest idle gap ("12 dəq boş · Bench sonrası"). Work time is estimated (~3 s a rep), marked "təxmini". Needs 4 sets with times.
 8. Run form — option A (after the run). RunFormCard on a run's detail: stride, ground contact, bounce, power vs your last 60 days. New Health read permissions; iOS asks again once.
 9. Fitbit / Pixel Watch — option A (guided sync). FitbitSyncGuideCard in Connect wearable: 3 steps in Google Health → Apple Health. Readiness already works without heart variability (uses resting pulse + sleep). Option B (direct Google Health connection) not built: needs Google's privacy review.
+
+## Sensor map picks N1–N24 (Dec 24, Emin's 21 picks in his order; sensor map claude.ai/artifact/24rL6Biau25MNmzu9ZkUJm)
+Not needed (Emin): N2 range trend, N15 video bar path, N17 smart treadmill/bike, N25 Polar strap HRV, N26 bike power/swim. All below coded, NOT compiled. Nothing removed.
+1. N1 Log by itself — Watch Controls tile "Özü yazsın" (off by default). A confident set still unlogged 3 s after it ends is logged with the Watch's count; "Özü yazıldı" shows; the phone starts rest as usual. Log Set button stays.
+2. N3 Max from speed — VelocityMaxCard under hidden progress: speed vs weight line (3+ weights, 45 days) down to your own slowest last-rep speed from near-failure sets. "~ kq · təxmini, adətən bir az yüksək".
+3. N4 When to stop — rest screen: same weight later in the workout 25%+ slower than the first set → "−27% · Bu hərəkəti bitirə bilərsən" (tap hides).
+4. N5 Rower / ski-erg strokes, 5. N6 jump rope, 13. N14 stair machine — new Watch page "Sayğac": pick machine, Start; counts from the wrist (stairs: Watch pedometer steps ÷ 16 = floors, since a stepper doesn't move you up), shows time, per-minute, pulse; saves a workout with the count to Apple Health.
+6. N7 Pulse drift — run / walk / ride detail: speed-per-beat first half vs second half; under 5% "Sabit".
+7. N8 Stand-up test — new Watch page: 1 min sitting, 1 min standing, pulse rise vs your usual (needs 3 days); 8+ higher → "yüngül saxla".
+8. N9 walking pulse, 9. N10 night breathing disturbances, 19. N22 music volume, 20. N23 fat and lean mass — SensorTrendsCard on İrəliləyiş → Insights (rows show only when Apple Health has the data). New Health read permissions.
+10. N11 Double tap — pinch twice presses Log Set (and Start on the new Watch pages). Series 9 / Ultra 2+, watchOS 11.
+11. N12 Effort to Apple Fitness — when the app opens, each finished Paya workout of the last 3 days gets its effort (your reflection, else average set effort) attached to the Watch's workout in Apple Health. New Health write permission.
+12. N13 Cardio plan to Apple Watch — Settings → Devices: 3 interval plans (treadmill, bike, rower) sent to the Watch Workout app (WorkoutKit preview).
+14. N16 NFC stickers — exercise "…" → "NFC stiker yaz"; tapping the sticker with the iPhone opens a sheet with that exercise and its saved machine settings. Added the NFC entitlement + usage text: if Xcode signing complains, tick "Near Field Communication Tag Reading" in Signing & Capabilities.
+15. N18 Phone on the thigh — "AirPods ilə say" sheet now has "AirPods | Telefon budda"; thigh angle counts squats/lunges.
+16. N19 Body scan — Body page row "Çiyin-bud skanı": camera body tracking, shoulder and hip width (approx. cm) and their ratio, saved over time. No picture kept.
+17. N20 AirPods pulse — Settings → Devices switch (off by default): with no Watch connected, a Paya workout also runs an iPhone workout session so AirPods Pro 3 / Powerbeats Pro 2 pulse shows in the live pill; that phone workout is discarded (no duplicate in Health).
+18. N21 Head position — in the AirPods count sheet (switch on): head 25°+ down for 0.6 s → "Başını qaldır" (voice, at most every 10 s).
+21. N24 Fitbit HRV — Settings → Devices → "Fitbit HRV": Google sign-in (PKCE) with your own Google Cloud iOS client ID; reads last night's RMSSD and shows it on its own (not mixed into readiness). Waits on Emin: Google Cloud project + Google Health API + iOS OAuth client + his account as test user; Google review only needed for other users. API path and scope URL could not be confirmed from Google's pages here.
