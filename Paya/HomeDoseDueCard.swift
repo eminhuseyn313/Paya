@@ -35,8 +35,12 @@ struct HomeDoseDueCard: View {
             reload()
             if await DoseAnchors.refresh() { DoseReminders.syncAll(context: modelContext) }
             reload()
+            // One quiet check a minute (a Timer made inside body restarted on every redraw).
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
+                reload()
+            }
         }
-        .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in reload() }
         .onReceive(NotificationCenter.default.publisher(for: .payaDoseTakenFromActivity)) { _ in reload() }
     }
 

@@ -34,12 +34,25 @@ final class Exercise3DStore {
         }
     }
 
-    /// The model matches the profile's sex.
+    /// The model matches the profile's sex. Read once and kept (Dec 24 slowness fix: this used to
+    /// decode the whole saved profile on every screen redraw, many times a second in a workout).
+    @ObservationIgnored private var cachedSex: ExerciseSex?
     var sex: ExerciseSex {
-        guard let data = UserDefaults.standard.data(forKey: "userProfile"),
-              let p = try? JSONDecoder().decode(UserProfile.self, from: data) else { return .male }
-        return p.sexRaw.lowercased() == "female" ? .female : .male
+        if let cachedSex { return cachedSex }
+        let v: ExerciseSex
+        if let data = UserDefaults.standard.data(forKey: "userProfile"),
+           let p = try? JSONDecoder().decode(UserProfile.self, from: data) {
+            v = p.sexRaw.lowercased() == "female" ? .female : .male
+        } else { v = .male }
+        cachedSex = v
+        return v
     }
+    /// Call when the profile's sex changes.
+    func profileChanged() { cachedSex = nil; readyCache = [:]; revision += 1 }
+
+    /// "Is this clip on disk?" answers, kept until a download finishes. Checking means opening and
+    /// parsing the clip file, which was happening on every redraw (Dec 24 slowness fix).
+    @ObservationIgnored private var readyCache: [String: Bool] = [:]
 
     private func loadCatalog() {
         guard !loaded else { return }
@@ -68,7 +81,11 @@ final class Exercise3DStore {
     func isReady(_ e: Exercise3D) -> Bool {
         _ = revision
         guard let library else { return false }
-        return library.missingFiles(for: e.id, sex: sex).isEmpty
+        let key = "\(e.id)-\(sex.rawValue)"
+        if let r = readyCache[key] { return r }
+        let r = library.missingFiles(for: e.id, sex: sex).isEmpty
+        readyCache[key] = r
+        return r
     }
 
     /// Downloads the clip, then the body and equipment files it needs.
@@ -81,7 +98,7 @@ final class Exercise3DStore {
             return isReady(e)
         }
         downloading.insert(e.id)
-        defer { downloading.remove(e.id); revision += 1 }
+        defer { downloading.remove(e.id); readyCache = [:]; revision += 1 }
         let sex = self.sex
         let cache = library.folders[library.folders.count - 1]
         for _ in 0..<3 {
