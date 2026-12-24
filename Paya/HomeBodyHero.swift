@@ -84,7 +84,9 @@ struct HomeBodyHero: View {
     /// Number shown on each muscle: sets this week (Həftə), % rested (Bərpa), nothing for Bu gün.
     private func chipText(_ r: BodyRegion) -> String? {
         switch mode {
-        case .week: return "\(Int((weekSets[r] ?? 0).rounded()))"
+        case .week:   // backlog BF: a "0" label hid the muscle and said nothing; muscles with no sets get none
+            let n = Int((weekSets[r] ?? 0).rounded())
+            return n > 0 ? "\(n)" : nil
         case .recovery: return shownRecovery(r).map { "\(Int($0.rounded()))" }
         case .today: return nil
         }
@@ -182,15 +184,61 @@ struct HomeBodyHero: View {
     /// Chip position in the figure's own points.
     private func chipPoint(_ r: BodyRegion) -> CGPoint? {
         if ownArt {
-            return ownChipSpot(r, front: front).map { CGPoint(x: $0.x * figureW / BodyArt.ownSize.width, y: $0.y * figureH / BodyArt.ownSize.height) }
+            // Backlog Z1 A: the label follows the muscle onto this person's joints.
+            return ownChipSpot(r, front: front)
+                .map { BodyFit.shared.map($0, region: r, front: front) }
+                .map { CGPoint(x: $0.x * figureW / BodyArt.ownSize.width, y: $0.y * figureH / BodyArt.ownSize.height) }
         }
         return chipSpot(r, front: front).map { CGPoint(x: $0.x * figureW / 400, y: $0.y * figureH / 850) }
     }
 
+    /// Backlog BF (Dec 24): on the own picture the labels sit BESIDE the body, joined to their muscle by a
+    /// thin line, so they never cover the muscle. Left or right by where the muscle is; stacked 30 pt apart.
+    private var chipLayout: [BodyRegion: (muscle: CGPoint, label: CGPoint)] {
+        var out: [BodyRegion: (muscle: CGPoint, label: CGPoint)] = [:]
+        let items = BodyRegion.allCases.compactMap { r -> (BodyRegion, CGPoint)? in
+            guard let p = chipPoint(r), chipText(r) != nil else { return nil }
+            return (r, p)
+        }
+        for leftSide in [true, false] {
+            let side = items.filter { item in
+                let rel = item.1.x / max(1, figureW)
+                if rel < 0.45 { return leftSide }
+                if rel > 0.55 { return !leftSide }
+                return leftSide == (item.0 == .abs || item.0 == .lowerBack || item.0 == .glutes)   // centre muscles split
+            }.sorted { $0.1.y < $1.1.y }
+            var lastY = -CGFloat.infinity
+            for (r, p) in side {
+                let y = max(p.y, lastY + 30)
+                lastY = y
+                out[r] = (p, CGPoint(x: leftSide ? -26 : figureW + 26, y: y))
+            }
+        }
+        return out
+    }
+
     private var chips: some View {
-        ZStack {
+        let layout = ownArt ? chipLayout : [:]
+        return ZStack {
+            if ownArt {
+                Path { path in
+                    for (_, v) in layout {
+                        path.move(to: v.muscle)
+                        path.addLine(to: CGPoint(x: v.label.x + (v.label.x < 0 ? 14 : -14), y: v.label.y))
+                    }
+                }
+                .stroke(Pulse.textTertiary.opacity(0.7), lineWidth: 1)
+                .allowsHitTesting(false)
+                ForEach(Array(layout.keys), id: \.self) { r in
+                    if let v = layout[r] {
+                        Circle().fill(colors[r] ?? Self.protoGrey).frame(width: 6, height: 6)
+                            .position(x: v.muscle.x, y: v.muscle.y).allowsHitTesting(false)
+                    }
+                }
+            }
             ForEach(BodyRegion.allCases) { r in
-                if let spot = chipPoint(r), let t = chipText(r) {
+                if let spot0 = chipPoint(r), let t = chipText(r) {
+                    let spot = layout[r]?.label ?? spot0
                     Button { picked = r; Haptics.select() } label: {
                         if ownArt {
                             // Prototype H3 chip: dark pill, status-coloured border and number.
@@ -299,6 +347,7 @@ struct HomeBodyHero: View {
                 ForEach(Mode.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
+            .task { await BodyFit.shared.ensure() }   // backlog Z1 A: joints for pictures saved before this update
 
             ZStack(alignment: .topTrailing) {
                 ZStack {

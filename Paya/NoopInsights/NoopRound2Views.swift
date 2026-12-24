@@ -68,8 +68,9 @@ struct LearningRingModifier: ViewModifier {
             .contentShape(Circle())
             .simultaneousGesture(TapGesture().onEnded { if toggleOnTap { withAnimation(Pulse.Motion.micro) { showText.toggle() } } })   // simultaneous: a parent Button keeps its tap
             if showText || days < LearningProgress.fullDays {
+                // Backlog BF: "Learning · 10/14 days" read as jargon; say what it means.
                 Text(days >= LearningProgress.fullDays ? NoopL10n.t("Reliable")
-                     : NoopL10n.f("Learning · %d/14 days", days))
+                     : NCopy.f("Accurate in %lld days", "%lld gündən sonra dəqiq", LearningProgress.fullDays - days))
                     .font(.pulse(.caption))
                     .foregroundColor(days >= LearningProgress.fullDays ? Pulse.positive : Pulse.warning)
             }

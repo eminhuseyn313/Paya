@@ -131,6 +131,7 @@ final class BodyPictureStore {
         }.value
         reload()
         NotificationCenter.default.post(name: .payaBodyPictureChanged, object: nil)
+        BodyFit.shared.pictureChanged()   // backlog Z1 A: find this person's joints for the muscle fit
         return ok
     }
 
@@ -139,6 +140,7 @@ final class BodyPictureStore {
         if let dir = Self.folder(for: pid)?.deletingLastPathComponent() { try? FileManager.default.removeItem(at: dir) }
         reload()
         NotificationCenter.default.post(name: .payaBodyPictureChanged, object: nil)
+        BodyFit.shared.pictureChanged()
     }
 
     /// Removes both pictures of the active profile.
@@ -146,6 +148,7 @@ final class BodyPictureStore {
         if let dir = Self.folder(for: pid) { try? FileManager.default.removeItem(at: dir) }
         reload()
         NotificationCenter.default.post(name: .payaBodyPictureChanged, object: nil)
+        BodyFit.shared.pictureChanged()
     }
 }
 
