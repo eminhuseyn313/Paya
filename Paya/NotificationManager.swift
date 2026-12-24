@@ -107,8 +107,9 @@ class NotificationManager {
 
         for day in TrainingDayStore.allSnapshots(context: context) where (1...7).contains(day.weekday) {
             let content = UNMutableNotificationContent()
-            content.title = "\(day.name) · \(day.focus)"
-            content.body = Tr.f("Today's the day — %@ is on the plan.", day.focus.lowercased())
+            content.title = NCopy.f("Today: %@", "Bu gün: %@", day.focus)
+            content.body = NCopy.t("Your plan is ready", "Planın hazırdır")
+            content.categoryIdentifier = NCopy.startCategory
             content.sound = .default
             content.threadIdentifier = "training"
             content.userInfo = ["destination": NotificationDestination.train.rawValue]
@@ -171,9 +172,10 @@ class NotificationManager {
 
         let content = UNMutableNotificationContent()
         content.title = riskLevel == .high
-            ? Tr.t("⚠️ Flare risk: High")
-            : Tr.t("Flare risk: Elevated")
-        content.body = recommendation
+            ? NCopy.t("Take it easy today", "Bu gün yüngül gün")
+            : NCopy.t("Go a bit easier today", "Bu gün bir az yüngül")
+        content.body = NCopy.oneLine(recommendation)
+        content.categoryIdentifier = NCopy.viewCategory
         content.sound = .default
         content.threadIdentifier = "preflare"
         // A flare warning is the one alert worth breaking through Focus and
@@ -243,8 +245,9 @@ class NotificationManager {
         center.removePendingNotificationRequests(withIdentifiers: ["weekly_review"])
         guard isCategoryEnabled(.weeklyDigest, profile: profile) else { return }
         let content = UNMutableNotificationContent()
-        content.title = Tr.t("Your week in review")
-        content.body = Tr.t("See how training, nutrition and sleep went compared with last week.")
+        content.title = NCopy.t("Your week is ready", "Həftən hazırdır")
+        content.body = NCopy.t("Training, food and sleep vs last week", "Məşq, qida və yuxu: keçən həftə ilə")
+        content.categoryIdentifier = NCopy.viewCategory
         content.sound = .default
         content.userInfo = ["destination": NotificationDestination.home.rawValue]
         var when = DateComponents()
@@ -298,8 +301,9 @@ class NotificationManager {
         let monthName = formatter.string(from: recapStart)
 
         let content = UNMutableNotificationContent()
-        content.title = Tr.f("Your %@ recap is ready", monthName)
-        content.body = Tr.f("You trained %lld times in %@. See your month.", count, monthName)
+        content.title = NCopy.f("Your %@ is ready", "%@ ayın hazırdır", monthName)
+        content.body = NCopy.f("%lld workouts", "%lld məşq", count)
+        content.categoryIdentifier = NCopy.viewCategory
         content.sound = .default
         content.threadIdentifier = "monthly_recap"
         content.userInfo = ["destination": NotificationDestination.progress.rawValue]
@@ -323,8 +327,9 @@ class NotificationManager {
 
         let id = "\(Self.dailyBriefingPrefix)\(Self.todayStamp())"
         let content = UNMutableNotificationContent()
-        content.title = Tr.t("Your day, in short")
-        content.body = headline
+        content.title = NCopy.t("Today", "Bu gün")
+        content.body = NCopy.oneLine(headline)
+        content.categoryIdentifier = NCopy.viewCategory
         content.sound = .default
         content.userInfo = ["destination": NotificationDestination.health.rawValue]
 

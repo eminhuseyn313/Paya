@@ -691,8 +691,9 @@ enum DoseReminders {
         guard let when = Calendar.current.date(byAdding: .day, value: left - meta.refillLeadDays, to: Calendar.current.startOfDay(for: .now))?
             .addingTimeInterval(10 * 3600) else { return }
         let content = UNMutableNotificationContent()
-        content.title = name
-        content.body = Tr.f(BW.t("%lld days left. Time to refill."), meta.refillLeadDays)
+        content.title = NCopy.f("%@ is running out", "%@ bitir", name)
+        content.body = NCopy.f("%lld days left", "%lld günlük qalıb", meta.refillLeadDays)
+        content.categoryIdentifier = NCopy.viewCategory
         let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: when)
         c.add(UNNotificationRequest(identifier: id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
     }

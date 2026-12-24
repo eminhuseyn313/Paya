@@ -35,22 +35,22 @@ final class PayaNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
     static func registerActionCategories() {
         let add250 = UNNotificationAction(
             identifier: addWater250Action,
-            title: "💧 250ml Water",
+            title: NCopy.t("💧 250 ml water", "💧 250 ml su"),
             options: []
         )
         let add500 = UNNotificationAction(
             identifier: addWater500Action,
-            title: "💧 500ml Water",
+            title: NCopy.t("💧 500 ml water", "💧 500 ml su"),
             options: []
         )
         let addCoffee = UNNotificationAction(
             identifier: addCoffeeAction,
-            title: "☕ Coffee",
+            title: NCopy.t("☕ Coffee", "☕ Qəhvə"),
             options: []
         )
         let openDrinks = UNNotificationAction(
             identifier: openDrinksAction,
-            title: "More drinks...",
+            title: NCopy.t("More drinks", "Başqa içki"),
             options: [.foreground]
         )
         let hydrationCategory = UNNotificationCategory(
@@ -59,7 +59,7 @@ final class PayaNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
             intentIdentifiers: [],
             options: []
         )
-        UNUserNotificationCenter.current().setNotificationCategories([hydrationCategory, DoseReminders.category])
+        UNUserNotificationCenter.current().setNotificationCategories(Set([hydrationCategory, DoseReminders.category] + NCopy.categories))
     }
 
     static func route(forIdentifier id: String) -> String? {

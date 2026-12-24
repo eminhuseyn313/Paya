@@ -270,8 +270,9 @@ final class MorningBrief {
         guard s == .authorized || s == .provisional || s == .ephemeral else { return false }
 
         let content = UNMutableNotificationContent()
-        content.title = "Paya"
-        content.body = Tr.t(BriefCopy.notificationBody)
+        content.title = NCopy.t("Good morning", "Sabahın xeyir")
+        content.body = NCopy.t("Your morning brief is ready", "Səhər icmalın hazırdır")
+        content.categoryIdentifier = NCopy.viewCategory
         content.interruptionLevel = .active          // never Time Sensitive: it must not break through a Focus
         content.threadIdentifier = "morning_brief"
         content.userInfo = ["destination": NotificationDestination.home.rawValue]
