@@ -941,3 +941,14 @@ Proposals only, for Emin to order. Checked against Paya's code first: none of th
 - Gym Duo tables: Emin ran supabase/safe_setup.sql on Dec 23 (18:11); no SQL changed since, nothing new to run.
 - Dec 24 V1 pick (Emin): A, drop on the plate. Coded: Paya/PlateLogView.swift (your recent foods + common ones as tiles; tap → lands on the plate, ring fills toward this meal's share of today's calories; one button logs the meal). Opened from a new "Boşqab" button beside "Add food" on Qidalanma's next-food card. All other ways of logging stay. Not compiled.
 - Dec 24 plan (Emin): "expand the list of features to complete everything what's left, then test." Next: new ideas round W (mocks first, his picks, he gives order), then one combined test list at the end.
+
+## W — new ideas round (Dec 24, mocks only, waiting on Emin's picks and order)
+Mocks: claude.ai/artifact/XQFbKq5H8Lbd7ppdgjKqmj. Each checked against the code first; none exists yet.
+- W1 Vaxtım azdır: A pick 20/30/45 min, plan fits / B superset pairs to shorten
+- W2 Hədəf tarixi: A "~12 mart" date card / B progress bar start → goal
+- W3 Qulaqda məşqçi (AirPods voice): A rest end + next set / B counts reps too
+- W4 Seti səslə yaz: A hold mic, say "80, 8" / B AirPods asks after each set
+- W5 Səfər rejimi: A one switch + days / B pick hotel gym gear
+- W6 Alış-veriş siyahısı: A from your most-eaten foods / B to fill the protein gap
+- W7 Dostlarla həftə cədvəli: A gym days / B % of plan done
+- W8 Məşqdə musiqi (Apple Music): A mini player / B playlist starts with the workout
