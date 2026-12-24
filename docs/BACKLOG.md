@@ -878,3 +878,4 @@ Not compiled here (no Swift compiler). Branch claude/project-thread-bfpb42 only,
 - 5A License notice — DONE: Settings → About → Lisenziyalar, full MIT text word for word.
 - Not checked: build, how the 3D looks in light and dark mode, speed with 3 players on one page, download on a slow network. Privacy policy does not mention the GitHub download yet (it sends only the phone's IP to GitHub, no user data): proposal to add one line.
 - Nothing removed, hidden or merged.
+- Dec 24 06:34 (Emin: "Add all"): waves 5, 6, 7 and H merged into the build branch feature/health-tracking-and-ux-falxux (40374a1). Still not compiled; waiting on his build.
