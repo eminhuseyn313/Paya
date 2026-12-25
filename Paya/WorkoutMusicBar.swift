@@ -6,7 +6,7 @@ import MediaPlayer
 /// (play / pause, next, what's playing). It controls Apple Music only; other apps keep their own controls.
 /// Asks for Apple Music access the first time you tap it, and hides itself if you say no.
 struct WorkoutMusicBar: View {
-    @State private var status: MPMediaLibrary.AuthorizationStatus = .notDetermined
+    @State private var status: MPMediaLibraryAuthorizationStatus = .notDetermined
     @State private var title: String?
     @State private var artist: String?
     @State private var art: UIImage?

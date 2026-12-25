@@ -28,7 +28,7 @@ extension Notification.Name {
 // + Codable is simpler, faster to write (no context.save() overhead),
 // and avoids the risk of SwiftData model version conflicts.
 
-struct ActiveSessionSnapshot: Codable {
+nonisolated struct ActiveSessionSnapshot: Codable {
     let sessionTypeCode: String     // e.g. "A", "B", "C"
     let sessionLabel: String        // e.g. "Push/Pull/Legs + Arms"
     let startTime: Date
@@ -38,7 +38,7 @@ struct ActiveSessionSnapshot: Codable {
     let isFlareDay: Bool
     let exercises: [ExerciseSnapshot]
 
-    struct ExerciseSnapshot: Codable {
+    nonisolated struct ExerciseSnapshot: Codable {
         let id: String
         let name: String
         let muscleGroup: String
@@ -52,7 +52,7 @@ struct ActiveSessionSnapshot: Codable {
         var firstSideRaw: String? = nil   // one-sided exercises: "left" / "right"
     }
 
-    struct SetSnapshot: Codable {
+    nonisolated struct SetSnapshot: Codable {
         let setNumber: Int
         let weightKg: Double
         let reps: Int
