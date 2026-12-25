@@ -39,8 +39,8 @@ enum OnDeviceCoach {
     /// The app language the card should write in (en / az / tr).
     static var currentLanguage: String {
         let raw = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
-        var code = ["en", "az", "tr"].contains(raw) ? raw : (Locale.current.language.languageCode?.identifier ?? "en")
-        if !["en", "az", "tr"].contains(code) { code = "en" }
+        var code = ["en", "az"].contains(raw) ? raw : (Locale.current.language.languageCode?.identifier ?? "en")
+        if !["en", "az"].contains(code) { code = "en" }
         return code
     }
 
@@ -129,7 +129,7 @@ enum OnDeviceCoach {
     /// Any other coach task (weekly review, program review, session advice, health brief, roadmap).
     /// Daily-style JSON for the card tasks, plain short text for the rest. Nil if it could not write well.
     static func generic(task: String, payload: [String: Any]) async -> String? {
-        let lang = (payload["language"] as? String).flatMap { ["en", "az", "tr"].contains($0) ? $0 : nil } ?? currentLanguage
+        let lang = (payload["language"] as? String).flatMap { ["en", "az"].contains($0) ? $0 : nil } ?? currentLanguage
         let data = json(payload)
         let jsonTasks: Set<String> = ["weekly", "daily"]
         let prompt: String

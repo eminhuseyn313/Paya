@@ -199,7 +199,7 @@ struct DailyCoachSummary: Equatable {
 
     static func build(from raw: DailyCoachRaw) -> DailyCoachSummary {
         var s = DailyCoachSummary()
-        s.language = ["en", "az", "tr"].contains(raw.language) ? raw.language : "en"
+        s.language = ["en", "az"].contains(raw.language) ? raw.language : "en"
         s.goal = raw.goal
         s.yesterday = dayBlock(raw.yesterday)
         s.last7 = weekBlock(raw.last7)
@@ -325,8 +325,8 @@ enum DailyCoachGather {
 
         var raw = DailyCoachRaw()
         let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
-        raw.language = ["en", "az", "tr"].contains(lang) ? lang : (Locale.current.language.languageCode?.identifier ?? "en")
-        if !["en", "az", "tr"].contains(raw.language) { raw.language = "en" }
+        raw.language = ["en", "az"].contains(lang) ? lang : (Locale.current.language.languageCode?.identifier ?? "en")
+        if !["en", "az"].contains(raw.language) { raw.language = "en" }
         raw.goal = goal.rawValue
 
         let sessions = (try? context.fetch(FetchDescriptor<TrainingSession>(

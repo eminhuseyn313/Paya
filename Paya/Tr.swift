@@ -37,7 +37,7 @@ nonisolated enum Tr {
     private static func plainWords(_ s: String) -> String {
         guard s.contains("HRV") || s.contains("RPE") || s.contains("TRIMP") || s.contains("1RM") || s.lowercased().contains("deload") else { return s }
         let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
-        let eff = lang == "system" ? String((Locale.preferredLanguages.first ?? "en").prefix(2)) : String(lang.prefix(2))
+        let eff = (lang == "system" ? (Locale.preferredLanguages.first ?? "en") : lang).hasPrefix("az") ? "az" : "en"
         guard let map = plain[eff] ?? plain["en"] else { return s }
         var out = s
         let matches = jargonRegex.matches(in: s, range: NSRange(s.startIndex..., in: s)).reversed()

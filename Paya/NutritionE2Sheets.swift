@@ -18,7 +18,7 @@ enum FoodSheetsL10n {
     private static var lang: String {
         let set = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
         let code = set == "system" ? (Locale.preferredLanguages.first ?? "en") : set
-        return String(code.prefix(2))
+        return code.hasPrefix("az") ? "az" : "en"   // Dec 25: only az and en
     }
 
     /// English in, active language out. Keys not in the table go through `Tr.t` (Localizable.xcstrings).

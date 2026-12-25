@@ -180,8 +180,8 @@ enum AskPayaEngine {
 
     private static func replyLanguage() -> (code: String, name: String) {
         let raw = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
-        var code = ["en", "az", "tr", "ru"].contains(raw) ? raw : (Locale.current.language.languageCode?.identifier ?? "en")
-        if !["en", "az", "tr", "ru"].contains(code) { code = "en" }
+        var code = ["en", "az"].contains(raw) ? raw : (Locale.current.language.languageCode?.identifier ?? "en")
+        if !["en", "az"].contains(code) { code = "en" }
         let names = ["en": "English", "az": "Azerbaijani", "tr": "Turkish", "ru": "Russian"]
         return (code, names[code] ?? "English")
     }

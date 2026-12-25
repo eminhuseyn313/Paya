@@ -6,7 +6,7 @@ import UIKit
 /// The heart-rate line draws itself over 4 seconds, then holds for 1 second. Made on the phone,
 /// saved to a temporary file, shared with the system sheet. Nothing is uploaded.
 enum ShareCardVideo {
-    static let fps: Int32 = 15
+    nonisolated static let fps: Int32 = 15
 
     @MainActor
     static func make(spec: ShareCardSpec, style: ShareCardStyle, data: ShareCardData) async -> URL? {

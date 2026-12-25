@@ -24,7 +24,7 @@ enum LAText {
     static var lang: String {
         let saved = UserDefaults(suiteName: "group.Paya.Paya.shared")?.string(forKey: "paya_language") ?? "system"
         let code = saved == "system" ? (Locale.preferredLanguages.first ?? "en") : saved
-        return String(code.prefix(2))
+        return code.hasPrefix("az") ? "az" : "en"   // Dec 25: only az and en
     }
 
     static func t(_ key: String) -> String {

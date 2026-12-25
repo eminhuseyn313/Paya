@@ -414,7 +414,7 @@ final class CheckupDigest {
     static var language: String {
         let set = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
         let code = String((set == "system" ? (Locale.preferredLanguages.first ?? "en") : set).prefix(2))
-        return ["en", "az", "tr", "ru"].contains(code) ? code : "en"
+        return ["en", "az"].contains(code) ? code : "en"
     }
 
     private static var profileKey: String { ActiveProfile.id?.uuidString ?? "none" }

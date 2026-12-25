@@ -17,7 +17,7 @@ enum W3 {
     static var lang: String {
         let l = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
         let code = l == "system" ? (Locale.preferredLanguages.first ?? "en") : l
-        for c in ["az", "tr", "ru"] where code.hasPrefix(c) { return c }
+        if code.hasPrefix("az") { return "az" }   // Dec 25: only Azerbaijani and English
         return "en"
     }
 }

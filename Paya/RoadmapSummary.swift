@@ -98,7 +98,7 @@ struct RoadmapSummary: Equatable {
 
     static func build(from raw: RoadmapRaw) -> RoadmapSummary {
         var s = RoadmapSummary()
-        s.language = ["en", "az", "tr"].contains(raw.language) ? raw.language : "en"
+        s.language = ["en", "az"].contains(raw.language) ? raw.language : "en"
         s.goal = raw.goal
         s.level = raw.level
         s.plannedDays = min(7, max(1, raw.plannedDays))
@@ -406,7 +406,7 @@ enum RoadmapGather {
 
         var raw = RoadmapRaw()
         let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
-        raw.language = ["en", "az", "tr"].contains(lang) ? lang : "en"
+        raw.language = ["en", "az"].contains(lang) ? lang : "en"
         raw.goal = goal.rawValue
         raw.level = profile?.experienceLevelRaw ?? "beginner"
         raw.plannedDays = profile?.preferredTrainingDaysPerWeek ?? 3
