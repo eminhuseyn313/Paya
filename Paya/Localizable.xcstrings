@@ -29538,7 +29538,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yük sıçrayışı — ACWR %.2f (adi səviyyənə nisbətən)"
+            "value" : "Yük sıçrayışı: adi həcminin %.2f qatı"
           }
         }
       }
@@ -29550,7 +29550,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yük sıçrayışı aşkarlandı — ACWR %@ təhlükəsiz zonadan xeyli yuxarıdır. Bu həftənin həcmini dərhal 30-40%% azalt. Bu nisbətdə zədə riski bazadan 2-4 dəfə yüksəkdir (Gabbett 2016)."
+            "value" : "Yük birdən çox artıb: adi həcminin %@ qatı. Bu həftə həcmi 30-40%% azalt. Belə sıçrayışda zədə riski 2-4 dəfə artır."
           }
         }
       }
