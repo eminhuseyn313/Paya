@@ -494,14 +494,26 @@ struct RetroExercisePickerView: View {
 
     var onSelect: (String, String) -> Void
 
-    private var filteredExercises: [PoolExercise] {
-        let pool = ExercisePool.all
-        if searchText.isEmpty { return pool }
-        let query = searchText.lowercased()
-        return pool.filter {
-            $0.name.lowercased().contains(query) ||
-            $0.muscleGroup.lowercased().contains(query)
+    struct Row: Hashable { let name: String; let muscle: String }
+
+    /// The whole exercise library (1,000+ moves, same search as the workout picker) plus the program
+    /// pool. The old list only had the program pool, so most moves (Butterfly variants, cable raises…)
+    /// could not be found when logging a past workout.
+    private var filteredExercises: [Row] {
+        var rows: [Row] = []
+        var seen = Set<String>()
+        func add(_ name: String, _ muscle: String) {
+            if seen.insert(name.lowercased()).inserted { rows.append(Row(name: name, muscle: muscle)) }
         }
+        let query = searchText.trimmingCharacters(in: .whitespaces)
+        var f = ExerciseDatabase.Filter(); f.query = query
+        let lib = ExerciseDatabase.shared.filtered(f)
+        let q = query.lowercased()
+        for e in ExercisePool.all where q.isEmpty || e.name.lowercased().contains(q) || e.muscleGroup.lowercased().contains(q) {
+            add(e.name, e.muscleGroup)
+        }
+        for e in lib.prefix(300) { add(e.name, e.primaryMuscles.first?.capitalized ?? "") }
+        return rows
     }
 
     var body: some View {
@@ -546,7 +558,7 @@ struct RetroExercisePickerView: View {
                     Section {
                         ForEach(filteredExercises, id: \.name) { exercise in
                             Button {
-                                onSelect(exercise.name, exercise.muscleGroup)
+                                onSelect(exercise.name, exercise.muscle)
                                 dismiss()
                             } label: {
                                 HStack {
@@ -554,7 +566,7 @@ struct RetroExercisePickerView: View {
                                         Text(exercise.name)
                                             .font(.pulse(size: 14, weight: .medium))
                                             .foregroundColor(Pulse.textPrimary)
-                                        Text(exercise.muscleGroup)
+                                        Text(exercise.muscle)
                                             .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
@@ -571,6 +583,7 @@ struct RetroExercisePickerView: View {
                 }
                 .searchable(text: $searchText, prompt: "Search exercises…")
                 .scrollContentBackground(.hidden)
+                .onAppear { ExerciseDatabase.shared.loadIfNeeded() }
             }
             .navigationTitle("Add Exercise")
             .navigationBarTitleDisplayMode(.inline)
