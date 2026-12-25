@@ -186,6 +186,14 @@ struct CrewHomeCard: View {
                 Text(String(person.name.prefix(1)))
                     .font(.pulse(size: 64, weight: .bold)).foregroundColor(Color.white.opacity(0.35))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // Dec 25: say why there is no photo instead of showing only a letter.
+                if let note = CrewPhotoStore.shared.friendNote(person) {
+                    Text(verbatim: note)
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(.white)
+                        .multilineTextAlignment(.leading)
+                        .padding(8)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                }
             }
             LinearGradient(colors: [.clear, .black.opacity(0.8)], startPoint: .center, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 1) {
@@ -729,9 +737,11 @@ struct CrewSharingSheet: View {
                         // Dec 25 (QA): with no picture there is nothing to send; say where to add one.
                         Text(NCopy.t("Add a front progress photo or your body picture first.", "Əvvəlcə öndən irəliləyiş şəkli və ya bədən şəklini əlavə et."))
                             .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
-                    } else if photo, CrewPhotoStore.shared.lastUploadFailed {
-                        Text(NCopy.t("Your photo didn't send. Paya tries again when you open Home.", "Şəklin göndərilmədi. Əsas səhifəni açanda Paya yenidən cəhd edəcək."))
-                            .font(.pulse(size: 13)).foregroundColor(Pulse.criticalText)
+                    } else if photo, let note = CrewPhotoStore.shared.myNote {
+                        // Dec 25: always say where my photo stands (sent at …, didn't send, sign in).
+                        Text(verbatim: note)
+                            .font(.pulse(size: 13))
+                            .foregroundColor(CrewPhotoStore.shared.lastUploadFailed ? Pulse.criticalText : Pulse.textSecondary)
                     }
                     HStack { Text(BW.t("Weight of each set")); Spacer(); Text(BW.t("Never")).foregroundColor(Pulse.textSecondary) }
                 } footer: {

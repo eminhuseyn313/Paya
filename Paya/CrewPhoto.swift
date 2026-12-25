@@ -16,6 +16,13 @@ final class CrewPhotoStore {
     var shareOn: Bool = UserDefaults.standard.bool(forKey: CrewPhotoStore.shareKey)
     private(set) var friends: [UUID: UIImage] = [:]
 
+    // Dec 25 (Emin: "Şöşü downloaded last version but picture is not visible"): say why, never show nothing.
+    enum FriendState { case notShared, loadFailed }
+    private(set) var friendState: [UUID: FriendState] = [:]
+    /// Plain status of my own photo for the sharing sheet ("Sent at 14:20", "No picture yet", …).
+    private(set) var myNote: String?
+    private static let sentAtKey = "crew_photo_sent_at"
+
     private let api = SupabaseClient.shared
 
     struct Row: Codable {
@@ -40,18 +47,29 @@ final class CrewPhotoStore {
     func fetch(_ people: [CrewPerson]) async {
         let ids = people.filter { !$0.isMe }.map { $0.id.uuidString }
         guard !ids.isEmpty, api.isSignedIn else { return }
-        guard let rows = try? await api.fetch(table: "crew_photos", type: Row.self,
-                                              query: "user_id=in.(\(ids.joined(separator: ",")))") else { return }
+        let rows: [Row]
+        do {
+            rows = try await api.fetch(table: "crew_photos", type: Row.self,
+                                       query: "user_id=in.(\(ids.joined(separator: ",")))")
+        } catch {
+            for p in people where !p.isMe && friends[p.id] == nil { friendState[p.id] = .loadFailed }
+            DebugLog.log("crew", "photo fetch failed: \(error)")
+            return
+        }
         var out: [UUID: UIImage] = [:]
         for r in rows {
             if let s = r.photoJpeg, let d = Data(base64Encoded: s), let img = UIImage(data: d) { out[r.userId] = img }
         }
         friends = out
+        for p in people where !p.isMe { friendState[p.id] = out[p.id] == nil ? .notShared : nil }
     }
 
     /// Sends my picture when sharing is on and it changed; deletes it when sharing is off.
     func sync(myPicture: UIImage?) async {
-        guard let uid = api.userId, api.isSignedIn else { return }
+        guard let uid = api.userId, api.isSignedIn else {
+            myNote = NCopy.t("Sign in to Paya to share your photo.", "Şəklini paylaşmaq üçün Paya hesabına daxil ol.")
+            return
+        }
         if !shareOn {
             if UserDefaults.standard.string(forKey: Self.sentKey) != nil {
                 try? await api.upsert(table: "crew_photos", rows: [Row(userId: uid, photoJpeg: nil, updatedAt: .now)])
@@ -59,19 +77,49 @@ final class CrewPhotoStore {
             }
             return
         }
-        guard let pic = myPicture, let crop = Self.portrait(pic, pixelScale: 1),
-              let b64 = Self.smallBase64(crop) else { return }
+        guard let pic = myPicture else {
+            myNote = NCopy.t("No picture yet: add a front progress photo or your body picture.", "Hələ şəkil yoxdur: öndən irəliləyiş şəkli və ya bədən şəkli əlavə et.")
+            return
+        }
+        guard let crop = Self.portrait(pic, pixelScale: 1), let b64 = Self.smallBase64(crop) else {
+            myNote = NCopy.t("Couldn't prepare your picture. Try another photo.", "Şəkil hazırlana bilmədi. Başqa şəkil yoxla.")
+            return
+        }
         // Dec 25 (QA): String.hashValue changes on every app launch, so the old check re-sent the photo each launch.
         // A SHA-256 of the picture is the same every time.
         let hash = SHA256.hash(data: Data(b64.utf8)).map { String(format: "%02x", $0) }.joined()
-        guard UserDefaults.standard.string(forKey: Self.sentKey) != hash else { return }
+        // Same picture already sent today: nothing to do. Once a day it is sent again, in case the
+        // server copy was lost (database reset, table made later).
+        let sentAt = UserDefaults.standard.object(forKey: Self.sentAtKey) as? Date ?? .distantPast
+        if UserDefaults.standard.string(forKey: Self.sentKey) == hash, Date().timeIntervalSince(sentAt) < 86_400 {
+            myNote = Self.sentText(sentAt)
+            return
+        }
         do {
             try await api.upsert(table: "crew_photos", rows: [Row(userId: uid, photoJpeg: b64, updatedAt: .now)])
             UserDefaults.standard.set(hash, forKey: Self.sentKey)
+            UserDefaults.standard.set(Date(), forKey: Self.sentAtKey)
             lastUploadFailed = false
+            myNote = Self.sentText(.now)
         } catch {
             lastUploadFailed = true
+            myNote = NCopy.t("Your photo didn't send. Check the internet; if it keeps failing, the database step isn't done yet.",
+                             "Şəklin göndərilmədi. İnterneti yoxla; təkrarlanırsa, baza addımı hələ edilməyib.")
             DebugLog.log("crew", "photo upload failed (\(b64.count) chars)")
+        }
+    }
+
+    private static func sentText(_ d: Date) -> String {
+        NCopy.t("Sent · your crew sees it", "Göndərildi · komandan görür") + " · " + d.formatted(date: .omitted, time: .shortened)
+    }
+
+    /// Why a friend's tile shows a letter instead of a photo (nil when the photo is there or not checked yet).
+    func friendNote(_ p: CrewPerson) -> String? {
+        guard !p.isMe, friends[p.id] == nil else { return nil }
+        switch friendState[p.id] {
+        case .notShared: return NCopy.t("\(p.name) hasn't shared a photo yet", "\(p.name) hələ şəkil paylaşmayıb")
+        case .loadFailed: return NCopy.t("Photo didn't load", "Şəkil yüklənmədi")
+        case nil: return nil
         }
     }
 
