@@ -1065,3 +1065,9 @@ Screenshot is from an older build (before BF2, Dec 24 evening): photo spilling o
 - GD5 Duel bar 60/40 vs 100% / 67% — mocks A (keep the tug, add a middle line) / B (each person's own goal bar). Waiting on Emin's pick: claude.ai/artifact/2CUwMW3nCEdc6BeFBBpAu6
 - Sweep: every Gym Duo text goes through translations (all have Azerbaijani); no other English found in Crew screens.
 - GD5 Emin picked B (Dec 25): duel card shows two bars, each against that person's own weekly goal (100% full, 67% two-thirds); tug bar replaced. CODED, not compiled. Mock page fixed to fit one phone screen (B was below the visible area on his iPhone); future mocks: compact options, no fixed button covering them.
+
+## BUGS — one list (Dec 25 on). Every screenshot Emin sends is added here with a status.
+- B1 Xcode red errors (14 of 34 issues) — FIXED in code, not yet built: SwiftData imports (GymArrival, SensorPhoneCards2), acos (FormCheck), widget update from a model (Models), iPhone workout builder iOS 26 only (SensorPhoneCards3: AirPods pulse needs iOS 26), Google HRV name clash, Wave6 type-check + colour helper.
+- B2 Yellow warnings (20) — partly fixed (fps, muscleAZ); the rest are harmless (Sendable captures, unused values).
+- B3 Turkish/Russian leftovers in language code — FIXED (only az/en).
+- GD1–GD5 Gym Duo screen — see section GD.
