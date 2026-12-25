@@ -139,6 +139,8 @@ struct TrainProgramPaneC: View {
     @State private var prepSheet: PrepSheet?
     @State private var showShares = false
     @State private var showExplainer = false
+    @State private var showProgramMenu = false
+    @State private var showDaysMenu = false
 
     private enum PrepSheet: String, Identifiable { case warmup, smart, block; var id: String { rawValue } }
 
@@ -146,28 +148,37 @@ struct TrainProgramPaneC: View {
     private var aiOn: Bool { model.roadmapOn && model.aiActive(consent: appState.hasConsentedToExternalAI) }
 
     var body: some View {
+        // Dec 25 · Məşq A (Emin's pick): one orange main button on top, short suggestions under it,
+        // then the Program card. Nothing removed: every row that was here is still one tap away.
         VStack(spacing: 14) {
-            prepCard
             if roadmapOn {
-                roadmapCard
-                if let m = message { nextTwoWeeks(m) }
                 aiButton
-                MesqPHCard(rows: true) {
-                    MesqPHRow(title: Tr.t("Your roadmap"), action: onRoadmapOpen)
-                    MesqPHDivider()
-                    MesqPHRow(title: Tr.t("What Paya shares"), sub: statusText) { showShares = true }
-                }
+                if let m = message { nextTwoWeeks(m) }
             }
+            programCard
+            prepCard
+            if roadmapOn { roadmapCard }
             // Shown only when they have something to say (same as before).
             ProgramGapCard(dayCode: vm.selectedDay.code, onAdded: { vm.buildExerciseStates(context: modelContext) })
             TidyDaysBanner(vm: vm, onOpen: onTidyOpen)
-            programTools
             MesqPHCard(rows: true) {
                 MesqPHRow(title: Tr.t("My journey"), action: onJourney)
                 MesqPHDivider()
                 MesqPHRow(title: Tr.t("Exercise library"),
                           trailing: libraryCount > 0 ? libraryCount.formatted() : nil, action: onLibrary)
             }
+        }
+        .confirmationDialog(NCopy.t("Program", "Proqram"), isPresented: $showProgramMenu, titleVisibility: .hidden) {
+            Button(Tr.t("Choose a Program")) { onTool(.chooseProgram) }
+            Button(NoopL10n.t("Import a program")) { onTool(.importProgram) }   // Noop D18
+            Button(Tr.t("Program Check-up")) { onTool(.checkup) }
+        }
+        .confirmationDialog(NCopy.t("Days and exercises", "Günlər və hərəkətlər"), isPresented: $showDaysMenu, titleVisibility: .hidden) {
+            Button(Tr.t("Manage Training Days")) { onTool(.manageDays) }
+            Button(Tr.t("Customize Exercises")) { onTool(.customize) }
+            Button(Tr.t("Tidy my days")) { onTool(.tidyDays) }
+            if TidyDaysStore.hasBackup { Button(Tr.t("Undo tidy")) { onTool(.undoTidy) } }
+            Button(Tr.t("Log Past Workout")) { onTool(.logPast) }
         }
         .sheet(item: $prepSheet) { which in prepSheetView(which) }
         .sheet(isPresented: $showShares) { DailyCoachSharesSheet() }
@@ -306,13 +317,13 @@ struct TrainProgramPaneC: View {
         let items = visiblePriorities(m)
         if !items.isEmpty {
             MesqPHCard(rows: true) {
-                MesqPHLabel(text: Tr.t("Next 2 weeks"))
+                MesqPHLabel(text: NCopy.t("\(items.count) suggestions · next 2 weeks", "\(items.count) təklif · növbəti 2 həftə"))
                 ForEach(Array(items.enumerated()), id: \.offset) { i, p in
                     if i > 0 { MesqPHDivider() }
                     priorityRow(i, p)
                 }
-                Text(verbatim: Tr.t("Advice only. You decide what to change. Estimate, not medical."))
-                    .font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                Text(verbatim: NCopy.t("Advice only, you decide. Not medical.", "Sadəcə məsləhətdir, qərar sənindir. Tibbi deyil."))
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, 10)
             }
@@ -395,8 +406,8 @@ struct TrainProgramPaneC: View {
                     Text(verbatim: heroTitle).font(.pulse(size: 17, weight: .bold))
                 }
                 .foregroundColor(Color.white)
-                .frame(maxWidth: .infinity, minHeight: 54)
-                .background(Pulse.ai, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .background(Pulse.energy, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
             .buttonStyle(PulsePress())
             .disabled(loading)
@@ -410,7 +421,7 @@ struct TrainProgramPaneC: View {
     private var heroTitle: String {
         if loading { return Tr.t("Asking your experts…") }
         if !aiOn { return Tr.t("Turn on AI feedback") }
-        return message?.source == "ai" ? Tr.t("Refresh AI roadmap") : Tr.t("Get AI roadmap now")
+        return NCopy.t("Check this week's plan", "Bu həftənin planını yoxla")
     }
 
     private var statusText: String {
@@ -426,26 +437,20 @@ struct TrainProgramPaneC: View {
 
     // MARK: 5. Proqram tools (same actions as the ••• menu)
 
-    private var programTools: some View {
+    /// Mock A "PROQRAM": Seç · gətir · yoxla, days and exercises, roadmap, what Paya shares.
+    /// Each grouped row opens a small menu with the same tools as before (also in the ••• menu).
+    private var programCard: some View {
         MesqPHCard(rows: true) {
             MesqPHLabel(text: Tr.t("Program"))
-            MesqPHRow(title: Tr.t("Program Check-up")) { onTool(.checkup) }
+            MesqPHRow(title: NCopy.t("Choose · import · check", "Seç · gətir · yoxla")) { showProgramMenu = true }
             MesqPHDivider()
-            MesqPHRow(title: Tr.t("Choose a Program")) { onTool(.chooseProgram) }
-            MesqPHDivider()
-            MesqPHRow(title: NoopL10n.t("Import a program")) { onTool(.importProgram) }   // Noop D18
-            MesqPHDivider()
-            MesqPHRow(title: Tr.t("Manage Training Days")) { onTool(.manageDays) }
-            MesqPHDivider()
-            MesqPHRow(title: Tr.t("Customize Exercises")) { onTool(.customize) }
-            MesqPHDivider()
-            MesqPHRow(title: Tr.t("Tidy my days")) { onTool(.tidyDays) }
-            if TidyDaysStore.hasBackup {
+            MesqPHRow(title: NCopy.t("Days · exercises · past workout", "Günlər · hərəkətlər · keçmiş məşq")) { showDaysMenu = true }
+            if roadmapOn {
                 MesqPHDivider()
-                MesqPHRow(title: Tr.t("Undo tidy")) { onTool(.undoTidy) }
+                MesqPHRow(title: Tr.t("Your roadmap"), action: onRoadmapOpen)
+                MesqPHDivider()
+                MesqPHRow(title: NCopy.t("What the AI sees", "AI nə görür"), sub: statusText) { showShares = true }
             }
-            MesqPHDivider()
-            MesqPHRow(title: Tr.t("Log Past Workout")) { onTool(.logPast) }
         }
     }
 

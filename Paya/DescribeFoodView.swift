@@ -82,35 +82,15 @@ struct DescribeFoodView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
-                if appState.geminiAPIKey.isEmpty {
-                    VStack(spacing: 10) {
-                        Image(systemName: "key.slash")
-                            .font(.pulse(size: 32))
-                            .foregroundColor(Pulse.textTertiary)
-                        Text("Add a free Gemini API key in Settings to use this.")
-                            .font(.pulse(.bodySm))
-                            .foregroundColor(Pulse.textTertiary)
-                            .multilineTextAlignment(.center)
-                        Text("Google AI Studio gives free API keys with a generous daily limit — no card required.")
-                            .font(.pulse(.caption))
-                            .foregroundColor(Pulse.textTertiary)
-                            .multilineTextAlignment(.center)
-                        Button { showQuickFallback = true } label: {
-                            Text(Tr.t("Use free Quick Add instead"))
-                                .font(.pulse(size: 15, weight: .semibold))
-                                .foregroundColor(Pulse.nutrition)
-                                .frame(maxWidth: .infinity, minHeight: 48)
-                                .background(Pulse.nutrition.opacity(0.14), in: RoundedRectangle(cornerRadius: 14))
-                        }
-                    }
-                    .padding(.top, 40)
-                    .padding(.horizontal, 24)
-                } else {
+                // Emin Dec 25: no API-key screen. Without a Gemini key the estimate runs on the phone
+                // (Quick Add: food catalogue + Apple Intelligence), so the text box is always shown.
+                Group {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text("What did you eat?")
                                 .font(.pulse(size: 15, weight: .semibold))
                             Spacer()
+                            if !appState.geminiAPIKey.isEmpty {
                             Button {
                                 if recorder.isRecording {
                                     micPulse = false
@@ -147,6 +127,7 @@ struct DescribeFoodView: View {
 }
                             .disabled(isTranscribing || isLoading)
                             .accessibilityLabel(recorder.isRecording ? "Stop recording" : "Speak a food description, any language")
+                            }
                         }
                         TextEditor(text: $description)
                             .frame(height: 90)
@@ -156,7 +137,9 @@ struct DescribeFoodView: View {
                                     .stroke(recorder.isRecording ? Pulse.ai : .clear, lineWidth: 2)
                             )
                             .focused($isFocused)
-                        Text("Tap Speak and talk in any language, or type directly.")
+                        Text(verbatim: appState.geminiAPIKey.isEmpty
+                             ? NCopy.t("Type what you ate. Paya works it out on this iPhone.", "Nə yediyini yaz. Paya bunu bu iPhone-da hesablayır.")
+                             : Tr.t("Tap Speak and talk in any language, or type directly."))
                             .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         if let recorderError = recorder.errorText {
@@ -296,6 +279,8 @@ struct DescribeFoodView: View {
     }
 
     private func runEstimate() async {
+        // No key: the on-device Quick Add reads the same sentence (catalogue + Apple Intelligence).
+        guard !appState.geminiAPIKey.isEmpty else { showQuickFallback = true; return }
         isLoading = true
         errorText = nil
         estimate = nil

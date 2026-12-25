@@ -789,7 +789,7 @@ struct PulseTrainView: View {
             predicate: #Predicate { $0.sessionType == code && $0.isCompleted },
             sortBy: [SortDescriptor(\.date, order: .reverse)])
         d.fetchLimit = 20
-        return (try? modelContext.fetch(d))?.first(where: GymWeek.isGym)?.date
+        return (try? modelContext.fetch(d))?.first(where: { GymWeek.isGym($0) })?.date
     }
 
     // MARK: - Day Hero Card
@@ -937,7 +937,6 @@ struct PulseTrainView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         let call = appState.todayState.call
-                        let reasons = appState.todayState.reasons
                         if call == .easy || call == .rest {
                             TrainChip(text: Tr.f("%@ · why?", call.word),
                                       icon: call.icon, tint: Pulse.energyText) { showTrainWhy = true }

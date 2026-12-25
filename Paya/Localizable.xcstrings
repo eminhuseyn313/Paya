@@ -81257,8 +81257,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Yüngül həftə planla"
+            "state" : "translated",
+            "value" : "Yüngül həftə"
           }
         }
       }
@@ -81277,8 +81277,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Oxşar hərəkətlə əvəz et:"
+            "state" : "translated",
+            "value" : "Əvəz et:"
           }
         }
       }
@@ -81317,8 +81317,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "2 set əlavə et:"
+            "state" : "translated",
+            "value" : "+2 set:"
           }
         }
       }
@@ -81647,8 +81647,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Yol xəritəniz"
+            "state" : "translated",
+            "value" : "Yol xəritən"
           }
         }
       }
@@ -83324,8 +83324,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ bölgənizin inkişaf üçün yeri var. Həftədə 2 set əlavə etmək yaxşı növbəti addımdır."
+            "state" : "translated",
+            "value" : "%@ bölgəndə inkişaf üçün yer var. Həftədə 2 set əlavə etmək yaxşı növbəti addımdır."
           }
         }
       }
@@ -87340,7 +87340,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oxşar hərəkətlə əvəz et: %@"
+            "value" : "Əvəz et: %@"
           }
         }
       }
@@ -87360,7 +87360,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2 set əlavə et: %@"
+            "value" : "%@: +2 set"
           }
         }
       }

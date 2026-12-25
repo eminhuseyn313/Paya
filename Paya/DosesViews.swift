@@ -625,6 +625,15 @@ struct DoseItemCardView: View {
                 }
             }
             if meta.when.isWorkout {
+                // Emin Dec 25: "creatine after the gym only" → switch rest days off and the dose never shows
+                // or reminds on a day without a workout.
+                Toggle(isOn: $meta.onRestDays) {
+                    Text(NCopy.t("Also on rest days", "İstirahət günü də")).font(.pulse(size: 15, weight: .semibold))
+                }
+                .tint(Pulse.positive)
+                .frame(minHeight: 44)
+            }
+            if meta.when.isWorkout && meta.onRestDays {
                 // Rest days have no workout: the dose shows at this morning time with a reminder (5B).
                 HStack {
                     Text(BW.t("On rest days")).font(.pulse(size: 15, weight: .semibold))

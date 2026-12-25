@@ -56,6 +56,9 @@ struct DoseMeta: Codable, Equatable {
     var important: Bool = false
     /// Emin Dec 25: days of the week this dose is taken (1 = Monday … 7 = Sunday). Empty = every day.
     var weekdays: [Int] = []
+    /// Emin Dec 25: workout-linked doses ("after gym") on rest days. false = skip the dose on rest days
+    /// (no morning card, no reminder). true = the 5B behaviour: shown at the rest-day time.
+    var onRestDays: Bool = true
 
     init(when: DoseWhen = .morning) { self.when = when }
 
@@ -69,7 +72,7 @@ struct DoseMeta: Codable, Equatable {
     // Every field is read with a fallback, so a file or backup written by an older or newer
     // version of Paya still opens (a missing or unknown value never drops all the details).
     private enum CodingKeys: String, CodingKey {
-        case when, times, purpose, stock, perDose, unit, courseDays, courseStart, courseDone, prescriber, proteinGrams, refillLeadDays, important, weekdays
+        case when, times, purpose, stock, perDose, unit, courseDays, courseStart, courseDone, prescriber, proteinGrams, refillLeadDays, important, weekdays, onRestDays
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -87,6 +90,7 @@ struct DoseMeta: Codable, Equatable {
         refillLeadDays = (try? c.decodeIfPresent(Int.self, forKey: .refillLeadDays)) ?? 5
         important = (try? c.decodeIfPresent(Bool.self, forKey: .important)) ?? false
         weekdays = (try? c.decodeIfPresent([Int].self, forKey: .weekdays)) ?? []
+        onRestDays = (try? c.decodeIfPresent(Bool.self, forKey: .onRestDays)) ?? true
     }
 
     var doseTimes: [String] {
@@ -311,6 +315,7 @@ enum DoseStore {
                 // The Food tab checklist ticks the whole day at once, so a tick there counts for every time.
                 let taken = takenNames.contains(s.name) || (times.count > 1 && perTime.contains(id))
                 let rest = restToday && m.when.isWorkout
+                if rest && !m.onRestDays { continue }   // Dec 25: "after gym only" → nothing on rest days
                 var state: DoseSlot.State
                 let at = DoseAnchors.effective(m.when, t)   // T5 A: wake / bedtime
                 if taken { state = .taken }
@@ -340,6 +345,7 @@ enum DoseStore {
             for t in m.doseTimes {
                 let id = "\(k)@\(t)"
                 let rest = restToday && m.when.isWorkout
+                if rest && !m.onRestDays { continue }   // Dec 25: "after gym only" → nothing on rest days
                 var state: DoseSlot.State
                 let at = DoseAnchors.effective(m.when, t)   // T5 A: wake / bedtime
                 if skipped.contains(id) { state = .skipped }
@@ -677,6 +683,7 @@ enum DoseReminders {
             if restDay, let at = DoseStore.date(of: RestDayDoses.time, on: day), at > .now {
                 let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: at)
                 for it in workoutItems {
+                    if !it.meta.onRestDays || !it.meta.takenOn(day) { continue }   // Dec 25: after gym only / weekdays
                     if let total = it.meta.courseDays, let start = it.meta.courseStart,
                        let last = cal.date(byAdding: .day, value: total - 1, to: cal.startOfDay(for: start)), day > last { continue }
                     guard let t = it.meta.doseTimes.first else { continue }
