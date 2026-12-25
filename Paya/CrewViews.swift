@@ -41,6 +41,18 @@ private func shortNumber(_ v: Double) -> String {
 
 // MARK: - Home card
 
+/// Workout name for Gym Duo tiles in the app language. Day codes (A, B…) read as "Workout";
+/// Apple Fitness labels ("Strength", "Workout", "Running"…) are translated; names people typed stay as typed.
+func crewSessionLabel(_ raw: String) -> String {
+    let n = raw.trimmingCharacters(in: .whitespaces)
+    if n.isEmpty { return "" }
+    if SessionType(rawValue: n) != nil || n.count <= 2 { return Tr.t("Workout") }
+    let alias = ["Running": "Run", "Walking": "Walk", "Cycling": "Ride", "Swimming": "Swim", "Hiking": "Hike",
+                 "Strength Training": "Strength", "Traditional Strength Training": "Strength",
+                 "Functional Strength Training": "Strength", "Functional Strength": "Strength"]
+    return Tr.t(alias[n] ?? n)
+}
+
 struct CrewHomeCard: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AppState.self) private var appState
@@ -93,8 +105,8 @@ struct CrewHomeCard: View {
     private func emptyCard(text: String, button: String?, action: (() -> Void)? = nil) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                if let myPicture {
-                    Image(uiImage: myPicture).resizable().scaledToFill()
+                if let pic = myPortrait ?? myPicture {   // Dec 25: face crop, not the torso
+                    CrewFill(image: pic)
                         .frame(width: 40, height: 40).clipShape(Circle()).accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: 2) {
@@ -127,6 +139,7 @@ struct CrewHomeCard: View {
                     photoHalf(person: friend, image: CrewPhotoStore.shared.photo(for: friend))
                 }
                 .frame(height: 210)
+                .clipped()   // Dec 25: a photo can never cover the lead line or the dot rows
                 HStack {
                     Text(leadText(mine: mine, theirs: theirs, friend: friend.name))
                         .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
@@ -274,7 +287,7 @@ struct CrewHomeCard: View {
 
     private func lastSessionText(_ p: CrewPerson) -> String {
         guard let last = p.lastSession, let at = last.sessionAt else { return BW.t("No session yet") }
-        let name = last.sessionName ?? ""
+        let name = crewSessionLabel(last.sessionName ?? "")   // Dec 25: "Workout"/"Strength" showed in English
         let when = Calendar.current.isDateInToday(at) ? at.formatted(.dateTime.hour().minute().locale(BW.locale))
             : at.formatted(.dateTime.day().month(.abbreviated).locale(BW.locale))
         return name.isEmpty ? when : "\(name) · \(when)"

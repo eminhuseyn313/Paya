@@ -1055,3 +1055,12 @@ All coded and pushed to the build branch, NOT compiled. Nothing removed.
 - Sensor picks N1–N24 — done by the sensor session (section above).
 - His steps — one page: docs/HIS-STEPS.md (build, database, Pro for testers, AI server, Mənim şəklim, Facebook App ID, App Store products, wife's build, push key, Fitbit HRV, screenshots).
 - Dec 25 (Emin: "remove Turkish and Russian"): Turkish and Russian STOPPED again. Picker shows System / English / Azərbaycanca; tr and ru removed from the project languages and string catalogs. Restorable from commit a1b5089. Not compiled.
+
+## GD — Gym Duo on Home (Dec 25, Emin's screenshot 07:40: "texts are mixed", "only my body, not head")
+Screenshot is from an older build (before BF2, Dec 24 evening): photo spilling out of its tile and the torso-only circles are what BF2 fixed. Not compiled; check after the next build.
+- GD1 Picture covers the card above, the lead line and the dot rows — fixed in BF2 (photo fits its tile); extra clip added so nothing can cover "Sən 2 gün öndəsən" or the dots. CODED.
+- GD2 Avatars show the torso — every Gym Duo circle uses the face crop (BF2); the empty/waiting card's circle was still the full picture, now face crop too. CODED.
+- GD3 "Workout · 22 dek", "Strength · 24 dek" in English — workout names on the tiles now in the app language (Məşq, Qüvvə, Qaçış…); day codes read as Məşq; names you typed stay. CODED.
+- GD4 "Kecən həftə" — the app text is "Keçən həftə"; at that scroll spot the tab bar hid the bottom of "ç". No change.
+- GD5 Duel bar 60/40 vs 100% / 67% — mocks A (keep the tug, add a middle line) / B (each person's own goal bar). Waiting on Emin's pick: claude.ai/artifact/2CUwMW3nCEdc6BeFBBpAu6
+- Sweep: every Gym Duo text goes through translations (all have Azerbaijani); no other English found in Crew screens.
