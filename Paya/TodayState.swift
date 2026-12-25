@@ -135,6 +135,8 @@ extension AppState {
     func publishToday(flare: Bool? = nil, restDay: Bool? = nil, trainedToday: Bool? = nil,
                       readiness: TodayState.Readiness?? = nil, stressHigh: Bool? = nil,
                       deloadDue: Bool? = nil, deloadActive: Bool? = nil) {
+        // A load is building the whole verdict at once (applyFreshToday): don't move the number in steps meanwhile.
+        if isTodayLoading { return }
         var s = todayState
         if let readiness { s.readiness = readiness }
         if let stressHigh { s.stressHigh = stressHigh }
@@ -143,7 +145,10 @@ extension AppState {
         if let flare { s.flare = flare }
         if let restDay { s.restDay = restDay }
         if let trainedToday { s.trainedToday = trainedToday }
-        if s != todayState { todayState = s }
+        if s != todayState {
+            todayState = s
+            if hasFreshToday { TodayStateCache.save(s) }
+        }
     }
 }
 

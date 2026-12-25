@@ -44,6 +44,13 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>bluetooth-central</string>
+		<string>fetch</string>
+	</array>
+	<!-- Owner Dec 25: today's Hazırlıq is computed in the background before the app opens
+	     (ReadinessPrecompute.swift). The id must match ReadinessPrecompute.taskID. -->
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>Paya.Paya.readinessRefresh</string>
 	</array>
 	<key>NSSupportsLiveActivities</key>
 	<true/>

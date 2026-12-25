@@ -330,6 +330,8 @@ struct BodyFigureView: View {
         .compositingGroup()
         // Dec 25: nothing is ever drawn outside the person (the cut-out's transparent background is the mask).
         .mask(Image(uiImage: picture).resizable().aspectRatio(contentMode: .fit))
+        // Dec 25: every screen with the own picture measures it if needed (not only Home).
+        .task { await BodyFit.shared.ensure() }
     }
 
     private func level(_ r: BodyRegion) -> Double { min(1, max(0, regionLevels[r] ?? 1)) }
@@ -360,9 +362,18 @@ struct BodyFigureView: View {
         let path: Path
         let fibres: Path?
         let soft: Bool
+        /// The traced points and fibre angle, kept so the v3 body fit can move every point (Dec 25).
+        let pts: [CGPoint]?
+        let fibre: Double?
 
         fileprivate init(region: BodyRegion, path: Path, fibres: Path?, soft: Bool) {
             self.region = region; self.path = path; self.fibres = fibres; self.soft = soft
+            self.pts = nil; self.fibre = nil
+        }
+
+        /// The same muscle traced through moved points; fibres turn with the limb.
+        func warped(_ newPts: [CGPoint], rotate: Double) -> OwnPart {
+            OwnPart(region, newPts, fibre: fibre.map { $0 + rotate }, soft: soft)
         }
 
         /// The same shape moved by `t` (Z1 A body fit).
@@ -373,6 +384,8 @@ struct BodyFigureView: View {
         init(_ region: BodyRegion, _ pts: [CGPoint], fibre: Double?, soft: Bool) {
             self.region = region
             self.soft = soft
+            self.pts = pts
+            self.fibre = fibre
             let path = BodyFigureView.smooth(pts)
             self.path = path
             if let fibre, !soft {
@@ -397,6 +410,7 @@ struct BodyFigureView: View {
 
         init(region: BodyRegion, path: Path, soft: Bool) {
             self.region = region; self.path = path; self.fibres = nil; self.soft = soft
+            self.pts = nil; self.fibre = nil
         }
     }
 
@@ -410,8 +424,10 @@ struct BodyFigureView: View {
         OwnPart(BodyRegion.frontDelts, [CGPoint(x: 372, y: 248), CGPoint(x: 377, y: 272), CGPoint(x: 387, y: 301), CGPoint(x: 402, y: 321), CGPoint(x: 414, y: 311), CGPoint(x: 420, y: 289), CGPoint(x: 418, y: 262), CGPoint(x: 409, y: 240), CGPoint(x: 391, y: 227), CGPoint(x: 367, y: 223)], fibre: 100, soft: false),
         OwnPart(BodyRegion.biceps, [CGPoint(x: 152, y: 321), CGPoint(x: 171, y: 318), CGPoint(x: 187, y: 330), CGPoint(x: 192, y: 355), CGPoint(x: 188, y: 382), CGPoint(x: 178, y: 396), CGPoint(x: 160, y: 398), CGPoint(x: 146, y: 381), CGPoint(x: 143, y: 350)], fibre: 88, soft: false),
         OwnPart(BodyRegion.biceps, [CGPoint(x: 421, y: 350), CGPoint(x: 418, y: 381), CGPoint(x: 404, y: 398), CGPoint(x: 386, y: 396), CGPoint(x: 376, y: 382), CGPoint(x: 372, y: 355), CGPoint(x: 377, y: 330), CGPoint(x: 393, y: 318), CGPoint(x: 412, y: 321)], fibre: 92, soft: false),
-        OwnPart(BodyRegion.forearms, [CGPoint(x: 139, y: 403), CGPoint(x: 164, y: 400), CGPoint(x: 176, y: 420), CGPoint(x: 171, y: 455), CGPoint(x: 153, y: 481), CGPoint(x: 129, y: 478), CGPoint(x: 124, y: 441)], fibre: 70, soft: false),
-        OwnPart(BodyRegion.forearms, [CGPoint(x: 440, y: 441), CGPoint(x: 435, y: 478), CGPoint(x: 411, y: 481), CGPoint(x: 393, y: 455), CGPoint(x: 388, y: 420), CGPoint(x: 400, y: 400), CGPoint(x: 425, y: 403)], fibre: 110, soft: false),
+        // Dec 25: brachioradialis / forearm re-traced from the elbow down the thumb side, inside the arm of the
+        // render (was drawn beside the arm). Built in the forearm's own coordinates (bodyfit-sim/brachio.py).
+        OwnPart(BodyRegion.forearms, [CGPoint(x: 145.2, y: 382.1), CGPoint(x: 136.2, y: 390.8), CGPoint(x: 132.3, y: 405.6), CGPoint(x: 129.1, y: 427.2), CGPoint(x: 130.1, y: 449.4), CGPoint(x: 132.4, y: 467.3), CGPoint(x: 134.7, y: 483), CGPoint(x: 141.7, y: 473), CGPoint(x: 150.4, y: 454.4), CGPoint(x: 159.9, y: 433.7), CGPoint(x: 163.8, y: 414.4), CGPoint(x: 159.9, y: 398.5)], fibre: 70, soft: false),
+        OwnPart(BodyRegion.forearms, [CGPoint(x: 418.4, y: 382), CGPoint(x: 427.3, y: 390.7), CGPoint(x: 431.7, y: 405.5), CGPoint(x: 434.5, y: 427.1), CGPoint(x: 433.8, y: 449.3), CGPoint(x: 431.2, y: 467.2), CGPoint(x: 428.6, y: 483), CGPoint(x: 421.9, y: 472.9), CGPoint(x: 413.7, y: 454.2), CGPoint(x: 404.5, y: 433.5), CGPoint(x: 400.5, y: 414.2), CGPoint(x: 404.3, y: 398.3)], fibre: 110, soft: false),
         OwnPart(BodyRegion.abs, [CGPoint(x: 257, y: 341), CGPoint(x: 279, y: 340), CGPoint(x: 280, y: 371), CGPoint(x: 256, y: 372)], fibre: nil, soft: false),
         OwnPart(BodyRegion.abs, [CGPoint(x: 308, y: 372), CGPoint(x: 284, y: 371), CGPoint(x: 285, y: 340), CGPoint(x: 307, y: 341)], fibre: nil, soft: false),
         OwnPart(BodyRegion.abs, [CGPoint(x: 256, y: 376), CGPoint(x: 280, y: 375), CGPoint(x: 280, y: 405), CGPoint(x: 255, y: 406)], fibre: nil, soft: false),
@@ -432,8 +448,9 @@ struct BodyFigureView: View {
         OwnPart(BodyRegion.rearDelts, [CGPoint(x: 360, y: 248), CGPoint(x: 370, y: 262), CGPoint(x: 384, y: 281), CGPoint(x: 399, y: 301), CGPoint(x: 413, y: 301), CGPoint(x: 417, y: 279), CGPoint(x: 410, y: 254), CGPoint(x: 394, y: 240), CGPoint(x: 369, y: 235)], fibre: 110, soft: false),
         OwnPart(BodyRegion.triceps, [CGPoint(x: 150, y: 302), CGPoint(x: 169, y: 297), CGPoint(x: 190, y: 307), CGPoint(x: 196, y: 331), CGPoint(x: 192, y: 370), CGPoint(x: 178, y: 396), CGPoint(x: 158, y: 400), CGPoint(x: 142, y: 381), CGPoint(x: 136, y: 340)], fibre: 88, soft: false),
         OwnPart(BodyRegion.triceps, [CGPoint(x: 430, y: 340), CGPoint(x: 424, y: 381), CGPoint(x: 408, y: 400), CGPoint(x: 388, y: 396), CGPoint(x: 374, y: 370), CGPoint(x: 370, y: 331), CGPoint(x: 376, y: 307), CGPoint(x: 397, y: 297), CGPoint(x: 416, y: 302)], fibre: 92, soft: false),
-        OwnPart(BodyRegion.forearms, [CGPoint(x: 122, y: 405), CGPoint(x: 150, y: 402), CGPoint(x: 165, y: 421), CGPoint(x: 160, y: 460), CGPoint(x: 140, y: 490), CGPoint(x: 118, y: 486), CGPoint(x: 112, y: 446)], fibre: 75, soft: false),
-        OwnPart(BodyRegion.forearms, [CGPoint(x: 454, y: 446), CGPoint(x: 448, y: 486), CGPoint(x: 426, y: 490), CGPoint(x: 406, y: 460), CGPoint(x: 401, y: 421), CGPoint(x: 416, y: 402), CGPoint(x: 444, y: 405)], fibre: 105, soft: false),
+        // Dec 25: back forearm re-traced inside the arm of the back render (36% of it was beside the arm).
+        OwnPart(BodyRegion.forearms, [CGPoint(x: 154, y: 388.6), CGPoint(x: 142.6, y: 394.9), CGPoint(x: 137.4, y: 408.5), CGPoint(x: 134.9, y: 430.1), CGPoint(x: 135.6, y: 452.1), CGPoint(x: 138.2, y: 472.1), CGPoint(x: 141.8, y: 490.1), CGPoint(x: 149, y: 488.8), CGPoint(x: 156.5, y: 474.3), CGPoint(x: 165.7, y: 451.3), CGPoint(x: 170.8, y: 425.6), CGPoint(x: 168.8, y: 403.5)], fibre: 75, soft: false),
+        OwnPart(BodyRegion.forearms, [CGPoint(x: 409.2, y: 388.4), CGPoint(x: 420.6, y: 394.5), CGPoint(x: 425.7, y: 408.1), CGPoint(x: 428.5, y: 429.8), CGPoint(x: 428.3, y: 451.8), CGPoint(x: 426, y: 471.9), CGPoint(x: 422.6, y: 490), CGPoint(x: 415.4, y: 488.8), CGPoint(x: 407.8, y: 474.5), CGPoint(x: 397.9, y: 451.6), CGPoint(x: 392.2, y: 426), CGPoint(x: 394.1, y: 403.7)], fibre: 105, soft: false),
         OwnPart(BodyRegion.back, [CGPoint(x: 206, y: 290), CGPoint(x: 240, y: 281), CGPoint(x: 262, y: 314), CGPoint(x: 271, y: 358), CGPoint(x: 267, y: 408), CGPoint(x: 251, y: 432), CGPoint(x: 226, y: 421), CGPoint(x: 211, y: 386), CGPoint(x: 203, y: 340)], fibre: 55, soft: false),
         OwnPart(BodyRegion.back, [CGPoint(x: 363, y: 340), CGPoint(x: 355, y: 386), CGPoint(x: 340, y: 421), CGPoint(x: 315, y: 432), CGPoint(x: 299, y: 408), CGPoint(x: 295, y: 358), CGPoint(x: 304, y: 314), CGPoint(x: 326, y: 281), CGPoint(x: 360, y: 290)], fibre: 125, soft: false),
         OwnPart(BodyRegion.lowerBack, [CGPoint(x: 262, y: 372), CGPoint(x: 279, y: 374), CGPoint(x: 280, y: 456), CGPoint(x: 259, y: 456), CGPoint(x: 256, y: 412)], fibre: 90, soft: false),
@@ -454,40 +471,31 @@ struct BodyFigureView: View {
         } else {
             base = Self.ownBack + [OwnPart(region: .neck, path: fitted(neckBack, to: CGRect(x: 260, y: 194, width: 44, height: 20)), soft: true)]
         }
-        // Backlog Z1 A: fit each shape to this person's joints. The wizard's preview (ownImage) has no
+        // Backlog Z1 A: fit each shape to this person's picture. The wizard's preview (ownImage) has no
         // joints yet, so it keeps the drawn shapes; the saved picture gets fitted.
-        guard ownImage == nil, BodyFit.shared.joints(front: isFront) != nil else { return base }
+        // Dec 25 v3 (Emin: "do not fix for only me but for everybody … my wife … or any fat person"): every
+        // point of every shape is moved to the same spot on this person's limb or torso — same distance
+        // down it, same fraction across it — measured along its whole length in both pictures.
+        // One path for every screen that shows the own picture (Home, Fatigue, Library, Progress, sheets).
+        guard ownImage == nil, let tag = BodyFit.shared.fitTag(front: isFront) else { return base }
+        if let hit = Self.fitCache[tag] { return hit }
         let fit = BodyFit.shared
-        let moved: [OwnPart] = base.map { part in
-            let b = part.path.cgPath.boundingBoxOfPath
-            let t = fit.transform(region: part.region, center: CGPoint(x: b.midX, y: b.midY), front: isFront)
-            return part.applying(t)
-        }
-        // Dec 25 (Emin: "fit my wife's picture, any heavier person too"): make each shape as wide as the
-        // limb under it, and the torso shapes as wide as this person's torso, measured from the picture.
-        let torsoRegions: Set<BodyRegion> = [.chest, .abs, .back, .lowerBack]
-        var out: [OwnPart] = moved.map { part in
+        let out: [OwnPart] = base.map { part in
             let b = part.path.cgPath.boundingBoxOfPath
             let side = b.midX < BodyArt.ownSize.width / 2 ? "l" : "r"
-            guard let target = fit.limbWidth(region: part.region, side: side, front: isFront),
-                  let ax = fit.axis(region: part.region, side: side, front: isFront) else { return part }
-            // Deltoids and biceps cover most of the upper arm; forearms and legs slightly less than full width.
-            let k: CGFloat = part.region == .forearms ? 0.82 : 0.88
-            return part.applying(BodyFit.widthFit(part.path, axisFrom: ax.0, to: ax.1, target: target * k))
-        }
-        let torso = out.filter { torsoRegions.contains($0.region) && !$0.soft }
-        if !torso.isEmpty, let chest = fit.torso(front: isFront, chest: true) {
-            let union = torso.reduce(CGRect.null) { $0.union($1.path.cgPath.boundingBoxOfPath) }
-            if union.width > 1 {
-                let k = min(1.5, max(0.7, chest.width * 0.9 / union.width))
-                let t = CGAffineTransform(translationX: -chest.centerX, y: 0)
-                    .concatenating(CGAffineTransform(scaleX: k, y: 1))
-                    .concatenating(CGAffineTransform(translationX: chest.centerX, y: 0))
-                out = out.map { torsoRegions.contains($0.region) ? $0.applying(t) : $0 }
+            guard let pts = part.pts else {   // the neck: moved with the shoulder line, as before
+                return part.applying(fit.transform(region: part.region, center: CGPoint(x: b.midX, y: b.midY), front: isFront))
             }
+            return part.warped(pts.map { fit.warp($0, region: part.region, side: side, front: isFront) },
+                               rotate: fit.rotation(region: part.region, side: side, front: isFront))
         }
+        if Self.fitCache.count > 8 { Self.fitCache.removeAll() }
+        Self.fitCache[tag] = out
         return out
     }
+
+    /// Fitted shapes per picture side and fit version (the animated figures redraw 30 times a second).
+    fileprivate static var fitCache: [String: [OwnPart]] = [:]
 
     /// Same idea as `hitRegion`, on the own render. Small regions are checked first.
     private func ownHitRegion(at pt: CGPoint) -> BodyRegion? {

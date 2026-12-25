@@ -57,7 +57,8 @@ final class CardioCounter {
         start = Date()
         running = true
         store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [HKQuantityType(.heartRate)]) { [weak self] _, _ in
-            Task { @MainActor [weak self] in self?.beginSession() }
+            let owner = self
+            Task { @MainActor in owner?.beginSession() }
         }
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { if let s = self { s.seconds = Int(Date().timeIntervalSince(s.start)) } }
@@ -211,8 +212,9 @@ final class StandTest {
 
     func start() {
         store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [HKQuantityType(.heartRate)]) { [weak self] ok, _ in
-            Task { @MainActor [weak self] in
-                if ok { self?.begin() } else { self?.phase = .failed }
+            let owner = self   // a let, not the captured weak var (Swift 6 concurrency warning)
+            Task { @MainActor in
+                if ok { owner?.begin() } else { owner?.phase = .failed }
             }
         }
     }

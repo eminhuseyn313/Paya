@@ -17,6 +17,9 @@ struct PayaApp: App {
         UNUserNotificationCenter.current().delegate = PayaNotificationDelegate.shared
         // Backlog U6: region entry for the gym can wake the app while closed; the delegate must exist.
         GymArrival.shared.wake()
+        // Owner Dec 25: new HRV / resting HR / sleep in Apple Health refreshes today's Hazırlıq in the
+        // background. Registered here (not in .task) so a background wake also has the observers.
+        ReadinessPrecompute.startObserving()
         // Emin Dec 25: Turkish and Russian removed. Anyone who had picked them goes back to the phone's language
         // (Azerbaijani if the phone is Azerbaijani, otherwise English).
         let d = UserDefaults.standard
@@ -87,6 +90,8 @@ struct PayaApp: App {
                     }
                     // Morning Brief: start listening for new sleep in Apple Health (does nothing while off).
                     MorningBrief.shared.startObserving()
+                    ReadinessPrecompute.liveAppState = appState
+                    ReadinessPrecompute.scheduleNext()
                     StepMilestoneObserver.start()
                     InactivityNudge.startObserving()
 
@@ -98,5 +103,9 @@ struct PayaApp: App {
                 }
         }
         .modelContainer(SharedModelContainer.shared)
+        // Owner Dec 25: iOS wakes Paya about hourly to have today's Hazırlıq ready before the app opens.
+        .backgroundTask(.appRefresh(ReadinessPrecompute.taskID)) {
+            await ReadinessPrecompute.backgroundRefresh()
+        }
     }
 }

@@ -13,31 +13,20 @@ final class BodyFit {
     /// Joint keys, image-left first: lS rS (shoulders), lE rE (elbows), lW rW (wrists), lH rH (hips), lK rK (knees), lA rA (ankles).
     typealias Joints = [String: CGPoint]
 
-    /// Where the joints sit on Emin's render, the picture the shapes were drawn on.
-    static let templateFront: Joints = [
-        "lS": CGPoint(x: 172, y: 238), "rS": CGPoint(x: 392, y: 238),
-        "lE": CGPoint(x: 160, y: 400), "rE": CGPoint(x: 404, y: 400),
-        "lW": CGPoint(x: 140, y: 490), "rW": CGPoint(x: 424, y: 490),
-        "lH": CGPoint(x: 236, y: 495), "rH": CGPoint(x: 328, y: 495),
-        "lK": CGPoint(x: 236, y: 712), "rK": CGPoint(x: 332, y: 712),
-        "lA": CGPoint(x: 228, y: 930), "rA": CGPoint(x: 336, y: 930),
-    ]
-    static let templateBack: Joints = [
-        "lS": CGPoint(x: 176, y: 240), "rS": CGPoint(x: 390, y: 240),
-        "lE": CGPoint(x: 166, y: 400), "rE": CGPoint(x: 400, y: 400),
-        "lW": CGPoint(x: 138, y: 492), "rW": CGPoint(x: 428, y: 492),
-        "lH": CGPoint(x: 243, y: 500), "rH": CGPoint(x: 321, y: 500),
-        "lK": CGPoint(x: 237, y: 712), "rK": CGPoint(x: 331, y: 712),
-        "lA": CGPoint(x: 229, y: 930), "rA": CGPoint(x: 335, y: 930),
-    ]
+    /// Where the joints sit on Emin's render, the picture the shapes were drawn on
+    /// (re-measured Dec 25 on the render's cut-out; the v3 fit's template widths were measured with these).
+    static let templateFront: Joints = BodyFitMath.templateJointsFront
+    static let templateBack: Joints = BodyFitMath.templateJointsBack
 
     /// Bumped when joints change, so views that read it redraw.
     private(set) var version = 0
-    private var cache: [String: Joints] = [:]
+    // Read-through caches; `version` is what views observe.
+    @ObservationIgnored private var cache: [String: Joints] = [:]
+    @ObservationIgnored private var profCache: [String: BodyFitMath.Profiles] = [:]
     private var running = false
 
     private static var pid: String { ActiveProfile.id?.uuidString ?? "none" }
-    private static func key(front: Bool) -> String { "bodyfit_v2_\(pid)_\(front ? "front" : "back")" }
+    private static func key(front: Bool) -> String { "bodyfit_v3_\(pid)_\(front ? "front" : "back")" }
 
     func joints(front: Bool) -> Joints? {
         _ = version
@@ -50,6 +39,27 @@ final class BodyFit {
         return j
     }
 
+    /// Dec 25 v3: how wide each limb and the torso are along their length in this picture ("l.FA", "T" …).
+    func profiles(front: Bool) -> BodyFitMath.Profiles? {
+        _ = version
+        let k = Self.key(front: front)
+        if let p = profCache[k] { return p }
+        guard let d = UserDefaults.standard.data(forKey: k),
+              let raw = try? JSONDecoder().decode([String: [Double]].self, from: d) else { return nil }
+        var out: BodyFitMath.Profiles = [:]
+        for (key, v) in raw where key.hasPrefix("p.") && v.count == 26 {
+            out[String(key.dropFirst(2))] = stride(from: 0, to: 26, by: 2).map { (lat: CGFloat(v[$0]), med: CGFloat(v[$0 + 1])) }
+        }
+        profCache[k] = out
+        return out
+    }
+
+    /// Changes whenever this side's fit changes (new picture, new profile, detection finished).
+    func fitTag(front: Bool) -> String? {
+        guard joints(front: front) != nil else { return nil }
+        return "\(Self.key(front: front))#\(version)"
+    }
+
     /// Finds joints for the active profile's pictures when they are missing (new picture, or one saved before this update).
     func ensure(force: Bool = false) async {
         guard !running, BodyPictureStore.hasOwn else { return }
@@ -59,10 +69,10 @@ final class BodyFit {
             let k = Self.key(front: front)
             if !force, UserDefaults.standard.data(forKey: k) != nil { continue }
             guard let cg = BodyPictureStore.image(front: front)?.cgImage else { continue }
-            let found = await Task.detached(priority: .utility) { Self.detect(cg) }.value
-            let raw = (found ?? [:]).mapValues { [Double($0.x), Double($0.y)] }
+            let raw = await Task.detached(priority: .utility) { Self.detect(cg, front: front) }.value ?? [:]
             if let d = try? JSONEncoder().encode(raw) { UserDefaults.standard.set(d, forKey: k) }
             cache[k] = nil
+            profCache[k] = nil
         }
         version += 1
     }
@@ -71,6 +81,7 @@ final class BodyFit {
     func pictureChanged() {
         for f in [true, false] { UserDefaults.standard.removeObject(forKey: Self.key(front: f)) }
         cache = [:]
+        profCache = [:]
         version += 1
         Task { await ensure(force: true) }
     }
@@ -107,8 +118,48 @@ final class BodyFit {
         return Self.similarity(p1, p2, q1, q2) ?? .identity
     }
 
+    /// A label point (or any point drawn on Emin's render) moved onto this person, the same way as the shapes.
     func map(_ p: CGPoint, region: BodyRegion, front: Bool) -> CGPoint {
-        p.applying(transform(region: region, center: p, front: front))
+        warp(p, region: region, side: p.x < BodyArt.ownSize.width / 2 ? "l" : "r", front: front)
+    }
+
+    /// Which frame a region's shapes follow: a limb ("UA" upper arm, "FA" forearm, "TH" thigh, "CA" calf)
+    /// or the torso ("T"). The neck has no traced shape and keeps the shoulder-line move.
+    static func frameKey(_ r: BodyRegion) -> String? {
+        switch r {
+        case .frontDelts, .rearDelts, .biceps, .triceps: return "UA"
+        case .forearms: return "FA"
+        case .quads, .hamstrings: return "TH"
+        case .calves: return "CA"
+        case .neck: return nil
+        default: return "T"   // chest, abs, back, lower back, glutes
+        }
+    }
+
+    /// Dec 25 v3: one point of a shape drawn on Emin's render → the same spot on this person's limb or torso
+    /// (same distance down the limb, same fraction across it, measured on both pictures).
+    func warp(_ p: CGPoint, region: BodyRegion, side: String, front: Bool) -> CGPoint {
+        guard let j = joints(front: front), !j.isEmpty else { return p }
+        guard let key = Self.frameKey(region) else { return p.applying(transform(region: region, center: p, front: front)) }
+        let t = front ? Self.templateFront : Self.templateBack
+        // A detection that turns the limb implausibly (bad joints) leaves the shape where it was drawn.
+        guard let ft = BodyFitMath.frame(t, key, side), let fp = BodyFitMath.frame(j, key, side),
+              Self.similarity(ft.0, ft.1, fp.0, fp.1) != nil else { return p }
+        return BodyFitMath.warp(p, key: key, side: side, tj: t,
+                                tprof: front ? BodyFitMath.templateProfFront : BodyFitMath.templateProfBack,
+                                pj: j, pprof: profiles(front: front) ?? [:])
+    }
+
+    /// How much the limb (or torso) is turned on this person vs Emin's render, in degrees (for fibre lines).
+    func rotation(region: BodyRegion, side: String, front: Bool) -> Double {
+        guard let key = Self.frameKey(region), let j = joints(front: front),
+              let ft = BodyFitMath.frame(front ? Self.templateFront : Self.templateBack, key, side),
+              let fp = BodyFitMath.frame(j, key, side) else { return 0 }
+        var d = atan2(fp.1.y - fp.0.y, fp.1.x - fp.0.x) - atan2(ft.1.y - ft.0.y, ft.1.x - ft.0.x)
+        while d > .pi { d -= 2 * .pi }
+        while d < -.pi { d += 2 * .pi }
+        guard abs(d) < 0.7 else { return 0 }
+        return Double(d) * 180 / .pi
     }
 
     /// Rotate + scale + move so p1→q1 and p2→q2. nil when the result is implausible (bad detection).
@@ -129,111 +180,55 @@ final class BodyFit {
 
     // MARK: Vision
 
-    /// Joints in the 564 x 1008 picture space (y down), image-left first. nil when no person is found.
-    nonisolated static func detect(_ cg: CGImage) -> Joints? {
+    /// Joints (2 numbers each) and, Dec 25 v3, limb / torso width profiles ("p.l.FA" …, 26 numbers each)
+    /// in the 564 x 1008 picture space (y down), image-left first. nil when no person is found.
+    /// Joints Vision misses or places off the body are filled from the cut-out's outline, so a pose with
+    /// arms on the sides, loose hair or a heavier build still gets every joint.
+    nonisolated static func detect(_ cg: CGImage, front: Bool) -> [String: [Double]]? {
         let req = VNDetectHumanBodyPoseRequest()
         let handler = VNImageRequestHandler(cgImage: cg, options: [:])
-        guard (try? handler.perform([req])) != nil,
-              let obs = req.results?.first,
-              let pts = try? obs.recognizedPoints(.all) else { return nil }
-        let W = BodyArt.ownSizeW, H = BodyArt.ownSizeH
-        func pt(_ n: VNHumanBodyPoseObservation.JointName) -> CGPoint? {
-            guard let p = pts[n], p.confidence > 0.3 else { return nil }
-            return CGPoint(x: p.location.x * W, y: (1 - p.location.y) * H)
-        }
         var out: Joints = [:]
-        let pairs: [(String, VNHumanBodyPoseObservation.JointName, VNHumanBodyPoseObservation.JointName)] = [
-            ("S", .leftShoulder, .rightShoulder), ("E", .leftElbow, .rightElbow), ("W", .leftWrist, .rightWrist),
-            ("H", .leftHip, .rightHip), ("K", .leftKnee, .rightKnee), ("A", .leftAnkle, .rightAnkle),
-        ]
-        for (k, a, b) in pairs {
-            guard let p = pt(a), let q = pt(b) else { continue }
-            let (l, r) = p.x <= q.x ? (p, q) : (q, p)   // image-left first, whichever way the person faces
-            out["l" + k] = l; out["r" + k] = r
-        }
-        if !out.isEmpty, let mask = AlphaMask(cg) { measureWidths(&out, mask) }
-        return out.isEmpty ? nil : out
-    }
-
-    // MARK: Widths (Dec 25: muscles fit thin and heavy bodies alike)
-
-    /// Stores how wide each limb and the torso really are in this picture (from the cut-out's
-    /// transparent background), as "w…" keys with the width in x. Used to make shapes as wide as the arm,
-    /// leg or torso under them, so they never stick out on a slim arm or fall short on a heavy one.
-    nonisolated private static func measureWidths(_ j: inout Joints, _ m: AlphaMask) {
-        let limbs: [(String, String, String)] = [("wUA", "S", "E"), ("wFA", "E", "W"), ("wTH", "H", "K"), ("wCA", "K", "A")]
-        for side in ["l", "r"] {
-            for (key, a, b) in limbs {
-                guard let p = j[side + a], let q = j[side + b] else { continue }
-                let len = hypot(q.x - p.x, q.y - p.y)
-                guard len > 10 else { continue }
-                let mid = CGPoint(x: (p.x + q.x) / 2, y: (p.y + q.y) / 2)
-                let n = CGPoint(x: -(q.y - p.y) / len, y: (q.x - p.x) / len)
-                let w = m.run(from: mid, dir: n, limit: len)
-                if w > len * 0.12, w < len * 0.9 { j[side + key] = CGPoint(x: w, y: 0) }
+        if (try? handler.perform([req])) != nil, let obs = req.results?.first,
+           let pts = try? obs.recognizedPoints(.all) {
+            let W = BodyArt.ownSizeW, H = BodyArt.ownSizeH
+            func pt(_ n: VNHumanBodyPoseObservation.JointName) -> CGPoint? {
+                guard let p = pts[n], p.confidence > 0.3 else { return nil }
+                return CGPoint(x: p.location.x * W, y: (1 - p.location.y) * H)
+            }
+            let pairs: [(String, VNHumanBodyPoseObservation.JointName, VNHumanBodyPoseObservation.JointName)] = [
+                ("S", .leftShoulder, .rightShoulder), ("E", .leftElbow, .rightElbow), ("W", .leftWrist, .rightWrist),
+                ("H", .leftHip, .rightHip), ("K", .leftKnee, .rightKnee), ("A", .leftAnkle, .rightAnkle),
+            ]
+            // Facing the camera (front picture) the person's left side is on the image right.
+            var leftOnRight = front
+            for (_, a, b) in [pairs[0], pairs[3]] {
+                if let p = pt(a), let q = pt(b) { leftOnRight = p.x > q.x; break }
+            }
+            for (k, a, b) in pairs {
+                let p = pt(a), q = pt(b)
+                if let p, let q {
+                    let (l, r) = p.x <= q.x ? (p, q) : (q, p)   // image-left first, whichever way the person faces
+                    out["l" + k] = l; out["r" + k] = r
+                } else if let p {
+                    out[(leftOnRight ? "r" : "l") + k] = p   // only one side found: the other is filled below
+                } else if let q {
+                    out[(leftOnRight ? "l" : "r") + k] = q
+                }
             }
         }
-        if let ls = j["lS"], let rs = j["rS"], let lh = j["lH"], let rh = j["rH"] {
-            let shoulders = rs.x - ls.x
-            for (key, f) in [("wCH", 0.25), ("wWA", 0.75)] {
-                let y = ls.y + (lh.y - ls.y) * f
-                let cx = (ls.x + rs.x) / 2 + ((lh.x + rh.x) / 2 - (ls.x + rs.x) / 2) * f
-                let w = m.run(from: CGPoint(x: cx, y: y), dir: CGPoint(x: 1, y: 0), limit: shoulders * 1.6)
-                // Arms resting on the sides can merge with the torso: never wider than 1.15 x the shoulders.
-                if w > shoulders * 0.5 { j[key] = CGPoint(x: min(w, shoulders * 1.15), y: 0) }
+        let mask = AlphaMask(cg)
+        guard let j = BodyFitMath.complete(out, mask) else {
+            return out.isEmpty ? nil : out.mapValues { [Double($0.x), Double($0.y)] }
+        }
+        var raw = j.mapValues { [Double($0.x), Double($0.y)] }
+        if let mask {
+            let prof = BodyFitMath.measure(j, mask, tj: front ? BodyFitMath.templateJointsFront : BodyFitMath.templateJointsBack,
+                                           tprof: front ? BodyFitMath.templateProfFront : BodyFitMath.templateProfBack)
+            for (k, v) in prof where v.count == 13 {
+                raw["p." + k] = v.flatMap { [Double($0.lat), Double($0.med)] }
             }
         }
-    }
-
-    /// Width a shape should have across its limb, or nil when the picture gave no width.
-    func limbWidth(region: BodyRegion, side: String, front: Bool) -> CGFloat? {
-        guard let j = joints(front: front) else { return nil }
-        let key: String
-        switch region {
-        case .frontDelts, .rearDelts, .biceps, .triceps: key = "wUA"
-        case .forearms: key = "wFA"
-        case .quads, .hamstrings: key = "wTH"
-        case .calves: key = "wCA"
-        default: return nil
-        }
-        return j[side + key]?.x
-    }
-
-    /// Torso width near the chest (top) or waist, and the torso's centre line x at that height.
-    func torso(front: Bool, chest: Bool) -> (width: CGFloat, centerX: CGFloat)? {
-        guard let j = joints(front: front), let w = j[chest ? "wCH" : "wWA"]?.x,
-              let ls = j["lS"], let rs = j["rS"] else { return nil }
-        return (w, (ls.x + rs.x) / 2)
-    }
-
-    /// Scales `path` across the line p→q (around its own centre) so its width there becomes `target`.
-    nonisolated static func widthFit(_ path: Path, axisFrom p: CGPoint, to q: CGPoint, target: CGFloat) -> CGAffineTransform {
-        let a = atan2(q.y - p.y, q.x - p.x)
-        let b = path.cgPath.boundingBoxOfPath
-        let c = CGPoint(x: b.midX, y: b.midY)
-        let toAxis = CGAffineTransform(translationX: -c.x, y: -c.y).concatenating(CGAffineTransform(rotationAngle: -a))
-        let across = path.applying(toAxis).cgPath.boundingBoxOfPath.height
-        guard across > 1 else { return .identity }
-        let k = min(1.7, max(0.55, target / across))
-        return toAxis
-            .concatenating(CGAffineTransform(scaleX: 1, y: k))
-            .concatenating(CGAffineTransform(rotationAngle: a))
-            .concatenating(CGAffineTransform(translationX: c.x, y: c.y))
-    }
-
-    /// Joint pair a region's shape runs along (person's joints), for `widthFit`.
-    func axis(region: BodyRegion, side: String, front: Bool) -> (CGPoint, CGPoint)? {
-        guard let j = joints(front: front) else { return nil }
-        let pair: (String, String)
-        switch region {
-        case .frontDelts, .rearDelts, .biceps, .triceps: pair = (side + "S", side + "E")
-        case .forearms: pair = (side + "E", side + "W")
-        case .quads, .hamstrings: pair = (side + "H", side + "K")
-        case .calves: pair = (side + "K", side + "A")
-        default: return nil
-        }
-        guard let p = j[pair.0], let q = j[pair.1] else { return nil }
-        return (p, q)
+        return raw
     }
 }
 

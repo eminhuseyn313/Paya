@@ -220,11 +220,12 @@ struct PulseDashboardView: View {
                     // Hero card: Hazırlıq · seriya · Mərhələ, switch, body, legend, signal, five rings.
                     HomeBodyHero(top: AnyView(heroTopRow), footer: AnyView(homeRings))
                     IllnessWatchCard()
-                    ReadinessLoadRing(readiness: hasReadiness ? readinessScore : nil)   // Noop D8
+                    // Same Hazırlıq number as the hero (it printed the raw engine score: "Hazırlıq 80" next to the hero's 40).
+                    ReadinessLoadRing(readiness: hasReadiness && appState.hasFreshToday ? appState.todayState.score : nil)   // Noop D8
                     primaryAction
                     // Backlog wave 4 · 4A: the week strip with day status + Start (keeps everything HomeWeekCard showed).
                     WeekPlanStripCard(lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true }, onStart: { selectedTab = 1 })
-                    WeekReviewCard(readiness: hasReadiness ? readinessScore : nil)   // Noop D16 · G3 B
+                    WeekReviewCard(readiness: hasReadiness && appState.hasFreshToday ? appState.todayState.score : nil)   // Noop D16 · G3 B (same number as the load ring)
                     AdaptiveLevelUpCard(profile: adaptiveProfile) { adaptiveTick += 1 }
                     FriendStatusStrip()   // backlog wave 4 · 1A: who trains today (shows only with a crew)
                     CrewHomeCard()   // backlog wave 1: Gym Duo (3A duel for 2, 3B board for 3-6)
@@ -1075,8 +1076,13 @@ struct PulseDashboardView: View {
         viewModel.load(context: modelContext)
         todayTrainingDay = TrainingDayStore.today(context: modelContext)
         appState.publishToday(restDay: todayTrainingDay == nil && !appState.isTrainingDay)
+        appState.beginTodayLoad()
         Task {
             todaysPicture = await viewModel.loadDashboardSnapshot(context: modelContext, profile: appState.profile)
+            // Owner Dec 25 (80 → 40 jump): every input of today's Hazırlıq lands at once, then is stored for the next open.
+            appState.applyFreshToday(TodayStateBuilder.build(
+                base: appState.todayState, viewModel: viewModel, context: modelContext,
+                flareEnabled: appState.flareEngineEnabled, isFlareDay: appState.isFlareDay))
             if appState.flareEngineEnabled,
                appState.profile.preFlareAlertsEnabled,
                let assessment = viewModel.flareAssessment {
@@ -1288,16 +1294,18 @@ extension PulseDashboardView {
     /// Hero row: Hazırlıq ring (→ Niyə), week streak (→ Bu həftə), Mərhələ (→ Mən / Mənim yolum).
     var heroTopRow: some View {
         let score = appState.todayState.score
-        let tint = Pulse.scoreTint(.recovery, Double(score))
+        // No finished verdict for today yet: a neutral "…", never a number that then jumps (owner Dec 25).
+        let ready = appState.hasFreshToday
+        let tint = ready ? Pulse.scoreTint(.recovery, Double(score)) : Pulse.textTertiary
         return HStack(spacing: 8) {
             Button { showReadinessDetail = true } label: {
                 HStack(spacing: 8) {
                     ZStack {
                         Circle().stroke(Pulse.ink.opacity(0.08), lineWidth: 5)
-                        Circle().trim(from: 0, to: Double(score) / 100)
+                        Circle().trim(from: 0, to: ready ? Double(score) / 100 : 0)
                             .stroke(tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                             .rotationEffect(.degrees(-90))
-                        Text(verbatim: "\(score)").font(.pulse(size: 13, weight: .heavy, design: .rounded)).monospacedDigit()
+                        Text(verbatim: ready ? "\(score)" : "…").font(.pulse(size: 13, weight: .heavy, design: .rounded)).monospacedDigit()
                             .foregroundColor(Pulse.textPrimary)
                     }
                     .frame(width: 40, height: 40)
@@ -1306,7 +1314,7 @@ extension PulseDashboardView {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: NCopy.t("Readiness", "Hazırlıq"))
                             .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
-                        Text(verbatim: appState.todayState.scoreWord)
+                        Text(verbatim: ready ? appState.todayState.scoreWord : "…")
                             .font(.pulse(size: 15, weight: .bold)).foregroundColor(tint).lineLimit(1)
                     }
                 }

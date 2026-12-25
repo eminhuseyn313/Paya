@@ -134,12 +134,14 @@ struct WeeklyBodyMapCard: View {
             let sx = geo.size.width / (own ? BodyArt.ownSize.width : 160)
             let sy = geo.size.height / (own ? BodyArt.ownSize.height : 340)
             ForEach(Array(positions.enumerated()), id: \.offset) { _, pair in
+                // Dec 25: on the own picture the dot follows the muscle onto this person (same fit as the shapes).
+                let spot = own ? BodyFit.shared.map(pair.1, region: pair.0, front: isFront) : pair.1
                 if flaggedRegions.contains(pair.0) {
                     Circle()
                         .fill(Pulse.warning)
                         .frame(width: 8, height: 8)
                         .overlay(Circle().stroke(.white, lineWidth: 1))
-                        .position(x: pair.1.x * sx, y: pair.1.y * sy)
+                        .position(x: spot.x * sx, y: spot.y * sy)
                 }
             }
         }

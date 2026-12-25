@@ -64,6 +64,9 @@ struct PayaWidgetSnapshot: Codable {
 enum WidgetSnapshotWriter {
     static let appGroupId = "group.Paya.Paya.shared"
     static let snapshotKey = "widget_snapshot"
+    /// One app-group store for the whole run. Opening a new one on every write printed
+    /// "CFPrefsPlistSource ... kCFPreferencesAnyUser ... detaching from cfprefsd" each time (build log, Dec 25).
+    static let groupDefaults = UserDefaults(suiteName: appGroupId)
 
     static func write(
         recoveryScore: Int?,
@@ -82,7 +85,7 @@ enum WidgetSnapshotWriter {
         weekWorkoutsDone: Int? = nil,
         weekWorkoutsPlanned: Int? = nil
     ) {
-        guard let defaults = UserDefaults(suiteName: appGroupId) else { return }
+        guard let defaults = groupDefaults else { return }
         // Mirror the in-app language so the widget (separate process) can match it.
         defaults.set(UserDefaults.standard.string(forKey: "paya_language") ?? "system", forKey: "paya_language")
         let snapshot = PayaWidgetSnapshot(
@@ -116,7 +119,7 @@ enum WidgetSnapshotWriter {
 
     @MainActor
     static func patchToday(waterMl: Int? = nil, proteinG: Double? = nil, calories: Double? = nil) {
-        guard let defaults = UserDefaults(suiteName: appGroupId),
+        guard let defaults = groupDefaults,
               let data = defaults.data(forKey: snapshotKey),
               var snap = try? JSONDecoder().decode(PayaWidgetSnapshot.self, from: data) else { return }
         if let waterMl { snap.waterMl = waterMl }

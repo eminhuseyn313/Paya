@@ -248,6 +248,10 @@ class AppState {
     var dataRefreshTrigger: UUID = UUID()
     /// One shared verdict for today (see TodayState.swift). Cards read it, loaders publish it.
     var todayState = TodayState()
+    /// When `todayState` was last finished (fresh compute or today's stored one). Nil = nothing finished yet.
+    var todayStateDay: Date? = nil
+    /// Set while Home builds a new verdict, so half-loaded inputs don't move the number (see ReadinessPrecompute.swift).
+    var todayLoadingSince: Date? = nil
     /// Deep-link target requested by a tapped notification; consumed by the Home screen.
     var pendingNotificationRoute: String? = nil
 
@@ -278,6 +282,11 @@ class AppState {
     // MARK: - Init
 
     init() {
+        // Owner Dec 25 (80 → 40 jump): open on today's last finished Hazırlıq, never on a default.
+        if let cached = TodayStateCache.loadToday() {
+            todayState = cached
+            todayStateDay = .now
+        }
         // Restore flare day
         isFlareDay = UserDefaults.standard.bool(forKey: "isFlareDay")
 

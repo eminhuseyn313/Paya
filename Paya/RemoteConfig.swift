@@ -10,6 +10,7 @@ enum RemoteConfig {
     private static let cacheKey = "adaptive_remote_config_v1"
     private static let fetchedKey = "adaptive_remote_config_fetched_v1"
     private static let dismissedKey = "adaptive_tips_dismissed_v1"
+    private static let attemptKey = "adaptive_remote_config_attempt_v1"
 
     static var current: RemoteConfigData {
         get {
@@ -22,6 +23,9 @@ enum RemoteConfig {
     /// At most one download every 12 hours.
     static func refreshIfStale() async {
         if let last = UserDefaults.standard.object(forKey: fetchedKey) as? Date, Date().timeIntervalSince(last) < 12 * 3600 { return }
+        // A failed download (e.g. the TLS error in the Dec 25 log) retried on every Home visit: at most once an hour now.
+        if let tried = UserDefaults.standard.object(forKey: attemptKey) as? Date, Date().timeIntervalSince(tried) < 3600 { return }
+        UserDefaults.standard.set(Date(), forKey: attemptKey)
         var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
         req.httpMethod = "GET"
         guard let (data, resp) = try? await URLSession.shared.data(for: req),

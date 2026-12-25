@@ -162,7 +162,7 @@ enum DoseWidgetBridge {
     /// Today's timed doses plus tomorrow's (so the widget still knows the next dose after
     /// midnight). Reloads the widget only when something changed.
     static func publish(slots: [DoseSlot], context: ModelContext) {
-        guard let defaults = UserDefaults(suiteName: WidgetSnapshotWriter.appGroupId) else { return }
+        guard let defaults = WidgetSnapshotWriter.groupDefaults else { return }
         LockScreenLanguage.share()
         let cal = Calendar.current
         let today = cal.startOfDay(for: .now)
