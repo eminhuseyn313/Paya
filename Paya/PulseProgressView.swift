@@ -144,7 +144,7 @@ struct PulseProgressView: View {
                 progressBackground
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 16) {
+                    LazyVStack(spacing: 16) {
 
                         if viewModel.totalSessionCount == 0 {
                             // Empty state for brand-new users

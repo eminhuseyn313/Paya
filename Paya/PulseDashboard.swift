@@ -193,7 +193,7 @@ struct PulseDashboardView: View {
             atmosphericBackground
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: Pulse.homeGap) {
+                LazyVStack(spacing: Pulse.homeGap) {
 
                     Group {
                         // 1. Greeting

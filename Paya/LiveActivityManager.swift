@@ -22,6 +22,8 @@ final class LiveActivityManager {
 
     func start(sessionLabel: String, colorHex: String, initialState: PayaSessionActivityAttributes.ContentState) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        // After a failed request, wait 30 s before trying again (updates used to retry it every time).
+        if let t = lastFailure, Date().timeIntervalSince(t) < 30 { return }
         end()
 
         let attributes = PayaSessionActivityAttributes(sessionLabel: sessionLabel, colorHex: colorHex)
@@ -32,6 +34,7 @@ final class LiveActivityManager {
             )
         } catch {
             activity = nil
+            lastFailure = .now
         }
     }
 
@@ -47,6 +50,7 @@ final class LiveActivityManager {
     }
 
     private var pendingUpdate: Task<Void, Never>?
+    private var lastFailure: Date?
 
     func end() {
         guard let activity else { return }

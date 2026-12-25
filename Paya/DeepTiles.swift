@@ -136,6 +136,10 @@ struct DeepTile<Detail: View>: View {
         // Runs on every appear and again when the grid's refresh key changes (the old number stays
         // on screen until the new one is ready, so nothing flashes).
         .task(id: refresh) {
+            // The summaries read SwiftData models on the main thread. A short random wait spreads
+            // them over several frames instead of one long freeze when the tab opens.
+            try? await Task.sleep(for: .milliseconds(Int.random(in: 40...420)))
+            guard !Task.isCancelled else { return }
             data = await summary()
         }
         .sheet(isPresented: $open) {

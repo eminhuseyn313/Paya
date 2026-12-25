@@ -154,7 +154,7 @@ struct PulseNutritionView: View {
                 nutritionBackground
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: Pulse.homeGap) {
+                    LazyVStack(spacing: Pulse.homeGap) {
 
                         // ━━━ E2 header: Qidalanma · date · ••• ━━━
                         e2Header

@@ -173,6 +173,16 @@ class ExerciseDatabase {
         }
     }
 
+    /// How many exercises each muscle has, in one pass with no sorting (same rule as `filtered` with
+    /// only a muscle chosen). Used by the picker chips instead of 17 full filter-and-sort runs.
+    func muscleCounts() -> [String: Int] {
+        var out: [String: Int] = [:]
+        for ex in exercises where !showOnlyRecommended || ex.isRecommended {
+            for m in Set(ex.primaryMuscles) { out[m, default: 0] += 1 }
+        }
+        return out
+    }
+
     func filtered(_ filter: Filter) -> [Exercise] {
         var results = exercises
 

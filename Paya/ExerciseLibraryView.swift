@@ -225,12 +225,7 @@ struct ExerciseLibraryView: View {
                 }
                 // Re-run once the database finishes loading (counts were 0 when it loaded late).
                 .task(id: db.isLoaded) {
-                    var c: [String: Int] = [:]
-                    for m in db.allMuscles {
-                        var f = ExerciseDatabase.Filter(); f.muscle = m
-                        c[m] = db.filtered(f).count
-                    }
-                    muscleCounts = c
+                    muscleCounts = db.muscleCounts()
                 }
                 .onChange(of: filter) { _, _ in
                     recomputeResults()
