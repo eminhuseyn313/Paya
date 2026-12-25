@@ -334,7 +334,7 @@ struct TidyDaysView: View {
 
             if d.orderChanged {
                 Text("New order (most used first)").font(.pulse(.caption)).foregroundColor(Pulse.energyText)
-                let beforeIdx = Dictionary(uniqueKeysWithValues: d.before.enumerated().map { ($1.rowId, $0 + 1) })
+                let beforeIdx = Dictionary(d.before.enumerated().map { ($1.rowId, $0 + 1) }, uniquingKeysWith: { a, _ in a })
                 ForEach(Array(d.after.enumerated()), id: \.element.rowId) { i, r in
                     let was = beforeIdx[r.rowId] ?? (i + 1)
                     HStack(spacing: 8) {

@@ -35,7 +35,7 @@ struct ActivitySummary: Codable, Identifiable {
         avgHR = d.avgHR
         trimp = d.trimp
         activeKcal = d.activeKcal
-        bestEfforts = Dictionary(uniqueKeysWithValues: d.bestEfforts.map { (String(Int($0.key)), $0.value) })
+        bestEfforts = Dictionary(d.bestEfforts.map { (String(Int($0.key)), $0.value) }, uniquingKeysWith: { a, _ in a })
     }
 }
 

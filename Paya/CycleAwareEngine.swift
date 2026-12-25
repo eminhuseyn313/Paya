@@ -226,7 +226,7 @@ enum CycleAwareEngine {
         }
 
         // Determine current phase
-        let (phase, dayOfCycle) = currentPhase(lastCycleStart: cycleStarts.last!, avgLength: avgCycleLength)
+        let (phase, dayOfCycle) = currentPhase(lastCycleStart: cycleStarts.last!, avgLength: avgCycleLength)  // preflight-ok: guarded at line 217
 
         let currentDay = CycleDay(
             date: .now,

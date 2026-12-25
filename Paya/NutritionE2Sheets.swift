@@ -171,7 +171,7 @@ enum FoodNum {
 }
 
 enum FoodLabel {
-    private static let wordRegex = try! NSRegularExpression(pattern: #"[A-Za-z]+"#)
+    private static let wordRegex = try! NSRegularExpression(pattern: #"[A-Za-z]+"#)  // preflight-ok: constant pattern
 
     /// A logged food line in the app language: "Beef steak, cooked · 1¼ serving (100 g)" →
     /// "Mal bifşteksi, bişmiş · 1¼ porsiya (100 q)". Display only; never use as a data key.

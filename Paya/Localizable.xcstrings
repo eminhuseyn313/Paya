@@ -2848,7 +2848,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld təhlil • %lld yemək izlənib"
+            "value" : "%1$lld təhlil • %3$lld yemək izlənib"
           }
         },
         "en" : {
@@ -2902,7 +2902,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ üçün %lld kkal, quraşdırma zamanı məqsədindən və bədən göstəricilərindən təyin olunub."
+            "value" : "%2$@ üçün %1$lld kkal, quraşdırma zamanı məqsədindən və bədən göstəricilərindən təyin olunub."
           }
         }
       }
@@ -3261,7 +3261,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld qanunauyğunluq · %lld səbəb"
+            "value" : "%1$lld qanunauyğunluq · %3$lld səbəb"
           }
         },
         "en" : {
@@ -4243,7 +4243,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adi %@ dəyərinin %lld%%-i"
+            "value" : "Adi %2$@ dəyərinin %1$lld%%-i"
           }
         },
         "en" : {
@@ -72684,7 +72684,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Şahidlərin dediyinə görə, %@ davam edən %@ məşqi %lld setdə %@ %@ qaldırılmaqla bitdi."
+            "value" : "Şahidlərin dediyinə görə, %1$@ davam edən %2$@ məşqi %5$lld setdə %3$@ %4$@ qaldırılmaqla bitdi."
           }
         }
       }
@@ -95357,7 +95357,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld qanunauyğunluq · %lld səbəb"
+            "value" : "%1$lld qanunauyğunluq · %3$lld səbəb"
           }
         }
       }

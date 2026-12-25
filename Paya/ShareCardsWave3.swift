@@ -151,7 +151,7 @@ enum ShareCardsWave3 {
 
     static func stock25A(_ d: ShareCardData) -> AnyView {
         let h = d.e1rmHistory
-        let change = h.flatMap { v in v.values.first.map { ($0 > 0) ? (v.values.last! - $0) / $0 * 100 : 0 } } ?? 0
+        let change = h.flatMap { v in v.values.first.map { ($0 > 0) ? (v.values.last! - $0) / $0 * 100 : 0 } } ?? 0  // preflight-ok: values.first exists so last exists
         return scCard(Tr.t("Strength stock"), bg: scBG(Color(hex: "07130E"))) {
             VStack(alignment: .leading, spacing: 10) {
                 Spacer()

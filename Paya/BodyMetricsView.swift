@@ -204,7 +204,7 @@ struct BodyMetricsView: View {
     private func delta(for p: BodyPoint) -> Double? {
         let values = logs.compactMap { p.value(in: $0) }
         guard values.count >= 2, let now = values.last else { return nil }
-        let base = sinceStart ? values.first! : values[values.count - 2]
+        let base = sinceStart ? values.first! : values[values.count - 2]  // preflight-ok: needs 2+ values
         return now - base
     }
 
@@ -214,14 +214,14 @@ struct BodyMetricsView: View {
 
     private var weightDelta: Double? {
         guard weights.count >= 2, let now = weights.last?.weightKg else { return nil }
-        let base = sinceStart ? weights.first!.weightKg : weights[weights.count - 2].weightKg
+        let base = sinceStart ? weights.first!.weightKg : weights[weights.count - 2].weightKg  // preflight-ok: needs 2+ values
         return now - base
     }
 
     private func fatDelta(now: Double) -> Double? {
         let withFat = logs.filter { bodyFat(from: $0) != nil }
         guard withFat.count >= 2 else { return nil }
-        let baseLog = sinceStart ? withFat.first! : withFat[withFat.count - 2]
+        let baseLog = sinceStart ? withFat.first! : withFat[withFat.count - 2]  // preflight-ok: needs 2+ values
         guard let base = bodyFat(from: baseLog) else { return nil }
         return now - base
     }

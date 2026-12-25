@@ -116,7 +116,7 @@ struct ActivityMapView: View {
 
     private var selectedCoordinate: CLLocationCoordinate2D? {
         guard let d = selectedDistance, !detail.track.isEmpty else { return nil }
-        return ActivityAnalyzer.interpolate(detail.track, atDistance: min(max(0, d), detail.track.last!.dist)).coord
+        return ActivityAnalyzer.interpolate(detail.track, atDistance: min(max(0, d), detail.track.last!.dist)).coord  // preflight-ok: guarded by non-empty track
     }
 
     private var splitMarkers: [(Int, CLLocationCoordinate2D)] {

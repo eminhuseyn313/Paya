@@ -22,7 +22,7 @@ nonisolated enum Tr {
     }
     /// Author-year citations like "(Plews et al. 2024)" never belong on a card face. They are
     /// removed from every runtime string; the info sheets that show sources use `Tr.source`.
-    private static let citation = try! NSRegularExpression(pattern: #"\s*\((?:[^()]*?\b(?:19|20)\d\d[a-z]?[^()]*?)\)"#)
+    private static let citation = try! NSRegularExpression(pattern: #"\s*\((?:[^()]*?\b(?:19|20)\d\d[a-z]?[^()]*?)\)"#)  // preflight-ok: constant pattern
     static func stripCitations(_ s: String) -> String {
         guard s.contains("19") || s.contains("20") else { return s }
         let r = NSRange(s.startIndex..., in: s)
@@ -35,7 +35,7 @@ nonisolated enum Tr {
 
     /// Technical words → plain words for the active language (see Glossary.md). Catches strings
     /// that fall back to English and any term a translator left in.
-    private static let jargonRegex = try! NSRegularExpression(pattern: #"\b(HRV|RPE/RIR|RPE|TRIMP|e?1RM|[Dd]eload)\b"#)
+    private static let jargonRegex = try! NSRegularExpression(pattern: #"\b(HRV|RPE/RIR|RPE|TRIMP|e?1RM|[Dd]eload)\b"#)  // preflight-ok: constant pattern
     private static let plain: [String: [String: String]] = [
         "en": ["hrv": "heart recovery", "rpe": "effort", "rpe/rir": "effort", "trimp": "training load", "1rm": "estimated max", "e1rm": "estimated max", "deload": "lighter week"],
         "tr": ["hrv": "kalp toparlanması", "rpe": "zorluk", "rpe/rir": "zorluk", "trimp": "antrenman yükü", "1rm": "tahmini maksimum", "e1rm": "tahmini maksimum", "deload": "hafif hafta"],
@@ -119,6 +119,36 @@ nonisolated enum Tr {
     static func exercise(_ name: String) -> String { t(name) }
     /// `Tr.f("%@ is low", name)` — translated format string, then arguments applied.
     static func f(_ key: String, _ args: CVarArg...) -> String {
-        String(format: t(key), arguments: args)
+        let translated = t(key)
+        // A translation whose %@ / %lld do not fit the arguments used to crash the app (Dec 25: the
+        // share poster). Check first; if it does not fit, fall back to the English text, and if even
+        // that does not fit, print it as is. Never crash for words.
+        if formatFits(translated, args) { return String(format: translated, arguments: args) }
+        if formatFits(key, args) { return String(format: key, arguments: args) }
+        return key
+    }
+
+    private static let specRegex = try? NSRegularExpression(pattern: #"%(?:(\d+)\$)?[-+ 0#]*(?:\d+)?(?:\.\d+)?(hh|h|ll|l|q|z|t|j)?([@dDiuUxXoOfeEgGcCsSp])"#)
+
+    private static func formatFits(_ format: String, _ args: [CVarArg]) -> Bool {
+        guard let re = specRegex else { return true }
+        let ns = format.replacingOccurrences(of: "%%", with: "") as NSString
+        var next = 0
+        for m in re.matches(in: ns as String, range: NSRange(location: 0, length: ns.length)) {
+            let idx: Int
+            if m.range(at: 1).location != NSNotFound, let n = Int(ns.substring(with: m.range(at: 1))) { idx = n - 1 } else { idx = next; next += 1 }
+            guard idx >= 0, idx < args.count else { return false }
+            let conv = ns.substring(with: m.range(at: 3))
+            let a = args[idx]
+            switch conv {
+            case "@", "s", "S":
+                if a is NSNumber || !(a is String || a is NSObject) { return false }
+            case "d", "D", "i", "u", "U", "x", "X", "o", "O", "c", "C", "p":
+                if !(a is Int || a is Int8 || a is Int16 || a is Int32 || a is Int64 || a is UInt || a is UInt8 || a is UInt16 || a is UInt32 || a is UInt64 || a is NSNumber) { return false }
+            default:   // f e E g G
+                if !(a is Double || a is Float || a is CGFloat || a is NSNumber) { return false }
+            }
+        }
+        return true
     }
 }

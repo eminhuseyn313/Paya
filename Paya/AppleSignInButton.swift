@@ -60,7 +60,7 @@ final class AppleSignInCoordinator: NSObject, ASAuthorizationControllerDelegate,
         guard let windowScene = UIApplication.shared.connectedScenes
             .compactMap({ $0 as? UIWindowScene })
             .first else {
-            fatalError("Sign in presentation requires an active window scene.")
+            fatalError("Sign in presentation requires an active window scene.")  // preflight-ok: system button always has a window scene
         }
         return windowScene.windows.first { $0.isKeyWindow } ?? ASPresentationAnchor(windowScene: windowScene)
     }

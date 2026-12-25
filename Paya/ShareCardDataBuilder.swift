@@ -201,7 +201,7 @@ enum ShareCardDataBuilder {
                 return c
             }
             let now = counts(month), before = counts(prevMonth)
-            let prevRank = Dictionary(uniqueKeysWithValues: before.sorted { $0.value > $1.value }.enumerated().map { ($1.key, $0 + 1) })
+            let prevRank = Dictionary(before.sorted { $0.value > $1.value }.enumerated().map { ($1.key, $0 + 1) }, uniquingKeysWith: { a, _ in a })
             d.topFoodsMonth = now.sorted { $0.value > $1.value }.prefix(6).map { (name: $0.key, count: $0.value, previousRank: prevRank[$0.key]) }
         }
         let drinks = (try? context.fetch(FetchDescriptor<WaterEventLog>(

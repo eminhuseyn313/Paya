@@ -229,7 +229,7 @@ struct TrainingInsightsEngine {
 
             guard matching.count >= 2 else { continue }
             let recent = matching[0]
-            let older = matching.last!
+            let older = matching.last!  // preflight-ok: guarded by count >= 2
 
             func best1RM(log: ExerciseLog) -> Double {
                 log.sets.filter(\.isCompleted).map { s in

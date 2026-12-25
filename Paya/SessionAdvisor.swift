@@ -119,8 +119,9 @@ enum SessionAdvisor {
     static func buildInput(sessions: [TrainingSession], goal: TrainingGoal,
                            weeklyCardioMinutes: Int?, now: Date = .now) -> Input {
         let completed = sessions.filter { $0.isCompleted }.sorted { $0.date < $1.date }
-        let weekly = Dictionary(uniqueKeysWithValues:
-            VolumeLandmarkEngine.weeklyVolume(sessions: completed, now: now).map { ($0.muscleGroup, $0.sets) })
+        let weekly = Dictionary(
+            VolumeLandmarkEngine.weeklyVolume(sessions: completed, now: now).map { ($0.muscleGroup, $0.sets) },
+            uniquingKeysWith: { a, b in a + b })
 
         var byName: [String: (muscle: String, weights: [Double])] = [:]
         for s in completed {

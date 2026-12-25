@@ -68,7 +68,7 @@ enum SharedModelContainer {
             do {
                 return try ModelContainer(for: schema)
             } catch {
-                fatalError("Failed to create ModelContainer even after store reset: \(error)")
+                fatalError("Failed to create ModelContainer even after store reset: \(error)")  // preflight-ok: last resort after store reset
             }
         }
     }()

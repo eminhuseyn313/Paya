@@ -125,10 +125,10 @@ enum ActivityLoader {
         let track = ActivityAnalyzer.buildTrack(locations, kind: kind)
         let hasTrack = track.count > 5
         let elapsed = w.endDate.timeIntervalSince(w.startDate)
-        let moving = hasTrack ? max(1, track.last!.moving) : max(1, w.duration)
+        let moving = hasTrack ? max(1, track.last!.moving) : max(1, w.duration)  // preflight-ok: guarded by hasTrack
 
         var dist = distanceMeters(w)
-        if dist == nil, hasTrack { dist = track.last!.dist }
+        if dist == nil, hasTrack { dist = track.last!.dist }  // preflight-ok: guarded by hasTrack
 
         var kcal: Double?
         if let t = HKObjectType.quantityType(forIdentifier: .activeEnergyBurned) {

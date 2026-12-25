@@ -107,7 +107,7 @@ struct AnimatedBodyFigure: View {
                 let glow = 0.48 + 0.22 * sin(t * 2.6)
                 // Own picture ignores fillOpacity: the same breath goes into each muscle's glow level.
                 let level = 0.55 + 0.45 * (glow - 0.26) / 0.44
-                let levels = Dictionary(uniqueKeysWithValues: regionColors.keys.map { ($0, level) })
+                let levels = Dictionary(regionColors.keys.map { ($0, level) }, uniquingKeysWith: { a, _ in a })
                 BodyFigureView(isFront: isFront, regionColors: regionColors, fillOpacity: glow, height: height,
                                art: art, regionLevels: levels)
             }

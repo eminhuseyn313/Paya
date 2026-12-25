@@ -43,7 +43,7 @@ enum ShareCardVideo {
         guard writer.startWriting() else { return nil }
         writer.startSession(atSourceTime: .zero)
         for (i, img) in frames.enumerated() {
-            while !input.isReadyForMoreMediaData { Thread.sleep(forTimeInterval: 0.005) }
+            while !input.isReadyForMoreMediaData { Thread.sleep(forTimeInterval: 0.005) }  // preflight-ok: runs in Task.detached, never on main
             guard let cg = img.cgImage, let pool = adaptor.pixelBufferPool else { continue }
             var pb: CVPixelBuffer?
             CVPixelBufferPoolCreatePixelBuffer(nil, pool, &pb)

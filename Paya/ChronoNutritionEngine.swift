@@ -116,8 +116,7 @@ enum ChronoNutritionEngine {
             }
             guard !mealHours.isEmpty else { continue }
 
-            let firstHour = mealHours.min()!
-            let lastHour = mealHours.max()!
+            guard let firstHour = mealHours.min(), let lastHour = mealHours.max() else { continue }
             let window = lastHour - firstHour
 
             let dayKey = calendar.startOfDay(for: log.date).formatted(.iso8601.year().month().day())

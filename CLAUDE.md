@@ -20,3 +20,9 @@ The owner (founder of Paya, has ADHD) wrote these. They are not optional.
 ## 4. Safety
 - No TestFlight upload without the owner saying go. Never touch other people's databases/projects.
 - Be honest: code is not compiled here (no Swift compiler). Say so; fix build errors the moment they are pasted.
+
+## 5. No crashes, no freezes (process, added Dec 25 at the owner's request)
+- Before EVERY push run `python3 scripts/preflight.py`. It must say OK. It checks translation placeholders (a bad %@ / %lld crashed the share poster), banned crash patterns (duplicate-key dictionaries, try!, fatalError, force-unwrapped empty lists, main-thread blocking) and Swift syntax.
+- A line that is truly safe gets `// preflight-ok: <why>`. No silent exceptions.
+- New code rules: never touch slow system services (Music, Health, files, big fetches) on the main thread; never draw or keep many big images; fetch only the date range shown; index arrays only after a bounds check; `Tr.f` for every formatted string.
+- When a crash log arrives: find the cause first, fix the class of bug (not one line), and add a check to `scripts/preflight.py` if a script can catch it.
