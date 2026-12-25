@@ -500,6 +500,11 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
     clip?.highlight(index)
   }
 
+  /// Paya: a still picture of what the player shows now (list thumbnails, Dec 25).
+  public func snapshotImage(_ done: @escaping (UIImage?) -> Void) {
+    view.snapshot(saveToHDR: false) { image in done(image) }
+  }
+
   @objc private func tap(_ tap: UITapGestureRecognizer) {
     guard let clip, let ray = view.ray(through: tap.location(in: view)) else { return }
     let hit = clip.hit(origin: ray.origin, direction: ray.direction)

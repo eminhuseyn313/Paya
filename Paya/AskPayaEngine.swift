@@ -77,6 +77,10 @@ enum AskPayaEngine {
             // The small model answered in English: do not show it.
             return Tr.t("I can't answer free questions in this language yet. Ask \"what am I missing?\" or use the buttons on Today's feedback.")
         }
+        // Dec 25 (QA): in Azerbaijani Apple's model is not asked (it can't write it); point to the built-in answers.
+        if !OnDeviceCoach.canWrite(OnDeviceCoach.currentLanguage) {
+            return Tr.t("I can't answer free questions in this language yet. Ask \"what am I missing?\" or use the buttons on Today's feedback.")
+        }
         return AIService.shared.lastError
     }
 

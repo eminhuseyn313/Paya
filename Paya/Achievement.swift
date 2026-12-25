@@ -166,12 +166,15 @@ enum AchievementEngine {
         return streak
     }
 
+    // Plain loops: the nested reduce(0) closures were slow to type-check (build log).
     private static func totalVolume(_ sessions: [TrainingSession]) -> Double {
-        sessions.reduce(0) { total, session in
-            total + session.exercises.reduce(0) { exTotal, log in
-                exTotal + log.sets.filter(\.isCompleted).reduce(0) { $0 + $1.volumeKg }
+        var total: Double = 0
+        for session in sessions {
+            for log in session.exercises {
+                for set in log.sets where set.isCompleted { total += set.volumeKg }
             }
         }
+        return total
     }
 
     private static func proteinStreak(_ context: ModelContext) -> Int {

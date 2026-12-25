@@ -68,6 +68,8 @@ final class Exercise3DStore {
     func exercise(for name: String) -> Exercise3D? {
         loadCatalog()
         if let id = Exercise3DNames.map[name], let e = catalog[id] { return e }
+        // Dec 25: hand-checked 3D clips for exercises that had no picture (Exercise3DThumbnail.swift).
+        if let id = Exercise3DExtraNames.map[name], let e = catalog[id] { return e }
         let key = Self.normalize(name)
         if let id = byNormalizedName[key], let e = catalog[id] { return e }
         // "Cable Fly — Mid Height" -> "Cable Fly"

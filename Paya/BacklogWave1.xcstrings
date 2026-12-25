@@ -144,7 +144,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ skan edir, setlər onun hesabına gedir"
+            "value": "%@ skan edir, setlər onun hesabına yazılır"
           }
         },
         "en": {
@@ -671,7 +671,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "30 gün, kim çox məşq edir"
+            "value": "30 gün: kim çox məşq edəcək?"
           }
         },
         "en": {
@@ -960,7 +960,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu günlük hamısı hazırdır"
+            "value": "Bu günə hər şey tamamdır"
           }
         },
         "en": {
@@ -977,7 +977,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hamısı sm ilə. Boş qutu ötürülür."
+            "value": "Hamısı sm ilə. Boş xana nəzərə alınmır."
           }
         },
         "en": {
@@ -1062,7 +1062,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saatla"
+            "value": "Müəyyən saatlarda"
           }
         },
         "en": {
@@ -1487,7 +1487,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurs (könüllü)"
+            "value": "Kurs (istəyə bağlı)"
           }
         },
         "en": {
@@ -1657,7 +1657,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hər kəsin setləri öz hesabına gedir"
+            "value": "Hər kəsin setləri öz hesabına yazılır"
           }
         },
         "en": {
@@ -1844,7 +1844,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bel, boyun və boydan"
+            "value": "Bel, boyun və boya görə"
           }
         },
         "en": {
@@ -2524,7 +2524,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uduzan protein alır"
+            "value": "Uduzan bir banka protein alır"
           }
         },
         "en": {
@@ -3187,7 +3187,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kim yazıb (könüllü)"
+            "value": "Kim təyin edib (istəyə bağlı)"
           }
         },
         "en": {
@@ -4173,7 +4173,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Onlar məşq günlərini görəcək. Həcm və setləri görüb-görməməyini sən seçirsən."
+            "value": "Məşq günlərini görəcəklər. Həcmi və setləri görüb-görməyəcəklərini sən seçirsən."
           }
         },
         "en": {
@@ -5227,7 +5227,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "bərpada"
+            "value": "bərpa olunur"
           }
         },
         "en": {
@@ -5907,7 +5907,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "bərpa · %lld vur"
+            "value": "bərpa · %lld döyüntü"
           }
         },
         "en": {
@@ -6009,7 +6009,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "vur, 1 dəqiqədə"
+            "value": "döyüntü, 1 dəqiqədə"
           }
         },
         "en": {

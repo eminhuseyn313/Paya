@@ -116,6 +116,9 @@ final class AIQuota {
         let task = summary["task"] as? String ?? "session"
         if task != "recipe" && task != "menu" {
             guard OnDeviceCoach.isAvailable else { throw OnDeviceCoach.Failure(errorDescription: OnDeviceCoach.unavailableReason) }
+            // Dec 25 (QA): Apple's model can't write Azerbaijani; say that plainly instead of "could not write this time".
+            let lang = (summary["language"] as? String) ?? OnDeviceCoach.currentLanguage
+            guard OnDeviceCoach.canWrite(lang) else { throw OnDeviceCoach.Failure(errorDescription: OnDeviceCoach.languageNotSupportedMessage) }
             guard let t = await OnDeviceCoach.generic(task: task, payload: summary) else {
                 throw OnDeviceCoach.Failure(errorDescription: OnDeviceCoach.cannotWriteMessage)
             }

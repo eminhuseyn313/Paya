@@ -1,5 +1,6 @@
 import SwiftUI
 import Vision
+import CryptoKit
 
 /// Backlog BF2 (Emin, 24 Dec: "my picture is not visible" on his wife's phone).
 /// Gym Duo pictures were only ever on your own phone, so a friend saw your initial.
@@ -58,15 +59,36 @@ final class CrewPhotoStore {
             }
             return
         }
-        guard let pic = myPicture, let crop = Self.portrait(pic),
-              let jpeg = crop.jpegData(compressionQuality: 0.7) else { return }
-        let b64 = jpeg.base64EncodedString()
-        let hash = String(b64.hashValue)
+        guard let pic = myPicture, let crop = Self.portrait(pic, pixelScale: 1),
+              let b64 = Self.smallBase64(crop) else { return }
+        // Dec 25 (QA): String.hashValue changes on every app launch, so the old check re-sent the photo each launch.
+        // A SHA-256 of the picture is the same every time.
+        let hash = SHA256.hash(data: Data(b64.utf8)).map { String(format: "%02x", $0) }.joined()
         guard UserDefaults.standard.string(forKey: Self.sentKey) != hash else { return }
         do {
             try await api.upsert(table: "crew_photos", rows: [Row(userId: uid, photoJpeg: b64, updatedAt: .now)])
             UserDefaults.standard.set(hash, forKey: Self.sentKey)
-        } catch { DebugLog.log("crew", "photo upload failed") }
+            lastUploadFailed = false
+        } catch {
+            lastUploadFailed = true
+            DebugLog.log("crew", "photo upload failed (\(b64.count) chars)")
+        }
+    }
+
+    /// True when the last try to send my photo failed (no table yet, offline). Shown in the sharing sheet.
+    private(set) var lastUploadFailed = false
+
+    /// Server limit is 110,000 characters of base64 (about 80 KB of JPEG). Dec 25 (QA): the old code sent a
+    /// 900 x 1200 picture on 3x iPhones (about 200-350k characters), the database refused it, and the
+    /// partner never saw the photo. Now the picture is 300 x 400 pixels and the quality steps down until it fits.
+    nonisolated static func smallBase64(_ image: UIImage, limit: Int = 100_000) -> String? {
+        for q in [0.7, 0.55, 0.4, 0.3] as [CGFloat] {
+            if let d = image.jpegData(compressionQuality: q) {
+                let s = d.base64EncodedString()
+                if s.count <= limit { return s }
+            }
+        }
+        return nil
     }
 
     func setShare(_ on: Bool, myPicture: UIImage?) async {
@@ -79,7 +101,8 @@ final class CrewPhotoStore {
     // MARK: Crop
 
     /// Head and shoulders, 3:4, about 300 x 400. Uses the face when Vision finds one, else the top of the picture.
-    nonisolated static func portrait(_ image: UIImage) -> UIImage? {
+    /// `pixelScale` 1 gives exactly 300 x 400 pixels (what is sent to the crew); nil keeps the sharp screen scale for this phone.
+    nonisolated static func portrait(_ image: UIImage, pixelScale: CGFloat? = nil) -> UIImage? {
         guard let cg = image.cgImage else { return nil }
         let W = CGFloat(cg.width), H = CGFloat(cg.height)
         var rect: CGRect
@@ -96,7 +119,9 @@ final class CrewPhotoStore {
         rect = rect.intersection(CGRect(x: 0, y: 0, width: W, height: H))
         guard rect.width > 20, rect.height > 20, let cut = cg.cropping(to: rect) else { return nil }
         let out = CGSize(width: 300, height: 400)
-        let r = UIGraphicsImageRenderer(size: out)
+        let fmt = UIGraphicsImageRendererFormat.default()
+        if let pixelScale { fmt.scale = pixelScale }   // Dec 25 (QA): upload uses 1 = 300 x 400 real pixels; the screen scale (3x) made 900 x 1200
+        let r = UIGraphicsImageRenderer(size: out, format: fmt)
         return r.image { ctx in
             UIColor(white: 0.12, alpha: 1).setFill(); ctx.fill(CGRect(origin: .zero, size: out))
             let scale = max(out.width / rect.width, out.height / rect.height)

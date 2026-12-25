@@ -84,7 +84,8 @@ struct ProgramAIReviewCard: View {
             isPresented: $confirming,
             sendTitle: Tr.t("Send a summary to the AI coach?"),
             sendLabel: Tr.t("Send summary"),
-            detail: Tr.t("Only totals are sent: goal, exercises per day, sets per muscle, stalled lifts. No names, dates or raw logs.")
+            detail: Tr.t("Only totals are sent: goal, exercises per day, sets per muscle, stalled lifts. No names, dates or raw logs."),
+            onDevice: true   // Dec 25 (QA): CheckupDigest uses Apple Intelligence on the phone or Paya's rules; nothing is sent
         ) { Task { await run(force: true) } }
         .task {
             // The ready result first: instant, no spinner.

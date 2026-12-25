@@ -28,8 +28,22 @@ private struct AIConsentDialog: ViewModifier {
     let detail: String
     let onSend: () -> Void
     let onDecline: (() -> Void)?
+    var onDevice = false
 
+    @ViewBuilder
     func body(content: Content) -> some View {
+        if onDevice {
+            // Dec 25 (QA): this card now runs on Apple Intelligence on the phone. Nothing is sent, so asking
+            // "Share with Google Gemini?" was wrong. The tap goes straight through.
+            content.onChange(of: isPresented) { _, shown in
+                if shown { isPresented = false; onSend() }
+            }
+        } else {
+            dialog(content)
+        }
+    }
+
+    private func dialog(_ content: Content) -> some View {
         content.confirmationDialog(
             appState.hasConsentedToExternalAI ? sendTitle : AIConsentText.title,
             isPresented: $isPresented,
@@ -63,6 +77,7 @@ extension View {
         sendLabel: String,
         detail: String,
         onDecline: (() -> Void)? = nil,
+        onDevice: Bool = false,
         onSend: @escaping () -> Void
     ) -> some View {
         modifier(AIConsentDialog(
@@ -71,7 +86,8 @@ extension View {
             sendLabel: sendLabel,
             detail: detail,
             onSend: onSend,
-            onDecline: onDecline
+            onDecline: onDecline,
+            onDevice: onDevice
         ))
     }
 }

@@ -28,70 +28,86 @@ struct CoachLineView: View {
     /// Optional cue shown in the same slot once the comment has faded (rest card only).
     var tip: String? = nil
 
+    // Dec 25: the three rows are separate builders so the compiler type-checks small pieces
+    // (this body took 0.76 s to type-check as one expression).
     var body: some View {
         Group {
             if LiveSetCueSettings.isEnabled, let key = WatchSessionManager.shared.liveCueKey,
                let cue = LiveCueText.make(key) {
-                HStack(spacing: 8) {
-                    Image(systemName: cue.icon)
-                        .font(.pulse(size: 13, weight: .bold))
-                        .foregroundColor(cue.tint)
-                    Text(verbatim: cue.text)
-                        .font(.pulse(.caption))
-                        .foregroundColor(Pulse.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 7)
-                .background(cue.tint.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .transition(.opacity)
-                .accessibilityElement(children: .combine)
+                cueRow(cue)
             } else if CoachSettings.isEnabled, let banner = vm.coachBanner {
-                let c = banner.comment
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: coachIcon(c.tone))
-                        .font(.pulse(size: 13, weight: .bold))
-                        .foregroundColor(coachTint(c.tone))
-                        .padding(.top, 1)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: c.text)
-                            .font(.pulse(.caption))
-                            .foregroundColor(Pulse.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if let d = c.detail {
-                            Text(verbatim: d)
-                                .font(.pulse(.caption))
-                                .foregroundColor(Pulse.textTertiary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 7)
-                .background(coachTint(c.tone).opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .transition(.opacity)
-                .accessibilityElement(children: .combine)
+                bannerRow(banner.comment)
             } else if let tip, CoachSettings.isEnabled {
-                HStack(spacing: 6) {
-                    Image(systemName: "lightbulb.fill")
-                        .font(.pulse(.caption))
-                        .foregroundColor(Pulse.textTertiary)
-                    Text(verbatim: tip)
-                        .font(.pulse(.caption))
-                        .foregroundColor(Pulse.textSecondary)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                }
-                .transition(.opacity)
+                tipRow(tip)
             }
         }
         .animation(.easeOut(duration: 0.25), value: vm.coachBanner)
         .animation(.easeOut(duration: 0.25), value: WatchSessionManager.shared.liveCueKey)
+    }
+
+    @ViewBuilder
+    private func cueRow(_ cue: (text: String, icon: String, tint: Color)) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: cue.icon)
+                .font(.pulse(size: 13, weight: .bold))
+                .foregroundColor(cue.tint)
+            Text(verbatim: cue.text)
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(cue.tint.opacity(0.12))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .transition(.opacity)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func bannerRow(_ c: CoachFeedbackEngine.Comment) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: coachIcon(c.tone))
+                .font(.pulse(size: 13, weight: .bold))
+                .foregroundColor(coachTint(c.tone))
+                .padding(.top, 1)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: c.text)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let d = c.detail {
+                    Text(verbatim: d)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(coachTint(c.tone).opacity(0.12))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .transition(.opacity)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func tipRow(_ tip: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "lightbulb.fill")
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textTertiary)
+            Text(verbatim: tip)
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textSecondary)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .transition(.opacity)
     }
 }
 

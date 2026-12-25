@@ -612,7 +612,7 @@ struct DailyCoachCard: View {
     private func ask(_ q: DailyCoachQuestion) {
         asked = q
         answer = ruleAnswer(q)               // an answer is always there at once; AI may replace it
-        guard onDevice else { return }
+        guard onDevice, OnDeviceCoach.canWrite(OnDeviceCoach.currentLanguage) else { return }   // Dec 25 (QA): in Azerbaijani the built-in answer stays, no error box
         pending = .ask(q)
         runPending()
     }
@@ -658,7 +658,8 @@ struct DailyCoachCard: View {
             NotificationCenter.default.post(name: .payaDailyCoachUpdated, object: nil)
             return
         }
-        failure = AIFailure(kind: .unusable, text: OnDeviceCoach.cannotWriteMessage, code: "lang")
+        failure = AIFailure(kind: .unusable, text: OnDeviceCoach.canWrite(s.language) ? OnDeviceCoach.cannotWriteMessage
+                                                                            : OnDeviceCoach.languageNotSupportedMessage, code: "lang")
         return
     }
 

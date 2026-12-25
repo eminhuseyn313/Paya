@@ -221,7 +221,7 @@ struct MonthIconCalendarView: View {
         let today = cal.startOfDay(for: .now)
         let past = d < today
         let done = sessions.filter { cal.isDate($0.date, inSameDayAs: d) && $0.isCompleted }
-        if let first = done.first(where: GymWeek.isGym) ?? done.first {
+        if let first = done.first(where: { GymWeek.isGym($0) }) ?? done.first {
             return DayInfo(kind: SplitKind.from(session: first), done: true, past: past, missed: false)
         }
         let kind = planned(d).map { planKinds[$0.code] ?? SplitKind.from(focus: $0.focus) ?? .full } ?? .rest

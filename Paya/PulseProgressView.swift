@@ -615,7 +615,6 @@ struct PulseProgressView: View {
     // MARK: This week (one clear goal + next step)
 
     private var weekGoalCard: some View {
-        let cal = Calendar.current
         let days = TrainingDayStore.allSnapshots(context: modelContext)
         let goal = max(days.count, 1)
         let weekStart = GymWeek.start()

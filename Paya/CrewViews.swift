@@ -64,6 +64,7 @@ struct CrewHomeCard: View {
     @State private var myPicture: UIImage? = nil
     @State private var myPortrait: UIImage? = nil   // BF2: head and shoulders, fits tiles and circles
     @State private var boardMetric: CrewMetric = .days
+    @State private var showPhotoShare = false   // Dec 25 (QA): "My photo" was hidden 3 taps deep, so nobody switched it on
 
     var body: some View {
         Group {
@@ -157,6 +158,22 @@ struct CrewHomeCard: View {
         .overlay(alignment: .topTrailing) {
             clapButton(friend).padding(16)
         }
+        .overlay(alignment: .topLeading) {
+            // Dec 25 (QA, Şöşü's photo): my picture is on this phone only until "My photo" is on.
+            // A small chip on my own tile says so and opens the switch in one tap.
+            if !CrewPhotoStore.shared.shareOn, myPortrait != nil {
+                Button { showPhotoShare = true } label: {
+                    Label(NCopy.t("Only you see it", "Yalnız sən görürsən"), systemImage: "eye.slash")
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(.white)
+                        .padding(.horizontal, 10).frame(minHeight: 44)
+                        .background(Color.black.opacity(0.55), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .padding(16)
+                .accessibilityHint(NCopy.t("Share your photo with %@", "Şəklini %@ ilə paylaş").replacingOccurrences(of: "%@", with: friend.name))
+            }
+        }
+        .sheet(isPresented: $showPhotoShare) { CrewSharingSheet(friend: friend) }
     }
 
     private func photoHalf(person: CrewPerson, image: UIImage?) -> some View {
@@ -708,6 +725,14 @@ struct CrewSharingSheet: View {
                     Toggle(BW.t("Volume"), isOn: $volume)
                     Toggle(BW.t("Sets and records"), isOn: $sets)
                     Toggle(NCopy.t("My photo", "Mənim şəklim"), isOn: $photo)   // BF2
+                    if photo, myCrewPicture(modelContext) == nil {
+                        // Dec 25 (QA): with no picture there is nothing to send; say where to add one.
+                        Text(NCopy.t("Add a front progress photo or your body picture first.", "Əvvəlcə öndən irəliləyiş şəkli və ya bədən şəklini əlavə et."))
+                            .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    } else if photo, CrewPhotoStore.shared.lastUploadFailed {
+                        Text(NCopy.t("Your photo didn't send. Paya tries again when you open Home.", "Şəklin göndərilmədi. Əsas səhifəni açanda Paya yenidən cəhd edəcək."))
+                            .font(.pulse(size: 13)).foregroundColor(Pulse.criticalText)
+                    }
                     HStack { Text(BW.t("Weight of each set")); Spacer(); Text(BW.t("Never")).foregroundColor(Pulse.textSecondary) }
                 } footer: {
                     Text(BW.t("Your crew sees only what is switched on.") + " " + NCopy.t("My photo sends one small head-and-shoulders picture.", "Mənim şəklim: baş və çiyinlərin kiçik bir şəkli göndərilir."))

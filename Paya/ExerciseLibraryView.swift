@@ -11,7 +11,9 @@ struct ExerciseLibraryView: View {
     @State private var selectedExercise: Exercise? = nil
     @State private var results: [Exercise] = []
     @State private var recomputeTask: Task<Void, Never>? = nil
-    @State private var prefetchedThumbnailURLs: Set<URL> = []
+    /// Prefetch + scroll bookkeeping. A plain class, so changing it never redraws the list
+    /// (the old @State Set redrew every row each time one photo started or finished loading).
+    @State private var memo = LibraryScrollMemo()
     @State private var byBody = false
     @AppStorage("paya_library_big_cards") private var bigCards = true
     @State private var muscleCounts: [String: Int] = [:]
@@ -27,6 +29,61 @@ struct ExerciseLibraryView: View {
             if Task.isCancelled { return }
             results = filtered
         }
+    }
+
+    /// Warms the image cache for the next rows at the exact size each row draws
+    /// (big cards: both photos at card size; compact rows: one 60 pt thumbnail).
+    /// The old code fetched 60 pt thumbnails even in big-card mode, which the cards never use.
+    private func prefetch(after index: Int) {
+        let ahead = bigCards ? 4 : 10
+        let size = bigCards ? ExerciseBigCard.photoSize : CGSize(width: 60, height: 60)
+        if memo.requested.count > 1_500 { memo.requested.removeAll() }
+        for offset in 1...ahead {
+            let i = index + offset
+            guard i < results.count else { break }
+            let ex = results[i]
+            let urls: [URL]
+            if bigCards {
+                urls = Array(ex.imageURLs.prefix(2))
+            } else if ex.localIllustrationAssetName == nil, let thumb = ex.thumbnailURL {
+                urls = [thumb]
+            } else {
+                urls = []
+            }
+            for url in urls {
+                guard memo.requested.insert("\(url.absoluteString)|\(Int(size.width))").inserted else { continue }
+                Task { _ = await ImageCache.shared.load(from: url, targetSize: size) }
+            }
+        }
+    }
+
+    /// Search and filters hide after ~40 pt of scrolling down and come back after ~40 pt up
+    /// (or near the top). State changes only when the flag really flips, so scrolling itself
+    /// never redraws the list. Flips right after a flip are ignored: hiding the header resizes
+    /// the list, which moves the offset a little and used to bounce the header in and out.
+    private func updateHeader(offset new: CGFloat) {
+        let now = Date()
+        let hide: Bool
+        if new < 40 {
+            memo.anchorY = new
+            hide = false
+        } else if now.timeIntervalSince(memo.lastFlip) < 0.4 {
+            memo.anchorY = new
+            return
+        } else if headerHidden {
+            memo.anchorY = max(memo.anchorY, new)
+            guard memo.anchorY - new > 40 else { return }
+            memo.anchorY = new
+            hide = false
+        } else {
+            memo.anchorY = min(memo.anchorY, new)
+            guard new - memo.anchorY > 40 else { return }
+            memo.anchorY = new
+            hide = true
+        }
+        guard hide != headerHidden else { return }
+        memo.lastFlip = now
+        withAnimation(.easeOut(duration: 0.2)) { headerHidden = hide }
     }
 
     var body: some View {
@@ -132,36 +189,14 @@ struct ExerciseLibraryView: View {
                                                             ExerciseRow(exercise: exercise) { selectedExercise = exercise }
                                                         }
                                                     }
-                                                    .onAppear {
-                                                        // Prefetch thumbnails for the next 10 rows
-                                                        for offset in 1...10 {
-                                                            let prefetchIndex = index + offset
-                                                            guard prefetchIndex < results.count,
-                                                                  let url = results[prefetchIndex].thumbnailURL else {
-                                                                continue
-                                                            }
-                                                            guard prefetchedThumbnailURLs.insert(url).inserted else { continue }
-                                                            Task {
-                                                                _ = await ImageCache.shared.load(
-                                                                    from: url,
-                                                                    targetSize: CGSize(width: 60, height: 60)
-                                                                )
-                                                                prefetchedThumbnailURLs.remove(url)
-                                                            }
-                                                        }
-                                                    }
+                                                    .onAppear { prefetch(after: index) }
                                                 }
                                             }
                                             .padding(.horizontal, 16)
                                             .padding(.bottom, 20)
                                         }
-                                        .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y } action: { old, new in
-                                            let hide: Bool
-                                            if new < 40 { hide = false }
-                                            else if new > old + 6 { hide = true }
-                                            else if new < old - 6 { hide = false }
-                                            else { return }
-                                            if hide != headerHidden { withAnimation(.easeOut(duration: 0.2)) { headerHidden = hide } }
+                                        .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y } action: { _, new in
+                                            updateHeader(offset: new)
                                         }
                 }
                 }
@@ -188,7 +223,8 @@ struct ExerciseLibraryView: View {
                     db.loadIfNeeded()
                     recomputeResults()
                 }
-                .task {
+                // Re-run once the database finishes loading (counts were 0 when it loaded late).
+                .task(id: db.isLoaded) {
                     var c: [String: Int] = [:]
                     for m in db.allMuscles {
                         var f = ExerciseDatabase.Filter(); f.muscle = m
@@ -369,6 +405,8 @@ struct ExerciseRow: View {
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 12) {
+                Exercise3DThumbnail(name: exercise.name,
+                                    hasPicture: !(exercise.thumbnailURL == nil && exercise.localIllustrationAssetName == nil)) {
                 Group {
                     if exercise.thumbnailURL == nil && exercise.localIllustrationAssetName == nil {
                         MusclePlaceholder(muscle: exercise.primaryMuscles.first ?? "")
@@ -384,6 +422,7 @@ struct ExerciseRow: View {
                             )
                         }
                     }
+                }
                 }
                 .frame(width: 60, height: 60)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -583,12 +622,29 @@ struct ExerciseBigCard: View {
     /// One shared timer for every card (was a new timer per card on every redraw, which froze scrolling).
     /// `.default` run-loop mode: it pauses while the list scrolls, so the photos don't redraw mid-scroll.
     static let ticker = Timer.publish(every: 1.2, on: .main, in: .default).autoconnect()
+    /// Size the card photos are decoded at (also used by the library's prefetch).
+    static let photoSize = CGSize(width: 800, height: 500)
 
     /// The exercise database has two photos per move (start and end position).
     /// Fading between them every ~1 s shows the movement. They are photos, not a real GIF.
-    private var urls: [URL] { Array(exercise.imageURLs.prefix(2)) }
+    /// Worked out once per card (was rebuilt about 10 times on every redraw).
+    private let urls: [URL]
 
-    @ViewBuilder private var demo: some View {
+    init(exercise: Exercise, onTap: @escaping () -> Void) {
+        self.exercise = exercise
+        self.onTap = onTap
+        self.urls = Array(exercise.imageURLs.prefix(2))
+    }
+
+    /// Dec 25: still 3D picture on top for moves with a 3D model and no picture (Exercise3DThumbnail.swift).
+    private var demo: some View {
+        Exercise3DThumbnail(name: exercise.name,
+                            hasPicture: !(urls.isEmpty && exercise.localIllustrationAssetName == nil)) {
+            photoDemo
+        }
+    }
+
+    @ViewBuilder private var photoDemo: some View {
         ZStack {
             if !(urls.isEmpty && exercise.localIllustrationAssetName == nil) {
                 MusclePlaceholder(muscle: exercise.primaryMuscles.first ?? "", iconSize: 56)
@@ -596,11 +652,11 @@ struct ExerciseBigCard: View {
             if urls.isEmpty && exercise.localIllustrationAssetName == nil {
                 MusclePlaceholder(muscle: exercise.primaryMuscles.first ?? "", iconSize: 56)
             } else if urls.isEmpty {
-                CachedAsyncImage(url: nil, contentMode: .fill, targetSize: CGSize(width: 800, height: 500),
+                CachedAsyncImage(url: nil, contentMode: .fill, targetSize: Self.photoSize,
                                  localAssetName: exercise.localIllustrationAssetName)
             } else {
                 ForEach(Array(urls.enumerated()), id: \.offset) { i, u in
-                    CachedAsyncImage(url: u, contentMode: .fill, targetSize: CGSize(width: 800, height: 500))
+                    CachedAsyncImage(url: u, contentMode: .fill, targetSize: Self.photoSize)
                         .opacity(i == frame % urls.count ? 1 : 0)
                 }
             }
@@ -740,4 +796,15 @@ struct RecommendedBadge: View {
             .background(Pulse.ai.opacity(0.16))
             .clipShape(Capsule())
     }
+}
+
+// MARK: - Dec 25: scroll performance helpers
+
+/// Bookkeeping the library needs while scrolling that must NOT redraw anything.
+final class LibraryScrollMemo {
+    /// Photo requests already started ("url|size"), so each is fetched once.
+    var requested = Set<String>()
+    /// Scroll offset where the current up/down run started (header show/hide).
+    var anchorY: CGFloat = 0
+    var lastFlip = Date.distantPast
 }

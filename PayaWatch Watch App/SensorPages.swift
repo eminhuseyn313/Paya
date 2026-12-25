@@ -211,7 +211,7 @@ final class StandTest {
 
     func start() {
         store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [HKQuantityType(.heartRate)]) { [weak self] ok, _ in
-            Task { @MainActor in
+            Task { @MainActor [weak self] in
                 if ok { self?.begin() } else { self?.phase = .failed }
             }
         }

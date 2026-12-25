@@ -69,7 +69,8 @@ struct SessionAdvisorCard: View {
                 isPresented: $confirming,
                 sendTitle: Tr.t("Send a summary to the AI coach?"),
                 sendLabel: Tr.t("Send summary"),
-                detail: Tr.t("Only totals are sent: your goal, sets per muscle and stalled lifts. No names, dates or raw logs.")
+                detail: Tr.t("Only totals are sent: your goal, sets per muscle and stalled lifts. No names, dates or raw logs."),
+                onDevice: true   // Dec 25 (QA): runs on Apple Intelligence on the phone; nothing is sent
             ) { Task { await askAI() } }
         }
     }
@@ -82,6 +83,8 @@ struct SessionAdvisorCard: View {
             aiText = try await AIQuota.shared.askCoach(summary: SessionAdvisor.aiSummary(for: input))
         } catch is AIQuota.QuotaError {
             aiText = AIQuota.shared.calmMessage
+        } catch let e as OnDeviceCoach.Failure {
+            aiText = e.errorDescription   // Dec 25 (QA): the real reason; the rule-based suggestions above stay
         } catch {
             aiFailed = true
         }

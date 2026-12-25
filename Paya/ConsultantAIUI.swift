@@ -13,6 +13,11 @@ import UIKit
 enum AICoachFailure {
 
     static func describe(_ error: Error?) -> AIFailure {
+        // Dec 25 (QA): on-device reasons (no Apple Intelligence, language not supported) were shown as
+        // "AI is not available right now". Show the real, already translated reason.
+        if let f = error as? OnDeviceCoach.Failure, let t = f.errorDescription, !t.isEmpty {
+            return AIFailure(kind: .other, text: t, code: "on-device")
+        }
         if let u = error as? URLError {
             return AIFailureMapper.map(status: nil, detail: "url error \(u.code.rawValue)", tr: Tr.t)
         }

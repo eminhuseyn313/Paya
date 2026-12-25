@@ -71,76 +71,9 @@ struct PulseNutritionView: View {
         return log.calorieTarget > 0 ? CGFloat(log.totalCalories / log.calorieTarget) : 0
     }
 
+    // Dec 25: split in parts so the compiler type-checks smaller expressions (0.61 s as one).
     var body: some View {
-        NavigationStack {
-            ZStack {
-                nutritionBackground
-
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: Pulse.homeGap) {
-
-                        // ━━━ E2 header: Qidalanma · date · ••• ━━━
-                        e2Header
-
-                        // ━━━ Şəkil çək + ••• and the 5 method tiles ━━━
-                        logMethods
-
-                        // ━━━ Section Picker: Bu gün · Şablonlar · Təhlillər ━━━
-                        pulseSectionPicker
-
-                        // ━━━ Section Content ━━━
-                        switch section {
-                        case .today:
-                            todaySection
-                        case .templates:
-                            templatesSection
-                        case .insights:
-                            insightsSection
-                        }
-
-                        Spacer().frame(height: Pulse.tabBarClearance - 24) // clear the floating tab bar
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                }
-.safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 28) }
-                .scrollDismissesKeyboard(.interactively)
-                // Sticky strip: protein left + kcal left, always in view (tap → Zülal sheet with both rings).
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    stickyStrip
-                        .padding(.horizontal, 16).padding(.bottom, 6)
-                }
-            }
-            .toolbar(.hidden, for: .navigationBar)
-        }
-        .sheet(isPresented: $showMacroSheet) {
-            NutritionCardSheet(title: Tr.t("Protein")) {
-                heroMacros
-                MacroBalanceCard(log: vm.todaysLog)
-                TargetPlateCard()   // backlog wave 6 · 4B: how the target is made, goal switch
-            }
-            .presentationDetents([.medium, .large])
-        }
-        // Rows 14–15 sheets, rebuilt to the approved mock (NutritionE2Sheets.swift).
-        .sheet(isPresented: $showKcalSheet, onDismiss: loadE2Stats) {
-            NutritionCardSheet(title: Tr.t("Calorie balance")) { KcalBalanceSheet() }
-                .presentationDetents([.medium, .large])
-        }
-        .sheet(isPresented: $showNutrientSheet, onDismiss: loadE2Stats) {
-            NutritionCardSheet(title: Tr.t("Nutrient balance")) { NutrientBalanceSheet(log: vm.todaysLog) }
-                .presentationDetents([.medium, .large])
-        }
-        .sheet(isPresented: $showWeekSheet, onDismiss: loadE2Stats) {
-            NutritionCardSheet(title: FoodSheetsL10n.t("This week protein")) { WeekProteinSheet(vm: vm, modelContext: modelContext) }
-                .presentationDetents([.medium, .large])
-        }
-        .sheet(isPresented: $showSupplementsSheet, onDismiss: loadE2Stats) {
-            NutritionCardSheet(title: Tr.t("Supplements")) { SupplementsSheet() }
-                .presentationDetents([.medium, .large])
-        }
-        .sheet(isPresented: $showShareCards) {
-            NutritionCardSheet(title: Tr.t("Share cards")) { ShareCardGallery() }
-        }
+        nutritionSheets(nutritionStack)
         .onAppear {
             vm.appStateRef = appState
             vm.load(context: modelContext, profile: appState.profile)
@@ -208,6 +141,82 @@ struct PulseNutritionView: View {
             LabelScanConfirmSheet(label: label) { name, protein, calories in
                 vm.addMeal(name: name, food: name, protein: protein, calories: calories, context: modelContext)
             }
+        }
+    }
+
+    private var nutritionStack: some View {
+        NavigationStack {
+            ZStack {
+                nutritionBackground
+
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: Pulse.homeGap) {
+
+                        // ━━━ E2 header: Qidalanma · date · ••• ━━━
+                        e2Header
+
+                        // ━━━ Şəkil çək + ••• and the 5 method tiles ━━━
+                        logMethods
+
+                        // ━━━ Section Picker: Bu gün · Şablonlar · Təhlillər ━━━
+                        pulseSectionPicker
+
+                        // ━━━ Section Content ━━━
+                        switch section {
+                        case .today:
+                            todaySection
+                        case .templates:
+                            templatesSection
+                        case .insights:
+                            insightsSection
+                        }
+
+                        Spacer().frame(height: Pulse.tabBarClearance - 24) // clear the floating tab bar
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                }
+.safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 28) }
+                .scrollDismissesKeyboard(.interactively)
+                // Sticky strip: protein left + kcal left, always in view (tap → Zülal sheet with both rings).
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    stickyStrip
+                        .padding(.horizontal, 16).padding(.bottom, 6)
+                }
+            }
+            .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    private func nutritionSheets<Content: View>(_ content: Content) -> some View {
+        content
+        .sheet(isPresented: $showMacroSheet) {
+            NutritionCardSheet(title: Tr.t("Protein")) {
+                heroMacros
+                MacroBalanceCard(log: vm.todaysLog)
+                TargetPlateCard()   // backlog wave 6 · 4B: how the target is made, goal switch
+            }
+            .presentationDetents([.medium, .large])
+        }
+        // Rows 14–15 sheets, rebuilt to the approved mock (NutritionE2Sheets.swift).
+        .sheet(isPresented: $showKcalSheet, onDismiss: loadE2Stats) {
+            NutritionCardSheet(title: Tr.t("Calorie balance")) { KcalBalanceSheet() }
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showNutrientSheet, onDismiss: loadE2Stats) {
+            NutritionCardSheet(title: Tr.t("Nutrient balance")) { NutrientBalanceSheet(log: vm.todaysLog) }
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showWeekSheet, onDismiss: loadE2Stats) {
+            NutritionCardSheet(title: FoodSheetsL10n.t("This week protein")) { WeekProteinSheet(vm: vm, modelContext: modelContext) }
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showSupplementsSheet, onDismiss: loadE2Stats) {
+            NutritionCardSheet(title: Tr.t("Supplements")) { SupplementsSheet() }
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showShareCards) {
+            NutritionCardSheet(title: Tr.t("Share cards")) { ShareCardGallery() }
         }
     }
 

@@ -177,9 +177,10 @@ extension DeepSummary {
             for log in session.exercises {
                 let work = log.sets.filter(\.countsAsWork)
                 guard !work.isEmpty else { continue }
-                let w = log.loadProfile.isAssisted
-                    ? (work.map(\.weightKg).filter { $0 > 0 }.min() ?? 0)
-                    : (work.map(\.weightKg).max() ?? 0)
+                let weights: [Double] = work.map(\.weightKg)
+                let w: Double = log.loadProfile.isAssisted
+                    ? (weights.filter { $0 > 0 }.min() ?? 0)
+                    : (weights.max() ?? 0)
                 guard w > 0 else { continue }
                 data[log.exerciseName, default: []].append((session.date, w))
             }

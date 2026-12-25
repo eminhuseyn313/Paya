@@ -47,12 +47,15 @@ enum WeeklyReviewEngine {
         ))) ?? []
         let thisSessions = sessions.filter { $0.date >= thisStart }
         let prevSessions = sessions.filter { $0.date < thisStart }
+        // Plain loops: the nested reduce(0) closures took 0.36 s to type-check.
         func volume(_ s: [TrainingSession]) -> Double {
-            s.reduce(0) { acc, session in
-                acc + session.exercises.reduce(0) { a, ex in
-                    a + ex.sets.filter(\.isCompleted).reduce(0) { $0 + $1.volumeKg }
+            var total: Double = 0
+            for session in s {
+                for ex in session.exercises {
+                    for set in ex.sets where set.isCompleted { total += set.volumeKg }
                 }
             }
+            return total
         }
         let vol = volume(thisSessions)
         if !thisSessions.isEmpty || !prevSessions.isEmpty {

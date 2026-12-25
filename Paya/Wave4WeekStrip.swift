@@ -239,7 +239,7 @@ struct WeekPlanStripCard: View {
             let snap = plan.first { $0.weekday == wd }
             let info = snap.flatMap { planInfo[$0.code] }
             let mine = sessions.filter { cal.isDate($0.date, inSameDayAs: date) }
-            let gym = mine.filter(GymWeek.isGym)
+            let gym = mine.filter { GymWeek.isGym($0) }
             let doneSets = gym.flatMap(\.exercises).flatMap(\.sets).filter { $0.isCompleted && !$0.isWarmUp }.count
             let planned = info?.sets ?? 0
             let kind: SplitKind = gym.first.map { SplitKind.from(session: $0) } ?? (mine.isEmpty ? (info?.kind ?? .rest) : .cardio)

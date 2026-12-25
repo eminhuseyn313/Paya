@@ -95,8 +95,20 @@ enum OnDeviceCoach {
         return s
     }
 
+    /// Dec 25 (QA): Apple's on-device model does not support Azerbaijani. Asking it anyway either throws or
+    /// writes broken Azerbaijani that can slip past `looksRight`. So for a language the model does not support,
+    /// Paya does not ask it at all and every card keeps its own built-in (rule-based) text in that language.
+    static func canWrite(_ language: String) -> Bool { language == "en" || supports(language: language) }
+
+    /// Shown on an AI button in a language Apple's model can't write (today: Azerbaijani).
+    static var languageNotSupportedMessage: String {
+        NCopy.t("Apple Intelligence doesn't write this language yet. Showing Paya's own notes.",
+                "Apple Intelligence hələ Azərbaycan dilində yazmır. Paya-nın öz qeydləri göstərilir.")
+    }
+
     /// Returns JSON text for DailyCoachMessage.fromServerJSON, or nil.
     static func daily(_ summary: DailyCoachSummary) async -> String? {
+        guard canWrite(summary.language) else { return nil }
         let prompt = """
         Here are the rounded numbers (JSON): \(json(summary.payload(task: "daily")))
 
@@ -117,6 +129,7 @@ enum OnDeviceCoach {
 
     /// Returns JSON text for DailyCoachMessage.answerFromServerJSON, or nil.
     static func answer(_ q: DailyCoachQuestion, _ summary: DailyCoachSummary) async -> String? {
+        guard canWrite(summary.language) else { return nil }
         let prompt = """
         Here are the rounded numbers (JSON): \(json(summary.payload(task: "followup", question: q.rawValue)))
 
@@ -130,6 +143,7 @@ enum OnDeviceCoach {
     /// Daily-style JSON for the card tasks, plain short text for the rest. Nil if it could not write well.
     static func generic(task: String, payload: [String: Any]) async -> String? {
         let lang = (payload["language"] as? String).flatMap { ["en", "az"].contains($0) ? $0 : nil } ?? currentLanguage
+        guard canWrite(lang) else { return nil }
         let data = json(payload)
         let jsonTasks: Set<String> = ["weekly", "daily"]
         let prompt: String
@@ -148,6 +162,21 @@ enum OnDeviceCoach {
                {"role": "wellness note", "note": "max 25 words, remind them their own doctor has the final say"},
                {"role": "habit coach", "note": "max 25 words"}],
              "question_for_tomorrow": "one short question"}
+            """
+        } else if task == "roadmap" {
+            // Dec 25 (QA): the roadmap card reads JSON (GymRoadmapMessage.fromServerJSON). The old on-device path sent
+            // the plain-text prompt here, so every on-device roadmap ended as "not in a form Paya can use".
+            prompt = """
+            Here are the rounded numbers (JSON): \(data)
+
+            You are mainly the strength coach. Name lifts only by the "name" given, never invent a lift, number or muscle.
+            Exactly 3 small, checkable priorities for the next 2 weeks. Advice only: the person decides.
+            Reply with ONLY one JSON object, no other text, with exactly these keys:
+            {"where_you_are": "1 to 2 sentences, max 250 characters",
+             "wins": ["0 to 2 short real wins from the numbers"],
+             "priorities": [{"kind": "add_set|remove_set|swap_exercise|rep_range|rest|frequency|keep", "title": "max 65 characters", "detail": "max 170 characters"}],
+             "roadmap": [{"from_week": 1, "to_week": 4, "milestone": "max 140 characters"}],
+             "today_in_gym": "one note tied to today's recovery, max 210 characters"}
             """
         } else if task == "followup" {
             prompt = "Here are the rounded numbers (JSON): \(data)\n\nReply with ONLY one JSON object: {\"answer\": \"max 40 words, plain, specific to the numbers\"}"

@@ -70,7 +70,8 @@ struct AskPayaView: View {
             sendTitle: Tr.t("Send your question to the AI coach?"),
             sendLabel: Tr.t("Send"),
             detail: Tr.t("Your question and a short summary of your own Paya data (training, nutrition, sleep and body totals) are sent so the coach can answer. No names or account details."),
-            onDecline: { consentAsked = true; send() }
+            onDecline: { consentAsked = true; send() },
+            onDevice: appState.anthropicAPIKey.isEmpty   // Dec 25 (QA): with no own Claude key the answer is written on the phone only
         ) { consentAsked = true; send() }
         .onChange(of: speech.isRecording) { _, recording in
             if !recording, !inputText.isEmpty {

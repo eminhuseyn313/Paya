@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import HealthKit
 
 // MARK: - Backlog wave 3 · 3B: training age as a timeline
 //
@@ -15,6 +16,50 @@ struct TrainingAge {
     static func from(_ sessions: [TrainingSession]) -> TrainingAge {
         let weeks = Set(sessions.filter { GymWeek.isGym($0) }.map { GymWeek.start(of: $0.date) })
         return TrainingAge(weeks: weeks.count)
+    }
+
+    /// Dec 25 (QA, "Məşq yaşın 4 ay okdu?"): the old number only counted weeks logged in Paya, and Apple Health
+    /// workouts are imported for the last 14 days only, so a year of lifting before Paya counted as nothing.
+    /// Now the best evidence wins:
+    ///   1. training weeks = Paya gym weeks ∪ Apple Health strength-workout weeks (last 3 years, no double count)
+    ///   2. the onboarding answer as a floor: "1–3 years" = at least 12 months, "3+ years" = at least 36 months
+    ///   3. "I started lifting" date the person sets on the card (calendar time since then)
+    /// Long breaks stay out of (1) because only weeks with a workout count.
+    static func best(sessions: [TrainingSession], healthWeeks: Set<Date>, stated: ExperienceLevel?, startedOn: Date?) -> Evidence {
+        let paya = Set(sessions.filter { GymWeek.isGym($0) }.map { GymWeek.start(of: $0.date) })
+        let logged = paya.union(healthWeeks).count
+        let statedWeeks: Int = {
+            switch stated {
+            case .intermediate: return 52
+            case .advanced: return 156
+            default: return 0
+            }
+        }()
+        let sinceWeeks = startedOn.map { max(0, Int(Date().timeIntervalSince($0) / (7 * 86_400))) } ?? 0
+        return Evidence(payaWeeks: paya.count, healthOnlyWeeks: healthWeeks.subtracting(paya).count,
+                        loggedWeeks: logged, statedWeeks: statedWeeks, startedWeeks: sinceWeeks,
+                        age: TrainingAge(weeks: max(logged, statedWeeks, sinceWeeks)))
+    }
+
+    struct Evidence {
+        let payaWeeks: Int, healthOnlyWeeks: Int, loggedWeeks: Int, statedWeeks: Int, startedWeeks: Int
+        let age: TrainingAge
+    }
+
+    /// Start of each week (Monday) with a strength workout in Apple Health from another app or the Watch, last 3 years.
+    @MainActor static func healthStrengthWeeks() async -> Set<Date> {
+        let all = await HealthKitManager.shared.fetchRecentExternalWorkouts(daysBack: 3 * 365)
+        let strength: Set<HKWorkoutActivityType> = [.traditionalStrengthTraining, .functionalStrengthTraining]
+        return Set(all.filter { strength.contains($0.workoutActivityType) }.map { GymWeek.start(of: $0.startDate) })
+    }
+
+    /// The date the person set with "I started lifting" (per profile), or nil.
+    static var startedOn: Date? {
+        get { UserDefaults.standard.object(forKey: "paya_lifting_since_\(ActiveProfile.id?.uuidString ?? "main")") as? Date }
+        set {
+            let k = "paya_lifting_since_\(ActiveProfile.id?.uuidString ?? "main")"
+            if let newValue { UserDefaults.standard.set(newValue, forKey: k) } else { UserDefaults.standard.removeObject(forKey: k) }
+        }
     }
 
     /// Usual monthly strength gain for a lifter at this training age (rule of thumb).
@@ -41,6 +86,9 @@ struct TrainingAgeCard: View {
     let sessions: [TrainingSession]
     @Environment(\.modelContext) private var modelContext
     @State private var picture: UIImage?
+    @State private var healthWeeks: Set<Date> = []          // Dec 25 (QA): Apple Health strength weeks before Paya
+    @State private var startedOn: Date? = TrainingAge.startedOn
+    @State private var showSources = false
 
     private struct Milestone: Identifiable { let months: Int; let key: String; var id: Int { months } }
     private let milestones = [Milestone(months: 0, key: "Start"), Milestone(months: 3, key: "3 mo"), Milestone(months: 6, key: "6 mo"),
@@ -57,8 +105,14 @@ struct TrainingAgeCard: View {
         return 1
     }
 
+    private var evidence: TrainingAge.Evidence {
+        TrainingAge.best(sessions: sessions, healthWeeks: healthWeeks,
+                         stated: ProfileStore.current(context: modelContext)?.experienceLevel, startedOn: startedOn)
+    }
+
     var body: some View {
-        let age = TrainingAge.from(sessions)
+        let ev = evidence
+        let age = ev.age
         let pos = Self.place(Double(age.months))   // Dec 25: milestones evenly spaced, so labels never overlap
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
@@ -110,7 +164,12 @@ struct TrainingAgeCard: View {
             }
         }
         .pulseSurface(radius: 24, padding: 16)
+        .contentShape(Rectangle())
+        .onTapGesture { showSources = true }   // Dec 25 (QA): see where the number comes from, set a start date
+        .accessibilityAddTraits(.isButton)
+        .sheet(isPresented: $showSources) { TrainingAgeSourcesSheet(evidence: ev, startedOn: $startedOn) }
         .task { picture = myCrewPicture(modelContext).flatMap { CrewPhotoStore.portrait($0) } ?? myCrewPicture(modelContext) }   // latest front progress photo, else the own body picture (when shown in Gym Duo)
+        .task { healthWeeks = await TrainingAge.healthStrengthWeeks() }
     }
 
     private var face: some View {
@@ -127,5 +186,62 @@ struct TrainingAgeCard: View {
         }
         .overlay(Circle().stroke(Pulse.positive, lineWidth: 2))
         .frame(width: 28, height: 28)
+    }
+}
+
+// MARK: - Dec 25 (QA): where the training age comes from
+
+/// One small sheet: the three sources and the biggest one used, plus "I started lifting" for time before any log.
+struct TrainingAgeSourcesSheet: View {
+    let evidence: TrainingAge.Evidence
+    @Binding var startedOn: Date?
+    @Environment(\.dismiss) private var dismiss
+    @State private var useDate = false
+    @State private var date = Calendar.current.date(byAdding: .year, value: -1, to: .now) ?? .now
+
+    private func months(_ weeks: Int) -> String { W3.f("%lld mo", Int((Double(weeks) / 4.345).rounded(.down))) }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    row(NCopy.t("Logged in Paya", "Paya-da qeyd"), months(evidence.payaWeeks))
+                    row(NCopy.t("Apple Health strength", "Apple Health güc məşqi"), "+" + months(evidence.healthOnlyWeeks))
+                    row(NCopy.t("Your onboarding answer", "Başlanğıc cavabın"), months(evidence.statedWeeks))
+                } footer: {
+                    Text(NCopy.t("Only weeks with a workout count. The biggest number is used.",
+                                 "Yalnız məşq olan həftələr sayılır. Ən böyük rəqəm götürülür."))
+                }
+                Section {
+                    Toggle(NCopy.t("I started lifting", "Məşqə başladığım tarix"), isOn: $useDate)
+                    if useDate {
+                        DatePicker(NCopy.t("Date", "Tarix"), selection: $date, in: ...Date(), displayedComponents: .date)
+                    }
+                }
+            }
+            .navigationTitle(W3.t("Training age"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Save")) {
+                        startedOn = useDate ? date : nil
+                        TrainingAge.startedOn = startedOn
+                        dismiss()
+                    }.fontWeight(.semibold)
+                }
+            }
+            .onAppear {
+                if let s = startedOn { useDate = true; date = s }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func row(_ title: String, _ value: String) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Text(verbatim: value).monospacedDigit().foregroundColor(Pulse.textSecondary)
+        }
     }
 }

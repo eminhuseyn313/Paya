@@ -126,195 +126,11 @@ struct PulseDashboardView: View {
         return lastSessionLabel
     }
 
+    // Dec 25: body split in three parts (home stack, sheets, lifecycle) so the compiler
+    // type-checks smaller expressions (it took 0.94 s as one).
     var body: some View {
         NavigationStack {
-            ZStack {
-                // ━━━ Atmospheric Background ━━━
-                atmosphericBackground
-
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: Pulse.homeGap) {
-
-                        Group {
-                            // 1. Greeting
-
-                            // 2. Today's call (the only verdict in the app). The rings are gone:
-                            // recovery lives inside "Why" on the call card.
-                            greetingBar.padding(.top, 0)
-                            .onChange(of: viewModel.readiness?.score, initial: true) { _, _ in
-                                // Same readiness feeds the one shared verdict (also published from Health).
-                                if let r = viewModel.readiness {
-                                    appState.publishToday(readiness: .some(TodayState.Readiness(band: r.band)),
-                                                          deloadActive: DeloadEngine.isDeloadActive)
-                                }
-                            }
-
-                        }
-
-                        // Backlog T5 · Home A (Emin, 24 Dec): a dose due now sits on top; hidden otherwise.
-                        HomeDoseDueCard()
-                        // ━━━ H3 · Tək bədən (Emin picked 22 Dec), top to bottom as the prototype ━━━
-                        if adaptiveProfile.isLearning(now: .now) { learningPill }
-                        // 4-week Check-up made in the background: a small pill, at most once a day.
-                        CheckupReadyPill { showCheckup = true }
-                        // Hero card: Hazırlıq · seriya · Mərhələ, switch, body, legend, signal, five rings.
-                        HomeBodyHero(top: AnyView(heroTopRow), footer: AnyView(homeRings))
-                        IllnessWatchCard()
-                        ReadinessLoadRing(readiness: hasReadiness ? readinessScore : nil)   // Noop D8
-                        primaryAction
-                        // Backlog wave 4 · 4A: the week strip with day status + Start (keeps everything HomeWeekCard showed).
-                        WeekPlanStripCard(lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true }, onStart: { selectedTab = 1 })
-                        WeekReviewCard(readiness: hasReadiness ? readinessScore : nil)   // Noop D16 · G3 B
-                        AdaptiveLevelUpCard(profile: adaptiveProfile) { adaptiveTick += 1 }
-                        FriendStatusStrip()   // backlog wave 4 · 1A: who trains today (shows only with a crew)
-                        CrewHomeCard()   // backlog wave 1: Gym Duo (3A duel for 2, 3B board for 3-6)
-                        WeeklyDuelCard()      // backlog wave 4 · 2A: weekly duel, % of own goal (shows only with a crew)
-                        homeTiles
-                        HomeQuickLog(
-                            kinds: [.food, .weight, .water, .feel], more: [],
-                            onFood: { showFoodQuickPicker = true },
-                            onWater: {
-                                _ = WaterStore.addWater(250, context: modelContext)
-                                Haptics.light()
-                                appState.dataRefreshTrigger = UUID()
-                            },
-                            onWeight: { showWeightEntry = true },
-                            onFeel: { showCheckIn = true }
-                        )
-                        homeList
-
-                        // Brought back on Emin's "Do all" (24 Dec): the daily "why" pattern card and the
-                        // Share cards row, as they were on Home before 20 Dec. Nothing else moved.
-                        DailyWhyCard()
-                        ShareCardsRow()
-                        HomeReturnedCards()   // Dec 24 "everything": hidden cards back (repeats in a fold-out)
-
-                        // Cards the adaptive composer still adds on some days (tips, lessons, invites,
-                        // weekly check-in, first weeks). Everything else above is fixed, as in the prototype.
-                        ForEach(Array(adaptiveSlots.enumerated()), id: \.offset) { _, item in
-                            if Self.keepsOwnCard(item.slot) { slotView(item) }
-                        }
-
-                        // One gentle check-in prompt (before noon, once a day). Everything that used to hide
-                        // under "More for today" now lives on its own tab (brief section 5).
-                        if checkInDue { checkInCard }
-
-                        Spacer().frame(height: 56)
-                    }
-                    .padding(.horizontal, 20)
-                }
-.safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 28) }
-                .contentMargins(.bottom, 20, for: .scrollContent)   // keeps the last card clear of the tab bar
-                // Scroll-edge protection: content scrolls under the status
-                // bar (navigationBarHidden removes the normal opaque nav-bar
-                // backing that would otherwise sit behind it), so without
-                // this a scrolled-up row — e.g. the readiness driver strip's
-                // "Resting HR" label — renders directly under the clock/
-                // signal icons with no legibility protection. Pinned outside
-                // the ScrollView so it stays put regardless of scroll offset.
-                VStack {
-                    LinearGradient(
-                        colors: [Pulse.canvasFallback, Pulse.canvasFallback.opacity(0)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .frame(height: 50)
-                    .ignoresSafeArea(edges: .top)
-                    .allowsHitTesting(false)
-                    Spacer()
-                }
-            }
-            .navigationBarHidden(true)
-            .sheet(isPresented: $showSettings) { SettingsView() }
-            .sheet(isPresented: $showProfileSwitcher) { ProfileSwitcherView() }
-            .sheet(isPresented: $showMeHub) { MeHubView() }
-        .sheet(item: $ringKind) { kind in ringSheet(kind) }
-            .sheet(isPresented: $showNotifications) {
-                if let profileId = appState.currentProfileId {
-                    NotificationCenterView(profileId: profileId) { record in
-                        routeNotification(category: record.category, destination: record.destination)
-                    }
-                }
-            }
-            .sheet(isPresented: $showCheckIn) {
-                DailyCheckInView(onDone: { loadData() })
-            }
-            .sheet(isPresented: $showFlareRiskDetail) {
-                if let assessment = viewModel.flareAssessment {
-                    FlareRiskDetailView(assessment: assessment, forecast: viewModel.flareForecast)
-                }
-            }
-            .sheet(isPresented: $showReadinessDetail) {
-                if let readiness = viewModel.readiness {
-                    ReadinessDetailView(report: readiness)
-                } else if let score = viewModel.recoveryScore {
-                    ReadinessDetailView(report: ReadinessEngine.Report(
-                        score: score,
-                        band: score >= 80 ? .primed : score >= 60 ? .steady : score >= 40 ? .caution : .recover,
-                        drivers: [],
-                        recommendation: Tr.t("Limited biometric history — check back tomorrow for a baseline-relative score."),
-                        journeyNotes: []
-                    ))
-                } else {
-                    ReadinessEmptySheet()
-                }
-            }
-            .sheet(isPresented: $showWeightEntry) {
-                DashboardView.WeightEntrySheet(
-                    weightInput: $weightInput,
-                    onSave: {
-                        if let kg = Double(weightInput) {
-                            Task {
-                                await viewModel.logWeight(kg, context: modelContext, appState: appState)
-                                weightInput = ""
-                                showWeightEntry = false
-                            }
-                        }
-                    },
-                    onCancel: {
-                        weightInput = ""
-                        showWeightEntry = false
-                    }
-                )
-            }
-            .sheet(isPresented: $showAskPaya) {
-                AskPayaView()
-            }
-            .sheet(isPresented: $showMorningBrief) { MorningBriefView() }
-            .sheet(isPresented: $showWeeklyReview) { WeeklyReviewView() }
-            .sheet(isPresented: $showTrainingCalendar) {
-                // backlog wave 3 · 7A (Emin hasn't decided yet): flip HomeCalendarChoice.iconCalendar to go back.
-                if HomeCalendarChoice.iconCalendar { MonthIconCalendarView() } else { TrainingCalendarSheet() }
-            }
-            .sheet(isPresented: $showWeekSheet) { WeekSheet(onClose: { showWeekSheet = false }) }
-            .sheet(isPresented: $showCheckup) { ProgramCheckupView() }
-            .sheet(isPresented: $showWaterSheet) {
-                WaterQuickSheet()
-                    .presentationDetents([.medium, .large])
-            }
-            .sheet(isPresented: $showFoodQuickPicker) {
-                FoodQuickPickerSheet { action in
-                    showFoodQuickPicker = false
-                    appState.pendingNutritionAction = action
-                    // Small delay so the sheet dismiss animation completes
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        selectedTab = 2
-                    }
-                }
-                .presentationDetents([.medium])
-            }
-            .fullScreenCover(isPresented: $showHealthJourney) {
-                if let profile = ProfileStore.current(context: modelContext) {
-                    HealthJourneyView(profile: profile)
-                }
-            }
-            .sheet(isPresented: $showHealthProfileSummary) {
-                if let profile = ProfileStore.current(context: modelContext) {
-                    HealthProfileSummaryView(profile: profile) {
-                        showHealthJourney = true
-                    }
-                }
-            }
+            homeSheets(homeStack)
         }
         .onAppear {
             loadData()
@@ -368,6 +184,200 @@ struct PulseDashboardView: View {
             Button("Not now", role: .cancel) {}
         } message: {
             Text("Paya reads your sleep, heart rate, heart rate variability, steps, weight and workouts to personalize training, recovery and nutrition. It writes back only your weight and completed workouts. Your data stays on your device and is never sold.")
+        }
+    }
+
+    private var homeStack: some View {
+        ZStack {
+            // ━━━ Atmospheric Background ━━━
+            atmosphericBackground
+
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: Pulse.homeGap) {
+
+                    Group {
+                        // 1. Greeting
+
+                        // 2. Today's call (the only verdict in the app). The rings are gone:
+                        // recovery lives inside "Why" on the call card.
+                        greetingBar.padding(.top, 0)
+                        .onChange(of: viewModel.readiness?.score, initial: true) { _, _ in
+                            // Same readiness feeds the one shared verdict (also published from Health).
+                            if let r = viewModel.readiness {
+                                appState.publishToday(readiness: .some(TodayState.Readiness(band: r.band)),
+                                                      deloadActive: DeloadEngine.isDeloadActive)
+                            }
+                        }
+
+                    }
+
+                    // Backlog T5 · Home A (Emin, 24 Dec): a dose due now sits on top; hidden otherwise.
+                    HomeDoseDueCard()
+                    // ━━━ H3 · Tək bədən (Emin picked 22 Dec), top to bottom as the prototype ━━━
+                    if adaptiveProfile.isLearning(now: .now) { learningPill }
+                    // 4-week Check-up made in the background: a small pill, at most once a day.
+                    CheckupReadyPill { showCheckup = true }
+                    // Hero card: Hazırlıq · seriya · Mərhələ, switch, body, legend, signal, five rings.
+                    HomeBodyHero(top: AnyView(heroTopRow), footer: AnyView(homeRings))
+                    IllnessWatchCard()
+                    ReadinessLoadRing(readiness: hasReadiness ? readinessScore : nil)   // Noop D8
+                    primaryAction
+                    // Backlog wave 4 · 4A: the week strip with day status + Start (keeps everything HomeWeekCard showed).
+                    WeekPlanStripCard(lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true }, onStart: { selectedTab = 1 })
+                    WeekReviewCard(readiness: hasReadiness ? readinessScore : nil)   // Noop D16 · G3 B
+                    AdaptiveLevelUpCard(profile: adaptiveProfile) { adaptiveTick += 1 }
+                    FriendStatusStrip()   // backlog wave 4 · 1A: who trains today (shows only with a crew)
+                    CrewHomeCard()   // backlog wave 1: Gym Duo (3A duel for 2, 3B board for 3-6)
+                    WeeklyDuelCard()      // backlog wave 4 · 2A: weekly duel, % of own goal (shows only with a crew)
+                    homeTiles
+                    HomeQuickLog(
+                        kinds: [.food, .weight, .water, .feel], more: [],
+                        onFood: { showFoodQuickPicker = true },
+                        onWater: {
+                            _ = WaterStore.addWater(250, context: modelContext)
+                            Haptics.light()
+                            appState.dataRefreshTrigger = UUID()
+                        },
+                        onWeight: { showWeightEntry = true },
+                        onFeel: { showCheckIn = true }
+                    )
+                    homeList
+
+                    // Brought back on Emin's "Do all" (24 Dec): the daily "why" pattern card and the
+                    // Share cards row, as they were on Home before 20 Dec. Nothing else moved.
+                    DailyWhyCard()
+                    ShareCardsRow()
+                    HomeReturnedCards()   // Dec 24 "everything": hidden cards back (repeats in a fold-out)
+
+                    // Cards the adaptive composer still adds on some days (tips, lessons, invites,
+                    // weekly check-in, first weeks). Everything else above is fixed, as in the prototype.
+                    ForEach(Array(adaptiveSlots.enumerated()), id: \.offset) { _, item in
+                        if Self.keepsOwnCard(item.slot) { slotView(item) }
+                    }
+
+                    // One gentle check-in prompt (before noon, once a day). Everything that used to hide
+                    // under "More for today" now lives on its own tab (brief section 5).
+                    if checkInDue { checkInCard }
+
+                    Spacer().frame(height: 56)
+                }
+                .padding(.horizontal, 20)
+            }
+.safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 28) }
+            .contentMargins(.bottom, 20, for: .scrollContent)   // keeps the last card clear of the tab bar
+            // Scroll-edge protection: content scrolls under the status
+            // bar (navigationBarHidden removes the normal opaque nav-bar
+            // backing that would otherwise sit behind it), so without
+            // this a scrolled-up row — e.g. the readiness driver strip's
+            // "Resting HR" label — renders directly under the clock/
+            // signal icons with no legibility protection. Pinned outside
+            // the ScrollView so it stays put regardless of scroll offset.
+            VStack {
+                LinearGradient(
+                    colors: [Pulse.canvasFallback, Pulse.canvasFallback.opacity(0)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: 50)
+                .ignoresSafeArea(edges: .top)
+                .allowsHitTesting(false)
+                Spacer()
+            }
+        }
+        .navigationBarHidden(true)
+    }
+
+    private func homeSheets<Content: View>(_ content: Content) -> some View {
+        content
+        .sheet(isPresented: $showSettings) { SettingsView() }
+        .sheet(isPresented: $showProfileSwitcher) { ProfileSwitcherView() }
+        .sheet(isPresented: $showMeHub) { MeHubView() }
+    .sheet(item: $ringKind) { kind in ringSheet(kind) }
+        .sheet(isPresented: $showNotifications) {
+            if let profileId = appState.currentProfileId {
+                NotificationCenterView(profileId: profileId) { record in
+                    routeNotification(category: record.category, destination: record.destination)
+                }
+            }
+        }
+        .sheet(isPresented: $showCheckIn) {
+            DailyCheckInView(onDone: { loadData() })
+        }
+        .sheet(isPresented: $showFlareRiskDetail) {
+            if let assessment = viewModel.flareAssessment {
+                FlareRiskDetailView(assessment: assessment, forecast: viewModel.flareForecast)
+            }
+        }
+        .sheet(isPresented: $showReadinessDetail) {
+            if let readiness = viewModel.readiness {
+                ReadinessDetailView(report: readiness)
+            } else if let score = viewModel.recoveryScore {
+                ReadinessDetailView(report: ReadinessEngine.Report(
+                    score: score,
+                    band: score >= 80 ? .primed : score >= 60 ? .steady : score >= 40 ? .caution : .recover,
+                    drivers: [],
+                    recommendation: Tr.t("Limited biometric history — check back tomorrow for a baseline-relative score."),
+                    journeyNotes: []
+                ))
+            } else {
+                ReadinessEmptySheet()
+            }
+        }
+        .sheet(isPresented: $showWeightEntry) {
+            DashboardView.WeightEntrySheet(
+                weightInput: $weightInput,
+                onSave: {
+                    if let kg = Double(weightInput) {
+                        Task {
+                            await viewModel.logWeight(kg, context: modelContext, appState: appState)
+                            weightInput = ""
+                            showWeightEntry = false
+                        }
+                    }
+                },
+                onCancel: {
+                    weightInput = ""
+                    showWeightEntry = false
+                }
+            )
+        }
+        .sheet(isPresented: $showAskPaya) {
+            AskPayaView()
+        }
+        .sheet(isPresented: $showMorningBrief) { MorningBriefView() }
+        .sheet(isPresented: $showWeeklyReview) { WeeklyReviewView() }
+        .sheet(isPresented: $showTrainingCalendar) {
+            // backlog wave 3 · 7A (Emin hasn't decided yet): flip HomeCalendarChoice.iconCalendar to go back.
+            if HomeCalendarChoice.iconCalendar { MonthIconCalendarView() } else { TrainingCalendarSheet() }
+        }
+        .sheet(isPresented: $showWeekSheet) { WeekSheet(onClose: { showWeekSheet = false }) }
+        .sheet(isPresented: $showCheckup) { ProgramCheckupView() }
+        .sheet(isPresented: $showWaterSheet) {
+            WaterQuickSheet()
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showFoodQuickPicker) {
+            FoodQuickPickerSheet { action in
+                showFoodQuickPicker = false
+                appState.pendingNutritionAction = action
+                // Small delay so the sheet dismiss animation completes
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    selectedTab = 2
+                }
+            }
+            .presentationDetents([.medium])
+        }
+        .fullScreenCover(isPresented: $showHealthJourney) {
+            if let profile = ProfileStore.current(context: modelContext) {
+                HealthJourneyView(profile: profile)
+            }
+        }
+        .sheet(isPresented: $showHealthProfileSummary) {
+            if let profile = ProfileStore.current(context: modelContext) {
+                HealthProfileSummaryView(profile: profile) {
+                    showHealthJourney = true
+                }
+            }
         }
     }
 

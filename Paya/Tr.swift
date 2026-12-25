@@ -5,12 +5,20 @@ import Foundation
 /// language ("paya_language") and looks the English text up in Localizable.xcstrings,
 /// falling back to the English text itself. Exercise names are never passed through here.
 nonisolated enum Tr {
+    /// Dec 25: the language folder is found on disk once per language, not on every call.
+    /// Tr.t runs many times per row, so the old disk lookup each time slowed long lists.
+    private static let bundleLock = NSLock()
+    nonisolated(unsafe) private static var bundleCache: [String: Bundle] = [:]
     static var bundle: Bundle {
         let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
-        if lang != "system",
-           let path = Bundle.main.path(forResource: lang, ofType: "lproj"),
-           let b = Bundle(path: path) { return b }
-        return .main
+        guard lang != "system" else { return .main }
+        bundleLock.lock()
+        defer { bundleLock.unlock() }
+        if let cached = bundleCache[lang] { return cached }
+        guard let path = Bundle.main.path(forResource: lang, ofType: "lproj"),
+              let b = Bundle(path: path) else { return .main }
+        bundleCache[lang] = b
+        return b
     }
     /// Author-year citations like "(Plews et al. 2024)" never belong on a card face. They are
     /// removed from every runtime string; the info sheets that show sources use `Tr.source`.
@@ -62,15 +70,24 @@ nonisolated enum Tr {
     /// print it once ("L10N MISSING"). Filter the Xcode console on that to find English leaks.
     /// Exercise names, numbers and one-word proper names are skipped on purpose.
     nonisolated(unsafe) private static var reported = Set<String>()
+    /// Tr.t is called from many threads; this lock guards the two debug sets (reported, jargonSeen).
+    private static let debugLock = NSLock()
     private static func noteMissing(_ key: String, result: String) {
+        // Cheap checks first: this runs on every Tr.t call in debug builds.
+        guard result == key, key.count > 3,
+              key.contains(" ") || key.first?.isUppercase == true else { return }
         let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
         let effective = lang == "system" ? (Locale.preferredLanguages.first ?? "en") : lang
-        guard !effective.hasPrefix("en"), result == key, key.count > 3,
-              key.contains(" ") || key.first?.isUppercase == true,
-              !reported.contains(key) else { return }
+        guard !effective.hasPrefix("en") else { return }
+        debugLock.lock()
+        let seen = reported.contains(key)
+        debugLock.unlock()
+        guard !seen else { return }
         // A catalog entry that is deliberately the same word (exercise names, "Stress") is not missing.
         if bundle.localizedString(forKey: key, value: "\u{1}missing", table: nil) != "\u{1}missing" { return }
+        debugLock.lock()
         reported.insert(key)
+        debugLock.unlock()
         print("L10N MISSING [\(effective)]: \(key)")
     }
 
@@ -79,8 +96,11 @@ nonisolated enum Tr {
     nonisolated(unsafe) private static var jargonSeen = Set<String>()
     static let jargon = ["HRV", "RPE", "RIR", "TRIMP", "1RM", "e1RM", "deload", "Deload", "allostatic", "lnRMSSD", "baseline", "REM"]
     static func checkJargon(_ shown: String) {
-        guard !jargonSeen.contains(shown), jargon.contains(where: { shown.contains($0) }) else { return }
-        jargonSeen.insert(shown)
+        guard jargon.contains(where: { shown.contains($0) }) else { return }
+        debugLock.lock()
+        let isNew = jargonSeen.insert(shown).inserted
+        debugLock.unlock()
+        guard isNew else { return }
         print("JARGON on screen: \(shown)")
     }
     #endif

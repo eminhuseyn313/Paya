@@ -300,6 +300,50 @@ struct ContentView: View {
         }
     }
 
+    /// Dec 25: the five tabs on their own so mainTabs type-checks fast (0.74 s before).
+    private var tabs: some View {
+        TabView(selection: $selectedTab) {
+            PulseDashboardView(selectedTab: $selectedTab)
+                .tabItem {
+                    Label("Home", systemImage: "house.fill")
+                }
+                .tag(0)
+
+            PulseTrainView()
+                .tabItem {
+                    Label("Train", systemImage: "dumbbell.fill")
+                }
+                .tag(1)
+
+            PulseNutritionView()
+                .tabItem {
+                    Label("Nutrition", systemImage: "leaf.fill")
+                }
+                .tag(2)
+
+            PulseHealthView()
+                .tabItem {
+                    Label("Health", systemImage: "heart.fill")
+                }
+                .tag(3)
+
+            PulseProgressView()
+                .tabItem {
+                    Label("Progress", systemImage: "chart.bar.fill")
+                }
+                .tag(4)
+        }
+        .tint(Pulse.hydration)
+        // Owner decision: the tab bar stays visible (and full-size) during workouts.
+        .modifier(KeepTabBarFullSize())
+        .toolbarBackground(Pulse.surfaceElevatedFallback, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
+        .onChange(of: selectedTab) { old, new in
+            guard old != new else { return }
+            Haptics.light()
+        }
+    }
+
     @ViewBuilder
     private func mainTabs(state: AppState) -> some View {
         ZStack(alignment: .top) {
@@ -317,46 +361,7 @@ struct ContentView: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
                 }
 
-            TabView(selection: $selectedTab) {
-                PulseDashboardView(selectedTab: $selectedTab)
-                    .tabItem {
-                        Label("Home", systemImage: "house.fill")
-                    }
-                    .tag(0)
-
-                PulseTrainView()
-                    .tabItem {
-                        Label("Train", systemImage: "dumbbell.fill")
-                    }
-                    .tag(1)
-
-                PulseNutritionView()
-                    .tabItem {
-                        Label("Nutrition", systemImage: "leaf.fill")
-                    }
-                    .tag(2)
-
-                PulseHealthView()
-                    .tabItem {
-                        Label("Health", systemImage: "heart.fill")
-                    }
-                    .tag(3)
-
-                PulseProgressView()
-                    .tabItem {
-                        Label("Progress", systemImage: "chart.bar.fill")
-                    }
-                    .tag(4)
-            }
-            .tint(Pulse.hydration)
-            // Owner decision: the tab bar stays visible (and full-size) during workouts.
-            .modifier(KeepTabBarFullSize())
-            .toolbarBackground(Pulse.surfaceElevatedFallback, for: .tabBar)
-            .toolbarBackground(.visible, for: .tabBar)
-            .onChange(of: selectedTab) { old, new in
-                guard old != new else { return }
-                Haptics.light()
-            }
+            tabs
             }
             .background(Pulse.canvasFallback.ignoresSafeArea(edges: .top))
             .animation(.spring(response: 0.4), value: appState.isSessionActive)

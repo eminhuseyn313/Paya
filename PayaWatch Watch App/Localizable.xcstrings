@@ -96,7 +96,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld set · iPhone-a yazmaq üçün toxunun"
+            "value" : "%lld set · iPhone-a yazmaq üçün toxun"
           }
         },
         "en" : {
@@ -225,7 +225,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma · %@"
+            "value" : "Kəskinləşmə riski · %@"
           }
         },
         "en" : {
@@ -645,7 +645,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "4 san al, 6 san ver\nSakitləşmək üçün"
+            "value" : "4 san nəfəs al, 6 san ver\nSakitləşmək üçün"
           }
         },
         "en" : {
@@ -679,7 +679,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bədən çəkisinin hər kq-ı üçün təxminən 0,3 q: tədqiqatların dəstəklədiyi 0,25–0,4 aralığında."
+            "value" : "Hər kq bədən çəkisinə təxminən 0,3 q (araşdırmalara görə 0,25–0,4)."
           }
         },
         "en" : {
@@ -713,7 +713,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AKTİV KAL"
+            "value" : "AKTİV KKAL"
           }
         },
         "en" : {
@@ -1027,7 +1027,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Təsdiqlənmiş ritmik setlərin qısa göstəriciləri yalnız bu saatda saxlanılır. Lazımsa, qeyddən əvvəl hərəkəti düzəldin. Xam hərəkət və nəbz saxlanılmır."
+            "value" : "Təsdiqlənmiş ritmik setlərin qısa göstəriciləri yalnız bu saatda saxlanır. Lazımsa, yazmadan əvvəl hərəkəti düzəlt. Xam hərəkət və nəbz saxlanmır."
           }
         },
         "en" : {
@@ -1255,7 +1255,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma riski artır"
+            "value" : "Kəskinləşmə riski artır"
           }
         },
         "en" : {
@@ -1340,7 +1340,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HRV məlumatı yoxdur: saatı sıx taxın."
+            "value" : "Ürək bərpası ölçülmədi: saatı bərk tax."
           }
         },
         "en" : {
@@ -1551,7 +1551,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paya-ya yazılır. Həkimin göstərişinə əməl edin."
+            "value" : "Paya-ya yazılır. Həkimin göstərişinə əməl et."
           }
         },
         "en" : {
@@ -1568,7 +1568,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Asan görünür · biri də?"
+            "value" : "Asan görünür · bir təkrar da?"
           }
         },
         "en" : {
@@ -1619,7 +1619,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İlkin HRV ölçülür…"
+            "value" : "Başlanğıc ölçmə…"
           }
         },
         "en" : {
@@ -1636,7 +1636,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bərpa HRV-si ölçülür…"
+            "value" : "Bərpa ölçülür…"
           }
         },
         "en" : {
@@ -1789,7 +1789,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld-dən"
+            "value" : "/ %lld"
           }
         },
         "en" : {
@@ -1806,7 +1806,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld ml-dən"
+            "value" : "/ %lld ml"
           }
         },
         "en" : {
@@ -1874,7 +1874,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sinxronlaşdırmaq üçün iPhone-da Paya-nı açın."
+            "value" : "Sinxronlaşdırmaq üçün iPhone-da Paya-nı aç."
           }
         },
         "en" : {
@@ -2061,7 +2061,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tez gedir · yavaş endir"
+            "value" : "Təkrarlar tələsikdir · yavaş endir"
           }
         },
         "en" : {
@@ -2146,7 +2146,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir toxunuşla qeyd üçün yeməkləri Paya → Qidalanma → Cəld yeməklər bölməsində saxlayın."
+            "value" : "Bir toxunuşla yazmaq üçün yeməkləri Paya → Qidalanma → Cəld yeməklər bölməsində saxla."
           }
         },
         "en" : {
@@ -2452,7 +2452,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hədəf təkrar tamam"
+            "value" : "Hədəf təkrara çatdın"
           }
         },
         "en" : {
@@ -2486,7 +2486,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Temp siqnalı · sönülü"
+            "value" : "Temp siqnalı · bağlı"
           }
         },
         "en" : {
@@ -2571,7 +2571,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ÜMUMİ KAL"
+            "value" : "ÜMUMİ KKAL"
           }
         },
         "en" : {
@@ -2690,7 +2690,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bərpanı qiymətləndirmək üçün saatı gecə taxın."
+            "value" : "Bərpanı ölçmək üçün saatı gecə də tax."
           }
         },
         "en" : {
@@ -2707,7 +2707,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Baza üçün saatı gecə taxın."
+            "value" : "Adi səviyyəni öyrənmək üçün saatı gecə tax."
           }
         },
         "en" : {
@@ -2800,7 +2800,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nəbz yüksək, 20 s əlavə"
+            "value" : "Nəbz yüksəkdir, +20 san dincəl"
           }
         }
       }
@@ -2822,7 +2822,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adi setdən uzun"
+            "value" : "Set adətən olduğundan uzundur"
           }
         }
       }
@@ -2833,7 +2833,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set qısa, yavaşla"
+            "value" : "Set qısadır, yavaşla"
           }
         }
       }
@@ -2873,8 +2873,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Amplitud azalır · tam təkrar et"
+            "state" : "translated",
+            "value" : "Hərəkət qısalır · tam amplituda ilə et"
           }
         }
       }
@@ -2883,8 +2883,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tempo qeyri-bərabərdir · sabit saxla"
+            "state" : "translated",
+            "value" : "Temp qeyri-bərabərdir · sabit saxla"
           }
         }
       }
@@ -2983,8 +2983,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Daha rahat keçin"
+            "state" : "translated",
+            "value" : "Yüngül keç"
           }
         }
       }
@@ -2993,8 +2993,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Məşqə hazırsınız. Planınızla davam edin."
+            "state" : "translated",
+            "value" : "Məşqə hazırsan. Plana uyğun davam et."
           }
         }
       }
@@ -3003,8 +3003,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hər şey yaxşıdır. Plan üzrə məşq edin."
+            "state" : "translated",
+            "value" : "Hər şey qaydasındadır. Plan üzrə məşq et."
           }
         }
       }
@@ -3013,8 +3013,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Bu gün bir az daha rahat keçin."
+            "state" : "translated",
+            "value" : "Bu gün bir az yüngül məşq et."
           }
         }
       }
@@ -3083,8 +3083,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Normalınızı öyrənmək üçün saatı gecə taxın."
+            "state" : "translated",
+            "value" : "Adi səviyyəni öyrənmək üçün saatı gecə tax."
           }
         }
       }
@@ -3103,8 +3103,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Adi göstəriciniz: %.0fms"
+            "state" : "translated",
+            "value" : "Adi səviyyən: %.0f ms"
           }
         }
       }
@@ -3113,8 +3113,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ürək ritmi dəyişkənliyi ölçüsü yoxdur. Saatı bərk taxın."
+            "state" : "translated",
+            "value" : "Ürək bərpası ölçülmədi. Saatı bərk tax."
           }
         }
       }
@@ -3123,8 +3123,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Sayına əmin deyil · təkrarları yoxlayın"
+            "state" : "translated",
+            "value" : "Say dəqiq deyil · təkrarları yoxla"
           }
         }
       }
@@ -3153,8 +3153,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "İş, istirahət, raundlar. Hər dəyişikliyi biləyinizdə hiss edirsiniz."
+            "state" : "translated",
+            "value" : "İş, istirahət, raundlar. Hər keçidi biləyində hiss edəcəksən."
           }
         }
       }
@@ -3253,8 +3253,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ürək döyüntüsü %d → %d vur/dəq"
+            "state" : "translated",
+            "value" : "Nəbz %d → %d döy/dəq"
           }
         }
       }
@@ -3273,8 +3273,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "iPhone-da Paya-da aç: Sağlamlıq, Yuxu."
+            "state" : "translated",
+            "value" : "iPhone-da Paya-da aç: Sağlamlıq → Yuxu."
           }
         }
       }
@@ -3293,8 +3293,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Son %lld dəqiqədə yüngül anda titrəyir, heç vaxt gec yox."
+            "state" : "translated",
+            "value" : "Son %lld dəqiqədə yüngül yuxu anında titrəyir, heç vaxt gecikmir."
           }
         }
       }
@@ -3343,8 +3343,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Sabahın xeyir. Yüngül an."
+            "state" : "translated",
+            "value" : "Sabahın xeyir. Ən rahat anda oyatdım."
           }
         }
       }
@@ -3425,7 +3425,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AĞRI VƏ YA ƏZƏLƏ ARIĞI"
+            "value" : "AĞRI VƏ YA ƏZƏLƏ AĞRISI"
           }
         },
         "en" : {
@@ -3442,7 +3442,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu gün alovlanma və ya halsızlıq"
+            "value" : "Bu gün kəskinləşmə və ya halsızlıq"
           }
         },
         "en" : {
@@ -3561,7 +3561,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yalnız bu saatda · xam data yox"
+            "value" : "Yalnız bu saatda · xam məlumat yox"
           }
         },
         "en" : {
@@ -3731,7 +3731,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yüngül an"
+            "value" : "Yüngül yuxu anı"
           }
         },
         "en" : {
@@ -3799,7 +3799,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son %lld dəq · yüngül anda"
+            "value" : "Son %lld dəq · yüngül yuxuda"
           }
         },
         "en" : {
@@ -3833,7 +3833,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son HRV ölçülür…"
+            "value" : "Son ölçmə…"
           }
         },
         "en" : {
@@ -3850,7 +3850,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sönülüdür"
+            "value" : "Bağlı"
           }
         },
         "en" : {

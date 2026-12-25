@@ -160,9 +160,10 @@ struct ExerciseSparklineCard: View {
                 let completedSets = log.sets.filter(\.countsAsWork)
                 guard !completedSets.isEmpty else { continue }
                 // Assisted lifts get better with LESS help, so chart the smallest help.
-                let maxWeight = log.loadProfile.isAssisted
-                    ? (completedSets.map(\.weightKg).filter { $0 > 0 }.min() ?? 0)
-                    : (completedSets.map(\.weightKg).max() ?? 0)
+                let weights: [Double] = completedSets.map(\.weightKg)
+                let maxWeight: Double = log.loadProfile.isAssisted
+                    ? (weights.filter { $0 > 0 }.min() ?? 0)
+                    : (weights.max() ?? 0)
                 guard maxWeight > 0 else { continue }
                 exerciseData[log.exerciseName, default: []].append((session.date, maxWeight))
             }

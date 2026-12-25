@@ -130,7 +130,8 @@ struct AIHealthBriefCard: View {
             isPresented: $confirming,
             sendTitle: Tr.t("Send a summary to the AI coach?"),
             sendLabel: Tr.t("Send summary"),
-            detail: Tr.t("Only averages are sent: gym days, heart-rate recovery, sleep, protein, weight change, energy, blood pressure. No names, dates or raw logs.")
+            detail: Tr.t("Only averages are sent: gym days, heart-rate recovery, sleep, protein, weight change, energy, blood pressure. No names, dates or raw logs."),
+            onDevice: true   // Dec 25 (QA): runs on Apple Intelligence on the phone; nothing is sent
         ) { Task { await run() } }
     }
 
@@ -144,6 +145,8 @@ struct AIHealthBriefCard: View {
             if !t.isEmpty { AIHealthBrief.store(t) }
         } catch is AIQuota.QuotaError {
             quotaNote = AIQuota.shared.calmMessage
+        } catch let e as OnDeviceCoach.Failure {
+            quotaNote = e.errorDescription   // Dec 25 (QA): the real reason (no Apple Intelligence / language), not "not available"
         } catch { failed = true }
     }
 }

@@ -1,6 +1,6 @@
 import AuthenticationServices
 import CoreMotion
-import CoreNFC
+@preconcurrency import CoreNFC
 import CryptoKit
 import HealthKit
 import SwiftData

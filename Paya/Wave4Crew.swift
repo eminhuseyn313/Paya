@@ -88,6 +88,7 @@ final class CrewStatusService {
         while !Task.isCancelled {
             await pushMine(context: context)
             await refresh()
+            await CrewPhotoStore.shared.fetch(CrewService.shared.people)   // Dec 25 (QA): a friend's new photo shows without restarting
             try? await Task.sleep(nanoseconds: 120 * 1_000_000_000)
         }
     }
@@ -261,7 +262,7 @@ struct WeeklyDuelCard: View {
     private var weekKeys: [String] { Self.keys(weekOf: .now) }
     private static func keys(weekOf d: Date) -> [String] {
         let start = GymWeek.start(of: d)
-        return (0..<7).compactMap { GymWeek.calendar.date(byAdding: .day, value: $0, to: start) }.map(CrewDay.key)
+        return (0..<7).compactMap { GymWeek.calendar.date(byAdding: .day, value: $0, to: start) }.map { CrewDay.key($0) }
     }
 
     private func goal(_ p: CrewPerson) -> Int { max(1, status.status(p.id)?.weekGoal ?? 3) }

@@ -18,6 +18,293 @@ struct ExerciseInfoSheet: View {
     @State private var recentTops: [(date: Date, kg: Double)] = []
     @State private var lastNote: String = ""
 
+    // Dec 25: the card's sections live in two builders so the body type-checks in small
+    // pieces (0.74 s as one expression). Same views, same order.
+    @ViewBuilder private var cardTopSections: some View {
+        // Hero demo area. Backlog H 1A: 3D on top, photos one tap away.
+        VStack(alignment: .leading, spacing: 10) {
+            Exercise3DHero(name: exercise.name) {
+                ExerciseDemoView(
+                    exerciseName: exercise.name,
+                    urlString: exercise.gifURL,
+                    muscleGroup: exercise.muscleGroup,
+                    sessionColor: sessionColor,
+                    height: 200
+                )
+                .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.md))
+                .overlay(
+                    RoundedRectangle(cornerRadius: Pulse.Radius.md)
+                        .stroke(sessionColor.opacity(0.15), lineWidth: 1)
+                )
+                .shadow(color: sessionColor.opacity(0.1), radius: 20, y: 8)
+                .padding(.horizontal)
+            }
+        }
+        .opacity(hasAppeared ? 1 : 0)
+        .scaleEffect(hasAppeared ? 1 : 0.95)
+
+        // Title + tags
+        VStack(alignment: .leading, spacing: 10) {
+            Text(verbatim: Tr.exercise(exercise.name))
+                .font(.pulse(size: 24, weight: .bold, design: .rounded))
+                .foregroundColor(Pulse.textPrimary)
+                .padding(.horizontal)
+            HStack(spacing: 8) {
+                TagBadge(text: exercise.type.rawValue, color: sessionColor)
+                TagBadge(text: MuscleNames.display(exercise.muscleGroup), color: Pulse.textTertiary)
+                if exercise.isJointSensitive {
+                    TagBadge(text: "JOINT SENSITIVE", color: Pulse.warning)
+                }
+            }
+            .padding(.horizontal)
+        }
+
+        InfoSection(title: "Prescription") {
+            VStack(spacing: 8) {
+                InfoRow(label: "Sets", value: "\(exercise.sets)")
+                InfoRow(
+                    label: exercise.measurement == .timed ? "Duration" : "Rep Range",
+                    value: exercise.measurement == .timed
+                        ? Tr.f("%@s per set", exercise.repRange.display)
+                        : exercise.repRange.display
+                )
+                if exercise.measurement.showsWeightField {
+                    InfoRow(label: "Starting Weight", value: String(format: "%.1f \(Tr.t("kg"))", exercise.startWeightKg))
+                } else {
+                    InfoRow(label: "Load", value: exercise.measurement == .timed ? Tr.t("Bodyweight — hold for time") : Tr.t("Bodyweight — no added load"))
+                }
+                InfoRow(label: "Target effort",
+                        value: AdaptiveStore.current().map { Tr.t(AdaptiveCopy.setTarget(level: $0.level)) } ?? Tr.t("Hard (about 2 reps left)"))
+                InfoRow(label: "Rest", value: "\(RestTimerManager.defaultRest(for: exercise))s")
+            }
+            .payaCard(padding: 12)
+        }
+
+        // Backlog H 3B: the right form and one mistake, side by side.
+        Exercise3DFormCompare(name: exercise.name)
+        // Backlog U1 A: film a set, every rep gets a colour and one tip.
+        FormCheckButton(exerciseName: exercise.name)
+
+        // Muscles worked — reuses the same anatomy figure
+        // (BodyFigureView) already built for the Progress tab's
+        // soreness/activation heatmap, just fed this one
+        // exercise's muscle group instead of a session's worth
+        // of logged activation. Front and back both render;
+        // only the regions this exercise actually maps to
+        // (MuscleActivationEngine.regions) light up.
+        InfoSection(title: "Muscles Worked") {
+            let regions = MuscleActivationEngine.regions(for: exercise.muscleGroup)
+            // Main muscles in full color, helper muscles (from the exercise library) in a lighter tint.
+            let helperRegions: [BodyRegion] = {
+                let n = exercise.name.lowercased()
+                guard let lib = ExerciseDatabase.shared.exercises.first(where: { $0.name.lowercased() == n }) else { return [] }
+                return lib.secondaryMuscles.flatMap { MuscleActivationEngine.regions(for: $0) }.filter { !regions.contains($0) }
+            }()
+            let regionColors: [BodyRegion: Color] = {
+                var m: [BodyRegion: Color] = [:]
+                for r in helperRegions { m[r] = sessionColor.opacity(0.4) }
+                for r in regions { m[r] = sessionColor }
+                return m
+            }()
+            VStack(spacing: 10) {
+                HStack(spacing: 16) {
+                    VStack(spacing: 4) {
+                        AnimatedBodyFigure(isFront: true, regionColors: regionColors,
+                                           height: BodyArt.ownAvailable ? 270 : 340, art: .own)
+                        Text("Front").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                    }
+                    VStack(spacing: 4) {
+                        AnimatedBodyFigure(isFront: false, regionColors: regionColors,
+                                           height: BodyArt.ownAvailable ? 270 : 340, art: .own)
+                        Text(verbatim: DeepL10n.t("Back", az: "Arxa", tr: "Arka", ru: "Сзади")).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                if !regions.isEmpty {
+                    HStack(spacing: 6) {
+                        ForEach(regions.sorted(by: { $0.displayName < $1.displayName }), id: \.self) { region in
+                            TagBadge(text: region.displayName, color: sessionColor)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .payaCard(padding: 12)
+        }
+    }
+
+    @ViewBuilder private var cardDetailSections: some View {
+        // Personal record (loaded from session history)
+        if let prW = prWeight, let prR = prReps, let prD = prDate {
+            InfoSection(title: "Your Record") {
+                HStack(spacing: 12) {
+                    Image(systemName: "trophy.fill")
+                        .font(.title2)
+                        .foregroundColor(Pulse.warning)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("\(prW.truncatingRemainder(dividingBy: 1) == 0 ? String(format: "%.0f", prW) : String(format: "%.1f", prW))kg × \(prR) reps")
+                            .font(.pulse(size: 18, weight: .bold, design: .rounded))
+                            .foregroundColor(Pulse.textPrimary)
+                            .monospacedDigit()
+                        HStack(spacing: 4) {
+                            Text("Personal best")
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.warning)
+                            Text("·")
+                                .foregroundColor(Pulse.textTertiary)
+                            Text(prD.formatted(.dateTime.month(.abbreviated).day()))
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textTertiary)
+                            Text("·")
+                                .foregroundColor(Pulse.textTertiary)
+                            Text(Tr.f(sessionCount == 1 ? "%lld session total" : "%lld sessions total", sessionCount))
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textTertiary)
+                        }
+                    }
+                    Spacer()
+                }
+                .padding(12)
+                .background(Pulse.warning.opacity(0.07))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+            }
+        }
+
+        // Last 5 sessions: top working weight per session
+        if recentTops.count >= 2 {
+            InfoSection(title: "Last 5 sessions") {
+                Chart(Array(recentTops.enumerated()), id: \.offset) { _, p in
+                    LineMark(x: .value("Date", p.date), y: .value("kg", p.kg))
+                        .foregroundStyle(sessionColor)
+                    PointMark(x: .value("Date", p.date), y: .value("kg", p.kg))
+                        .foregroundStyle(sessionColor)
+                }
+                .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) }
+                .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) }
+                .frame(height: 110)
+                .payaCard(padding: 12)
+            }
+        }
+        if !lastNote.isEmpty {
+            InfoSection(title: "Your note") {
+                Text(verbatim: lastNote).font(.pulse(.bodySm)).foregroundColor(Pulse.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading).payaCard(padding: 12)
+            }
+        }
+
+        InfoSection(title: "Progression Rule") {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "arrow.up.circle.fill")
+                    .foregroundColor(sessionColor)
+                    .font(.title3)
+                Text(exercise.progressionNote)
+                    .font(.pulse(.bodySm))
+                    .foregroundColor(Pulse.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer()
+            }
+            .padding(12)
+            .background(sessionColor.opacity(0.07))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+        }
+
+        if let rule = exercise.specialProgressionRule {
+            InfoSection(title: "Coaching Note") {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: exercise.isJointSensitive
+                        ? "exclamationmark.triangle.fill"
+                        : "lightbulb.fill")
+                        .foregroundColor(exercise.isJointSensitive
+                            ? Pulse.warning
+                            : Pulse.hydration)
+                        .font(.title3)
+                    Text(rule)
+                        .font(.pulse(.bodySm))
+                        .foregroundColor(Pulse.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                }
+                .padding(12)
+                .background(
+                    (exercise.isJointSensitive
+                        ? Pulse.warning
+                        : Pulse.hydration).opacity(0.07)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+            }
+        }
+
+        if exercise.isJointSensitive {
+            InfoSection(title: "Joint Safety") {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "bolt.heart.fill")
+                        .foregroundColor(Pulse.warning)
+                        .font(.title3)
+                    Text(Tr.f("This exercise loads the %@. Never chase heavy weight — technique and pain-free range of motion first.", Self.jointRegion(for: exercise.muscleGroup)))
+                        .font(.pulse(.bodySm))
+                        .foregroundColor(Pulse.textTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                }
+                .padding(12)
+                .background(Pulse.warning.opacity(0.07))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+            }
+        }
+
+        if !exercise.alternatives.isEmpty {
+            InfoSection(title: "Alternatives") {
+                VStack(spacing: 8) {
+                    ForEach(exercise.alternatives, id: \.self) { alt in
+                        HStack(spacing: 10) {
+                            Image(systemName: "arrow.triangle.2.circlepath")
+                                .font(.pulse(.caption))
+                                .foregroundColor(sessionColor)
+                            Text(alt)
+                                .font(.pulse(size: 15, weight: .semibold))
+                            Spacer()
+                        }
+                        .padding(10)
+                        .background(sessionColor.opacity(0.05))
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                    Text("Same muscle group, same movement pattern — swap when equipment is busy or to vary stimulus across weeks.")
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textTertiary)
+                        .padding(.top, 2)
+                }
+                .payaCard(padding: 12)
+            }
+        } else if let alt = exercise.alternativeExercise {
+            InfoSection(title: "Alternative Exercise") {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 12) {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                            .foregroundColor(Pulse.textTertiary)
+                            .font(.title3)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(alt)
+                                .font(.pulse(size: 15, weight: .semibold))
+                            Text("Use if equipment is busy or to vary stimulus")
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textTertiary)
+                        }
+                        Spacer()
+                    }
+
+                    ExerciseDemoView(
+                        exerciseName: alt,
+                        urlString: exercise.alternativeGifURL,
+                        muscleGroup: exercise.muscleGroup,
+                        sessionColor: sessionColor,
+                        height: 180
+                    )
+                }
+                .payaCard(padding: 12)
+            }
+        }
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -29,286 +316,8 @@ struct ExerciseInfoSheet: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: Pulse.homeGap) {
 
-                    // Hero demo area. Backlog H 1A: 3D on top, photos one tap away.
-                    VStack(alignment: .leading, spacing: 10) {
-                        Exercise3DHero(name: exercise.name) {
-                            ExerciseDemoView(
-                                exerciseName: exercise.name,
-                                urlString: exercise.gifURL,
-                                muscleGroup: exercise.muscleGroup,
-                                sessionColor: sessionColor,
-                                height: 200
-                            )
-                            .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.md))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: Pulse.Radius.md)
-                                    .stroke(sessionColor.opacity(0.15), lineWidth: 1)
-                            )
-                            .shadow(color: sessionColor.opacity(0.1), radius: 20, y: 8)
-                            .padding(.horizontal)
-                        }
-                    }
-                    .opacity(hasAppeared ? 1 : 0)
-                    .scaleEffect(hasAppeared ? 1 : 0.95)
-
-                    // Title + tags
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(verbatim: Tr.exercise(exercise.name))
-                            .font(.pulse(size: 24, weight: .bold, design: .rounded))
-                            .foregroundColor(Pulse.textPrimary)
-                            .padding(.horizontal)
-                        HStack(spacing: 8) {
-                            TagBadge(text: exercise.type.rawValue, color: sessionColor)
-                            TagBadge(text: MuscleNames.display(exercise.muscleGroup), color: Pulse.textTertiary)
-                            if exercise.isJointSensitive {
-                                TagBadge(text: "JOINT SENSITIVE", color: Pulse.warning)
-                            }
-                        }
-                        .padding(.horizontal)
-                    }
-
-                    InfoSection(title: "Prescription") {
-                        VStack(spacing: 8) {
-                            InfoRow(label: "Sets", value: "\(exercise.sets)")
-                            InfoRow(
-                                label: exercise.measurement == .timed ? "Duration" : "Rep Range",
-                                value: exercise.measurement == .timed
-                                    ? Tr.f("%@s per set", exercise.repRange.display)
-                                    : exercise.repRange.display
-                            )
-                            if exercise.measurement.showsWeightField {
-                                InfoRow(label: "Starting Weight", value: String(format: "%.1f \(Tr.t("kg"))", exercise.startWeightKg))
-                            } else {
-                                InfoRow(label: "Load", value: exercise.measurement == .timed ? Tr.t("Bodyweight — hold for time") : Tr.t("Bodyweight — no added load"))
-                            }
-                            InfoRow(label: "Target effort",
-                                    value: AdaptiveStore.current().map { Tr.t(AdaptiveCopy.setTarget(level: $0.level)) } ?? Tr.t("Hard (about 2 reps left)"))
-                            InfoRow(label: "Rest", value: "\(RestTimerManager.defaultRest(for: exercise))s")
-                        }
-                        .payaCard(padding: 12)
-                    }
-
-                    // Backlog H 3B: the right form and one mistake, side by side.
-                    Exercise3DFormCompare(name: exercise.name)
-                    // Backlog U1 A: film a set, every rep gets a colour and one tip.
-                    FormCheckButton(exerciseName: exercise.name)
-
-                    // Muscles worked — reuses the same anatomy figure
-                    // (BodyFigureView) already built for the Progress tab's
-                    // soreness/activation heatmap, just fed this one
-                    // exercise's muscle group instead of a session's worth
-                    // of logged activation. Front and back both render;
-                    // only the regions this exercise actually maps to
-                    // (MuscleActivationEngine.regions) light up.
-                    InfoSection(title: "Muscles Worked") {
-                        let regions = MuscleActivationEngine.regions(for: exercise.muscleGroup)
-                        // Main muscles in full color, helper muscles (from the exercise library) in a lighter tint.
-                        let helperRegions: [BodyRegion] = {
-                            let n = exercise.name.lowercased()
-                            guard let lib = ExerciseDatabase.shared.exercises.first(where: { $0.name.lowercased() == n }) else { return [] }
-                            return lib.secondaryMuscles.flatMap { MuscleActivationEngine.regions(for: $0) }.filter { !regions.contains($0) }
-                        }()
-                        let regionColors: [BodyRegion: Color] = {
-                            var m: [BodyRegion: Color] = [:]
-                            for r in helperRegions { m[r] = sessionColor.opacity(0.4) }
-                            for r in regions { m[r] = sessionColor }
-                            return m
-                        }()
-                        VStack(spacing: 10) {
-                            HStack(spacing: 16) {
-                                VStack(spacing: 4) {
-                                    AnimatedBodyFigure(isFront: true, regionColors: regionColors,
-                                                       height: BodyArt.ownAvailable ? 270 : 340, art: .own)
-                                    Text("Front").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
-                                }
-                                VStack(spacing: 4) {
-                                    AnimatedBodyFigure(isFront: false, regionColors: regionColors,
-                                                       height: BodyArt.ownAvailable ? 270 : 340, art: .own)
-                                    Text(verbatim: DeepL10n.t("Back", az: "Arxa", tr: "Arka", ru: "Сзади")).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
-                                }
-                            }
-                            .frame(maxWidth: .infinity)
-                            if !regions.isEmpty {
-                                HStack(spacing: 6) {
-                                    ForEach(regions.sorted(by: { $0.displayName < $1.displayName }), id: \.self) { region in
-                                        TagBadge(text: region.displayName, color: sessionColor)
-                                    }
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            }
-                        }
-                        .payaCard(padding: 12)
-                    }
-
-                    // Personal record (loaded from session history)
-                    if let prW = prWeight, let prR = prReps, let prD = prDate {
-                        InfoSection(title: "Your Record") {
-                            HStack(spacing: 12) {
-                                Image(systemName: "trophy.fill")
-                                    .font(.title2)
-                                    .foregroundColor(Pulse.warning)
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text("\(prW.truncatingRemainder(dividingBy: 1) == 0 ? String(format: "%.0f", prW) : String(format: "%.1f", prW))kg × \(prR) reps")
-                                        .font(.pulse(size: 18, weight: .bold, design: .rounded))
-                                        .foregroundColor(Pulse.textPrimary)
-                                        .monospacedDigit()
-                                    HStack(spacing: 4) {
-                                        Text("Personal best")
-                                            .font(.pulse(.caption))
-                                            .foregroundColor(Pulse.warning)
-                                        Text("·")
-                                            .foregroundColor(Pulse.textTertiary)
-                                        Text(prD.formatted(.dateTime.month(.abbreviated).day()))
-                                            .font(.pulse(.caption))
-                                            .foregroundColor(Pulse.textTertiary)
-                                        Text("·")
-                                            .foregroundColor(Pulse.textTertiary)
-                                        Text(Tr.f(sessionCount == 1 ? "%lld session total" : "%lld sessions total", sessionCount))
-                                            .font(.pulse(.caption))
-                                            .foregroundColor(Pulse.textTertiary)
-                                    }
-                                }
-                                Spacer()
-                            }
-                            .padding(12)
-                            .background(Pulse.warning.opacity(0.07))
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                        }
-                    }
-
-                    // Last 5 sessions: top working weight per session
-                    if recentTops.count >= 2 {
-                        InfoSection(title: "Last 5 sessions") {
-                            Chart(Array(recentTops.enumerated()), id: \.offset) { _, p in
-                                LineMark(x: .value("Date", p.date), y: .value("kg", p.kg))
-                                    .foregroundStyle(sessionColor)
-                                PointMark(x: .value("Date", p.date), y: .value("kg", p.kg))
-                                    .foregroundStyle(sessionColor)
-                            }
-                            .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) }
-                            .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) }
-                            .frame(height: 110)
-                            .payaCard(padding: 12)
-                        }
-                    }
-                    if !lastNote.isEmpty {
-                        InfoSection(title: "Your note") {
-                            Text(verbatim: lastNote).font(.pulse(.bodySm)).foregroundColor(Pulse.textSecondary)
-                                .frame(maxWidth: .infinity, alignment: .leading).payaCard(padding: 12)
-                        }
-                    }
-
-                    InfoSection(title: "Progression Rule") {
-                        HStack(alignment: .top, spacing: 10) {
-                            Image(systemName: "arrow.up.circle.fill")
-                                .foregroundColor(sessionColor)
-                                .font(.title3)
-                            Text(exercise.progressionNote)
-                                .font(.pulse(.bodySm))
-                                .foregroundColor(Pulse.textTertiary)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer()
-                        }
-                        .padding(12)
-                        .background(sessionColor.opacity(0.07))
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                    }
-
-                    if let rule = exercise.specialProgressionRule {
-                        InfoSection(title: "Coaching Note") {
-                            HStack(alignment: .top, spacing: 10) {
-                                Image(systemName: exercise.isJointSensitive
-                                    ? "exclamationmark.triangle.fill"
-                                    : "lightbulb.fill")
-                                    .foregroundColor(exercise.isJointSensitive
-                                        ? Pulse.warning
-                                        : Pulse.hydration)
-                                    .font(.title3)
-                                Text(rule)
-                                    .font(.pulse(.bodySm))
-                                    .foregroundColor(Pulse.textTertiary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Spacer()
-                            }
-                            .padding(12)
-                            .background(
-                                (exercise.isJointSensitive
-                                    ? Pulse.warning
-                                    : Pulse.hydration).opacity(0.07)
-                            )
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                        }
-                    }
-
-                    if exercise.isJointSensitive {
-                        InfoSection(title: "Joint Safety") {
-                            HStack(alignment: .top, spacing: 10) {
-                                Image(systemName: "bolt.heart.fill")
-                                    .foregroundColor(Pulse.warning)
-                                    .font(.title3)
-                                Text(Tr.f("This exercise loads the %@. Never chase heavy weight — technique and pain-free range of motion first.", Self.jointRegion(for: exercise.muscleGroup)))
-                                    .font(.pulse(.bodySm))
-                                    .foregroundColor(Pulse.textTertiary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Spacer()
-                            }
-                            .padding(12)
-                            .background(Pulse.warning.opacity(0.07))
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                        }
-                    }
-
-                    if !exercise.alternatives.isEmpty {
-                        InfoSection(title: "Alternatives") {
-                            VStack(spacing: 8) {
-                                ForEach(exercise.alternatives, id: \.self) { alt in
-                                    HStack(spacing: 10) {
-                                        Image(systemName: "arrow.triangle.2.circlepath")
-                                            .font(.pulse(.caption))
-                                            .foregroundColor(sessionColor)
-                                        Text(alt)
-                                            .font(.pulse(size: 15, weight: .semibold))
-                                        Spacer()
-                                    }
-                                    .padding(10)
-                                    .background(sessionColor.opacity(0.05))
-                                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                                }
-                                Text("Same muscle group, same movement pattern — swap when equipment is busy or to vary stimulus across weeks.")
-                                    .font(.pulse(.caption))
-                                    .foregroundColor(Pulse.textTertiary)
-                                    .padding(.top, 2)
-                            }
-                            .payaCard(padding: 12)
-                        }
-                    } else if let alt = exercise.alternativeExercise {
-                        InfoSection(title: "Alternative Exercise") {
-                            VStack(alignment: .leading, spacing: 12) {
-                                HStack(spacing: 12) {
-                                    Image(systemName: "arrow.triangle.2.circlepath")
-                                        .foregroundColor(Pulse.textTertiary)
-                                        .font(.title3)
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        Text(alt)
-                                            .font(.pulse(size: 15, weight: .semibold))
-                                        Text("Use if equipment is busy or to vary stimulus")
-                                            .font(.pulse(.caption))
-                                            .foregroundColor(Pulse.textTertiary)
-                                    }
-                                    Spacer()
-                                }
-
-                                ExerciseDemoView(
-                                    exerciseName: alt,
-                                    urlString: exercise.alternativeGifURL,
-                                    muscleGroup: exercise.muscleGroup,
-                                    sessionColor: sessionColor,
-                                    height: 180
-                                )
-                            }
-                            .payaCard(padding: 12)
-                        }
-                    }
+                    cardTopSections
+                    cardDetailSections
 
                     Spacer().frame(height: 30)
                 }

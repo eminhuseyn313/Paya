@@ -1,5 +1,5 @@
 import SwiftUI
-import AVFoundation
+@preconcurrency import AVFoundation
 import Vision
 
 // MARK: - Backlog U1 A (Emin, Dec 24): film one set, every rep gets a colour and one tip

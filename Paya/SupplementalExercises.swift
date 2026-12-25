@@ -17,7 +17,10 @@ import Foundation
 // `images` is empty, so instructions/muscles/equipment are still fully
 // present, just without a photo.
 enum SupplementalExercises {
-    static let all: [Exercise] = [
+    // Split into four parts so each array literal type-checks fast (build log: 1.1 s for one big literal).
+    static let all: [Exercise] = part1 + part2 + part3 + part4
+
+    private static let part1: [Exercise] = [
         Exercise(
             id: "Paya_Nordic_Hamstring_Curl",
             name: "Nordic Hamstring Curl",
@@ -1393,7 +1396,10 @@ enum SupplementalExercises {
             ],
             category: "strength",
             images: nil
-        ),
+        )
+    ]
+
+    private static let part2: [Exercise] = [
         Exercise(
             id: "Paya_TRX_Biceps_Curl",
             name: "TRX Biceps Curl",
@@ -2553,7 +2559,10 @@ enum SupplementalExercises {
             instructions: ["Stand with your heels on a small plate and feet shoulder-width apart.", "Brace your core and reach your arms forward for balance.", "Sit down between your knees keeping your chest tall.", "Push through your whole foot to stand."],
             category: "strength",
             images: nil
-        ),
+        )
+    ]
+
+    private static let part3: [Exercise] = [
         Exercise(
             id: "Paya_Yates_Row",
             name: "Yates Row",
@@ -3528,7 +3537,10 @@ enum SupplementalExercises {
             instructions: ["Stand inside the frame between the handles with feet hip-width apart.", "Hinge and grip the handles then stand up by driving through your legs.", "Walk with short controlled steps and keep your torso tall.", "Lower the frame by hinging, never by dropping it near your feet."],
             category: "strongman",
             images: nil
-        ),
+        )
+    ]
+
+    private static let part4: [Exercise] = [
         Exercise(
             id: "Paya_Circus_Dumbbell_Press",
             name: "Circus Dumbbell Press",

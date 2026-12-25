@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import MediaPlayer
 
 /// Backlog W8 A (Emin, 24 Dec): a mini player on the live workout screen for the Music app
@@ -51,8 +52,8 @@ struct WorkoutMusicBar: View {
                 player.beginGeneratingPlaybackNotifications()
                 refresh()
             }
-            .onReceive(NotificationCenter.default.publisher(for: .MPMusicPlayerControllerNowPlayingItemDidChange)) { _ in refresh() }
-            .onReceive(NotificationCenter.default.publisher(for: .MPMusicPlayerControllerPlaybackStateDidChange)) { _ in refresh() }
+            .onReceive(NotificationCenter.default.publisher(for: .MPMusicPlayerControllerNowPlayingItemDidChange).receive(on: DispatchQueue.main)) { _ in refresh() }
+            .onReceive(NotificationCenter.default.publisher(for: .MPMusicPlayerControllerPlaybackStateDidChange).receive(on: DispatchQueue.main)) { _ in refresh() }
         }
     }
 

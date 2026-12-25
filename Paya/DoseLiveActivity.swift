@@ -1,5 +1,6 @@
 import ActivityKit
 import AppIntents
+import Combine
 import Foundation
 import SwiftData
 import SwiftUI
@@ -207,7 +208,8 @@ private struct DoseLifecycle: ViewModifier {
                 // .inactive: the app is still on screen, so iOS still lets it start a Live Activity.
                 if p == .active || p == .inactive { run(force: false) }
             }
-            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in run(force: true) }
+            // iOS posts the day-change notice on a background thread; hop to main before touching state.
+            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in run(force: true) }
     }
 
     private func run(force: Bool) {

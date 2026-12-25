@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 // MARK: - Lock Screen set controls: app side (backlog wave 1, item 2)
 // Handles the −/+ weight, −/+ reps, +15 s and Skip buttons of the Live Activity.
@@ -72,7 +73,10 @@ private struct LockScreenSetControls: ViewModifier {
             .autoEffortControls(vm)   // backlog wave 5 · 1B: "It was easy / hard" from the lock screen
             .onAppear { LockScreenLanguage.share() }
             // Language changed in Settings while a workout runs: the next lock screen update uses it.
-            .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in
+            // UserDefaults posts this on whatever thread changed a setting (often a background
+            // thread). Without receive(on:) SwiftUI logs "Publishing changes from background threads".
+            .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
+                .receive(on: DispatchQueue.main)) { _ in
                 LockScreenLanguage.share()
             }
     }
@@ -87,9 +91,13 @@ extension View {
 /// The Live Activity runs outside the app, so it can't see the in-app language setting.
 /// Copy it to the shared app group; PayaWidgets/LiveActivityText.swift reads it.
 enum LockScreenLanguage {
+    /// One app-group store for the whole run: opening a new one on every settings change
+    /// printed the "CFPrefsPlistSource ... kCFPreferencesAnyUser" line each time.
+    private static let groupDefaults = UserDefaults(suiteName: "group.Paya.Paya.shared")
+
     static func share() {
         let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
-        guard let shared = UserDefaults(suiteName: "group.Paya.Paya.shared"),
+        guard let shared = groupDefaults,
               shared.string(forKey: "paya_language") != lang else { return }   // write only on change (no notification loop)
         shared.set(lang, forKey: "paya_language")
     }

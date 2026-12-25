@@ -37,7 +37,7 @@ class ImageCache {
     /// Loads and returns a UIImage decoded at approximately `targetSize` points.
     /// `targetSize.width == 0` means "no downsampling; decode at full size."
     func load(from url: URL, targetSize: CGSize = .zero) async -> UIImage? {
-        let cacheKey = "\(url.absoluteString)|\(Int(targetSize.width))x\(Int(targetSize.height))"
+        let cacheKey = Self.key(url, targetSize)
         let nsKey = cacheKey as NSString
 
         // 1. Memory cache — instant hit path
@@ -90,6 +90,17 @@ class ImageCache {
         let result = await task.value
         inflightTasks[cacheKey] = nil
         return result
+    }
+
+    private static func key(_ url: URL, _ targetSize: CGSize) -> String {
+        "\(url.absoluteString)|\(Int(targetSize.width))x\(Int(targetSize.height))"
+    }
+
+    /// Dec 25: the already-decoded image, if it is in memory (no disk, no network, no waiting).
+    /// Lets a row that scrolls back into view show its photo in the first frame instead of
+    /// flashing the placeholder and redrawing a moment later.
+    func cachedImage(for url: URL, targetSize: CGSize = .zero) -> UIImage? {
+        memoryCache.object(forKey: Self.key(url, targetSize) as NSString)
     }
 
     private func persistDownloadedData(_ data: Data, to url: URL) {
@@ -210,7 +221,10 @@ class ImageCache {
             // UITraitCollection.current.displayScale is the non-isolated,
             // non-deprecated replacement for UIScreen.main.scale — safe to
             // read from a background/nonisolated context, unlike UIScreen.
-            let scale = UITraitCollection.current.displayScale
+            // Off the main thread `current` can report a scale of 0, which made the
+            // thumbnail size 0 (= no downsampling, full-size photos in 60 pt rows).
+            let traitScale = UITraitCollection.current.displayScale
+            let scale: CGFloat = traitScale > 0 ? traitScale : 3
             let maxDimensionInPixels = max(targetSize.width, targetSize.height) * scale
             options[kCGImageSourceCreateThumbnailFromImageAlways] = true
             options[kCGImageSourceShouldCacheImmediately] = true
@@ -254,7 +268,17 @@ struct CachedAsyncImage: View {
     // remote URL since there won't be one to fetch.
     var localAssetName: String? = nil
 
-    @State private var loadedImage: UIImage? = nil
+    @State private var loadedImage: UIImage?
+
+    init(url: URL?, contentMode: ContentMode = .fit, targetSize: CGSize = .zero, localAssetName: String? = nil) {
+        self.url = url
+        self.contentMode = contentMode
+        self.targetSize = targetSize
+        self.localAssetName = localAssetName
+        // Start with the photo if it is already decoded in memory (no placeholder flash on scroll).
+        let cached: UIImage? = (localAssetName == nil ? url : nil).flatMap { ImageCache.shared.cachedImage(for: $0, targetSize: targetSize) }
+        _loadedImage = State(initialValue: cached)
+    }
 
     var body: some View {
         ZStack {
@@ -277,8 +301,12 @@ struct CachedAsyncImage: View {
         }
         .task(id: url) {
             guard localAssetName == nil else { return }
+            guard let url = url else { loadedImage = nil; return }
+            if let hit = ImageCache.shared.cachedImage(for: url, targetSize: targetSize) {
+                if loadedImage !== hit { loadedImage = hit }
+                return
+            }
             loadedImage = nil
-            guard let url = url else { return }
             loadedImage = await ImageCache.shared.load(from: url, targetSize: targetSize)
         }
     }
