@@ -354,6 +354,7 @@ struct ExerciseInfoSheet: View {
         )
         guard let sessions = try? modelContext.fetch(descriptor) else { return }
 
+        let wantedName = TrainViewModel.normalizeExerciseName(name)   // once, not per log
         var bestWeight = 0.0
         var bestReps = 0
         var bestDate = Date.distantPast
@@ -362,7 +363,7 @@ struct ExerciseInfoSheet: View {
         var note = ""
 
         for session in sessions {
-            for log in session.exercises where TrainViewModel.normalizeExerciseName(log.exerciseName) == TrainViewModel.normalizeExerciseName(name) {
+            for log in session.exercises where TrainViewModel.normalizeExerciseName(log.exerciseName) == wantedName {
                 count += 1
                 if tops.count < 5, let top = log.sets.filter({ $0.isCompleted && !$0.isWarmUp && $0.weightKg > 0 }).map(\.weightKg).max(),
                    SetOutlierGuard.check(weightKg: top, exerciseName: name, previousBestKg: nil) == nil {

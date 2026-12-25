@@ -24,10 +24,11 @@ extension Color {   // used by Wave6 too
 @MainActor
 func myCrewPicture(_ context: ModelContext) -> UIImage? {
     let pid = ActiveProfile.id
-    let photos = (try? context.fetch(FetchDescriptor<ProgressPhoto>(
-        predicate: #Predicate<ProgressPhoto> { $0.profileId == pid },
-        sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
-    if let p = photos.first(where: { $0.angle == .front }), let img = UIImage(data: p.imageData) { return img }
+    var desc = FetchDescriptor<ProgressPhoto>(
+        predicate: #Predicate<ProgressPhoto> { $0.profileId == pid && $0.angleRaw == "front" },
+        sortBy: [SortDescriptor(\.date, order: .reverse)])
+    desc.fetchLimit = 1
+    if let p = (try? context.fetch(desc))?.first, let img = ProgressPhotoImageCache.image(for: p, maxPixel: 600) { return img }
     if BodyPictureStore.shared.useInGymDuo, let own = BodyPictureStore.image(front: true) { return own }
     // No bundled picture of anyone as a stand-in (Emin, Dec 23): with no photo the card shows the initial.
     return nil

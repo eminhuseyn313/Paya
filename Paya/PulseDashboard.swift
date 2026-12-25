@@ -55,6 +55,7 @@ struct PulseDashboardView: View {
     @State private var showMorningBrief = false
     @State private var adaptiveTick = 0
     @State private var foodDaysCache = 0
+    @State private var memo = HomeMemo()
     @State private var showSetup = false
     @State private var showKnowsYou = false
     @State private var brief = MorningBrief.shared
@@ -401,10 +402,10 @@ struct PulseDashboardView: View {
                 .opacity(0.6)
 
             // Secondary ambient
+            // Soft glow as a gradient: a live blur filter on a full-screen layer is costly while scrolling.
             Circle()
-                .fill(Pulse.hydration.opacity(0.04))
+                .fill(RadialGradient(colors: [Pulse.hydration.opacity(0.04), Pulse.hydration.opacity(0)], center: .center, startRadius: 0, endRadius: 200))
                 .frame(width: 400, height: 400)
-                .blur(radius: 80)
                 .offset(x: 150, y: 300)
         }
     }
@@ -542,7 +543,7 @@ struct PulseDashboardView: View {
                         .background(Pulse.surfaceFallback)
                         .clipShape(Circle())
 
-                    if unreadNotificationCount > 0 {
+                    if hasUnreadNotifications {
                         Circle()
                             .fill(Pulse.hydration)
                             .frame(width: 10, height: 10)
@@ -648,16 +649,34 @@ struct PulseDashboardView: View {
         foodDaysCache = w.loggedFoodDays
     }
 
+    /// Reference-type memo (mutating it inside body does not trigger a redraw).
+    private final class HomeMemo {
+        var inputsKey = ""
+        var unused: Set<String> = []
+        var learnedOrder: [String]? = nil
+        var eventsEmpty = true
+        var recordKey = ""
+        var record: String? = nil
+    }
+
     private var adaptiveInputs: AdaptiveInputs {
         _ = adaptiveTick
         let now = Date()
         let call = adaptiveCall
-        let events = BehaviourLog.all()
-        let unused = Set(AdaptiveLearner.defaultQuick.filter {
-            BehaviourLog.count(events, kind: "quickLog", id: $0, lastDays: 14, now: now) == 0
-        })
-        let learnedOrder: [String]? = LearnedRules.isActive("quickLogOrder")
-            ? AdaptiveLearner.quickOrderByUse(events: events, now: now) : nil
+        // BehaviourLog is a JSON decode from UserDefaults: do it once per change / minute, not on every redraw.
+        let memoKey = "\(adaptiveTick)-\(appState.dataRefreshTrigger)-\(Int(now.timeIntervalSince1970 / 60))"
+        if memo.inputsKey != memoKey {
+            let events = BehaviourLog.all()
+            memo.unused = Set(AdaptiveLearner.defaultQuick.filter {
+                BehaviourLog.count(events, kind: "quickLog", id: $0, lastDays: 14, now: now) == 0
+            })
+            memo.learnedOrder = LearnedRules.isActive("quickLogOrder")
+                ? AdaptiveLearner.quickOrderByUse(events: events, now: now) : nil
+            memo.eventsEmpty = events.isEmpty
+            memo.inputsKey = memoKey
+        }
+        let unused = memo.unused
+        let learnedOrder = memo.learnedOrder
         let p = adaptiveProfile
         var i = AdaptiveInputs(now: now, profile: p, call: call, hasWatchData: hasWatchData,
                                foodDaysLast7: foodDaysCache, checkedInToday: viewModel.hasCheckedInToday,
@@ -670,7 +689,7 @@ struct PulseDashboardView: View {
         i.disabledSlots = Set(rc.disabledSlots ?? [])
         i.tip = RemoteTips.pick(rc.tips ?? [], profile: p, now: now, dismissed: RemoteConfig.dismissedTips)
         // A new learner has no history: do not hide tiles in the first 14 days.
-        i.quickUnused14 = (p.isLearning(now: now) || events.isEmpty) ? [] : unused
+        i.quickUnused14 = (p.isLearning(now: now) || memo.eventsEmpty) ? [] : unused
         if let persona = Persona(rawValue: AdaptiveStore.personaName) { i = persona.inputs(now: now, real: i) }
         return i
     }
@@ -940,6 +959,8 @@ struct PulseDashboardView: View {
         if hour >= 12 && hour < 18 { return Tr.t("Good afternoon,") }
         return Tr.t("Good evening,")
     }
+
+    private var hasUnreadNotifications: Bool { unreadNotificationCount > 0 }
 
     private var unreadNotificationCount: Int {
         guard let profileId = appState.currentProfileId else { return 0 }
@@ -1392,7 +1413,13 @@ extension PulseDashboardView {
         if let d = viewModel.latestWeightDate, !Calendar.current.isDateInToday(d) {
             wSub = d.formatted(.dateTime.day().month(.abbreviated))
         }
-        let record = AdaptiveProgress.line(context: modelContext, level: adaptiveProfile.level)
+        // Two months of sessions were fetched + looped on every redraw; now once per data change.
+        let recKey = "\(adaptiveTick)-\(appState.dataRefreshTrigger)-\(adaptiveProfile.level)"
+        if memo.recordKey != recKey {
+            memo.record = AdaptiveProgress.line(context: modelContext, level: adaptiveProfile.level)
+            memo.recordKey = recKey
+        }
+        let record = memo.record
         let flare = viewModel.flareForecast?.level ?? viewModel.flareAssessment?.level
         return LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
             tile(Tr.t("Weight"), w.map { Tr.f("%@ kg", String(format: "%.1f", $0)) } ?? "–", wSub, Pulse.textPrimary) { showWeightEntry = true }

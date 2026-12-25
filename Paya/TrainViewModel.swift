@@ -2429,6 +2429,20 @@ class TrainViewModel {
     /// after toggleSet (and thus after the snapshot this triggers from
     /// pushProgressToAppState), so the first push can't see the rest state yet.
     func pushWatchSnapshot() {
+        // One tap can ask for a push 3-4 times (toggle, rest start, progress). Merge them into ONE
+        // push on the next main-loop turn; it reads the final state, so nothing is lost.
+        if watchPushScheduled { return }
+        watchPushScheduled = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            self.watchPushScheduled = false
+            self.pushWatchSnapshotNow()
+        }
+    }
+
+    @ObservationIgnored private var watchPushScheduled = false
+
+    private func pushWatchSnapshotNow() {
         guard isSessionActive,
               let current = activeExerciseForDisplay(),
               let exercise = effectiveExercises.first(where: { $0.id == current.exerciseId }),
@@ -2444,7 +2458,9 @@ class TrainViewModel {
             isAssisted: AssistedExerciseDetector.isAssisted(name: exercise.name)
         )
         let adjustPct = Int(((adjustment.multiplier - 1.0) * 100).rounded())
+        guard state.sets.indices.contains(current.setIndex) else { return }
         let set = state.sets[current.setIndex]
+        let prev = previousData(for: exercise)   // looked up once (was 3 dictionary passes)
         let completedExercises = effectiveExercises.filter { exerciseStates[$0.id]?.allSetsCompleted == true }.count
         let restTimer = RestTimerManager.shared
         let setLabel = Tr.f("Set %lld of %lld", current.setIndex + 1, state.sets.count)
@@ -2465,8 +2481,8 @@ class TrainViewModel {
             exerciseProgress: exerciseProgress,
             restEndDate: restEndDate,
             restTotalSeconds: restTotalSeconds,
-            previousWeightKg: previousData(for: exercise)?.rawWeightKg,
-            previousReps: previousData(for: exercise)?.reps,
+            previousWeightKg: prev?.rawWeightKg,
+            previousReps: prev?.reps,
             setsCompleted: workingSets.count,
             volumeKg: totalSessionVolume,
             adjustPct: adjustPct,

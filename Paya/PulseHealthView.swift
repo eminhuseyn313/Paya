@@ -281,10 +281,10 @@ struct PulseHealthView: View {
             BreathingOrb(color: wellnessColor, size: 280)
                 .offset(y: -220)
                 .opacity(0.4)
+            // Soft glow as a gradient: a live blur filter on a full-screen layer is costly while scrolling.
             Circle()
-                .fill(Pulse.ai.opacity(0.03))
+                .fill(RadialGradient(colors: [Pulse.ai.opacity(0.03), Pulse.ai.opacity(0)], center: .center, startRadius: 0, endRadius: 150))
                 .frame(width: 300, height: 300)
-                .blur(radius: 70)
                 .offset(x: 120, y: 300)
         }
     }

@@ -1,6 +1,36 @@
 import SwiftUI
 import SwiftData
 import PhotosUI
+import ImageIO
+
+/// Downsampled, cached progress-photo images (ImageIO). Avoids decoding full-resolution
+/// JPEGs inside view bodies on every redraw.
+enum ProgressPhotoImageCache {
+    private static let cache: NSCache<NSString, UIImage> = {
+        let c = NSCache<NSString, UIImage>()
+        c.countLimit = 40
+        return c
+    }()
+
+    static func image(for photo: ProgressPhoto, maxPixel: CGFloat) -> UIImage? {
+        let key = "\(photo.id.uuidString)-\(Int(maxPixel))" as NSString
+        if let hit = cache.object(forKey: key) { return hit }
+        let data = photo.imageData
+        let opts: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel
+        ]
+        guard let src = CGImageSourceCreateWithData(data as CFData, nil),
+              let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else {
+            return UIImage(data: data)
+        }
+        let img = UIImage(cgImage: cg)
+        cache.setObject(img, forKey: key)
+        return img
+    }
+}
 
 // MARK: - Body Tracking
 // Measurements + progress photos — weight alone hides recomposition
@@ -322,7 +352,7 @@ struct ProgressPhotoThumb: View {
     var body: some View {
         Button(action: onTap) {
             ZStack(alignment: .bottomLeading) {
-                if let uiImage = UIImage(data: photo.imageData) {
+                if let uiImage = ProgressPhotoImageCache.image(for: photo, maxPixel: 400) {
                     Image(uiImage: uiImage)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
@@ -504,7 +534,7 @@ struct PhotoCompareView: View {
 
     private func photoFill(_ photo: ProgressPhoto, width: CGFloat, height: CGFloat) -> some View {
         Group {
-            if let uiImage = UIImage(data: photo.imageData) {
+            if let uiImage = ProgressPhotoImageCache.image(for: photo, maxPixel: 1400) {
                 Image(uiImage: uiImage)
                     .resizable()
                     .aspectRatio(contentMode: .fill)

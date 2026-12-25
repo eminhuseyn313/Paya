@@ -121,12 +121,15 @@ struct ContentView: View {
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(700))   // let the first screen draw
                 LostExerciseRepair.repairIfNeeded(context: modelContext)
+                await Task.yield()
                 ProgramDensityCorrection.correctIfNeeded(context: modelContext)
                 RepTargetNormalization.normalizeIfNeeded(context: modelContext)
                 PendingExerciseAddition.applyIfNeeded(context: modelContext)
                 DemoSeedCleanup.removeIfNeeded(context: modelContext)
+                await Task.yield()   // keep the main thread free between launch repairs
                 SessionDedup.run(context: modelContext)   // merge copies of the same workout before anything is counted
                 OneTimeDataFixes.run(context: modelContext)   // owner-approved one-time corrections
+                await Task.yield()   // keep the main thread free between launch repairs
                 WatchHealthPush.pushMeds(context: modelContext)
                 WatchHealthPush.pushQuickMeals(context: modelContext)
                 refreshWatchPlan()

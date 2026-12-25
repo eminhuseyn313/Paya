@@ -29,46 +29,73 @@ final class SyncManager {
         do {
             // 1. Profile
             try await syncProfiles(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             // 2. Training
             try await syncTrainingSessions(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncExerciseLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncSetLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             // 3. Nutrition
             try await syncNutritionLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncMealLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             // 4. Health
             try await syncHealthLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncBodyWeightLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncBodyMeasurementLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncDailyCheckIns(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncWaterEventLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncBloodPressureLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncOutdoorTimeLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncSorenessRegionLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncMobilityCheckIns(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncSymptomLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             // 5. Supplements & Meds
             try await syncUserSupplements(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncMedications(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncMedicationDoseLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             // 6. Templates & Config
             try await syncCustomSessions(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncCustomSessionExercises(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncTrainingDayConfigs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncCustomMealTemplates(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             // 7. Bathroom
             try await syncBathroomLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             // 8. Misc
             try await syncAchievements(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncEnvironmentalReadings(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncWellnessInsightRecords(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             // Last: the "experiments" Supabase table doesn't exist yet
             // server-side (needs to be created before this can succeed) —
@@ -77,7 +104,9 @@ final class SyncManager {
             // in the chain. Local storage is unaffected either way; this
             // only blocks the cloud copy.
             try await syncExperiments(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncNarrativeHistory(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             client.markSynced()
         } catch {

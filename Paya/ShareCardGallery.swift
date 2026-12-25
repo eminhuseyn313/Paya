@@ -1,6 +1,22 @@
 import SwiftUI
 import SwiftData
 import PhotosUI
+import ImageIO
+
+/// Decodes a picked photo at most `maxPixel` wide/high (a 12 MP photo kept in memory for the poster is wasteful).
+nonisolated enum SharePhotoDownsampler {
+    static func image(from data: Data, maxPixel: CGFloat = 1600) -> UIImage? {
+        let opts: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel
+        ]
+        guard let src = CGImageSourceCreateWithData(data as CFData, nil),
+              let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else { return UIImage(data: data) }
+        return UIImage(cgImage: cg)
+    }
+}
 
 /// All the extra share cards in one place. Only cards Paya has real data for are shown.
 struct ShareCardGallery: View {
@@ -130,7 +146,10 @@ struct ShareCardGallery: View {
                 .accessibilityLabel(Text("Add your photo"))
                 .onChange(of: photoItem) { _, item in
                     Task {
-                        if let d = try? await item?.loadTransferable(type: Data.self), let img = UIImage(data: d) { photo = img; render() }
+                        if let d = try? await item?.loadTransferable(type: Data.self),
+                           let img = await Task.detached(priority: .userInitiated, operation: { SharePhotoDownsampler.image(from: d) }).value {
+                            photo = img; render()
+                        }
                     }
                 }
             }
