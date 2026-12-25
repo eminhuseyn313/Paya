@@ -334,18 +334,21 @@ struct BreathingOrb: View {
                 .fill(color.opacity(0.08))
                 .frame(width: size, height: size)
                 .blur(radius: 30)
+                .drawingGroup()
                 .scaleEffect(isBreathing ? 1.15 : 0.95)
 
             Circle()
                 .fill(color.opacity(0.12))
                 .frame(width: size * 0.7, height: size * 0.7)
                 .blur(radius: 20)
+                .drawingGroup()
                 .scaleEffect(isBreathing ? 1.1 : 0.9)
 
             Circle()
                 .fill(color.opacity(0.2))
                 .frame(width: size * 0.4, height: size * 0.4)
                 .blur(radius: 10)
+                .drawingGroup()
                 .scaleEffect(isBreathing ? 1.05 : 0.95)
         }
         // Fixed layout footprint — animation is render-only

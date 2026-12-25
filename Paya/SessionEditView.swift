@@ -142,10 +142,15 @@ struct SessionEditView: View {
             .alert("Delete this session?", isPresented: $showDeleteSessionConfirm) {
                 Button("Cancel", role: .cancel) {}
                 Button("Delete", role: .destructive) {
-                    modelContext.delete(session)
-                    try? modelContext.save()
+                    // Close the sheet first, delete a moment later: screens behind it must not read a
+                    // deleted workout while the sheet is still animating away.
+                    let ctx = modelContext, doomed = session
                     Haptics.warning()
                     dismiss()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                        ctx.delete(doomed)
+                        try? ctx.save()
+                    }
                 }
             } message: {
                 Text("This session and all its logged sets will be permanently removed.")

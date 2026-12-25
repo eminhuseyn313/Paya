@@ -191,6 +191,8 @@ enum ReadinessPrecompute {
     /// made from missing data (locked phone, Health not allowed, nothing recorded).
     static func run() async {
         guard !running, Date().timeIntervalSince(lastRun) > 10 * 60 else { return }
+        // Never add load in the middle of a workout.
+        guard !ActiveSessionStore.hasPendingSession else { return }
         // A locked phone can't read Health data: every value would come back empty.
         guard UIApplication.shared.isProtectedDataAvailable else { return }
         guard SourcePrefs.appleHealthOn, UserDefaults.standard.bool(forKey: "healthPrimerAccepted") else { return }

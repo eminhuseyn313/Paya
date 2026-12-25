@@ -47,6 +47,7 @@ struct PulseNutritionView: View {
     @State private var showDrinkManagement = false
     @State private var section: PulseNutritionSection = .today
     @State private var hasAppeared = false
+    @State private var lastExtraLoad = Date.distantPast
     @State private var yesterdayMeals: [NutritionYesterdayMeal] = []
     @State private var repeatedYesterday = false
     // E2 sheets
@@ -83,8 +84,11 @@ struct PulseNutritionView: View {
             lifestyleProfile = ProfileStore.current(context: modelContext)
             withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true }
             applyPendingNutritionAction()
-            loadYesterday()
-            loadE2Stats()
+            if Date().timeIntervalSince(lastExtraLoad) > 20 {
+                lastExtraLoad = .now
+                loadYesterday()
+                loadE2Stats()
+            }
         }
         .onChange(of: appState.pendingNutritionAction) { _, action in
             if action != nil { applyPendingNutritionAction() }

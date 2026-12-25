@@ -107,7 +107,7 @@ class RestTimerManager {
         // concurrently-executing-code warning under Swift 6 strict
         // concurrency the way a Timer's non-isolated callback produces.
         tickTask = Task { @MainActor [weak self] in
-            while let self, self.isActive {
+            while let self, self.isActive, !self.hasFinished {
                 try? await Task.sleep(for: .seconds(1))
                 guard !Task.isCancelled else { return }
                 self.recalculateFromWallClock()

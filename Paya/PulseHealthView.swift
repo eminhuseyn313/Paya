@@ -29,6 +29,7 @@ struct PulseHealthView: View {
     @State private var showReadinessDetail = false
     @State private var showAppleHealth = false
     @State private var whyItem: WhyItem? = nil
+    @State private var lastHeavyLoad = Date.distantPast
     @State private var hasAppeared = false
     @State private var readinessReport: ReadinessEngine.Report? = nil
     @State private var narrative: DailyNarrativeEngine.Narrative? = nil
@@ -220,6 +221,12 @@ struct PulseHealthView: View {
             vm.bodyWeightKg = appState.profile.currentWeightKg
             vm.load(context: modelContext)
             notesText = vm.todaysLog?.notes ?? ""
+            // The heavy part runs at most once every 20 s (tab switching used to redo all of it each time).
+            guard Date().timeIntervalSince(lastHeavyLoad) > 20 else {
+                withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true }
+                return
+            }
+            lastHeavyLoad = .now
             Task {
                 await vm.loadHealthKitData()
                 // Load BiometricStore for proper ReadinessEngine scoring
