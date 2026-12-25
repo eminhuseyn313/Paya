@@ -82,6 +82,9 @@ struct SupplementEditRow: View {
         _ = tick
         let key = DoseStore.key(supplement)
         let m = DoseStore.savedMeta(key, profileId: ActiveProfile.id) ?? DoseMeta(when: DoseStore.guessWhen(supplement.timing, name: supplement.name))
+        if DoseStore.savedMeta(key, profileId: ActiveProfile.id) == nil {
+            return NCopy.t("Choose days and time", "Günləri və saatı seç")
+        }
         let days = m.weekdays.isEmpty ? NCopy.t("every day", "hər gün")
                                       : m.weekdays.map { DoseItemCardView.dayLetter($0) }.joined(separator: ", ")
         return m.when.title + " · " + days

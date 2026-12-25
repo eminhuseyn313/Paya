@@ -59,11 +59,14 @@ struct DoseMeta: Codable, Equatable {
     /// Emin Dec 25: workout-linked doses ("after gym") on rest days. false = skip the dose on rest days
     /// (no morning card, no reminder). true = the 5B behaviour: shown at the rest-day time.
     var onRestDays: Bool = true
+    /// Emin Dec 25: first day this dose is taken ("start on 1 January"). nil = from today / already running.
+    var startDate: Date? = nil
 
     init(when: DoseWhen = .morning) { self.when = when }
 
     /// Is this dose taken on `day`? (weekday list empty = every day)
     func takenOn(_ day: Date) -> Bool {
+        if let s = startDate, Calendar.current.startOfDay(for: day) < Calendar.current.startOfDay(for: s) { return false }
         guard !weekdays.isEmpty else { return true }
         let wd = (Calendar.current.component(.weekday, from: day) + 5) % 7 + 1   // Monday = 1
         return weekdays.contains(wd)
@@ -72,7 +75,7 @@ struct DoseMeta: Codable, Equatable {
     // Every field is read with a fallback, so a file or backup written by an older or newer
     // version of Paya still opens (a missing or unknown value never drops all the details).
     private enum CodingKeys: String, CodingKey {
-        case when, times, purpose, stock, perDose, unit, courseDays, courseStart, courseDone, prescriber, proteinGrams, refillLeadDays, important, weekdays, onRestDays
+        case when, times, purpose, stock, perDose, unit, courseDays, courseStart, courseDone, prescriber, proteinGrams, refillLeadDays, important, weekdays, onRestDays, startDate
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -91,6 +94,7 @@ struct DoseMeta: Codable, Equatable {
         important = (try? c.decodeIfPresent(Bool.self, forKey: .important)) ?? false
         weekdays = (try? c.decodeIfPresent([Int].self, forKey: .weekdays)) ?? []
         onRestDays = (try? c.decodeIfPresent(Bool.self, forKey: .onRestDays)) ?? true
+        startDate = (try? c.decodeIfPresent(Date.self, forKey: .startDate)) ?? nil
     }
 
     var doseTimes: [String] {

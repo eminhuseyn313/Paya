@@ -783,7 +783,20 @@ struct PulseTrainView: View {
         })
     }
 
+    /// The day chips asked the database for their last workout on every redraw of the Train tab.
+    /// The answers are kept (per day) until the data really changes.
+    private final class DoneCache { var stamp: UUID?; var map: [String: Date?] = [:] }
+    @State private var doneCache = DoneCache()
+
     private func lastDone(code: String) -> Date? {
+        if doneCache.stamp != appState.dataRefreshTrigger { doneCache.stamp = appState.dataRefreshTrigger; doneCache.map = [:] }
+        if let hit = doneCache.map[code] { return hit }
+        let value = fetchLastDone(code: code)
+        doneCache.map[code] = .some(value)
+        return value
+    }
+
+    private func fetchLastDone(code: String) -> Date? {
         var d = FetchDescriptor<TrainingSession>(
             predicate: #Predicate { $0.sessionType == code && $0.isCompleted },
             sortBy: [SortDescriptor(\.date, order: .reverse)])

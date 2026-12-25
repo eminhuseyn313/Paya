@@ -63,6 +63,7 @@ struct PulseDashboardView: View {
     @State var showEndOfDay = false
     @State var showMoreToday = false   // S9
     @State var homeStress: AllostasisEngine.AllostasisReport? = nil
+    @State private var waterTodayMl = 0
 
     private var readinessScore: Int {
         viewModel.readiness?.score ?? viewModel.recoveryScore ?? 0
@@ -138,7 +139,12 @@ struct PulseDashboardView: View {
                 hasAppeared = true
             }
         }
-        .onChange(of: appState.dataRefreshTrigger) { _, _ in loadData(); refreshAdaptiveCache() }
+        // The water total was read from the database on every redraw of Home; now once per change.
+        .task { waterTodayMl = WaterStore.todayTotal(context: modelContext) }
+        .onChange(of: appState.dataRefreshTrigger) { _, _ in
+            waterTodayMl = WaterStore.todayTotal(context: modelContext)
+            loadData(); refreshAdaptiveCache()
+        }
         .onReceive(NotificationCenter.default.publisher(for: .adaptiveChanged)) { _ in adaptiveTick += 1; loadData() }
         .fullScreenCover(isPresented: $showSetup) {
             AdaptiveSetupView { showSetup = false; adaptiveTick += 1 }
@@ -235,7 +241,7 @@ struct PulseDashboardView: View {
                         kinds: [.food, .weight, .water, .feel], more: [],
                         onFood: { showFoodQuickPicker = true },
                         onWater: {
-                            _ = WaterStore.addWater(250, context: modelContext)
+                            waterTodayMl = WaterStore.addWater(250, context: modelContext)
                             Haptics.light()
                             appState.dataRefreshTrigger = UUID()
                         },
@@ -408,7 +414,7 @@ struct PulseDashboardView: View {
     private var homeRings: some View {
         let protein = viewModel.todaysNutrition?.totalProtein ?? 0
         let proteinTarget = Double(max(1, viewModel.todaysNutrition?.proteinTarget ?? appState.profile.proteinTargetG))
-        let water = Double(WaterStore.todayTotal(context: modelContext))
+        let water = Double(waterTodayMl)
         let steps = Double(viewModel.appleHealthSteps ?? 0)
         let rec = Double(appState.todayState.score)
         return HomeRingsRow(rings: [
@@ -426,7 +432,7 @@ struct PulseDashboardView: View {
                   tint: Pulse.hydration,
                   // Owner (22 Dec): one tap adds 250 ml again; the water details stay on long press.
                   action: {
-                      _ = WaterStore.addWater(250, context: modelContext)
+                      waterTodayMl = WaterStore.addWater(250, context: modelContext)
                       appState.dataRefreshTrigger = UUID()
                   },
                   longPress: { ringKind = HomeRingKind(id: "water") }),
@@ -441,7 +447,7 @@ struct PulseDashboardView: View {
     private func ringSheet(_ kind: HomeRingKind) -> some View {
         let protein = viewModel.todaysNutrition?.totalProtein ?? 0
         let proteinTarget = Double(max(1, viewModel.todaysNutrition?.proteinTarget ?? appState.profile.proteinTargetG))
-        let water = Double(WaterStore.todayTotal(context: modelContext))
+        let water = Double(waterTodayMl)
         let steps = Double(viewModel.appleHealthSteps ?? 0)
         let rec = Double(appState.todayState.score)
         switch kind.id {
@@ -466,7 +472,7 @@ struct PulseDashboardView: View {
                             value: String(format: "%.1f", water / 1000), unit: Tr.t("litres"), progress: water / 2500,
                             line: Tr.t("About 2.5 litres a day keeps energy steady."),
                             actionTitle: Tr.t("Add 250 ml"), action: {
-                                _ = WaterStore.addWater(250, context: modelContext)
+                                waterTodayMl = WaterStore.addWater(250, context: modelContext)
                                 appState.dataRefreshTrigger = UUID()
                             })
         default:
@@ -720,7 +726,7 @@ struct PulseDashboardView: View {
                 kinds: shown, more: more,
                 onFood: { showFoodQuickPicker = true },
                 onWater: {
-                    _ = WaterStore.addWater(250, context: modelContext)
+                    waterTodayMl = WaterStore.addWater(250, context: modelContext)
                     Haptics.light()
                     appState.dataRefreshTrigger = UUID()
                 },
@@ -875,7 +881,7 @@ struct PulseDashboardView: View {
         let calories = viewModel.todaysNutrition?.totalCalories ?? 0
         let calorieTarget = viewModel.todaysNutrition?.calorieTarget
             ?? (appState.isTrainingDay ? appState.profile.trainingDayCalories : appState.profile.restDayCalories)
-        let waterMl = WaterStore.todayTotal(context: modelContext)
+        let waterMl = waterTodayMl
         let waterTarget = Double(WaterStore.dailyTargetMl)
         let cols = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
         return VStack(alignment: .leading, spacing: 12) {

@@ -527,6 +527,15 @@ struct DoseItemCardView: View {
         }
     }
 
+    private var frequencySummary: String {
+        let perWeek = meta.weekdays.isEmpty ? 7 : meta.weekdays.count
+        let days = meta.weekdays.isEmpty ? NCopy.t("every day", "hər gün")
+                                         : meta.weekdays.map { Self.dayLetter($0) }.joined(separator: ", ")
+        var s = String(format: NCopy.t("%lld times a week", "həftədə %lld dəfə"), perWeek) + " · " + days
+        if meta.dosesPerDay > 1 { s += " · " + String(format: NCopy.t("%lld doses a day", "gündə %lld doza"), meta.dosesPerDay) }
+        return s
+    }
+
     private var scheduleText: String {
         meta.when == .customTimes ? meta.doseTimes.joined(separator: ", ") : meta.when.title
     }
@@ -643,6 +652,23 @@ struct DoseItemCardView: View {
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
+            }
+            // How often, in plain words: "3 times a week · Mo, We, Fr · 2 doses a day".
+            Text(verbatim: frequencySummary)
+                .font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.energyText)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            // Emin Dec 25: start date ("begin on 1 January"). Off = from today.
+            Toggle(isOn: Binding(get: { meta.startDate != nil },
+                                 set: { meta.startDate = $0 ? Calendar.current.startOfDay(for: .now) : nil })) {
+                Text(NCopy.t("Start on a date", "Başlama tarixi")).font(.pulse(size: 15, weight: .semibold))
+            }
+            .tint(Pulse.positive)
+            .frame(minHeight: 44)
+            if let _ = meta.startDate {
+                DatePicker(NCopy.t("Starts", "Başlayır"),
+                           selection: Binding(get: { meta.startDate ?? .now }, set: { meta.startDate = $0 }),
+                           displayedComponents: .date)
+                    .frame(minHeight: 44)
             }
             if meta.when.isWorkout {
                 // Emin Dec 25: "creatine after the gym only" → switch rest days off and the dose never shows
