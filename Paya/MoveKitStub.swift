@@ -68,7 +68,7 @@ enum MoveKit {
     }
 
     /// Paya's Azerbaijani muscle words (from the Dec 21 brief).
-    static func muscleAZ(_ m: String) -> String {
+    nonisolated static func muscleAZ(_ m: String) -> String {
         let map = ["Chest": "Sinə", "Back": "Kürək", "Lower Back": "Bel", "Trapezius": "Trapes", "Shoulders": "Çiyinlər",
                    "Biceps": "Biseps", "Triceps": "Triseps", "Forearms": "Bilək", "Core": "Qarın", "Abs": "Qarın",
                    "Glutes": "Omba", "Quadriceps": "Kvadriseps", "Hamstrings": "Arxa bud", "Calves": "Baldır", "Lats": "Kürək"]

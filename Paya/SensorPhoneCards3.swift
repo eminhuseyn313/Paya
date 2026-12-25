@@ -142,14 +142,14 @@ private struct BodyARView: UIViewRepresentable {
 /// pill reads it. The phone's workout is thrown away at the end (the session is saved by Paya
 /// as before), so Apple Health gets no second copy.
 @MainActor
-final class PhoneWorkoutHR: NSObject, HKLiveWorkoutBuilderDelegate, HKWorkoutSessionDelegate {
+final class PhoneWorkoutHR {
     static let shared = PhoneWorkoutHR()
     static let enabledKey = "paya_airpods_hr"
 
-    private(set) var bpm: Int?
-    private(set) var bpmDate: Date?
-    private var session: HKWorkoutSession?
-    private var builder: HKLiveWorkoutBuilder?
+    fileprivate(set) var bpm: Int?
+    fileprivate(set) var bpmDate: Date?
+    /// The live session lives in an iOS 26 class: an iPhone workout builder exists only from iOS 26.
+    private var runner: AnyObject?
 
     var freshBPM: Int? {
         guard let b = bpm, let d = bpmDate, Date().timeIntervalSince(d) < 20 else { return nil }
@@ -157,8 +157,32 @@ final class PhoneWorkoutHR: NSObject, HKLiveWorkoutBuilderDelegate, HKWorkoutSes
     }
 
     func startIfNeeded() {
-        guard UserDefaults.standard.bool(forKey: Self.enabledKey), session == nil,
+        guard UserDefaults.standard.bool(forKey: Self.enabledKey), runner == nil,
               !WatchSessionManager.shared.isConnected, HKHealthStore.isHealthDataAvailable() else { return }
+        if #available(iOS 26.0, *) {
+            let r = PhoneWorkoutRunner(owner: self)
+            if r.start() { runner = r }
+        }
+    }
+
+    func stop() {
+        if #available(iOS 26.0, *), let r = runner as? PhoneWorkoutRunner { r.stop() }
+        runner = nil; bpm = nil
+    }
+
+    fileprivate func failed() { runner = nil }
+}
+
+@available(iOS 26.0, *)
+@MainActor
+private final class PhoneWorkoutRunner: NSObject, HKLiveWorkoutBuilderDelegate, HKWorkoutSessionDelegate {
+    private weak var owner: PhoneWorkoutHR?
+    private var session: HKWorkoutSession?
+    private var builder: HKLiveWorkoutBuilder?
+
+    init(owner: PhoneWorkoutHR) { self.owner = owner }
+
+    func start() -> Bool {
         let store = HealthKitManager.shared.healthStore
         let cfg = HKWorkoutConfiguration()
         cfg.activityType = .traditionalStrengthTraining
@@ -173,8 +197,9 @@ final class PhoneWorkoutHR: NSObject, HKLiveWorkoutBuilderDelegate, HKWorkoutSes
             let now = Date()
             s.startActivity(with: now)
             b.beginCollection(withStart: now) { _, _ in }
+            return true
         } catch {
-            session = nil; builder = nil
+            return false
         }
     }
 
@@ -183,7 +208,7 @@ final class PhoneWorkoutHR: NSObject, HKLiveWorkoutBuilderDelegate, HKWorkoutSes
         s.end()
         let b = builder
         b?.endCollection(withEnd: Date()) { _, _ in b?.discardWorkout() }
-        session = nil; builder = nil; bpm = nil
+        session = nil; builder = nil
     }
 
     nonisolated func workoutBuilder(_ workoutBuilder: HKLiveWorkoutBuilder, didCollectDataOf collectedTypes: Set<HKSampleType>) {
@@ -191,13 +216,13 @@ final class PhoneWorkoutHR: NSObject, HKLiveWorkoutBuilderDelegate, HKWorkoutSes
         guard collectedTypes.contains(hr),
               let q = workoutBuilder.statistics(for: hr)?.mostRecentQuantity() else { return }
         let v = Int(q.doubleValue(for: HKUnit.count().unitDivided(by: .minute())).rounded())
-        Task { @MainActor in self.bpm = v; self.bpmDate = Date() }
+        Task { @MainActor in self.owner?.bpm = v; self.owner?.bpmDate = Date() }
     }
     nonisolated func workoutBuilderDidCollectEvent(_ workoutBuilder: HKLiveWorkoutBuilder) {}
     nonisolated func workoutSession(_ workoutSession: HKWorkoutSession, didChangeTo toState: HKWorkoutSessionState,
                                     from fromState: HKWorkoutSessionState, date: Date) {}
     nonisolated func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {
-        Task { @MainActor in self.session = nil; self.builder = nil }
+        Task { @MainActor in self.session = nil; self.builder = nil; self.owner?.failed() }
     }
 }
 
@@ -273,11 +298,11 @@ final class GoogleHealthHRV {
         let body = ["code": code, "client_id": clientId, "code_verifier": verifier,
                     "redirect_uri": "\(redirectScheme):/oauth2redirect", "grant_type": "authorization_code"]
         guard let json = await Self.post("https://oauth2.googleapis.com/token", body),
-              let refresh = json["refresh_token"] as? String else {
+              let refreshToken = json["refresh_token"] as? String else {
             status = NCopy.t("Google didn't accept the sign-in", "Google girişi qəbul etmədi"); return
         }
-        KeychainLite.set("paya_gh_refresh", refresh)
-        await refresh()
+        KeychainLite.set("paya_gh_refresh", refreshToken)
+        await self.refresh()
     }
 
     func refresh() async {
@@ -289,9 +314,9 @@ final class GoogleHealthHRV {
         }
         var req = URLRequest(url: URL(string: "https://health.googleapis.com/v4/users/me/dataTypes/daily-heart-rate-variability/dataPoints?pageSize=7")!)
         req.setValue("Bearer \(access)", forHTTPHeaderField: "Authorization")
-        guard let (data, resp) = try? await URLSession.shared.data(for: req),
-              (resp as? HTTPURLResponse)?.statusCode == 200,
-              let obj = try? JSONSerialization.jsonObject(with: data) else {
+        guard let r = try? await URLSession.shared.data(for: req),
+              (r.1 as? HTTPURLResponse)?.statusCode == 200,
+              let obj = try? JSONSerialization.jsonObject(with: r.0) else {
             status = NCopy.t("No HRV from Google yet", "Google-dan hələ HRV gəlmədi"); return
         }
         if let v = Self.findNumber("averageHeartRateVariabilityMilliseconds", in: obj) {
@@ -321,8 +346,8 @@ final class GoogleHealthHRV {
         req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         req.httpBody = form.map { "\($0.key)=\($0.value.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")" }
             .joined(separator: "&").data(using: .utf8)
-        guard let (d, _) = try? await URLSession.shared.data(for: req) else { return nil }
-        return (try? JSONSerialization.jsonObject(with: d)) as? [String: Any]
+        guard let r = try? await URLSession.shared.data(for: req) else { return nil }
+        return (try? JSONSerialization.jsonObject(with: r.0)) as? [String: Any]
     }
 
     private static func randomString(_ n: Int) -> String {

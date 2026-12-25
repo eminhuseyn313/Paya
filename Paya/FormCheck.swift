@@ -81,7 +81,8 @@ nonisolated final class FormAnalyzer: NSObject, AVCaptureVideoDataOutputSampleBu
         let dot = v1.dx * v2.dx + v1.dy * v2.dy
         let m = (hypot(v1.dx, v1.dy) * hypot(v2.dx, v2.dy))
         guard m > 0 else { return 180 }
-        return acos(max(-1, min(1, dot / m))) * 180 / .pi
+        let cosine: Double = Double(max(-1, min(1, dot / m)))
+        return Foundation.acos(cosine) * 180 / Double.pi
     }
 
     private func sideAngle(_ p: VNHumanBodyPoseObservation, left: Bool) -> (Double, Float)? {

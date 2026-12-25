@@ -219,7 +219,8 @@ class NutritionLog {
         totalCalories = meals.reduce(0) { $0 + $1.calories }
         // Audit fix (Dec 24): the widget shows today's food right away, not only after Home loads.
         if Calendar.current.isDateInToday(date), profileId == ActiveProfile.id {
-            WidgetSnapshotWriter.patchToday(proteinG: totalProtein, calories: totalCalories)
+            let p = totalProtein, c = totalCalories
+            Task { @MainActor in WidgetSnapshotWriter.patchToday(proteinG: p, calories: c) }
         }
     }
 

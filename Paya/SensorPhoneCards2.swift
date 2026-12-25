@@ -3,6 +3,7 @@ import CoreMotion
 import CoreNFC
 import CryptoKit
 import HealthKit
+import SwiftData
 import SwiftUI
 import WorkoutKit
 

@@ -248,23 +248,27 @@ struct YearRaceCard: View {
         let top = Double(max(10, a[lastMonth], b[lastMonth]))
         let letters = formatter.veryShortStandaloneMonthSymbols ?? []
         let names = formatter.standaloneMonthSymbols ?? []
+        let lead: String = mine == theirs ? W3.f("Level · %lld days each", mine)
+            : (mine > theirs ? W3.f("You lead · %lld days", mine - theirs) : W3.f("%@ leads · %lld days", versus.name, theirs - mine))
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text(W3.t("Year race").uppercased())
                     .font(.pulse(size: 13, weight: .semibold))
                     .foregroundColor(Pulse.textSecondary)
                 Spacer()
-                Text(verbatim: mine == theirs ? W3.f("Level · %lld days each", mine)
-                     : mine > theirs ? W3.f("You lead · %lld days", mine - theirs)
-                     : W3.f("%@ leads · %lld days", versus.name, theirs - mine))
+                Text(verbatim: lead)
                     .font(.pulse(size: 15, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
             }
             Canvas { ctx, size in
-                let step = size.width / 11
-                for (v, hex) in [(b, versus.colorHex), (a, me.colorHex)] {
-                    let pts = (0...month).map { i in
-                        CGPoint(x: CGFloat(i) * step, y: size.height - 6 - CGFloat(Double(v[i]) / top) * (size.height - 12))
+                let step: CGFloat = size.width / 11
+                let lines: [([Int], String)] = [(b, versus.colorHex), (a, me.colorHex)]
+                for (v, hex) in lines {
+                    var pts: [CGPoint] = []
+                    for i in 0...month {
+                        let frac = CGFloat(Double(v[i]) / top)
+                        let y: CGFloat = size.height - 6 - frac * (size.height - 12)
+                        pts.append(CGPoint(x: CGFloat(i) * step, y: y))
                     }
                     var path = Path()
                     path.addLines(pts)

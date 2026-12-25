@@ -1,5 +1,6 @@
 import Foundation
 import CoreLocation
+import SwiftData
 import UserNotifications
 
 // MARK: - Backlog U6 A (Emin, Dec 24): when you arrive at your gym, one notification

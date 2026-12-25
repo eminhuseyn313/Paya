@@ -11,7 +11,7 @@ import CoreImage.CIFilterBuiltins
 // Tapping opens CrewDetailView: head-to-head bars by period, stake, 12-week map, sharing,
 // block, report, invite, leave. Words live in BacklogWave1.xcstrings.
 
-private extension Color {
+extension Color {   // used by Wave6 too
     init(crewHex hex: String) {
         var v: UInt64 = 0
         Scanner(string: hex).scanHexInt64(&v)
