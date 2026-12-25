@@ -1,0 +1,8 @@
+{
+  "01-home":    {"az": "Bədənin bu gün nə qədər hazırdır", "en": "See how ready your body is today"},
+  "02-mesq":    {"az": "Bu həftənin planı bir baxışda", "en": "This week's plan at a glance"},
+  "03-library": {"az": "1000-dən çox hərəkət, 3D şəkillə", "en": "1,000+ moves with 3D pictures"},
+  "04-bodymap": {"az": "Əzələni seç, hərəkəti tap", "en": "Pick a muscle, find the move"},
+  "05-duo":     {"az": "Yoldaşınla birlikdə məşq et", "en": "Train together with your partner"},
+  "watch-01":   {"az": "Məşq qolunda", "en": "Your workout on your wrist"}
+}
