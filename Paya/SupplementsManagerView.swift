@@ -81,7 +81,7 @@ struct SupplementEditRow: View {
     private var scheduleSummary: String {
         _ = tick
         let key = DoseStore.key(supplement)
-        let m = DoseStore.savedMeta(key, profileId: ActiveProfile.id) ?? DoseMeta(when: DoseStore.guessWhen(supplement.timing))
+        let m = DoseStore.savedMeta(key, profileId: ActiveProfile.id) ?? DoseMeta(when: DoseStore.guessWhen(supplement.timing, name: supplement.name))
         let days = m.weekdays.isEmpty ? NCopy.t("every day", "hər gün")
                                       : m.weekdays.map { DoseItemCardView.dayLetter($0) }.joined(separator: ", ")
         return m.when.title + " · " + days

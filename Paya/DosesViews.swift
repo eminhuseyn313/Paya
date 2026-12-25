@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 // MARK: - Supplements & medicines screens (backlog wave 2 · Emin liked all 3 mocks, Dec 23)
 // Lives inside Sağlamlıq (his pick). Builds on MedicationsView and SupplementsManagerView,
@@ -452,6 +453,8 @@ struct DoseItemCardView: View {
     @State private var newTime = Calendar.current.date(from: DateComponents(hour: 9, minute: 0)) ?? .now
     @AppStorage(RestDayDoses.timeKey) private var restTime = "09:00"   // wave 6 · 5B, one time for all rest days
     @State private var confirmFinish = false
+    @State private var closedOnPurpose = false   // Cancel or Save pressed
+    @State private var notificationsOff = false
 
     private var purposes: [String] {
         kind == .medicine ? [BW.t("Treatment"), BW.t("Pain"), BW.t("Blood pressure"), BW.t("Sleep")]
@@ -505,13 +508,19 @@ struct DoseItemCardView: View {
             .navigationTitle(kind == .medicine ? BW.t("Medicine") : BW.t("Supplement"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button(Tr.t("Cancel")) { dismiss() } }
+                ToolbarItem(placement: .topBarLeading) { Button(Tr.t("Cancel")) { closedOnPurpose = true; dismiss() } }
                 ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Save")) { save() }.fontWeight(.semibold) }
             }
             .onAppear {
                 meta = DoseStore.meta(key, context: modelContext)   // same times the today list shows
                 stockText = meta.stock.map { String(format: "%.0f", $0) } ?? ""
             }
+            .task {
+                let st = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+                notificationsOff = st == .denied
+            }
+            // Emin Dec 25: swiping the card down used to throw the schedule away. It now saves, like Save.
+            .onDisappear { if !closedOnPurpose { persist() } }
             .confirmationDialog(BW.t("Finish this course?"), isPresented: $confirmFinish, titleVisibility: .visible) {
                 Button(BW.t("Finish course")) { meta.courseDone = true; save() }
             }
@@ -594,6 +603,17 @@ struct DoseItemCardView: View {
 
     private var scheduleCard: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if notificationsOff {
+                Button {
+                    if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+                } label: {
+                    Label(NCopy.t("Notifications are off for Paya. Turn them on for reminders.",
+                                  "Paya üçün bildirişlər bağlıdır. Xatırlatma üçün aç."), systemImage: "bell.slash")
+                        .font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.warning)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+            }
             Text(BW.t("When")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
             chips(DoseWhen.allCases.map(\.title), selected: meta.when.title) { t in
                 if let w = DoseWhen.allCases.first(where: { $0.title == t }) {
@@ -713,9 +733,22 @@ struct DoseItemCardView: View {
     }
 
     private func save() {
+        closedOnPurpose = true
+        persist()
+        dismiss()
+    }
+
+    private func persist() {
         if meta.courseDays != nil && meta.courseStart == nil { meta.courseStart = .now }
         DoseStore.setMeta(meta, for: key, name: name)
-        dismiss()
+        // Reminders need notification permission; ask once here (nothing was asking before).
+        Task {
+            let c = UNUserNotificationCenter.current()
+            if await c.notificationSettings().authorizationStatus == .notDetermined {
+                _ = try? await c.requestAuthorization(options: [.alert, .sound, .badge])
+                DoseReminders.syncAll(context: SharedModelContainer.shared.mainContext)
+            }
+        }
     }
 }
 

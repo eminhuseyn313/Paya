@@ -275,7 +275,7 @@ enum DoseStore {
     static func meta(_ key: String, context: ModelContext) -> DoseMeta {
         if let m = load().meta[key] { return m }
         if key.hasPrefix("sup:"), let s = UserSupplementStore.active(context: context).first(where: { self.key($0) == key }) {
-            return DoseMeta(when: guessWhen(s.timing))
+            return DoseMeta(when: guessWhen(s.timing, name: s.name))
         }
         return DoseMeta()
     }
@@ -307,7 +307,7 @@ enum DoseStore {
         let takenNames = Set(todayHealthLog(context: context)?.supplementsTaken ?? [])
         let perTime = Set(f.supplementTimes[dayKey] ?? [])
         for s in UserSupplementStore.active(context: context) {
-            let k = key(s), m = f.meta[k] ?? DoseMeta(when: guessWhen(s.timing))
+            let k = key(s), m = f.meta[k] ?? DoseMeta(when: guessWhen(s.timing, name: s.name))
             if !m.takenOn(.now) { continue }   // Dec 25: not one of this dose's weekdays
             let times = m.doseTimes
             for t in times {
@@ -527,6 +527,17 @@ enum DoseStore {
     }
 
     /// Reads the old free-text timing ("morning", "post-workout"...) once, as a starting point.
+    /// Dec 25: also looks at the name when the timing text says nothing, so a supplement nobody set up
+    /// isn't offered every morning (Emin: creatine and whey are after the gym, not mornings).
+    static func guessWhen(_ text: String, name: String) -> DoseWhen {
+        let t = text.trimmingCharacters(in: .whitespaces)
+        if !t.isEmpty { return guessWhen(t) }
+        let n = name.lowercased()
+        if ["creatin", "kreatin", "whey", "protein", "zülal", "casein"].contains(where: { n.contains($0) }) { return .afterWorkout }
+        if ["magnes", "melaton", "zma", "ashwagand"].contains(where: { n.contains($0) }) { return .evening }
+        return guessWhen(t)
+    }
+
     static func guessWhen(_ text: String) -> DoseWhen {
         let t = text.lowercased()
         if t.contains("post") || t.contains("after") || t.contains("sonra") { return .afterWorkout }
