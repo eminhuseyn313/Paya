@@ -126,6 +126,7 @@ extension AppState {
         todayLoadingSince = nil
         if s != todayState { todayState = s }
         todayStateDay = .now
+        todayBuiltAt = .now
         TodayStateCache.save(s)
         TodayStateCache.flareGate = flareEngineEnabled
     }

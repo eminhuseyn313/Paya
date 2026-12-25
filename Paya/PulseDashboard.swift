@@ -309,7 +309,7 @@ struct PulseDashboardView: View {
             }
         }
         .sheet(isPresented: $showCheckIn) {
-            DailyCheckInView(onDone: { loadData() })
+            DailyCheckInView(onDone: { loadData(force: true) })
         }
         .sheet(isPresented: $showFlareRiskDetail) {
             if let assessment = viewModel.flareAssessment {
@@ -1095,21 +1095,25 @@ struct PulseDashboardView: View {
         }
     }
 
-    private func loadData() {
+    private func loadData(force: Bool = false) {
         let now = Date()
-        guard now.timeIntervalSince(lastLoadTime) > 15 else { return }
+        guard force || now.timeIntervalSince(lastLoadTime) > 15 else { return }
         lastLoadTime = now
+        // The verdict is rebuilt at most every 5 minutes (or after a check-in): opening the app twice shows the same number.
+        let rebuildVerdict = force || appState.todayBuiltAt.map { now.timeIntervalSince($0) > 300 } ?? true
 
         viewModel.load(context: modelContext)
         todayTrainingDay = TrainingDayStore.today(context: modelContext)
         appState.publishToday(restDay: todayTrainingDay == nil && !appState.isTrainingDay)
-        appState.beginTodayLoad()
+        if rebuildVerdict { appState.beginTodayLoad() }
         Task {
             todaysPicture = await viewModel.loadDashboardSnapshot(context: modelContext, profile: appState.profile)
             // Owner Dec 25 (80 → 40 jump): every input of today's Hazırlıq lands at once, then is stored for the next open.
-            appState.applyFreshToday(TodayStateBuilder.build(
-                base: appState.todayState, viewModel: viewModel, context: modelContext,
-                flareEnabled: appState.flareEngineEnabled, isFlareDay: appState.isFlareDay))
+            if rebuildVerdict {
+                appState.applyFreshToday(TodayStateBuilder.build(
+                    base: appState.todayState, viewModel: viewModel, context: modelContext,
+                    flareEnabled: appState.flareEngineEnabled, isFlareDay: appState.isFlareDay))
+            }
             if appState.flareEngineEnabled,
                appState.profile.preFlareAlertsEnabled,
                let assessment = viewModel.flareAssessment {

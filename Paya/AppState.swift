@@ -255,6 +255,7 @@ class AppState {
     var todayStateDay: Date? = nil
     /// Set while Home builds a new verdict, so half-loaded inputs don't move the number (see ReadinessPrecompute.swift).
     var todayLoadingSince: Date? = nil
+    @ObservationIgnored var todayBuiltAt: Date? = nil   // when the shown verdict was last built from fresh data
     /// Deep-link target requested by a tapped notification; consumed by the Home screen.
     var pendingNotificationRoute: String? = nil
 

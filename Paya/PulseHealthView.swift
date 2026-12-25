@@ -222,12 +222,14 @@ struct PulseHealthView: View {
             vm.load(context: modelContext)
             notesText = vm.todaysLog?.notes ?? ""
             // The heavy part runs at most once every 20 s (tab switching used to redo all of it each time).
-            guard Date().timeIntervalSince(lastHeavyLoad) > 20 else {
+            guard Date().timeIntervalSince(lastHeavyLoad) > 90 else {   // data changes reload via dataRefreshTrigger
                 withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true }
                 return
             }
             lastHeavyLoad = .now
             Task {
+                // Let the tab finish opening first: the heavy chain below runs on the main actor.
+                try? await Task.sleep(nanoseconds: 400_000_000)
                 await vm.loadHealthKitData()
                 // Load BiometricStore for proper ReadinessEngine scoring
                 // (shares the singleton with dashboard, so no duplicate fetch)

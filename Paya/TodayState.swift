@@ -136,7 +136,9 @@ extension AppState {
                       readiness: TodayState.Readiness?? = nil, stressHigh: Bool? = nil,
                       deloadDue: Bool? = nil, deloadActive: Bool? = nil) {
         // A load is building the whole verdict at once (applyFreshToday): don't move the number in steps meanwhile.
-        if isTodayLoading { return }
+        // ONE writer (Owner Dec 25: 70 jumped to 40). Once today has a verdict, only a full rebuild
+        // (applyFreshToday) may change it. Health/Stress/Home used to nudge single inputs from partial data.
+        if isTodayLoading || hasFreshToday { return }
         var s = todayState
         if let readiness { s.readiness = readiness }
         if let stressHigh { s.stressHigh = stressHigh }
