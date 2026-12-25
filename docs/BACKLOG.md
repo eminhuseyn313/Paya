@@ -1071,3 +1071,4 @@ Screenshot is from an older build (before BF2, Dec 24 evening): photo spilling o
 - B2 Yellow warnings (20) — partly fixed (fps, muscleAZ); the rest are harmless (Sendable captures, unused values).
 - B3 Turkish/Russian leftovers in language code — FIXED (only az/en).
 - GD1–GD5 Gym Duo screen — see section GD.
+- B4 Slow builds since Dec 24 — FIXED in settings: Cmd+R back on Debug (Release recompiled the whole app every time), Debug now optimised (-O) so the app stays fast on the phone, slow-code warnings on (200 ms), build steps no longer say Shift+Cmd+K every time. Unverified until his next build.

@@ -14,7 +14,7 @@
    git log -1 --oneline   (must match the commit Claude gave me)
    open -a Xcode Paya.xcodeproj
 3. Check the branch name ends with `-falxux`.
-4. Shift+Cmd+K (clean), delete the app from the phone, then Cmd+R. Check Settings > App version.
+4. Cmd+R. (Shift+Cmd+K only when Xcode shows strange errors; it makes the next build slow.)
 5. Build: pick the Paya scheme, Cmd+B. Then pick the Watch scheme, Cmd+B.
 
 ## If something looks wrong

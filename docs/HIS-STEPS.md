@@ -2,7 +2,7 @@
 
 Everything else is in the code. Do them in this order.
 
-1. **Build** — Xcode: Stop. Double-click "1 Update Paya". In Xcode: Shift+Cmd+K, then Cmd+R.
+1. **Build** — Xcode: Stop. Double-click "1 Update Paya". In Xcode: Cmd+R. (Shift+Cmd+K only if Xcode shows strange errors.)
    If signing shows a red error about NFC or HealthKit: Signing & Capabilities → tick "Near Field Communication Tag Reading" and HealthKit "Background Delivery".
 2. **Database** — double-click "4 Copy Database Setup" → Cmd+V in the Supabase page → RUN. (Gym Duo photos table, crew status.)
 3. **Pro for you two** — double-click "6 Give Pro to Testers" → Cmd+V → RUN. Everyone signed up so far gets Pro, you get admin. Needed because the paywall is back on.
