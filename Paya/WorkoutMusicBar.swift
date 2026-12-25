@@ -12,7 +12,13 @@ struct WorkoutMusicBar: View {
     @State private var art: UIImage?
     @State private var playing = false
 
-    private var player: MPMusicPlayerController { .systemMusicPlayer }
+    private nonisolated static var sys: MPMusicPlayerController { .systemMusicPlayer }
+    private var player: MPMusicPlayerController { Self.sys }
+
+    /// Every call into the Music player is a blocking cross-process request. If the Music app is
+    /// stuck, doing it on the main thread froze the whole app (and the Məşq tab on every reopen).
+    /// So all player work runs on a background queue and only the result comes back to the screen.
+    private nonisolated static let queue = DispatchQueue(label: "paya.music", qos: .utility)
 
     var body: some View {
         if status == .authorized || status == .notDetermined {
@@ -32,13 +38,13 @@ struct WorkoutMusicBar: View {
                         .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
                 }
                 Spacer(minLength: 0)
-                Button { tap { playing ? player.pause() : player.play() } } label: {
+                Button { let wasPlaying = playing; playing.toggle(); tap { wasPlaying ? Self.sys.pause() : Self.sys.play() } } label: {
                     Image(systemName: playing ? "pause.fill" : "play.fill").font(.system(size: 18, weight: .bold))
                         .foregroundColor(Pulse.textPrimary).frame(width: 44, height: 44)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(playing ? NCopy.t("Pause", "Dayandır") : NCopy.t("Play", "Oynat")))
-                Button { tap { player.skipToNextItem() } } label: {
+                Button { tap { Self.sys.skipToNextItem() } } label: {
                     Image(systemName: "forward.fill").font(.system(size: 16, weight: .bold))
                         .foregroundColor(Pulse.textPrimary).frame(width: 44, height: 44)
                 }
@@ -49,7 +55,7 @@ struct WorkoutMusicBar: View {
             .background(RoundedRectangle(cornerRadius: 18).fill(Pulse.surfaceFallback))
             .onAppear {
                 guard status == .authorized else { return }
-                player.beginGeneratingPlaybackNotifications()
+                Self.queue.async { Self.sys.beginGeneratingPlaybackNotifications() }
                 refresh()
             }
             .onReceive(NotificationCenter.default.publisher(for: .MPMusicPlayerControllerNowPlayingItemDidChange).receive(on: DispatchQueue.main)) { _ in refresh() }
@@ -60,24 +66,32 @@ struct WorkoutMusicBar: View {
     /// Runs `action` once Apple Music access is granted (asks the first time).
     private func tap(_ action: @escaping () -> Void) {
         Haptics.light()
-        if status == .authorized { action(); refresh(); return }
+        if status == .authorized {
+            Self.queue.async { action() }
+            refresh(after: 0.4)
+            return
+        }
         MPMediaLibrary.requestAuthorization { s in
             Task { @MainActor in
                 status = s
                 guard s == .authorized else { return }
-                player.beginGeneratingPlaybackNotifications()
-                action()
-                refresh()
+                Self.queue.async { Self.sys.beginGeneratingPlaybackNotifications(); action() }
+                refresh(after: 0.4)
             }
         }
     }
 
-    private func refresh() {
+    private func refresh(after delay: Double = 0) {
         guard status == .authorized else { return }
-        let item = player.nowPlayingItem
-        title = item?.title
-        artist = item?.artist
-        art = item?.artwork?.image(at: CGSize(width: 88, height: 88))
-        playing = player.playbackState == .playing
+        let p = Self.sys
+        Self.queue.asyncAfter(deadline: .now() + delay) {
+            let item = p.nowPlayingItem
+            let t = item?.title, a = item?.artist
+            let image = item?.artwork?.image(at: CGSize(width: 88, height: 88))
+            let isPlaying = p.playbackState == .playing
+            DispatchQueue.main.async {
+                title = t; artist = a; art = image; playing = isPlaying
+            }
+        }
     }
 }

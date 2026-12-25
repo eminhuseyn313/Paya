@@ -584,6 +584,8 @@ struct LibraryPickerSheet: View {
     @State private var results: [Exercise] = []
     @State private var recomputeTask: Task<Void, Never>? = nil
     @State private var byBody = false
+    @AppStorage("paya_library_big_cards") private var bigCards = true   // same switch as the library
+    @State private var muscleCounts: [String: Int] = [:]
 
     func recomputeResults() {
         recomputeTask?.cancel()
@@ -622,7 +624,25 @@ struct LibraryPickerSheet: View {
                     .padding(.bottom, 8)
 
                 LibraryFilterChips(filter: $filter, db: db)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, 4)
+
+                // Pick the muscle first, then browse its exercises as big photo cards.
+                MuscleSwipeBar(muscles: db.allMuscles, selected: $filter.muscle, counts: muscleCounts)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                HStack {
+                    Text(verbatim: filter.muscle.map { Tr.f("%lld exercises · %@", results.count, LibraryText.value($0)) }
+                         ?? Tr.f("%lld exercises", results.count))
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textTertiary)
+                    Spacer()
+                    Button { bigCards.toggle(); Haptics.select() } label: {
+                        Image(systemName: bigCards ? "list.bullet" : "square.grid.2x2")
+                            .font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel(Tr.t(bigCards ? "Compact list" : "Big cards"))
+                }
+                .padding(.horizontal, 16)
 
                 if results.isEmpty {
                     LibraryEmptyState(
@@ -632,11 +652,26 @@ struct LibraryPickerSheet: View {
                     )
                 } else {
                     ScrollView {
-                        LazyVStack(spacing: 8) {
+                        LazyVStack(spacing: bigCards ? 14 : 8) {
                             ForEach(Array(results.enumerated()), id: \.element.id) { index, exercise in
-                                ExerciseRow(exercise: exercise, isAdded: addedNames.contains(exercise.name.lowercased())) {
-                                    onPick(exercise)
-                                    dismiss()
+                                Group {
+                                    if bigCards {
+                                        ExerciseBigCard(exercise: exercise) { onPick(exercise); dismiss() }
+                                            .overlay(alignment: .topTrailing) {
+                                                if addedNames.contains(exercise.name.lowercased()) {
+                                                    Label(Tr.t("Added"), systemImage: "checkmark.circle.fill")
+                                                        .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.onFill)
+                                                        .padding(.horizontal, 10).padding(.vertical, 6)
+                                                        .background(Capsule().fill(Pulse.positive))
+                                                        .padding(10)
+                                                }
+                                            }
+                                    } else {
+                                        ExerciseRow(exercise: exercise, isAdded: addedNames.contains(exercise.name.lowercased())) {
+                                            onPick(exercise)
+                                            dismiss()
+                                        }
+                                    }
                                 }
                                 .onAppear {
                                     for offset in 1...10 {
@@ -676,6 +711,14 @@ struct LibraryPickerSheet: View {
         .onChange(of: filter) { _, _ in recomputeResults() }
         .onChange(of: db.isLoaded) { _, _ in recomputeResults() }
         .onChange(of: db.showOnlyRecommended) { _, _ in recomputeResults() }
+        .task(id: db.isLoaded) {
+            var c: [String: Int] = [:]
+            for m in db.allMuscles {
+                var f = ExerciseDatabase.Filter(); f.muscle = m
+                c[m] = db.filtered(f).count
+            }
+            muscleCounts = c
+        }
     }
 }//
 //  SessionComposerView.swift

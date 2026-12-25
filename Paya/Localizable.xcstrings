@@ -85888,6 +85888,18 @@
             "state" : "translated",
             "value" : "Böyük kartlar"
           }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Büyük kartlar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крупные карточки"
+          }
         }
       }
     },
@@ -85898,6 +85910,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yığcam siyahı"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kompakt liste"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Компактный список"
           }
         }
       }
@@ -95753,7 +95777,19 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Əlavə olundu"
+            "value" : "Əlavə olunub"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eklendi"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавлено"
           }
         }
       }

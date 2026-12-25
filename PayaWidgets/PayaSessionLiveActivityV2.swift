@@ -14,7 +14,7 @@ struct PayaSessionLiveActivityV2: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: PayaSessionActivityAttributes.self) { context in
             LockSetView(attributes: context.attributes, state: context.state)
-                .padding(12)
+                .padding(.horizontal, 12).padding(.vertical, context.state.restEndDate == nil ? 12 : 9)
                 // The card is always dark, so its words must be light in Light Mode too
                 // (without this, primary text turned black on the dark card).
                 .environment(\.colorScheme, .dark)
@@ -87,14 +87,19 @@ private struct LockSetView: View {
 
     var body: some View {
         let tint = Color(hexV2: attributes.colorHex)
-        VStack(alignment: .leading, spacing: 8) {
+        let resting = state.restEndDate != nil
+        // The lock screen card may be 160 pt high. While resting there are four rows, so the
+        // title is one line (exercise name + set); the session line shows only between sets.
+        VStack(alignment: .leading, spacing: resting ? 5 : 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(state.exerciseName)
                         .font(.system(size: 15, weight: .semibold)).lineLimit(1)
-                    Text("\(attributes.sessionLabel) · \(state.exerciseProgress)")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(Color.white.opacity(0.7)).lineLimit(1)
+                    if !resting {
+                        Text("\(attributes.sessionLabel) · \(state.exerciseProgress)")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(Color.white.opacity(0.7)).lineLimit(1)
+                    }
                 }
                 Spacer(minLength: 4)
                 Text(state.setLabel)
@@ -129,11 +134,12 @@ private struct RestRing: View {
                 .progressViewStyle(.circular)
                 .tint(Color(hexV2: "60A5FA"))
             Text(timerInterval: Date.now...max(Date.now, end), countsDown: true)
-                .font(.system(size: 13, weight: .bold).monospacedDigit())
+                .font(.system(size: 12, weight: .bold).monospacedDigit())
                 .multilineTextAlignment(.center)
-                .frame(width: 40)
+                .minimumScaleFactor(0.8)
+                .frame(width: 34)
         }
-        .frame(width: 48, height: 48)
+        .frame(width: 42, height: 42)
         .accessibilityLabel(LAText.t("Rest"))
     }
 }
@@ -170,12 +176,12 @@ private struct RestButtons: View {
         HStack(spacing: 8) {
             Button(intent: AddRestTimeIntent(seconds: 15)) {
                 Text(LAText.t("+15 s")).font(.system(size: 15, weight: .semibold))
-                    .frame(maxWidth: .infinity, minHeight: 36)
+                    .frame(maxWidth: .infinity, minHeight: 34)
             }
             .buttonStyle(.bordered).tint(.white)
             Button(intent: SkipRestIntent()) {
                 Text(LAText.t("Skip")).font(.system(size: 15, weight: .bold))
-                    .frame(maxWidth: .infinity, minHeight: 36)
+                    .frame(maxWidth: .infinity, minHeight: 34)
             }
             .buttonStyle(.borderedProminent).tint(tint)
         }

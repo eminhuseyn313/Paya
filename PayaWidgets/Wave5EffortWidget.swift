@@ -44,7 +44,7 @@ struct EffortLockChip: View {
                 Text(verbatim: t(level) + (corrected ? " · " + t("you fixed it") : state.effortBPM.map { " · \(t("HR")) \($0)" } ?? ""))
                     .font(.system(size: 13, weight: .bold))
                     .foregroundColor(color)
-                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(color.opacity(0.16), in: Capsule())
                     .lineLimit(1)
                 Spacer(minLength: 0)
@@ -52,7 +52,7 @@ struct EffortLockChip: View {
                     Button(intent: CorrectEffortIntent()) {
                         Text(verbatim: level == "easy" ? t("It was hard") : t("It was easy"))
                             .font(.system(size: 13, weight: .semibold))
-                            .frame(minHeight: 30)
+                            .frame(minHeight: 26)
                     }
                     .buttonStyle(.bordered).tint(.white)
                 }
