@@ -370,10 +370,10 @@ enum ChronoNutritionEngine {
         return Insight(
             category: .sleepOnset,
             headline: direction,
-            detail: String(format: Tr.t("Correlation r=%.2f across %lld days. %@"), r, totalDays, abs(r) > 0.3
+            detail: NCopy.t("Seen over \(totalDays) days. ", "\(totalDays) gün ərzində görünür. ") + (abs(r) > 0.3
                 ? Tr.t("A moderate-to-strong relationship exists for you.")
                 : Tr.t("A weak but consistent pattern.")),
-            metric: String(format: "r=%.2f", r),
+            metric: abs(r) >= 0.5 ? NCopy.t("strong", "güclü") : abs(r) > 0.3 ? NCopy.t("clear", "aydın") : NCopy.t("weak", "zəif"),
             metricColor: tone,
             sampleDays: totalDays,
             confidence: confidence(from: totalDays)

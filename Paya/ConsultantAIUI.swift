@@ -165,6 +165,7 @@ struct AIConnectionTestSheet: View {
     @State private var parse: String?
     @State private var copied = false
     @State private var showAuth = false
+    @State private var lastCode = ""   // Dec 25: details frozen when a run finishes, so they never contradict the list
 
     private var detailsCode: String {
         AIDiagnostics.code(
@@ -196,7 +197,13 @@ struct AIConnectionTestSheet: View {
                         }
                         .accessibilityElement(children: .combine)
                     }
-                    if running { ProgressView().frame(minHeight: 44) }
+                    if running {
+                        HStack(spacing: 8) {
+                            ProgressView()
+                            Text(verbatim: NCopy.t("Checking…", "Yoxlanır…")).font(.pulse(.bodySm)).foregroundColor(Pulse.textSecondary)
+                        }
+                        .frame(minHeight: 44)
+                    }
                     if !SupabaseClient.shared.hasAIToken && ranOnce {
                         Button { showAuth = true } label: {
                             Text("Sign in")
@@ -217,14 +224,16 @@ struct AIConnectionTestSheet: View {
                                 .frame(maxWidth: .infinity, minHeight: 48)
                         }
                         .disabled(running || !SupabaseClient.shared.hasAIToken)
+                        #if DEBUG
+                        // Developer details: debug builds only (Emin Dec 25: not for customers).
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Details").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.aiText)
-                            Text(verbatim: detailsCode)
+                            Text(verbatim: lastCode)
                                 .font(.pulse(size: 13, weight: .regular, design: .monospaced))
                                 .foregroundColor(Pulse.textPrimary)
                                 .textSelection(.enabled)
                             Button {
-                                UIPasteboard.general.string = detailsCode
+                                UIPasteboard.general.string = lastCode
                                 copied = true
                             } label: {
                                 Label(copied ? Tr.t("Copied") : Tr.t("Copy details"), systemImage: "doc.on.doc")
@@ -235,6 +244,7 @@ struct AIConnectionTestSheet: View {
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Pulse.ai.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        #endif
                     }
                 }
                 .padding(20)
@@ -251,10 +261,19 @@ struct AIConnectionTestSheet: View {
     }
 
     private func run(full: Bool) async {
+        guard !running else { return }   // one run at a time (a second run left the spinner on and mixed old and new results)
         running = true; copied = false
-        defer { running = false; ranOnce = true }
+        defer { lastCode = detailsCode; running = false; ranOnce = true }
         status = nil; detail = ""; parse = nil
+        steps = []
         var s: [AITestStep] = []
+        // Dec 25: most AI now runs on the phone, so that comes first; the server is only for recipe/menu links.
+        s.append(AITestStep(title: NCopy.t("Apple Intelligence on this iPhone", "Bu iPhone-da Apple Intelligence"),
+                            passed: OnDeviceCoach.isAvailable,
+                            note: OnDeviceCoach.isAvailable
+                                ? NCopy.t("On. Coach notes and reviews are written on the phone, free and private.",
+                                          "Açıqdır. Məşqçi qeydləri və rəylər telefonda yazılır, pulsuz və gizli.")
+                                : OnDeviceCoach.unavailableReason))
         s.append(step("Daily health consultant is on", model.isOn,
                       good: "On.", bad: "Turn it on in Settings > Daily health consultant."))
         let consent = appState.hasConsentedToExternalAI && model.aiChoice
@@ -287,7 +306,8 @@ struct AIConnectionTestSheet: View {
             s.append(AITestStep(title: Tr.t("Phone can reach the server"), passed: false, note: Tr.t("Skipped until you sign in.")))
         }
         let q = AIQuota.shared
-        s.append(AITestStep(title: Tr.t("AI messages left"), passed: !q.isFull,
+        s.append(AITestStep(title: NCopy.t("Server messages left (recipe and menu links only)", "Server mesajları (yalnız resept və menyu linkləri)"),
+                            passed: !q.isFull,
                             note: Tr.f("%lld of %lld left this month", q.remaining, q.limit)))
         steps = s
     }

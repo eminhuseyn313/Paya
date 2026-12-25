@@ -352,6 +352,7 @@ enum CorrelationEngine {
 
     static func discoverInsights(from days: [DailyMetrics]) -> [Insight] {
         var results: [Insight] = []
+        let pairCount = max(1, metrics.count * (metrics.count - 1) / 2)
         for i in 0..<metrics.count {
             for j in (i + 1)..<metrics.count {
                 let a = metrics[i]
@@ -361,6 +362,14 @@ enum CorrelationEngine {
                     return (x, y)
                 }
                 guard pairs.count >= minSampleSize, let r = pearsonR(pairs), abs(r) >= minAbsR else { continue }
+                // Emin Dec 25: no self-evident, meaningless or chance pairs (see PairRules).
+                guard PairRules.worthShowing(a.id, b.id), PairRules.survivesManyTests(r: r, n: pairs.count, tests: pairCount) else { continue }
+                // Put what the person can change first ("more steps → better sleep").
+                if PairRules.isLever(b.id) && !PairRules.isLever(a.id) {
+                    let text = Tr.f("%1$@ and %2$@ tend to move together: on days with more %3$@, you tend to have %4$@ %5$@. Correlation, not proof of cause.", Tr.t(b.label), Tr.t(a.label), Tr.t(b.label).lowercased(), Tr.t(r > 0 ? "more" : "less"), Tr.t(a.label).lowercased(), String(format: "%.2f", r), pairs.count)
+                    results.append(Insight(metricA: b, metricB: a, r: r, sampleSize: pairs.count, text: text))
+                    continue
+                }
 
                 let direction = Tr.t(r > 0 ? "more" : "less")
                 let text = Tr.f("%1$@ and %2$@ tend to move together: on days with more %3$@, you tend to have %4$@ %5$@. Correlation, not proof of cause.", Tr.t(a.label), Tr.t(b.label), Tr.t(a.label).lowercased(), direction, Tr.t(b.label).lowercased(), String(format: "%.2f", r), pairs.count)
@@ -504,5 +513,53 @@ enum CorrelationEngine {
         }
         guard varX > 0, varY > 0 else { return nil }
         return covXY / (varX.squareRoot() * varY.squareRoot())
+    }
+}
+
+
+// MARK: - Which pairs are worth showing (Emin, Dec 25)
+//
+// "Yuxu yüksək olanda yuxu görmə mərhələsi də yüksək" (REM is part of sleep), "ətraf səs-küy vs barometrik
+// təzyiq", "yuxu görmə mərhələsi vs əlavələr" on 12 days: true numbers, useless findings. A pair is shown only
+// when one side is something the person does or is exposed to and the other is how their body responds,
+// neither side contains the other, and the link survives testing ~500 pairs at once.
+nonisolated enum PairRules {
+    /// Things the person does (or chooses).
+    static let levers: Set<String> = ["steps", "water", "meals", "volume", "daylight", "timeOutdoor", "supplementAdherence",
+        "medication", "behaviorAlcohol", "behaviorColdShower", "behaviorStretching", "behaviorMeditation",
+        "behaviorLateScreen", "behaviorOutdoor", "sleep"]
+    /// Things around the person that they don't choose but can plan around.
+    static let surroundings: Set<String> = ["noise", "pressure", "aqi", "behaviorHighStress"]
+    /// How the body responds.
+    static let outcomes: Set<String> = ["energy", "soreness", "hrv", "restingHR", "deepSleep", "remSleep", "jointPain",
+        "bpSystolic", "bpDiastolic", "glucoseMean", "glucoseCV", "glucoseTIR", "spo2", "wristTemp", "steadiness", "sleep"]
+    /// One metric is part of (or computed from) the other.
+    static let partOf: [Set<String>] = [["sleep", "deepSleep"], ["sleep", "remSleep"], ["deepSleep", "remSleep"],
+        ["bpSystolic", "bpDiastolic"], ["glucoseMean", "glucoseTIR"], ["glucoseCV", "glucoseTIR"], ["glucoseMean", "glucoseCV"],
+        ["timeOutdoor", "behaviorOutdoor"], ["daylight", "timeOutdoor"], ["daylight", "behaviorOutdoor"], ["hrv", "restingHR"]]
+
+    static func isLever(_ id: String) -> Bool { levers.contains(id) }
+
+    static func worthShowing(_ a: String, _ b: String) -> Bool {
+        if partOf.contains(where: { $0 == [a, b] }) { return false }
+        let aCause = levers.contains(a) || surroundings.contains(a)
+        let bCause = levers.contains(b) || surroundings.contains(b)
+        // cause → outcome only; "sleep" counts as both, so sleep ↔ energy stays, sleep ↔ noise stays.
+        return (aCause && outcomes.contains(b) && a != b) || (bCause && outcomes.contains(a) && a != b)
+    }
+
+    /// At least 21 days, and p below 0.05 split across every pair tested (Bonferroni), so a pattern
+    /// isn't just one of the many that will look strong by chance.
+    static func survivesManyTests(r: Double, n: Int, tests: Int) -> Bool {
+        guard n >= 21, abs(r) < 0.9999 else { return n >= 21 }
+        let t = abs(r) * sqrt(Double(n - 2) / (1 - r * r))
+        return twoSidedP(t: t, df: n - 2) < 0.05 / Double(tests)
+    }
+
+    /// Two-sided p for Student's t (normal approximation with a small-sample correction; accurate enough here).
+    static func twoSidedP(t: Double, df: Int) -> Double {
+        let d = Double(df)
+        let z = t * (1 - 1 / (4 * d)) / sqrt(1 + t * t / (2 * d))
+        return erfc(z / 2.0.squareRoot())
     }
 }

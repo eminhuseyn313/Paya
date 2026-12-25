@@ -132,24 +132,26 @@ enum CorrelationAdvice {
     }
 
     private static func genericAdvice(insight: CorrelationEngine.Insight, positive: Bool, strong: Bool) -> Advice {
+        // Emin Dec 25: headline in plain words, starting with a capital; the tip is one concrete thing to try,
+        // named after this pair, so two findings never print the same sentence.
         let aLabel = Tr.t(insight.metricA.label).lowercased()
         let bLabel = Tr.t(insight.metricB.label).lowercased()
+        let headline = positive
+            ? Tr.f("When your %@ is higher, %@ tends to be higher too", aLabel, bLabel)
+            : Tr.f("Higher %@ tends to come with lower %@", aLabel, bLabel)
+        let tip = PairRules.isLever(insight.metricA.id)
+            ? NCopy.t("Try one week with a little more \(aLabel) and see whether your \(bLabel) changes.",
+                      "Bir həftə \(aLabel) bir az artır və \(bLabel) dəyişirmi, bax.")
+            : NCopy.t("On days with high \(aLabel), plan around your \(bLabel).",
+                      "\(aLabel.firstUpperAZ) yüksək olan günlərdə \(bLabel) üçün plan qur.")
+        return Advice(headline: headline.firstUpperAZ, actionTip: tip, category: .general)
+    }
+}
 
-        let headline: String
-        let tip: String
-
-        if positive {
-            headline = Tr.f("When your %@ is higher, %@ tends to be higher too", aLabel, bLabel)
-            tip = strong
-                ? Tr.t("This is a strong pattern in your data. Consider whether one drives the other, or if both respond to the same underlying factor.")
-                : Tr.t("A moderate link — worth watching over the next few weeks to see if it holds.")
-        } else {
-            headline = Tr.f("Higher %@ tends to come with lower %@", aLabel, bLabel)
-            tip = strong
-                ? Tr.t("Strong inverse pattern — when one goes up, the other reliably goes down. Think about which direction serves your goals.")
-                : Tr.t("A moderate inverse link. Track whether this trade-off is something you can optimize around.")
-        }
-
-        return Advice(headline: headline, actionTip: tip, category: .general)
+extension String {
+    /// "yuxu yüksək…" → "Yuxu yüksək…" (only the first letter; Azerbaijani-safe).
+    var firstUpperAZ: String {
+        guard let f = first else { return self }
+        return String(f).uppercased(with: Locale(identifier: "az")) + dropFirst()
     }
 }

@@ -363,7 +363,12 @@ struct CorrelationDetailView: View {
                     .foregroundColor(Pulse.textTertiary)
             }
 
-            let tips = insights.prefix(3).map { CorrelationAdvice.generate(for: $0) }
+            // Emin Dec 25: no repeated sentence; each tip once.
+            let tips: [CorrelationAdvice.Advice] = {
+                var seen = Set<String>(); var out: [CorrelationAdvice.Advice] = []
+                for i in insights { let a = CorrelationAdvice.generate(for: i); if seen.insert(a.actionTip).inserted { out.append(a) }; if out.count == 3 { break } }
+                return out
+            }()
             ForEach(Array(tips.enumerated()), id: \.offset) { _, advice in
                 HStack(alignment: .top, spacing: 10) {
                     Circle()
@@ -435,7 +440,7 @@ struct CorrelationDetailView: View {
                 icon: icon,
                 color: color,
                 title: advice.headline,
-                body: advice.actionTip + " " + Tr.f("(%lld days, r=%@)", insight.sampleSize, String(format: "%.2f", insight.r))
+                body: advice.actionTip + " " + NCopy.t("(\(insight.sampleSize) days · \(abs(insight.r) >= 0.7 ? "strong" : "clear") link)", "(\(insight.sampleSize) gün · \(abs(insight.r) >= 0.7 ? "güclü" : "aydın") əlaqə)")
             )
         }
     }
@@ -451,7 +456,7 @@ struct CorrelationDetailView: View {
                 .font(.pulse(.headline))
             Text(sampleDays < 8
                  ? Tr.t("Log training, nutrition, sleep, water, and check-ins across at least 8 days so the engine has enough overlapping data points to test every pair.")
-                 : Tr.f("With %lld days of data, no two metrics showed a correlation above the r=0.35 threshold. That's a real result — it means the things you're tracking are varying independently, which is useful to know.", sampleDays))
+                 : NCopy.t("\(sampleDays) days of data, and no clear link yet between what you do and how your body responds. Paya needs about 3 weeks of data to say something it can stand behind.", "\(sampleDays) günlük məlumat var, amma etdiklərinlə bədənin arasında hələ aydın əlaqə yoxdur. Paya-ya etibarlı nəticə üçün təxminən 3 həftəlik məlumat lazımdır."))
                 .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .multilineTextAlignment(.center)
@@ -525,7 +530,7 @@ struct CorrelationDetailView: View {
                     .clipShape(Capsule())
 
                 // R-value
-                Text(String(format: "r=%.2f", lagged.r))
+                Text(verbatim: abs(lagged.r) >= 0.7 ? NCopy.t("strong", "güclü") : NCopy.t("clear", "aydın"))
                     .font(.pulse(size: 13, weight: .bold, design: .monospaced))
                     .foregroundColor(barColor(lagged.r))
             }
