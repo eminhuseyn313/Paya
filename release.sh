@@ -38,6 +38,11 @@ PL
 # Stop before building if a Swift table has the same key twice (it compiles, then crashes the app).
 python3 scripts/check_duplicate_keys.py || { echo "Fix the lines above, then run again."; exit 1; }
 
+# Dec 25: never upload old code. Stop if this Mac is behind the build branch.
+git fetch -q origin feature/health-tracking-and-ux-falxux 2>/dev/null || true
+if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/feature/health-tracking-and-ux-falxux 2>/dev/null || git rev-parse HEAD)" ]; then
+  echo "This Mac doesn't have the newest Paya yet. Double-click 1 Update Paya first, then this again."; exit 1
+fi
 HEAD_NOW=$(git rev-parse HEAD)
 if [ -d "$B/Paya.xcarchive" ] && [ -f "$B/pending" ] && [ "$(cat "$B/pending_commit" 2>/dev/null)" = "$HEAD_NOW" ]; then
   echo "Re-using the finished build of THIS code (no rebuild needed)."
@@ -60,5 +65,8 @@ echo "Uploading to App Store Connect..."
 xcodebuild -exportArchive -archivePath "$B/Paya.xcarchive" \
   -exportOptionsPlist "$B/ExportOptions.plist" -exportPath "$B/export" \
   -allowProvisioningUpdates "${AUTH[@]}"
-echo "Done: build $(cat "$B/pending") uploaded. Wait for Apple's processing email, then add it to your TestFlight group."
+BUILT=$(cat "$B/pending")
+echo "Done: build $BUILT uploaded."
 rm -rf "$B/Paya.xcarchive" "$B/pending" "$B/pending_commit"
+# Dec 25: wait for processing, set the "What to test" note, add to external testers, ask Apple for beta review.
+swift tools/testflight/distribute.swift "$BUILT" || echo "Distribution step did not finish. Add the build to your TestFlight group by hand."
