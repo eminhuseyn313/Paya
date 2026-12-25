@@ -1054,3 +1054,4 @@ All coded and pushed to the build branch, NOT compiled. Nothing removed.
   4. MoveKit — free CC BY 4.0 data on the exercise page (muscles, level, push/pull, one side); no paid video pack.
 - Sensor picks N1–N24 — done by the sensor session (section above).
 - His steps — one page: docs/HIS-STEPS.md (build, database, Pro for testers, AI server, Mənim şəklim, Facebook App ID, App Store products, wife's build, push key, Fitbit HRV, screenshots).
+- Dec 25 (Emin: "remove Turkish and Russian"): Turkish and Russian STOPPED again. Picker shows System / English / Azərbaycanca; tr and ru removed from the project languages and string catalogs. Restorable from commit a1b5089. Not compiled.
