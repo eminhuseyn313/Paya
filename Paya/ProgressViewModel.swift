@@ -59,7 +59,9 @@ class ProgressViewModel {
         let calendar = Calendar.current
         var grouped: [Date: [TrainingSession]] = [:]
 
-        for session in allSessions {
+        // Only the last 12 weeks are shown, so older sessions are not walked set by set.
+        let cutoff = calendar.date(byAdding: .weekOfYear, value: -13, to: .now) ?? .distantPast
+        for session in allSessions where session.date >= cutoff {
             let weekStart = calendar.date(
                 from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: session.date)
             ) ?? session.date

@@ -71,11 +71,8 @@ struct ContentView: View {
         }
         .onAppear {
             bootstrapProfiles()
-            LostExerciseRepair.repairIfNeeded(context: modelContext)
-            ProgramDensityCorrection.correctIfNeeded(context: modelContext)
-            RepTargetNormalization.normalizeIfNeeded(context: modelContext)
-            PendingExerciseAddition.applyIfNeeded(context: modelContext)
-            DemoSeedCleanup.removeIfNeeded(context: modelContext)
+            // The repairs and the dedup read the whole history. They run just after the first
+            // screen is drawn (see below), so opening the app is no longer held up by them.
             WatchSessionManager.shared.activate()
             WatchSessionManager.shared.onWaterAdded = { ml in
                 let total = WaterStore.addWater(ml, context: modelContext)
@@ -117,17 +114,26 @@ struct ContentView: View {
                 WatchHealthPush.handleWeightRequested(kg: kg, context: modelContext)
                 appState.dataRefreshTrigger = UUID()
             }
-            WatchHealthPush.pushMeds(context: modelContext)
-            WatchHealthPush.pushQuickMeals(context: modelContext)
-            refreshWatchPlan()
-            WatchSessionManager.shared.pushWaterTotal(WaterStore.todayTotal(context: modelContext))
             #if DEBUG
             TodayState.debugVerify()
             #endif
-            SessionDedup.run(context: modelContext)   // merge copies of the same workout before anything is counted
-            OneTimeDataFixes.run(context: modelContext)   // owner-approved one-time corrections
-            Task { await ExternalWorkoutImporter.importRecent(context: modelContext) }
             applyPendingIntentNavigation()
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(700))   // let the first screen draw
+                LostExerciseRepair.repairIfNeeded(context: modelContext)
+                ProgramDensityCorrection.correctIfNeeded(context: modelContext)
+                RepTargetNormalization.normalizeIfNeeded(context: modelContext)
+                PendingExerciseAddition.applyIfNeeded(context: modelContext)
+                DemoSeedCleanup.removeIfNeeded(context: modelContext)
+                SessionDedup.run(context: modelContext)   // merge copies of the same workout before anything is counted
+                OneTimeDataFixes.run(context: modelContext)   // owner-approved one-time corrections
+                WatchHealthPush.pushMeds(context: modelContext)
+                WatchHealthPush.pushQuickMeals(context: modelContext)
+                refreshWatchPlan()
+                WatchSessionManager.shared.pushWaterTotal(WaterStore.todayTotal(context: modelContext))
+                appState.dataRefreshTrigger = UUID()
+                await ExternalWorkoutImporter.importRecent(context: modelContext)
+            }
 
             // If the app was killed with an active session, restore AppState
             // so the FloatingSessionBar appears even before the user opens
@@ -340,6 +346,7 @@ struct ContentView: View {
         .toolbarBackground(.visible, for: .tabBar)
         .onChange(of: selectedTab) { old, new in
             guard old != new else { return }
+            appState.activeTab = new
             Haptics.light()
         }
     }

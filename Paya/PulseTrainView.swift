@@ -702,7 +702,9 @@ struct PulseTrainView: View {
         .onChange(of: appState.dataRefreshTrigger) { _, _ in
             vm?.reloadDays(context: modelContext)
             if let vm { WatchSessionManager.shared.pushPlan(dayName: vm.selectedDay.name, colorHex: vm.selectedDay.colorHex, exercises: vm.watchPlanPayload()) }
-            Task { await vm?.loadRecoveryContext(context: modelContext, appState: appState) }
+            if appState.activeTab == 1 || appState.isSessionActive {
+                Task { await vm?.loadRecoveryContext(context: modelContext, appState: appState) }
+            }
         }
     }
 

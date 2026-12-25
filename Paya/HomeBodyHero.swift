@@ -36,23 +36,40 @@ struct HomeBodyHero: View {
 
     private let goodLow = 10.0, goodHigh = 20.0
 
-    private var weekSets: [BodyRegion: Double] {
-        // Last 7 days (not Monday to today), so Monday to Wednesday is never empty after a training week.
+    /// The muscle maths reads every set of the last sessions. The figure breathes several times a second
+    /// and asked for it on every frame, which froze the Home tab. It is worked out once per data change
+    /// (and once per day) and the frames only read the result.
+    private final class Memo {
+        var key = ""
+        var weekSets: [BodyRegion: Double] = [:]
+        var lastWorked: [BodyRegion: Date] = [:]
+        var hard: [BodyRegion: Bool] = [:]
+        var today: Set<BodyRegion> = []
+    }
+    @State private var memo = Memo()
+
+    private var memoized: Memo {
+        let day = Calendar.current.startOfDay(for: .now).timeIntervalSince1970
+        let key = "\(sessions.count)|\(appState.dataRefreshTrigger)|\(day)"
+        if memo.key == key { return memo }
         let start = Calendar.current.date(byAdding: .day, value: -7, to: Calendar.current.startOfDay(for: .now)) ?? .now
-        var out: [BodyRegion: Double] = [:]
-        for s in sessions where s.date >= start && GymWeek.isGym(s) {
-            for (r, v) in MuscleWork.sets(for: s) { out[r, default: 0] += v }
+        var week: [BodyRegion: Double] = [:]
+        var last: [BodyRegion: Date] = [:]
+        var hard: [BodyRegion: Bool] = [:]
+        var todayRegions: Set<BodyRegion> = []
+        for (i, s) in sessions.enumerated() {
+            if Calendar.current.isDateInToday(s.date) { todayRegions.formUnion(MuscleWork.sets(for: s).keys) }
+            let sets = (i < 40 || (s.date >= start && GymWeek.isGym(s))) ? MuscleWork.sets(for: s) : [:]
+            if s.date >= start && GymWeek.isGym(s) { for (r, v) in sets { week[r, default: 0] += v } }
+            if i < 40 { for (r, v) in sets where v > 0 && last[r] == nil { last[r] = s.date; hard[r] = v >= 6 } }
+            if i >= 40 && s.date < start { break }
         }
-        return out
+        memo.today = todayRegions; memo.key = key; memo.weekSets = week; memo.lastWorked = last; memo.hard = hard
+        return memo
     }
 
-    private var lastWorked: [BodyRegion: Date] {
-        var out: [BodyRegion: Date] = [:]
-        for s in sessions.prefix(40) {
-            for (r, v) in MuscleWork.sets(for: s) where v > 0 && out[r] == nil { out[r] = s.date }
-        }
-        return out
-    }
+    private var weekSets: [BodyRegion: Double] { memoized.weekSets }
+    private var lastWorked: [BodyRegion: Date] { memoized.lastWorked }
 
     /// Large muscles need about 72 h, small ones about 48 h (x1.2 after a hard session of 6+ sets).
     private func recoveryHours(_ r: BodyRegion) -> Double {
@@ -69,7 +86,7 @@ struct HomeBodyHero: View {
     }
 
     private func recoveryNeed(_ r: BodyRegion, last d: Date) -> Double {
-        let hard = (sessions.first { $0.date == d }.map { (MuscleWork.sets(for: $0)[r] ?? 0) >= 6 }) ?? false
+        let hard = memoized.hard[r] ?? false
         return recoveryHours(r) * (hard ? 1.2 : 1.0)
     }
 
@@ -123,8 +140,7 @@ struct HomeBodyHero: View {
         case .week, .recovery:
             return Set(BodyRegion.allCases.filter { (shownRecovery($0) ?? 100) < 100 })
         case .today:
-            let today = sessions.filter { Calendar.current.isDateInToday($0.date) }
-            return Set(today.flatMap { MuscleWork.sets(for: $0).keys })
+            return memoized.today
         }
     }
 

@@ -246,6 +246,9 @@ class AppState {
     // Bumped whenever the user switches tabs so dashboards reload fresh data
 
     var dataRefreshTrigger: UUID = UUID()
+    /// Which tab is on screen (0 Home, 1 Məşq, 2 Qida, 3 Sağlamlıq, 4 İrəliləyiş). Hidden tabs skip
+    /// data-change reloads: they reload when they appear.
+    var activeTab: Int = 0
     /// One shared verdict for today (see TodayState.swift). Cards read it, loaders publish it.
     var todayState = TodayState()
     /// When `todayState` was last finished (fresh compute or today's stored one). Nil = nothing finished yet.

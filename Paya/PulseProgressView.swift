@@ -130,6 +130,8 @@ struct PulseProgressView: View {
     @State private var range: ProgressRange = .w12
     @State private var headline: ProgressHeadline?
     @State private var hasAppeared = false
+    @State private var lastLoad = Date.distantPast
+    @State private var dirty = false
     // C3 sheets
     @State private var c3Sheet: ProgressC3Sheet? = nil
     /// "Necə məşq edirsən" workout-type filter (nil = all). Changes the İcmal charts
@@ -191,16 +193,18 @@ struct PulseProgressView: View {
         }
         .sheet(item: $c3Sheet) { which in c3SheetView(which) }
         .onAppear {
-            reload()
+            // Reading the whole history on every tab switch made the tab stutter: only when something changed.
+            if dirty || Date().timeIntervalSince(lastLoad) > 20 { reload() }
             withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true }
         }
-        .onChange(of: appState.dataRefreshTrigger) { _, _ in reload() }
+        .onChange(of: appState.dataRefreshTrigger) { _, _ in if appState.activeTab == 4 { reload() } else { dirty = true } }
         .onChange(of: range) { _, _ in headline = computeHeadline() }
         .sheet(isPresented: $showBodyTracking) { BodyTrackingView() }
         .sheet(isPresented: $showShareReport) { ProgressReportView() }
     }
 
     private func reload() {
+        lastLoad = .now; dirty = false
         viewModel.loadAll(context: modelContext)
         headline = computeHeadline()
         Task { bodySignals = await WellnessCorrelationEngine.analyzeToday(context: modelContext) }

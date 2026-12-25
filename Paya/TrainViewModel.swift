@@ -286,6 +286,12 @@ class TrainViewModel {
     @ObservationIgnored private var restObserver: Any?
     @ObservationIgnored private var restPushTask: Task<Void, Never>?
 
+    /// Throwaway copies (the watch-plan refresh builds one) must not leave their observer behind.
+    deinit {
+        if let o = restObserver { NotificationCenter.default.removeObserver(o) }
+        restPushTask?.cancel()
+    }
+
     // MARK: - Configure
 
     func configure(context: ModelContext) {
@@ -1089,8 +1095,10 @@ class TrainViewModel {
                 await biometrics.loadHistory(daysBack: 30)
 
                 let flarePid = ActiveProfile.id
+                // Four months of history is far more than the flare engine reads; the full table is not needed.
+                let flareWindow = Calendar.current.date(byAdding: .day, value: -120, to: .now) ?? .distantPast
                 let healthDescriptor = FetchDescriptor<HealthLog>(
-                    predicate: #Predicate<HealthLog> { $0.profileId == flarePid },
+                    predicate: #Predicate<HealthLog> { $0.profileId == flarePid && $0.date >= flareWindow },
                     sortBy: [SortDescriptor(\.date, order: .reverse)]
                 )
                 let healthLogs = (try? context.fetch(healthDescriptor)) ?? []

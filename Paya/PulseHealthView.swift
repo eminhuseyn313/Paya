@@ -1279,8 +1279,9 @@ struct PulseHealthView: View {
 
     private func loadNarrative(store: BiometricStore) async {
         let pid = ActiveProfile.id
+        let logWindow = Calendar.current.date(byAdding: .day, value: -120, to: .now) ?? .distantPast
         let hDescriptor = FetchDescriptor<HealthLog>(
-            predicate: #Predicate<HealthLog> { $0.profileId == pid },
+            predicate: #Predicate<HealthLog> { $0.profileId == pid && $0.date >= logWindow },
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
         let healthLogs = (try? modelContext.fetch(hDescriptor)) ?? []

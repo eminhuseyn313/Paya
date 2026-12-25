@@ -99,6 +99,7 @@ struct PulseNutritionView: View {
         .sheet(isPresented: $showDrinkManagement) { DrinkManagementView() }
         .fullScreenCover(isPresented: $showPhotoEstimate) { FoodPhotoEstimateView(vm: vm) }
         .onChange(of: appState.dataRefreshTrigger) { _, _ in
+            guard appState.activeTab == 2 else { return }   // hidden: reloads when it appears
             vm.load(context: modelContext, profile: appState.profile)
             Task { await vm.loadTDEE(context: modelContext, profile: appState.profile) }
             loadYesterday()
@@ -541,8 +542,9 @@ struct PulseNutritionView: View {
         let today = cal.startOfDay(for: Date())
         guard let yesterday = cal.date(byAdding: .day, value: -1, to: today) else { return }
         let pid = ActiveProfile.id
+        let dayEnd = cal.date(byAdding: .day, value: 1, to: today) ?? today
         let descriptor = FetchDescriptor<NutritionLog>(
-            predicate: #Predicate<NutritionLog> { $0.profileId == pid },
+            predicate: #Predicate<NutritionLog> { $0.profileId == pid && $0.date >= yesterday && $0.date < dayEnd },
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
         let logs = (try? modelContext.fetch(descriptor)) ?? []
