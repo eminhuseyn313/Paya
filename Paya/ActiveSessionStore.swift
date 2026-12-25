@@ -74,18 +74,26 @@ struct ActiveSessionSnapshot: Codable {
 enum ActiveSessionStore {
 
     private static let key = "paya_active_session"
+    /// One serial queue: saving a set no longer encodes and writes on the main thread, and
+    /// save / clear / load stay in order.
+    private nonisolated static let queue = DispatchQueue(label: "paya.activeSession", qos: .utility)
 
     // MARK: - Save
 
     static func save(_ snapshot: ActiveSessionSnapshot) {
-        guard let data = try? JSONEncoder().encode(snapshot) else { return }
-        UserDefaults.standard.set(data, forKey: key)
+        let key = key
+        queue.async {
+            guard let data = try? JSONEncoder().encode(snapshot) else { return }
+            UserDefaults.standard.set(data, forKey: key)
+        }
     }
 
     // MARK: - Load
 
     static func load() -> ActiveSessionSnapshot? {
-        guard let data = UserDefaults.standard.data(forKey: key),
+        let key = key
+        let stored: Data? = queue.sync { UserDefaults.standard.data(forKey: key) }
+        guard let data = stored,
               let snapshot = try? JSONDecoder().decode(ActiveSessionSnapshot.self, from: data) else {
             return nil
         }
@@ -95,12 +103,14 @@ enum ActiveSessionStore {
     // MARK: - Clear
 
     static func clear() {
-        UserDefaults.standard.removeObject(forKey: key)
+        let key = key
+        queue.async { UserDefaults.standard.removeObject(forKey: key) }
     }
 
     // MARK: - Has Pending Session
 
     static var hasPendingSession: Bool {
-        UserDefaults.standard.data(forKey: key) != nil
+        let key = key
+        return queue.sync { UserDefaults.standard.data(forKey: key) != nil }
     }
 }

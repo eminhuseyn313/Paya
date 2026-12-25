@@ -525,18 +525,19 @@ struct LiveDock: View {
 /// Elapsed session time. `tick` is the view's 1 Hz counter so the label refreshes.
 struct LiveElapsedLabel: View {
     var vm: TrainViewModel
-    var tick: Int
 
+    /// Only this label ticks (once a second). The whole workout screen no longer redraws with it.
     var body: some View {
-        let _ = tick
-        HStack(spacing: 5) {
-            if !vm.isSessionPaused {
-                Circle().fill(Pulse.positive).frame(width: 7, height: 7).modifier(PulseModifier())
+        TimelineView(.periodic(from: .now, by: 1)) { _ in
+            HStack(spacing: 5) {
+                if !vm.isSessionPaused {
+                    Circle().fill(Pulse.positive).frame(width: 7, height: 7).modifier(PulseModifier())
+                }
+                Text(vm.sessionDurationFormatted)
+                    .font(.pulse(size: 16, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(vm.isSessionPaused ? Pulse.textSecondary : Pulse.textPrimary)
             }
-            Text(vm.sessionDurationFormatted)
-                .font(.pulse(size: 16, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .foregroundColor(vm.isSessionPaused ? Pulse.textSecondary : Pulse.textPrimary)
         }
     }
 }

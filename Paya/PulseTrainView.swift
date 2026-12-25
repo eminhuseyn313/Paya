@@ -45,7 +45,6 @@ struct PulseTrainView: View {
     @State private var showDaysManager = false
     @State private var showProgramPicker = false
     @State private var showProgramImport = false   // Noop D18
-    @State private var sessionDurationTicker: Int = 0
     @State private var showTrainingCoach = false
     @State private var coachProfile: PersonProfile? = nil
     @State private var showAddExerciseForToday = false
@@ -83,7 +82,6 @@ struct PulseTrainView: View {
     private var exerciseCap: Int { isLight ? Self.lightCap : Self.fullCap }
     @State private var dockHeight: CGFloat = 0
 
-    let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     // MARK: - Live helpers
 
@@ -299,7 +297,7 @@ struct PulseTrainView: View {
                             .clipShape(Circle())
                     }
                     .accessibilityLabel(vm.isSessionPaused ? "Resume" : "Pause")
-                    LiveElapsedLabel(vm: vm, tick: sessionDurationTicker)
+                    LiveElapsedLabel(vm: vm)
                 }
             }
             if !allVisibleDone(vm, visibleExercises(vm)) {
@@ -697,7 +695,6 @@ struct PulseTrainView: View {
             Task { await vm?.loadRecoveryContext(context: modelContext, appState: appState) }
             withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true }
         }
-        .onReceive(timer) { _ in sessionDurationTicker += 1 }
         .onChange(of: vm?.isSessionActive) { _, active in
                 hiddenExerciseIds = []
                 if active != true { sessionExcluded = [] }

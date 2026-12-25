@@ -623,7 +623,7 @@ struct ExerciseBigCard: View {
     /// `.default` run-loop mode: it pauses while the list scrolls, so the photos don't redraw mid-scroll.
     static let ticker = Timer.publish(every: 1.2, on: .main, in: .default).autoconnect()
     /// Size the card photos are decoded at (also used by the library's prefetch).
-    static let photoSize = CGSize(width: 800, height: 500)
+    static let photoSize = CGSize(width: 420, height: 252)
 
     /// The exercise database has two photos per move (start and end position).
     /// Fading between them every ~1 s shows the movement. They are photos, not a real GIF.

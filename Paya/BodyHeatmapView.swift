@@ -96,12 +96,13 @@ struct AnimatedBodyFigure: View {
     /// `.own` = the person's own picture when they have one (glow strength breathes instead of opacity).
     var art: BodyArt = .standard
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         if reduceMotion || regionColors.isEmpty {
             BodyFigureView(isFront: isFront, regionColors: regionColors, fillOpacity: 0.55, height: height, art: art)
         } else {
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+            TimelineView(.animation(minimumInterval: 1.0 / 8.0, paused: scenePhase != .active)) { timeline in
                 let t = timeline.date.timeIntervalSinceReferenceDate
                 let glow = 0.48 + 0.22 * sin(t * 2.6)
                 // Own picture ignores fillOpacity: the same breath goes into each muscle's glow level.

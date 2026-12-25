@@ -19,6 +19,7 @@ struct HomeBodyHero: View {
     /// Front/back 3D turn angle (own render).
     @State private var turn: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     enum Mode: String, CaseIterable { case week = "Last 7 days", recovery = "Recovery", today = "Today"
         var title: String { Tr.t(rawValue) } }
@@ -355,7 +356,7 @@ struct HomeBodyHero: View {
                     if ownArt { depthLight }
                     ZStack {
                         // A · Canlı bədən: recovering muscles pulse slowly (paused with Reduce Motion).
-                        TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: pulsing.isEmpty || reduceMotion)) { tl in
+                        TimelineView(.animation(minimumInterval: 1.0 / 8.0, paused: pulsing.isEmpty || reduceMotion || scenePhase != .active)) { tl in
                             let wave = 0.72 + 0.28 * (0.5 + 0.5 * sin(tl.date.timeIntervalSinceReferenceDate * 2.4))
                             BodyFigure(isFront: front, regionColors: colors, fillOpacity: 0.85, height: figureH,
                                        onTapRegion: { r in picked = r; Haptics.select() }, art: .own, weakRegions: weak,

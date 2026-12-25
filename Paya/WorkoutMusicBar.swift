@@ -6,7 +6,7 @@ import MediaPlayer
 /// (play / pause, next, what's playing). It controls Apple Music only; other apps keep their own controls.
 /// Asks for Apple Music access the first time you tap it, and hides itself if you say no.
 struct WorkoutMusicBar: View {
-    @State private var status = MPMediaLibrary.authorizationStatus()
+    @State private var status: MPMediaLibrary.AuthorizationStatus = .notDetermined
     @State private var title: String?
     @State private var artist: String?
     @State private var art: UIImage?
@@ -53,8 +53,11 @@ struct WorkoutMusicBar: View {
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
             .background(RoundedRectangle(cornerRadius: 18).fill(Pulse.surfaceFallback))
-            .onAppear {
-                guard status == .authorized else { return }
+            .task {
+                // Reading the permission can also wait on the Music service: do it off the main thread.
+                let s = await Task.detached { MPMediaLibrary.authorizationStatus() }.value
+                status = s
+                guard s == .authorized else { return }
                 Self.queue.async { Self.sys.beginGeneratingPlaybackNotifications() }
                 refresh()
             }
@@ -83,8 +86,8 @@ struct WorkoutMusicBar: View {
 
     private func refresh(after delay: Double = 0) {
         guard status == .authorized else { return }
-        let p = Self.sys
         Self.queue.asyncAfter(deadline: .now() + delay) {
+            let p = Self.sys   // the first touch of the player is the slow one: keep it off the main thread
             let item = p.nowPlayingItem
             let t = item?.title, a = item?.artist
             let image = item?.artwork?.image(at: CGSize(width: 88, height: 88))

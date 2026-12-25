@@ -11,7 +11,9 @@ extension View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 ZStack {
+                    // The soft shadow sits on the plain card shape only (not on the text inside it): much cheaper to draw.
                     RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Pulse.surfaceFallback)
+                        .shadow(color: tint.opacity(0.10), radius: 16, x: 0, y: 8)
                     RoundedRectangle(cornerRadius: radius, style: .continuous)
                         .fill(LinearGradient(colors: [tint.opacity(0.16), tint.opacity(0.03)],
                                              startPoint: .topLeading, endPoint: .bottomTrailing))
@@ -22,7 +24,6 @@ extension View {
                     .stroke(LinearGradient(colors: [tint.opacity(0.35), Pulse.ink.opacity(0.04)],
                                            startPoint: .top, endPoint: .bottom), lineWidth: 1)
             )
-            .shadow(color: tint.opacity(0.10), radius: 16, x: 0, y: 8)
     }
 }
 

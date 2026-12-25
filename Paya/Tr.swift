@@ -56,8 +56,18 @@ nonisolated enum Tr {
         return out
     }
 
+    /// Finished strings per (language, key). Tr.t runs hundreds of times per screen; the regex work
+    /// and bundle lookup only need to happen once per string.
+    private nonisolated(unsafe) static let cache: NSCache<NSString, NSString> = {
+        let c = NSCache<NSString, NSString>(); c.countLimit = 6000; return c
+    }()
+
     static func t(_ key: String) -> String {
+        let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+        let ck = "\(lang)|\(key)" as NSString
+        if let hit = cache.object(forKey: ck) { return hit as String }
         let out = plainWords(stripCitations(bundle.localizedString(forKey: key, value: key, table: nil)))
+        cache.setObject(out as NSString, forKey: ck)
         #if DEBUG
         noteMissing(key, result: out)
         checkJargon(out)
