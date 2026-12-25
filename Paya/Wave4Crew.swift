@@ -273,7 +273,6 @@ struct WeeklyDuelCard: View {
     var body: some View {
         if crew.crew != nil, let me = crew.me, let rival = opponent(me) {
             let mine = pct(me, weekKeys), theirs = pct(rival, weekKeys)
-            let total = max(1, mine + theirs)
             let today = GymWeek.calendar.startOfDay(for: .now)
             let end = GymWeek.calendar.date(byAdding: .day, value: 7, to: GymWeek.start()) ?? today
             let left = max(0, GymWeek.calendar.dateComponents([.day], from: today, to: end).day ?? 0)
@@ -307,15 +306,11 @@ struct WeeklyDuelCard: View {
                     Spacer()
                     side(rival, theirs)
                 }
-                GeometryReader { g in
-                    HStack(spacing: 0) {
-                        Rectangle().fill(Pulse.energy).frame(width: g.size.width * CGFloat(mine) / CGFloat(total))
-                        Rectangle().fill(Color(hex: rival.colorHex))
-                    }
-                    .clipShape(Capsule())
-                    .animation(.easeOut(duration: 0.3), value: mine)
+                // Emin Dec 25 pick B: each person's own bar against their own weekly goal (was a tug bar that read 60/40 for 100% vs 67%).
+                VStack(spacing: 8) {
+                    goalBar(mine, color: Pulse.energy)
+                    goalBar(theirs, color: Color(hex: rival.colorHex))
                 }
-                .frame(height: 14)
                 .accessibilityHidden(true)
                 Text(W3.t("% of your own goal, so strength doesn't matter"))
                     .font(.pulse(size: 13))
@@ -329,6 +324,17 @@ struct WeeklyDuelCard: View {
             .pulseSurface(radius: 24, padding: 16)
             .accessibilityElement(children: .combine)
         }
+    }
+
+    private func goalBar(_ value: Int, color: Color) -> some View {
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Pulse.ink.opacity(0.12))
+                Capsule().fill(color).frame(width: max(value > 0 ? 14 : 0, g.size.width * CGFloat(min(100, value)) / 100))
+            }
+        }
+        .frame(height: 12)
+        .animation(.easeOut(duration: 0.3), value: value)
     }
 
     private func side(_ p: CrewPerson, _ value: Int) -> some View {

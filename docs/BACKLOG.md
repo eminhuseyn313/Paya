@@ -1064,3 +1064,4 @@ Screenshot is from an older build (before BF2, Dec 24 evening): photo spilling o
 - GD4 "Kecən həftə" — the app text is "Keçən həftə"; at that scroll spot the tab bar hid the bottom of "ç". No change.
 - GD5 Duel bar 60/40 vs 100% / 67% — mocks A (keep the tug, add a middle line) / B (each person's own goal bar). Waiting on Emin's pick: claude.ai/artifact/2CUwMW3nCEdc6BeFBBpAu6
 - Sweep: every Gym Duo text goes through translations (all have Azerbaijani); no other English found in Crew screens.
+- GD5 Emin picked B (Dec 25): duel card shows two bars, each against that person's own weekly goal (100% full, 67% two-thirds); tug bar replaced. CODED, not compiled. Mock page fixed to fit one phone screen (B was below the visible area on his iPhone); future mocks: compact options, no fixed button covering them.
