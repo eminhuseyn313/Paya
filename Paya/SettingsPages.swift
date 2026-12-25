@@ -1102,11 +1102,13 @@ struct DataSettingsPage: View {
                     SToggleTile(title: Tr.t("Allow External AI"), sub: Tr.t("Claude / Gemini. On-device AI works without this."),
                                 isOn: Bindable(appState).hasConsentedToExternalAI)
                     SCard { APIKeyRow(showAPIKeyField: $showAPIKeyField, apiKeyInput: $apiKeyInput) }
+                    if GeminiSwitch.enabled {   // Emin Dec 25: Gemini off for now (cost)
                     SCard {
                         APIKeyRow(title: "Gemini API Key", placeholder: "AIza...", maskPrefix: "", iconColor: Color(hex: "8B5CF6"),
                                   currentValue: { appState.geminiAPIKey }, save: { appState.geminiAPIKey = $0 },
                                   getKeyURL: URL(string: "https://aistudio.google.com/apikey"),
                                   showAPIKeyField: $showGeminiField, apiKeyInput: $geminiInput)
+                    }
                     }
                     SCard {
                         APIKeyRow(title: "USDA Food Database Key", placeholder: "DEMO_KEY or your own", maskPrefix: "", iconColor: Color(hex: "059669"),

@@ -1003,7 +1003,7 @@ struct QuickAddView: View {
     }
 
     private func openAIPhoto() {
-        if appState.geminiAPIKey.isEmpty == false, GeminiFoodService.dailyLimitReached {
+        if GeminiSwitch.enabled, appState.geminiAPIKey.isEmpty == false, GeminiFoodService.dailyLimitReached {
             notice = GeminiFoodService.ServiceError.dailyLimit.localizedDescription
             return
         }
@@ -1011,7 +1011,7 @@ struct QuickAddView: View {
     }
 
     private func openAIDescribe() {
-        if GeminiFoodService.dailyLimitReached {
+        if GeminiSwitch.enabled, GeminiFoodService.dailyLimitReached {
             notice = GeminiFoodService.ServiceError.dailyLimit.localizedDescription
             return
         }

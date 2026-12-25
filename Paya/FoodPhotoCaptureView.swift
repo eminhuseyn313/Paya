@@ -63,22 +63,18 @@ struct FoodPhotoEstimateView: View {
     @State private var errorText: String? = nil
     @State private var portionCount: Double = 1.0
     @State private var photoComment: String = ""
+    // On-device path (GeminiSwitch off): Vision's food guesses → Quick Add.
+    @State private var guesses: [OnDeviceFoodPhoto.Guess] = []
+    @State private var picked: Set<String> = []
+    @State private var scanned = false
+    @State private var showQuickAdd = false
+    private var useGemini: Bool { GeminiSwitch.enabled && !appState.geminiAPIKey.isEmpty }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
-                if appState.geminiAPIKey.isEmpty {
-                    VStack(spacing: 10) {
-                        Image(systemName: "key.slash")
-                            .font(.pulse(size: 32))
-                            .foregroundColor(Pulse.textTertiary)
-                        Text("Add a free Gemini API key in Settings to use this.")
-                            .font(.pulse(.bodySm))
-                            .foregroundColor(Pulse.textTertiary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, 40)
-                    .padding(.horizontal, 24)
+                if !useGemini, let capturedImage {
+                    onDeviceResult(capturedImage)
                 } else if let capturedImage {
                     Image(uiImage: capturedImage)
                         .resizable()
@@ -183,6 +179,9 @@ struct FoodPhotoEstimateView: View {
                 )
                 .ignoresSafeArea()
             }
+            .sheet(isPresented: $showQuickAdd, onDismiss: { dismiss() }) {
+                QuickAddView(vm: vm, initialText: quickAddText)
+            }
         }
     }
 
@@ -280,7 +279,73 @@ struct FoodPhotoEstimateView: View {
         .padding(.horizontal, 16)
     }
 
+    /// Emin Dec 25: no key, no server. The phone names the foods it sees; the person ticks what's right
+    /// and Quick Add finds the calories (food catalogue + Apple Intelligence) with the portion to adjust.
+    @ViewBuilder
+    private func onDeviceResult(_ image: UIImage) -> some View {
+        Image(uiImage: image)
+            .resizable().scaledToFit()
+            .frame(maxHeight: 260)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .padding(.horizontal, 16).padding(.top, 8)
+        if !scanned {
+            SwiftUI.ProgressView(NCopy.t("Looking at the photo…", "Şəklə baxıram…")).padding(.top, 12)
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(verbatim: guesses.isEmpty
+                     ? NCopy.t("No food recognised. Type what's on the plate.", "Yemək tanınmadı. Boşqabda nə olduğunu yaz.")
+                     : NCopy.t("Tick what's on the plate", "Boşqabda olanları seç"))
+                    .font(.pulse(size: 15, weight: .semibold))
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(guesses, id: \.self) { g in
+                            let on = picked.contains(g.label)
+                            Button {
+                                if on { picked.remove(g.label) } else { picked.insert(g.label) }
+                                Haptics.light()
+                            } label: {
+                                Text(verbatim: Tr.t(g.label.capitalized))
+                                    .font(.pulse(size: 14, weight: .semibold))
+                                    .foregroundColor(on ? Pulse.onFill : Pulse.textPrimary)
+                                    .padding(.horizontal, 14).frame(minHeight: 44)
+                                    .background(on ? Pulse.positive : Pulse.surfaceElevatedFallback, in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                TextField(NCopy.t("Add or fix (e.g. 2 eggs, a slice of bread)", "Əlavə et və ya düzəlt (məs. 2 yumurta, 1 dilim çörək)"), text: $photoComment)
+                    .font(.pulse(.bodySm))
+                    .textFieldStyle(.roundedBorder)
+                Button { showQuickAdd = true } label: {
+                    Text(verbatim: NCopy.t("Count calories", "Kalorini hesabla"))
+                        .font(.pulse(size: 16, weight: .semibold))
+                        .foregroundColor(Pulse.onFill)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .background(Pulse.positive, in: RoundedRectangle(cornerRadius: 14))
+                }
+                Text(verbatim: NCopy.t("Recognised on this iPhone. Nothing is sent.", "Bu iPhone-da tanınır. Heç nə göndərilmir."))
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
+            }
+            .padding(.horizontal, 16)
+        }
+    }
+
+    private var quickAddText: String {
+        let chosen = guesses.map(\.label).filter { picked.contains($0) }
+        return (chosen + [photoComment.trimmingCharacters(in: .whitespaces)]).filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
+    private func scanOnDevice(_ image: UIImage) async {
+        scanned = false
+        let g = await OnDeviceFoodPhoto.guesses(for: image)
+        guesses = g
+        picked = Set(g.prefix(2).map(\.label))   // the two most likely start ticked
+        scanned = true
+    }
+
     private func runEstimate(on image: UIImage) async {
+        guard useGemini else { await scanOnDevice(image); return }
         guard let jpegData = image.jpegData(compressionQuality: 0.7) else {
             errorText = Tr.t("Couldn't process that photo — try again.")
             return

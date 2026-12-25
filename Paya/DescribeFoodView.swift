@@ -78,6 +78,7 @@ struct DescribeFoodView: View {
     @State private var isTranscribing = false
     @State private var micPulse = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var useGemini: Bool { GeminiSwitch.enabled && !appState.geminiAPIKey.isEmpty }
 
     var body: some View {
         NavigationStack {
@@ -90,7 +91,7 @@ struct DescribeFoodView: View {
                             Text("What did you eat?")
                                 .font(.pulse(size: 15, weight: .semibold))
                             Spacer()
-                            if !appState.geminiAPIKey.isEmpty {
+                            if useGemini {
                             Button {
                                 if recorder.isRecording {
                                     micPulse = false
@@ -137,7 +138,7 @@ struct DescribeFoodView: View {
                                     .stroke(recorder.isRecording ? Pulse.ai : .clear, lineWidth: 2)
                             )
                             .focused($isFocused)
-                        Text(verbatim: appState.geminiAPIKey.isEmpty
+                        Text(verbatim: !useGemini
                              ? NCopy.t("Type what you ate. Paya works it out on this iPhone.", "Nə yediyini yaz. Paya bunu bu iPhone-da hesablayır.")
                              : Tr.t("Tap Speak and talk in any language, or type directly."))
                             .font(.pulse(.caption))
@@ -280,7 +281,7 @@ struct DescribeFoodView: View {
 
     private func runEstimate() async {
         // No key: the on-device Quick Add reads the same sentence (catalogue + Apple Intelligence).
-        guard !appState.geminiAPIKey.isEmpty else { showQuickFallback = true; return }
+        guard useGemini else { showQuickFallback = true; return }
         isLoading = true
         errorText = nil
         estimate = nil
