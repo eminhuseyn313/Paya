@@ -1011,7 +1011,7 @@ struct LanguageSettingsPage: View {
     @AppStorage("hapticsEnabled") private var hapticsEnabled = true
     @AppStorage("paya_language") private var language = "system"
 
-    private let options: [(String, String)] = [("system", "System default"), ("en", "English"), ("az", "Azərbaycanca"), ("tr", "Türkçe"), ("ru", "Русский")]
+    private let options: [(String, String)] = [("system", "System default"), ("en", "English"), ("az", "Azərbaycanca")]   // Emin Dec 25: Turkish and Russian removed
 
     var body: some View {
         SPage {

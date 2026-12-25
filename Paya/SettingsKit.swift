@@ -477,6 +477,8 @@ enum SFormat {
     }
     static var appLanguageCode: String {
         let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
-        return lang == "system" ? (Locale.preferredLanguages.first ?? "en") : lang
+        if lang == "az" || lang == "en" { return lang }
+        // Only Azerbaijani and English (Emin Dec 25); any other phone language reads as English.
+        return (Locale.preferredLanguages.first ?? "en").hasPrefix("az") ? "az" : "en"
     }
 }

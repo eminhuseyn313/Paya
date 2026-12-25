@@ -17,13 +17,20 @@ struct PayaApp: App {
         UNUserNotificationCenter.current().delegate = PayaNotificationDelegate.shared
         // Backlog U6: region entry for the gym can wake the app while closed; the delegate must exist.
         GymArrival.shared.wake()
+        // Emin Dec 25: Turkish and Russian removed. Anyone who had picked them goes back to the phone's language
+        // (Azerbaijani if the phone is Azerbaijani, otherwise English).
+        let d = UserDefaults.standard
+        if let l = d.string(forKey: "paya_language"), l == "tr" || l == "ru" {
+            d.set("system", forKey: "paya_language")
+            d.removeObject(forKey: "AppleLanguages")
+        }
     }
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environment(appState)
-                .environment(\.locale, language == "system" ? Locale.autoupdatingCurrent : Locale(identifier: language))
+                .environment(\.locale, (language == "en" || language == "az") ? Locale(identifier: language) : Locale.autoupdatingCurrent)
                 // simultaneousGesture (not onTapGesture): a window-level tap
                 // recognizer competed with UIKit-backed controls such as the
                 // Sign in with Apple button and intermittently swallowed taps.
