@@ -9,9 +9,9 @@ struct MealDuplicateCard: View {
 
     private static let ackKey = "meal_duplicate_ack_v1"
 
-    private var acknowledged: Set<String> {
-        Set(UserDefaults.standard.stringArray(forKey: Self.ackKey) ?? [])
-    }
+    // Kept in @State so tapping "Both are right" redraws the card at once (it used to read only
+    // UserDefaults, which SwiftUI cannot watch, so the card stayed on screen).
+    @State private var acknowledged: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "meal_duplicate_ack_v1") ?? [])
 
     /// (first, repeat) of the first suspicious pair that was not acknowledged.
     private var pair: (MealLog, MealLog)? {
@@ -64,10 +64,9 @@ struct MealDuplicateCard: View {
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
                     Button {
-                        var ack = acknowledged
-                        ack.insert(b.id.uuidString)
-                        UserDefaults.standard.set(Array(ack), forKey: Self.ackKey)
-                        vm.mealVersion += 1
+                        Haptics.light()
+                        acknowledged.insert(b.id.uuidString)
+                        UserDefaults.standard.set(Array(acknowledged), forKey: Self.ackKey)
                     } label: {
                         Text(verbatim: Tr.t("Both are right"))
                             .font(.pulse(size: 15, weight: .semibold))
