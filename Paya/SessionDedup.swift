@@ -11,6 +11,18 @@ import SwiftData
 /// or the same Apple workout id): keep the copy with the most completed sets and delete
 /// the rest. Runs on every launch; it is cheap and does nothing when there are no copies.
 enum SessionDedup {
+    /// Dec 25 (8 copies removed on Emin's phone): copies removed here are remembered, so a cloud
+    /// restore never brings the same copy back on the next launch.
+    private static let removedKey = "sessionDedup_removedIds"
+    nonisolated static var removedIds: Set<UUID> {
+        Set((UserDefaults.standard.stringArray(forKey: removedKey) ?? []).compactMap(UUID.init(uuidString:)))
+    }
+    nonisolated private static func rememberRemoved(_ id: UUID) {
+        var list = UserDefaults.standard.stringArray(forKey: removedKey) ?? []
+        list.append(id.uuidString)
+        UserDefaults.standard.set(Array(list.suffix(500)), forKey: removedKey)
+    }
+
     @discardableResult
     @MainActor
     static func run(context: ModelContext) -> Int {
@@ -48,6 +60,7 @@ enum SessionDedup {
             let keep = group.max { score($0) < score($1) } ?? a
             for s in group where s.id != keep.id {
                 gone.insert(s.id)
+                rememberRemoved(s.id)
                 context.delete(s)
                 removed += 1
             }

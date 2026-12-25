@@ -603,6 +603,27 @@ struct DoseItemCardView: View {
                     if w == .customTimes && meta.times.isEmpty { meta.times = before }
                 }
             }
+            // Emin Dec 25: pick the days of the week (none ticked = every day).
+            Text(NCopy.t("Days", "Günlər")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).padding(.top, 4)
+            HStack(spacing: 6) {
+                ForEach(1...7, id: \.self) { d in
+                    let on = meta.weekdays.isEmpty || meta.weekdays.contains(d)
+                    Button {
+                        var set = Set(meta.weekdays.isEmpty ? Array(1...7) : meta.weekdays)
+                        if set.contains(d) { if set.count > 1 { set.remove(d) } } else { set.insert(d) }
+                        meta.weekdays = set.count == 7 ? [] : set.sorted()
+                        Haptics.light()
+                    } label: {
+                        Text(verbatim: Self.dayLetter(d))
+                            .font(.pulse(size: 14, weight: .semibold))
+                            .foregroundColor(on ? Pulse.onFill : Pulse.textSecondary)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(on ? Pulse.energy : Pulse.surfaceElevated, in: RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
             if meta.when.isWorkout {
                 // Rest days have no workout: the dose shows at this morning time with a reminder (5B).
                 HStack {
@@ -639,6 +660,12 @@ struct DoseItemCardView: View {
             }
         }
         .pulseSurface()
+    }
+
+    /// B Ç Ç C C Ş B (az) or M T W T F S S (en), Monday first.
+    static func dayLetter(_ d: Int) -> String {
+        let az = ["B.e", "Ç.a", "Ç", "C.a", "C", "Ş", "B"], en = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+        return NCopy.t(en[d - 1], az[d - 1])
     }
 
     private var proteinCard: some View {

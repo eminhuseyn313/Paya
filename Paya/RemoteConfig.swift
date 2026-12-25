@@ -32,7 +32,7 @@ enum RemoteConfig {
         UserDefaults.standard.set(Date(), forKey: fetchedKey)
     }
 
-    static var language: String { UserDefaults.standard.string(forKey: "paya_language") ?? "en" }
+    static var language: String { SFormat.appLanguageCode }   // Dec 25: "system" read as the real language
 
     static func localized(_ map: [String: String]) -> String? { map[language] ?? map["en"] }
 

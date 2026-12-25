@@ -1072,3 +1072,14 @@ Screenshot is from an older build (before BF2, Dec 24 evening): photo spilling o
 - B3 Turkish/Russian leftovers in language code — FIXED (only az/en).
 - GD1–GD5 Gym Duo screen — see section GD.
 - B4 Slow builds since Dec 24 — FIXED in settings: Cmd+R back on Debug (Release recompiled the whole app every time), Debug unoptimised again (Dec 25 04:30: -O stalled at 240/263, most likely the 4,448-line exercise list in SupplementalExercises.swift; TestFlight builds stay optimised), slow-code warnings on (200 ms), build steps no longer say Shift+Cmd+K every time. Unverified until his next build.
+- B5 Build stall (Emin's log Dec 25): Məşq tab body took 15 s to type-check — split into trainScrollContent + trainToolbar. CODED.
+- B6 Muscle lines off the body (Home, Hərəkət kitabxanası, any picture) — every shape now as wide as the limb/torso measured from the person's own cut-out, and nothing is drawn outside the person. Generic, not tuned to one picture. CODED, check on Emin's and Şöşü's pictures.
+- B7 Məşq yaşın: "4 ay" marker vs "3 ay" and "Başlanğıc"/"3 ay" overlap — milestones evenly spaced, face crop. CODED.
+- B8 Supplements: weekday picker added (time was already there under "Nə vaxt"); reminders and today's list follow the days. CODED.
+- B9 Library: search/filters/muscle tiles hide while scrolling down; scroll freeze cause (a new timer per card per redraw) fixed; 539 vs 697 = the gold seal shows recommended only. CODED.
+- B10 Wording: Alovlanma günü → Kəskinləşmə günü, REM yuxusu → yuxu görmə mərhələsi, Yorğunluq zamanla → Yorğunluq necə dəyişir, Məşq tab sentences to "sən", missing English for Azerbaijani food names and 2 lines. CODED. Full copywriter pass over all texts: OPEN.
+- B11 Logs: removed duplicate workouts can no longer come back from the cloud; config download already falls back on failure (TLS reset is the network); "system" language read correctly. CODED. "Publishing changes from background threads": source not found yet, OPEN.
+- B12 Gym Duo: Şöşü shows a letter — her phone needs the new build, "Mənim şəklim" on, and the database step. HIS STEP.
+- B13 AI: every coach card already uses Apple Intelligence on the phone; only recipe/menu link import uses the server. Apple's model doesn't write Azerbaijani, so in Azerbaijani the built-in notes show. NO CHANGE.
+- B14 Məşq → Proqram screen: mock A/B, waiting on pick: claude.ai/artifact/B8A4FrQWPXGLv8dFao9Dqm
+- B15 Exercises without a picture: 255 of the 297 extra moves have none (42 drawings). Needs Emin's pick of a source. OPEN.

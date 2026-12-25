@@ -37,7 +37,7 @@ final class BodyFit {
     private var running = false
 
     private static var pid: String { ActiveProfile.id?.uuidString ?? "none" }
-    private static func key(front: Bool) -> String { "bodyfit_v1_\(pid)_\(front ? "front" : "back")" }
+    private static func key(front: Bool) -> String { "bodyfit_v2_\(pid)_\(front ? "front" : "back")" }
 
     func joints(front: Bool) -> Joints? {
         _ = version
@@ -151,6 +151,128 @@ final class BodyFit {
             let (l, r) = p.x <= q.x ? (p, q) : (q, p)   // image-left first, whichever way the person faces
             out["l" + k] = l; out["r" + k] = r
         }
+        if !out.isEmpty, let mask = AlphaMask(cg) { measureWidths(&out, mask) }
         return out.isEmpty ? nil : out
+    }
+
+    // MARK: Widths (Dec 25: muscles fit thin and heavy bodies alike)
+
+    /// Stores how wide each limb and the torso really are in this picture (from the cut-out's
+    /// transparent background), as "w…" keys with the width in x. Used to make shapes as wide as the arm,
+    /// leg or torso under them, so they never stick out on a slim arm or fall short on a heavy one.
+    nonisolated private static func measureWidths(_ j: inout Joints, _ m: AlphaMask) {
+        let limbs: [(String, String, String)] = [("wUA", "S", "E"), ("wFA", "E", "W"), ("wTH", "H", "K"), ("wCA", "K", "A")]
+        for side in ["l", "r"] {
+            for (key, a, b) in limbs {
+                guard let p = j[side + a], let q = j[side + b] else { continue }
+                let len = hypot(q.x - p.x, q.y - p.y)
+                guard len > 10 else { continue }
+                let mid = CGPoint(x: (p.x + q.x) / 2, y: (p.y + q.y) / 2)
+                let n = CGPoint(x: -(q.y - p.y) / len, y: (q.x - p.x) / len)
+                let w = m.run(from: mid, dir: n, limit: len)
+                if w > len * 0.12, w < len * 0.9 { j[side + key] = CGPoint(x: w, y: 0) }
+            }
+        }
+        if let ls = j["lS"], let rs = j["rS"], let lh = j["lH"], let rh = j["rH"] {
+            let shoulders = rs.x - ls.x
+            for (key, f) in [("wCH", 0.25), ("wWA", 0.75)] {
+                let y = ls.y + (lh.y - ls.y) * f
+                let cx = (ls.x + rs.x) / 2 + ((lh.x + rh.x) / 2 - (ls.x + rs.x) / 2) * f
+                let w = m.run(from: CGPoint(x: cx, y: y), dir: CGPoint(x: 1, y: 0), limit: shoulders * 1.6)
+                // Arms resting on the sides can merge with the torso: never wider than 1.15 x the shoulders.
+                if w > shoulders * 0.5 { j[key] = CGPoint(x: min(w, shoulders * 1.15), y: 0) }
+            }
+        }
+    }
+
+    /// Width a shape should have across its limb, or nil when the picture gave no width.
+    func limbWidth(region: BodyRegion, side: String, front: Bool) -> CGFloat? {
+        guard let j = joints(front: front) else { return nil }
+        let key: String
+        switch region {
+        case .frontDelts, .rearDelts, .biceps, .triceps: key = "wUA"
+        case .forearms: key = "wFA"
+        case .quads, .hamstrings: key = "wTH"
+        case .calves: key = "wCA"
+        default: return nil
+        }
+        return j[side + key]?.x
+    }
+
+    /// Torso width near the chest (top) or waist, and the torso's centre line x at that height.
+    func torso(front: Bool, chest: Bool) -> (width: CGFloat, centerX: CGFloat)? {
+        guard let j = joints(front: front), let w = j[chest ? "wCH" : "wWA"]?.x,
+              let ls = j["lS"], let rs = j["rS"] else { return nil }
+        return (w, (ls.x + rs.x) / 2)
+    }
+
+    /// Scales `path` across the line p→q (around its own centre) so its width there becomes `target`.
+    nonisolated static func widthFit(_ path: Path, axisFrom p: CGPoint, to q: CGPoint, target: CGFloat) -> CGAffineTransform {
+        let a = atan2(q.y - p.y, q.x - p.x)
+        let b = path.cgPath.boundingBoxOfPath
+        let c = CGPoint(x: b.midX, y: b.midY)
+        let toAxis = CGAffineTransform(translationX: -c.x, y: -c.y).concatenating(CGAffineTransform(rotationAngle: -a))
+        let across = path.applying(toAxis).cgPath.boundingBoxOfPath.height
+        guard across > 1 else { return .identity }
+        let k = min(1.7, max(0.55, target / across))
+        return toAxis
+            .concatenating(CGAffineTransform(scaleX: 1, y: k))
+            .concatenating(CGAffineTransform(rotationAngle: a))
+            .concatenating(CGAffineTransform(translationX: c.x, y: c.y))
+    }
+
+    /// Joint pair a region's shape runs along (person's joints), for `widthFit`.
+    func axis(region: BodyRegion, side: String, front: Bool) -> (CGPoint, CGPoint)? {
+        guard let j = joints(front: front) else { return nil }
+        let pair: (String, String)
+        switch region {
+        case .frontDelts, .rearDelts, .biceps, .triceps: pair = (side + "S", side + "E")
+        case .forearms: pair = (side + "E", side + "W")
+        case .quads, .hamstrings: pair = (side + "H", side + "K")
+        case .calves: pair = (side + "K", side + "A")
+        default: return nil
+        }
+        guard let p = j[pair.0], let q = j[pair.1] else { return nil }
+        return (p, q)
+    }
+}
+
+/// The cut-out picture's alpha, 1 byte a pixel, for measuring how wide the body is.
+nonisolated struct AlphaMask {
+    let w: Int, h: Int
+    private let px: [UInt8]
+
+    init?(_ cg: CGImage) {
+        let W = Int(BodyArt.ownSizeW), H = Int(BodyArt.ownSizeH)
+        var buf = [UInt8](repeating: 0, count: W * H)
+        let ok: Bool = buf.withUnsafeMutableBytes { raw in
+            guard let ctx = CGContext(data: raw.baseAddress, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W,
+                                      space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue) else { return false }
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: W, height: H))
+            return true
+        }
+        guard ok else { return nil }
+        // A picture with no transparency (background kept) can't be measured.
+        let opaque = buf.reduce(0) { $0 + ($1 > 127 ? 1 : 0) }
+        guard opaque < W * H * 9 / 10 else { return nil }
+        w = W; h = H; px = buf
+    }
+
+    /// y down, like the joints (a bitmap context keeps its top row first in memory).
+    func solid(_ x: CGFloat, _ y: CGFloat) -> Bool {
+        let xi = Int(x.rounded()), yi = Int(y.rounded())
+        guard xi >= 0, yi >= 0, xi < w, yi < h else { return false }
+        return px[yi * w + xi] > 127
+    }
+
+    /// Length of the solid run through `from` along ±dir (pixels), up to `limit` each way.
+    func run(from p: CGPoint, dir d: CGPoint, limit: CGFloat) -> CGFloat {
+        guard solid(p.x, p.y) else { return 0 }
+        func reach(_ s: CGFloat) -> CGFloat {
+            var t: CGFloat = 0
+            while t < limit, solid(p.x + d.x * (t + 1) * s, p.y + d.y * (t + 1) * s) { t += 1 }
+            return t
+        }
+        return reach(1) + reach(-1) + 1
     }
 }

@@ -15,6 +15,7 @@ struct ExerciseLibraryView: View {
     @State private var byBody = false
     @AppStorage("paya_library_big_cards") private var bigCards = true
     @State private var muscleCounts: [String: Int] = [:]
+    @State private var headerHidden = false   // Dec 25: filters slide away while scrolling down
 
     func recomputeResults() {
         recomputeTask?.cancel()
@@ -45,6 +46,9 @@ struct ExerciseLibraryView: View {
                 if byBody {
                     BodyExerciseBrowser(db: db) { ex in selectedExercise = ex }
                 } else {
+                // Dec 25 (Emin): search, filters and muscle tiles slide away while scrolling down
+                // and come back on the first scroll up.
+                if !headerHidden {
                 // Search
                 LibrarySearchBar(text: $filter.query)
                     .padding(.horizontal, 16)
@@ -58,6 +62,7 @@ struct ExerciseLibraryView: View {
                 // Swipe left / right to pick the muscle, then browse its exercises below.
                 MuscleSwipeBar(muscles: db.allMuscles, selected: $filter.muscle, counts: muscleCounts)
                     .fixedSize(horizontal: false, vertical: true)
+                }
 
                 // Header
                 HStack {
@@ -149,6 +154,14 @@ struct ExerciseLibraryView: View {
                                             }
                                             .padding(.horizontal, 16)
                                             .padding(.bottom, 20)
+                                        }
+                                        .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y } action: { old, new in
+                                            let hide: Bool
+                                            if new < 40 { hide = false }
+                                            else if new > old + 6 { hide = true }
+                                            else if new < old - 6 { hide = false }
+                                            else { return }
+                                            if hide != headerHidden { withAnimation(.easeOut(duration: 0.2)) { headerHidden = hide } }
                                         }
                 }
                 }
@@ -566,7 +579,10 @@ struct ExerciseBigCard: View {
     let exercise: Exercise
     var onTap: () -> Void
     @State private var frame = 0
-    private let ticker = Timer.publish(every: 0.9, on: .main, in: .common).autoconnect()
+    @State private var onScreen = false
+    /// One shared timer for every card (was a new timer per card on every redraw, which froze scrolling).
+    /// `.default` run-loop mode: it pauses while the list scrolls, so the photos don't redraw mid-scroll.
+    static let ticker = Timer.publish(every: 1.2, on: .main, in: .default).autoconnect()
 
     /// The exercise database has two photos per move (start and end position).
     /// Fading between them every ~1 s shows the movement. They are photos, not a real GIF.
@@ -643,7 +659,9 @@ struct ExerciseBigCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onReceive(ticker) { _ in if urls.count > 1 { frame += 1 } }
+        .onAppear { onScreen = true }
+        .onDisappear { onScreen = false }
+        .onReceive(Self.ticker) { _ in if onScreen, urls.count > 1 { frame += 1 } }
     }
 }
 

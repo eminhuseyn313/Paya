@@ -82,6 +82,7 @@ enum CloudRestore {
         // Training
         let sessions = await run("training_sessions", TrainingSession.self, \.id) { r in
             guard let sType = r.str("session_type") else { return nil }
+            if let v = r.uuid("id"), SessionDedup.removedIds.contains(v) { return nil }   // a copy removed on purpose
             let s = TrainingSession(sessionType: sType)
             if let v = r.uuid("id") { s.id = v }
             s.profileId = r.uuid("profile_id")

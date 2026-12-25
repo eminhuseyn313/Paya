@@ -328,6 +328,8 @@ struct BodyFigureView: View {
             }
         }
         .compositingGroup()
+        // Dec 25: nothing is ever drawn outside the person (the cut-out's transparent background is the mask).
+        .mask(Image(uiImage: picture).resizable().aspectRatio(contentMode: .fit))
     }
 
     private func level(_ r: BodyRegion) -> Double { min(1, max(0, regionLevels[r] ?? 1)) }
@@ -455,11 +457,36 @@ struct BodyFigureView: View {
         // Backlog Z1 A: fit each shape to this person's joints. The wizard's preview (ownImage) has no
         // joints yet, so it keeps the drawn shapes; the saved picture gets fitted.
         guard ownImage == nil, BodyFit.shared.joints(front: isFront) != nil else { return base }
-        return base.map { part in
+        let fit = BodyFit.shared
+        let moved: [OwnPart] = base.map { part in
             let b = part.path.cgPath.boundingBoxOfPath
-            let t = BodyFit.shared.transform(region: part.region, center: CGPoint(x: b.midX, y: b.midY), front: isFront)
+            let t = fit.transform(region: part.region, center: CGPoint(x: b.midX, y: b.midY), front: isFront)
             return part.applying(t)
         }
+        // Dec 25 (Emin: "fit my wife's picture, any heavier person too"): make each shape as wide as the
+        // limb under it, and the torso shapes as wide as this person's torso, measured from the picture.
+        let torsoRegions: Set<BodyRegion> = [.chest, .abs, .back, .lowerBack]
+        var out: [OwnPart] = moved.map { part in
+            let b = part.path.cgPath.boundingBoxOfPath
+            let side = b.midX < BodyArt.ownSize.width / 2 ? "l" : "r"
+            guard let target = fit.limbWidth(region: part.region, side: side, front: isFront),
+                  let ax = fit.axis(region: part.region, side: side, front: isFront) else { return part }
+            // Deltoids and biceps cover most of the upper arm; forearms and legs slightly less than full width.
+            let k: CGFloat = part.region == .forearms ? 0.82 : 0.88
+            return part.applying(BodyFit.widthFit(part.path, axisFrom: ax.0, to: ax.1, target: target * k))
+        }
+        let torso = out.filter { torsoRegions.contains($0.region) && !$0.soft }
+        if !torso.isEmpty, let chest = fit.torso(front: isFront, chest: true) {
+            let union = torso.reduce(CGRect.null) { $0.union($1.path.cgPath.boundingBoxOfPath) }
+            if union.width > 1 {
+                let k = min(1.5, max(0.7, chest.width * 0.9 / union.width))
+                let t = CGAffineTransform(translationX: -chest.centerX, y: 0)
+                    .concatenating(CGAffineTransform(scaleX: k, y: 1))
+                    .concatenating(CGAffineTransform(translationX: chest.centerX, y: 0))
+                out = out.map { torsoRegions.contains($0.region) ? $0.applying(t) : $0 }
+            }
+        }
+        return out
     }
 
     /// Same idea as `hitRegion`, on the own render. Small regions are checked first.

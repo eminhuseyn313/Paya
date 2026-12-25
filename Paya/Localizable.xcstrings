@@ -22310,7 +22310,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma günü"
+            "value" : "Kəskinləşmə günü"
           }
         }
       }
@@ -22322,7 +22322,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma günü aktivdir"
+            "value" : "Kəskinləşmə günü açıqdır"
           }
         }
       }
@@ -22333,7 +22333,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma günü aktivdir"
+            "value" : "Kəskinləşmə günü açıqdır"
           }
         }
       }
@@ -22345,7 +22345,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma günü aktivdir: bu günün təklif olunan çəkiləri 25% aşağıdır. Söndürsən, adi çəkilər bərpa olunur. Qeyd etdiyin setlər heç vaxt dəyişmir."
+            "value" : "Kəskinləşmə günü açıqdır: bu günün təklif olunan çəkiləri 25% aşağıdır. Söndürsən, adi çəkilər bərpa olunur. Qeyd etdiyin setlər heç vaxt dəyişmir."
           }
         }
       }
@@ -22357,7 +22357,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma günü təklif olunan çəkiləri 25% azaldır və məşqi qanunauyğunluq öyrənmək üçün işarələyir."
+            "value" : "Kəskinləşmə günü təklif olunan çəkiləri 25% azaldır və məşqi qanunauyğunluq öyrənmək üçün işarələyir."
           }
         }
       }
@@ -22369,7 +22369,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma günü təklif olunan çəkiləri 25% azaldır."
+            "value" : "Kəskinləşmə günü təklif olunan çəkiləri 25% azaldır."
           }
         }
       }
@@ -42783,7 +42783,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "REM yuxusu"
+            "value" : "Yuxu görmə mərhələsi"
           }
         }
       }
@@ -42795,7 +42795,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İçkidən sonrakı gecə REM yuxusu adidən təxminən %lld dəqiqə qısa olur."
+            "value" : "İçkidən sonrakı gecə yuxu görmə mərhələsi adidən təxminən %lld dəqiqə qısa olur."
           }
         }
       }
@@ -50899,7 +50899,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nə qədər çox qeyd etsən, bir o qədər ağıllı olur. Alovlanma günü etiketləri modelə unikal nümunəni öyrənməyə kömək edir."
+            "value" : "Nə qədər çox qeyd etsən, bir o qədər ağıllı olur. Kəskinləşmə günü etiketləri modelə unikal nümunəni öyrənməyə kömək edir."
           }
         }
       }
@@ -52087,7 +52087,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma gününü dəyiş"
+            "value" : "Kəskinləşmə gününü dəyiş"
           }
         }
       }
@@ -53548,7 +53548,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma gününü söndür"
+            "value" : "Kəskinləşmə gününü söndür"
           }
         }
       }
@@ -53571,7 +53571,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma gününü aç"
+            "value" : "Kəskinləşmə gününü aç"
           }
         }
       }
@@ -53594,7 +53594,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma gününü açmaq bu günün təklif olunan çəkilərini 25% azaldır. İstənilən vaxt söndürüb bərpa edə bilərsən."
+            "value" : "Kəskinləşmə gününü açmaq bu günün təklif olunan çəkilərini 25% azaldır. İstənilən vaxt söndürüb bərpa edə bilərsən."
           }
         }
       }
@@ -59877,7 +59877,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alovlanma günü yoxdur — əla həftə"
+            "value" : "Kəskinləşmə günü yoxdur — əla həftə"
           }
         }
       }
@@ -65924,7 +65924,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Alovlanma günü aktivdir"
+            "value" : "Kəskinləşmə günü açıqdır"
           }
         }
       }
@@ -81258,7 +81258,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yüngül həftə planlayın"
+            "value" : "Yüngül həftə planla"
           }
         }
       }
@@ -81278,7 +81278,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yaxın variantla əvəz edin:"
+            "value" : "Oxşar hərəkətlə əvəz et:"
           }
         }
       }
@@ -81318,7 +81318,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "2 set əlavə edin:"
+            "value" : "2 set əlavə et:"
           }
         }
       }
@@ -81678,7 +81678,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Yalnız məsləhətdir. Nəyi dəyişəcəyinizi siz qərar verirsiniz. Təxmindir, tibbi deyil."
+            "value" : "Bu, sadəcə təklifdir, qərar sənindir. Tibbi məsləhət deyil."
           }
         }
       }
@@ -87340,7 +87340,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yaxın variantla əvəz edin: %@"
+            "value" : "Oxşar hərəkətlə əvəz et: %@"
           }
         }
       }
@@ -87360,7 +87360,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "2 set əlavə edin: %@"
+            "value" : "2 set əlavə et: %@"
           }
         }
       }
@@ -97428,6 +97428,12 @@
             "state" : "translated",
             "value" : "Yumurta, bişmiş"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egg, boiled"
+          }
         }
       }
     },
@@ -97436,7 +97442,13 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yumurta, bişmiş"
+            "value" : "Yumurta, Bişmiş"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egg, Boiled"
           }
         }
       }
@@ -97503,6 +97515,193 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Günlərin bir-birinə oxşayır. Bir məşqi yüngül et və ya istirahət günü götür."
+          }
+        }
+      }
+    },
+    "Toyuq budu, dərisiz, bişmiş" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chicken thigh, skinless, cooked"
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq budu, dərisiz, bişmiş"
+          }
+        }
+      }
+    },
+    "Toyuq Budu, Dərisiz, Bişmiş" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chicken Thigh, Skinless, Cooked"
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toyuq Budu, Dərisiz, Bişmiş"
+          }
+        }
+      }
+    },
+    "Qatıq" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yogurt (qatıq)"
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qatıq"
+          }
+        }
+      }
+    },
+    "Mal qiyməsi 85%, bişmiş" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ground beef 85%, cooked"
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mal qiyməsi 85%, bişmiş"
+          }
+        }
+      }
+    },
+    "Mal Qiyməsi 85%, Bişmiş" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ground Beef 85%, Cooked"
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mal Qiyməsi 85%, Bişmiş"
+          }
+        }
+      }
+    },
+    "Qırmızı lobya, bişmiş" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red kidney beans, cooked"
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qırmızı lobya, bişmiş"
+          }
+        }
+      }
+    },
+    "Qırmızı Lobya, Bişmiş" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Red Kidney Beans, Cooked"
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qırmızı Lobya, Bişmiş"
+          }
+        }
+      }
+    },
+    "Makaron, bişmiş" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasta, cooked"
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makaron, bişmiş"
+          }
+        }
+      }
+    },
+    "Makaron, Bişmiş" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasta, Cooked"
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makaron, Bişmiş"
+          }
+        }
+      }
+    },
+    "%lld / %lld qəbul edildi" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / %lld taken"
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / %lld qəbul edildi"
+          }
+        }
+      }
+    },
+    "Stress yığılır. Bu həftə əlavə istirahət günü əlavə etməyi və yatma vaxtını tezləşdirməyi düşün." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stress is building. Think about one more rest day this week and an earlier bedtime."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stress yığılır. Bu həftə bir istirahət günü də əlavə et və bir az tez yat."
           }
         }
       }

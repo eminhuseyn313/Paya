@@ -46,9 +46,20 @@ struct TrainingAgeCard: View {
     private let milestones = [Milestone(months: 0, key: "Start"), Milestone(months: 3, key: "3 mo"), Milestone(months: 6, key: "6 mo"),
                               Milestone(months: 12, key: "1 yr"), Milestone(months: 24, key: "2 yr")]
 
+    /// 0, 3, 6, 12, 24 months sit at 0, ¼, ½, ¾ and the end; in between is linear.
+    static func place(_ m: Double) -> Double {
+        let stops: [(Double, Double)] = [(0, 0), (3, 0.25), (6, 0.5), (12, 0.75), (24, 1)]
+        if m >= 24 { return 1 }
+        for i in 1..<stops.count where m <= stops[i].0 {
+            let a = stops[i - 1], b = stops[i]
+            return a.1 + (m - a.0) / (b.0 - a.0) * (b.1 - a.1)
+        }
+        return 1
+    }
+
     var body: some View {
         let age = TrainingAge.from(sessions)
-        let pos = min(1, Double(age.months) / 24)
+        let pos = Self.place(Double(age.months))   // Dec 25: milestones evenly spaced, so labels never overlap
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 Text(W3.t("Training age").uppercased())
@@ -66,7 +77,7 @@ struct TrainingAgeCard: View {
                     Capsule().fill(Pulse.textTertiary.opacity(0.25)).frame(height: 6).offset(y: 34)
                     Capsule().fill(Pulse.positive).frame(width: max(6, w * pos), height: 6).offset(y: 34)
                     ForEach(milestones) { m in
-                        let x = w * Double(m.months) / 24
+                        let x = w * Self.place(Double(m.months))
                         VStack(spacing: 6) {
                             Circle()
                                 .fill(age.months >= m.months ? Pulse.positive : Pulse.textTertiary.opacity(0.4))
@@ -77,7 +88,7 @@ struct TrainingAgeCard: View {
                                 .fixedSize()
                         }
                         .frame(width: 60)
-                        .offset(x: min(max(x - 30, m.months == 0 ? -22 : -30), w - 38), y: 29)
+                        .offset(x: min(max(x - 30, -8), w - 52), y: 29)
                     }
                     face
                         .offset(x: min(max(0, w * pos - 14), w - 28), y: 0)
@@ -99,16 +110,14 @@ struct TrainingAgeCard: View {
             }
         }
         .pulseSurface(radius: 24, padding: 16)
-        .task { picture = myCrewPicture(modelContext) }   // latest front progress photo, else the own body picture (when shown in Gym Duo)
+        .task { picture = myCrewPicture(modelContext).flatMap { CrewPhotoStore.portrait($0) } ?? myCrewPicture(modelContext) }   // latest front progress photo, else the own body picture (when shown in Gym Duo)
     }
 
     private var face: some View {
         Group {
             if let img = picture {
-                Image(uiImage: img)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 28, height: 28, alignment: .top)
+                CrewFill(image: img)   // face crop, not the torso
+                    .frame(width: 28, height: 28)
                     .clipShape(Circle())
             } else {
                 Image(systemName: "person.crop.circle.fill")

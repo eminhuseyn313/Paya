@@ -54,13 +54,22 @@ struct DoseMeta: Codable, Equatable {
     /// Backlog U8 A (Emin, Dec 24): important medicine — if not marked, the reminder comes back
     /// every 10 minutes, 3 times (iPhone and, while the iPhone is locked, Apple Watch taps).
     var important: Bool = false
+    /// Emin Dec 25: days of the week this dose is taken (1 = Monday … 7 = Sunday). Empty = every day.
+    var weekdays: [Int] = []
 
     init(when: DoseWhen = .morning) { self.when = when }
+
+    /// Is this dose taken on `day`? (weekday list empty = every day)
+    func takenOn(_ day: Date) -> Bool {
+        guard !weekdays.isEmpty else { return true }
+        let wd = (Calendar.current.component(.weekday, from: day) + 5) % 7 + 1   // Monday = 1
+        return weekdays.contains(wd)
+    }
 
     // Every field is read with a fallback, so a file or backup written by an older or newer
     // version of Paya still opens (a missing or unknown value never drops all the details).
     private enum CodingKeys: String, CodingKey {
-        case when, times, purpose, stock, perDose, unit, courseDays, courseStart, courseDone, prescriber, proteinGrams, refillLeadDays, important
+        case when, times, purpose, stock, perDose, unit, courseDays, courseStart, courseDone, prescriber, proteinGrams, refillLeadDays, important, weekdays
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -77,6 +86,7 @@ struct DoseMeta: Codable, Equatable {
         proteinGrams = (try? c.decodeIfPresent(Double.self, forKey: .proteinGrams)) ?? 0
         refillLeadDays = (try? c.decodeIfPresent(Int.self, forKey: .refillLeadDays)) ?? 5
         important = (try? c.decodeIfPresent(Bool.self, forKey: .important)) ?? false
+        weekdays = (try? c.decodeIfPresent([Int].self, forKey: .weekdays)) ?? []
     }
 
     var doseTimes: [String] {
@@ -294,6 +304,7 @@ enum DoseStore {
         let perTime = Set(f.supplementTimes[dayKey] ?? [])
         for s in UserSupplementStore.active(context: context) {
             let k = key(s), m = f.meta[k] ?? DoseMeta(when: guessWhen(s.timing))
+            if !m.takenOn(.now) { continue }   // Dec 25: not one of this dose's weekdays
             let times = m.doseTimes
             for t in times {
                 let id = "\(k)@\(t)"
@@ -314,7 +325,7 @@ enum DoseStore {
         // Medicines: taken = MedicationDoseLog today (one per time slot, in order).
         for med in MedicationStore.active(context: context) {
             let k = key(med), m = f.meta[k] ?? DoseMeta(when: .morning)
-            if m.courseDone { continue }
+            if m.courseDone || !m.takenOn(.now) { continue }
             let logsToday = medLogsToday(med, context: context)
             if med.frequency == .asNeeded {
                 out.append(DoseSlot(id: "\(k)@any", key: k, kind: .medicine, name: med.name, dose: med.dose, time: "",
@@ -627,6 +638,7 @@ enum DoseReminders {
             for it in items {
                 if let total = it.meta.courseDays, let start = it.meta.courseStart,
                    let last = cal.date(byAdding: .day, value: total - 1, to: cal.startOfDay(for: start)), day > last { continue }
+                if !it.meta.takenOn(day) { continue }   // Dec 25: weekdays
                 for t in it.meta.doseTimes {
                     let slotId = "\(it.key)@\(t)"
                     guard let at = DoseStore.date(of: DoseAnchors.effective(it.meta.when, t, on: day), on: day) else { continue }

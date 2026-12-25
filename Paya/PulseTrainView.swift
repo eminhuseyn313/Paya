@@ -148,6 +148,229 @@ struct PulseTrainView: View {
         }
     }
 
+    /// Split out of `body` (Dec 25): the whole tab took 15 s to type-check in one piece.
+    @ViewBuilder
+    private func trainScrollContent(vm: TrainViewModel, visible: [ExerciseDefinition], activeId: String?,
+                                    scrollProxy: ScrollViewProxy, showDock: Bool) -> some View {
+        VStack(spacing: 16) {
+
+            // ━━━ Session Comparison ━━━
+            // Mid-workout it only shows once you have BEATEN last time
+            // (never a negative number).
+            if vm.isSessionActive,
+               vm.previousSessionVolume > 0,
+               vm.totalSessionVolume > vm.previousSessionVolume,
+               vm.exerciseStates.values.contains(where: { $0.allSetsCompleted }) {
+                VolumeVsLastRow(vm: vm)
+            }
+
+            // Backlog W8 A: Apple Music mini player while training.
+            if vm.isSessionActive { WorkoutMusicBar() }
+
+            if !vm.isSessionActive {
+                Picker("Workout section", selection: $section) {
+                    ForEach(TrainSection.allCases) { Text(Tr.t($0.rawValue)).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .padding(.top, 6)
+                .padding(.bottom, 2)
+            }
+
+            if section == .history && !vm.isSessionActive {
+                // Məşq C · Tarixçə: gym workouts first, walks marked, Təkrarla.
+                TrainHistoryPaneC(
+                    canRepeat: { code in vm.availableDays.contains { $0.code == code } },
+                    onRepeat: { code in
+                        guard let day = vm.availableDays.first(where: { $0.code == code }) else { return }
+                        withAnimation(Pulse.Motion.standard) {
+                            vm.switchDay(to: day, context: modelContext)
+                            section = .workout
+                        }
+                        Haptics.light()
+                    },
+                    onLogPast: { showRetroactiveLog = true }
+                )
+            } else if section == .program && !vm.isSessionActive {
+                programSection(vm: vm)
+            } else {
+
+            // ━━━ Pre-Session: Day Hero ━━━
+            if !vm.isSessionActive {
+                // Week at a glance
+                TrainWeekStrip(days: vm.availableDays, selected: vm.selectedDay, onSelect: { day in
+                    withAnimation(Pulse.Motion.standard) {
+                        vm.switchDay(to: day, context: modelContext)
+                    }
+                    Haptics.light()
+                })
+
+                // Only days that have no weekday (so the week strip can't show them)
+                pulseDayPicker(vm: vm)
+
+                // Hero day card
+                pulseDayHero(vm: vm)
+                AdaptiveWorkoutNote()
+
+                // Deload alert (under the day, so the plan is seen first)
+                DeloadCard(onChanged: {
+                    Task { await vm.loadRecoveryContext(context: modelContext, appState: appState) }
+                })
+                TrainReturnedCards()   // Dec 24 "everything": warm-up, volume check (+ fold-out)
+
+            } else if appState.flareEngineEnabled && appState.isFlareDay {
+                FlareNotice(text: appState.flareWarningText)
+            }
+
+            // ━━━ Add Exercise (during session) ━━━
+            if vm.isSessionActive {
+                Button { showAddExerciseForToday = true } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.pulse(size: 16))
+                        Text("Add exercise")
+                            .font(.pulse(size: 14, weight: .semibold))
+                    }
+                    .foregroundColor(Pulse.energyText)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(Pulse.energy.opacity(0.08))
+                    .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.md))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: Pulse.Radius.md)
+                            .stroke(Pulse.energy.opacity(0.2), lineWidth: 0.5)
+                    )
+                }
+            }
+
+            // ━━━ Exercise Overview ━━━
+            if vm.orderedExercises.isEmpty {
+                pulseEmptyDay(vm: vm)
+            } else {
+                exerciseOverview(vm: vm, visible: visible, activeId: activeId, scrollProxy: scrollProxy)
+                if !vm.isSessionActive { trainBelowList(vm: vm) }
+            }
+
+
+            }   // end workout section
+
+            // Small breathing room only: the dock is a real safe-area inset now.
+            Color.clear.frame(height: showDock ? 16 : 96)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+    }
+
+    /// Split out of `body` (Dec 25) to keep type-checking fast.
+    @ToolbarContentBuilder
+    private var trainToolbar: some ToolbarContent {
+        // ── Idle: plain title
+        if !liveActive {
+            ToolbarItem(placement: .principal) {
+                Text("Train")
+                    .font(.pulse(size: 17, weight: .bold, design: .rounded))
+                    .foregroundColor(Pulse.textPrimary)
+            }
+        }
+        // ── Live: slim bar = elapsed + pause | n/N + heart rate | quiet Finish
+        if liveActive, let vm {
+            ToolbarItem(placement: .principal) {
+                let list = visibleExercises(vm)
+                let doneCount = list.filter { vm.exerciseStates[$0.id]?.allSetsCompleted ?? false }.count
+                VStack(spacing: 0) {
+                    Text(verbatim: Tr.f("%lld / %lld exercises done", doneCount, list.count))
+                        .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                        .foregroundColor(Pulse.textPrimary)
+                    Text(verbatim: Tr.f("%lld sets done", vm.totalCompletedSets))
+                        .font(.pulse(size: 12))
+                        .foregroundColor(Pulse.textSecondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            ToolbarItem(placement: .topBarLeading) {
+                HStack(spacing: 6) {
+                    Button {
+                        vm.isSessionPaused ? vm.resumeSession() : vm.pauseSession()
+                        Haptics.light()
+                    } label: {
+                        Image(systemName: vm.isSessionPaused ? "play.fill" : "pause.fill")
+                            .font(.pulse(size: 15, weight: .semibold))
+                            .foregroundColor(vm.isSessionPaused ? Pulse.positive : Pulse.textSecondary)
+                            .frame(width: 44, height: 44)
+                            .background((vm.isSessionPaused ? Pulse.positive : Pulse.ink).opacity(0.12))
+                            .clipShape(Circle())
+                    }
+                    .accessibilityLabel(vm.isSessionPaused ? "Resume" : "Pause")
+                    LiveElapsedLabel(vm: vm, tick: sessionDurationTicker)
+                }
+            }
+            if !allVisibleDone(vm, visibleExercises(vm)) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    // Quiet by design: the dock's primary is the next set, not "stop".
+                    Button { finishTapped(vm) } label: {
+                        Text("Finish")
+                            .font(.pulse(size: 15, weight: .semibold))
+                            .foregroundColor(Pulse.textSecondary)
+                            .frame(minWidth: 44, minHeight: 44)
+                    }
+                    .accessibilityLabel("Finish workout")
+                }
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            if liveActive {
+                // During a workout: only things that belong to THIS workout.
+                Menu {
+                    if appState.flareEngineEnabled {
+                        Button { showFlareToggle = true } label: {
+                            Label(appState.isFlareDay ? "Flare day on" : "Flare day", systemImage: appState.isFlareDay ? "flame.fill" : "flame")
+                        }
+                    }
+                    Button(role: .destructive) { showDiscardConfirm = true } label: {
+                        Label("Discard session", systemImage: "xmark.circle")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.pulse(size: 18, weight: .semibold))
+                        .foregroundColor(Pulse.textPrimary)
+                        .padding(.horizontal, 4)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .accessibilityLabel("Workout options")
+            } else {
+                // Outside a workout: one sheet with three clear groups instead of a 12-item menu.
+                Button { showTools = true; Haptics.light() } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.pulse(size: 18, weight: .semibold))
+                        .foregroundColor(Pulse.textPrimary)
+                        .padding(.horizontal, 4)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .accessibilityLabel("Workout tools")
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            if appState.flareEngineEnabled && !liveActive {
+                Button { showFlareToggle = true } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: appState.isFlareDay ? "flame.fill" : "flame")
+                            .font(.pulse(size: 13, weight: .semibold))
+                        Text(appState.isFlareDay ? Tr.t("Flare day on") : Tr.t("Flare day"))
+                            .font(.pulse(size: 13, weight: .semibold))
+                            .lineLimit(1)
+                    }
+                    .foregroundColor(appState.isFlareDay ? Pulse.energyText : Pulse.textSecondary)
+                    .padding(.horizontal, 10)
+                    .frame(minHeight: 36)
+                    .background(Capsule().fill(Pulse.energy.opacity(appState.isFlareDay ? 0.14 : 0.06)))
+                    .overlay(Capsule().stroke(Pulse.energy.opacity(0.3), lineWidth: 1))
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .accessibilityLabel(appState.isFlareDay ? Tr.t("Flare day is on") : Tr.t("Flare day"))
+            }
+        }
+    
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -160,111 +383,7 @@ struct PulseTrainView: View {
                     let showDock = !vm.orderedExercises.isEmpty && (section == .workout || vm.isSessionActive)
                     ScrollViewReader { scrollProxy in
                         ScrollView(showsIndicators: false) {
-                            VStack(spacing: 16) {
-
-                                // ━━━ Session Comparison ━━━
-                                // Mid-workout it only shows once you have BEATEN last time
-                                // (never a negative number).
-                                if vm.isSessionActive,
-                                   vm.previousSessionVolume > 0,
-                                   vm.totalSessionVolume > vm.previousSessionVolume,
-                                   vm.exerciseStates.values.contains(where: { $0.allSetsCompleted }) {
-                                    VolumeVsLastRow(vm: vm)
-                                }
-
-                                // Backlog W8 A: Apple Music mini player while training.
-                                if vm.isSessionActive { WorkoutMusicBar() }
-
-                                if !vm.isSessionActive {
-                                    Picker("Workout section", selection: $section) {
-                                        ForEach(TrainSection.allCases) { Text(Tr.t($0.rawValue)).tag($0) }
-                                    }
-                                    .pickerStyle(.segmented)
-                                    .padding(.top, 6)
-                                    .padding(.bottom, 2)
-                                }
-
-                                if section == .history && !vm.isSessionActive {
-                                    // Məşq C · Tarixçə: gym workouts first, walks marked, Təkrarla.
-                                    TrainHistoryPaneC(
-                                        canRepeat: { code in vm.availableDays.contains { $0.code == code } },
-                                        onRepeat: { code in
-                                            guard let day = vm.availableDays.first(where: { $0.code == code }) else { return }
-                                            withAnimation(Pulse.Motion.standard) {
-                                                vm.switchDay(to: day, context: modelContext)
-                                                section = .workout
-                                            }
-                                            Haptics.light()
-                                        },
-                                        onLogPast: { showRetroactiveLog = true }
-                                    )
-                                } else if section == .program && !vm.isSessionActive {
-                                    programSection(vm: vm)
-                                } else {
-
-                                // ━━━ Pre-Session: Day Hero ━━━
-                                if !vm.isSessionActive {
-                                    // Week at a glance
-                                    TrainWeekStrip(days: vm.availableDays, selected: vm.selectedDay, onSelect: { day in
-                                        withAnimation(Pulse.Motion.standard) {
-                                            vm.switchDay(to: day, context: modelContext)
-                                        }
-                                        Haptics.light()
-                                    })
-
-                                    // Only days that have no weekday (so the week strip can't show them)
-                                    pulseDayPicker(vm: vm)
-
-                                    // Hero day card
-                                    pulseDayHero(vm: vm)
-                                    AdaptiveWorkoutNote()
-
-                                    // Deload alert (under the day, so the plan is seen first)
-                                    DeloadCard(onChanged: {
-                                        Task { await vm.loadRecoveryContext(context: modelContext, appState: appState) }
-                                    })
-                                    TrainReturnedCards()   // Dec 24 "everything": warm-up, volume check (+ fold-out)
-
-                                } else if appState.flareEngineEnabled && appState.isFlareDay {
-                                    FlareNotice(text: appState.flareWarningText)
-                                }
-
-                                // ━━━ Add Exercise (during session) ━━━
-                                if vm.isSessionActive {
-                                    Button { showAddExerciseForToday = true } label: {
-                                        HStack(spacing: 8) {
-                                            Image(systemName: "plus.circle.fill")
-                                                .font(.pulse(size: 16))
-                                            Text("Add exercise")
-                                                .font(.pulse(size: 14, weight: .semibold))
-                                        }
-                                        .foregroundColor(Pulse.energyText)
-                                        .frame(maxWidth: .infinity, minHeight: 48)
-                                        .background(Pulse.energy.opacity(0.08))
-                                        .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.md))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: Pulse.Radius.md)
-                                                .stroke(Pulse.energy.opacity(0.2), lineWidth: 0.5)
-                                        )
-                                    }
-                                }
-
-                                // ━━━ Exercise Overview ━━━
-                                if vm.orderedExercises.isEmpty {
-                                    pulseEmptyDay(vm: vm)
-                                } else {
-                                    exerciseOverview(vm: vm, visible: visible, activeId: activeId, scrollProxy: scrollProxy)
-                                    if !vm.isSessionActive { trainBelowList(vm: vm) }
-                                }
-
-
-                                }   // end workout section
-
-                                // Small breathing room only: the dock is a real safe-area inset now.
-                                Color.clear.frame(height: showDock ? 16 : 96)
-                            }
-                            .padding(.horizontal, 16)
-                            .padding(.top, 8)
+                            trainScrollContent(vm: vm, visible: visible, activeId: activeId, scrollProxy: scrollProxy, showDock: showDock)
                         }
 .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 28) }
                         // ONE bottom dock, applied to the scroll view itself so its inset is
@@ -325,114 +444,7 @@ struct PulseTrainView: View {
             // Solid bar so content never scrolls under (and clips behind) the title.
             .toolbarBackground(Pulse.canvasFallback, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            .toolbar {
-                // ── Idle: plain title
-                if !liveActive {
-                    ToolbarItem(placement: .principal) {
-                        Text("Train")
-                            .font(.pulse(size: 17, weight: .bold, design: .rounded))
-                            .foregroundColor(Pulse.textPrimary)
-                    }
-                }
-                // ── Live: slim bar = elapsed + pause | n/N + heart rate | quiet Finish
-                if liveActive, let vm {
-                    ToolbarItem(placement: .principal) {
-                        let list = visibleExercises(vm)
-                        let doneCount = list.filter { vm.exerciseStates[$0.id]?.allSetsCompleted ?? false }.count
-                        VStack(spacing: 0) {
-                            Text(verbatim: Tr.f("%lld / %lld exercises done", doneCount, list.count))
-                                .font(.pulse(size: 15, weight: .bold, design: .rounded))
-                                .foregroundColor(Pulse.textPrimary)
-                            Text(verbatim: Tr.f("%lld sets done", vm.totalCompletedSets))
-                                .font(.pulse(size: 12))
-                                .foregroundColor(Pulse.textSecondary)
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                    ToolbarItem(placement: .topBarLeading) {
-                        HStack(spacing: 6) {
-                            Button {
-                                vm.isSessionPaused ? vm.resumeSession() : vm.pauseSession()
-                                Haptics.light()
-                            } label: {
-                                Image(systemName: vm.isSessionPaused ? "play.fill" : "pause.fill")
-                                    .font(.pulse(size: 15, weight: .semibold))
-                                    .foregroundColor(vm.isSessionPaused ? Pulse.positive : Pulse.textSecondary)
-                                    .frame(width: 44, height: 44)
-                                    .background((vm.isSessionPaused ? Pulse.positive : Pulse.ink).opacity(0.12))
-                                    .clipShape(Circle())
-                            }
-                            .accessibilityLabel(vm.isSessionPaused ? "Resume" : "Pause")
-                            LiveElapsedLabel(vm: vm, tick: sessionDurationTicker)
-                        }
-                    }
-                    if !allVisibleDone(vm, visibleExercises(vm)) {
-                        ToolbarItem(placement: .topBarTrailing) {
-                            // Quiet by design: the dock's primary is the next set, not "stop".
-                            Button { finishTapped(vm) } label: {
-                                Text("Finish")
-                                    .font(.pulse(size: 15, weight: .semibold))
-                                    .foregroundColor(Pulse.textSecondary)
-                                    .frame(minWidth: 44, minHeight: 44)
-                            }
-                            .accessibilityLabel("Finish workout")
-                        }
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    if liveActive {
-                        // During a workout: only things that belong to THIS workout.
-                        Menu {
-                            if appState.flareEngineEnabled {
-                                Button { showFlareToggle = true } label: {
-                                    Label(appState.isFlareDay ? "Flare day on" : "Flare day", systemImage: appState.isFlareDay ? "flame.fill" : "flame")
-                                }
-                            }
-                            Button(role: .destructive) { showDiscardConfirm = true } label: {
-                                Label("Discard session", systemImage: "xmark.circle")
-                            }
-                        } label: {
-                            Image(systemName: "ellipsis.circle")
-                                .font(.pulse(size: 18, weight: .semibold))
-                                .foregroundColor(Pulse.textPrimary)
-                                .padding(.horizontal, 4)
-                                .frame(minWidth: 44, minHeight: 44)
-                        }
-                        .accessibilityLabel("Workout options")
-                    } else {
-                        // Outside a workout: one sheet with three clear groups instead of a 12-item menu.
-                        Button { showTools = true; Haptics.light() } label: {
-                            Image(systemName: "ellipsis.circle")
-                                .font(.pulse(size: 18, weight: .semibold))
-                                .foregroundColor(Pulse.textPrimary)
-                                .padding(.horizontal, 4)
-                                .frame(minWidth: 44, minHeight: 44)
-                        }
-                        .accessibilityLabel("Workout tools")
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    if appState.flareEngineEnabled && !liveActive {
-                        Button { showFlareToggle = true } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: appState.isFlareDay ? "flame.fill" : "flame")
-                                    .font(.pulse(size: 13, weight: .semibold))
-                                Text(appState.isFlareDay ? Tr.t("Flare day on") : Tr.t("Flare day"))
-                                    .font(.pulse(size: 13, weight: .semibold))
-                                    .lineLimit(1)
-                            }
-                            .foregroundColor(appState.isFlareDay ? Pulse.energyText : Pulse.textSecondary)
-                            .padding(.horizontal, 10)
-                            .frame(minHeight: 36)
-                            .background(Capsule().fill(Pulse.energy.opacity(appState.isFlareDay ? 0.14 : 0.06)))
-                            .overlay(Capsule().stroke(Pulse.energy.opacity(0.3), lineWidth: 1))
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                        }
-                        .accessibilityLabel(appState.isFlareDay ? Tr.t("Flare day is on") : Tr.t("Flare day"))
-                    }
-                }
-            }
+            .toolbar { trainToolbar }
             .sheet(isPresented: $showExercisesSheet) {
                 if let vm {
                     let visible = visibleExercises(vm)
