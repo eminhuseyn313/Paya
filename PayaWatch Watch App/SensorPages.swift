@@ -53,14 +53,11 @@ final class CardioCounter {
     func startCounting() {
         guard !running else { return }
         count = 0; seconds = 0; savedSummary = nil; armed = false; lp = 1
-        link.onHR = { [weak self] v in Task { @MainActor in self?.heartRate = v } }
+        link.onHR = { [weak self] v in Task { @MainActor [weak self] in self?.heartRate = v } }
         start = Date()
         running = true
-        let cfg = HKWorkoutConfiguration()
-        cfg.activityType = activity
-        cfg.locationType = .indoor
         store.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [HKQuantityType(.heartRate)]) { [weak self] _, _ in
-            Task { @MainActor in self?.beginSession(cfg) }
+            Task { @MainActor [weak self] in self?.beginSession() }
         }
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { if let s = self { s.seconds = Int(Date().timeIntervalSince(s.start)) } }
@@ -68,7 +65,7 @@ final class CardioCounter {
         if mode == .stairs {
             pedometer.startUpdates(from: start) { [weak self] data, _ in
                 guard let n = data?.numberOfSteps.intValue else { return }
-                Task { @MainActor in self?.count = n }
+                Task { @MainActor [weak self] in self?.count = n }
             }
         } else {
             motion.deviceMotionUpdateInterval = 1.0 / 50.0
@@ -80,8 +77,11 @@ final class CardioCounter {
         WKInterfaceDevice.current().play(.start)
     }
 
-    private func beginSession(_ cfg: HKWorkoutConfiguration) {
+    private func beginSession() {
         guard running else { return }
+        let cfg = HKWorkoutConfiguration()
+        cfg.activityType = activity
+        cfg.locationType = .indoor
         do {
             let s = try HKWorkoutSession(healthStore: store, configuration: cfg)
             let b = s.associatedWorkoutBuilder()
@@ -231,7 +231,7 @@ final class StandTest {
             b.beginCollection(withStart: Date()) { _, _ in }
         } catch { phase = .failed; return }
         sitting = []; standing = []; left = 60
-        link.onHR = { [weak self] v in Task { @MainActor in self?.latest = v } }
+        link.onHR = { [weak self] v in Task { @MainActor [weak self] in self?.latest = v } }
         phase = .sitting(left)
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
