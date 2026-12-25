@@ -66,7 +66,10 @@ struct SessionShareSheet: View {
                     }
                     .tabViewStyle(.page(indexDisplayMode: .never))
                     .frame(height: 500)
-                    .onChange(of: page) { _, newPage in render(newPage) }
+                    .onChange(of: page) { _, newPage in
+                        render(newPage)
+                        trimImages()
+                    }
 
                     Text(verbatim: page.title)
                         .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
@@ -129,7 +132,12 @@ struct SessionShareSheet: View {
                 RoundedRectangle(cornerRadius: 22).fill(Pulse.surfaceFallback)
                     .overlay(ProgressView())
                     .aspectRatio(0.5625, contentMode: .fit)
-                    .onAppear { render(p) }
+                    .onAppear {
+                        // Only the page you are on and its two neighbours are drawn. Drawing every page the
+                        // pager touches filled memory with 1080x1920 pictures and the app was closed.
+                        guard isNear(p) else { return }
+                        DispatchQueue.main.async { render(p); trimImages() }
+                    }
             }
         }
         .opacity(p == page ? 1 : 0.5)
@@ -199,7 +207,7 @@ struct SessionShareSheet: View {
             ScrollView {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 12) {
                     ForEach(pages) { p in
-                        Button { page = p; showGrid = false } label: {
+                        Button { page = p; showGrid = false; render(p); trimImages() } label: {
                             VStack(spacing: 4) {
                                 Group {
                                     if let img = image(for: p) {
@@ -207,7 +215,7 @@ struct SessionShareSheet: View {
                                     } else {
                                         RoundedRectangle(cornerRadius: 10).fill(Pulse.surfaceFallback)
                                             .aspectRatio(0.5625, contentMode: .fit)
-                                            .onAppear { render(p) }
+                                            .overlay(Image(systemName: "photo").foregroundColor(Pulse.textTertiary))
                                     }
                                 }
                                 .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -229,6 +237,22 @@ struct SessionShareSheet: View {
     }
 
     // MARK: - Rendering
+
+    private func isNear(_ p: Page) -> Bool {
+        guard let a = pages.firstIndex(of: p), let b = pages.firstIndex(of: page) else { return false }
+        return abs(a - b) <= 1
+    }
+
+    /// Keep only the current page and its neighbours in memory (each picture is about 8 MB).
+    @MainActor
+    private func trimImages() {
+        let keep = Set(pages.filter { isNear($0) }.compactMap { p -> ShareTheme? in
+            if case .theme(let t) = p { return t } else { return nil }
+        })
+        if themed.keys.contains(where: { !keep.contains($0) }) {
+            themed = themed.filter { keep.contains($0.key) }
+        }
+    }
 
     private func image(for p: Page) -> UIImage? {
         switch p {
