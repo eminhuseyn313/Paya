@@ -67,6 +67,7 @@ struct SessionShareSheet: View {
                     .tabViewStyle(.page(indexDisplayMode: .never))
                     .frame(height: 500)
                     .onChange(of: page) { _, newPage in
+                        HealthMonitor.note("share page \(newPage.id)")
                         render(newPage)
                         trimImages()
                     }

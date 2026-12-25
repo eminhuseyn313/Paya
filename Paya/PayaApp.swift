@@ -12,6 +12,7 @@ struct PayaApp: App {
     @AppStorage("paya_language") private var language = "system"
 
     init() {
+        HealthMonitor.start()   // crash and freeze black box (see HealthMonitor.swift)
         // Set before launch finishes, so a notification button pressed while Paya is closed
         // (dose "I took it", water) reaches the delegate when iOS wakes the app in the background.
         UNUserNotificationCenter.current().delegate = PayaNotificationDelegate.shared

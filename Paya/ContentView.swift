@@ -153,6 +153,7 @@ struct ContentView: View {
         .onChange(of: scenePhase) { _, newPhase in
             switch newPhase {
             case .active:
+                HealthMonitor.setClean(false); HealthMonitor.note("active")
                 applyPendingIntentNavigation()
                 refreshCheckup()   // cheap when nothing changed (once a day / new workout)
                 AppleEffortSync.run(context: modelContext)   // N12: effort into Apple Fitness (once per session)
@@ -173,6 +174,7 @@ struct ContentView: View {
                     }
                 }
             case .background:
+                HealthMonitor.note("background"); HealthMonitor.setClean(true)
                 // Tell the active session (if any) to persist immediately
                 NotificationCenter.default.post(name: .payaWillBackground, object: nil)
             default:
@@ -346,6 +348,7 @@ struct ContentView: View {
         .toolbarBackground(.visible, for: .tabBar)
         .onChange(of: selectedTab) { old, new in
             guard old != new else { return }
+            HealthMonitor.note("tab \(new)")
             appState.activeTab = new
             Haptics.light()
         }
