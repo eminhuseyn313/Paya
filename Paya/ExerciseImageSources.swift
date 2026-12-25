@@ -77,7 +77,7 @@ enum ExerciseImageSources {
     ]
 
     private static let byName: [String: ExerciseImageSource] =
-        Dictionary(uniqueKeysWithValues: all.map { ($0.exerciseName, $0) })
+        Dictionary(all.map { ($0.exerciseName, $0) }, uniquingKeysWith: { a, _ in a })
 
     static func source(for exerciseName: String) -> ExerciseImageSource? {
         byName[exerciseName.lowercased()]

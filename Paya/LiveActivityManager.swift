@@ -37,10 +37,16 @@ final class LiveActivityManager {
 
     func update(_ state: PayaSessionActivityAttributes.ContentState) {
         guard let activity else { return }
-        Task {
+        // One update at a time, in order: separate Tasks could finish out of order and leave an
+        // old rest time or set on the lock screen.
+        let previous = pendingUpdate
+        pendingUpdate = Task {
+            await previous?.value
             await activity.update(.init(state: state, staleDate: nil))
         }
     }
+
+    private var pendingUpdate: Task<Void, Never>?
 
     func end() {
         guard let activity else { return }

@@ -261,7 +261,7 @@ enum WhoopHistoryStore {
     }
     /// Merges with what is already saved; a newer import wins for the same day.
     static func save(_ days: [WhoopDay]) {
-        var map = Dictionary(uniqueKeysWithValues: load().map { ($0.date, $0) })
+        var map = Dictionary(load().map { ($0.date, $0) }, uniquingKeysWith: { _, b in b })
         for d in days { map[d.date] = d }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         if let data = try? JSONEncoder().encode(map.values.sorted { $0.date < $1.date }) { try? data.write(to: url, options: .atomic) }

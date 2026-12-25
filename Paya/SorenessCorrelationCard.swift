@@ -146,7 +146,7 @@ struct SorenessCorrelationCard: View {
 
     private func load() {
         let entries = SorenessCorrelationEngine.todaysSoreEntries(context: modelContext)
-        soreKinds = Dictionary(uniqueKeysWithValues: entries.map { ($0.region, $0.kind) })
+        soreKinds = Dictionary(entries.map { ($0.region, $0.kind) }, uniquingKeysWith: { a, _ in a })
         result = SorenessCorrelationEngine.analyze(context: modelContext, maxHR: LiveHRManager.shared.maxHR)
     }
 }

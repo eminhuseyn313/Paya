@@ -106,7 +106,7 @@ enum SorenessCorrelationEngine {
             predicate: #Predicate<SorenessRegionLog> { $0.profileId == pid && $0.date >= todayStart }
         )
         let soreEntries = ((try? context.fetch(soreDescriptor)) ?? []).last?.entries ?? []
-        let soreKindByRegion = Dictionary(uniqueKeysWithValues: soreEntries.map { ($0.region, $0.kind) })
+        let soreKindByRegion = Dictionary(soreEntries.map { ($0.region, $0.kind) }, uniquingKeysWith: { a, _ in a })
 
         let verdicts = BodyRegion.allCases.map { region in
             RegionVerdict(

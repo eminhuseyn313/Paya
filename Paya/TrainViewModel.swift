@@ -1725,7 +1725,7 @@ class TrainViewModel {
     }
 
     func toggleSet(exerciseId: String, setIndex: Int) {
-        guard var state = exerciseStates[exerciseId] else { return }
+        guard var state = exerciseStates[exerciseId], state.sets.indices.contains(setIndex) else { return }
         let wasCompleted = state.sets[setIndex].isCompleted
         state.sets[setIndex].isCompleted.toggle()
         if state.definition.isUnilateral {
@@ -1852,7 +1852,7 @@ class TrainViewModel {
     }
 
     func toggleWarmup(exerciseId: String, setIndex: Int) {
-        guard var state = exerciseStates[exerciseId] else { return }
+        guard var state = exerciseStates[exerciseId], state.sets.indices.contains(setIndex) else { return }
         state.sets[setIndex].isWarmup.toggle()
         exerciseStates[exerciseId] = state
     }
@@ -1876,7 +1876,7 @@ class TrainViewModel {
     }
 
     func updateWeight(exerciseId: String, setIndex: Int, weight: Double) {
-        guard var state = exerciseStates[exerciseId] else { return }
+        guard var state = exerciseStates[exerciseId], state.sets.indices.contains(setIndex) else { return }
         let old = state.sets[setIndex].weightKg
         state.sets[setIndex].weightKg = weight
         // Changing a set carries forward to later, not-yet-logged sets that
@@ -1994,7 +1994,7 @@ class TrainViewModel {
     }
 
     func updateRPE(exerciseId: String, setIndex: Int, rpe: Int) {
-        guard var state = exerciseStates[exerciseId] else { return }
+        guard var state = exerciseStates[exerciseId], state.sets.indices.contains(setIndex) else { return }
         state.sets[setIndex].rpe = rpe
         exerciseStates[exerciseId] = state
         schedulePersist()
@@ -2015,9 +2015,9 @@ class TrainViewModel {
     }
 
     func copyWeightToRemainingSets(from setIndex: Int, exerciseId: String) {
-        guard var state = exerciseStates[exerciseId] else { return }
+        guard var state = exerciseStates[exerciseId], state.sets.indices.contains(setIndex) else { return }
         let weight = state.sets[setIndex].weightKg
-        for i in (setIndex + 1)..<state.sets.count {
+        for i in state.sets.indices where i > setIndex {
             state.sets[i].weightKg = weight
         }
         exerciseStates[exerciseId] = state
@@ -3111,7 +3111,7 @@ class TrainViewModel {
 
         // Rebuild exercise states from snapshot, matching by exercise ID
         exerciseStates = [:]
-        let snapshotMap = Dictionary(uniqueKeysWithValues: snapshot.exercises.map { ($0.id, $0) })
+        let snapshotMap = Dictionary(snapshot.exercises.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
 
         for exercise in effectiveExercises {
             if let saved = snapshotMap[exercise.id] {

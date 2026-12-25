@@ -94,7 +94,7 @@ struct WeeklyBodyMapCard: View {
                 MuscleMapPro(
                     intensity: proIntensity,
                     mode: .week,
-                    sets: Dictionary(uniqueKeysWithValues: volumes.map { ($0.muscleGroup, $0.sets) }),
+                    sets: Dictionary(volumes.map { ($0.muscleGroup, $0.sets) }, uniquingKeysWith: { a, b in a + b }),
                     lastTrained: proLastTrained,
                     figureOverlay: { isFront in AnyView(warningOverlay(isFront: isFront)) }
                 )

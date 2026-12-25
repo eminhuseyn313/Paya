@@ -104,7 +104,6 @@ struct PulseNutritionView: View {
             loadYesterday()
             loadE2Stats()
         }
-        .onChange(of: vm.mealVersion) { _, _ in appState.dataRefreshTrigger = UUID() }
         .sheet(isPresented: $vm.showBarcodeScanner) {
             BarcodeScannerView(
                 onCodeScanned: { code in Task { await vm.handleScannedCode(code, context: modelContext) } },
