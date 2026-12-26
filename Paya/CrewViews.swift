@@ -85,11 +85,14 @@ struct CrewHomeCard: View {
             myPicture = myCrewPicture(modelContext)
             myPortrait = myPicture.flatMap { CrewPhotoStore.portrait($0) }
             await service.refresh(context: modelContext)
-            pendingJoin = CrewInviteInbox.take()
+            // Backlog GG: the same invite link also carries group-challenge invites; those open the challenge join sheet.
+            pendingJoin = await ChallengeService.shared.routeInvite(CrewInviteInbox.take())
             await CrewPhotoStore.shared.sync(myPicture: myPicture)    // BF2: my photo for my crew (only if switched on)
             await CrewPhotoStore.shared.fetch(service.people)         // BF2: friends' photos
         }
-        .onReceive(NotificationCenter.default.publisher(for: .payaCrewInviteReceived)) { _ in pendingJoin = CrewInviteInbox.take() }
+        .onReceive(NotificationCenter.default.publisher(for: .payaCrewInviteReceived)) { _ in
+            Task { pendingJoin = await ChallengeService.shared.routeInvite(CrewInviteInbox.take()) }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .payaBodyPictureChanged)) { _ in
             myPicture = myCrewPicture(modelContext)
             myPortrait = myPicture.flatMap { CrewPhotoStore.portrait($0) }

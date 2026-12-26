@@ -58,6 +58,8 @@ struct NotifyKind {
     static let weekly = NotifyKind(name: "weekly", priority: 40)
     static let monthly = NotifyKind(name: "monthly", priority: 38)
     static let milestone = NotifyKind(name: "milestone", priority: 36, holdWhileWalking: true)
+    /// Backlog GG 10A: "Nigar passed you" in a group challenge, at most 1 a day.
+    static let challenge = NotifyKind(name: "challenge", priority: 34)
 
     /// The kind of a request Paya scheduled earlier, read back from its identifier or the stored kind.
     static func of(id: String, userInfo: [AnyHashable: Any]) -> NotifyKind {
@@ -80,12 +82,13 @@ struct NotifyKind {
         if id.hasPrefix("monthly") { return .monthly }
         if id.hasPrefix("morning") || id.hasPrefix("daily_briefing") || id.hasPrefix("paya.dailyConsultant.morning") { return .morning }
         if id.hasPrefix("milestone") || id.hasPrefix("bg_steps") { return .milestone }
+        if id.hasPrefix("gg_overtake") { return .challenge }
         return NotifyKind(name: "other", priority: 30)
     }
 
     static let all: [NotifyKind] = [.medicine, .liveWorkout, .alarm, .illness, .preFlare, .training, .gym, .fuel, .refuel,
                                     .supplement, .water, .protein, .morning, .weighIn, .move, .air, .light, .eyes,
-                                    .weekly, .monthly, .milestone]
+                                    .weekly, .monthly, .milestone, .challenge]
 }
 
 // MARK: What you are doing now

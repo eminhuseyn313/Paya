@@ -756,6 +756,27 @@ final class SupabaseClient {
         return try decoder.decode([T].self, from: data)
     }
 
+    /// Backlog GG (Dec 26): calls a database function (POST /rest/v1/rpc/<name>) that returns true or false.
+    /// Used to tell a group-challenge invite from a Gym Duo crew invite before joining.
+    func rpcBool(_ name: String, params: [String: String]) async throws -> Bool {
+        guard let url = URL(string: "\(baseURL)/rest/v1/rpc/\(name)") else { throw SyncError.networkError }
+        var request = authorizedRequest(url: url, method: "POST")
+        request.httpBody = try JSONSerialization.data(withJSONObject: params)
+        var (data, response) = try await session.data(for: request)
+        if let http = response as? HTTPURLResponse, http.statusCode == 401 {
+            await refreshAccessToken()
+            guard isSignedIn else { throw SyncError.auth("Session expired") }
+            var retry = authorizedRequest(url: url, method: "POST")
+            retry.httpBody = request.httpBody
+            (data, response) = try await session.data(for: retry)
+        }
+        guard let http = response as? HTTPURLResponse, http.statusCode < 400 else {
+            throw SyncError.download("RPC \(name) failed")
+        }
+        let text = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        return text == "true"
+    }
+
     /// Untyped paged GET used by CloudRestore. Returns raw JSON objects.
     /// Retries once after a token refresh on 401.
     func fetchRaw(table: String, query: String = "") async throws -> [[String: Any]] {

@@ -235,7 +235,9 @@ struct PulseDashboardView: View {
                     WeekReviewCard(readiness: hasReadiness && appState.hasFreshToday ? appState.todayState.score : nil)   // Noop D16 · G3 B (same number as the load ring)
                     AdaptiveLevelUpCard(profile: adaptiveProfile) { adaptiveTick += 1 }
                     FriendStatusStrip()   // backlog wave 4 · 1A: who trains today (shows only with a crew)
-                    CrewHomeCard()   // backlog wave 1: Gym Duo (3A duel for 2, 3B board for 3-6)
+                    // Backlog GG 11A (Dec 26): carousel; first card is the Gym Duo card (3A duel / 3B board), unchanged,
+                    // then one card per group challenge, then "+ New challenge".
+                    ChallengeCarousel()
                     WeeklyDuelCard()      // backlog wave 4 · 2A: weekly duel, % of own goal (shows only with a crew)
                     homeTiles
                     HomeQuickLog(

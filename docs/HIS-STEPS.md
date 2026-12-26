@@ -4,7 +4,7 @@ Everything else is in the code. Do them in this order.
 
 1. **Build** — Xcode: Stop. Double-click "1 Update Paya". In Xcode: Cmd+R. (Shift+Cmd+K only if Xcode shows strange errors.)
    If signing shows a red error about NFC or HealthKit: Signing & Capabilities → tick "Near Field Communication Tag Reading" and HealthKit "Background Delivery".
-2. **Database** — double-click "4 Copy Database Setup" → Cmd+V in the Supabase page → RUN. (Gym Duo photos table, crew status.)
+2. **Database** — double-click "4 Copy Database Setup" → Cmd+V in the Supabase page → RUN. (Gym Duo photos table, crew status, group challenges tables Dec 26.)
 3. **Pro for you two** — double-click "6 Give Pro to Testers" → Cmd+V → RUN. Everyone signed up so far gets Pro, you get admin. Needed because the paywall is back on.
 4. **AI server** — double-click "3 Setup AI Server". It asks the USDA key and Apple Sign-in keys, then puts the coach online. AI cards stay empty until this runs.
 5. **Mənim şəklim** — after step 2: Gym Duo → sharing → turn on "Mənim şəklim".

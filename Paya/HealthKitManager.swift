@@ -120,7 +120,8 @@ class HealthKitManager {
         // read on demand and never stored or uploaded.
         types.insert(HKSeriesType.workoutRoute())
         let activityIds: [HKQuantityTypeIdentifier] = [
-            .heartRate, .distanceWalkingRunning, .distanceCycling, .distanceSwimming, .cyclingCadence
+            .heartRate, .distanceWalkingRunning, .distanceCycling, .distanceSwimming, .cyclingCadence,
+            .appleExerciseTime   // Backlog GG (Dec 26): "Any movement" challenges count Apple's exercise minutes
         ]
         for id in activityIds {
             if let t = HKObjectType.quantityType(forIdentifier: id) { types.insert(t) }

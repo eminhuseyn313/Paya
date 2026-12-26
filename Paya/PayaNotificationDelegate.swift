@@ -59,7 +59,7 @@ final class PayaNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
             intentIdentifiers: [],
             options: []
         )
-        UNUserNotificationCenter.current().setNotificationCategories(Set([hydrationCategory, DoseReminders.category] + NCopy.categories))
+        UNUserNotificationCenter.current().setNotificationCategories(Set([hydrationCategory, DoseReminders.category, ChallengeAlerts.category] + NCopy.categories))
     }
 
     static func route(forIdentifier id: String) -> String? {
@@ -95,6 +95,8 @@ final class PayaNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
     ) {
         // Dose reminder buttons ("I took it", "In 10 min"): handled without opening the app.
         if DoseReminders.handle(response, done: completionHandler) { return }
+        // Backlog GG 10A: "Clap" / "Start" on the overtake alert.
+        if ChallengeAlerts.handle(response, done: completionHandler) { return }
         switch response.actionIdentifier {
         case Self.addWater250Action:
             addWaterInBackground(ml: 250, drinkType: .water)
