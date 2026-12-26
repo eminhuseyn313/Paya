@@ -73,7 +73,7 @@ enum WeeklyDigestEngine {
 
         let userMessage = """
         This week:
-        - \(weekSessions.filter { $0.isCompleted }.count) of \(plannedDays) planned sessions completed
+        - \(Set(weekSessions.filter { GymWeek.isGym($0) }.map { Calendar.current.startOfDay(for: $0.date) }).count) of \(plannedDays) planned gym days completed
         - \(flareDays) flare day(s)
         - Avg sleep: \(avgSleep.map { String(format: "%.1fh", $0) } ?? "not logged")
         - Hit ≥90% of protein target on \(proteinHitDays) of \(weekNutrition.count) logged days
@@ -99,8 +99,9 @@ enum WeeklyDigestEngine {
 
         guard !NotificationManager.shared.isQuietHoursNow(profile: userProfile) else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Your Week in Review 📋"
-        content.body = result
+        content.title = NCopy.t("Your week is ready", "Həftən hazırdır")
+        content.body = NCopy.oneLine(result)
+        content.categoryIdentifier = NCopy.viewCategory
         content.sound = .default
         content.threadIdentifier = "weekly_digest"
         content.userInfo = ["destination": NotificationDestination.progress.rawValue]

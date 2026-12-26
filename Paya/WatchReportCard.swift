@@ -43,40 +43,40 @@ struct WatchReportCard: View {
 
             if events.isEmpty {
                 Text("No sets logged from your watch yet. Log a few during a Paya session and this fills in with how well auto-detect and heart-rate recovery are working for you.")
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
             } else {
                 row("Sets logged from watch", "\(events.count)")
 
                 if detected.isEmpty {
-                    row("Auto-detect suggestions", "none yet")
+                    row("Auto-detect suggestions", Tr.t("none yet"))
                 } else {
                     row("Auto-detect suggestions", "\(detected.count)")
                     row("Rep count exactly right", "\(Int((Double(exact) / Double(detected.count) * 100).rounded()))%")
                     row("Within ±1 rep", "\(Int((Double(within1) / Double(detected.count) * 100).rounded()))%")
                     if WatchTelemetryStore.repOffset != 0 {
                         let o = WatchTelemetryStore.repOffset
-                        row("Personal calibration", "\(o > 0 ? "+" : "")\(o) rep")
+                        row("Personal calibration", Tr.f("%@%lld rep", o > 0 ? "+" : "", o))
                         Text("Auto-detect was consistently off in one direction for you, so its suggestions are shifted. Based on your last logged sets.")
-                            .font(.pulse(size: 11)).foregroundColor(Pulse.textTertiary)
+                            .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     } else if WatchTelemetryStore.calibrationSamples() < WatchTelemetryStore.minSamples {
                         Text("Calibrating: after \(WatchTelemetryStore.minSamples) detected sets Paya checks whether auto-detect is consistently off for you and corrects it.")
-                            .font(.pulse(size: 11)).foregroundColor(Pulse.textTertiary)
+                            .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     }
                     if detected.count < 10 {
                         Text("Small sample (\(detected.count)) — treat these percentages as rough.")
-                            .font(.pulse(size: 11)).foregroundColor(Pulse.textTertiary)
+                            .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                     }
                 }
 
                 if let avg = avgRecovery {
-                    row("Avg heart-rate drop in rest", "−\(avg) bpm")
+                    row("Avg heart-rate drop in rest", Tr.f("−%lld bpm", avg))
                     ForEach(recoveryByExercise, id: \.name) { item in
                         HStack {
-                            Text(item.name).font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+                            Text(item.name).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary).lineLimit(1)
                             Spacer()
                             Text("−\(item.avg) bpm · \(item.n) sets")
-                                .font(.pulse(size: 12, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                .font(.pulse(.caption)).foregroundColor(Pulse.textPrimary)
                         }
                     }
                 }
@@ -88,7 +88,7 @@ struct WatchReportCard: View {
 
     private func row(_ title: String, _ value: String) -> some View {
         HStack {
-            Text(title).font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary)
+            Text(title).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
             Spacer()
             Text(value).font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textPrimary)
         }

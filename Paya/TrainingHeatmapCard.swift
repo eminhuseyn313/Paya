@@ -18,7 +18,7 @@ struct TrainingHeatmapCard: View {
                     .font(.subheadline.weight(.semibold))
                 Spacer()
                 Text("Last 13 weeks")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -41,7 +41,7 @@ struct TrainingHeatmapCard: View {
                 HStack(spacing: 4) {
                     Spacer()
                     Text("Less")
-                        .font(.pulse(size: 8))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     ForEach([0, 1, 2, 3], id: \.self) { level in
                         RoundedRectangle(cornerRadius: 2)
@@ -49,7 +49,7 @@ struct TrainingHeatmapCard: View {
                             .frame(width: 10, height: 10)
                     }
                     Text("More")
-                        .font(.pulse(size: 8))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .padding(.top, 4)
@@ -62,7 +62,7 @@ struct TrainingHeatmapCard: View {
                 miniStat(label: "Active days", value: "\(activeDays)")
                 miniStat(label: "Avg/week", value: String(format: "%.1f", Double(totalSessions) / Double(columns)))
             }
-            .font(.caption2)
+            .font(.pulse(.caption))
         }
         .payaCard(padding: 14)
         .onAppear { loadData() }
@@ -83,9 +83,9 @@ struct TrainingHeatmapCard: View {
 
     private var weekdayLabels: some View {
         VStack(spacing: 2) {
-            ForEach(["M","T","W","T","F","S","S"], id: \.self) { label in
-                Text(label)
-                    .font(.pulse(size: 7))
+            ForEach(Array(Tr.t("M,T,W,T,F,S,S").components(separatedBy: ",").enumerated()), id: \.offset) { _, label in
+                Text(String(label.prefix(1)))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .frame(width: 12, height: cellSize)
             }
@@ -120,7 +120,7 @@ struct TrainingHeatmapCard: View {
     private func miniStat(label: String, value: String) -> some View {
         VStack(spacing: 1) {
             Text(value)
-                .font(.caption.weight(.bold))
+                .font(.pulse(.caption))
             Text(label)
                 .foregroundColor(Pulse.textTertiary)
         }
@@ -134,8 +134,12 @@ struct TrainingHeatmapCard: View {
         )
         let sessions = (try? modelContext.fetch(desc)) ?? []
         var data: [Date: Int] = [:]
+        // Only the 13 weeks the grid shows, so the stats under it match its "Last 13 weeks" header
+        // (they used to count every workout ever, E1.9).
+        let start = dateFor(column: 0, row: 0) ?? .distantPast
         for session in sessions {
             let day = calendar.startOfDay(for: session.date)
+            guard day >= start else { continue }
             data[day, default: 0] += 1
         }
         dayData = data

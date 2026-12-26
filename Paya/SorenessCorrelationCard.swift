@@ -23,6 +23,9 @@ struct SorenessCorrelationCard: View {
         Group {
             if let result, result.referenceSession != nil {
                 content(result)
+            } else {
+                // A 1 pt placeholder so the loading below runs: an empty Group never appears.
+                Color.clear.frame(width: 1, height: 1)
             }
         }
         .onAppear { load() }
@@ -35,7 +38,7 @@ struct SorenessCorrelationCard: View {
                 Image(systemName: "figure.cooldown")
                     .foregroundColor(Color(hex: "7C3AED"))
                 Text("Soreness vs. Yesterday's Effort")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: "Soreness vs. Effort",
                     explanation: "Tap a region to cycle it through sore (DOMS) → flare/joint pain → off. Each is checked against how hard that region was trained across your last 3 days — not just yesterday, since DOMS commonly peaks 24-72h after training (Cheung et al., Sports Med 2003) — using heart rate when available, training load otherwise."
@@ -45,7 +48,7 @@ struct SorenessCorrelationCard: View {
 
             if !result.referenceIsYesterday, let session = result.referenceSession {
                 Text("No session logged yesterday — showing your last one instead (\(session.date.formatted(.dateTime.month(.abbreviated).day()))).")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -53,23 +56,25 @@ struct SorenessCorrelationCard: View {
                 Spacer()
                 VStack(spacing: 4) {
                     ZStack {
-                        BodyFigureView(isFront: true, regionColors: colorMap(result))
+                        BodyFigureView(isFront: true, regionColors: colorMap(result),
+                                       height: BodyArt.ownAvailable ? 285 : 340, art: .own)
                         soreOverlay(isFront: true)
                     }
-                    Text("Front").font(.caption2).foregroundColor(Pulse.textTertiary)
+                    Text("Front").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 VStack(spacing: 4) {
                     ZStack {
-                        BodyFigureView(isFront: false, regionColors: colorMap(result))
+                        BodyFigureView(isFront: false, regionColors: colorMap(result),
+                                       height: BodyArt.ownAvailable ? 285 : 340, art: .own)
                         soreOverlay(isFront: false)
                     }
-                    Text("Back").font(.caption2).foregroundColor(Pulse.textTertiary)
+                    Text(verbatim: DeepL10n.t("Back", az: "Arxa", tr: "Arka", ru: "Сзади")).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
             }
 
             HStack(spacing: 10) {
-                Text("Tap where you're sore today").font(.caption2.weight(.bold)).foregroundColor(Pulse.textTertiary)
+                Text("Tap where you're sore today").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
                 Spacer()
                 legendDot(Color(hex: "7C3AED"), "DOMS")
                 legendDot(Pulse.critical, "Flare")
@@ -94,10 +99,10 @@ struct SorenessCorrelationCard: View {
             if let summary = result.summary {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: result.flareTaggedUnexplainedCount > 0 ? "exclamationmark.triangle.fill" : (result.unexplainedCount > 0 && result.matchedCount == 0 ? "questionmark.circle.fill" : "checkmark.seal.fill"))
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(result.flareTaggedUnexplainedCount > 0 ? Pulse.critical : (result.matchedCount > 0 ? Pulse.positive : Pulse.warning))
                     Text(summary)
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -109,7 +114,7 @@ struct SorenessCorrelationCard: View {
     private func legendDot(_ color: Color, _ label: String) -> some View {
         HStack(spacing: 4) {
             Circle().stroke(color, lineWidth: 2).frame(width: 8, height: 8)
-            Text(label).font(.pulse(size: 9)).foregroundColor(Pulse.textTertiary)
+            Text(label).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
         }
     }
 
@@ -141,7 +146,7 @@ struct SorenessCorrelationCard: View {
 
     private func load() {
         let entries = SorenessCorrelationEngine.todaysSoreEntries(context: modelContext)
-        soreKinds = Dictionary(uniqueKeysWithValues: entries.map { ($0.region, $0.kind) })
+        soreKinds = Dictionary(entries.map { ($0.region, $0.kind) }, uniquingKeysWith: { a, _ in a })
         result = SorenessCorrelationEngine.analyze(context: modelContext, maxHR: LiveHRManager.shared.maxHR)
     }
 }
@@ -161,13 +166,15 @@ private struct FlowChips: View {
                     onTap(region)
                 } label: {
                     Text(region.displayName)
-                        .font(.caption2.weight(.semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(kind == nil ? .primary : .white)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(chipColor(kind))
                         .clipShape(Capsule())
-                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 .buttonStyle(PulsePress())
             }
         }

@@ -6,11 +6,35 @@ import UserNotifications
 struct PayaApp: App {
 
     @State private var appState = AppState()
+    /// In-app language choice ("system" follows the phone). Applied live through the
+    /// SwiftUI locale; also written to AppleLanguages so system-rendered text follows
+    /// after the next launch.
+    @AppStorage("paya_language") private var language = "system"
+
+    init() {
+        HealthMonitor.start()   // crash and freeze black box (see HealthMonitor.swift)
+        // Set before launch finishes, so a notification button pressed while Paya is closed
+        // (dose "I took it", water) reaches the delegate when iOS wakes the app in the background.
+        UNUserNotificationCenter.current().delegate = PayaNotificationDelegate.shared
+        // Backlog U6: region entry for the gym can wake the app while closed; the delegate must exist.
+        GymArrival.shared.wake()
+        // Owner Dec 25: new HRV / resting HR / sleep in Apple Health refreshes today's Hazırlıq in the
+        // background. Registered here (not in .task) so a background wake also has the observers.
+        ReadinessPrecompute.startObserving()
+        // Emin Dec 25: Turkish and Russian removed. Anyone who had picked them goes back to the phone's language
+        // (Azerbaijani if the phone is Azerbaijani, otherwise English).
+        let d = UserDefaults.standard
+        if let l = d.string(forKey: "paya_language"), l == "tr" || l == "ru" {
+            d.set("system", forKey: "paya_language")
+            d.removeObject(forKey: "AppleLanguages")
+        }
+    }
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environment(appState)
+                .environment(\.locale, (language == "en" || language == "az") ? Locale(identifier: language) : Locale.autoupdatingCurrent)
                 // simultaneousGesture (not onTapGesture): a window-level tap
                 // recognizer competed with UIKit-backed controls such as the
                 // Sign in with Apple button and intermittently swallowed taps.
@@ -22,7 +46,18 @@ struct PayaApp: App {
                         )
                     }
                 )
+                .noopLiftImportHandler()   // Noop D13: Hevy / Strong CSV shared to Paya (file URLs only)
+                .wave3LinkHandler()        // backlog wave 3: partner sets + friend's plan links
+                .doseLifecycle()           // backlog wave 2: dose card, Lock Screen widget and dose reminders on time
+                .nfcExerciseSheet()        // N16: a tapped machine sticker opens that exercise
+                // The three handlers above present sheets of their own: give those sheets the same
+                // AppState and language as the app (they sit outside ContentView's environment).
+                .environment(appState)
+                .environment(\.locale, language == "system" ? Locale.autoupdatingCurrent : Locale(identifier: language))
                 .onOpenURL { url in
+                    if NFCInbox.receive(url) { return }          // N16: paya://nfc/exercise sticker taps
+                    if CrewInviteInbox.receive(url) { return }   // backlog wave 1: paya://crew/join invite links
+                    if Wave3Inbox.receive(url) { return }        // backlog wave 3: paya://partner and paya://plan links
                     // Supabase auth callback: paya://auth/callback#access_token=...
                     if url.scheme == "paya" && url.host == "auth" {
                         Task {
@@ -48,12 +83,18 @@ struct PayaApp: App {
                         )
                         await NotificationManager.shared.scheduleWeeklyReview(profile: appState.profile)
                     }
+                    if notifStatus != .notDetermined {
+                        await NotificationManager.shared.scheduleMonthlyRecap(
+                            profile: appState.profile,
+                            context: ModelContext(SharedModelContainer.shared)
+                        )
+                    }
+                    // Morning Brief: start listening for new sleep in Apple Health (does nothing while off).
+                    MorningBrief.shared.startObserving()
+                    ReadinessPrecompute.liveAppState = appState
+                    ReadinessPrecompute.scheduleNext()
                     StepMilestoneObserver.start()
-
-                    // DEV ONLY — remove or gate behind #if DEBUG before App Store submission
-                    #if DEBUG
-                    SessionSeeder.seedAugust10Monday(context: ModelContext(SharedModelContainer.shared))
-                    #endif
+                    InactivityNudge.startObserving()
 
                     // Check momentum streak badges
                     MomentumEngine.grantBadges(context: ModelContext(SharedModelContainer.shared))
@@ -63,5 +104,9 @@ struct PayaApp: App {
                 }
         }
         .modelContainer(SharedModelContainer.shared)
+        // Owner Dec 25: iOS wakes Paya about hourly to have today's Hazırlıq ready before the app opens.
+        .backgroundTask(.appRefresh(ReadinessPrecompute.taskID)) {
+            await ReadinessPrecompute.backgroundRefresh()
+        }
     }
 }

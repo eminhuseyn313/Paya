@@ -6,8 +6,8 @@ import FoundationModels
 #endif
 
 // MARK: - AI Service
-// Unified interface for AI features. Routes to Apple Intelligence on supported
-// devices (iOS 18.1+, iPhone 15 Pro and newer), falls back to Claude API otherwise.
+// Unified interface for AI features. Apple Intelligence on the phone first, always (iOS 26+,
+// Apple Intelligence on). Claude API only as a last fallback with the person's own key + consent.
 
 @MainActor
 @Observable
@@ -73,33 +73,33 @@ class AIService {
         apiKey: String,
         requiresReasoning: Bool = false
     ) async -> String? {
-
-        if requiresReasoning && !apiKey.isEmpty && externalAIAllowed {
-            if let result = await generateWithClaude(system: system, userMessage: userMessage, apiKey: apiKey) {
-                return result
-            }
-            // Claude failed (network, rate limit) — on-device is a better
-            // fallback than nothing even for a reasoning-heavy task.
-        }
-
-        // Try Apple Intelligence first (on-device — no consent needed)
-        if isAppleIntelligenceAvailable {
+        // Dec 25 (Emin: "For all parts need ai api, use apple ml ai to replace"): Apple Intelligence on the
+        // phone is always tried first, for every task (requiresReasoning no longer sends to Claude first).
+        // The cloud is used only as a last fallback, and only when the person typed their OWN Claude key in
+        // Settings AND allowed external AI. With no key (everyone by default) nothing ever leaves the phone.
+        // In a language Apple's model can't write (Azerbaijani) the model is not asked: callers show their
+        // built-in text in that language.
+        let lang = OnDeviceCoach.currentLanguage
+        if isAppleIntelligenceAvailable, OnDeviceCoach.canWrite(lang) {
             if let result = await generateWithAppleIntelligence(
                 system: system,
                 userMessage: userMessage
-            ) {
+            ), OnDeviceCoach.looksRight(result, language: lang) {
                 return result
             }
         }
 
-        // Fall back to Claude API — requires explicit consent
-        guard externalAIAllowed else {
-            lastError = "AI data sharing is not enabled. Turn on \"Allow External AI\" in Settings to use cloud-based AI features."
+        // No own Claude key (the normal case): say the real on-device reason, in the app language.
+        guard !apiKey.isEmpty else {
+            lastError = !isAppleIntelligenceAvailable ? OnDeviceCoach.unavailableReason
+                : !OnDeviceCoach.canWrite(lang) ? OnDeviceCoach.languageNotSupportedMessage
+                : OnDeviceCoach.cannotWriteMessage
             return nil
         }
 
-        guard !apiKey.isEmpty else {
-            lastError = "This AI feature isn't available in this version of Paya."
+        // Fall back to Claude API (the person's own key) — requires explicit consent
+        guard externalAIAllowed else {
+            lastError = Tr.t("AI data sharing is not enabled. Turn on \"Allow External AI\" in Settings to use cloud-based AI features.")
             return nil
         }
 
@@ -123,7 +123,7 @@ class AIService {
                 let response = try await session.respond(to: userMessage)
                 return response.content
             } catch {
-                lastError = "Apple Intelligence error: \(error.localizedDescription)"
+                lastError = Tr.f("Apple Intelligence error: %@", error.localizedDescription)
                 return nil
             }
         }
@@ -147,7 +147,7 @@ class AIService {
 
         guard let url = URL(string: "https://api.anthropic.com/v1/messages"),
               let bodyData = try? JSONSerialization.data(withJSONObject: body) else {
-            lastError = "Couldn't build the request."
+            lastError = Tr.t("Couldn't build the request.")
             return nil
         }
 
@@ -167,11 +167,11 @@ class AIService {
                     .flatMap { $0["message"] as? String }
                 switch http.statusCode {
                 case 401:
-                    lastError = "That Claude API key was rejected — check it in Settings."
+                    lastError = Tr.t("That Claude API key was rejected — check it in Settings.")
                 case 429:
-                    lastError = "Claude API rate limit hit — try again in a moment."
+                    lastError = Tr.t("Claude API rate limit hit — try again in a moment.")
                 default:
-                    lastError = apiMessage ?? "Claude API returned an error (\(http.statusCode))."
+                    lastError = apiMessage ?? Tr.f("Claude API returned an error (%lld).", http.statusCode)
                 }
                 return nil
             }
@@ -179,12 +179,12 @@ class AIService {
             guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                   let content = json["content"] as? [[String: Any]],
                   let text = content.first?["text"] as? String else {
-                lastError = "Got an unexpected response shape back from Claude."
+                lastError = Tr.t("Got an unexpected response shape back from Claude.")
                 return nil
             }
             return text
         } catch {
-            lastError = "Network error: \(error.localizedDescription)"
+            lastError = Tr.f("Network error: %@", error.localizedDescription)
             return nil
         }
     }

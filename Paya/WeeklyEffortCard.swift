@@ -16,15 +16,15 @@ struct WeeklyEffortCard: View {
                 Image(systemName: appState.profile.goal.icon)
                     .foregroundColor(appState.profile.goal.color)
                 Text("Weekly Effort · \(appState.profile.goal.displayName)")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if let report = report, report.hasScore {
                     Text(report.grade.label)
-                        .font(.caption.weight(.bold))
-                        .foregroundColor(.white)
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.onFill)
                         .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Color(hex: report.grade.colorHex))
+                        .padding(.vertical, 6)
+                        .background(Pulse.energy)
                         .clipShape(Capsule())
                 }
             }
@@ -33,20 +33,20 @@ struct WeeklyEffortCard: View {
                 HStack(spacing: 16) {
                     ZStack {
                         Circle()
-                            .stroke(Color(hex: report.grade.colorHex).opacity(0.15), lineWidth: 9)
+                            .stroke(Pulse.energy.opacity(0.18), lineWidth: 9)
                             .frame(width: 76, height: 76)
                         Circle()
                             .trim(from: 0, to: Double(report.score) / 100.0)
-                            .stroke(Color(hex: report.grade.colorHex),
+                            .stroke(Pulse.energy,
                                     style: StrokeStyle(lineWidth: 9, lineCap: .round))
                             .frame(width: 76, height: 76)
                             .rotationEffect(.degrees(-90))
                             .animation(PayaAnimation.dataChange, value: report.score)
                         VStack(spacing: 0) {
-                            HeroNumberText(value: report.hasScore ? "\(report.score)" : "—", size: 22, color: report.hasScore ? Color(hex: report.grade.colorHex) : Pulse.textTertiary)
+                            HeroNumberText(value: report.hasScore ? "\(report.score)" : "—", size: 22, color: report.hasScore ? Pulse.textPrimary : Pulse.textSecondary)
                             if report.hasScore {
                                 Text("/100")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
@@ -55,8 +55,8 @@ struct WeeklyEffortCard: View {
                     .accessibilityLabel("Weekly effort score \(report.score) of 100, grade \(report.grade.label)")
 
                     Text(report.hasScore ? report.headline : "Needs a logged session, heart-rate data or nutrition logs to score your week.")
-                        .font(.caption)
-                        .foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
 
                     Spacer()
@@ -68,27 +68,31 @@ struct WeeklyEffortCard: View {
                     ForEach(report.components) { component in
                         HStack(spacing: 10) {
                             Image(systemName: component.icon)
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(scoreColor(component.score))
                                 .frame(width: 20)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(component.name)
-                                    .font(.caption.weight(.semibold))
+                                    .font(.pulse(.caption))
                                 Text(component.detail)
-                                    .font(.caption2)
-                                    .foregroundColor(Pulse.textTertiary)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.textSecondary)
                             }
                             Spacer()
                             Text(component.measured ? "\(component.score)" : "—")
-                                .font(.caption.weight(.bold))
-                                .foregroundColor(component.measured ? scoreColor(component.score) : Pulse.textTertiary)
+                                .font(.pulse(size: 13, weight: .bold))
+                                .foregroundColor(component.measured ? Pulse.energyText : Pulse.textSecondary)
                                 .monospacedDigit()
                         }
                     }
                 }
+                Text(Tr.t("Paya's own estimate from sets and activity. Estimate, not medical."))
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("Computing your week…")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
         }
@@ -112,11 +116,6 @@ struct WeeklyEffortCard: View {
         )
     }
 
-    private func scoreColor(_ score: Int) -> Color {
-        switch score {
-        case 80...: return Pulse.positive
-        case 55..<80: return Pulse.warning
-        default: return Pulse.critical
-        }
-    }
+    /// Effort is never judged with colour: high is not bad, low is not good. Always energy orange.
+    private func scoreColor(_ score: Int) -> Color { Pulse.energy }
 }

@@ -100,6 +100,16 @@ class ExerciseLog {
     var cableAttachment: String? = nil   // e.g. "rope", "straight_bar"
     var cablePosition: String? = nil     // e.g. "high", "mid", "low"
 
+    /// How the exercise was set up when it was logged. All new fields have defaults,
+    /// so existing stores open unchanged (SwiftData lightweight migration).
+    /// "" = unknown (old data): the maths then guesses from the exercise name.
+    var equipmentRaw: String = ""      // LoadEquipment.rawValue
+    var loadEntryRaw: String = ""      // LoadEntry.rawValue: what the typed weight means
+    /// One side at a time: each set holds left reps (reps) AND right reps (repsRight).
+    var isUnilateral: Bool = false
+    /// 1 = cable pulley 1:1, 0.5 = 2:1 pulley (half of the stack reaches you).
+    var cableFactor: Double = 1.0
+
     @Relationship(deleteRule: .cascade)
     var sets: [SetLog] = []
 
@@ -135,6 +145,18 @@ class SetLog {
     var peakHR: Int?              // Peak BPM during the set
     var avgHR: Int?               // Average BPM during the set
     var endHR: Int?               // BPM at the moment you tapped done
+    /// Seconds rested before this set (since the previous completed set of the same exercise). Nil when unknown.
+    var restBeforeSeconds: Int? = nil
+    /// When the set was marked done (lets the heart-rate timeline show where each set happened). Nil for older data.
+    var completedAt: Date? = nil
+    /// Warm-up sets never count in volume, records or progression. (Older sets: false.)
+    var isWarmUp: Bool = false
+    /// "", "warmup", "drop", "amrap". Informational; only isWarmUp changes the maths.
+    var setTypeRaw: String = ""
+    /// One-sided sets: reps = LEFT side, repsRight = RIGHT side. 0 for two-sided sets.
+    var repsRight: Int = 0
+    /// Body weight (kg) when the set was logged. Needed for pull-ups, dips and assisted moves. 0 = unknown.
+    var bodyKg: Double = 0
 
     @Relationship(inverse: \ExerciseLog.sets)
     var exercise: ExerciseLog?
@@ -195,6 +217,11 @@ class NutritionLog {
     func recalculateTotals() {
         totalProtein = meals.reduce(0) { $0 + $1.protein }
         totalCalories = meals.reduce(0) { $0 + $1.calories }
+        // Audit fix (Dec 24): the widget shows today's food right away, not only after Home loads.
+        if Calendar.current.isDateInToday(date), profileId == ActiveProfile.id {
+            let p = totalProtein, c = totalCalories
+            Task { @MainActor in WidgetSnapshotWriter.patchToday(proteinG: p, calories: c) }
+        }
     }
 
     var totalFat: Double { meals.reduce(0) { $0 + $1.fatG } }
@@ -284,6 +311,9 @@ class HealthLog {
     var supplementsTaken: [String]
     var waterMl: Int = 0
     var profileId: UUID? = nil
+    /// User-marked illness/infection day (ConditionInsights). Such days are
+    /// excluded from the flare-pattern analyses. Defaulted: lightweight migration.
+    var isIllnessDay: Bool = false
 
     init(
         date: Date = .now,
@@ -447,6 +477,9 @@ enum DrinkType: String, Codable, CaseIterable, Identifiable {
         }
     }
 
+    /// Translated name for display (displayName stays English: it is stored in logs).
+    var localizedName: String { Tr.t(displayName) }
+
     var icon: String {
         switch self {
         case .water:         return "drop.fill"
@@ -567,28 +600,28 @@ enum DrinkType: String, Codable, CaseIterable, Identifiable {
     var components: [(label: String, value: String, icon: String, hex: String)] {
         var result: [(String, String, String, String)] = []
         if caffeineMgPer250ml > 0 {
-            result.append(("Caffeine", "\(Int(caffeineMgPer250ml))mg", "bolt.fill", "B45309"))
+            result.append((Tr.t("Caffeine"), "\(Int(caffeineMgPer250ml))mg", "bolt.fill", "B45309"))
         }
         if caloriesPer250ml > 0 {
-            result.append(("Calories", "\(Int(caloriesPer250ml))kcal", "flame.fill", "DC2626"))
+            result.append((Tr.t("Calories"), "\(Int(caloriesPer250ml))kcal", "flame.fill", "DC2626"))
         }
         if sugarGPer250ml > 0 {
-            result.append(("Sugar", "\(Int(sugarGPer250ml))g", "cube.fill", "F59E0B"))
+            result.append((Tr.t("Sugar"), "\(Int(sugarGPer250ml))g", "cube.fill", "F59E0B"))
         }
         if proteinGPer250ml > 0 {
-            result.append(("Protein", String(format: "%.1fg", proteinGPer250ml), "fish.fill", "2563EB"))
+            result.append((Tr.t("Protein"), String(format: "%.1fg", proteinGPer250ml), "fish.fill", "2563EB"))
         }
         if calciumMgPer250ml > 0 {
-            result.append(("Calcium", "\(Int(calciumMgPer250ml))mg", "bone.fill", "059669"))
+            result.append((Tr.t("Calcium"), "\(Int(calciumMgPer250ml))mg", "bone.fill", "059669"))
         }
         if potassiumMgPer250ml > 0 {
-            result.append(("Potassium", "\(Int(potassiumMgPer250ml))mg", "leaf.fill", "22C55E"))
+            result.append((Tr.t("Potassium"), "\(Int(potassiumMgPer250ml))mg", "leaf.fill", "22C55E"))
         }
         if magnesiumMgPer250ml > 0 {
-            result.append(("Magnesium", "\(Int(magnesiumMgPer250ml))mg", "sparkles", "8B5CF6"))
+            result.append((Tr.t("Magnesium"), "\(Int(magnesiumMgPer250ml))mg", "sparkles", "8B5CF6"))
         }
         if result.isEmpty {
-            result.append(("Pure hydration", "0 cal", "drop.fill", "0891B2"))
+            result.append((Tr.t("Pure hydration"), Tr.t("0 cal"), "drop.fill", "0891B2"))
         }
         return result
     }
@@ -642,6 +675,10 @@ class EnvironmentalReading {
     // existed decode fine.
     var latitude: Double? = nil
     var longitude: Double? = nil
+    /// Daily mean relative humidity (%) and temperature (deg C), filled in by
+    /// ConditionWeatherBackfill for the weather-sensitivity test. Optional.
+    var humidityPct: Double? = nil
+    var temperatureC: Double? = nil
 
     init(date: Date = .now, barometricPressureKPa: Double? = nil, airQualityIndex: Double? = nil, latitude: Double? = nil, longitude: Double? = nil) {
         self.id = UUID()
@@ -689,6 +726,9 @@ class DailyCheckIn {
     var energy: Int            // 1 (drained) – 3 (great) — same scale as post-session energyAfter
     var symptomTags: [String]  // reuses ReflectionSheet's tag vocabulary (e.g. "shoulder_pain", "feeling_unwell")
     var profileId: UUID? = nil
+    /// Morning stiffness duration in minutes (bucket midpoint from a one-tap
+    /// chip row). nil = not answered. Defaulted: lightweight migration.
+    var morningStiffnessMin: Int? = nil
 
     init(date: Date = .now, soreness: Int, energy: Int, symptomTags: [String] = []) {
         self.id = UUID()

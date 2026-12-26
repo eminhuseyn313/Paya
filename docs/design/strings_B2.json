@@ -1,0 +1,222 @@
+[
+ {
+  "new": "Awake",
+  "az": "Oyaq",
+  "target": "app"
+ },
+ {
+  "new": "REM",
+  "az": "REM",
+  "target": "app"
+ },
+ {
+  "new": "Core",
+  "az": "Əsas yuxu",
+  "target": "app"
+ },
+ {
+  "new": "Deep",
+  "az": "Dərin",
+  "target": "app"
+ },
+ {
+  "new": "%lldm",
+  "az": "%lld dəq",
+  "target": "app"
+ },
+ {
+  "new": "%lldh",
+  "az": "%lld saat",
+  "target": "app"
+ },
+ {
+  "new": "%lldh %lldm",
+  "az": "%lld saat %lld dəq",
+  "target": "app"
+ },
+ {
+  "new": "Last night",
+  "az": "Dünən gecə",
+  "target": "app"
+ },
+ {
+  "new": "Night before",
+  "az": "Ondan əvvəlki gecə",
+  "target": "app"
+ },
+ {
+  "new": "This night has no stages. Wear your Apple Watch to bed to see them.",
+  "az": "Bu gecə mərhələ yoxdur. Mərhələləri görmək üçün Apple Watch-la yat.",
+  "target": "app"
+ },
+ {
+  "new": "Estimate, not medical.",
+  "az": "Təxmini göstərici, tibbi deyil.",
+  "target": "app"
+ },
+ {
+  "new": "Sleep stages",
+  "az": "Yuxu mərhələləri",
+  "target": "app"
+ },
+ {
+  "new": "%@ · %@ asleep",
+  "az": "%@ · %@ yuxu",
+  "target": "app"
+ },
+ {
+  "new": "Wear your Apple Watch to bed to see stages",
+  "az": "Mərhələləri görmək üçün Apple Watch-la yat",
+  "target": "app"
+ },
+ {
+  "new": "Earlier night",
+  "az": "Əvvəlki gecə",
+  "target": "app"
+ },
+ {
+  "new": "Later night",
+  "az": "Sonrakı gecə",
+  "target": "app"
+ },
+ {
+  "new": "Sleep stages chart, %@",
+  "az": "Yuxu mərhələləri qrafiki, %@",
+  "target": "app"
+ },
+ {
+  "new": "Asleep",
+  "az": "Yuxuda",
+  "target": "app"
+ },
+ {
+  "new": "Efficiency %lld%%: the share of your time in bed that you were asleep.",
+  "az": "Səmərəlilik %lld%%: yataqda keçirdiyin vaxtın nə qədərində yuxuda olmusan.",
+  "target": "app"
+ },
+ {
+  "new": "Time to wake up",
+  "az": "Oyanma vaxtıdır",
+  "target": "app"
+ },
+ {
+  "new": "Good morning. This is your latest wake-up time.",
+  "az": "Sabahın xeyir. Bu, ən gec oyanma vaxtındır.",
+  "target": "app"
+ },
+ {
+  "new": "Your wake-up window is open",
+  "az": "Oyanma aralığın başladı",
+  "target": "app"
+ },
+ {
+  "new": "Time to start easing into the day.",
+  "az": "Günə yavaş-yavaş başlamağın vaxtıdır.",
+  "target": "app"
+ },
+ {
+  "new": "Smart alarm",
+  "az": "Ağıllı zəngli saat",
+  "target": "app"
+ },
+ {
+  "new": "Wakes you in a light moment, never later than your time",
+  "az": "Səni yüngül yuxu anında oyadır, heç vaxt vaxtından gec yox",
+  "target": "app"
+ },
+ {
+  "new": "Wake up by",
+  "az": "Ən gec oyanma",
+  "target": "app"
+ },
+ {
+  "new": "Wake-up window",
+  "az": "Oyanma aralığı",
+  "target": "app"
+ },
+ {
+  "new": "%lld min",
+  "az": "%lld dəq",
+  "target": "app"
+ },
+ {
+  "new": "Use my Apple Watch to find a light moment",
+  "az": "Yüngül anı tapmaq üçün Apple Watch-dan istifadə et",
+  "target": "app"
+ },
+ {
+  "new": "Notifications are off for Paya. Turn them on in Settings to use the alarm.",
+  "az": "Paya üçün bildirişlər söndürülüb. Zəngli saatdan istifadə üçün Ayarlarda aç.",
+  "target": "app"
+ },
+ {
+  "new": "Before bed, open Paya on your watch and tap Arm alarm. The watch then watches for movement in your window and buzzes at a light moment. If you forget, your iPhone still alerts you at your wake-up time.",
+  "az": "Yatmazdan əvvəl saatda Paya-nı aç və Zəngi qur düyməsinə bas. Saat aralıqda hərəkətə baxır və yüngül anda titrəyir. Unutsan, iPhone yenə də oyanma vaxtında xəbər verir.",
+  "target": "app"
+ },
+ {
+  "new": "Your iPhone alerts you when the window opens and again at your wake-up time. It cannot sense your sleep by itself.",
+  "az": "iPhone aralıq başlayanda və oyanma vaxtında xəbər verir. O, yuxunu özü hiss edə bilmir.",
+  "target": "app"
+ },
+ {
+  "new": "Smart alarm",
+  "az": "Ağıllı zəngli saat",
+  "target": "watch"
+ },
+ {
+  "new": "Turn it on in Paya on your iPhone: Health, Sleep.",
+  "az": "iPhone-da Paya-da aç: Sağlamlıq, Yuxu.",
+  "target": "watch"
+ },
+ {
+  "new": "Wake by %@",
+  "az": "Ən gec %@",
+  "target": "watch"
+ },
+ {
+  "new": "Buzzes at a light moment in the last %lld min, never later.",
+  "az": "Son %lld dəqiqədə yüngül anda titrəyir, heç vaxt gec yox.",
+  "target": "watch"
+ },
+ {
+  "new": "Arm alarm",
+  "az": "Zəngi qur",
+  "target": "watch"
+ },
+ {
+  "new": "Armed for %@",
+  "az": "%@ üçün qurulub",
+  "target": "watch"
+ },
+ {
+  "new": "Sleep well. Keep the watch on.",
+  "az": "Şirin yuxu. Saatı qolunda saxla.",
+  "target": "watch"
+ },
+ {
+  "new": "Cancel alarm",
+  "az": "Zəngi ləğv et",
+  "target": "watch"
+ },
+ {
+  "new": "Good morning. A light moment.",
+  "az": "Sabahın xeyir. Yüngül an.",
+  "target": "watch"
+ },
+ {
+  "new": "Good morning.",
+  "az": "Sabahın xeyir.",
+  "target": "watch"
+ },
+ {
+  "new": "Stop",
+  "az": "Dayandır",
+  "target": "watch"
+ },
+ {
+  "new": "Estimate from wrist movement, not medical.",
+  "az": "Biləyin hərəkətindən təxmini göstərici, tibbi deyil.",
+  "target": "watch"
+ }
+]

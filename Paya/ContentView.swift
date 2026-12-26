@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UserNotifications
 
 struct ContentView: View {
 
@@ -10,6 +11,7 @@ struct ContentView: View {
     @State private var needsOnboarding = false
     @State private var isRestoringFromCloud = false
     @State private var restoreIsSlow = false
+    @State private var showWhatsNew = false
 
     private var client = SupabaseClient.shared
 
@@ -39,23 +41,38 @@ struct ContentView: View {
                     restoringView
                 } else if needsOnboarding {
                     OnboardingView(onComplete: {
+                        WhatsNew.markSeen()   // fresh install: nothing is "new"
                         needsOnboarding = false
                     })
                 } else {
                     mainTabs(state: state)
+                        .onAppear {
+                            if WhatsNew.shouldPresent() { showWhatsNew = true }
+                            // The 4-week Check-up no longer opens by itself on launch (owner, 23 Dec).
+                            // It is prepared quietly in the background; Home shows a small
+                            // "Check-up ready" pill at most once a day when there is something new.
+                            refreshCheckup()
+                        }
+                        .sheet(isPresented: $showWhatsNew) { WhatsNewView(onShow: { selectedTab = $0 }) }
+                        // A finished workout is saved before the session ends: refresh the Check-up then.
+                        .onChange(of: appState.isSessionActive) { _, active in if !active { refreshCheckup() } }
                 }
             }
         }
-        .preferredColorScheme(.dark)
+        // S-13: hide health screens in the app-switcher snapshot.
+        .overlay {
+            if scenePhase != .active {
+                ZStack {
+                    Pulse.canvasFallback.ignoresSafeArea()
+                    PayaMark(size: 84)
+                }
+                .transition(.identity)
+            }
+        }
         .onAppear {
             bootstrapProfiles()
-            LostExerciseRepair.repairIfNeeded(context: modelContext)
-            ProgramDensityCorrection.correctIfNeeded(context: modelContext)
-            RepTargetNormalization.normalizeIfNeeded(context: modelContext)
-            PendingExerciseAddition.applyIfNeeded(context: modelContext)
-            #if DEBUG
-            YesterdayWorkoutSeeder.seedIfNeeded(context: modelContext)
-            #endif
+            // The repairs and the dedup read the whole history. They run just after the first
+            // screen is drawn (see below), so opening the app is no longer held up by them.
             WatchSessionManager.shared.activate()
             WatchSessionManager.shared.onWaterAdded = { ml in
                 let total = WaterStore.addWater(ml, context: modelContext)
@@ -97,12 +114,29 @@ struct ContentView: View {
                 WatchHealthPush.handleWeightRequested(kg: kg, context: modelContext)
                 appState.dataRefreshTrigger = UUID()
             }
-            WatchHealthPush.pushMeds(context: modelContext)
-            WatchHealthPush.pushQuickMeals(context: modelContext)
-            refreshWatchPlan()
-            WatchSessionManager.shared.pushWaterTotal(WaterStore.todayTotal(context: modelContext))
-            Task { await ExternalWorkoutImporter.importRecent(context: modelContext) }
+            #if DEBUG
+            TodayState.debugVerify()
+            #endif
             applyPendingIntentNavigation()
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(700))   // let the first screen draw
+                LostExerciseRepair.repairIfNeeded(context: modelContext)
+                await Task.yield()
+                ProgramDensityCorrection.correctIfNeeded(context: modelContext)
+                RepTargetNormalization.normalizeIfNeeded(context: modelContext)
+                PendingExerciseAddition.applyIfNeeded(context: modelContext)
+                DemoSeedCleanup.removeIfNeeded(context: modelContext)
+                await Task.yield()   // keep the main thread free between launch repairs
+                SessionDedup.run(context: modelContext)   // merge copies of the same workout before anything is counted
+                OneTimeDataFixes.run(context: modelContext)   // owner-approved one-time corrections
+                await Task.yield()   // keep the main thread free between launch repairs
+                WatchHealthPush.pushMeds(context: modelContext)
+                WatchHealthPush.pushQuickMeals(context: modelContext)
+                refreshWatchPlan()
+                WatchSessionManager.shared.pushWaterTotal(WaterStore.todayTotal(context: modelContext))
+                appState.dataRefreshTrigger = UUID()
+                await ExternalWorkoutImporter.importRecent(context: modelContext)
+            }
 
             // If the app was killed with an active session, restore AppState
             // so the FloatingSessionBar appears even before the user opens
@@ -122,22 +156,38 @@ struct ContentView: View {
         .onChange(of: scenePhase) { _, newPhase in
             switch newPhase {
             case .active:
+                HealthMonitor.setClean(false); HealthMonitor.note("active")
                 applyPendingIntentNavigation()
+                refreshCheckup()   // cheap when nothing changed (once a day / new workout)
+                AppleEffortSync.run(context: modelContext)   // N12: effort into Apple Fitness (once per session)
+                // Morning Brief: look for fresh sleep every time the app opens (does nothing while off).
+                Task { await MorningBrief.shared.refresh(.foreground) }
                 // Re-check Pro access on every foreground — catches cases where
                 // the developer email check didn't fire during initial launch
                 PurchaseManager.shared.checkDeveloperAccess()
                 refreshWatchPlan()
                 WatchHealthPush.pushMeds(context: modelContext)
+                Task { await InactivityNudge.refresh(profile: appState.profile) }
                 WatchSessionManager.shared.refreshStatus()   // re-check paired / worn state
+                Task {
+                    // Refresh the monthly recap count, only if the user already answered the permission prompt.
+                    let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+                    if status != .notDetermined {
+                        await NotificationManager.shared.scheduleMonthlyRecap(profile: appState.profile, context: modelContext)
+                    }
+                }
             case .background:
+                HealthMonitor.note("background"); HealthMonitor.setClean(true)
                 // Tell the active session (if any) to persist immediately
                 NotificationCenter.default.post(name: .payaWillBackground, object: nil)
             default:
                 break
             }
         }
+        .celebrationPendingPresenter()
         .onChange(of: appState.dataRefreshTrigger) { _, _ in
             Task { await ExternalWorkoutImporter.importRecent(context: modelContext) }
+            refreshCheckup()   // e.g. a workout that arrived from the watch
         }
         .onReceive(NotificationCenter.default.publisher(for: PayaNotificationDelegate.didNavigateNotification)) { _ in
             applyPendingIntentNavigation()
@@ -181,6 +231,16 @@ struct ContentView: View {
         }
     }
 
+    /// Prepares the Check-up result in the background (see CheckupDigest). Never opens a sheet.
+    private func refreshCheckup() {
+        guard !needsOnboarding, !isRestoringFromCloud else { return }
+        CheckupDigest.shared.warmUp()
+        Task {
+            try? await Task.sleep(for: .seconds(2))   // let launch work (dedup, imports) finish first
+            await CheckupDigest.shared.refreshIfNeeded(context: modelContext, appState: appState)
+        }
+    }
+
     /// Fresh install / new device: pull the user's data from Supabase before
     /// onboarding is shown. No-op when local profiles exist. Failures are
     /// non-fatal and leave local data untouched.
@@ -219,13 +279,13 @@ struct ContentView: View {
                     .font(.system(size: 17, weight: .semibold, design: .rounded))
                     .foregroundColor(Pulse.textPrimary)
                 Text("Bringing back your workouts, meals and settings from your account backup.")
-                    .font(.footnote)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
                 if restoreIsSlow {
-                    Text("This is taking longer than usual. Check your connection — or continue and set up fresh. Your cloud backup stays safe.")
-                        .font(.footnote)
+                    Text("This is taking longer than usual. Check your connection — or continue and set up fresh. Your cloud backup is still there.")
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 36)
@@ -234,7 +294,7 @@ struct ContentView: View {
                         restoreIsSlow = false
                     }
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundColor(Pulse.hydration)
+                    .foregroundColor(Pulse.hydrationText)
                     .frame(minHeight: 44)
                 }
             }
@@ -251,60 +311,73 @@ struct ContentView: View {
         }
     }
 
+    /// Dec 25: the five tabs on their own so mainTabs type-checks fast (0.74 s before).
+    private var tabs: some View {
+        TabView(selection: $selectedTab) {
+            PulseDashboardView(selectedTab: $selectedTab)
+                .tabItem {
+                    Label("Home", systemImage: "house.fill")
+                }
+                .tag(0)
+
+            PulseTrainView()
+                .tabItem {
+                    Label("Train", systemImage: "dumbbell.fill")
+                }
+                .tag(1)
+
+            PulseNutritionView()
+                .tabItem {
+                    Label("Nutrition", systemImage: "leaf.fill")
+                }
+                .tag(2)
+
+            PulseHealthView()
+                .tabItem {
+                    Label("Health", systemImage: "heart.fill")
+                }
+                .tag(3)
+
+            PulseProgressView()
+                .tabItem {
+                    Label("Progress", systemImage: "chart.bar.fill")
+                }
+                .tag(4)
+        }
+        .tint(Pulse.hydration)
+        // Owner decision: the tab bar stays visible (and full-size) during workouts.
+        .modifier(KeepTabBarFullSize())
+        .toolbarBackground(Pulse.surfaceElevatedFallback, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
+        .onChange(of: selectedTab) { old, new in
+            guard old != new else { return }
+            HealthMonitor.note("tab \(new)")
+            appState.activeTab = new
+            Haptics.light()
+        }
+    }
+
     @ViewBuilder
     private func mainTabs(state: AppState) -> some View {
         ZStack(alignment: .top) {
 
-            TabView(selection: $selectedTab) {
-                PulseDashboardView(selectedTab: $selectedTab)
-                    .tabItem {
-                        Label("Home", systemImage: "house.fill")
-                    }
-                    .tag(0)
+            // The session bar sits ABOVE the tabs in a VStack, so tab content starts
+            // below it (an overlay slid over the first card on every tab).
+            VStack(spacing: 0) {
+                if appState.isSessionActive && selectedTab != 1 && selectedTab != 0 {   // Home has its own Resume button
+                    FloatingSessionBar(
+                        appState: state,
+                        selectedTab: $selectedTab
+                    )
+                    .padding(.top, 4)
+                    .padding(.bottom, 6)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                }
 
-                PulseTrainView()
-                    .tabItem {
-                        Label("Train", systemImage: "dumbbell.fill")
-                    }
-                    .tag(1)
-
-                PulseNutritionView()
-                    .tabItem {
-                        Label("Nutrition", systemImage: "leaf.fill")
-                    }
-                    .tag(2)
-
-                PulseHealthView()
-                    .tabItem {
-                        Label("Health", systemImage: "heart.fill")
-                    }
-                    .tag(3)
-
-                PulseProgressView()
-                    .tabItem {
-                        Label("Progress", systemImage: "chart.bar.fill")
-                    }
-                    .tag(4)
+            tabs
             }
-            .tint(Pulse.hydration)
-            .toolbarBackground(Pulse.surfaceElevatedFallback, for: .tabBar)
-            .toolbarBackground(.visible, for: .tabBar)
-            .onChange(of: selectedTab) { old, new in
-                guard old != new else { return }
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                appState.dataRefreshTrigger = UUID()
-            }
-
-            // Floating session bar — appears on every tab except Train when session is active
-            if appState.isSessionActive && selectedTab != 1 {
-                FloatingSessionBar(
-                    appState: state,
-                    selectedTab: $selectedTab
-                )
-                .padding(.top, 4)
-                .zIndex(100)
-                .animation(.spring(response: 0.4), value: appState.isSessionActive)
-            }
+            .background(Pulse.canvasFallback.ignoresSafeArea(edges: .top))
+            .animation(.spring(response: 0.4), value: appState.isSessionActive)
 
             MilestoneToastOverlay()
                 .zIndex(200)
@@ -336,10 +409,17 @@ struct ContentView: View {
 
     private func applyPendingIntentNavigation() {
         let key = PayaIntentNavigation.requestedTabKey
-        guard UserDefaults.standard.object(forKey: key) != nil else { return }
-        let tab = UserDefaults.standard.integer(forKey: key)
-        UserDefaults.standard.removeObject(forKey: key)
-        selectedTab = tab
+        if UserDefaults.standard.object(forKey: key) != nil {
+            let tab = UserDefaults.standard.integer(forKey: key)
+            UserDefaults.standard.removeObject(forKey: key)
+            selectedTab = tab
+        }
+        if let route = UserDefaults.standard.string(forKey: "paya_pending_notification_route") {
+            UserDefaults.standard.removeObject(forKey: "paya_pending_notification_route")
+            // Routes that open a sheet live on Home.
+            if route != "home" || selectedTab != 0 { selectedTab = 0 }
+            appState.pendingNotificationRoute = route
+        }
     }
 
     private func bootstrapProfiles() {
@@ -373,5 +453,17 @@ struct ContentView: View {
         let weights = FetchDescriptor<BodyWeightLog>(predicate: #Predicate { $0.profileId == nil })
         for w in (try? modelContext.fetch(weights)) ?? [] { w.profileId = pid }
         try? modelContext.save()
+    }
+}
+
+
+/// Keeps the tab bar full-size on iOS 26+. Older iOS already does this.
+private struct KeepTabBarFullSize: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.tabBarMinimizeBehavior(.never)
+        } else {
+            content
+        }
     }
 }

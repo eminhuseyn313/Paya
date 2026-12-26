@@ -4,700 +4,16 @@ import StoreKit
 import UniformTypeIdentifiers
 import CoreLocation
 
-struct SettingsView: View {
+// The Settings screen itself (hub and inner pages) lives in SettingsPages.swift, built to the
+// "Mən B · Bento" mock. This file keeps the data actions and the rows those pages reuse.
 
-    @Environment(AppState.self) private var appState
-    @Environment(\.modelContext) private var modelContext
-
-    private var airQualityMonitor = AirQualityLocationMonitor.shared
-
-    @State private var showAPIKeyField = false
-    @State private var apiKeyInput = ""
-    @State private var showGeminiAPIKeyField = false
-    @State private var geminiAPIKeyInput = ""
-    @State private var showUSDAAPIKeyField = false
-    @State private var usdaAPIKeyInput = ""
-    @State private var showExportConfirm = false
-    @State private var exportedCSV = ""
-    @State private var showCSVSheet = false
-    @State private var showDoctorReport = false
-    @State private var showFocusModeSettings = false
-    @State private var showSaved = false
-    @State private var showConnectWearable = false
-        @State private var showHeartRateMonitor = false
-        @State private var showGoalPicker = false
-        @State private var showTrainingProfile = false
-        @State private var backupFile: BackupJSONFile? = nil
-        @State private var showFileExporter = false
-        @State private var showFileImporter = false
-        @State private var restoreResultMessage: String? = nil
-        @State private var showRestoreResult = false
-    @State private var showPaywall = false
-    @State private var showPrivacyPolicy = false
-    @State private var showTermsOfService = false
-    @State private var showDeleteAccountConfirm = false
-    @State private var showSignOutConfirm = false
-    @State private var accountActionError: String? = nil
-    @State private var showAccountError = false
-    @State private var showChangePassword = false
-    @State private var newPassword = ""
-    @State private var passwordChanged = false
-    @State private var showHealthJourney = false
-
-    var body: some View {
-        NavigationStack {
-            List {
-
-                // MARK: - Training Goal
-                                Section {
-                                    Button {
-                                        showGoalPicker = true
-                                    } label: {
-                                        HStack {
-                                            SettingsIcon(
-                                                icon: appState.profile.goal.icon,
-                                                color: appState.profile.goal.color
-                                            )
-                                            VStack(alignment: .leading, spacing: 2) {
-                                                Text("Training Goal")
-                                                    .foregroundColor(.primary)
-                                                Text(appState.profile.goal.displayName)
-                                                    .font(.caption)
-                                                    .foregroundColor(appState.profile.goal.color)
-                                            }
-                                            Spacer()
-                                            Image(systemName: "chevron.right")
-                                                .font(.caption)
-                                                .foregroundColor(.secondary)
-                                        }
-                                    }
-                                } header: {
-                                    SectionHeader(title: "Goal", icon: "target")
-                                }
-                Section {
-                    ProfileNameRow()
-                    ProfileWeightRow()
-                    ProfileProteinRow()
-                    ProfileCalorieRows()
-                    HStack {
-                        SettingsIcon(icon: "scalemass", color: Color(hex: "0891B2"))
-                        Text("Weight Unit")
-                        Spacer()
-                        Picker("", selection: Binding(
-                            get: { appState.profile.prefersLbs },
-                            set: { appState.profile.prefersLbs = $0 }
-                        )) {
-                            Text("kg").tag(false)
-                            Text("lbs").tag(true)
-                        }
-                        .pickerStyle(.segmented)
-                        .frame(width: 120)
-                    }
-                } header: {
-                    SectionHeader(title: "Profile", icon: "person.fill")
-                }
-
-                // MARK: - Health Journey
-                Section {
-                    Button {
-                        showHealthJourney = true
-                    } label: {
-                        HStack {
-                            SettingsIcon(icon: "heart.text.clipboard.fill", color: Pulse.ai)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Health Journey")
-                                    .foregroundColor(.primary)
-                                if let profile = ProfileStore.current(context: modelContext),
-                                   profile.healthJourneyCompleted {
-                                    Text("Completed — tap to update")
-                                        .font(.caption)
-                                        .foregroundColor(Pulse.positive)
-                                } else {
-                                    Text("Set up your health profile")
-                                        .font(.caption)
-                                        .foregroundColor(Pulse.ai)
-                                }
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                } header: {
-                    SectionHeader(title: "Health Profile", icon: "stethoscope")
-                }
-
-                // MARK: - Training
-                Section {
-                    TrainingDaysRow()
-                    Button {
-                        showTrainingProfile = true
-                    } label: {
-                        HStack {
-                            SettingsIcon(icon: "figure.strengthtraining.traditional", color: Color(hex: "8B5CF6"))
-                            Text("Training Profile")
-                                .foregroundColor(.primary)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    .sheet(isPresented: $showTrainingProfile) {
-                        TrainingProfileView()
-                    }
-                } header: {
-                    SectionHeader(title: "Training", icon: "dumbbell.fill")
-                }
-
-                // MARK: - Wearables
-                                Section {
-                                    Button {
-                                        showConnectWearable = true
-                                    } label: {
-                                        HStack {
-                                            SettingsIcon(icon: "applewatch.watchface", color: Color(hex: "2563EB"))
-                                            VStack(alignment: .leading, spacing: 2) {
-                                                Text("Connect Wearable")
-                                                    .foregroundColor(.primary)
-                                                Text(WatchSessionManager.shared.connectionLabel)
-                                                    .font(.caption)
-                                                    .foregroundColor(WatchSessionManager.shared.isConnected ? Color(hex: "059669") : .secondary)
-                                            }
-                                            Spacer()
-                                            if WatchSessionManager.shared.isConnected {
-                                                Image(systemName: "checkmark.circle.fill")
-                                                    .font(.caption)
-                                                    .foregroundColor(Color(hex: "059669"))
-                                            }
-                                            Image(systemName: "chevron.right")
-                                                .font(.caption)
-                                                .foregroundColor(.secondary)
-                                        }
-                                    }
-
-                                    Button {
-                                        showHeartRateMonitor = true
-                                    } label: {
-                                        HStack {
-                                            SettingsIcon(icon: "heart.fill", color: Color(hex: "DC2626"))
-                                            VStack(alignment: .leading, spacing: 2) {
-                                                Text("Heart Rate Monitor")
-                                                    .foregroundColor(.primary)
-                                                if case .connected = BLEHeartRateManager.shared.connectionState,
-                                                   let name = BLEHeartRateManager.shared.connectedDeviceName {
-                                                    Text(name)
-                                                        .font(.caption)
-                                                        .foregroundColor(Color(hex: "059669"))
-                                                }
-                                            }
-                                            Spacer()
-                                            if let bpm = LiveHRManager.shared.currentBPM {
-                                                Text("\(bpm) BPM")
-                                                    .font(.caption.weight(.semibold))
-                                                    .foregroundColor(.red)
-                                            }
-                                            Image(systemName: "chevron.right")
-                                                .font(.caption)
-                                                .foregroundColor(.secondary)
-                                        }
-                                    }
-                                } header: {
-                                    SectionHeader(title: "Wearables", icon: "applewatch")
-                                } footer: {
-                                    Text("Wearable data uses Apple Health. Heart Rate Monitor pairs directly via Bluetooth.")
-                                        .font(.caption)
-                                }
-
-                if FeatureFlags.externalAI {
-                // MARK: - AI & Privacy
-                Section {
-                    Toggle(isOn: Bindable(appState).hasConsentedToExternalAI) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Label("Allow External AI", systemImage: "arrow.up.right.square")
-                            Text("Send data to Claude/Gemini APIs for coaching. On-device AI works without this.")
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    .tint(Color(hex: "059669"))
-
-                    APIKeyRow(
-                        showAPIKeyField: $showAPIKeyField,
-                        apiKeyInput: $apiKeyInput
-                    )
-
-                    APIKeyRow(
-                        title: "Gemini API Key",
-                        placeholder: "AIza...",
-                        maskPrefix: "",
-                        iconColor: Color(hex: "8B5CF6"),
-                        currentValue: { appState.geminiAPIKey },
-                        save: { appState.geminiAPIKey = $0 },
-                        getKeyURL: URL(string: "https://aistudio.google.com/apikey"),
-                        showAPIKeyField: $showGeminiAPIKeyField,
-                        apiKeyInput: $geminiAPIKeyInput
-                    )
-
-                    APIKeyRow(
-                        title: "USDA Food Database Key",
-                        placeholder: "DEMO_KEY or your own",
-                        maskPrefix: "",
-                        iconColor: Color(hex: "059669"),
-                        currentValue: { appState.usdaAPIKey },
-                        save: { appState.usdaAPIKey = $0 },
-                        getKeyURL: URL(string: "https://api.data.gov/signup/"),
-                        showAPIKeyField: $showUSDAAPIKeyField,
-                        apiKeyInput: $usdaAPIKeyInput
-                    )
-                } header: {
-                    SectionHeader(title: "AI & Privacy", icon: "sparkles")
-                } footer: {
-                    Text("API keys stored in iOS Keychain. Claude: console.anthropic.com · Gemini (free): aistudio.google.com · USDA (free, adds government-verified whole-food data to search): api.data.gov/signup")
-                        .font(.caption)
-                }
-
-                }
-
-                // MARK: - Notifications & Focus
-                                Section {
-                                    NotificationRow()
-                                    HStack {
-                                        SettingsIcon(icon: "sun.horizon.fill", color: Color(hex: "F59E0B"))
-                                        Text("Morning Check-in")
-                                        Spacer()
-                                        Toggle("", isOn: Binding(
-                                            get: { appState.morningCheckInEnabled },
-                                            set: { appState.morningCheckInEnabled = $0 }
-                                        ))
-                                        .labelsHidden()
-                                    }
-
-                    Button {
-                        showFocusModeSettings = true
-                    } label: {
-                        HStack {
-                            SettingsIcon(icon: "hand.raised.slash.fill", color: Color(hex: "DC2626"))
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Block Distractions")
-                                    .foregroundColor(.primary)
-                                Text("Block apps during training sessions")
-                                    .font(.caption2)
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                    }
-
-                    HStack {
-                        SettingsIcon(icon: "aqi.medium", color: Color(hex: "059669"))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Air Quality Alerts")
-                            Text("Notify when you move somewhere with poor air quality — works even with the app closed")
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer()
-                        Toggle("", isOn: Binding(
-                            get: { airQualityMonitor.isMonitoring },
-                            set: { newValue in
-                                if newValue {
-                                    airQualityMonitor.enable()
-                                } else {
-                                    airQualityMonitor.disable()
-                                }
-                            }
-                        ))
-                        .labelsHidden()
-                    }
-                    if airQualityMonitor.isMonitoring && airQualityMonitor.authorizationStatus != .authorizedAlways && airQualityMonitor.authorizationStatus != .notDetermined {
-                        Text("Location access is set to less than \"Always\" — open Settings app → Paya → Location to allow alerts while the app is closed.")
-                            .font(.caption2)
-                            .foregroundColor(Pulse.warning)
-                    }
-                                } header: {
-                                    SectionHeader(title: "Notifications", icon: "bell.fill")
-                                }
-
-                // MARK: - Data & Backup
-                Section {
-                    CloudSyncSettingsRow()
-
-                    ProGate(featureName: "Doctor Report (PDF)") {
-                        Button {
-                            showDoctorReport = true
-                        } label: {
-                            HStack {
-                                SettingsIcon(icon: "doc.text.fill", color: Color(hex: "DC2626"))
-                                Text("Doctor Report (PDF)")
-                                    .foregroundColor(.primary)
-                            }
-                        }
-                    }
-
-                    ProGate(featureName: "Export Data as CSV") {
-                        Button {
-                            exportedCSV = exportCSV(context: modelContext)
-                            showCSVSheet = true
-                        } label: {
-                            HStack {
-                                SettingsIcon(icon: "square.and.arrow.up", color: Color(hex: "059669"))
-                                Text("Export Data as CSV")
-                                    .foregroundColor(.primary)
-                            }
-                        }
-                    }
-
-                    Button {
-                        if let data = DataBackupManager.export(context: modelContext) {
-                            backupFile = BackupJSONFile(data: data)
-                            showFileExporter = true
-                        }
-                    } label: {
-                        HStack {
-                            SettingsIcon(icon: "arrow.down.doc.fill", color: Color(hex: "8B5CF6"))
-                            Text("Backup Data")
-                                .foregroundColor(.primary)
-                        }
-                    }
-
-                    Button {
-                        showFileImporter = true
-                    } label: {
-                        HStack {
-                            SettingsIcon(icon: "arrow.up.doc.fill", color: Color(hex: "8B5CF6"))
-                            Text("Restore from Backup")
-                                .foregroundColor(.primary)
-                        }
-                    }
-
-                    Button(role: .destructive) {
-                        showExportConfirm = true
-                    } label: {
-                        HStack {
-                            SettingsIcon(icon: "trash", color: .red)
-                            Text("Clear All Data")
-                                .foregroundColor(.red)
-                        }
-                    }
-                } header: {
-                    SectionHeader(title: "Data & Backup", icon: "externaldrive.fill")
-                }
-
-                // MARK: - Paya Pro
-                Section {
-                    if PurchaseManager.shared.isPro {
-                        HStack {
-                            SettingsIcon(icon: "star.fill", color: Color(hex: "059669"))
-                            Text("Paya Pro")
-                            Spacer()
-                            Text("Active")
-                                .font(.caption.weight(.bold))
-                                .foregroundColor(Color(hex: "059669"))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(Color(hex: "059669").opacity(0.1))
-                                .clipShape(Capsule())
-                        }
-                    } else {
-                        Button {
-                            showPaywall = true
-                        } label: {
-                            HStack {
-                                SettingsIcon(icon: "star.fill", color: Color(hex: "8B5CF6"))
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Upgrade to Paya Pro")
-                                        .foregroundColor(.primary)
-                                    Text("Advanced analytics and deeper insights")
-                                        .font(.caption2)
-                                        .foregroundColor(.secondary)
-                                }
-                                Spacer()
-                                Text(PurchaseManager.shared.product?.displayPrice ?? "$14.99")
-                                    .font(.subheadline.weight(.bold))
-                                    .foregroundColor(Color(hex: "8B5CF6"))
-                            }
-                        }
-
-                        Button {
-                            Task { await PurchaseManager.shared.restore() }
-                        } label: {
-                            HStack {
-                                SettingsIcon(icon: "arrow.clockwise", color: .secondary)
-                                Text("Restore purchase")
-                                    .foregroundColor(.primary)
-                            }
-                        }
-                    }
-                } header: {
-                    SectionHeader(title: "Paya Pro", icon: "star.fill")
-                }
-
-                // MARK: - Account
-                Section {
-                    if SupabaseClient.shared.isGuestMode {
-                        // Guest mode — prompt to create an account
-                        HStack {
-                            SettingsIcon(icon: "person.crop.circle.badge.questionmark", color: Color(hex: "F59E0B"))
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Local-only mode")
-                                    .font(.subheadline.weight(.medium))
-                                Text("Your data is only on this device. Create an account to enable cloud backup.")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-
-                        Button {
-                            SupabaseClient.shared.exitGuestMode()
-                        } label: {
-                            HStack {
-                                SettingsIcon(icon: "person.crop.circle.badge.plus", color: Pulse.hydration)
-                                Text("Create Account")
-                                    .foregroundColor(Pulse.hydration)
-                                    .fontWeight(.semibold)
-                            }
-                        }
-                    } else {
-                        // Signed-in email
-                        if let email = SupabaseClient.shared.userEmail {
-                            HStack {
-                                SettingsIcon(icon: "person.crop.circle.fill", color: Color(hex: "2563EB"))
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Signed in as")
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                    Text(email)
-                                        .font(.subheadline)
-                                }
-                            }
-                        }
-
-                        // Change password
-                        Button {
-                            showChangePassword = true
-                        } label: {
-                            HStack {
-                                SettingsIcon(icon: "key.fill", color: Color(hex: "F59E0B"))
-                                Text("Change Password")
-                                    .foregroundColor(.primary)
-                            }
-                        }
-
-                        // Sign out
-                        Button {
-                            showSignOutConfirm = true
-                        } label: {
-                            HStack {
-                                SettingsIcon(icon: "rectangle.portrait.and.arrow.right", color: .secondary)
-                                Text("Sign Out")
-                                    .foregroundColor(.primary)
-                            }
-                        }
-
-                        // Delete account — Apple requires this for apps with account creation
-                        Button(role: .destructive) {
-                            showDeleteAccountConfirm = true
-                        } label: {
-                            HStack {
-                                SettingsIcon(icon: "person.crop.circle.badge.minus", color: .red)
-                                Text("Delete Account")
-                                    .foregroundColor(.red)
-                            }
-                        }
-                    }
-                } header: {
-                    SectionHeader(title: "Account", icon: "person.crop.circle")
-                }
-
-                // MARK: - About & Legal
-                Section {
-                    HStack {
-                        Text("Paya")
-                            .foregroundColor(.primary)
-                        Spacer()
-                        Text("v1.0.0")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
-
-                    Button {
-                        showPrivacyPolicy = true
-                    } label: {
-                        HStack {
-                            Text("Privacy Policy")
-                                .foregroundColor(.primary)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-
-                    Button {
-                        showTermsOfService = true
-                    } label: {
-                        HStack {
-                            Text("Terms of Service")
-                                .foregroundColor(.primary)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                } header: {
-                    SectionHeader(title: "About", icon: "info.circle.fill")
-                } footer: {
-                    // Health disclaimer — Apple Review Guideline 5.3.3
-                    Text("Paya is a fitness tracking tool, not a medical device. Readiness scores, sleep analysis, and recovery suggestions are for informational purposes only — not medical advice. Consult a healthcare professional before making changes to your routine.")
-                        .font(.caption)
-                }
-            }
-            .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.large)
-            .scrollContentBackground(.hidden)
-            .background(Pulse.canvasFallback)
-            .preferredColorScheme(.dark)
-            .alert("Clear All Data", isPresented: $showExportConfirm) {
-                Button("Cancel", role: .cancel) {}
-                Button("Clear", role: .destructive) {
-                    clearAllData(context: modelContext)
-                }
-            } message: {
-                Text("This will permanently delete all sessions, nutrition logs, health logs and weight entries. This cannot be undone.")
-            }
-            .sheet(isPresented: $showCSVSheet) {
-                CSVExportSheet(csv: exportedCSV)
-            }
-            .sheet(isPresented: $showDoctorReport) {
-                DoctorReportView()
-            }
-            .sheet(isPresented: $showFocusModeSettings) {
-                FocusModeSettingsView()
-            }
-            .fileExporter(
-                isPresented: $showFileExporter,
-                document: backupFile,
-                contentType: .json,
-                defaultFilename: "Paya-Backup-\(Date().formatted(.iso8601.year().month().day()))"
-            ) { _ in }
-            .fileImporter(isPresented: $showFileImporter, allowedContentTypes: [.json]) { result in
-                switch result {
-                case .success(let url):
-                    let accessed = url.startAccessingSecurityScopedResource()
-                    defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-                    guard let data = try? Data(contentsOf: url) else {
-                        restoreResultMessage = "Couldn't read that file."
-                        showRestoreResult = true
-                        return
-                    }
-                    do {
-                        let count = try DataBackupManager.importBackup(data: data, context: modelContext)
-                        restoreResultMessage = "Restored \(count) entries."
-                        appState.dataRefreshTrigger = UUID()
-                    } catch {
-                        restoreResultMessage = "That file doesn't look like a Paya backup — restore failed."
-                    }
-                    showRestoreResult = true
-                case .failure:
-                    restoreResultMessage = "Couldn't open that file."
-                    showRestoreResult = true
-                }
-            }
-            .alert("Restore", isPresented: $showRestoreResult) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(restoreResultMessage ?? "")
-            }
-            .sheet(isPresented: $showConnectWearable) {
-                            ConnectWearableView(biometrics: BiometricStore.shared)
-                        }
-                        .sheet(isPresented: $showHeartRateMonitor) {
-                            HeartRateMonitorView()
-                        }
-                        .sheet(isPresented: $showGoalPicker) {
-                                        GoalPickerView()
-                                    }
-                        .sheet(isPresented: $showPaywall) {
-                            PaywallView()
-                        }
-                        .sheet(isPresented: $showPrivacyPolicy) {
-                            PrivacyPolicyView()
-                        }
-                        .sheet(isPresented: $showTermsOfService) {
-                            TermsOfServiceView()
-                        }
-                        .fullScreenCover(isPresented: $showHealthJourney) {
-                            if let profile = ProfileStore.current(context: modelContext) {
-                                HealthJourneyView(profile: profile)
-                            }
-                        }
-                        .alert("Sign Out", isPresented: $showSignOutConfirm) {
-                            Button("Cancel", role: .cancel) {}
-                            Button("Sign Out", role: .destructive) {
-                                SupabaseClient.shared.signOut()
-                            }
-                        } message: {
-                            Text("Your data stays on this device. Sign back in with the same account to keep syncing.")
-                        }
-                        .alert("Delete Account", isPresented: $showDeleteAccountConfirm) {
-                            Button("Cancel", role: .cancel) {}
-                            Button("Delete Forever", role: .destructive) {
-                                Task {
-                                    do {
-                                        try await SupabaseClient.shared.deleteAccount()
-                                    } catch {
-                                        accountActionError = error.localizedDescription
-                                        showAccountError = true
-                                    }
-                                }
-                            }
-                        } message: {
-                            Text("This permanently deletes your account and all data stored in the cloud. Data already on this device remains until you delete the app. This cannot be undone.")
-                        }
-                        .alert("Account Error", isPresented: $showAccountError) {
-                            Button("OK", role: .cancel) {}
-                        } message: {
-                            Text(accountActionError ?? "Something went wrong.")
-                        }
-                        .alert("Change Password", isPresented: $showChangePassword) {
-                            SecureField("New password (min 6 chars)", text: $newPassword)
-                            Button("Cancel", role: .cancel) {
-                                newPassword = ""
-                            }
-                            Button("Update") {
-                                let pw = newPassword
-                                newPassword = ""
-                                Task {
-                                    do {
-                                        try await SupabaseClient.shared.updatePassword(newPassword: pw)
-                                        passwordChanged = true
-                                    } catch {
-                                        accountActionError = error.localizedDescription
-                                        showAccountError = true
-                                    }
-                                }
-                            }
-                            .disabled(newPassword.count < 6)
-                        } message: {
-                            Text("Enter a new password for your account.")
-                        }
-                        .alert("Password Updated", isPresented: $passwordChanged) {
-                            Button("OK", role: .cancel) {}
-                        } message: {
-                            Text("Your password has been changed successfully.")
-                        }
-                    }
-        .onAppear {
-            apiKeyInput = appState.anthropicAPIKey
-        }
-    }
+/// CSV export and "Clear All Data" for the active profile (used by Ayarlar › Məlumat).
+@MainActor
+enum SettingsData {
 
     // MARK: - Export CSV
 
-    func exportCSV(context: ModelContext) -> String {
+    static func exportCSV(context: ModelContext) -> String {
         var lines: [String] = []
         let pid = ActiveProfile.id
 
@@ -712,10 +28,26 @@ struct SettingsView: View {
             for s in sessions {
                 let volume = s.exercises.reduce(0.0) { total, ex in
                     total + ex.sets.filter { $0.isCompleted }
-                        .reduce(0.0) { $0 + ($1.weightKg * Double($1.reps)) }
+                        .reduce(0.0) { $0 + $1.volumeKg }
                 }
                 let date = s.date.formatted(.dateTime.day().month().year())
                 lines.append("\(date),\(s.sessionType),\(s.durationMinutes),\(s.isFlareDay),\(Int(volume))")
+            }
+        }
+
+        // Every set. Weight is the number you typed (kg). Reps R is the second side of one-sided work.
+        lines.append("")
+        lines.append("--- SETS ---")
+        lines.append("Date,Exercise,Set,Warm-up,Weight entered(kg),Reps (left or both),Reps right,Body weight(kg),Volume(kg)")
+        if let sessions = try? context.fetch(sessionDesc) {
+            for s in sessions {
+                let date = s.date.formatted(.dateTime.day().month().year())
+                for ex in s.exercises.sorted(by: { $0.orderIndex < $1.orderIndex }) {
+                    let name = ex.exerciseName.replacingOccurrences(of: ",", with: " ")
+                    for set in ex.sets.filter({ $0.isCompleted }).sorted(by: { $0.setNumber < $1.setNumber }) {
+                        lines.append("\(date),\(name),\(set.setNumber),\(set.isWarmUp),\(set.weightKg),\(set.reps),\(set.repsRight),\(set.bodyKg),\(Int(set.volumeKg))")
+                    }
+                }
             }
         }
 
@@ -777,10 +109,14 @@ struct SettingsView: View {
     // ExerciseLog/SetLog cascade-delete from TrainingSession (see Models.swift
     // relationship rules) and MealLog cascades from NutritionLog, so only the
     // parent models need explicit, profile-scoped deletion here.
-    func clearAllData(context: ModelContext) {
+    static func clearAllData(context: ModelContext) {
         let pid = ActiveProfile.id
 
-        // Delete ALL user data for this profile — GDPR Article 17 compliance.
+        // Deletes this profile's data stored ON THIS DEVICE only. This is NOT
+        // a full erasure: it does not touch the cloud backup (Supabase), Apple
+        // Health, or other profiles. Full deletion of cloud data happens in
+        // "Delete Account" (SupabaseClient.deleteAccount -> delete-account
+        // Edge Function). Do not describe this button as GDPR erasure.
         // Uses fetch + delete pattern because #Predicate on optional UUID
         // comparison is fragile across SwiftData versions.
         func deleteAll<T: PersistentModel>(_ type: T.Type, matching: (T) -> Bool) {
@@ -818,6 +154,19 @@ struct SettingsView: View {
         deleteProfileData(SymptomLog.self, idPath: \.profileId)
         deleteProfileData(BehaviorLog.self, idPath: \.profileId)
         deleteProfileData(BodyMeasurementLog.self, idPath: \.profileId)
+        // Health-related and personal lists that were previously left behind
+        deleteProfileData(Medication.self, idPath: \.profileId)
+        deleteProfileData(MedicationDoseLog.self, idPath: \.profileId)
+        deleteProfileData(BathroomLog.self, idPath: \.profileId)
+        deleteProfileData(UserSupplement.self, idPath: \.profileId)
+        deleteProfileData(CustomSession.self, idPath: \.profileId)   // exercises cascade
+        deleteProfileData(TrainingDayConfig.self, idPath: \.profileId)
+        deleteProfileData(CustomMealTemplate.self, idPath: \.profileId)
+        deleteProfileData(SavedMealTemplate.self, idPath: \.profileId)
+        deleteProfileData(WellnessInsightRecord.self, idPath: \.profileId)
+        deleteProfileData(EnvironmentalReading.self, idPath: \.profileId)
+        deleteProfileData(Experiment.self, idPath: \.profileId)
+        deleteProfileData(NarrativeHistoryEntry.self, idPath: \.profileId)
 
         // Models without profileId — delete all
         try? context.delete(model: MobilityCheckIn.self)
@@ -832,7 +181,7 @@ struct SettingsView: View {
         keysToRemove.forEach { UserDefaults.standard.removeObject(forKey: $0) }
 
         try? context.save()
-        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        Haptics.warning()
     }
 }
 
@@ -888,10 +237,10 @@ struct ProfileWeightRow: View {
             .keyboardType(.decimalPad)
             .multilineTextAlignment(.trailing)
             .frame(width: 60)
-            .foregroundColor(.secondary)
+            .foregroundColor(Pulse.textSecondary)
             Text("kg")
-                .foregroundColor(.secondary)
-                .font(.subheadline)
+                .foregroundColor(Pulse.textSecondary)
+                .font(.pulse(.bodySm))
         }
     }
 }
@@ -915,10 +264,10 @@ struct ProfileProteinRow: View {
             .keyboardType(.decimalPad)
             .multilineTextAlignment(.trailing)
             .frame(width: 60)
-            .foregroundColor(.secondary)
+            .foregroundColor(Pulse.textSecondary)
             Text("g")
-                .foregroundColor(.secondary)
-                .font(.subheadline)
+                .foregroundColor(Pulse.textSecondary)
+                .font(.pulse(.bodySm))
         }
     }
 }
@@ -942,7 +291,7 @@ struct ProfileCalorieRows: View {
             .keyboardType(.decimalPad)
             .multilineTextAlignment(.trailing)
             .frame(width: 70)
-            .foregroundColor(.secondary)
+            .foregroundColor(Pulse.textSecondary)
         }
 
         HStack {
@@ -959,7 +308,7 @@ struct ProfileCalorieRows: View {
             .keyboardType(.decimalPad)
             .multilineTextAlignment(.trailing)
             .frame(width: 70)
-            .foregroundColor(.secondary)
+            .foregroundColor(Pulse.textSecondary)
         }
     }
 }
@@ -990,10 +339,10 @@ struct TrainingDaysRow: View {
                     let isTraining = appState.profile.trainingDays.contains(weekday)
                     VStack(spacing: 3) {
                         Text(label)
-                            .font(.pulse(size: 9, weight: .semibold))
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                         Text(session)
-                            .font(.pulse(size: 10, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .frame(width: 32, height: 32)
                             .background(isTraining
                                 ? Color(hex: "2563EB")
@@ -1036,7 +385,7 @@ struct APIKeyRow: View {
 
     var maskedKey: String {
         let key = readKey()
-        guard key.count > 8 else { return key.isEmpty ? "Not set" : "••••••••" }
+        guard key.count > 8 else { return key.isEmpty ? Tr.t("Not set") : "••••••••" }
         return maskPrefix + "••••••••" + String(key.suffix(4))
     }
 
@@ -1049,16 +398,16 @@ struct APIKeyRow: View {
                 HStack {
                     SettingsIcon(icon: "key.fill", color: iconColor)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(title)
+                        Text(Tr.t(title))
                             .foregroundColor(.primary)
                         Text(maskedKey)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                     Spacer()
                     Image(systemName: showAPIKeyField ? "chevron.up" : "chevron.down")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
             }
 
@@ -1071,7 +420,7 @@ struct APIKeyRow: View {
                                 openURL(getKeyURL)
                             } label: {
                                 Label("Get a key", systemImage: "arrow.up.right.square")
-                                    .font(.caption.weight(.semibold))
+                                    .font(.pulse(.caption))
                             }
                             .buttonStyle(.bordered)
                         }
@@ -1084,8 +433,8 @@ struct APIKeyRow: View {
                         .labelStyle(.titleAndIcon)
                         Spacer(minLength: 0)
                     }
-                    TextField(placeholder, text: $apiKeyInput)
-                        .font(.system(.caption, design: .monospaced))
+                    TextField(Tr.t(placeholder), text: $apiKeyInput)
+                        .font(.pulse(size: 13, weight: .semibold, design: .monospaced))
                         .padding(10)
                         .background(Pulse.surfaceElevatedFallback)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -1101,28 +450,28 @@ struct APIKeyRow: View {
                         guard !trimmedInput.isEmpty else { return }
                         writeKey(trimmedInput)
                         saved = true
-                        UINotificationFeedbackGenerator().notificationOccurred(.success)
+                        Haptics.success()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                             saved = false
                             showAPIKeyField = false
                         }
                     } label: {
-                        Text(saved ? "Saved ✓" : "Save API Key")
-                            .font(.subheadline.weight(.semibold))
+                        Text(saved ? Tr.t("Saved ✓") : Tr.t("Save API Key"))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
                             .background(saved
                                 ? Color(hex: "059669")
                                 : (trimmedInput.isEmpty ? Pulse.surfaceFallback : Color(hex: "2563EB")))
-                            .foregroundColor(.white)
+                            .foregroundColor((!saved && trimmedInput.isEmpty) ? Pulse.textSecondary : Color.white)
                             .clipShape(RoundedRectangle(cornerRadius: 10))
                     }
                     .disabled(trimmedInput.isEmpty)
 
                     if trimmedInput.isEmpty {
                         Text("Paste your key into the field above first.")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                 }
             }
@@ -1145,8 +494,8 @@ struct NotificationRow: View {
         let names = TrainingDayStore.allSnapshots(context: modelContext)
             .filter { (1...7).contains($0.weekday) }
             .sorted { $0.weekday < $1.weekday }
-            .map { Self.weekdayAbbreviations[$0.weekday] }
-        return names.isEmpty ? "No days configured yet" : names.joined(separator: ", ")
+            .map { Tr.t(Self.weekdayAbbreviations[$0.weekday]) }
+        return names.isEmpty ? Tr.t("No days configured yet") : names.joined(separator: ", ")
     }
 
     var body: some View {
@@ -1159,8 +508,8 @@ struct NotificationRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Training Reminders")
                     Text(scheduledDaysLabel)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
                 Spacer()
                 Toggle("", isOn: Binding(
@@ -1175,8 +524,8 @@ struct NotificationRow: View {
                 HStack {
                     SettingsIcon(icon: "clock.fill", color: .secondary)
                     Text("Remind me at")
-                        .foregroundColor(.secondary)
-                        .font(.subheadline)
+                        .foregroundColor(Pulse.textSecondary)
+                        .font(.pulse(.bodySm))
                     Spacer()
                     DatePicker(
                         "",
@@ -1203,9 +552,9 @@ struct NotificationRow: View {
                 SettingsIcon(icon: "flame.fill", color: Color(hex: "DC2626"))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Pre-flare Alerts")
-                    Text("Notified at 9 AM on elevated-risk days")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                    Text("Notified at 9 AM when a flare may be more likely")
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer()
@@ -1229,8 +578,8 @@ struct NotificationRow: View {
                         .foregroundColor(.primary)
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
             }
             .sheet(isPresented: $showPreferences) {
@@ -1277,6 +626,7 @@ struct NotificationPreferencesView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppState.self) private var appState
+    @AppStorage(SmartRestCoach.enabledKey) private var smartRestNudges = true
 
     private static let groups: [(String, [NotificationCategory])] = [
         ("Activity", [.training, .restTimer]),
@@ -1302,6 +652,12 @@ struct NotificationPreferencesView: View {
                     }
                 }
 
+                Section {
+                    Toggle("Smart rest nudges", isOn: $smartRestNudges)
+                } footer: {
+                    Text("Suggests starting your next set sooner when your heart rate has recovered, and gently reminds you if you rest much longer than planned. Never forces anything; needs heart rate data from your Apple Watch or chest strap.")
+                }
+
                 Section("Quiet hours") {
                     Toggle("Enable quiet hours", isOn: $state.profile.notificationsQuietHoursEnabled)
                     if appState.profile.notificationsQuietHoursEnabled {
@@ -1322,7 +678,7 @@ struct NotificationPreferencesView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
         }
@@ -1354,15 +710,15 @@ struct CSVExportSheet: View {
         NavigationStack {
             ScrollView {
                 Text(csv)
-                    .font(.system(.caption, design: .monospaced))
+                    .font(.pulse(size: 13, weight: .semibold, design: .monospaced))
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .navigationTitle("Export Data")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     ShareLink(item: csv, subject: Text("Paya Data Export")) {
@@ -1385,7 +741,7 @@ struct SectionHeader: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.caption)
+                .font(.pulse(.caption))
             Text(title)
         }
     }
@@ -1403,8 +759,48 @@ struct SettingsIcon: View {
                 .fill(color)
                 .frame(width: 28, height: 28)
             Image(systemName: icon)
-                .font(.pulse(size: 13, weight: .semibold))
-                .foregroundColor(.white)
+                .font(.pulse(.caption))
+                .foregroundColor(Color.white)
         }
+    }
+}
+
+
+// MARK: - Live set cues toggle
+
+struct LiveSetCueSettingToggle: View {
+    @State private var isOn = LiveSetCueSettings.isEnabled
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Live set cues")
+                Text("During a set, your watch taps and your phone shows a short note when you reach your target reps, your reps slow down, or they get too fast. These are rough suggestions from wrist motion, not a form check.")
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
+            }
+        }
+        .onChange(of: isOn) { _, v in
+            LiveSetCueSettings.isEnabled = v
+            WatchSessionManager.shared.pushPreferences(prefersLbs: WatchSessionManager.shared.prefersLbs)
+        }
+    }
+}
+
+// MARK: - Set effort check toggle
+
+struct SetEffortSettingToggle: View {
+    @State private var isOn = SetEffortSettings.isEnabled
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Set effort check")
+                Text("Checks rep count, rhythm and effort from your Apple Watch. It does not check form.")
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
+            }
+        }
+        .onChange(of: isOn) { _, v in SetEffortSettings.isEnabled = v }
     }
 }

@@ -13,7 +13,7 @@ struct TrainingCoachCard: View {
     var onOpen: () -> Void
 
     var body: some View {
-        Button(action: onOpen) {
+        Button(action: { TrainingCoachEngine.dropStaleLanguage(profile); onOpen() }) {
             HStack(spacing: 12) {
                 ZStack {
                     Circle()
@@ -23,23 +23,25 @@ struct TrainingCoachCard: View {
                         .foregroundColor(Pulse.hydration)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(profile.cachedCoachRecommendation == nil ? "Get an AI training review" : "Your training review")
+                    Text(profile.cachedCoachRecommendation == nil ? Tr.t("Get an AI training review") : Tr.t("Your training review"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Text(profile.cachedCoachRecommendation == nil
-                         ? "Reads your plateaus, volume, and recovery to recommend what to change"
-                         : "Tap to review or regenerate")
-                        .font(.caption2)
+                         ? Tr.t("Reads your plateaus, volume, and recovery to recommend what to change")
+                         : Tr.t("Tap to review or regenerate"))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .lineLimit(2)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .payaCard(padding: 14)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
     }
 }
@@ -79,7 +81,7 @@ struct TrainingCoachView: View {
                                 .font(.pulse(size: 36))
                                 .foregroundColor(Pulse.hydration)
                             Text("Reads your stalled lifts, weekly volume per muscle, and deload status — grounded in the same data driving the rest of the app.")
-                                .font(.subheadline)
+                                .font(.pulse(.bodySm))
                                 .foregroundColor(Pulse.textTertiary)
                                 .multilineTextAlignment(.center)
                         }
@@ -90,7 +92,7 @@ struct TrainingCoachView: View {
                         } label: {
                             Text("Review my training")
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundColor(.white)
+                                .foregroundColor(Pulse.onFill)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
                                 .background(Pulse.hydration)
@@ -101,7 +103,7 @@ struct TrainingCoachView: View {
                         VStack(spacing: 12) {
                             SwiftUI.ProgressView()
                             Text("Reviewing your recent training…")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .padding(.top, 60)
@@ -113,10 +115,7 @@ struct TrainingCoachView: View {
                                 Text("Training review")
                                     .font(.subheadline.weight(.bold))
                             }
-                            Text(recommendation)
-                                .font(.subheadline)
-                                .foregroundColor(Pulse.textPrimary)
-                                .fixedSize(horizontal: false, vertical: true)
+                            ClippedAIText(text: recommendation, size: 15)
                         }
                         .payaCard(padding: 14)
 
@@ -129,7 +128,7 @@ struct TrainingCoachView: View {
                                 Image(systemName: "checkmark.circle.fill")
                                     .foregroundColor(Pulse.positive)
                                 Text(rebuiltMessage)
-                                    .font(.caption)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.positive)
                             }
 
@@ -138,7 +137,7 @@ struct TrainingCoachView: View {
                             } label: {
                                 Text("Done")
                                     .font(.subheadline.weight(.semibold))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(Pulse.onFill)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
                                     .background(Pulse.positive)
@@ -151,16 +150,16 @@ struct TrainingCoachView: View {
                             Task { await generate() }
                         } label: {
                             Text("Regenerate")
-                                .font(.caption.weight(.semibold))
-                                .foregroundColor(Pulse.hydration)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.hydrationText)
                         }
                         .padding(.top, 4)
                     }
 
                     if let errorText {
                         Text(errorText)
-                            .font(.caption)
-                            .foregroundColor(Pulse.critical)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.criticalText)
                             .multilineTextAlignment(.center)
                             .padding(.top, 8)
                     }
@@ -174,7 +173,7 @@ struct TrainingCoachView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Close")) { dismiss() }
                         .fontWeight(.semibold)
                 }
             }
@@ -190,11 +189,11 @@ struct TrainingCoachView: View {
                 Image(systemName: "arrow.triangle.2.circlepath")
                     .foregroundColor(Pulse.warning)
                 Text("\(target.displayName) is under your minimum effective weekly volume")
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text("Rebuilding adds a \(target.displayName.lowercased())-focused slot to your program using the same generator onboarding uses — your logged history and PRs aren't affected.")
-                .font(.caption2)
+            Text(verbatim: NCopy.f("Rebuilding adds a %@ focus day to your program. Your history and records stay as they are.", "Yenidən qurmaq proqramına %@ günü əlavə edir. Tarixçən və rekordların dəyişmir.", target.displayName.lowercased()))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -206,9 +205,9 @@ struct TrainingCoachView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
                 } else {
-                    Text("Rebuild program with \(target.displayName) focus")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(.white)
+                    Text(verbatim: NCopy.f("Rebuild program with %@ focus", "Proqramı %@ üçün yenidən qur", target.displayName))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.onFill)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
                         .background(Pulse.warning)
@@ -230,7 +229,7 @@ struct TrainingCoachView: View {
             profile: profile, context: modelContext, apiKey: appState.anthropicAPIKey
         )
         if result == nil {
-            errorText = AIService.shared.lastError ?? "Couldn't generate a recommendation right now."
+            errorText = AIService.shared.lastError ?? Tr.t("Couldn't generate a recommendation right now.")
         }
         try? modelContext.save()
         isGenerating = false
@@ -241,8 +240,8 @@ struct TrainingCoachView: View {
         TrainingCoachEngine.rebuildProgram(profile: profile, context: modelContext, priorityMuscle: target)
         try? modelContext.save()
         isRebuilding = false
-        rebuiltMessage = "Program rebuilt with \(target.displayName) focus."
+        rebuiltMessage = Tr.f("Program rebuilt with %@ focus.", target.displayName)
         didRebuild = true
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
     }
 }

@@ -1,0 +1,196 @@
+id,name,equipment,primary_muscles,recommended,fix_3d_clip,fix_3d_match,after_fix
+Paya_21s_Biceps_Curl,21s Biceps Curl,e-z curl bar,biceps,no,,,still none
+Paya_45_Degree_Hip_Extension,45-Degree Hip Extension,machine,glutes / hamstrings,no,Machine 45 Degree Back Extension,same,3D
+Paya_90_90_Hip_Switch,90/90 Hip Switch,body only,glutes,yes,90/90 Hip Switches,same,3D
+Paya_A_Skip,A-Skip,body only,quadriceps,no,,,still none
+Paya_Adductor_Ball_Squeeze,Adductor Ball Squeeze,other,adductors,no,,,still none
+Paya_Anderson_Squat,Anderson Squat,barbell,quadriceps / glutes,no,,,still none
+Paya_Archer_Pull_Up,Archer Pull-Up,body only,lats,yes,,,still none
+Paya_Arm_Ergometer,Arm Ergometer,other,shoulders,no,,,still none
+Paya_Assisted_Pull_Up_Machine,Assisted Pull-Up Machine,machine,lats,yes,Machine Assisted Pull Up,same,3D
+Paya_Back_Extension_Machine,Back Extension Machine,machine,lower back,no,Machine Back Extension,same,3D
+Paya_Band_Finger_Extension,Band Finger Extension,bands,forearms,no,,,still none
+Paya_Band_Overhead_Triceps_Extension,Band Overhead Triceps Extension,bands,triceps,yes,Cable Rope Overhead Tricep Extension,close,3D
+Paya_Banded_Ankle_Eversion,Banded Ankle Eversion,bands,calves,no,,,still none
+Paya_Banded_Ankle_Inversion,Banded Ankle Inversion,bands,calves,no,,,still none
+Paya_Banded_Glute_Kickback,Banded Glute Kickback,bands,glutes,yes,,,still none
+Paya_Behind_the_Back_Cable_Lateral_Raise,Behind-the-Back Cable Lateral Raise,cable,shoulders,yes,,,still none
+Paya_Bicycle_Crunch,Bicycle Crunch,body only,abdominals,yes,Bicycle Crunches,same,3D
+Paya_Bottoms_Up_Kettlebell_Press,Bottoms-Up Kettlebell Press,kettlebells,shoulders,no,,,still none
+Paya_Butterfly_Stretch,Butterfly Stretch,body only,adductors,yes,,,still none
+Paya_Cable_Glute_Kickback,Cable Glute Kickback,cable,glutes,yes,Cable Kickback,same,3D
+Paya_Cable_Hip_Flexion,Cable Hip Flexion,cable,quadriceps,no,,,still none
+Paya_Cable_Leg_Curl,Cable Leg Curl,cable,hamstrings,yes,Cable Single Leg Laying Leg Curl,close,3D
+Paya_Cable_Pullover,Cable Pullover,cable,lats,yes,Cable Rope Pullover,same,3D
+Paya_Cable_Reverse_Fly_Pull_Apart,Cable Reverse Fly (Pull-Apart),cable,shoulders,yes,,,still none
+Paya_Cable_Woodchop,Cable Woodchop,cable,abdominals,no,Cable Wood Chopper,same,3D
+Paya_Cable_Y_Raise,Cable Y-Raise,cable,shoulders,no,,,still none
+Paya_Captains_Chair_Leg_Raise,Captain's Chair Leg Raise,other,abdominals,yes,Captain's Chair Knee Raise,close,3D
+Paya_Cat_Cow,Cat Cow,body only,lower back,yes,Cat Camel,same,3D
+Paya_Chest_Press_Machine,Chest Press Machine,machine,chest,yes,Machine Chest Press,same,3D
+Paya_Chin_Tuck,Chin Tuck,body only,neck,yes,Seated Chin Tuck Neck Retraction,same,3D
+Paya_Circus_Dumbbell_Press,Circus Dumbbell Press,dumbbell,shoulders,no,,,still none
+Paya_Commando_Pull_Up,Commando Pull-Up,body only,lats,yes,,,still none
+Paya_Couch_Stretch,Couch Stretch,body only,quadriceps,no,Suspension Half Kneeling Hip Flexor Stretch,close,3D
+Paya_Crab_Walk,Crab Walk,body only,triceps / glutes,no,,,still none
+Paya_Curtsy_Lunge,Curtsy Lunge,dumbbell,glutes,yes,Kettlebell Alternating Curtsy Lunge,close,3D
+Paya_Cyclist_Squat,Cyclist Squat,body only,quadriceps,no,,,still none
+Paya_Deficit_Push_Up,Deficit Push-Up,body only,chest,yes,Push Up,close,3D
+Paya_Deficit_Reverse_Lunge,Deficit Reverse Lunge,dumbbell,quadriceps / glutes,no,Bodyweight Deficit Reverse Lunge,same,3D
+Paya_Donkey_Kick,Donkey Kick,body only,glutes,yes,,,still none
+Paya_Doorway_Chest_Stretch,Doorway Chest Stretch,body only,chest,no,Standing Wall Shoulder Opening Stretch,close,3D
+Paya_Double_Unders,Double Unders,other,calves,no,Jump Rope,same,3D
+Paya_Downward_Dog,Downward Dog,body only,hamstrings / shoulders,no,,,still none
+Paya_Dragon_Flag,Dragon Flag,body only,abdominals,yes,Bench Dragon Flag,same,3D
+Paya_Dumbbell_Clean_and_Press,Dumbbell Clean and Press,dumbbell,shoulders / glutes,yes,Dumbbell Single Arm Clean And Press,same,3D
+Paya_Dumbbell_Hip_Thrust,Dumbbell Hip Thrust,dumbbell,glutes,yes,Dumbbell Heels Elevated Hip Thrust,close,3D
+Paya_Dumbbell_Snatch,Dumbbell Snatch,dumbbell,shoulders,no,Single Arm Dumbbell Snatch,same,3D
+Paya_Dumbbell_Squeeze_Press,Dumbbell Squeeze Press,dumbbell,chest,no,,,still none
+Paya_Eccentric_Pull_Up,Eccentric Pull-Up,body only,lats,yes,Pull Ups,close,3D
+Paya_Eccentric_Wrist_Extension,Eccentric Wrist Extension,dumbbell,forearms,no,Dumbbell Wrist Extension,close,3D
+Paya_Flexed_Arm_Hang,Flexed-Arm Hang,body only,lats / biceps,no,,,still none
+Paya_Foam_Roll_Adductors,Foam Roll Adductors,other,adductors,no,,,still none
+Paya_Foam_Roll_Glutes,Foam Roll Glutes,other,glutes,no,,,still none
+Paya_Foam_Roll_Upper_Back,Foam Roll Upper Back,other,middle back,no,,,still none
+Paya_Frame_Carry,Frame Carry,other,forearms / traps,no,,,still none
+Paya_Frog_Stretch,Frog Stretch,body only,adductors,no,,,still none
+Paya_Front_Lever,Front Lever,body only,lats,no,,,still none
+Paya_Front_to_Back_Leg_Swing,Front-to-Back Leg Swing,body only,hamstrings,no,Leg Swings (Front to Back),same,3D
+Paya_Gorilla_Row,Gorilla Row,kettlebells,lats / middle back,no,Kettlebell Gorilla Row,same,3D
+Paya_Half_Kneeling_Cable_Chop,Half-Kneeling Cable Chop,cable,abdominals,no,Cable Wood Chopper,close,3D
+Paya_Half_Kneeling_Landmine_Press,Half-Kneeling Landmine Press,barbell,shoulders,yes,Single-Arm Landmine Press,close,3D
+Paya_Half_Kneeling_Pallof_Press,Half-Kneeling Pallof Press,cable,abdominals,yes,Pallof Press,close,3D
+Paya_Hand_Gripper_Squeeze,Hand Gripper Squeeze,other,forearms,yes,,,still none
+Paya_Hand_Release_Push_Up,Hand-Release Push-Up,body only,chest,yes,Push Up,close,3D
+Paya_Handstand_Hold,Handstand Hold,body only,shoulders,no,,,still none
+Paya_Hanging_Windshield_Wiper,Hanging Windshield Wiper,body only,abdominals,no,,,still none
+Paya_Hatfield_Squat,Hatfield Squat,barbell,quadriceps / glutes,no,,,still none
+Paya_Heavy_Bag_Punches,Heavy Bag Punches,other,shoulders,no,,,still none
+Paya_Heel_Walk,Heel Walk,body only,calves,no,Heel and Toe Walks,same,3D
+Paya_Heel_Elevated_Squat,Heel-Elevated Squat,body only,quadriceps,no,Heel Elevated Dumbbell Front Squat,close,3D
+Paya_Hill_Sprints,Hill Sprints,body only,quadriceps / glutes,no,,,still none
+Paya_Hindu_Push_Up,Hindu Push-Up,body only,shoulders / chest,yes,,,still none
+Paya_Hip_Abduction_Machine,Hip Abduction Machine (Glute Abductor),machine,abductors,no,Machine Hip Abduction,same,3D
+Paya_Hip_Adduction_Machine,Hip Adduction Machine,machine,adductors,no,Machine Hip Adduction,same,3D
+Paya_Hip_Airplane,Hip Airplane,body only,glutes,no,,,still none
+Paya_Hip_CARs,Hip CARs,body only,glutes,no,Hip Circles,close,3D
+Paya_Hip_Hinge_Wall_Drill,Hip Hinge Wall Drill,body only,hamstrings,yes,Hip Hinge Drill,close,3D
+Paya_Hollow_Rock,Hollow Rock,body only,abdominals,no,Hollow Body Hold,close,3D
+Paya_Husafell_Carry,Husafell Carry,other,abdominals / shoulders,no,,,still none
+Paya_Incline_Chest_Press_Machine,Incline Chest Press Machine,machine,chest,yes,Incline Machine Chest Press,same,3D
+Paya_Iso_Lateral_Low_Row,Iso-Lateral Low Row,machine,lats / middle back,no,Hammer Strength Iso-Lateral Row,same,3D
+Paya_Jacob_s_Ladder,Jacob's Ladder,other,quadriceps / glutes,no,,,still none
+Paya_Jefferson_Curl,Jefferson Curl,barbell,hamstrings / lower back,no,Barbell Spinal Jefferson Curl,same,3D
+Paya_Kettlebell_Clean_and_Press,Kettlebell Clean and Press,kettlebells,shoulders / glutes,yes,Double Kettlebell Clean and Press,close,3D
+Paya_Kettlebell_Rack_Carry,Kettlebell Rack Carry,kettlebells,abdominals / shoulders,no,,,still none
+Paya_Kettlebell_Reverse_Lunge,Kettlebell Reverse Lunge,kettlebells,quadriceps / glutes,no,Barbell Reverse Lunge,close,3D
+Paya_Knee_Push_Up,Knee Push-Up,body only,chest,yes,Bodyweight Knee Push Ups,same,3D
+Paya_Kroc_Row,Kroc Row,dumbbell,lats,yes,Dumbbell Row Unilateral,same,3D
+Paya_L_Sit,L-Sit,body only,abdominals,no,L-Sit Hold Parallel Bars,same,3D
+Paya_Lacrosse_Ball_Pec_Release,Lacrosse Ball Pec Release,other,chest,no,,,still none
+Paya_Landmine_Romanian_Deadlift,Landmine Romanian Deadlift,barbell,hamstrings / glutes,yes,Lever Romanian Deadlift Plate Loaded,close,3D
+Paya_Landmine_Rotation,Landmine Rotation,barbell,abdominals,yes,,,still none
+Paya_Landmine_Row,Landmine Row,barbell,middle back,yes,Landmine T Bar Rows,same,3D
+Paya_Landmine_Split_Squat,Landmine Split Squat,barbell,quadriceps / glutes,yes,,,still none
+Paya_Landmine_Squat,Landmine Squat,barbell,quadriceps,yes,,,still none
+Paya_Landmine_Thruster,Landmine Thruster,barbell,quadriceps / shoulders,no,Barbell Thruster,close,3D
+Paya_Lateral_Leg_Swing,Lateral Leg Swing,body only,abductors,no,,,still none
+Paya_Lateral_Shuffle,Lateral Shuffle,body only,abductors / quadriceps,no,,,still none
+Paya_Lateral_Step_Down,Lateral Step-Down,body only,quadriceps,no,Single-Leg Step-Down,same,3D
+Paya_Lateral_Step_Up,Lateral Step-Up,dumbbell,quadriceps / glutes,yes,,,still none
+Paya_Levator_Scapulae_Stretch,Levator Scapulae Stretch,body only,neck,no,,,still none
+Paya_Low_Cable_Fly,Low Cable Fly,cable,chest,yes,Cable Low-to-High Fly,same,3D
+Paya_Lunge_with_Rotation,Lunge with Rotation,body only,quadriceps / glutes,no,Walking Lunge with Twist,same,3D
+Paya_McGill_Curl_Up,McGill Curl-Up,body only,abdominals,yes,,,still none
+Paya_Medicine_Ball_Rotational_Throw,Medicine Ball Rotational Throw,other,abdominals,no,Medicine Ball Throw,close,3D
+Paya_Neck_Extension_Machine,Neck Extension Machine,machine,neck,no,Neck Extension,close,3D
+Paya_Neck_Flexion_Machine,Neck Flexion Machine,machine,neck,no,,,still none
+Paya_Neck_Side_Flexion_Manual_Resistance,Neck Side Flexion (Manual Resistance),body only,neck,no,Seated Lateral Neck Flexion Hold,close,3D
+Paya_One_Arm_Rope_Pushdown,One-Arm Rope Triceps Pushdown,cable,triceps,yes,Cable Single Arm Rope Pushdown,same,3D
+Paya_Outdoor_Walking,Outdoor Walking,body only,quadriceps / glutes,no,Incline Treadmill Walk,close,3D
+Paya_Overhead_Cable_Triceps_Extension,Overhead Cable Triceps Extension,cable,triceps,yes,Cable Rope Overhead Tricep Extension,same,3D
+Paya_Overhead_Carry,Overhead Carry,dumbbell,shoulders,yes,,,still none
+Paya_Paused_Bench_Press,Paused Bench Press,barbell,chest,yes,Barbell Bench Press,same,3D
+Paya_Pendulum_Shoulder_Swing,Pendulum Shoulder Swing,body only,shoulders,no,,,still none
+Paya_Pendulum_Squat,Pendulum Squat,machine,quadriceps,yes,Pendulum Squat / V-Squat,same,3D
+Paya_Pigeon_Pose,Pigeon Pose,body only,glutes,no,,,still none
+Paya_Plank_Jack,Plank Jack,body only,abdominals,yes,,,still none
+Paya_Plank_Shoulder_Tap,Plank Shoulder Tap,body only,abdominals,yes,,,still none
+Paya_Plate_Loaded_Lat_Pulldown,Plate-Loaded Lat Pulldown,machine,lats,yes,Machine Pulldown,close,3D
+Paya_Pogo_Jump,Pogo Jump,body only,calves,no,Pogo Hops,same,3D
+Paya_Prone_W_Raise,Prone W-Raise,body only,shoulders / middle back,no,Prone Y T Raises,close,3D
+Paya_Pullover_Machine,Pullover Machine,machine,lats,yes,Machine Lat Pullover,same,3D
+Paya_Radial_Deviation,Radial Deviation,dumbbell,forearms,no,,,still none
+Paya_Resistance_Band_Chest_Fly,Resistance Band Chest Fly,bands,chest,no,,,still none
+Paya_Resistance_Band_Curl,Resistance Band Curl,bands,biceps,yes,Band Curl,same,3D
+Paya_Resistance_Band_Face_Pull,Resistance Band Face Pull,bands,shoulders,yes,Band High Face Pull,same,3D
+Paya_Resistance_Band_Front_Raise,Resistance Band Front Raise,bands,shoulders,yes,Cable Front Raise,close,3D
+Paya_Resistance_Band_Lat_Pulldown,Resistance Band Lat Pulldown,bands,lats,yes,Band Seated Pulldown,same,3D
+Paya_Resistance_Band_Overhead_Press,Resistance Band Overhead Press,bands,shoulders,yes,Band Overhead Press,same,3D
+Paya_Resistance_Band_Pushdown,Resistance Band Pushdown,bands,triceps,yes,Machine Cable V Bar Push Downs,close,3D
+Paya_Reverse_Nordic_Curl,Reverse Nordic Curl,body only,quadriceps,yes,,,still none
+Paya_Reverse_Plank,Reverse Plank,body only,glutes / lower back,yes,,,still none
+Paya_Ring_Push_Up,Ring Push-Up,other,chest,yes,Suspension Feet Elevated Push-Up,close,3D
+Paya_Safety_Bar_Squat,Safety Bar Squat,barbell,quadriceps,yes,,,still none
+Paya_Scapular_Push_Up,Scapular Push-Up,body only,chest,yes,,,still none
+Paya_Scapular_Retraction,Scapular Retraction,bands,middle back,no,Seated Shoulder Rolls Scapular Retraction,same,3D
+Paya_Seated_Figure_Four_Stretch,Seated Figure-Four Stretch,body only,glutes,no,,,still none
+Paya_Seated_Marching,Seated Marching,body only,quadriceps,no,,,still none
+Paya_Shoulder_CARs,Shoulder CARs,body only,shoulders,no,,,still none
+Paya_Shoulder_Dislocate_Band_Pass_Through,Shoulder Dislocate (Band Pass-Through),bands,shoulders,no,Band Shoulder Dislocates,same,3D
+Paya_Shoulder_Press_Machine,Shoulder Press Machine,machine,shoulders,yes,Selectorized Overhead Press Machine,same,3D
+Paya_Shrimp_Squat,Shrimp Squat,body only,quadriceps / glutes,no,,,still none
+Paya_Shuttle_Run,Shuttle Run,body only,quadriceps / glutes,no,,,still none
+Paya_Side_Lying_Hip_Adduction,Side-Lying Hip Adduction,body only,adductors,no,,,still none
+Paya_Single_Arm_Cable_Chest_Press,Single-Arm Cable Chest Press,cable,chest,no,Cable Standing Single Arm Chest Press,same,3D
+Paya_Single_Arm_Overhead_Cable_Triceps_Extension,Single-Arm Overhead Cable Triceps Extension,cable,triceps,yes,Single-Arm Overhead Cable Extension,same,3D
+Paya_Single_Leg_Box_Jump,Single-Leg Box Jump,body only,quadriceps / glutes,no,Box Jump,close,3D
+Paya_Single_Leg_RDL,Single-Leg Romanian Deadlift,dumbbell,hamstrings,yes,Single Legged Romanian Deadlifts,same,3D
+Paya_Skater_Jump,Skater Jump,body only,quadriceps / glutes,no,Skater Bound,same,3D
+Paya_Sleeper_Stretch,Sleeper Stretch,body only,shoulders,no,,,still none
+Paya_Slider_Leg_Curl,Slider Leg Curl,other,hamstrings,yes,Single-Leg Slider Leg Curl,close,3D
+Paya_Smith_Machine_Glute_Bridge,Smith Machine Glute Bridge,machine,glutes,yes,,,still none
+Paya_Smith_Machine_Good_Morning,Smith Machine Good Morning,machine,hamstrings / lower back,yes,Good Mornings,close,3D
+Paya_Smith_Machine_Hip_Thrust,Smith Machine Hip Thrust,machine,glutes,yes,Machine Hip Thrust,close,3D
+Paya_Smith_Machine_Reverse_Lunge,Smith Machine Reverse Lunge,machine,quadriceps / glutes,yes,,,still none
+Paya_Smith_Machine_Shrug,Smith Machine Shrug,machine,traps,yes,Smith Machine Standing Shrugs,same,3D
+Paya_Spanish_Squat,Spanish Squat,bands,quadriceps,no,,,still none
+Paya_Spiderman_Push_Up,Spiderman Push-Up,body only,chest,yes,,,still none
+Paya_Spoto_Press,Spoto Press,barbell,chest,no,Barbell Bench Press,close,3D
+Paya_Stability_Ball_Rollout,Stability Ball Rollout,other,abdominals,no,Suspension Kneeling Rollout,close,3D
+Paya_Standing_Cable_Row,Standing Cable Row,cable,middle back / lats,no,Cable Row Bar Standing Row,same,3D
+Paya_Suitcase_Deadlift,Suitcase Deadlift,dumbbell,lower back / glutes,no,Dumbbell Deadlift,close,3D
+Paya_Sumo_Deadlift_High_Pull,Sumo Deadlift High Pull,barbell,traps / shoulders,yes,,,still none
+Paya_Swimming_Laps,Swimming (Laps),other,lats,no,Freestyle Swim,same,3D
+Paya_Terminal_Knee_Extension,Terminal Knee Extension,bands,quadriceps,yes,,,still none
+Paya_Thoracic_Rotation_Open_Book,Thoracic Rotation (Open Book),body only,middle back,yes,,,still none
+Paya_Thread_the_Needle,Thread the Needle,body only,shoulders,yes,,,still none
+Paya_Toe_Walk,Toe Walk,body only,calves,no,Heel and Toe Walks,same,3D
+Paya_Towel_Pull_Up,Towel Pull-Up,body only,lats / forearms,yes,,,still none
+Paya_Triceps_Dip_Machine,Triceps Dip Machine,machine,triceps,yes,Machine Dips,same,3D
+Paya_TRX_Atomic_Push_Up,TRX Atomic Push-Up,other,chest,yes,Suspension Atomic Push-Up,same,3D
+Paya_TRX_Body_Saw,TRX Body Saw,other,abdominals,no,Suspension Body Saw,same,3D
+Paya_TRX_Chest_Fly,TRX Chest Fly,other,chest,yes,Suspension Chest Fly,same,3D
+Paya_TRX_Face_Pull,TRX Face Pull,other,shoulders,yes,Suspension Face Pull,same,3D
+Paya_TRX_Hip_Bridge,TRX Hip Bridge,other,glutes,no,Suspension Hip Press,same,3D
+Paya_TRX_Mountain_Climber,TRX Mountain Climber,other,abdominals,no,Suspension Mountain Climber,same,3D
+Paya_TRX_Pike,TRX Pike,other,abdominals,yes,Suspension Pike,same,3D
+Paya_TRX_Reverse_Fly,TRX Reverse Fly,other,shoulders / middle back,yes,Suspension T Fly,same,3D
+Paya_TRX_Triceps_Extension,TRX Triceps Extension,other,triceps,yes,Suspension Standing Triceps Extension,same,3D
+Paya_TRX_Y_Fly,TRX Y Fly,other,shoulders,no,Suspension Y Raise,same,3D
+Paya_Typewriter_Pull_Up,Typewriter Pull-Up,body only,lats,yes,,,still none
+Paya_Ulnar_Deviation,Ulnar Deviation,dumbbell,forearms,no,,,still none
+Paya_Upper_Trap_Stretch,Upper Trap Stretch,body only,traps,no,,,still none
+Paya_V_Squat_Machine,V-Squat Machine,machine,quadriceps / glutes,no,Pendulum Squat / V-Squat,same,3D
+Paya_Vertical_Climber,Vertical Climber,other,lats / shoulders,no,VersaClimber,same,3D
+Paya_Vertical_Leg_Press,Vertical Leg Press,machine,quadriceps / glutes,yes,,,still none
+Paya_Wall_Ball_Shot,Wall Ball Shot,other,quadriceps / glutes / shoulders,no,Wall Ball,same,3D
+Paya_Wall_Slide,Wall Slide,body only,shoulders,yes,,,still none
+Paya_Wall_Walk,Wall Walk,body only,shoulders,no,,,still none
+Paya_Weighted_Chin_Up,Weighted Chin-Up,body only,lats / biceps,yes,Chin Ups,close,3D
+Paya_Weighted_Dip,Weighted Dip,body only,chest / triceps,yes,Parallel Bar Dips,close,3D
+Paya_Weighted_Push_Up,Weighted Push-Up,body only,chest,yes,Push Up,close,3D
+Paya_Wrist_Extensor_Stretch,Wrist Extensor Stretch,body only,forearms,no,Seated Wrist Extensor Stretch,same,3D
+Paya_Wrist_Flexor_Stretch,Wrist Flexor Stretch,body only,forearms,no,Seated Wrist Flexor Stretch,same,3D
+Paya_Zercher_Carry,Zercher Carry,barbell,abdominals / quadriceps,no,,,still none
+Paya_Zombie_Squat,Zombie Squat,barbell,quadriceps / abdominals,no,,,still none

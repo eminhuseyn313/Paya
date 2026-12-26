@@ -79,8 +79,9 @@ final class AirQualityLocationMonitor: NSObject {
         recordAlert(location: location)
 
         let content = UNMutableNotificationContent()
-        content.title = aqi >= 80 ? "Very poor air quality nearby" : "Poor air quality nearby"
-        content.body = String(format: "AQI %.0f where you are right now — consider limiting time outdoors.", aqi)
+        content.title = aqi >= 80 ? NCopy.t("Very dirty air", "Hava çox çirklidir") : NCopy.t("Dirty air", "Hava çirklidir")
+        content.body = NCopy.f("AQI %.0f · train indoors today", "AQI %.0f · bu gün məşqi içəridə et", aqi)
+        content.categoryIdentifier = NCopy.viewCategory
         content.sound = .default
         content.userInfo = ["destination": NotificationDestination.health.rawValue]
 

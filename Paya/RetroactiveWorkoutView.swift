@@ -64,7 +64,7 @@ struct RetroactiveWorkoutView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Save") { saveSession() }
                         .font(.pulse(size: 15, weight: .bold))
-                        .foregroundColor(exercises.isEmpty ? Pulse.textTertiary : Pulse.energy)
+                        .foregroundColor(exercises.isEmpty ? Pulse.textTertiary : Pulse.energyText)
                         .disabled(exercises.isEmpty)
                 }
             }
@@ -95,10 +95,10 @@ struct RetroactiveWorkoutView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: "calendar")
-                    .font(.pulse(size: 11))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.energy)
                 Text("DATE")
-                    .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -125,10 +125,10 @@ struct RetroactiveWorkoutView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 6) {
                 Image(systemName: "info.circle.fill")
-                    .font(.pulse(size: 11))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.recovery)
                 Text("SESSION")
-                    .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -169,10 +169,10 @@ struct RetroactiveWorkoutView: View {
             if !exercises.isEmpty {
                 HStack(spacing: 6) {
                     Image(systemName: "dumbbell.fill")
-                        .font(.pulse(size: 11))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.energy)
                     Text("EXERCISES (\(exercises.count))")
-                        .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     Spacer()
                 }
@@ -197,7 +197,7 @@ struct RetroactiveWorkoutView: View {
                 Text("Add Exercise")
                     .font(.pulse(size: 15, weight: .semibold))
             }
-            .foregroundColor(Pulse.energy)
+            .foregroundColor(Pulse.energyText)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .background(Pulse.energy.opacity(0.1))
@@ -216,7 +216,7 @@ struct RetroactiveWorkoutView: View {
                 Text("Save \(exercises.count) Exercise\(exercises.count == 1 ? "" : "s")")
                     .font(.pulse(size: 16, weight: .bold))
             }
-            .foregroundColor(.white)
+            .foregroundColor(Pulse.onFill)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
             .background(Pulse.energy)
@@ -304,7 +304,7 @@ struct RetroactiveWorkoutView: View {
         try? modelContext.save()
         appState.dataRefreshTrigger = UUID()
 
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
 
         withAnimation(.spring(response: 0.5)) {
             showSavedConfirmation = true
@@ -357,22 +357,22 @@ struct RetroExerciseCard: View {
                             .foregroundColor(Pulse.textPrimary)
                         if !exercise.muscleGroup.isEmpty {
                             Text(exercise.muscleGroup)
-                                .font(.pulse(size: 11, weight: .medium))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
                     Spacer()
 
                     Text("\(exercise.sets.count) sets")
-                        .font(.pulse(size: 11, weight: .semibold))
-                        .foregroundColor(Pulse.energy)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.energyText)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
                         .background(Pulse.energy.opacity(0.1))
                         .clipShape(Capsule())
 
                     Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                        .font(.pulse(size: 11, weight: .bold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -390,7 +390,7 @@ struct RetroExerciseCard: View {
                         Text("REPS")
                             .frame(width: 60, alignment: .center)
                     }
-                    .font(.pulse(size: 9, weight: .bold))
+                    .font(.pulse(.micro))
                     .foregroundColor(Pulse.textTertiary)
 
                     ForEach($exercise.sets) { $set in
@@ -400,7 +400,7 @@ struct RetroExerciseCard: View {
 
                 // Note field
                 TextField("Note (optional)", text: $exercise.note)
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                     .padding(8)
                     .background(Pulse.surfaceElevatedFallback)
@@ -418,27 +418,29 @@ struct RetroExerciseCard: View {
                     } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "plus")
-                                .font(.pulse(size: 10, weight: .bold))
+                                .font(.pulse(.micro))
                             Text("Add Set")
-                                .font(.pulse(size: 11, weight: .semibold))
+                                .font(.pulse(.caption))
                         }
-                        .foregroundColor(Pulse.energy)
+                        .foregroundColor(Pulse.energyText)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                         .background(Pulse.energy.opacity(0.1))
                         .clipShape(Capsule())
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
 
                     Spacer()
 
                     Button(action: onDelete) {
                         HStack(spacing: 4) {
                             Image(systemName: "trash")
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                             Text("Remove")
-                                .font(.pulse(size: 11, weight: .medium))
+                                .font(.pulse(.caption))
                         }
-                        .foregroundColor(Pulse.critical)
+                        .foregroundColor(Pulse.criticalText)
                     }
                 }
             }
@@ -492,14 +494,26 @@ struct RetroExercisePickerView: View {
 
     var onSelect: (String, String) -> Void
 
-    private var filteredExercises: [PoolExercise] {
-        let pool = ExercisePool.all
-        if searchText.isEmpty { return pool }
-        let query = searchText.lowercased()
-        return pool.filter {
-            $0.name.lowercased().contains(query) ||
-            $0.muscleGroup.lowercased().contains(query)
+    struct Row: Hashable { let name: String; let muscle: String }
+
+    /// The whole exercise library (1,000+ moves, same search as the workout picker) plus the program
+    /// pool. The old list only had the program pool, so most moves (Butterfly variants, cable raises…)
+    /// could not be found when logging a past workout.
+    private var filteredExercises: [Row] {
+        var rows: [Row] = []
+        var seen = Set<String>()
+        func add(_ name: String, _ muscle: String) {
+            if seen.insert(name.lowercased()).inserted { rows.append(Row(name: name, muscle: muscle)) }
         }
+        let query = searchText.trimmingCharacters(in: .whitespaces)
+        var f = ExerciseDatabase.Filter(); f.query = query
+        let lib = ExerciseDatabase.shared.filtered(f)
+        let q = query.lowercased()
+        for e in ExercisePool.all where q.isEmpty || e.name.lowercased().contains(q) || e.muscleGroup.lowercased().contains(q) {
+            add(e.name, e.muscleGroup)
+        }
+        for e in lib.prefix(300) { add(e.name, e.primaryMuscles.first?.capitalized ?? "") }
+        return rows
     }
 
     var body: some View {
@@ -516,7 +530,7 @@ struct RetroExercisePickerView: View {
                                     .font(.pulse(size: 14, weight: .medium))
                                     .foregroundColor(Pulse.textPrimary)
                                 TextField("Muscle group", text: $customMuscle)
-                                    .font(.pulse(size: 12))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textSecondary)
                             }
                             Button {
@@ -526,12 +540,14 @@ struct RetroExercisePickerView: View {
                             } label: {
                                 Text("Add")
                                     .font(.pulse(size: 13, weight: .bold))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(Pulse.onFill)
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 8)
                                     .background(Pulse.energy)
                                     .clipShape(Capsule())
-                            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                         }
                     } header: {
                         Text("Custom Exercise")
@@ -542,7 +558,7 @@ struct RetroExercisePickerView: View {
                     Section {
                         ForEach(filteredExercises, id: \.name) { exercise in
                             Button {
-                                onSelect(exercise.name, exercise.muscleGroup)
+                                onSelect(exercise.name, exercise.muscle)
                                 dismiss()
                             } label: {
                                 HStack {
@@ -550,8 +566,8 @@ struct RetroExercisePickerView: View {
                                         Text(exercise.name)
                                             .font(.pulse(size: 14, weight: .medium))
                                             .foregroundColor(Pulse.textPrimary)
-                                        Text(exercise.muscleGroup)
-                                            .font(.pulse(size: 11))
+                                        Text(exercise.muscle)
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
                                     Spacer()
@@ -567,12 +583,13 @@ struct RetroExercisePickerView: View {
                 }
                 .searchable(text: $searchText, prompt: "Search exercises…")
                 .scrollContentBackground(.hidden)
+                .onAppear { ExerciseDatabase.shared.loadIfNeeded() }
             }
             .navigationTitle("Add Exercise")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Close")) { dismiss() }
                         .foregroundColor(Pulse.textSecondary)
                 }
             }

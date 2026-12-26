@@ -33,10 +33,16 @@ enum AskPayaEngine {
         context: ModelContext,
         appState: AppState
     ) async -> String? {
+        let lang = replyLanguage()
+        // Questions like "which exercise am I missing?" are answered straight from the program
+        // check: instant, always about the user's own numbers, in the app language.
+        if let direct = missingAnswer(question: question, context: context, appState: appState, lang: lang.code) {
+            return direct
+        }
         let brief = await buildContext(context: context, appState: appState)
 
         let system = """
-        You are Paya's in-app health assistant. You answer questions about \
+        Always reply in \(lang.name). You are Paya's in-app health assistant. You answer questions about \
         the user's OWN tracked data — training, recovery, nutrition, and (if \
         relevant) their chronic condition — using only the brief below. Be \
         concise (2-4 sentences unless the question needs more), reference the \
@@ -66,7 +72,16 @@ enum AskPayaEngine {
             apiKey: appState.anthropicAPIKey,
             requiresReasoning: true
         )
-        return result ?? AIService.shared.lastError
+        if let result {
+            if OnDeviceCoach.looksRight(result, language: OnDeviceCoach.currentLanguage) { return result }
+            // The small model answered in English: do not show it.
+            return Tr.t("I can't answer free questions in this language yet. Ask \"what am I missing?\" or use the buttons on Today's feedback.")
+        }
+        // Dec 25 (QA): in Azerbaijani Apple's model is not asked (it can't write it); point to the built-in answers.
+        if !OnDeviceCoach.canWrite(OnDeviceCoach.currentLanguage) {
+            return Tr.t("I can't answer free questions in this language yet. Ask \"what am I missing?\" or use the buttons on Today's feedback.")
+        }
+        return AIService.shared.lastError
     }
 
     // MARK: - Context
@@ -129,6 +144,32 @@ enum AskPayaEngine {
         let recentSessions = (try? context.fetch(sessionDescriptor)) ?? []
         lines.append("Training sessions this week: \(recentSessions.count).")
 
+        // Training balance: sets per muscle in the last 7 days, and the program check.
+        let allSessionsDescriptor = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate<TrainingSession> { $0.profileId == pid && $0.isCompleted == true }
+        )
+        let allDone = (try? context.fetch(allSessionsDescriptor)) ?? []
+        let volumes = VolumeLandmarkEngine.weeklyVolume(sessions: allDone)
+        if volumes.isEmpty {
+            lines.append("Sets per muscle in the last 7 days: none logged.")
+        } else {
+            lines.append("Sets per muscle in the last 7 days: " + volumes.map { "\($0.muscleGroup) \($0.sets)" }.joined(separator: ", ") + ".")
+        }
+        if let profile = ProfileStore.current(context: context) {
+            let gaps = ProgramGapEngine.analyze(context: context, profile: profile)
+            if gaps.isEmpty {
+                lines.append("Program check: every tracked muscle group is in its growth range.")
+            } else {
+                lines.append("Program gaps (muscle: sets per week now, suggested exercise, add to day): " + gaps.prefix(5).map {
+                    "\($0.muscleGroup): \($0.currentSets) sets, \($0.recommendedExercise.name), \($0.targetDayName)"
+                }.joined(separator: "; ") + ".")
+            }
+        }
+        let recent = allDone.sorted { $0.date > $1.date }.prefix(3)
+        if !recent.isEmpty {
+            lines.append("Last sessions: " + recent.map { $0.date.formatted(.dateTime.month().day()) }.joined(separator: ", ") + ".")
+        }
+
         let experiments = ExperimentStore.active(context: context)
         for exp in experiments {
             if let cmp = ExperimentEngine.compare(metric: exp.metric, startDate: exp.startDate, healthLogs: healthLogs), cmp.isReady {
@@ -137,5 +178,45 @@ enum AskPayaEngine {
         }
 
         return lines.joined(separator: "\n")
+    }
+
+    // MARK: - Language + instant answers
+
+    private static func replyLanguage() -> (code: String, name: String) {
+        let raw = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+        var code = ["en", "az"].contains(raw) ? raw : (Locale.current.language.languageCode?.identifier ?? "en")
+        if !["en", "az"].contains(code) { code = "en" }
+        let names = ["en": "English", "az": "Azerbaijani", "tr": "Turkish", "ru": "Russian"]
+        return (code, names[code] ?? "English")
+    }
+
+    private static let missingWords = ["lack", "miss", "gap", "neglect", "balance", "weak", "forgot",
+                                       "əksik", "əskik", "çatış", "çatmır", "unut", "tarazl",
+                                       "eksik", "denge", "ihmal", "yetersiz", "недостаё", "не хватает", "пропуст"]
+
+    /// "Which exercise / muscle am I missing?" answered from ProgramGapEngine. Nil when the question is something else.
+    private static func missingAnswer(question: String, context: ModelContext, appState: AppState, lang: String) -> String? {
+        let q = question.lowercased()
+        guard missingWords.contains(where: { q.contains($0) }) else { return nil }
+        guard let profile = ProfileStore.current(context: context) else { return nil }
+        let gaps = ProgramGapEngine.analyze(context: context, profile: profile)
+        let top = gaps.sorted { ($0.currentSets, $0.currentSets - $0.targetSets) < ($1.currentSets, $1.currentSets - $1.targetSets) }.prefix(3)
+        func t(_ en: String, _ az: String, _ tr: String) -> String { lang == "az" ? az : (lang == "tr" ? tr : en) }
+        if top.isEmpty {
+            return t("Good news: every muscle group you track is getting enough sets for steady growth. Nothing is missing right now.",
+                     "Yaxşı xəbər: izlədiyin bütün əzələ qrupları sabit böyümə üçün kifayət qədər set alır. Hazırda əskik heç nə yoxdur.",
+                     "İyi haber: takip ettiğin tüm kas grupları sabit gelişim için yeterli set alıyor. Şu an eksik bir şey yok.")
+        }
+        var out = t("Here is what your last 7 days are missing:", "Son 7 günündə əksik olanlar:", "Son 7 günde eksik olanlar:")
+        for g in top {
+            let line = t("• \(g.muscleGroup): \(g.currentSets) sets (aim for about \(g.targetSets)). Try \(g.recommendedExercise.name) on \(g.targetDayName).",
+                         "• \(g.muscleGroup): \(g.currentSets) set (hədəf təxminən \(g.targetSets)). \(g.targetDayName) günündə \(g.recommendedExercise.name) sına.",
+                         "• \(g.muscleGroup): \(g.currentSets) set (hedef yaklaşık \(g.targetSets)). \(g.targetDayName) gününde \(g.recommendedExercise.name) dene.")
+            out += "\n" + line
+        }
+        out += "\n\n" + t("Open the Train tab and tap a day to add it with one tap. This is a starting point, not medical advice.",
+                          "Bir toxunuşla əlavə etmək üçün Məşq bölməsində günü aç. Bu başlanğıc nöqtəsidir, tibbi məsləhət deyil.",
+                          "Tek dokunuşla eklemek için Antrenman sekmesinde günü aç. Bu bir başlangıç noktasıdır, tıbbi tavsiye değildir.")
+        return out
     }
 }

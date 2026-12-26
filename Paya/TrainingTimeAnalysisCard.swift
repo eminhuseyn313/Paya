@@ -54,7 +54,7 @@ struct TrainingTimeAnalysisCard: View {
                             .font(.subheadline.weight(.semibold))
                         Spacer()
                         Text("\(totalSessions) sessions analyzed")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(.micro))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -62,7 +62,7 @@ struct TrainingTimeAnalysisCard: View {
                     Chart(timeBrackets) { bracket in
                         BarMark(
                             x: .value("Time", bracket.name),
-                            y: .value("Volume", appState.profile.prefersLbs ? bracket.avgVolume * 2.20462 : bracket.avgVolume)
+                            y: .value("Volume", appState.profile.prefersLbs ? bracket.avgVolume * WeightUnit.lbPerKg : bracket.avgVolume)
                         )
                         .foregroundStyle(bracket.name == bestBracket
                             ? Pulse.positive
@@ -71,17 +71,17 @@ struct TrainingTimeAnalysisCard: View {
                         .cornerRadius(6)
                         .annotation(position: .top) {
                             VStack(spacing: 1) {
-                                Text(String(format: "%.0f", appState.profile.prefersLbs ? bracket.avgVolume * 2.20462 : bracket.avgVolume))
-                                    .font(.pulse(size: 9, weight: .bold, design: .rounded))
-                                Text(appState.profile.prefersLbs ? "lbs" : "kg")
-                                    .font(.pulse(size: 7))
+                                Text(String(format: "%.0f", appState.profile.prefersLbs ? bracket.avgVolume * WeightUnit.lbPerKg : bracket.avgVolume))
+                                    .font(.pulse(.micro))
+                                Text(WeightUnit.label(appState.profile.prefersLbs))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
                     }
                     .frame(height: 100)
                     .chartXAxis {
-                        AxisMarks { AxisValueLabel().font(.pulse(size: 10)) }
+                        AxisMarks { AxisValueLabel().font(.pulse(.caption)) }
                     }
                     .chartYAxis(.hidden)
 
@@ -96,19 +96,19 @@ struct TrainingTimeAnalysisCard: View {
                     if !insight.isEmpty {
                         HStack(alignment: .top, spacing: 6) {
                             Image(systemName: "lightbulb.fill")
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.nutrition)
                                 .padding(.top, 1)
                             Text(insight)
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
 
                     Text("Sedliak et al. (2009): consistent training time → 22% better gains. Grgic et al. (2019): afternoon shows small maximal strength advantage.")
-                        .font(.pulse(size: 8))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
             }
@@ -119,18 +119,18 @@ struct TrainingTimeAnalysisCard: View {
     private func bracketRow(_ bracket: TimeBracket) -> some View {
         HStack(spacing: 8) {
             Image(systemName: bracket.icon)
-                .font(.pulse(size: 11))
+                .font(.pulse(.caption))
                 .foregroundColor(bracket.color)
                 .frame(width: 16)
 
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 4) {
                     Text(bracket.name)
-                        .font(.pulse(size: 11, weight: .bold))
+                        .font(.pulse(.caption))
                     if bracket.name == bestBracket {
                         Text("BEST")
-                            .font(.pulse(size: 7, weight: .black))
-                            .foregroundColor(.white)
+                            .font(.pulse(.micro))
+                            .foregroundColor(Pulse.onFill)
                             .padding(.horizontal, 4)
                             .padding(.vertical, 1)
                             .background(Pulse.positive)
@@ -138,7 +138,7 @@ struct TrainingTimeAnalysisCard: View {
                     }
                 }
                 Text(bracket.timeRange)
-                    .font(.pulse(size: 9))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -146,11 +146,11 @@ struct TrainingTimeAnalysisCard: View {
 
             VStack(alignment: .trailing, spacing: 1) {
                 Text("\(bracket.sessionCount) sessions")
-                    .font(.pulse(size: 9, weight: .semibold))
+                    .font(.pulse(.micro))
                     .foregroundColor(Pulse.textTertiary)
                 if let rpe = bracket.avgRPE {
-                    Text(String(format: "RPE %.1f", rpe))
-                        .font(.pulse(size: 8))
+                    Text(Tr.f("RPE %.1f", rpe))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -194,7 +194,7 @@ struct TrainingTimeAnalysisCard: View {
         for session in sessions {
             let hour = calendar.component(.hour, from: session.date)
             let volume = session.exercises.reduce(0.0) { t, ex in
-                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
             guard volume > 0 else { continue }
 
@@ -254,9 +254,9 @@ struct TrainingTimeAnalysisCard: View {
                 let advantage = ((best.avgVolume - otherAvg) / otherAvg) * 100
 
                 if advantage > 10 {
-                    insight = "You lift \(String(format: "%.0f%%", advantage)) more volume in the \(bestBracket.lowercased()). Lock in this time slot — Sedliak et al. found consistent timing alone adds 22% to strength gains."
+                    insight = Tr.f("You lift %@ more volume in the %@. Lock in this time slot — Sedliak et al. found consistent timing alone adds 22%% to strength gains.", String(format: "%.0f%%", advantage), Tr.t(bestBracket).lowercased())
                 } else if advantage > 3 {
-                    insight = "Slight \(bestBracket.lowercased()) advantage (\(String(format: "+%.0f%%", advantage)) volume). The difference is small — consistency matters more than optimal timing."
+                    insight = Tr.f("Slight %@ advantage (%@ volume). The difference is small — consistency matters more than optimal timing.", Tr.t(bestBracket).lowercased(), String(format: "+%.0f%%", advantage))
                 } else {
                     insight = "Your performance is roughly equal across time brackets. This is actually ideal — you're not dependent on a specific training time."
                 }

@@ -13,6 +13,8 @@ struct SessionDaysManagerView: View {
 
     @State private var days: [TrainingDayConfig] = []
     @State private var dayToDelete: TrainingDayConfig? = nil
+    @State private var fixing = false
+    @State private var fixMessage: String? = nil
 
     var body: some View {
         NavigationStack {
@@ -31,22 +33,43 @@ struct SessionDaysManagerView: View {
                     Button {
                         _ = TrainingDayStore.addDay(context: modelContext)
                         reload()
-                        UINotificationFeedbackGenerator().notificationOccurred(.success)
+                        Haptics.success()
                     } label: {
                         HStack {
                             Image(systemName: "plus.circle.fill")
                             Text("Add training day")
                                 .font(.subheadline.weight(.semibold))
                         }
-                        .foregroundColor(Pulse.hydration)
+                        .foregroundColor(Pulse.hydrationText)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(Pulse.hydration.opacity(0.1))
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
 
+                    Button {
+                        Task { await fixDays() }
+                    } label: {
+                        HStack {
+                            if fixing { ProgressView() } else { Image(systemName: "wand.and.stars") }
+                            Text("Fix my days")
+                                .font(.subheadline.weight(.semibold))
+                        }
+                        .foregroundColor(Pulse.textPrimary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(Pulse.surfaceElevatedFallback)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    .disabled(fixing)
+
+                    Text("Removes doubles and brings back your exercises from your cloud backup.")
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textTertiary)
+                        .multilineTextAlignment(.center)
+
                     Text("New days start empty — use the composer (sliders icon on the Train tab) to add exercises from the library.")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 12)
@@ -67,6 +90,14 @@ struct SessionDaysManagerView: View {
                     .fontWeight(.semibold)
                 }
             }
+            .alert("Days fixed", isPresented: Binding(
+                get: { fixMessage != nil },
+                set: { if !$0 { fixMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) { fixMessage = nil }
+            } message: {
+                Text(fixMessage ?? "")
+            }
             .alert("Delete this day?", isPresented: Binding(
                 get: { dayToDelete != nil },
                 set: { if !$0 { dayToDelete = nil } }
@@ -76,7 +107,7 @@ struct SessionDaysManagerView: View {
                     if let day = dayToDelete {
                         TrainingDayStore.delete(day, context: modelContext)
                         reload()
-                        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                        Haptics.warning()
                     }
                     dayToDelete = nil
                 }
@@ -87,8 +118,25 @@ struct SessionDaysManagerView: View {
         .onAppear { reload() }
     }
 
+    private func fixDays() async {
+        fixing = true
+        let local = SessionDaysRepair.repairLocal(context: modelContext)
+        let cloud = await SessionDaysRepair.restoreFromCloud(context: modelContext)
+        DayNaming.applyFriendlyNames(context: modelContext)
+        reload()
+        fixing = false
+        let doubles = local.duplicateDaysRemoved + local.duplicateSessionsRemoved
+        var parts: [String] = []
+        if doubles > 0 { parts.append(Tr.f("Removed %lld doubles.", doubles)) }
+        if cloud.daysRestoredFromCloud > 0 { parts.append(Tr.f("Restored %lld days from your backup.", cloud.daysRestoredFromCloud)) }
+        if parts.isEmpty { parts.append(cloud.cloudChecked ? Tr.t("Everything looks right.") : Tr.t("Cleaned up. Sign in to also check your cloud backup.")) }
+        fixMessage = parts.joined(separator: " ")
+        Haptics.success()
+    }
+
     private func reload() {
         TrainingDayStore.seedIfNeeded(context: modelContext)
+        _ = SessionDaysRepair.repairLocal(context: modelContext)
         days = TrainingDayStore.all(context: modelContext)
     }
 }
@@ -115,8 +163,8 @@ struct DayConfigCard: View {
                     RoundedRectangle(cornerRadius: 10)
                         .fill(day.color.opacity(0.15))
                         .frame(width: 44, height: 44)
-                    Text(day.code)
-                        .font(.headline.bold())
+                    Image(systemName: "figure.strengthtraining.traditional")
+                        .font(.headline)
                         .foregroundColor(day.color)
                 }
 
@@ -125,7 +173,7 @@ struct DayConfigCard: View {
                         .font(.subheadline.weight(.semibold))
                         .onChange(of: day.name) { _, _ in onChanged() }
                     TextField("Focus (subtitle)", text: $day.focus)
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .onChange(of: day.focus) { _, _ in onChanged() }
                 }
@@ -133,9 +181,9 @@ struct DayConfigCard: View {
                 if canDelete {
                     Button(action: onDelete) {
                         Image(systemName: "trash")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(.red)
-                            .frame(width: 32, height: 32)
+                            .frame(width: 44, height: 44)
                             .background(Color.red.opacity(0.08))
                             .clipShape(Circle())
                     }
@@ -154,11 +202,11 @@ struct DayConfigCard: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "calendar")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                         Text(day.weekdayName)
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
                         Image(systemName: "chevron.down")
-                            .font(.pulse(size: 8, weight: .bold))
+                            .font(.pulse(.micro))
                     }
                     .foregroundColor(Pulse.textPrimary)
                     .padding(.horizontal, 10)
@@ -183,7 +231,9 @@ struct DayConfigCard: View {
                                         lineWidth: 2
                                     )
                                 )
-                        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     }
                 }
                 Spacer()

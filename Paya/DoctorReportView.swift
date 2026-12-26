@@ -20,9 +20,9 @@ struct DoctorReportView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("Generates a one-page summary — flare frequency, sleep/HRV trends, training load, medication adherence, and any strong patterns your data shows — formatted for a rheumatology or GP visit, not a spreadsheet.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                    Text("Generates a one-page summary — flare frequency, sleep and heart rate variability trends, training load, medication adherence, and any strong patterns your data shows — formatted for a rheumatology or GP visit, not a spreadsheet.")
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
 
                 Section("Period") {
@@ -59,8 +59,8 @@ struct DoctorReportView: View {
             .navigationTitle("Doctor Report")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
         }
@@ -74,7 +74,8 @@ struct DoctorReportView: View {
             daysBack: daysBack,
             profileName: appState.profile.name,
             context: modelContext,
-            progress: genProgress
+            progress: genProgress,
+            sexRaw: appState.profile.sexRaw
         )
         let data = DoctorReportPDF.render(report)
         pdfData = data

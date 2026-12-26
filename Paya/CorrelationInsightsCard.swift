@@ -21,20 +21,20 @@ struct CorrelationInsightsCard: View {
                             .fill(Pulse.ai.opacity(0.15))
                             .frame(width: 36, height: 36)
                         Image(systemName: "point.3.connected.trianglepath.dotted")
-                            .font(.pulse(size: 14, weight: .semibold))
+                            .font(.pulse(.bodySm))
                             .foregroundColor(Pulse.ai)
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Correlations")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                         Text("\(sampleDays) days tracked · \(insights.count + laggedInsights.count) patterns found")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
 
@@ -47,29 +47,32 @@ struct CorrelationInsightsCard: View {
                     }
                 } else if insights.isEmpty {
                     Text(sampleDays < 8
-                         ? "Keep logging — need 8+ overlapping days to find patterns."
-                         : "No strong correlations yet. Normal result — check back as more data builds up.")
-                        .font(.caption)
+                         ? Tr.t("Keep logging — need 8+ overlapping days to find patterns.")
+                         : Tr.t("No strong correlations yet. Normal result — check back as more data builds up."))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 } else {
                     if let top = insights.first {
                         topInsightPreview(top)
                     }
                     if insights.count > 1 {
-                        Text("+\(insights.count - 1) more pattern\(insights.count > 2 ? "s" : "")")
-                            .font(.pulse(size: 10, weight: .medium))
+                        Text(verbatim: Tr.f("+%lld more patterns", insights.count - 1))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
             }
             .payaCard(padding: 14)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
         .task {
             days = await CorrelationEngine.gatherDailyMetrics(context: modelContext)
             sampleDays = days.count
-            insights = CorrelationEngine.discoverInsights(from: days)
-            laggedInsights = CorrelationEngine.discoverLaggedInsights(from: days)
+            // Only strong, well-supported findings reach the screen (|r| >= 0.5, 14+ days).
+            insights = CorrelationEngine.discoverInsights(from: days).filter { abs($0.r) >= 0.5 && $0.sampleSize >= 14 }
+            laggedInsights = CorrelationEngine.discoverLaggedInsights(from: days).filter { abs($0.r) >= 0.5 && $0.sampleSize >= 14 }
             isLoading = false
         }
         .sheet(isPresented: $showDetail) {
@@ -87,11 +90,11 @@ struct CorrelationInsightsCard: View {
         let advice = CorrelationAdvice.generate(for: insight)
         VStack(alignment: .leading, spacing: 6) {
             Text(advice.headline)
-                .font(.caption.weight(.semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(advice.actionTip)
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.positive)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -150,8 +153,8 @@ struct CorrelationDetailView: View {
             .navigationTitle("Correlations")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
             .sheet(isPresented: $showBuilder) {
@@ -182,8 +185,8 @@ struct CorrelationDetailView: View {
                         size: 28,
                         color: accentPurple
                     )
-                    Text("patterns discovered across \(sampleDays) days")
-                        .font(.caption)
+                    Text(verbatim: Tr.f("patterns discovered across %lld days", sampleDays))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
@@ -208,7 +211,7 @@ struct CorrelationDetailView: View {
         HStack(spacing: 5) {
             Circle().fill(color).frame(width: 6, height: 6)
             Text("\(count) \(label)")
-                .font(.caption2.weight(.semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .padding(.horizontal, 10)
@@ -222,7 +225,7 @@ struct CorrelationDetailView: View {
     private var strengthMatrixSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("CORRELATION STRENGTH")
-                .font(.caption.weight(.bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             let sorted = insights.sorted { abs($0.r) > abs($1.r) }
@@ -242,13 +245,13 @@ struct CorrelationDetailView: View {
                                 )
                                 .overlay(alignment: .leading) {
                                     Text(String(format: "%.2f", insight.r))
-                                        .font(.pulse(size: 9, weight: .bold, design: .monospaced))
-                                        .foregroundColor(.white)
+                                        .font(.pulse(size: 13, weight: .bold, design: .monospaced))
+                                        .foregroundColor(Pulse.ink)
                                         .padding(.leading, 6)
                                 }
 
-                            Text("\(insight.metricA.label) × \(insight.metricB.label)")
-                                .font(.pulse(size: 10, weight: .medium))
+                            Text("\(Tr.t(insight.metricA.label)) × \(Tr.t(insight.metricB.label))")
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
                                 .lineLimit(1)
                                 .padding(.leading, 8)
@@ -256,11 +259,13 @@ struct CorrelationDetailView: View {
                             Spacer()
 
                             Image(systemName: insight.r > 0 ? "arrow.up.right" : "arrow.down.right")
-                                .font(.pulse(size: 9))
-                                .foregroundColor(insight.r > 0 ? Pulse.positive : Pulse.critical)
+                                .font(.pulse(.caption))
+                                .foregroundColor(insight.r > 0 ? Pulse.positive : Pulse.hydrationText)
                         }
                         .padding(.vertical, 2)
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     .buttonStyle(PulsePress())
 
                     if selectedInsight?.id == insight.id {
@@ -305,29 +310,29 @@ struct CorrelationDetailView: View {
                     AxisMarks(position: .bottom) { _ in
                         AxisGridLine(stroke: StrokeStyle(lineWidth: 0.3))
                         AxisValueLabel()
-                            .font(.pulse(size: 8))
+                            .font(.pulse(.caption))
                     }
                 }
                 .chartYAxis {
                     AxisMarks(position: .leading) { _ in
                         AxisGridLine(stroke: StrokeStyle(lineWidth: 0.3))
                         AxisValueLabel()
-                            .font(.pulse(size: 8))
+                            .font(.pulse(.caption))
                     }
                 }
             }
 
-            Text(insight.text)
-                .font(.caption)
+            Text(verbatim: plainFinding(insight.text))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 16) {
                 Label("\(insight.sampleSize) days", systemImage: "calendar")
                 Label(strengthLabel(insight.r), systemImage: "gauge.with.dots.needle.33percent")
-                Label(insight.r > 0 ? "Positive" : "Inverse", systemImage: insight.r > 0 ? "arrow.up.right" : "arrow.down.right")
+                Label(Tr.t(insight.r > 0 ? "Positive" : "Inverse"), systemImage: insight.r > 0 ? "arrow.up.right" : "arrow.down.right")
             }
-            .font(.pulse(size: 9, weight: .medium))
+            .font(.pulse(.caption))
             .foregroundColor(Pulse.textTertiary)
 
             Button {
@@ -336,7 +341,7 @@ struct CorrelationDetailView: View {
                 showBuilder = true
             } label: {
                 Text("Explore this pair")
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(accentPurple)
             }
         }
@@ -351,14 +356,19 @@ struct CorrelationDetailView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: "lightbulb.fill")
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.nutrition)
                 Text("WHAT TO TRY THIS WEEK")
-                    .font(.caption.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
             }
 
-            let tips = insights.prefix(3).map { CorrelationAdvice.generate(for: $0) }
+            // Emin Dec 25: no repeated sentence; each tip once.
+            let tips: [CorrelationAdvice.Advice] = {
+                var seen = Set<String>(); var out: [CorrelationAdvice.Advice] = []
+                for i in insights { let a = CorrelationAdvice.generate(for: i); if seen.insert(a.actionTip).inserted { out.append(a) }; if out.count == 3 { break } }
+                return out
+            }()
             ForEach(Array(tips.enumerated()), id: \.offset) { _, advice in
                 HStack(alignment: .top, spacing: 10) {
                     Circle()
@@ -366,7 +376,7 @@ struct CorrelationDetailView: View {
                         .frame(width: 6, height: 6)
                         .padding(.top, 5)
                     Text(advice.actionTip)
-                        .font(.subheadline)
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -380,22 +390,22 @@ struct CorrelationDetailView: View {
     private var topInsightsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("KEY FINDINGS")
-                .font(.caption.weight(.bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             let actionable = generateActionableInsights()
             ForEach(Array(actionable.enumerated()), id: \.offset) { _, item in
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: item.icon)
-                        .font(.pulse(size: 12))
+                        .font(.pulse(.caption))
                         .foregroundColor(item.color)
                         .frame(width: 24)
                         .padding(.top, 2)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.title)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Text(item.body)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -422,7 +432,7 @@ struct CorrelationDetailView: View {
             case .sleep: icon = "moon.fill"; color = Pulse.ai
             case .training: icon = "figure.strengthtraining.traditional"; color = Pulse.positive
             case .nutrition: icon = "fork.knife"; color = Pulse.warning
-            case .recovery: icon = "heart.fill"; color = Pulse.critical
+            case .recovery: icon = "heart.fill"; color = Pulse.vitals
             case .environment: icon = "sun.max.fill"; color = Pulse.nutrition
             case .general: icon = absR >= 0.5 ? "exclamationmark.circle.fill" : "info.circle.fill"; color = accentTeal
             }
@@ -430,7 +440,7 @@ struct CorrelationDetailView: View {
                 icon: icon,
                 color: color,
                 title: advice.headline,
-                body: advice.actionTip + " (\(insight.sampleSize) days, r=\(String(format: "%.2f", insight.r)))"
+                body: advice.actionTip + " " + NCopy.t("(\(insight.sampleSize) days · \(abs(insight.r) >= 0.7 ? "strong" : "clear") link)", "(\(insight.sampleSize) gün · \(abs(insight.r) >= 0.7 ? "güclü" : "aydın") əlaqə)")
             )
         }
     }
@@ -443,11 +453,11 @@ struct CorrelationDetailView: View {
                 .font(.pulse(size: 40))
                 .foregroundColor(.secondary.opacity(0.4))
             Text("No patterns found yet")
-                .font(.headline)
+                .font(.pulse(.headline))
             Text(sampleDays < 8
-                 ? "Log training, nutrition, sleep, water, and check-ins across at least 8 days so the engine has enough overlapping data points to test every pair."
-                 : "With \(sampleDays) days of data, no two metrics showed a correlation above the r=0.35 threshold. That's a real result — it means the things you're tracking are varying independently, which is useful to know.")
-                .font(.caption)
+                 ? Tr.t("Log training, nutrition, sleep, water, and check-ins across at least 8 days so the engine has enough overlapping data points to test every pair.")
+                 : NCopy.t("\(sampleDays) days of data, and no clear link yet between what you do and how your body responds. Paya needs about 3 weeks of data to say something it can stand behind.", "\(sampleDays) günlük məlumat var, amma etdiklərinlə bədənin arasında hələ aydın əlaqə yoxdur. Paya-ya etibarlı nəticə üçün təxminən 3 həftəlik məlumat lazımdır."))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -467,15 +477,15 @@ struct CorrelationDetailView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: "clock.arrow.2.circlepath")
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.warning)
                 Text("DELAYED EFFECTS")
-                    .font(.caption.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
             }
 
             Text("How today's choices affect tomorrow's biometrics.")
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
 
             ForEach(laggedInsights.prefix(6)) { lagged in
@@ -483,8 +493,8 @@ struct CorrelationDetailView: View {
             }
 
             if laggedInsights.count > 6 {
-                Text("+\(laggedInsights.count - 6) more delayed pattern\(laggedInsights.count > 7 ? "s" : "")")
-                    .font(.pulse(size: 10, weight: .medium))
+                Text(verbatim: Tr.f("+%lld more delayed patterns", laggedInsights.count - 6))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.top, 2)
             }
@@ -498,13 +508,13 @@ struct CorrelationDetailView: View {
                 // Cause → Effect arrow badge
                 HStack(spacing: 4) {
                     Text(lagged.cause.label)
-                        .font(.pulse(size: 10, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textPrimary)
                     Image(systemName: "arrow.right")
-                        .font(.pulse(size: 8, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.warning)
                     Text(lagged.effect.label)
-                        .font(.pulse(size: 10, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textPrimary)
                 }
 
@@ -512,7 +522,7 @@ struct CorrelationDetailView: View {
 
                 // Lag badge
                 Text("+\(lagged.lagDays)d")
-                    .font(.pulse(size: 9, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 13, weight: .bold, design: .rounded))
                     .foregroundColor(Pulse.warning)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
@@ -520,13 +530,13 @@ struct CorrelationDetailView: View {
                     .clipShape(Capsule())
 
                 // R-value
-                Text(String(format: "r=%.2f", lagged.r))
-                    .font(.pulse(size: 9, weight: .bold, design: .monospaced))
+                Text(verbatim: abs(lagged.r) >= 0.7 ? NCopy.t("strong", "güclü") : NCopy.t("clear", "aydın"))
+                    .font(.pulse(size: 13, weight: .bold, design: .monospaced))
                     .foregroundColor(barColor(lagged.r))
             }
 
-            Text(lagged.text)
-                .font(.pulse(size: 10))
+            Text(verbatim: plainFinding(lagged.text))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -549,24 +559,26 @@ struct CorrelationDetailView: View {
                         .fill(accentTeal.opacity(0.15))
                         .frame(width: 36, height: 36)
                     Image(systemName: "chart.xyaxis.line")
-                        .font(.pulse(size: 14))
+                        .font(.pulse(.bodySm))
                         .foregroundColor(accentTeal)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Build your own")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
-                    Text("Pick any two of \(CorrelationEngine.metrics.count) metrics and see the scatter plot")
-                        .font(.caption2)
+                    Text(verbatim: Tr.f("Pick any two of %lld metrics and see the scatter plot", CorrelationEngine.metrics.count))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .payaCard(padding: 14)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
     }
 
@@ -575,15 +587,15 @@ struct CorrelationDetailView: View {
     private var methodologySection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("HOW THIS WORKS")
-                .font(.caption.weight(.bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             VStack(alignment: .leading, spacing: 6) {
-                methodologyRow("chart.bar.fill", "Pearson correlation coefficient (r) measures linear association between -1 and +1")
-                methodologyRow("line.horizontal.3.decrease", "Only pairs with |r| >= 0.35 shown — Cohen's moderate effect-size band (Cohen J., 1988)")
-                methodologyRow("calendar", "Minimum 8 overlapping days required — below that, coefficients are too noisy")
-                methodologyRow("clock.arrow.2.circlepath", "Delayed effects test today's behavior against tomorrow's biometrics — dietary inflammation takes 12–36 h to surface (Shivappa 2014)")
-                methodologyRow("exclamationmark.triangle.fill", "Correlation ≠ causation — two things moving together doesn't prove one causes the other")
+                methodologyRow("chart.bar.fill", Tr.t("Pearson correlation coefficient (r) measures linear association between -1 and +1"))
+                methodologyRow("line.horizontal.3.decrease", Tr.t("Only pairs with |r| >= 0.35 shown — Cohen's moderate effect-size band (Cohen J., 1988)"))
+                methodologyRow("calendar", Tr.t("Minimum 8 overlapping days required — below that, coefficients are too noisy"))
+                methodologyRow("clock.arrow.2.circlepath", Tr.t("Delayed effects test today's behavior against tomorrow's biometrics — dietary inflammation takes 12–36 h to surface (Shivappa 2014)"))
+                methodologyRow("exclamationmark.triangle.fill", Tr.t("Correlation ≠ causation — two things moving together doesn't prove one causes the other"))
             }
         }
         .padding(14)
@@ -594,12 +606,12 @@ struct CorrelationDetailView: View {
     private func methodologyRow(_ icon: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: icon)
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .frame(width: 14)
                 .padding(.top, 2)
             Text(text)
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -607,9 +619,15 @@ struct CorrelationDetailView: View {
 
     private func strengthLabel(_ r: Double) -> String {
         switch abs(r) {
-        case 0.5...: return "Strong"
-        case 0.35..<0.5: return "Moderate"
-        default: return "Weak"
+        case 0.5...: return Tr.t("Strong")
+        case 0.35..<0.5: return Tr.t("Moderate")
+        default: return Tr.t("Weak")
         }
     }
+}
+
+
+/// Removes "(r=0.62, 14 days)" style statistics from a finding; they live under "How it works".
+func plainFinding(_ text: String) -> String {
+    text.replacingOccurrences(of: #"\s*\([^)]*\br\s?=[^)]*\)"#, with: "", options: .regularExpression)
 }

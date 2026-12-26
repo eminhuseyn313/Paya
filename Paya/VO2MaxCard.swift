@@ -18,8 +18,8 @@ struct VO2MaxCard: View {
             HStack {
                 Image(systemName: "lungs.fill")
                     .foregroundColor(Pulse.positive)
-                Text("Cardio Fitness")
-                    .font(.subheadline.weight(.semibold))
+                Text(Tr.t("Cardio Fitness"))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 CardInfoButton(
                     title: "Cardio Fitness",
@@ -31,8 +31,8 @@ struct VO2MaxCard: View {
                 ProgressView()
                     .padding(.vertical, 8)
             } else if vo2 == nil && hrRecovery == nil {
-                Text("No cardio fitness readings yet — do an outdoor walk, run, or hike with your Watch to start building this trend.")
-                    .font(.caption2)
+                Text(Tr.t("No cardio fitness readings yet — do an outdoor walk, run, or hike with your Watch to start building this trend."))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             } else {
                 HStack(spacing: 20) {
@@ -40,13 +40,13 @@ struct VO2MaxCard: View {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(alignment: .lastTextBaseline, spacing: 3) {
                                 Text(String(format: "%.1f", vo2.value))
-                                    .font(.title3.bold())
-                                Text("VO2 max")
-                                    .font(.caption2)
+                                    .font(.pulse(size: 20, weight: .bold))
+                                Text(Tr.t("VO2 max"))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                             Text(vo2.date.formatted(.relative(presentation: .named)))
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -54,21 +54,21 @@ struct VO2MaxCard: View {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(alignment: .lastTextBaseline, spacing: 3) {
                                 Text("\(Int(hrRecovery.value))")
-                                    .font(.title3.bold())
-                                Text("bpm recovery")
-                                    .font(.caption2)
+                                    .font(.pulse(size: 20, weight: .bold))
+                                Text(Tr.t("bpm recovery"))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                             Text(hrRecovery.date.formatted(.relative(presentation: .named)))
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
                 }
-                Text("VO2 max: how efficiently your body uses oxygen during exercise. HR recovery: how fast your heart rate drops in the first minute after peak effort — both standard aerobic-fitness markers, both estimated from outdoor GPS workouts.")
-                    .font(.caption2)
+                Text(Tr.t("Tap the info button to learn what these mean."))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(1)
             }
         }
         .payaCard(padding: 14)

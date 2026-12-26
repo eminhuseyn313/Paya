@@ -46,7 +46,7 @@ struct HeartRateMonitorView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Close")) { dismiss() }
                         .fontWeight(.semibold)
                 }
             }
@@ -73,11 +73,11 @@ struct StatusCard: View {
 
     var statusText: String {
         switch ble.connectionState {
-        case .idle:                             return "Not connected"
-        case .bluetoothOff:                     return "Bluetooth is off"
-        case .unauthorized:                     return "Bluetooth permission needed"
+        case .idle:                             return Tr.t("Not connected")
+        case .bluetoothOff:                     return Tr.t("Bluetooth is off")
+        case .unauthorized:                     return Tr.t("Bluetooth permission needed")
         case .scanning:                         return "Searching..."
-        case .connecting(let name):             return "Connecting to \(name)..."
+        case .connecting(let name):             return Tr.f("Connecting to %@...", name)
         case .connected:
             return ble.connectedDeviceName ?? "Connected"
         case .disconnected:                     return "Disconnected"
@@ -95,19 +95,19 @@ struct StatusCard: View {
                     .foregroundColor(statusColor)
             }
             Text(statusText)
-                .font(.subheadline.weight(.semibold))
+                .font(.pulse(size: 15, weight: .semibold))
             if let battery = ble.batteryLevel {
                 HStack(spacing: 4) {
                     Image(systemName: battery > 20 ? "battery.100" : "battery.25")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                     Text("\(battery)%")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(.caption))
                 }
                 .foregroundColor(battery > 20 ? .secondary : Pulse.warning)
             }
             if let error = ble.errorMessage {
                 Text(error)
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.warning)
                     .multilineTextAlignment(.center)
             }
@@ -121,16 +121,17 @@ struct LiveHRDetailsCard: View {
     var hr: LiveHRManager
 
     @State private var pulse: Bool = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 10) {
             HStack(spacing: 10) {
                 Image(systemName: "heart.fill")
                     .font(.title)
-                    .foregroundColor(.red)
+                    .foregroundColor(Pulse.vitals)
                     .scaleEffect(pulse ? 1.15 : 1.0)
                     .animation(
-                        .easeInOut(duration: 0.6).repeatForever(autoreverses: true),
+                        reduceMotion ? nil : Animation.easeInOut(duration: 1.0).repeatForever(autoreverses: true),
                         value: pulse
                     )
                 Text("\(hr.currentBPM ?? 0)")
@@ -138,19 +139,19 @@ struct LiveHRDetailsCard: View {
                     .monospacedDigit()
                 VStack(alignment: .leading, spacing: 0) {
                     Text("BPM")
-                        .font(.caption.weight(.bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
                     if let zone = hr.currentZone {
                         Text(zone.shortName)
-                            .font(.subheadline.weight(.bold))
-                            .foregroundColor(zone.color)
+                            .font(.pulse(size: 15, weight: .bold))
+                            .foregroundColor(Pulse.text(on: zone.color))
                     }
                 }
             }
             if let zone = hr.currentZone {
                 Text(zone.displayName)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(zone.color)
+                    .font(.pulse(size: 15, weight: .semibold))
+                    .foregroundColor(Pulse.text(on: zone.color))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 5)
                     .background(zone.color.opacity(0.12))
@@ -159,7 +160,7 @@ struct LiveHRDetailsCard: View {
         }
         .frame(maxWidth: .infinity)
         .payaCard(padding: 20)
-        .onAppear { pulse = true }
+        .onAppear { if !reduceMotion { pulse = true } }
     }
 }
 
@@ -175,11 +176,11 @@ struct ScanControlsCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("Available devices")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if !isScanning && ble.discoveredDevices.isEmpty {
                     Text("Tap Scan to search")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -188,7 +189,7 @@ struct ScanControlsCard: View {
                 HStack(spacing: 10) {
                     ProgressView()
                     Text("Searching for heart rate monitors...")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -205,16 +206,16 @@ struct ScanControlsCard: View {
                                     .frame(width: 8, height: 8)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(device.name)
-                                        .font(.subheadline.weight(.semibold))
+                                        .font(.pulse(size: 15, weight: .semibold))
                                         .foregroundColor(Pulse.textPrimary)
                                     Text("Signal: \(device.signalStrength.displayName)")
-                                        .font(.caption)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                                 Spacer()
                                 Text("Pair")
-                                    .font(.caption.weight(.bold))
-                                    .foregroundColor(.white)
+                                    .font(.pulse(size: 13, weight: .bold))
+                                    .foregroundColor(Pulse.onFill)
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 5)
                                     .background(Pulse.hydration)
@@ -223,7 +224,9 @@ struct ScanControlsCard: View {
                             .padding(10)
                             .background(Pulse.surfaceElevatedFallback)
                             .clipShape(RoundedRectangle(cornerRadius: 10))
-                        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     }
                 }
             }
@@ -233,15 +236,15 @@ struct ScanControlsCard: View {
                     ble.stopScan()
                 } else {
                     ble.startScan()
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    Haptics.medium()
                 }
             } label: {
                 HStack {
                     Image(systemName: isScanning ? "stop.fill" : "magnifyingglass")
-                    Text(isScanning ? "Stop scanning" : "Scan for devices")
-                        .font(.subheadline.weight(.semibold))
+                    Text(isScanning ? Tr.t("Stop scanning") : Tr.t("Scan for devices"))
+                        .font(.pulse(size: 15, weight: .semibold))
                 }
-                .foregroundColor(.white)
+                .foregroundColor(Pulse.onFill)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .background(isScanning
@@ -260,12 +263,12 @@ struct ConnectedActionsCard: View {
     var body: some View {
         Button {
             ble.disconnect()
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.medium()
         } label: {
             HStack {
                 Image(systemName: "xmark.circle.fill")
                 Text("Disconnect and forget")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
             }
             .foregroundColor(.red)
             .frame(maxWidth: .infinity)
@@ -283,15 +286,15 @@ struct CompatibleDevicesInfo: View {
                 Image(systemName: "info.circle.fill")
                     .foregroundColor(Pulse.hydration)
                 Text("Compatible with any standard BLE HR device")
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                 Spacer()
             }
             VStack(alignment: .leading, spacing: 4) {
-                CompatBullet(text: "Coospo armbands & chest straps (HW9, HW706, H6, H808S)")
-                CompatBullet(text: "Polar chest straps (H10, H9, OH1)")
-                CompatBullet(text: "Wahoo TICKR series")
-                CompatBullet(text: "Garmin HRM-Dual, HRM-Pro, HRM-Fit")
-                CompatBullet(text: "Any device supporting BLE profile 0x180D")
+                CompatBullet(text: Tr.t("Coospo armbands & chest straps (HW9, HW706, H6, H808S)"))
+                CompatBullet(text: Tr.t("Polar chest straps (H10, H9, OH1)"))
+                CompatBullet(text: Tr.t("Wahoo TICKR series"))
+                CompatBullet(text: Tr.t("Garmin HRM-Dual, HRM-Pro, HRM-Fit"))
+                CompatBullet(text: Tr.t("Any device supporting BLE profile 0x180D"))
             }
             .padding(.leading, 4)
         }
@@ -305,7 +308,7 @@ struct CompatBullet: View {
         HStack(alignment: .top, spacing: 6) {
             Text("·").foregroundColor(Pulse.textTertiary)
             Text(text)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }
@@ -323,37 +326,37 @@ struct MaxHRCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("Your zones")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Button {
                     onShowZones()
                 } label: {
                     Text("Show breakdown")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(Pulse.hydration)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.hydrationText)
                 }
             }
 
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Age")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     HStack {
                         Stepper("\(age)", value: $age, in: 15...90)
                             .labelsHidden()
                         Text("\(age)")
-                            .font(.subheadline.weight(.bold))
+                            .font(.pulse(size: 15, weight: .bold))
                     }
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("Max HR")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     Text("\(maxHR) BPM")
-                        .font(.subheadline.weight(.bold))
-                        .foregroundColor(Pulse.critical)
+                        .font(.pulse(size: 15, weight: .bold))
+                        .foregroundColor(Pulse.vitalsText)
                 }
             }
             .padding(10)
@@ -361,7 +364,7 @@ struct MaxHRCard: View {
             .clipShape(RoundedRectangle(cornerRadius: 10))
 
             Text("Max HR is estimated as 220 minus your age. Override in User Profile if you know your true max.")
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .payaCard(padding: 14)
@@ -383,7 +386,7 @@ struct ZonesBreakdownCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Zone breakdown")
-                .font(.subheadline.weight(.semibold))
+                .font(.pulse(size: 15, weight: .semibold))
 
             ForEach(LiveHRManager.HRZone.allCases, id: \.rawValue) { zone in
                 HStack(spacing: 10) {
@@ -393,10 +396,10 @@ struct ZonesBreakdownCard: View {
                         .clipShape(Capsule())
                     VStack(alignment: .leading, spacing: 1) {
                         Text(zone.displayName)
-                            .font(.caption.weight(.bold))
-                            .foregroundColor(zone.color)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(Pulse.text(on: zone.color))
                         Text("\(hr.bpmForPercent(zone.lowerPercent))–\(hr.bpmForPercent(zone.lowerPercent + 0.10)) BPM")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     Spacer()

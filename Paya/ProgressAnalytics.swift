@@ -6,11 +6,10 @@ import SwiftData
 
 enum ProgressAnalytics {
 
-    // Epley formula — standard e1RM estimate
+    // Epley formula — standard e1RM estimate. One shared formula (LoadMath.e1RM):
+    // a single rep IS the max, and reps above 12 are capped.
     static func estimatedOneRM(weightKg: Double, reps: Int) -> Double {
-        guard reps > 0, weightKg > 0 else { return 0 }
-        if reps == 1 { return weightKg }
-        return weightKg * (1.0 + Double(reps) / 30.0)
+        LoadMath.e1RM(weight: weightKg, reps: reps)
     }
 
     // MARK: - Exercises the user has actually logged
@@ -61,10 +60,10 @@ enum ProgressAnalytics {
             guard !completed.isEmpty else { continue }
 
             let bestE1RM = completed
-                .map { estimatedOneRM(weightKg: $0.weightKg, reps: $0.reps) }
+                .map { $0.e1RMKg }
                 .max() ?? 0
             let topWeight = completed.map { $0.weightKg }.max() ?? 0
-            let volume = completed.reduce(0.0) { $0 + ($1.weightKg * Double($1.reps)) }
+            let volume = completed.reduce(0.0) { $0 + $1.volumeKg }
 
             points.append(ProgressionPoint(
                 date: session.date,
@@ -116,14 +115,14 @@ enum ProgressAnalytics {
                     bestWeightReps = set.reps
                     bestWeightDate = session.date
                 }
-                let e1rm = estimatedOneRM(weightKg: set.weightKg, reps: set.reps)
+                let e1rm = set.e1RMKg
                 if e1rm > bestE1RM {
                     bestE1RM = e1rm
                     bestE1RMDate = session.date
                 }
             }
 
-            let volume = completed.reduce(0.0) { $0 + ($1.weightKg * Double($1.reps)) }
+            let volume = completed.reduce(0.0) { $0 + $1.volumeKg }
             if volume > bestVolume {
                 bestVolume = volume
                 bestVolumeDate = session.date
@@ -208,9 +207,9 @@ enum ProgressAnalytics {
                     .filter { $0.weightKg == sessionTopWeight }
                     .map { $0.reps }.max() ?? 0
                 let sessionBestE1RM = completed
-                    .map { estimatedOneRM(weightKg: $0.weightKg, reps: $0.reps) }
+                    .map { $0.e1RMKg }
                     .max() ?? 0
-                let sessionVolume = completed.reduce(0.0) { $0 + ($1.weightKg * Double($1.reps)) }
+                let sessionVolume = completed.reduce(0.0) { $0 + $1.volumeKg }
 
                 let isRecent = session.date >= cutoff
 

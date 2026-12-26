@@ -64,6 +64,7 @@ struct OutdoorTimeCard: View {
     @Environment(\.modelContext) private var modelContext
     @State private var todayMinutes: Double = 0
     @State private var streak: Int = 0
+    @State private var watchMinutes: Double = 0   // Apple Watch daylight sensor, automatic
     @State private var weekData: [DayBar] = []
     // UV index (Open-Meteo, free, no key) — outdoor time was tracked for
     // its benefits (eye health, circadian anchoring) with no corresponding
@@ -93,7 +94,7 @@ struct OutdoorTimeCard: View {
                 Image(systemName: "tree.fill")
                     .foregroundColor(green)
                 Text("Time Outdoors")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: "Time Outdoors",
                     explanation: "Manual outdoor time log, fed into the correlation engine. 2+ hrs/day of outdoor light significantly reduces myopia progression (Sherwin et al., Ophthalmology 2012) and anchors circadian rhythm (Czeisler et al.)."
@@ -101,8 +102,8 @@ struct OutdoorTimeCard: View {
                 Spacer()
                 if streak > 0 {
                     HStack(spacing: 3) {
-                        Image(systemName: "flame.fill").font(.caption2)
-                        Text("\(streak)").font(.caption.weight(.bold))
+                        Image(systemName: "flame.fill").font(.pulse(.caption))
+                        Text("\(streak)").font(.pulse(size: 13, weight: .bold))
                     }
                     .foregroundColor(Color(hex: "D97706"))
                 }
@@ -121,21 +122,30 @@ struct OutdoorTimeCard: View {
 
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(todayMinutes >= 60 ? String(format: "%.1fh", todayMinutes / 60) : "\(Int(todayMinutes))m")
+                        Text(DurationText.minutes(todayMinutes))
                             .font(.title3.bold())
                             .monospacedDigit()
-                        Text("of \(Int(targetMinutes))m goal")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .frame(minHeight: 44)
+                            .numberSource(title: Tr.t("Time outside"),
+                                          source: watchMinutes > 0 ? Tr.t("Apple Watch light sensor") : Tr.t("What you logged by hand"),
+                                          updated: Tr.t("Today"),
+                                          meaning: Tr.t("Minutes in daylight today. Daylight helps sleep and mood."))
+                        Text(verbatim: todayMinutes >= targetMinutes
+                             ? Tr.f("Goal reached · %lld min", Int(targetMinutes))
+                             : Tr.f("of %lld min · %lld min left", Int(targetMinutes), Int(targetMinutes - todayMinutes)))
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
+                    Text(Tr.t("Daylight helps sleep and mood"))
+                        .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
                 }
                 Spacer()
             }
 
             if todayMinutes == 0 && streak == 0 {
                 Text("Tap a button below after spending time outside — tracks your daily outdoor exposure for eye health and circadian rhythm.")
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
             }
 
             if let park = nearestPark {
@@ -147,12 +157,12 @@ struct OutdoorTimeCard: View {
                 } label: {
                     HStack(spacing: 6) {
                         Image(systemName: "tree.fill")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                         Text("\(park.name) — ~\(walkMinutes) min walk")
-                            .font(.caption2.weight(.semibold))
+                            .font(.pulse(.caption))
                         Spacer()
                         Image(systemName: "arrow.up.right")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                     }
                     .foregroundColor(green)
                 }
@@ -163,16 +173,21 @@ struct OutdoorTimeCard: View {
             if let uv = uvIndexMax, uv >= 6 {
                 HStack(spacing: 6) {
                     Image(systemName: "sun.max.trianglebadge.exclamationmark.fill")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Color(hex: "D97706"))
-                    Text("UV \(Int(uv)) today — \(uv >= 8 ? "very high, " : "")sun protection recommended if you're out around midday.")
-                        .font(.caption2)
+                    Text(Tr.t("Strong sun today. Use sun protection around midday."))
+                        .font(.pulse(.caption))
                         .foregroundColor(Color(hex: "D97706"))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 2)
             }
 
+            if watchMinutes > 0 {
+                Label(Tr.t("Automatic from Apple Watch"), systemImage: "applewatch")
+                    .font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+            }
+            if watchMinutes == 0 {
             HStack(spacing: 8) {
                 ForEach(quickAdds, id: \.self) { minutes in
                     Button {
@@ -181,23 +196,26 @@ struct OutdoorTimeCard: View {
                             todayMinutes += minutes
                             loadWeek()
                         }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                         streak = OutdoorTimeStore.currentStreak(context: modelContext)
                     } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "plus")
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                             Text("\(Int(minutes))m")
-                                .font(.caption.weight(.bold))
+                                .font(.pulse(size: 13, weight: .bold))
                         }
                         .foregroundColor(green)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
                         .background(green.opacity(0.1))
                         .clipShape(RoundedRectangle(cornerRadius: 8))
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     .buttonStyle(.plain)
                 }
+            }
             }
 
             if weekData.contains(where: { $0.minutes > 0 }) {
@@ -219,15 +237,15 @@ struct OutdoorTimeCard: View {
                 .chartXAxis {
                     AxisMarks { _ in
                         AxisValueLabel()
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundStyle(.secondary)
                     }
                 }
                 .frame(height: 50)
 
                 Text(weekInsight)
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
             }
         }
         .payaCard(padding: 14)
@@ -237,6 +255,8 @@ struct OutdoorTimeCard: View {
             loadWeek()
         }
         .task {
+            let today = await HealthKitManager.shared.fetchTodayDaylightMinutes()
+            if today > 0 { watchMinutes = today; todayMinutes = max(todayMinutes, today) }
             uvIndexMax = await WeatherService.shared.todaySunAndUV()?.uvIndexMax
             if let coords = await WeatherService.shared.currentCoordinates() {
                 let parks = await OverpassService.nearbyParks(latitude: coords.latitude, longitude: coords.longitude)
@@ -264,13 +284,13 @@ struct OutdoorTimeCard: View {
 
     private var weekInsight: String {
         let daysWithData = weekData.filter { $0.minutes > 0 }
-        guard !daysWithData.isEmpty else { return "No outdoor time logged this week yet." }
+        guard !daysWithData.isEmpty else { return Tr.t("No outdoor time logged this week yet.") }
         let avg = daysWithData.reduce(0.0) { $0 + $1.minutes } / Double(daysWithData.count)
         let metTarget = weekData.filter { $0.minutes >= targetMinutes }.count
         if avg >= targetMinutes {
-            return "Averaging \(Int(avg))m/day — hitting your target \(metTarget)/7 days."
+            return Tr.f("Averaging %lldm/day — hitting your target %lld/7 days.", Int(avg), metTarget)
         } else {
-            return "Averaging \(Int(avg))m/day — \(Int(targetMinutes - avg))m short of your daily goal."
+            return Tr.f("Averaging %lldm/day — %lldm short of your daily goal.", Int(avg), Int(targetMinutes - avg))
         }
     }
 }

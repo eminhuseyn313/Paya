@@ -141,9 +141,9 @@ enum SessionTrendsCalculator {
             
             let label: String
             switch weekOffset {
-            case 0:  label = "This week"
-            case 1:  label = "Last week"
-            default: label = "\(weekOffset)w ago"
+            case 0:  label = Tr.t("This week")
+            // Short dates ("24 noy") so six bars' labels fit side by side
+            default: label = weekStart.formatted(.dateTime.day().month(.abbreviated))
             }
             
             result.append(WeeklyLoad(
@@ -175,13 +175,13 @@ enum SessionTrendsCalculator {
         var message: String {
             switch self {
             case .notEnoughData:
-                return "Reflect after more sessions to see how your effort aligns with your HR data."
+                return Tr.t("Reflect after more sessions to see how your effort aligns with your HR data.")
             case .aligned:
-                return "Your subjective effort tracks your HR data. Good calibration."
+                return Tr.t("Your subjective effort tracks your HR data. Good calibration.")
             case .underratingEffort:
-                return "You rate sessions easier than your HR suggests. Your cardio fitness may be improving faster than it feels."
+                return Tr.t("You rate sessions easier than your HR suggests. Your cardio fitness may be improving faster than it feels.")
             case .overratingEffort:
-                return "You rate sessions harder than your HR suggests. Could be strength-heavy work where HR under-reports effort — normal for compound lifts."
+                return Tr.t("You rate sessions harder than your HR suggests. Could be strength-heavy work where HR under-reports effort — normal for compound lifts.")
             }
         }
         
@@ -285,7 +285,7 @@ enum SessionTrendsCalculator {
     private static func totalVolume(for session: TrainingSession) -> Double {
         session.exercises.reduce(0.0) { total, ex in
             total + ex.sets.filter { $0.isCompleted }.reduce(0.0) {
-                $0 + ($1.weightKg * Double($1.reps))
+                $0 + $1.volumeKg
             }
         }
     }

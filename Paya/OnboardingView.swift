@@ -23,6 +23,7 @@ struct OnboardingView: View {
     @State private var sexRaw: String = "male"
     @State private var heightCm: Double = 175
     @State private var weightKg: Double = 75
+    @State private var showOptionalProfileDetails: Bool = false
     @State private var hasRA: Bool = false
     @State private var chronicCondition: ChronicCondition = .rheumatoidArthritis
 
@@ -54,18 +55,21 @@ struct OnboardingView: View {
         VStack(spacing: 0) {
 
             HStack(spacing: 12) {
-                if step > 0 {
-                    Button {
-                        withAnimation { step -= 1 }
-                    } label: {
-                        Image(systemName: "chevron.left")
-                            .font(.body.weight(.semibold))
-                            .foregroundColor(Color(hex: "2563EB"))
-                            .frame(width: 36, height: 36)
-                            .background(Color(hex: "2563EB").opacity(0.1))
-                            .clipShape(Circle())
-                    }
+                // Always laid out (hidden on step 1) so the progress bar doesn't jump
+                // down 33pt when the back button appears on step 2.
+                Button {
+                    withAnimation { step -= 1 }
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.pulse(size: 17, weight: .semibold))
+                        .foregroundColor(Color(hex: "2563EB"))
+                        .frame(width: 44, height: 44)
+                        .background(Color(hex: "2563EB").opacity(0.1))
+                        .clipShape(Circle())
                 }
+                .opacity(step > 0 ? 1 : 0)
+                .disabled(step == 0)
+                .accessibilityHidden(step == 0)
 
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
@@ -79,8 +83,8 @@ struct OnboardingView: View {
                 .frame(height: 6)
 
                 Text("\(step + 1)/\(Self.stepCount)")
-                    .font(.caption2.weight(.bold))
-                    .foregroundColor(.secondary)
+                    .font(.pulse(size: 13, weight: .bold))
+                    .foregroundColor(Pulse.textSecondary)
                     .frame(width: 30)
             }
             .padding(.horizontal, 20)
@@ -109,8 +113,8 @@ struct OnboardingView: View {
                     Text("Welcome to Paya")
                         .font(.title.bold())
                         .foregroundColor(Pulse.textPrimary)
-                    Text("A few quick questions so your first plan fits you.")
-                        .font(.subheadline)
+                    Text("Choose a goal and training setup to get your first plan. Personal health details are optional.")
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.textSecondary)
                     Button {
                         prefillFromHealthKit()
@@ -120,28 +124,30 @@ struct OnboardingView: View {
                             Text("Fill in from Apple Health")
                                 .foregroundColor(Pulse.textPrimary)
                         }
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .padding(.horizontal, 16)
                         .frame(minHeight: 44)
                         .background(Capsule().fill(Pulse.surfaceFallback))
-                        .overlay(Capsule().stroke(Color.white.opacity(0.14), lineWidth: 1))
+                        .overlay(Capsule().stroke(Pulse.ink.opacity(0.14), lineWidth: 1))
                     }
                 }
                 .padding(.top, 30)
 
                 VStack(spacing: 12) {
                     TextField("Your name", text: $name)
-                        .font(.headline)
+                        .font(.pulse(.headline))
                         .payaCard(padding: 14)
 
+                    DisclosureGroup(isExpanded: $showOptionalProfileDetails) {
+                        VStack(spacing: 12) {
                     HStack {
                         Text("Age")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Stepper("\(age)", value: $age, in: 12...90)
                             .labelsHidden()
                         Text("\(age)")
-                            .font(.headline)
+                            .font(.pulse(.headline))
                             .frame(width: 40)
                     }
                     .payaCard(padding: 14)
@@ -152,7 +158,7 @@ struct OnboardingView: View {
                                 sexRaw = value
                             } label: {
                                 Text(label)
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                                     .foregroundColor(sexRaw == value ? .white : .primary)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
@@ -167,28 +173,28 @@ struct OnboardingView: View {
                     HStack(spacing: 8) {
                         VStack(spacing: 4) {
                             Text("Height")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                             HStack {
                                 TextField("cm", value: $heightCm, format: .number)
                                     .keyboardType(.decimalPad)
                                     .multilineTextAlignment(.center)
-                                    .font(.headline)
-                                Text("cm").foregroundColor(.secondary).font(.caption)
+                                    .font(.pulse(.headline))
+                                Text("cm").foregroundColor(Pulse.textSecondary).font(.pulse(.caption))
                             }
                         }
                         .payaCard(padding: 12)
 
                         VStack(spacing: 4) {
                             Text("Weight")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                             HStack {
                                 TextField("kg", value: $weightKg, format: .number)
                                     .keyboardType(.decimalPad)
                                     .multilineTextAlignment(.center)
-                                    .font(.headline)
-                                Text("kg").foregroundColor(.secondary).font(.caption)
+                                    .font(.pulse(.headline))
+                                Text("kg").foregroundColor(Pulse.textSecondary).font(.pulse(.caption))
                             }
                         }
                         .payaCard(padding: 12)
@@ -197,10 +203,10 @@ struct OnboardingView: View {
                     Toggle(isOn: $hasRA) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Chronic condition affecting energy or joints")
-                                .font(.subheadline.weight(.semibold))
-                            Text("Enables flare-risk tracking and joint-safe load adjustments")
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
+                                .font(.pulse(size: 15, weight: .semibold))
+                            Text("Helps spot when a flare may be more likely and adjusts loads to be gentler on joints")
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                         }
                     }
                     .payaCard(padding: 14)
@@ -212,20 +218,31 @@ struct OnboardingView: View {
                             }
                         }
                         .payaCard(padding: 14)
+                        }
+                        }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Optional health details")
+                                .font(.pulse(size: 15, weight: .semibold))
+                            Text("You can skip these now. Starter estimates are used until you update your profile.")
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
+                    .padding(.horizontal, 20)
                 }
-                .padding(.horizontal, 20)
 
                 Button {
                     withAnimation { step = 1 }
                 } label: {
                     Text("Continue")
-                        .font(.headline.weight(.bold))
-                        .foregroundColor(.white)
+                        .font(.pulse(size: 20, weight: .bold))
+                        .foregroundColor(Pulse.ink)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(name.trimmingCharacters(in: .whitespaces).isEmpty
-                            ? Color.secondary.opacity(0.4)
+                            ? Pulse.ink.opacity(0.16)
                             : Color(hex: "2563EB"))
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
@@ -246,8 +263,8 @@ struct OnboardingView: View {
                     Text("What's your goal?")
                         .font(.title2.bold())
                     Text("This shapes your program, nutrition, and how effort is measured.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.top, 24)
@@ -256,7 +273,7 @@ struct OnboardingView: View {
                 ForEach(TrainingGoal.allCases, id: \.self) { g in
                     Button {
                         withAnimation(.spring(response: 0.25)) { goal = g }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         HStack(spacing: 14) {
                             ZStack {
@@ -268,17 +285,17 @@ struct OnboardingView: View {
                             }
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(g.displayName)
-                                    .font(.subheadline.weight(.bold))
+                                    .font(.pulse(size: 15, weight: .bold))
                                     .foregroundColor(.primary)
                                 Text(g.summary)
-                                    .font(.caption2)
-                                    .foregroundColor(.secondary)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.textSecondary)
                                     .fixedSize(horizontal: false, vertical: true)
                                     .multilineTextAlignment(.leading)
                             }
                             Spacer()
                             Image(systemName: goal == g ? "checkmark.circle.fill" : "circle")
-                                .foregroundColor(goal == g ? g.color : .secondary.opacity(0.4))
+                                .foregroundColor(goal == g ? g.color : Pulse.textTertiary)
                         }
                         .payaCard(padding: 12)
                         .overlay(
@@ -293,8 +310,8 @@ struct OnboardingView: View {
                 if goal == .hypertrophy {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Any muscle you want to prioritize?")
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                         Picker("Focus muscle", selection: $priorityMuscle) {
                             ForEach(MusclePriority.allCases) { m in
                                 Text(m.displayName).tag(m)
@@ -307,21 +324,27 @@ struct OnboardingView: View {
                     .padding(.horizontal, 20)
                 }
 
-                Button {
-                    withAnimation { step = 2 }
-                } label: {
-                    Text("Continue")
-                        .font(.headline.weight(.bold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
-                        .background(goal.color)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                }
-                .padding(.horizontal, 20)
 
                 Spacer().frame(height: 30)
             }
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 0) {
+                    Button {
+                        withAnimation { step = 2 }
+                    } label: {
+                        Text("Continue")
+                            .font(.pulse(size: 20, weight: .bold))
+                            .foregroundColor(Color.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(goal.color)
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                    }
+                    .padding(.horizontal, 20)
+            }
+            .padding(.bottom, 8)
+            .background(Pulse.canvasFallback)
         }
     }
 
@@ -336,8 +359,8 @@ struct OnboardingView: View {
                     Text("How long have you trained?")
                         .font(.title2.bold())
                     Text("Sets the starting weights and how hard sessions push you — not the exercises themselves.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.top, 24)
@@ -346,20 +369,20 @@ struct OnboardingView: View {
                 ForEach(ExperienceLevel.allCases) { level in
                     Button {
                         withAnimation(.spring(response: 0.25)) { experience = level }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(level.displayName.capitalized)
-                                    .font(.subheadline.weight(.bold))
+                                    .font(.pulse(size: 15, weight: .bold))
                                     .foregroundColor(.primary)
-                                Text(level == .beginner ? "0–1 year" : level == .intermediate ? "1–3 years" : "3+ years")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
+                                Text(level == .beginner ? "0–1 year · learning the main lifts" : level == .intermediate ? "1–3 years · comfortable with the main lifts" : "3+ years · training with a plan and progression")
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.textSecondary)
                             }
                             Spacer()
                             Image(systemName: experience == level ? "checkmark.circle.fill" : "circle")
-                                .foregroundColor(experience == level ? Color(hex: "2563EB") : .secondary.opacity(0.4))
+                                .foregroundColor(experience == level ? Color(hex: "2563EB") : Pulse.textTertiary)
                         }
                         .payaCard(padding: 14)
                         .overlay(
@@ -377,8 +400,8 @@ struct OnboardingView: View {
                     Text("What do you have access to?")
                         .font(.title2.bold())
                     Text("Every exercise in your plan is chosen to fit this — not swapped in after the fact.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.top, 24)
@@ -387,21 +410,21 @@ struct OnboardingView: View {
                 ForEach(EquipmentAccess.allCases) { access in
                     Button {
                         withAnimation(.spring(response: 0.25)) { equipment = access }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         HStack(spacing: 12) {
                             SettingsIcon(icon: access.icon, color: Color(hex: "059669"))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(access.displayName)
-                                    .font(.subheadline.weight(.bold))
+                                    .font(.pulse(size: 15, weight: .bold))
                                     .foregroundColor(.primary)
                                 Text(access.subtitle)
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.textSecondary)
                             }
                             Spacer()
                             Image(systemName: equipment == access ? "checkmark.circle.fill" : "circle")
-                                .foregroundColor(equipment == access ? Color(hex: "059669") : .secondary.opacity(0.4))
+                                .foregroundColor(equipment == access ? Color(hex: "059669") : Pulse.textTertiary)
                         }
                         .payaCard(padding: 14)
                         .overlay(
@@ -413,21 +436,27 @@ struct OnboardingView: View {
                     .padding(.horizontal, 20)
                 }
 
-                Button {
-                    withAnimation { step = 3 }
-                } label: {
-                    Text("Continue")
-                        .font(.headline.weight(.bold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
-                        .background(Color(hex: "2563EB"))
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                }
-                .padding(.horizontal, 20)
-
                 Spacer().frame(height: 30)
             }
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 0) {
+                    Button {
+                        withAnimation { step = 3 }
+                    } label: {
+                        Text("Continue")
+                            .font(.pulse(size: 20, weight: .bold))
+                            .foregroundColor(Color.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(Color(hex: "2563EB"))
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                    }
+                    .padding(.horizontal, 20)
+
+            }
+            .padding(.bottom, 8)
+            .background(Pulse.canvasFallback)
         }
     }
 
@@ -440,8 +469,8 @@ struct OnboardingView: View {
                     Text("How long have you trained?")
                         .font(.title2.bold())
                     Text("Sets the starting weights and how hard sessions push you — not the exercises themselves.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.top, 24)
@@ -450,20 +479,20 @@ struct OnboardingView: View {
                 ForEach(ExperienceLevel.allCases) { level in
                     Button {
                         withAnimation(.spring(response: 0.25)) { experience = level }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(level.displayName.capitalized)
-                                    .font(.subheadline.weight(.bold))
+                                    .font(.pulse(size: 15, weight: .bold))
                                     .foregroundColor(.primary)
                                 Text(level == .beginner ? "0–1 year" : level == .intermediate ? "1–3 years" : "3+ years")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.textSecondary)
                             }
                             Spacer()
                             Image(systemName: experience == level ? "checkmark.circle.fill" : "circle")
-                                .foregroundColor(experience == level ? Color(hex: "2563EB") : .secondary.opacity(0.4))
+                                .foregroundColor(experience == level ? Color(hex: "2563EB") : Pulse.textTertiary)
                         }
                         .payaCard(padding: 14)
                         .overlay(
@@ -479,8 +508,8 @@ struct OnboardingView: View {
                     withAnimation { step = 3 }
                 } label: {
                     Text("Continue")
-                        .font(.headline.weight(.bold))
-                        .foregroundColor(.white)
+                        .font(.pulse(size: 20, weight: .bold))
+                        .foregroundColor(Color.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(Color(hex: "2563EB"))
@@ -502,8 +531,8 @@ struct OnboardingView: View {
                     Text("What do you have access to?")
                         .font(.title2.bold())
                     Text("Every exercise in your plan is chosen to fit this — not swapped in after the fact.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.top, 24)
@@ -512,21 +541,21 @@ struct OnboardingView: View {
                 ForEach(EquipmentAccess.allCases) { access in
                     Button {
                         withAnimation(.spring(response: 0.25)) { equipment = access }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         HStack(spacing: 12) {
                             SettingsIcon(icon: access.icon, color: Color(hex: "059669"))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(access.displayName)
-                                    .font(.subheadline.weight(.bold))
+                                    .font(.pulse(size: 15, weight: .bold))
                                     .foregroundColor(.primary)
                                 Text(access.subtitle)
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.textSecondary)
                             }
                             Spacer()
                             Image(systemName: equipment == access ? "checkmark.circle.fill" : "circle")
-                                .foregroundColor(equipment == access ? Color(hex: "059669") : .secondary.opacity(0.4))
+                                .foregroundColor(equipment == access ? Color(hex: "059669") : Pulse.textTertiary)
                         }
                         .payaCard(padding: 14)
                         .overlay(
@@ -542,8 +571,8 @@ struct OnboardingView: View {
                     withAnimation { step = 4 }
                 } label: {
                     Text("Continue")
-                        .font(.headline.weight(.bold))
-                        .foregroundColor(.white)
+                        .font(.pulse(size: 20, weight: .bold))
+                        .foregroundColor(Color.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(Color(hex: "059669"))
@@ -565,8 +594,8 @@ struct OnboardingView: View {
                     Text("Anywhere to go easy on?")
                         .font(.title2.bold())
                     Text("Optional — flagged areas get a gentler alternative swapped in when one exists.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.top, 24)
@@ -578,15 +607,15 @@ struct OnboardingView: View {
                             withAnimation(.spring(response: 0.2)) {
                                 if injuries.contains(area) { injuries.remove(area) } else { injuries.insert(area) }
                             }
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.light()
                         } label: {
                             HStack {
                                 Text(area.displayName)
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                                     .foregroundColor(.primary)
                                 Spacer()
                                 Image(systemName: injuries.contains(area) ? "checkmark.circle.fill" : "circle")
-                                    .foregroundColor(injuries.contains(area) ? Color(hex: "DC2626") : .secondary.opacity(0.4))
+                                    .foregroundColor(injuries.contains(area) ? Color(hex: "DC2626") : Pulse.textTertiary)
                             }
                             .payaCard(padding: 14)
                         }
@@ -595,21 +624,27 @@ struct OnboardingView: View {
                 }
                 .padding(.horizontal, 20)
 
-                Button {
-                    withAnimation { step = 4 }
-                } label: {
-                    Text("Continue")
-                        .font(.headline.weight(.bold))
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 15)
-                        .background(Color(hex: "2563EB"))
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                }
-                .padding(.horizontal, 20)
 
                 Spacer().frame(height: 30)
             }
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 0) {
+                    Button {
+                        withAnimation { step = 4 }
+                    } label: {
+                        Text("Continue")
+                            .font(.pulse(size: 20, weight: .bold))
+                            .foregroundColor(Color.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 15)
+                            .background(Color(hex: "2563EB"))
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                    }
+                    .padding(.horizontal, 20)
+            }
+            .padding(.bottom, 8)
+            .background(Pulse.canvasFallback)
         }
     }
 
@@ -622,8 +657,8 @@ struct OnboardingView: View {
                     Text("A little about your lifestyle")
                         .font(.title2.bold())
                     Text("Feeds your AI-generated nutrition, supplement, and recovery plan.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.top, 24)
@@ -631,25 +666,25 @@ struct OnboardingView: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Diet preference")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                     ForEach(DietPreference.allCases) { pref in
                         Button {
                             withAnimation(.spring(response: 0.2)) { dietPreference = pref }
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.light()
                         } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(pref.displayName)
-                                        .font(.subheadline.weight(.semibold))
+                                        .font(.pulse(size: 15, weight: .semibold))
                                         .foregroundColor(.primary)
                                     Text(pref.subtitle)
-                                        .font(.caption2)
-                                        .foregroundColor(.secondary)
+                                        .font(.pulse(.caption))
+                                        .foregroundColor(Pulse.textSecondary)
                                 }
                                 Spacer()
                                 Image(systemName: dietPreference == pref ? "checkmark.circle.fill" : "circle")
-                                    .foregroundColor(dietPreference == pref ? Color(hex: "059669") : .secondary.opacity(0.4))
+                                    .foregroundColor(dietPreference == pref ? Color(hex: "059669") : Pulse.textTertiary)
                             }
                             .payaCard(padding: 12)
                         }
@@ -661,11 +696,11 @@ struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text("Sleep target")
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                         Spacer()
                         Text("\(sleepTargetHours, specifier: "%.1f")h")
-                            .font(.subheadline.weight(.bold))
+                            .font(.pulse(size: 15, weight: .bold))
                     }
                     Slider(value: $sleepTargetHours, in: 5...10, step: 0.5)
                         .tint(Color(hex: "2563EB"))
@@ -675,15 +710,15 @@ struct OnboardingView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Typical stress level")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                     HStack(spacing: 6) {
                         ForEach(1...5, id: \.self) { level in
                             Button {
                                 withAnimation(.spring(response: 0.2)) { stressLevel = level }
                             } label: {
                                 Text("\(level)")
-                                    .font(.subheadline.weight(.bold))
+                                    .font(.pulse(size: 15, weight: .bold))
                                     .foregroundColor(stressLevel == level ? .white : .primary)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 10)
@@ -693,9 +728,9 @@ struct OnboardingView: View {
                         }
                     }
                     HStack {
-                        Text("Low").font(.pulse(size: 9, weight: .bold)).foregroundColor(.secondary)
+                        Text("Low").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
                         Spacer()
-                        Text("High").font(.pulse(size: 9, weight: .bold)).foregroundColor(.secondary)
+                        Text("High").font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textSecondary)
                     }
                 }
                 .payaCard(padding: 14)
@@ -705,8 +740,8 @@ struct OnboardingView: View {
                     withAnimation { step = 6 }
                 } label: {
                     Text("Continue")
-                        .font(.headline.weight(.bold))
-                        .foregroundColor(.white)
+                        .font(.pulse(size: 20, weight: .bold))
+                        .foregroundColor(Color.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(Color(hex: "2563EB"))
@@ -738,8 +773,8 @@ struct OnboardingView: View {
                     Text("Stay on track")
                         .font(.title2.bold())
                     Text("Choose which reminders help you — you can change these anytime in Settings.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.top, 24)
@@ -749,7 +784,7 @@ struct OnboardingView: View {
                     notifToggle(icon: "dumbbell.fill", color: "2563EB", title: "Training reminders", subtitle: "Nudge before your scheduled sessions", isOn: $notifTraining)
                     notifToggle(icon: "fork.knife", color: "059669", title: "Meal reminders", subtitle: "Hit your protein & calorie targets", isOn: $notifMeal)
                     notifToggle(icon: "drop.fill", color: "0891B2", title: "Hydration reminders", subtitle: "Stay hydrated throughout the day", isOn: $notifHydration)
-                    notifToggle(icon: "heart.fill", color: "DC2626", title: "Recovery insights", subtitle: "Readiness scores & rest-day guidance", isOn: $notifRecovery)
+                    notifToggle(icon: "heart.fill", color: "3DD6C8", title: "Recovery insights", subtitle: "Recovery scores & rest-day guidance", isOn: $notifRecovery)
                     notifToggle(icon: "trophy.fill", color: "F59E0B", title: "Milestone celebrations", subtitle: "PRs, streaks, and achievements", isOn: $notifMilestone)
                     notifToggle(icon: "chart.bar.fill", color: "8B5CF6", title: "Weekly digest", subtitle: "Summary of your week every Sunday", isOn: $notifWeeklyDigest)
                 }
@@ -760,8 +795,8 @@ struct OnboardingView: View {
                     withAnimation { step = 7 }
                 } label: {
                     Text("Enable notifications")
-                        .font(.headline.weight(.bold))
-                        .foregroundColor(.white)
+                        .font(.pulse(size: 20, weight: .bold))
+                        .foregroundColor(Color.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(Color(hex: "8B5CF6"))
@@ -773,8 +808,8 @@ struct OnboardingView: View {
                     withAnimation { step = 7 }
                 } label: {
                     Text("Skip for now")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
                 .padding(.top, 4)
 
@@ -795,10 +830,10 @@ struct OnboardingView: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Text(subtitle)
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
             }
             Spacer()
             Toggle("", isOn: isOn)
@@ -841,9 +876,9 @@ struct OnboardingView: View {
                 VStack(spacing: 4) {
                     Text("Your program")
                         .font(.title2.bold())
-                    Text("Generated for \(goal.displayName.lowercased()) from everything you just answered — not a fixed template.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                    Text("Built around your goal (\(goal.displayName)) from everything you just answered — not a fixed template.")
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .padding(.top, 24)
@@ -851,8 +886,8 @@ struct OnboardingView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Days per week you can train")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                     Picker("Days per week", selection: $daysPerWeek) {
                         ForEach(Array(TrainingScienceEngine.allowedDaysRange), id: \.self) { n in
                             Text("\(n)×").tag(n)
@@ -871,8 +906,8 @@ struct OnboardingView: View {
                     finish(installing: nil)
                 } label: {
                     Text("Skip — I'll build my own program")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
                 .padding(.top, 6)
 
@@ -886,10 +921,10 @@ struct OnboardingView: View {
                             .foregroundColor(Color(hex: "DC2626"))
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Health Disclaimer")
-                                .font(.caption.weight(.bold))
+                                .font(.pulse(size: 13, weight: .bold))
                             Text("Paya is a fitness tracking tool, not a medical device. It does not diagnose, treat, cure, or prevent any disease. Always consult a qualified healthcare professional before starting any exercise or nutrition program.")
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -905,9 +940,12 @@ struct OnboardingView: View {
     // MARK: - Apple Health Pre-fill
 
     private func prefillFromHealthKit() {
+        showOptionalProfileDetails = true
         Task {
             let manager = HealthKitManager.shared
             if !manager.isAuthorized {
+                // User tapped "Fill in from Apple Health" — that is the explicit consent.
+                UserDefaults.standard.set(true, forKey: "healthPrimerAccepted")
                 await manager.requestAuthorization()
             }
             if let weightData = await manager.fetchLatestBodyWeight() {
@@ -973,7 +1011,7 @@ struct OnboardingView: View {
             ProgramInstaller.install(template, context: modelContext)
         }
 
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         onComplete()
 
         // 5. Kick off the AI lifestyle plan in the background — end-to-end

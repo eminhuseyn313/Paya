@@ -30,11 +30,11 @@ struct PeriodizationCard: View {
                         Image(systemName: phase.icon)
                             .foregroundColor(phase.color)
                         Text("Training Phase")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
-                        Text(phase.label)
-                            .font(.pulse(size: 9, weight: .bold))
-                            .foregroundColor(.white)
+                        Text(Tr.t(phase.label))
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(Pulse.onFill)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 2)
                             .background(phase.color)
@@ -45,7 +45,7 @@ struct PeriodizationCard: View {
                         ForEach(weeklyData) { week in
                             VStack(spacing: 4) {
                                 Text(week.label)
-                                    .font(.pulse(size: 7, weight: .bold))
+                                    .font(.pulse(size: 13, weight: .bold))
                                     .foregroundColor(Pulse.textTertiary)
 
                                 ZStack(alignment: .bottom) {
@@ -85,30 +85,30 @@ struct PeriodizationCard: View {
                     HStack(spacing: 12) {
                         HStack(spacing: 3) {
                             Circle().fill(phase.color).frame(width: 5, height: 5)
-                            Text("Volume").font(.pulse(size: 8)).foregroundColor(Pulse.textTertiary)
+                            Text("Volume").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         }
                         HStack(spacing: 3) {
                             Circle().fill(Pulse.nutrition).frame(width: 5, height: 5)
-                            Text("Intensity").font(.pulse(size: 8)).foregroundColor(Pulse.textTertiary)
+                            Text("Intensity").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         }
                     }
 
                     if !recommendation.isEmpty {
                         HStack(alignment: .top, spacing: 6) {
                             Image(systemName: "lightbulb.fill")
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(phase.color)
                                 .padding(.top, 1)
                             Text(recommendation)
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
 
                     Text("Phase detection based on Bompa & Haff (2009) periodization model. Volume = total tonnage, intensity = average weight per set.")
-                        .font(.pulse(size: 8))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
             }
@@ -135,7 +135,7 @@ struct PeriodizationCard: View {
             for session in weekSessions {
                 for log in session.exercises {
                     for set in log.sets where set.isCompleted {
-                        totalVolume += set.weightKg * Double(set.reps)
+                        totalVolume += set.volumeKg
                         totalWeight += set.weightKg
                         setCount += 1
                     }
@@ -186,19 +186,19 @@ struct PeriodizationCard: View {
 
         if volChange < -0.3 && intChange < -0.1 {
             phase = .deload
-            recommendation = "You're in a deload phase — reduced volume and intensity. Focus on recovery, sleep, and nutrition. Resume normal training in 3-5 days."
+            recommendation = Tr.t("You're in a deload phase — reduced volume and intensity. Focus on recovery, sleep, and nutrition. Resume normal training in 3-5 days.")
         } else if volChange < -0.15 && intChange > 0.05 {
             phase = .intensification
-            recommendation = "Shifting to intensification — lower volume but heavier weights. Keep rest periods longer (3-5 min) and focus on compound lifts."
+            recommendation = Tr.t("Shifting to intensification — lower volume but heavier weights. Keep rest periods longer (3-5 min) and focus on compound lifts.")
         } else if volChange > 0.1 && intChange < 0.05 {
             phase = .accumulation
-            recommendation = "Building work capacity with higher volume. Great time to add accessory work and focus on muscle hypertrophy."
+            recommendation = Tr.t("Building work capacity with higher volume. Great time to add accessory work and focus on muscle hypertrophy.")
         } else if volChange < -0.2 && intChange > 0.1 {
             phase = .peaking
-            recommendation = "Low volume, high intensity — peaking phase. Keep sessions short and heavy. Consider testing PRs this week."
+            recommendation = Tr.t("Low volume, high intensity — peaking phase. Keep sessions short and heavy. Consider testing PRs this week.")
         } else {
             phase = .general
-            recommendation = "Training load is balanced. Consider periodizing: 3 weeks of progressive overload followed by 1 deload week."
+            recommendation = Tr.t("Training load is balanced. Consider periodizing: 3 weeks of progressive overload followed by 1 deload week.")
         }
     }
 }
@@ -208,11 +208,11 @@ private enum TrainingPhase {
 
     var label: String {
         switch self {
-        case .accumulation: return "Accumulation"
-        case .intensification: return "Intensification"
-        case .peaking: return "Peaking"
-        case .deload: return "Deload"
-        case .general: return "General"
+        case .accumulation: return Tr.t("Accumulation")
+        case .intensification: return Tr.t("Intensification")
+        case .peaking: return Tr.t("Peaking")
+        case .deload: return Tr.t("Deload")
+        case .general: return Tr.t("General")
         }
     }
 

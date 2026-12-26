@@ -1,0 +1,352 @@
+[
+ {
+  "old": "Your HRV is below your norm and you're reporting real soreness — both signals agree, this is a genuine recovery day.",
+  "new": "You feel sore and your body agrees. Today is a good rest day.",
+  "az": "Özünüzü ağrılı hiss edirsiniz və bədəniniz də razıdır. Bu gün istirahət üçün yaxşı gündür."
+ },
+ {
+  "old": "Your HRV is suppressed even though you feel fine — worth going easier today; subjective feel can lag objective recovery.",
+  "new": "You feel fine, but your body is still catching up. Go a little easier.",
+  "az": "Özünüzü yaxşı hiss edirsiniz, amma bədəniniz hələ bərpa olunur. Bir az rahat keçin."
+ },
+ {
+  "old": "Slightly suppressed — keep the session, drop intensity a notch.",
+  "new": "A little below your usual. Keep the session and go slightly easier.",
+  "az": "Adi səviyyənizdən bir az aşağıdır. Məşqi saxlayın, bir az yüngül gedin."
+ },
+ {
+  "old": " · %lld-day baseline",
+  "new": " · %lld-day normal",
+  "az": " · %lld günlük normal"
+ },
+ {
+  "old": "Yesterday's session was harder than your typical week — today's readiness reflects that carry-over fatigue.",
+  "new": "Yesterday's session was harder than your typical week — today's recovery score reflects that carry-over fatigue.",
+  "az": "Dünənki məşq adi həftənizdən çətin idi — bugünkü bərpa balı bu yorğunluğu əks etdirir."
+ },
+ {
+  "old": "Your HRV looks normal but you're feeling sore — how you feel matters as much as the numbers, so this still counts.",
+  "new": "Your body looks fine but you feel sore — how you feel matters as much as the numbers, so this still counts.",
+  "az": "Bədəniniz yaxşı görünür, amma ağrı hiss edirsiniz — hissiniz də rəqəmlər qədər vacibdir."
+ },
+ {
+  "old": "Train hard",
+  "new": "Steady day",
+  "az": "Sabit gün"
+ },
+ {
+  "old": "Train light",
+  "new": "Easy day",
+  "az": "Rahat gün"
+ },
+ {
+  "old": "Strain",
+  "new": "Effort",
+  "az": "Səy"
+ },
+ {
+  "old": "Effort (estimate)",
+  "new": "Effort (estimate)",
+  "az": "Səy (təxmini)"
+ },
+ {
+  "old": "Recovery is good. A good day to push.",
+  "new": "Recovery is good. A steady day is suggested.",
+  "az": "Bərpa yaxşıdır. Sabit gün tövsiyə olunur."
+ },
+ {
+  "old": "Your body is asking for recovery. Walk, stretch, sleep well.",
+  "new": "Easy day suggested. A walk and good sleep help.",
+  "az": "Rahat gün tövsiyə olunur. Gəzinti və yaxşı yuxu kömək edir."
+ },
+ {
+  "old": "Aim for %lld–%lld today",
+  "new": "Aim for %@",
+  "az": "%@ hədəfləyin"
+ },
+ {
+  "old": "An estimate from your sets and activity, not a medical measure.",
+  "new": "Paya's own estimate from sets and activity. Estimate, not medical.",
+  "az": "Setlərinizə və fəaliyyətinizə əsasən Payanın öz təxmini. Təxmindir, tibbi deyil."
+ },
+ {
+  "old": "Building your baseline",
+  "new": "Building your baseline",
+  "az": "Normalınız qurulur"
+ },
+ {
+  "old": "Sleep",
+  "new": "Sleep score",
+  "az": "Yuxu balı"
+ },
+ {
+  "old": "Great sleep. Your body is ready for a hard session today.",
+  "new": "Slept well. Train as planned.",
+  "az": "Yaxşı yatdınız. Plana uyğun məşq edin."
+ },
+ {
+  "old": "Decent night. An earlier wind-down tonight will help deep sleep.",
+  "new": "A decent night.",
+  "az": "Normal bir gecə."
+ },
+ {
+  "old": "Short night. Keep today's training lighter and aim for an earlier bedtime.",
+  "new": "Short night. Consider a lighter session and an earlier night.",
+  "az": "Qısa gecə. Yüngül məşq və erkən yatmağı düşünün."
+ },
+ {
+  "old": "Based on sleep time only",
+  "new": "Based on sleep time only",
+  "az": "Yalnız yuxu müddətinə əsaslanır"
+ },
+ {
+  "old": "Estimate from Apple Watch sleep stages. Stages are approximate. Estimate, not medical.",
+  "new": "Estimate from Apple Watch sleep stages. Stages are approximate. Estimate, not medical.",
+  "az": "Apple Watch yuxu mərhələlərindən təxmin. Mərhələlər təxminidir. Təxmindir, tibbi deyil."
+ },
+ {
+  "old": "Stress",
+  "new": "Body stress (estimate)",
+  "az": "Bədən stressi (təxmini)"
+ },
+ {
+  "old": "Low stress",
+  "new": "Calm",
+  "az": "Sakit"
+ },
+ {
+  "old": "Medium stress",
+  "new": "Normal",
+  "az": "Normal"
+ },
+ {
+  "old": "High stress",
+  "new": "Elevated",
+  "az": "Yüksək"
+ },
+ {
+  "old": "Needs a few days of heart rate variability from Apple Health. Wear your watch.",
+  "new": "Needs 7 days of watch data (%lld so far)",
+  "az": "7 günlük saat məlumatı lazımdır (hələlik %lld)"
+ },
+ {
+  "old": "Based on your HRV and resting heart rate compared with your own normal. It is an estimate, not a medical measure.",
+  "new": "Compares today's heart rate variability and resting heart rate with your own recent normal. Sleep, illness, alcohol and hard training also change it. An estimate, not a medical measure.",
+  "az": "Bugünkü ürək dərəbəgi dəyişkənliyini və istirahət nəbzini son normalınızla müqayisə edir. Yuxu, xəstəlik, alkohol və ağır məşq də onu dəyişir. Təxmindir, tibbi ölçü deyil."
+ },
+ {
+  "old": "No data yet. Wear your watch.",
+  "new": "No data yet. Wear your watch.",
+  "az": "Hələ məlumat yoxdur. Saatı taxın."
+ },
+ {
+  "old": "Training Readiness",
+  "new": "Training recovery",
+  "az": "Məşq bərpası"
+ },
+ {
+  "old": "Fully recovered",
+  "new": "Fully recovered",
+  "az": "Tam bərpa olunub"
+ },
+ {
+  "old": "Take it easy",
+  "new": "Take it easier",
+  "az": "Daha rahat keçin"
+ },
+ {
+  "old": "Primed",
+  "new": "Ready",
+  "az": "Hazır"
+ },
+ {
+  "old": "Moderate",
+  "new": "Good",
+  "az": "Yaxşı"
+ },
+ {
+  "old": "Readiness",
+  "new": "Recovery",
+  "az": "Bərpa"
+ },
+ {
+  "old": "Composite of all drivers below, weighted by how reliably each predicts recovery",
+  "new": "Your score is built from the five things below.",
+  "az": "Balınız aşağıdakı beş şeydən qurulur."
+ },
+ {
+  "old": "Today's recommendation",
+  "new": "Today's suggestion",
+  "az": "Bugünkü təklif"
+ },
+ {
+  "old": "Each part is compared with your own normal over the last 30 days, not with other people. Heart rate variability counts most, then resting heart rate, sleep, training load and how you feel. A symptom you flag can lower the score.",
+  "new": "Each part is compared with your own normal over the last 30 days, not with other people. Heart rate variability counts most, then resting heart rate, sleep, training load and how you feel. A symptom you flag can lower the score.",
+  "az": "Hər hissə başqalarına yox, son 30 gündəki öz normalınızla müqayisə olunur. Ən çox ürək dərəbəgi dəyişkənliyi, sonra istirahət nəbzi, yuxu, məşq yükü və hissiniz sayılır. Qeyd etdiyiniz simptom balı azalda bilər."
+ },
+ {
+  "old": "Estimate from your heart rate variability, resting heart rate, sleep and how you feel, compared with your own normal. Estimate, not medical.",
+  "new": "Estimate from your heart rate variability, resting heart rate, sleep and how you feel, compared with your own normal. Estimate, not medical.",
+  "az": "Ürək dərəbəgi dəyişkənliyi, istirahət nəbzi, yuxu və hissinizdən öz normalınızla müqayisə əsasında təxmin. Təxmindir, tibbi deyil."
+ },
+ {
+  "old": "Heart rate variability",
+  "new": "Heart rate variability",
+  "az": "Ürək dərəbəgi dəyişkənliyi"
+ },
+ {
+  "old": "80+ Ready",
+  "new": "80+ Ready",
+  "az": "80+ Hazır"
+ },
+ {
+  "old": "60-79 Good",
+  "new": "60-79 Good",
+  "az": "60-79 Yaxşı"
+ },
+ {
+  "old": "40-59 Take it easier",
+  "new": "40-59 Take it easier",
+  "az": "40-59 Daha rahat"
+ },
+ {
+  "old": "Under 40 Low",
+  "new": "Under 40 Low",
+  "az": "40-dan az Aşağı"
+ },
+ {
+  "old": "Flare risk rising",
+  "new": "A flare may be more likely soon",
+  "az": "Alovlanma tezliklə daha ehtimal ola bilər"
+ },
+ {
+  "old": "Flare risk: %@",
+  "new": "A flare may be more likely today",
+  "az": "Bu gün alovlanma daha ehtimal ola bilər"
+ },
+ {
+  "old": "Taxed",
+  "new": "Take it easier",
+  "az": "Daha rahat keçin"
+ },
+ {
+  "old": "Stressed",
+  "new": "Low",
+  "az": "Aşağı"
+ },
+ {
+  "old": "Building your baseline — %lld of 7 days",
+  "new": "Learning your usual — %lld of 7 days",
+  "az": "Normalınız öyrənilir — 7 gündən %lld"
+ },
+ {
+  "old": "Estimate, not medical.",
+  "new": "Estimate, not medical.",
+  "az": "Təxmindir, tibbi deyil."
+ },
+ {
+  "old": "Heart recovery (HRV)",
+  "new": "Heart rate variability",
+  "az": "Ürək dərəbəgi dəyişkənliyi"
+ },
+ {
+  "old": "%lld / 100 from HRV, resting heart rate and sleep",
+  "new": "%lld / 100 from heart rate variability, resting heart rate and sleep",
+  "az": "100-dən %lld: ürək dərəbəgi dəyişkənliyi, istirahət nəbzi və yuxudan"
+ },
+ {
+  "old": "SLEEP DEBT",
+  "new": "SLEEP BALANCE",
+  "az": "YUXU BALANSI"
+ },
+ {
+  "old": "surplus",
+  "new": "ahead",
+  "az": "öndə"
+ },
+ {
+  "old": "debt",
+  "new": "to catch up",
+  "az": "yetişmək üçün"
+ },
+ {
+  "old": "Fully recovered (sleep)",
+  "new": "Well rested",
+  "az": "Yaxşı dincəlib"
+ },
+ {
+  "old": "Mild — manageable",
+  "new": "A little behind",
+  "az": "Bir az geridə"
+ },
+ {
+  "old": "Moderate — prioritize sleep",
+  "new": "Behind. Sleep helps most",
+  "az": "Geridə. Yuxu ən çox kömək edir"
+ },
+ {
+  "old": "High — recovery impaired",
+  "new": "Well behind. Rest is part of training",
+  "az": "Xeyli geridə. İstirahət məşqin bir hissəsidir"
+ },
+ {
+  "old": "8h target",
+  "new": "8h goal",
+  "az": "8 saat hədəf"
+ },
+ {
+  "old": "Left today: %lld g protein · %lld kcal",
+  "new": "%lld g to go · %lld kcal left",
+  "az": "%lld q qalıb · %lld kkal qalıb"
+ },
+ {
+  "old": "Protein left: %lld g · %lld kcal over target",
+  "new": "%lld g protein to go",
+  "az": "%lld q protein qalıb"
+ },
+ {
+  "old": "Protein goal reached · %lld kcal left",
+  "new": "Protein goal reached · %lld kcal left",
+  "az": "Protein hədəfinə çatdınız · %lld kkal qalıb"
+ },
+ {
+  "old": "Protein goal reached",
+  "new": "Protein goal reached",
+  "az": "Protein hədəfinə çatdınız"
+ },
+ {
+  "old": "Aim for steady",
+  "new": "Aim for %@ (steady/easy/light)",
+  "az": "Hədəf: %@"
+ },
+ {
+  "old": "Sleep with your Apple Watch on and they show up here.",
+  "new": "No sleep stages yet. Sleep with your Apple Watch on and they show up here.",
+  "az": "Hələ yuxu mərhələsi yoxdur. Apple Watch ilə yatın, burada görünəcək."
+ },
+ {
+  "old": "Deep sleep is when your body does most of its repair. Stages are approximate.",
+  "new": "Deep sleep is when your body does most of its repair. Stages are approximate.",
+  "az": "Dərin yuxuda bədəniniz bərpanın çoxunu edir. Mərhələlər təxminidir."
+ },
+ {
+  "old": "Needs ~3 nights of sleep data (wear your Apple Watch to bed)",
+  "new": "Needs 3 nights of sleep data. Wear your Apple Watch to bed.",
+  "az": "3 gecəlik yuxu məlumatı lazımdır. Apple Watch ilə yatın."
+ },
+ {
+  "old": "Skip if sleep was poor — caffeine masks fatigue without resolving it.",
+  "new": "Consider skipping it after a short night. Caffeine hides tiredness.",
+  "az": "Qısa gecədən sonra atlamağı düşünün. Kofein yorğunluğu gizlədir."
+ },
+ {
+  "old": "20-40g per serving for optimal MPS.",
+  "new": "20-40g per serving works well.",
+  "az": "Porsiyada 20-40 q yaxşı işləyir."
+ },
+ {
+  "old": "Based on today's heart rate against logged meals and water — patterns worth noticing, not a diagnosis.",
+  "new": "Based on today's heart rate against logged meals and water — patterns worth noticing. Estimate, not medical.",
+  "az": "Bugünkü nəbzin qeydə alınan yemək və su ilə müqayisəsi — diqqət yetirməyə dəyər nümunələr. Təxmindir, tibbi deyil."
+ }
+]

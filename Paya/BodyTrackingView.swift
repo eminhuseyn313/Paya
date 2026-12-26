@@ -1,6 +1,36 @@
 import SwiftUI
 import SwiftData
 import PhotosUI
+import ImageIO
+
+/// Downsampled, cached progress-photo images (ImageIO). Avoids decoding full-resolution
+/// JPEGs inside view bodies on every redraw.
+enum ProgressPhotoImageCache {
+    private static let cache: NSCache<NSString, UIImage> = {
+        let c = NSCache<NSString, UIImage>()
+        c.countLimit = 40
+        return c
+    }()
+
+    static func image(for photo: ProgressPhoto, maxPixel: CGFloat) -> UIImage? {
+        let key = "\(photo.id.uuidString)-\(Int(maxPixel))" as NSString
+        if let hit = cache.object(forKey: key) { return hit }
+        let data = photo.imageData
+        let opts: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel
+        ]
+        guard let src = CGImageSourceCreateWithData(data as CFData, nil),
+              let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else {
+            return UIImage(data: data)
+        }
+        let img = UIImage(cgImage: cg)
+        cache.setObject(img, forKey: key)
+        return img
+    }
+}
 
 // MARK: - Body Tracking
 // Measurements + progress photos — weight alone hides recomposition
@@ -29,13 +59,13 @@ struct BodyTrackingView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
                             Text("Measurements")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                             Spacer()
                             Button {
                                 showMeasurementEntry = true
                             } label: {
                                 Label("Log", systemImage: "plus.circle.fill")
-                                    .font(.caption.weight(.semibold))
+                                    .font(.pulse(size: 13, weight: .semibold))
                             }
                         }
 
@@ -43,7 +73,7 @@ struct BodyTrackingView: View {
                             MeasurementSummaryGrid(latest: latest, previous: measurements.dropFirst().first)
                         } else {
                             Text("No measurements logged yet — track neck, chest, waist, hips, arms, thighs, and calves to see recomposition weight alone can't show.")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .padding(.vertical, 8)
                         }
@@ -55,11 +85,11 @@ struct BodyTrackingView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
                             Text("Progress Photos")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                             Spacer()
                             if compareSelection.count == 2 {
                                 Button("Compare") { showCompare = true }
-                                    .font(.caption.weight(.semibold))
+                                    .font(.pulse(size: 13, weight: .semibold))
                             }
                         }
 
@@ -67,12 +97,12 @@ struct BodyTrackingView: View {
 
                         if photos.isEmpty {
                             Text("Photos tell you what the scale can't. Take one from the same angle every few weeks.")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .padding(.vertical, 8)
                         } else {
                             Text("Tap two photos to compare side by side.")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
 
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
@@ -99,7 +129,7 @@ struct BodyTrackingView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Close")) { dismiss() }
                         .fontWeight(.semibold)
                 }
             }
@@ -170,23 +200,23 @@ struct MeasurementSummaryGrid: View {
             ForEach(rows.filter { $0.current != nil }, id: \.label) { row in
                 HStack {
                     Text(row.label)
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     Spacer()
                     Text(String(format: "%.1f cm", row.current ?? 0))
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(size: 13, weight: .semibold))
                     if let prior = row.prior, let current = row.current {
                         let delta = current - prior
                         if abs(delta) >= 0.1 {
                             Text(delta > 0 ? "+\(String(format: "%.1f", delta))" : String(format: "%.1f", delta))
-                                .font(.caption2.weight(.bold))
-                                .foregroundColor(delta > 0 ? Pulse.positive : Pulse.critical)
+                                .font(.pulse(size: 13, weight: .bold))
+                                .foregroundColor(delta > 0 ? Pulse.positive : Pulse.warning)
                         }
                     }
                 }
             }
             Text("Last logged \(latest.date.formatted(date: .abbreviated, time: .omitted))")
-                .font(.caption2)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 4)
@@ -262,7 +292,7 @@ struct MeasurementEntrySheet: View {
         guard log.hasAnyValue else { dismiss(); return }
         modelContext.insert(log)
         try? modelContext.save()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         onSaved()
         dismiss()
     }
@@ -287,12 +317,12 @@ struct ProgressPhotoCapture: View {
             .pickerStyle(.segmented)
 
             PhotosPicker(selection: $selectedItem, matching: .images) {
-                Label("Add \(pendingAngle.displayName.lowercased()) photo", systemImage: "camera.fill")
-                    .font(.caption.weight(.semibold))
+                Label("Add \(Tr.t(pendingAngle.displayName).lowercased()) photo", systemImage: "camera.fill")
+                    .font(.pulse(size: 13, weight: .semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
                     .background(Pulse.hydration.opacity(0.1))
-                    .foregroundColor(Pulse.hydration)
+                    .foregroundColor(Pulse.hydrationText)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
             }
         }
@@ -304,7 +334,7 @@ struct ProgressPhotoCapture: View {
                 modelContext.insert(photo)
                 try? modelContext.save()
                 selectedItem = nil
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                Haptics.success()
                 onSaved()
             }
         }
@@ -322,7 +352,7 @@ struct ProgressPhotoThumb: View {
     var body: some View {
         Button(action: onTap) {
             ZStack(alignment: .bottomLeading) {
-                if let uiImage = UIImage(data: photo.imageData) {
+                if let uiImage = ProgressPhotoImageCache.image(for: photo, maxPixel: 400) {
                     Image(uiImage: uiImage)
                         .resizable()
                         .aspectRatio(contentMode: .fill)
@@ -330,11 +360,11 @@ struct ProgressPhotoThumb: View {
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
                 Text(photo.angle.displayName)
-                    .font(.pulse(size: 8, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .padding(.horizontal, 5)
                     .padding(.vertical, 2)
                     .background(.black.opacity(0.6))
-                    .foregroundColor(.white)
+                    .foregroundColor(Color.white)
                     .clipShape(Capsule())
                     .padding(4)
             }
@@ -342,7 +372,9 @@ struct ProgressPhotoThumb: View {
                 RoundedRectangle(cornerRadius: 10)
                     .stroke(isSelected ? Pulse.ai : .clear, lineWidth: 3)
             )
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
         .contextMenu {
             Button(role: .destructive, action: onDelete) {
@@ -398,8 +430,8 @@ struct PhotoCompareView: View {
                     Spacer()
                     if let daysBetween = Calendar.current.dateComponents([.day], from: before.date, to: after.date).day {
                         Text("\(daysBetween) days")
-                            .font(.caption2.weight(.bold))
-                            .foregroundColor(Pulse.hydration)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(Pulse.hydrationText)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 4)
                             .background(Pulse.hydration.opacity(0.1))
@@ -412,8 +444,8 @@ struct PhotoCompareView: View {
                 .padding(.vertical, 8)
 
                 if let bw = beforeWeightKg, let aw = afterWeightKg {
-                    Text(String(format: "%+.1f kg over this stretch", aw - bw))
-                        .font(.caption.weight(.semibold))
+                    Text(Tr.f("%+.1f kg over this stretch", aw - bw))
+                        .font(.pulse(size: 13, weight: .semibold))
                         .foregroundColor(aw <= bw ? Pulse.positive : Pulse.warning)
                         .padding(.bottom, 12)
                 }
@@ -422,7 +454,7 @@ struct PhotoCompareView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Close")) { dismiss() }
                         .fontWeight(.semibold)
                 }
             }
@@ -475,18 +507,18 @@ struct PhotoCompareView: View {
 
                 // Slider handle
                 Rectangle()
-                    .fill(.white)
+                    .fill(Color.white)
                     .frame(width: 3, height: geo.size.height)
                     .shadow(color: .black.opacity(0.3), radius: 2)
                     .position(x: sliderPosition * geo.size.width, y: geo.size.height / 2)
 
                 Circle()
-                    .fill(.white)
+                    .fill(Color.white)
                     .frame(width: 32, height: 32)
                     .shadow(color: .black.opacity(0.3), radius: 4)
                     .overlay(
                         Image(systemName: "arrow.left.and.right")
-                            .font(.pulse(size: 12, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textPrimary)
                     )
                     .position(x: sliderPosition * geo.size.width, y: geo.size.height / 2)
@@ -502,7 +534,7 @@ struct PhotoCompareView: View {
 
     private func photoFill(_ photo: ProgressPhoto, width: CGFloat, height: CGFloat) -> some View {
         Group {
-            if let uiImage = UIImage(data: photo.imageData) {
+            if let uiImage = ProgressPhotoImageCache.image(for: photo, maxPixel: 1400) {
                 Image(uiImage: uiImage)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
@@ -515,14 +547,14 @@ struct PhotoCompareView: View {
     private func dateLabel(_ date: Date, label: String, weightKg: Double?) -> some View {
         VStack(spacing: 2) {
             Text(label)
-                .font(.caption2.weight(.bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
             Text(date.formatted(date: .abbreviated, time: .omitted))
-                .font(.caption.weight(.semibold))
+                .font(.pulse(size: 13, weight: .semibold))
             if let weightKg {
-                Text(String(format: "%.1f kg", weightKg))
-                    .font(.pulse(size: 11, weight: .semibold))
-                    .foregroundColor(Pulse.hydration)
+                Text(String(format: "%.1f \(Tr.t("kg"))", weightKg))
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.hydrationText)
             }
         }
     }

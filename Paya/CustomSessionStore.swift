@@ -17,7 +17,8 @@ enum CustomSessionStore {
     ) -> [ExerciseDefinition] {
         if let custom = fetch(code: code, context: context),
            !custom.exercises.isEmpty {
-            return custom.sortedExercises.map { $0.toExerciseDefinition() }
+            dedupe(custom, context: context)   // idempotent repair of duplicate rows
+            return uniqueByName(custom.sortedExercises.map { $0.toExerciseDefinition() })
         }
         // Previously, an empty CustomSession was DELETED here before
         // falling through to the built-in template. This was dangerous:

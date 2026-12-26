@@ -48,8 +48,8 @@ struct ExerciseDemoView: View {
                     ProgressView()
                         .tint(sessionColor)
                     Text("Loading demo…")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
             } else {
                 FallbackIllustration(
@@ -208,11 +208,11 @@ struct FallbackIllustration: View {
 
             VStack(spacing: 3) {
                 Text(muscleGroup)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                     .foregroundColor(.primary)
                 Text("No form photos matched yet")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
             }
         }
     }

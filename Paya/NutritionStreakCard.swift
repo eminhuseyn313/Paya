@@ -26,29 +26,29 @@ struct NutritionStreakCard: View {
                         Image(systemName: "flame.circle.fill")
                             .foregroundColor(Pulse.positive)
                         Text("Nutrition Streaks")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                     }
 
                     HStack(spacing: 12) {
                         streakStat(
                             value: "\(proteinStreak)",
-                            label: "Protein streak",
-                            sublabel: "days",
+                            label: Tr.t("Protein streak"),
+                            sublabel: Tr.t("days"),
                             color: Pulse.hydration,
                             icon: "p.circle.fill"
                         )
                         streakStat(
                             value: "\(calorieStreak)",
-                            label: "Calorie streak",
-                            sublabel: "days",
+                            label: Tr.t("Calorie streak"),
+                            sublabel: Tr.t("days"),
                             color: Pulse.nutrition,
                             icon: "c.circle.fill"
                         )
                         streakStat(
                             value: "\(proteinHitRate)%",
-                            label: "Protein hit",
-                            sublabel: "14d rate",
+                            label: Tr.t("Protein hit"),
+                            sublabel: Tr.t("14d rate"),
                             color: Pulse.positive,
                             icon: "target"
                         )
@@ -56,7 +56,7 @@ struct NutritionStreakCard: View {
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Last 14 days")
-                            .font(.pulse(size: 8, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textTertiary)
 
                         HStack(spacing: 3) {
@@ -71,40 +71,42 @@ struct NutritionStreakCard: View {
                                         .fill(dot.calorieColor)
                                         .frame(width: 14, height: 14)
                                     Text(dot.dayLabel)
-                                        .font(.pulse(size: 6))
+                                        .font(.pulse(size: 13))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(dot.accessibilitySummary)
                             }
                         }
 
                         HStack(spacing: 12) {
                             HStack(spacing: 3) {
                                 Circle().fill(Pulse.hydration).frame(width: 5, height: 5)
-                                Text("Protein").font(.pulse(size: 7)).foregroundColor(Pulse.textTertiary)
+                                Text("Protein").font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
                             }
                             HStack(spacing: 3) {
                                 Circle().fill(Pulse.nutrition).frame(width: 5, height: 5)
-                                Text("Calories").font(.pulse(size: 7)).foregroundColor(Pulse.textTertiary)
+                                Text("Calories").font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
                             }
                             HStack(spacing: 3) {
                                 Circle().fill(Pulse.positive).frame(width: 5, height: 5)
-                                Text("Hit").font(.pulse(size: 7)).foregroundColor(Pulse.textTertiary)
+                                Text("Hit").font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
                             }
                             HStack(spacing: 3) {
-                                Circle().fill(Pulse.critical.opacity(0.4)).frame(width: 5, height: 5)
-                                Text("Miss").font(.pulse(size: 7)).foregroundColor(Pulse.textTertiary)
+                                Circle().fill(Pulse.textDisabled).frame(width: 5, height: 5)
+                                Text("Not hit").font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
                             }
                         }
                     }
 
                     if loggedDays < 7 {
                         Text("Early estimate · \(loggedDays) day\(loggedDays == 1 ? "" : "s") logged — rates firm up after a week")
-                            .font(.pulse(size: 9, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
                     Text("Green = within 90% of target. Keep the streak alive — consistency matters more than perfection.")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
@@ -116,16 +118,16 @@ struct NutritionStreakCard: View {
     private func streakStat(value: String, label: String, sublabel: String, color: Color, icon: String) -> some View {
         VStack(spacing: 3) {
             Image(systemName: icon)
-                .font(.pulse(size: 12))
+                .font(.pulse(.caption))
                 .foregroundColor(color)
             Text(value)
                 .font(.pulse(size: 18, weight: .bold, design: .rounded))
             Text(label)
-                .font(.pulse(size: 8, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
             Text(sublabel)
-                .font(.pulse(size: 7))
-                .foregroundColor(.secondary.opacity(0.7))
+                .font(.pulse(size: 13))
+                .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
     }
@@ -175,9 +177,13 @@ struct NutritionStreakCard: View {
                 if calorieHit { cHits += 1 }
 
                 dots.append(DayDot(
+                    date: day,
                     dayLabel: label,
-                    proteinColor: proteinHit ? Pulse.positive : Pulse.critical.opacity(0.4),
-                    calorieColor: calorieHit ? Pulse.positive : Pulse.critical.opacity(0.4)
+                    isLogged: true,
+                    proteinHit: proteinHit,
+                    calorieHit: calorieHit,
+                    proteinColor: proteinHit ? Pulse.positive : Pulse.textDisabled,
+                    calorieColor: calorieHit ? Pulse.positive : Pulse.textDisabled
                 ))
 
                 // Streak counting (from most recent day backward)
@@ -189,7 +195,11 @@ struct NutritionStreakCard: View {
                 }
             } else {
                 dots.append(DayDot(
+                    date: day,
                     dayLabel: label,
+                    isLogged: false,
+                    proteinHit: nil,
+                    calorieHit: nil,
                     proteinColor: Pulse.surfaceElevatedFallback,
                     calorieColor: Pulse.surfaceElevatedFallback
                 ))
@@ -209,7 +219,20 @@ struct NutritionStreakCard: View {
 
 private struct DayDot: Identifiable {
     let id = UUID()
+    let date: Date
     let dayLabel: String
+    let isLogged: Bool
+    let proteinHit: Bool?
+    let calorieHit: Bool?
     let proteinColor: Color
     let calorieColor: Color
+
+    var accessibilitySummary: String {
+        let dateLabel = date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
+        guard isLogged else { return Tr.f("%@: no nutrition logged", dateLabel) }
+
+        let proteinStatus = proteinHit == true ? Tr.t("protein target met") : Tr.t("protein target not met")
+        let calorieStatus = calorieHit == true ? Tr.t("calorie target met") : Tr.t("calorie target not met")
+        return "\(dateLabel): \(proteinStatus), \(calorieStatus)"
+    }
 }

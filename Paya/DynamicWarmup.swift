@@ -31,58 +31,58 @@ enum DynamicWarmup {
 
     // MARK: - Move pool
 
-    static let generalMoves: [WarmupMove] = [
+    static var generalMoves: [WarmupMove] { [
         WarmupMove(
             id: "dyn_pulse",
             name: "Light Cardio — Bike or Row",
-            duration: "2 min easy pace",
+            duration: Tr.t("2 min easy pace"),
             durationSeconds: 120,
-            instructions: "Easy pace, nasal breathing. Goal is warmth, not fatigue.",
-            purpose: "Raises core temperature and heart rate",
+            instructions: Tr.t("Easy pace, nasal breathing. Goal is warmth, not fatigue."),
+            purpose: Tr.t("Raises core temperature and heart rate"),
             icon: "figure.indoor.cycle",
             isJointSensitive: false
         ),
         WarmupMove(
             id: "dyn_worlds_greatest",
             name: "World's Greatest Stretch",
-            duration: "4 reps each side",
+            duration: Tr.t("4 reps each side"),
             durationSeconds: 0,
-            instructions: "Deep lunge, hand inside front foot, rotate torso and reach up. Slow.",
-            purpose: "Opens hips, hamstrings, and thoracic spine in one move",
+            instructions: Tr.t("Deep lunge, hand inside front foot, rotate torso and reach up. Slow."),
+            purpose: Tr.t("Opens hips, hamstrings, and thoracic spine in one move"),
             icon: "figure.flexibility",
             isJointSensitive: false
         )
-    ]
+    ] }
 
-    static let regionMoves: [Region: [WarmupMove]] = [
+    static var regionMoves: [Region: [WarmupMove]] { [
         .shoulders: [
             WarmupMove(
                 id: "dyn_arm_circles",
                 name: "Arm Circles — Small to Large",
-                duration: "30s each direction",
+                duration: Tr.t("30s each direction"),
                 durationSeconds: 60,
-                instructions: "Start small, grow the circle. Never force range.",
-                purpose: "Blood flow to delts and rotator cuff",
+                instructions: Tr.t("Start small, grow the circle. Never force range."),
+                purpose: Tr.t("Blood flow to delts and rotator cuff"),
                 icon: "arrow.triangle.2.circlepath",
                 isJointSensitive: true
             ),
             WarmupMove(
                 id: "dyn_band_pull_apart",
                 name: "Band Pull-Aparts",
-                duration: "15 reps",
+                duration: Tr.t("15 reps"),
                 durationSeconds: 0,
-                instructions: "Arms straight at chest height, pull apart, squeeze shoulder blades.",
-                purpose: "Rear delt + scapular activation — AC joint protection",
+                instructions: Tr.t("Arms straight at chest height, pull apart, squeeze shoulder blades."),
+                purpose: Tr.t("Rear delt + scapular activation — AC joint protection"),
                 icon: "arrow.left.and.right",
                 isJointSensitive: false
             ),
             WarmupMove(
                 id: "dyn_external_rotation",
                 name: "Band External Rotations",
-                duration: "12 reps each arm",
+                duration: Tr.t("12 reps each arm"),
                 durationSeconds: 0,
-                instructions: "Elbow pinned at side, rotate forearm outward against light band.",
-                purpose: "Rotator cuff priming before any pressing",
+                instructions: Tr.t("Elbow pinned at side, rotate forearm outward against light band."),
+                purpose: Tr.t("Rotator cuff priming before any pressing"),
                 icon: "rotate.right",
                 isJointSensitive: true
             )
@@ -91,10 +91,10 @@ enum DynamicWarmup {
             WarmupMove(
                 id: "dyn_scap_pushup",
                 name: "Scapular Push-Ups",
-                duration: "10 reps",
+                duration: Tr.t("10 reps"),
                 durationSeconds: 0,
-                instructions: "Plank position, arms straight. Only shoulder blades move — pinch and spread.",
-                purpose: "Wakes up serratus and scapular control for pressing",
+                instructions: Tr.t("Plank position, arms straight. Only shoulder blades move — pinch and spread."),
+                purpose: Tr.t("Wakes up serratus and scapular control for pressing"),
                 icon: "figure.strengthtraining.functional",
                 isJointSensitive: true
             )
@@ -103,20 +103,20 @@ enum DynamicWarmup {
             WarmupMove(
                 id: "dyn_scap_pull",
                 name: "Scapular Pulls (hang or band)",
-                duration: "10 reps",
+                duration: Tr.t("10 reps"),
                 durationSeconds: 0,
-                instructions: "Dead hang or band overhead. Depress and retract shoulder blades without bending elbows.",
-                purpose: "Lat and scapular engagement before pulling",
+                instructions: Tr.t("Dead hang or band overhead. Depress and retract shoulder blades without bending elbows."),
+                purpose: Tr.t("Lat and scapular engagement before pulling"),
                 icon: "figure.climbing",
                 isJointSensitive: false
             ),
             WarmupMove(
                 id: "dyn_cat_cow",
                 name: "Cat-Cow",
-                duration: "8 slow reps",
+                duration: Tr.t("8 slow reps"),
                 durationSeconds: 0,
-                instructions: "On all fours, alternate arching and rounding the spine with breath.",
-                purpose: "Spinal mobility before rows and hinges",
+                instructions: Tr.t("On all fours, alternate arching and rounding the spine with breath."),
+                purpose: Tr.t("Spinal mobility before rows and hinges"),
                 icon: "figure.core.training",
                 isJointSensitive: false
             )
@@ -125,20 +125,20 @@ enum DynamicWarmup {
             WarmupMove(
                 id: "dyn_bw_squat",
                 name: "Bodyweight Squats",
-                duration: "12 reps",
+                duration: Tr.t("12 reps"),
                 durationSeconds: 0,
-                instructions: "Full depth, slow tempo, arms forward for balance.",
-                purpose: "Knee and hip prep for loaded squatting",
+                instructions: Tr.t("Full depth, slow tempo, arms forward for balance."),
+                purpose: Tr.t("Knee and hip prep for loaded squatting"),
                 icon: "figure.cross.training",
                 isJointSensitive: false
             ),
             WarmupMove(
                 id: "dyn_hip_opener",
                 name: "90/90 Hip Switches",
-                duration: "6 each side",
+                duration: Tr.t("6 each side"),
                 durationSeconds: 0,
-                instructions: "Seated, both knees at 90°. Rotate knees side to side keeping torso tall.",
-                purpose: "Hip internal/external rotation for squat depth",
+                instructions: Tr.t("Seated, both knees at 90°. Rotate knees side to side keeping torso tall."),
+                purpose: Tr.t("Hip internal/external rotation for squat depth"),
                 icon: "figure.flexibility",
                 isJointSensitive: false
             )
@@ -147,20 +147,20 @@ enum DynamicWarmup {
             WarmupMove(
                 id: "dyn_glute_bridge",
                 name: "Glute Bridges",
-                duration: "12 reps, 1s squeeze",
+                duration: Tr.t("12 reps, 1s squeeze"),
                 durationSeconds: 0,
-                instructions: "On back, feet flat. Drive hips up, squeeze glutes hard at top.",
-                purpose: "Glute activation before hinging",
+                instructions: Tr.t("On back, feet flat. Drive hips up, squeeze glutes hard at top."),
+                purpose: Tr.t("Glute activation before hinging"),
                 icon: "figure.core.training",
                 isJointSensitive: false
             ),
             WarmupMove(
                 id: "dyn_leg_swing",
                 name: "Leg Swings",
-                duration: "10 each leg",
+                duration: Tr.t("10 each leg"),
                 durationSeconds: 0,
-                instructions: "Hold support, swing leg front-to-back with control. Growing range.",
-                purpose: "Dynamic hamstring prep",
+                instructions: Tr.t("Hold support, swing leg front-to-back with control. Growing range."),
+                purpose: Tr.t("Dynamic hamstring prep"),
                 icon: "figure.walk",
                 isJointSensitive: false
             )
@@ -169,10 +169,10 @@ enum DynamicWarmup {
             WarmupMove(
                 id: "dyn_dead_bug",
                 name: "Dead Bugs",
-                duration: "6 each side",
+                duration: Tr.t("6 each side"),
                 durationSeconds: 0,
-                instructions: "On back, opposite arm and leg extend slowly. Lower back stays glued down.",
-                purpose: "Core bracing pattern",
+                instructions: Tr.t("On back, opposite arm and leg extend slowly. Lower back stays glued down."),
+                purpose: Tr.t("Core bracing pattern"),
                 icon: "figure.core.training",
                 isJointSensitive: false
             )
@@ -181,16 +181,16 @@ enum DynamicWarmup {
             WarmupMove(
                 id: "dyn_ankle_circles",
                 name: "Ankle Circles + Calf Raises",
-                duration: "10 each",
+                duration: Tr.t("10 each"),
                 durationSeconds: 0,
-                instructions: "Circles both directions, then slow bodyweight calf raises.",
-                purpose: "Ankle mobility and calf blood flow",
+                instructions: Tr.t("Circles both directions, then slow bodyweight calf raises."),
+                purpose: Tr.t("Ankle mobility and calf blood flow"),
                 icon: "figure.walk",
                 isJointSensitive: false
             )
         ],
         .arms: []   // arms warm up via pressing/pulling primers; no dedicated moves
-    ]
+    ] }
 
     // MARK: - Build
 
@@ -223,11 +223,11 @@ enum DynamicWarmup {
             id: "dyn_\(dayName)",
             sessionType: .a,   // legacy field, unused by dynamic path
             totalMinutes: estMinutes,
-            title: "\(dayName) Warm-up",
+            title: Tr.f("%@ Warm-up", dayName),
             subtitle: regions.isEmpty
-                ? "General preparation"
-                : "Primes: " + priority.filter { regions.contains($0) }
-                    .map { $0.rawValue.capitalized }.joined(separator: ", "),
+                ? Tr.t("General preparation")
+                : Tr.f("Primes: %@", priority.filter { regions.contains($0) }
+                    .map { Tr.t($0.rawValue.capitalized) }.joined(separator: ", ")),
             moves: moves
         )
     }

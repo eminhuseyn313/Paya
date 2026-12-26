@@ -15,12 +15,12 @@ struct FatigueIndexCard: View {
                     Image(systemName: "battery.75percent")
                         .foregroundColor(fatigueColor)
                     Text("Fatigue Index")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
-                    Text(fatigueLabel)
-                        .font(.pulse(size: 9, weight: .bold))
-                        .foregroundColor(.white)
+                    Text(verbatim: Tr.t(fatigueLabel))
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Color.white)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
                         .background(fatigueColor)
@@ -42,7 +42,7 @@ struct FatigueIndexCard: View {
                                 .font(.pulse(size: 18, weight: .bold, design: .rounded))
                                 .foregroundColor(Pulse.textPrimary)
                             Text("/100")
-                                .font(.pulse(size: 8))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -51,11 +51,11 @@ struct FatigueIndexCard: View {
                         ForEach(factors) { factor in
                             HStack(spacing: 6) {
                                 Image(systemName: factor.icon)
-                                    .font(.pulse(size: 10))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(factor.color)
                                     .frame(width: 14)
                                 Text(factor.text)
-                                    .font(.pulse(size: 10))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textPrimary)
                                     .lineLimit(1)
                             }
@@ -66,20 +66,20 @@ struct FatigueIndexCard: View {
                 if let trend {
                     HStack(spacing: 6) {
                         Image(systemName: trend.icon)
-                            .font(.pulse(size: 9, weight: .bold))
-                        Text(trend.message)
-                            .font(.pulse(size: 10))
+                            .font(.pulse(size: 13, weight: .bold))
+                        Text(verbatim: Tr.t(trend.message))
+                            .font(.pulse(.caption))
                     }
                     .foregroundColor(trend.color)
                 } else {
                     // No prior week logged → no trend to claim.
-                    Text("Early estimate · \(thisWeekCountLabel) — trend needs a prior week of sessions")
-                        .font(.pulse(size: 10))
+                    Text(verbatim: Tr.f("Early estimate · %@ — trend needs a prior week of sessions", thisWeekCountLabel))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
 
                 Text("Accumulated training stress from volume, frequency, and RPE over the past 7 days. Above 70 suggests a deload may help.")
-                    .font(.pulse(size: 9))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             } else {
                 // Empty state — no recent sessions
@@ -87,12 +87,12 @@ struct FatigueIndexCard: View {
                     Image(systemName: "battery.75percent")
                         .foregroundColor(Pulse.textTertiary)
                     Text("Fatigue Index")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Text("No data")
-                        .font(.pulse(size: 9, weight: .bold))
-                        .foregroundColor(.white)
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.ink)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
                         .background(Pulse.textTertiary)
@@ -113,10 +113,10 @@ struct FatigueIndexCard: View {
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text("No sessions in the last 7 days")
-                            .font(.pulse(size: 13, weight: .semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                         Text("Log a workout to see this — fatigue is estimated from your recent volume, frequency and RPE.")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -128,12 +128,12 @@ struct FatigueIndexCard: View {
     }
 
     private var thisWeekCountLabel: String {
-        let n = sessions.filter { $0.isCompleted && $0.date >= Calendar.current.date(byAdding: .day, value: -7, to: Date())! }.count
-        return "\(n) session\(n == 1 ? "" : "s")"
+        let n = sessions.filter { GymWeek.isGym($0) && $0.date >= Calendar.current.date(byAdding: .day, value: -7, to: Date())! }.count
+        return Tr.f(n == 1 ? "%lld session" : "%lld sessions", n)
     }
 
     private var fatigueColor: Color {
-        if fatigueScore >= 70 { return Pulse.critical }
+        if fatigueScore >= 70 { return Pulse.warning }
         if fatigueScore >= 45 { return Pulse.nutrition }
         return Pulse.positive
     }
@@ -149,8 +149,8 @@ struct FatigueIndexCard: View {
         let sevenDaysAgo = calendar.date(byAdding: .day, value: -7, to: Date())!
         let fourteenDaysAgo = calendar.date(byAdding: .day, value: -14, to: Date())!
 
-        let thisWeek = sessions.filter { $0.isCompleted && $0.date >= sevenDaysAgo }
-        let lastWeek = sessions.filter { $0.isCompleted && $0.date >= fourteenDaysAgo && $0.date < sevenDaysAgo }
+        let thisWeek = sessions.filter { GymWeek.isGym($0) && $0.date >= sevenDaysAgo }   // gym workouts only, walks are not fatigue
+        let lastWeek = sessions.filter { GymWeek.isGym($0) && $0.date >= fourteenDaysAgo && $0.date < sevenDaysAgo }
 
         guard !thisWeek.isEmpty else { return }
 
@@ -161,20 +161,20 @@ struct FatigueIndexCard: View {
         let frequencyScore = min(30, Double(sessionCount) * 6)
         score += frequencyScore
         if sessionCount >= 5 {
-            factorList.append(FatigueFactor(icon: "calendar", text: "\(sessionCount) sessions this week", color: Pulse.critical))
+            factorList.append(FatigueFactor(icon: "calendar", text: Tr.f("%lld gym workouts in 7 days", sessionCount), color: Pulse.warning))
         } else if sessionCount >= 3 {
-            factorList.append(FatigueFactor(icon: "calendar", text: "\(sessionCount) sessions this week", color: Pulse.nutrition))
+            factorList.append(FatigueFactor(icon: "calendar", text: Tr.f("%lld gym workouts in 7 days", sessionCount), color: Pulse.nutrition))
         }
 
         let totalVolume = thisWeek.reduce(0.0) { total, session in
             total + session.exercises.reduce(0.0) { t, ex in
-                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
         }
         let volumeScore = min(30, totalVolume / 1000)
         score += volumeScore
         if totalVolume > 10000 {
-            factorList.append(FatigueFactor(icon: "scalemass.fill", text: String(format: "%.0f kg total volume", totalVolume), color: Pulse.nutrition))
+            factorList.append(FatigueFactor(icon: "scalemass.fill", text: Tr.f("%@ total volume", VolumeText.text(kg: totalVolume, useLbs: false)), color: Pulse.nutrition))
         }
 
         let rpes = thisWeek.compactMap(\.subjectiveRPE)
@@ -183,16 +183,16 @@ struct FatigueIndexCard: View {
             let rpeScore = max(0, (avgRPE - 6) * 10)
             score += rpeScore
             if avgRPE >= 8.5 {
-                factorList.append(FatigueFactor(icon: "flame.fill", text: String(format: "Avg RPE %.1f (high)", avgRPE), color: Pulse.critical))
+                factorList.append(FatigueFactor(icon: "flame.fill", text: Tr.f("Avg RPE %.1f (high)", avgRPE), color: Pulse.warning))
             } else if avgRPE >= 7 {
-                factorList.append(FatigueFactor(icon: "flame", text: String(format: "Avg RPE %.1f", avgRPE), color: Pulse.nutrition))
+                factorList.append(FatigueFactor(icon: "flame", text: Tr.f("Avg RPE %.1f", avgRPE), color: Pulse.nutrition))
             }
         }
 
         let consecutiveDays = countConsecutiveTrainingDays(sessions: thisWeek)
         if consecutiveDays >= 3 {
             score += Double(consecutiveDays) * 3
-            factorList.append(FatigueFactor(icon: "arrow.right.arrow.left", text: "\(consecutiveDays) consecutive training days", color: Pulse.critical))
+            factorList.append(FatigueFactor(icon: "arrow.right.arrow.left", text: Tr.f("%lld consecutive training days", consecutiveDays), color: Pulse.warning))
         }
 
         fatigueScore = min(100, Int(score))
@@ -213,7 +213,7 @@ struct FatigueIndexCard: View {
         let count = weekSessions.count
         let vol = weekSessions.reduce(0.0) { total, session in
             total + session.exercises.reduce(0.0) { t, ex in
-                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
         }
         return min(100, Int(Double(count) * 6 + vol / 1000))
@@ -258,14 +258,14 @@ private enum FatigueTrend {
     var message: String {
         switch self {
         case .rising: return "Fatigue rising vs last week — consider lighter sessions"
-        case .stable: return "Fatigue stable — manageable training load"
+        case .stable: return "Same as last week"
         case .dropping: return "Fatigue dropping — good recovery trend"
         }
     }
 
     var color: Color {
         switch self {
-        case .rising: return Pulse.critical
+        case .rising: return Pulse.warning
         case .stable: return Pulse.nutrition
         case .dropping: return Pulse.positive
         }

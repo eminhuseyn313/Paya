@@ -31,7 +31,11 @@ struct PulseNutritionView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.modelContext) private var modelContext
     @State private var vm = NutritionViewModel()
+    @State private var showQuickAdd = false
+    @State private var showPlate = false      // backlog V1 A: log by dropping foods on a plate
+    @State private var showGrocery = false    // backlog W6 A: shopping list from your most-logged foods
     @State private var showManualLogSheet = false
+    @State private var showAIImport = false
     @State private var showAzeQuickAdd = false
     @State private var showLabelScanner = false
     @State private var scannedLabel: ParsedNutritionLabel? = nil
@@ -43,6 +47,19 @@ struct PulseNutritionView: View {
     @State private var showDrinkManagement = false
     @State private var section: PulseNutritionSection = .today
     @State private var hasAppeared = false
+    @State private var lastExtraLoad = Date.distantPast
+    @State private var yesterdayMeals: [NutritionYesterdayMeal] = []
+    @State private var repeatedYesterday = false
+    // E2 sheets
+    @State private var showMacroSheet = false
+    @State private var showKcalSheet = false
+    @State private var showNutrientSheet = false
+    @State private var showWeekSheet = false
+    @State private var showSupplementsSheet = false
+    @State private var showShareCards = false
+    @State private var nutrientLow: Int? = nil
+    @State private var weekProtein: Int? = nil
+    @State private var supplementsLine = ""
 
     private var proteinProgress: CGFloat {
         guard let log = vm.todaysLog else { return 0 }
@@ -55,50 +72,9 @@ struct PulseNutritionView: View {
         return log.calorieTarget > 0 ? CGFloat(log.totalCalories / log.calorieTarget) : 0
     }
 
+    // Dec 25: split in parts so the compiler type-checks smaller expressions (0.61 s as one).
     var body: some View {
-        NavigationStack {
-            ZStack {
-                nutritionBackground
-
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 20) {
-
-                        // ━━━ Hero: Macro Rings ━━━
-                        heroMacros
-
-                        // ━━━ Magic Input Bar ━━━
-                        magicInputBar
-
-                        // ━━━ Section Picker ━━━
-                        pulseSectionPicker
-
-                        // ━━━ Section Content ━━━
-                        switch section {
-                        case .today:
-                            todaySection
-                        case .templates:
-                            templatesSection
-                        case .insights:
-                            insightsSection
-                        }
-
-                        Spacer().frame(height: 40)
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                }
-                .scrollDismissesKeyboard(.interactively)
-            }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(.hidden, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text("Nutrition")
-                        .font(.pulse(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(Pulse.textPrimary)
-                }
-            }
-        }
+        nutritionSheets(nutritionStack)
         .onAppear {
             vm.appStateRef = appState
             vm.load(context: modelContext, profile: appState.profile)
@@ -107,6 +83,15 @@ struct PulseNutritionView: View {
             Task { await vm.checkRecoveryNudge() }
             lifestyleProfile = ProfileStore.current(context: modelContext)
             withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true }
+            applyPendingNutritionAction()
+            if Date().timeIntervalSince(lastExtraLoad) > 20 {
+                lastExtraLoad = .now
+                loadYesterday()
+                loadE2Stats()
+            }
+        }
+        .onChange(of: appState.pendingNutritionAction) { _, action in
+            if action != nil { applyPendingNutritionAction() }
         }
         .sheet(isPresented: $showLifestylePlan) {
             if let profile = lifestyleProfile { LifestylePlanView(profile: profile) }
@@ -118,10 +103,12 @@ struct PulseNutritionView: View {
         .sheet(isPresented: $showDrinkManagement) { DrinkManagementView() }
         .fullScreenCover(isPresented: $showPhotoEstimate) { FoodPhotoEstimateView(vm: vm) }
         .onChange(of: appState.dataRefreshTrigger) { _, _ in
+            guard appState.activeTab == 2 else { return }   // hidden: reloads when it appears
             vm.load(context: modelContext, profile: appState.profile)
             Task { await vm.loadTDEE(context: modelContext, profile: appState.profile) }
+            loadYesterday()
+            loadE2Stats()
         }
-        .onChange(of: vm.mealVersion) { _, _ in appState.dataRefreshTrigger = UUID() }
         .sheet(isPresented: $vm.showBarcodeScanner) {
             BarcodeScannerView(
                 onCodeScanned: { code in Task { await vm.handleScannedCode(code, context: modelContext) } },
@@ -135,11 +122,15 @@ struct PulseNutritionView: View {
                 }
             }
         }
+        .sheet(isPresented: $showQuickAdd) { QuickAddView(vm: vm) }
+        .sheet(isPresented: $showPlate, onDismiss: { vm.load(context: modelContext) }) { PlateLogView(vm: vm) }
+        .sheet(isPresented: $showGrocery) { GroceryListView() }
         .sheet(isPresented: $vm.showSearchSheet) { FoodSearchSheet(vm: vm) }
         .sheet(isPresented: $vm.showServingSizeSheet) {
             if let product = vm.selectedProduct { ServingSizeSheet(vm: vm, product: product) }
         }
         .sheet(isPresented: $showManualLogSheet) { ManualLogSheet(vm: vm) }
+        .sheet(isPresented: $showAIImport) { AIFoodImportView(vm: vm) }
         .sheet(isPresented: $showAzeQuickAdd) {
             AzeQuickAddView { name, protein, calories in
                 vm.addMeal(name: name, food: name, protein: protein, calories: calories, context: modelContext)
@@ -157,11 +148,87 @@ struct PulseNutritionView: View {
         }
     }
 
+    private var nutritionStack: some View {
+        NavigationStack {
+            ZStack {
+                nutritionBackground
+
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(spacing: Pulse.homeGap) {
+
+                        // ━━━ E2 header: Qidalanma · date · ••• ━━━
+                        e2Header
+
+                        // ━━━ Şəkil çək + ••• and the 5 method tiles ━━━
+                        logMethods
+
+                        // ━━━ Section Picker: Bu gün · Şablonlar · Təhlillər ━━━
+                        pulseSectionPicker
+
+                        // ━━━ Section Content ━━━
+                        switch section {
+                        case .today:
+                            todaySection
+                        case .templates:
+                            templatesSection
+                        case .insights:
+                            insightsSection
+                        }
+
+                        Spacer().frame(height: Pulse.tabBarClearance - 24) // clear the floating tab bar
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                }
+.safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 28) }
+                .scrollDismissesKeyboard(.interactively)
+                // Sticky strip: protein left + kcal left, always in view (tap → Zülal sheet with both rings).
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    stickyStrip
+                        .padding(.horizontal, 16).padding(.bottom, 6)
+                }
+            }
+            .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    private func nutritionSheets<Content: View>(_ content: Content) -> some View {
+        content
+        .sheet(isPresented: $showMacroSheet) {
+            NutritionCardSheet(title: Tr.t("Protein")) {
+                heroMacros
+                MacroBalanceCard(log: vm.todaysLog)
+                TargetPlateCard()   // backlog wave 6 · 4B: how the target is made, goal switch
+            }
+            .presentationDetents([.medium, .large])
+        }
+        // Rows 14–15 sheets, rebuilt to the approved mock (NutritionE2Sheets.swift).
+        .sheet(isPresented: $showKcalSheet, onDismiss: loadE2Stats) {
+            NutritionCardSheet(title: Tr.t("Calorie balance")) { KcalBalanceSheet() }
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showNutrientSheet, onDismiss: loadE2Stats) {
+            NutritionCardSheet(title: Tr.t("Nutrient balance")) { NutrientBalanceSheet(log: vm.todaysLog) }
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showWeekSheet, onDismiss: loadE2Stats) {
+            NutritionCardSheet(title: FoodSheetsL10n.t("This week protein")) { WeekProteinSheet(vm: vm, modelContext: modelContext) }
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showSupplementsSheet, onDismiss: loadE2Stats) {
+            NutritionCardSheet(title: Tr.t("Supplements")) { SupplementsSheet() }
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showShareCards) {
+            NutritionCardSheet(title: Tr.t("Share cards")) { ShareCardGallery() }
+        }
+    }
+
     // MARK: - Background
 
     private var nutritionBackground: some View {
         ZStack {
-            Pulse.canvasFallback.ignoresSafeArea()
+            PulseTabGlow(tint: Pulse.nutrition)
             Circle()
                 .fill(Pulse.nutrition.opacity(0.04))
                 .frame(width: 350, height: 350)
@@ -175,6 +242,23 @@ struct PulseNutritionView: View {
         }
     }
 
+    // MARK: - Deep-link action (shortcuts, widgets, Siri)
+
+    private func applyPendingNutritionAction() {
+        guard let action = appState.pendingNutritionAction else { return }
+        appState.pendingNutritionAction = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            switch action {
+            case .search:   showQuickAdd = true
+            case .scan:     vm.showBarcodeScanner = true
+            case .manual:   showManualLogSheet = true
+            case .describe: showQuickAdd = true
+            case .label:    showLabelScanner = true
+            case .photo:    if FeatureFlags.externalAI { showPhotoEstimate = true } else { showQuickAdd = true }
+            }
+        }
+    }
+
     // MARK: - Hero Macros
 
     private var heroMacros: some View {
@@ -182,17 +266,28 @@ struct PulseNutritionView: View {
         let proteinTarget = vm.todaysLog?.proteinTarget ?? appState.profile.proteinTargetG
         let calories = vm.todaysLog?.totalCalories ?? 0
         // Fall back to the user's own configured target, never a literal 2200.
-        let calorieTarget = vm.todaysLog?.calorieTarget
-            ?? (appState.isTrainingDay ? appState.profile.trainingDayCalories : appState.profile.restDayCalories)
+        // One calorie target everywhere: the diet plan (profile training / rest day number).
+        let calorieTarget = appState.todayCalorieTarget
 
-        return HStack(spacing: 24) {
+        let proteinLeft = max(0, Int(proteinTarget - protein))
+        let caloriesLeft = Int(calorieTarget - calories)
+        // Never lead with a negative number: protein first, calories only while there is room.
+        let leftLine: String = {
+            if proteinLeft == 0 { return caloriesLeft >= 0 ? Tr.f("Protein goal reached · %lld kcal left", caloriesLeft) : Tr.t("Protein goal reached") }
+            return caloriesLeft >= 0
+                ? Tr.f("%lld g to go · %lld kcal left", proteinLeft, caloriesLeft)
+                : Tr.f("%lld g protein to go", proteinLeft)
+        }()
+
+        return VStack(spacing: 10) {
+        HStack(alignment: .top, spacing: 24) {
             // Protein ring
             VStack(spacing: 8) {
                 ZStack {
                     PulseRing(
                         progress: proteinTarget > 0 ? CGFloat(protein / proteinTarget) : 0,
-                        size: 110,
-                        lineWidth: 10,
+                        size: 120,
+                        lineWidth: 11,
                         color: Pulse.nutrition,
                         showGlow: true
                     )
@@ -203,13 +298,13 @@ struct PulseNutritionView: View {
                             .monospacedDigit()
                             .contentTransition(.numericText())
                             .animation(Pulse.Motion.standard, value: Int(protein))
-                        Text("/ \(Int(proteinTarget))g")
-                            .font(.pulse(size: 10, weight: .medium))
+                        Text(verbatim: "/ \(Int(proteinTarget))g")
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
-                Text("Protein")
-                    .font(.pulse(size: 12, weight: .semibold))
+                Text(Tr.t("Protein"))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.nutrition)
             }
 
@@ -218,8 +313,8 @@ struct PulseNutritionView: View {
                 ZStack {
                     PulseRing(
                         progress: calorieTarget > 0 ? CGFloat(calories / calorieTarget) : 0,
-                        size: 110,
-                        lineWidth: 10,
+                        size: 120,
+                        lineWidth: 11,
                         color: Pulse.energy,
                         showGlow: true
                     )
@@ -230,17 +325,23 @@ struct PulseNutritionView: View {
                             .monospacedDigit()
                             .contentTransition(.numericText())
                             .animation(Pulse.Motion.standard, value: Int(calories))
-                        Text("/ \(Int(calorieTarget))")
-                            .font(.pulse(size: 10, weight: .medium))
+                        Text(verbatim: "/ \(Int(calorieTarget))")
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
-                Text("Calories")
-                    .font(.pulse(size: 12, weight: .semibold))
-                    .foregroundColor(Pulse.energy)
+                Text(Tr.t("Calories"))
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.energyText)
             }
         }
         .frame(maxWidth: .infinity)
+        Text(verbatim: leftLine)
+            .font(.pulse(size: 20, weight: .bold, design: .rounded))
+            .foregroundColor(Pulse.textPrimary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+        }
         .padding(.vertical, 8)
         .opacity(hasAppeared ? 1 : 0)
         .scaleEffect(hasAppeared ? 1 : 0.92)
@@ -250,51 +351,230 @@ struct PulseNutritionView: View {
     // MARK: - Magic Input Bar
 
     private var magicInputBar: some View {
-        VStack(spacing: 12) {
-            if FeatureFlags.externalAI {
-            // Primary: Voice log
-            Button { showDescribeFood = true } label: {
+        HStack(spacing: 10) {
+            Button {
+                showQuickAdd = true
+            } label: {
                 HStack(spacing: 12) {
-                    ZStack {
-                        Circle()
-                            .fill(Pulse.ai.opacity(0.15))
-                            .frame(width: 44, height: 44)
-                        Image(systemName: "mic.fill")
-                            .font(.pulse(size: 18))
-                            .foregroundColor(Pulse.ai)
-                    }
+                    Image(systemName: "plus")
+                        .font(.pulse(size: 17, weight: .bold))
+                        .foregroundColor(Pulse.onFill)
+                        .frame(width: 40, height: 40)
+                        .background(Pulse.nutrition, in: Circle())
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Voice log")
-                            .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                        Text(Tr.t("Add food"))
+                            .font(.pulse(size: 17, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
-                        Text("\"I had two eggs and toast\" — we estimate the rest")
-                            .font(.pulse(size: 11, weight: .medium))
-                            .foregroundColor(Pulse.textTertiary)
-                            .lineLimit(1)
+                        Text(Tr.t("Type, say it, or tap a picture"))
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer()
+                    Spacer(minLength: 0)
                     Image(systemName: "chevron.right")
-                        .font(.pulse(size: 11, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
                 }
-                .pulseSurfaceGlow(color: Pulse.ai, padding: 14)
-            }
-            .buttonStyle(PulsePress())
-            }
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .pulseSurfaceGlow(color: Pulse.nutrition, padding: 12)
 
-            // Secondary: Quick action chips
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
+            .buttonStyle(PulsePress())
+
+            Menu {
+                if FeatureFlags.externalAI {
+                    Button {
+                        showPhotoEstimate = true
+                    } label: {
+                        Label("Estimate from photo", systemImage: "camera")
+                    }
+                }
+                Button {
+                    vm.showBarcodeScanner = true
+                } label: {
+                    Label("Scan barcode", systemImage: "barcode.viewfinder")
+                }
+                Button {
+                    showLabelScanner = true
+                } label: {
+                    Label("Scan nutrition label", systemImage: "doc.text.viewfinder")
+                }
+                Button {
+                    showQuickAdd = true
+                } label: {
+                    Label("Search foods", systemImage: "magnifyingglass")
+                }
+                Button {
+                    showAzeQuickAdd = true
+                } label: {
+                    Label("Quick add local food", systemImage: "plus.circle")
+                }
+                Button {
+                    showManualLogSheet = true
+                } label: {
+                    Label("Enter manually", systemImage: "square.and.pencil")
+                }
+                if FeatureFlags.externalAI {   // S-04
+                    Button {
+                        showAIImport = true
+                    } label: {
+                        Label("Recipe or restaurant dish (AI)", systemImage: "sparkles")
+                    }
+                }
+            } label: {
+                VStack(spacing: 4) {
+                    Image(systemName: "plus")
+                        .font(.pulse(size: 17, weight: .bold))
+                    Text(Tr.t("More"))
+                        .font(.pulse(.caption))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .foregroundColor(Pulse.nutrition)
+                .padding(.horizontal, 6)
+                .frame(width: 72, height: 64)
+                .background(Pulse.nutrition.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
+            }
+            .accessibilityLabel("More ways to log food")
+        }
+    }
+
+    // MARK: - Quick log (first meal guidance / Repeat yesterday / recents)
+
+    private func firstMealHint() -> String {
+        let hour = Calendar.current.component(.hour, from: Date())
+        if hour < 11 { return Tr.t("Start with breakfast. Eggs, yoghurt or oats are an easy protein start.") }
+        if hour < 16 { return Tr.t("Log lunch. Add a protein you like and Paya will count it.") }
+        return Tr.t("Log what you ate today. Even one meal helps Paya guide you.")
+    }
+
+    private func startLogging() {
+        showQuickAdd = true
+    }
+
+    @ViewBuilder
+    private var quickLogSection: some View {
+        if vm.meals.isEmpty {
+            VStack(spacing: 12) {
+                PulseEmptyState(
+                    icon: "fork.knife",
+                    title: Tr.t("Add your first meal"),
+                    message: firstMealHint(),
+                    ctaLabel: Tr.t("Log food"),
+                    ctaIcon: "plus.circle.fill",
+                    accentColor: Pulse.nutrition,
+                    action: { startLogging() }
+                )
+                if !yesterdayMeals.isEmpty && !repeatedYesterday {
+                    repeatYesterdayButton
+                }
+                if !vm.recentMeals.isEmpty {
+                    recentChips
+                }
+            }
+            .pulseCard(tint: Pulse.nutrition, radius: 24, padding: 16)
+        } else if !vm.recentMeals.isEmpty || (!yesterdayMeals.isEmpty && !repeatedYesterday) {
+            VStack(alignment: .leading, spacing: 12) {
+                if !yesterdayMeals.isEmpty && !repeatedYesterday {
+                    repeatYesterdayButton
+                }
+                if !vm.recentMeals.isEmpty {
+                    recentChips
+                }
+            }
+            .pulseCard(tint: Pulse.nutrition, radius: 24, padding: 16)
+        }
+    }
+
+    private var repeatYesterdayButton: some View {
+        Button {
+            repeatYesterday()
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "arrow.counterclockwise")
+                    .font(.pulse(size: 15, weight: .bold))
+                Text(verbatim: Tr.f("Repeat yesterday (%lld meals)", yesterdayMeals.count))
+                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                Spacer(minLength: 0)
+            }
+            .foregroundColor(Pulse.nutrition)
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .background(Pulse.nutrition.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PulsePress())
+    }
+
+    private var recentChips: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            PulseCapsLabel(title: Tr.t("Log again"), icon: "clock.arrow.circlepath", tint: Pulse.textSecondary)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    if FeatureFlags.externalAI {
-                        PulseChip(icon: "camera.fill", label: "Photo", color: Pulse.nutrition) { showPhotoEstimate = true }
+                    ForEach(vm.recentMeals) { meal in
+                        Button {
+                            vm.logMealFromRecent(meal, context: modelContext)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: FoodLabel.display(meal.food))
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.textPrimary)
+                                    .lineLimit(1)
+                                Text(verbatim: nutritionMacroText(protein: meal.protein, calories: meal.calories))
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.textSecondary)
+                                    .lineLimit(1)
+                            }
+                            .frame(width: 170, alignment: .leading)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 52)
+                            .background(Pulse.nutrition.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PulsePress())
                     }
-                    PulseChip(icon: "barcode.viewfinder", label: "Scan", color: Pulse.energy) { vm.showBarcodeScanner = true }
-                    PulseChip(icon: "doc.text.viewfinder", label: "Label", color: Pulse.recovery) { showLabelScanner = true }
-                    PulseChip(icon: "magnifyingglass", label: "Search", color: Pulse.hydration) { vm.showSearchSheet = true }
-                    PulseChip(icon: "plus", label: "Manual", color: Pulse.textSecondary) { showManualLogSheet = true }
                 }
             }
         }
+    }
+
+    /// Copies yesterday's meals into a plain value list so we never hold SwiftData
+    /// objects while logging (logging reloads and replaces them).
+    private func loadYesterday() {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        guard let yesterday = cal.date(byAdding: .day, value: -1, to: today) else { return }
+        let pid = ActiveProfile.id
+        let dayEnd = cal.date(byAdding: .day, value: 1, to: today) ?? today
+        let descriptor = FetchDescriptor<NutritionLog>(
+            predicate: #Predicate<NutritionLog> { $0.profileId == pid && $0.date >= yesterday && $0.date < dayEnd },
+            sortBy: [SortDescriptor(\.date, order: .reverse)]
+        )
+        let logs = (try? modelContext.fetch(descriptor)) ?? []
+        guard let log = logs.first(where: { cal.isDate($0.date, inSameDayAs: yesterday) }) else {
+            yesterdayMeals = []
+            return
+        }
+        let sorted = log.meals.sorted { $0.loggedAt < $1.loggedAt }
+        var result: [NutritionYesterdayMeal] = []
+        for meal in sorted {
+            result.append(NutritionYesterdayMeal(id: meal.id, meal: meal))
+        }
+        yesterdayMeals = result
+    }
+
+    private func repeatYesterday() {
+        loadYesterday()
+        let items = yesterdayMeals
+        guard !items.isEmpty else { return }
+        for item in items {
+            vm.addMeal(name: item.name, food: item.food, protein: item.protein,
+                       calories: item.calories, context: modelContext,
+                       copyingMacrosFrom: item.meal)
+        }
+        repeatedYesterday = true
+        Haptics.success()
     }
 
     // MARK: - Section Picker
@@ -304,16 +584,18 @@ struct PulseNutritionView: View {
             ForEach(PulseNutritionSection.allCases) { s in
                 Button {
                     withAnimation(Pulse.Motion.standard) { section = s }
-                    UISelectionFeedbackGenerator().selectionChanged()
+                    Haptics.select()
                 } label: {
-                    Text(s.rawValue)
+                    Text(Tr.t(s.rawValue))
                         .font(.pulse(size: 13, weight: section == s ? .bold : .medium))
                         .foregroundColor(section == s ? Pulse.nutrition : Pulse.textTertiary)
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .padding(.vertical, 10)
                         .background(section == s ? Pulse.nutrition.opacity(0.1) : Color.clear)
                         .clipShape(Capsule())
                 }
+                .buttonStyle(PulsePress())
+                .accessibilityAddTraits(section == s ? .isSelected : [])
             }
         }
         .padding(3)
@@ -325,6 +607,10 @@ struct PulseNutritionView: View {
 
     @ViewBuilder
     private var todaySection: some View {
+        // Brought back on Emin's "Do all" (24 Dec): the "next food" suggestion, as before 22 Dec.
+        NextFoodCard(vm: vm, onOpenSearch: { showQuickAdd = true }, onOpenPlate: { showPlate = true })
+        GroceryListRow { showGrocery = true }   // backlog W6 A
+
         // Loading indicator
         if vm.isLookingUpBarcode {
             HStack(spacing: 12) {
@@ -332,10 +618,10 @@ struct PulseNutritionView: View {
                     .tint(Pulse.nutrition)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Looking up product…")
-                        .font(.pulse(size: 13, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textPrimary)
                     Text("Scanning database")
-                        .font(.pulse(size: 11, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
@@ -346,10 +632,10 @@ struct PulseNutritionView: View {
         if let error = vm.lookupError {
             HStack(spacing: 10) {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.pulse(size: 14))
+                    .font(.pulse(.bodySm))
                     .foregroundColor(Pulse.warning)
                 Text(error)
-                    .font(.pulse(size: 12, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.warning)
             }
             .padding(12)
@@ -358,30 +644,200 @@ struct PulseNutritionView: View {
                 .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.sm))
         }
 
-        // Quick saved meals
-        QuickSavedMealTemplatesCard(onMealLogged: { vm.load(context: modelContext) })
+        MealDuplicateCard(vm: vm)
 
-        // Calorie deficit
-        CalorieDeficitCard()
+        // E2: the day as a clock line (meals at their time, now line, next food, empty windows ≈ q).
+        NutritionClockLine(vm: vm, proteinLeft: proteinLeft, onAdd: { showQuickAdd = true })
 
-        // Drinks
-        DrinkQuickCard(modelContext: modelContext, onOpenFull: { showDrinkManagement = true })
+        // İçkilər: glasses, +250 / +500 (same water as Əsas). Title → drinks sheet (Su, Çay, Qəhvə).
+        NutritionGlassesCard(onOpenDrinks: { showDrinkManagement = true })
 
-        // Supplements — surfaced here so users don't need to navigate to Templates
-        NutritionSupplementsCard()
+        // Yenidən qeyd et: Dünənki kimi + recent foods.
+        logAgainSection
 
-        // Logged meals
-        if !vm.meals.isEmpty {
-            LoggedMealsCard(vm: vm, modelContext: modelContext)
+        // Grouped so this builder stays within ViewBuilder's 10-child limit.
+        Group {
+            // Sürətli: saved meals (+ logs, Yeməyi saxla saves).
+            QuickSavedMealTemplatesCard(onMealLogged: { vm.load(context: modelContext) })
+
+            CloseTheGapCard(vm: vm, modelContext: modelContext)
+
+            // Training and food together: fuel suggestion after today's session.
+            TodayPostWorkoutFuel()
         }
 
-        // Nutrient dashboard
-        NutrientDashboardCard()
-
-        // Recent meals
-        if !vm.recentMeals.isEmpty {
-            RecentMealsCard(vm: vm, modelContext: modelContext)
+        // Three tiles: Kalori balansı · Qida balansı · Həftə zülal (each opens its existing card).
+        HStack(spacing: 8) {
+            let kcalLeft = Int(appState.todayCalorieTarget - (vm.todaysLog?.totalCalories ?? 0))
+            NutritionStatTile(title: Tr.t("Calorie balance"), value: kcalLeft >= 0 ? FoodNum.int(kcalLeft) : Tr.t("Over"),
+                              tint: kcalLeft >= 0 ? Color(hex: "60A5FA") : Pulse.warning) { showKcalSheet = true }
+            NutritionStatTile(title: Tr.t("Nutrient balance"),
+                              value: nutrientLow.map { $0 == 0 ? Tr.t("Good") : Tr.f("%lld low", $0) } ?? "—",
+                              tint: (nutrientLow ?? 0) == 0 ? Pulse.positive : Color(hex: "FBBF24")) { showNutrientSheet = true }
+            NutritionStatTile(title: Tr.t("Week protein"), value: weekProtein.map { "\($0) \(FoodNum.g)" } ?? "—",
+                              tint: Pulse.textPrimary) { showWeekSheet = true }
         }
+
+        // Rows: Əlavə qidalar N / M · Pəhriz planı · Paylaşım kartları (one card, as the mock)
+        NutritionE2RowsCard(supplementsLine: supplementsLine,
+                            showDietPlan: lifestyleProfile != nil,
+                            onSupplements: { showSupplementsSheet = true },
+                            onDietPlan: { showLifestylePlan = true },
+                            onShareCards: { showShareCards = true })
+
+        PulseCollapsible(title: "Calories and nutrients", icon: "chart.pie.fill", color: Pulse.nutrition) {
+            DeepTileGrid(refresh: appState.dataRefreshTrigger) {
+                DeepTile(title: Tr.t("Calorie Balance"), color: Pulse.nutrition, summary: { await DeepSummary.calorieDeficit([], modelContext) }) {
+                    CalorieDeficitCard()
+                }
+                DeepTile(title: Tr.t("Nutrient Balance"), color: Pulse.nutrition, summary: { await DeepSummary.nutrientDashboard([], modelContext) }) {
+                    NutrientDashboardCard()
+                }
+            }
+        }
+    }
+
+    // MARK: - E2 pieces
+
+    private var proteinTargetNow: Double {
+        let t = vm.todaysLog?.proteinTarget ?? 0
+        return t > 0 ? t : appState.profile.proteinTargetG
+    }
+
+    private var proteinLeft: Int { max(0, Int(proteinTargetNow - (vm.todaysLog?.totalProtein ?? 0))) }
+
+    private var stickyStrip: some View {
+        let eaten = vm.todaysLog?.totalProtein ?? 0
+        let target = proteinTargetNow
+        return NutritionStrip(proteinLeft: proteinLeft,
+                              progress: target > 0 ? eaten / target : 0,
+                              kcalLeft: Int(appState.todayCalorieTarget - (vm.todaysLog?.totalCalories ?? 0)),
+                              action: { showMacroSheet = true })
+    }
+
+    private var e2Header: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(Tr.t("Nutrition"))
+                .font(.pulse(size: 30, weight: .heavy, design: .rounded))
+                .foregroundColor(Pulse.textPrimary)
+            Spacer()
+            Text(verbatim: e2Date)
+                .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+            Menu {
+                Button { showSupplementsSheet = true } label: { Label(Tr.t("Supplements"), systemImage: "pills.fill") }
+                if lifestyleProfile != nil {
+                    Button { showLifestylePlan = true } label: { Label(Tr.t("Diet plan"), systemImage: "list.bullet") }
+                }
+                Button { showShareCards = true } label: { Label(Tr.t("Share cards"), systemImage: "square.and.arrow.up") }
+                Button { showDrinkManagement = true } label: { Label(Tr.t("Drinks"), systemImage: "cup.and.saucer.fill") }
+                Button { showNutrientSheet = true } label: { Label(Tr.t("Nutrient balance"), systemImage: "leaf.fill") }
+                if lifestyleProfile != nil {
+                    Button { showSymptomDiet = true } label: { Label(Tr.t("Symptom diet"), systemImage: "heart.text.square") }
+                }
+            } label: {
+                Image(systemName: "ellipsis")
+                    .font(.pulse(size: 18, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(Pulse.ink.opacity(0.08)))
+            }
+            .accessibilityLabel(Text(Tr.t("More")))
+        }
+        .padding(.top, 4)
+    }
+
+    private var e2Date: String {
+        let lang = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+        let loc = lang == "system" ? Locale.autoupdatingCurrent : Locale(identifier: lang)
+        return Date().formatted(Date.FormatStyle(locale: loc).day().month(.abbreviated))
+    }
+
+    private var logMethods: some View {
+        NutritionLogMethods(
+            onPhoto: { if FeatureFlags.externalAI { showPhotoEstimate = true } else { showQuickAdd = true } },
+            onText: { showDescribeFood = true },
+            onRecent: { showQuickAdd = true },
+            onBarcode: { vm.showBarcodeScanner = true },
+            onLabel: { showLabelScanner = true },
+            onKcal: { showManualLogSheet = true },
+            moreMenu: { logMenuItems })
+    }
+
+    /// Every way to log food, in one menu (unchanged list).
+    @ViewBuilder
+    private var logMenuItems: some View {
+        if FeatureFlags.externalAI {
+            Button { showPhotoEstimate = true } label: { Label("Estimate from photo", systemImage: "camera") }
+        }
+        Button { vm.showBarcodeScanner = true } label: { Label("Scan barcode", systemImage: "barcode.viewfinder") }
+        Button { showLabelScanner = true } label: { Label("Scan nutrition label", systemImage: "doc.text.viewfinder") }
+        Button { showQuickAdd = true } label: { Label("Search foods", systemImage: "magnifyingglass") }
+        Button { showDescribeFood = true } label: { Label(Tr.t("Type / say"), systemImage: "pencil") }
+        Button { showAzeQuickAdd = true } label: { Label("Quick add local food", systemImage: "plus.circle") }
+        Button { showManualLogSheet = true } label: { Label("Enter manually", systemImage: "square.and.pencil") }
+        if FeatureFlags.externalAI {   // S-04
+            Button { showAIImport = true } label: { Label("Recipe or restaurant dish (AI)", systemImage: "sparkles") }
+        }
+    }
+
+    /// Yenidən qeyd et: "Dünənki kimi" chip + recent foods as tiles (+ logs).
+    @ViewBuilder
+    private var logAgainSection: some View {
+        if !vm.recentMeals.isEmpty || (!yesterdayMeals.isEmpty && !repeatedYesterday) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(Tr.t("Log again")).font(.pulse(size: 17, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        if !yesterdayMeals.isEmpty && !repeatedYesterday {
+                            Button { repeatYesterday() } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Image(systemName: "arrow.counterclockwise").foregroundColor(Color(hex: "A594F9"))
+                                    Text(Tr.t("Like yesterday")).font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                    Text(verbatim: Tr.f("%lld meals", yesterdayMeals.count)).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                                }
+                                .padding(12).frame(width: 132, height: 84, alignment: .leading)
+                                .background(RoundedRectangle(cornerRadius: 16).fill(Color(hex: "A594F9").opacity(0.12)))
+                            }
+                            .buttonStyle(PulsePress())
+                        }
+                        ForEach(vm.recentMeals) { meal in
+                            Button { vm.logMealFromRecent(meal, context: modelContext) } label: {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(verbatim: NutritionE2.shortName(meal.food))
+                                        .font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary).lineLimit(1)
+                                    Text(verbatim: "\(Int(meal.protein)) \(Tr.t("g")) · \(Int(meal.calories)) \(Tr.t("kcal"))")
+                                        .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary).lineLimit(1)
+                                    Spacer(minLength: 0)
+                                    Image(systemName: "plus").font(.pulse(size: 14, weight: .bold)).foregroundColor(NutritionE2.accent)
+                                }
+                                .padding(12).frame(width: 140, height: 84, alignment: .leading)
+                                .background(RoundedRectangle(cornerRadius: 16).fill(Pulse.surfaceFallback))
+                            }
+                            .buttonStyle(PulsePress())
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Values for the three tiles and the supplements row.
+    private func loadE2Stats() {
+        let r = NutrientDeficitEngine.analyze(context: modelContext, age: appState.profile.age, sex: appState.profile.sexRaw)
+        let hasIntake = !r.todaysMeals.isEmpty || r.nutrients.contains { $0.todayIntake > 0 || $0.weekAvgIntake > 0 }
+        nutrientLow = hasIntake ? r.deficits.count : nil
+
+        let cal = Calendar.current
+        let from = cal.date(byAdding: .day, value: -6, to: cal.startOfDay(for: .now)) ?? .now
+        let pid = ActiveProfile.id
+        let d = FetchDescriptor<NutritionLog>(predicate: #Predicate<NutritionLog> { $0.profileId == pid && $0.date >= from })
+        let logs = ((try? modelContext.fetch(d)) ?? []).filter { !$0.meals.isEmpty }
+        weekProtein = logs.isEmpty ? nil : Int(logs.reduce(0) { $0 + $1.totalProtein } / Double(logs.count))
+
+        let active = UserSupplementStore.active(context: modelContext)
+        let hd = FetchDescriptor<HealthLog>(predicate: #Predicate<HealthLog> { $0.profileId == pid && $0.date >= from })
+        let healthToday = ((try? modelContext.fetch(hd)) ?? []).first { cal.isDateInToday($0.date) }
+        let taken = Set(healthToday?.supplementsTaken ?? [])
+        supplementsLine = active.isEmpty ? "" : "\(active.filter { taken.contains($0.name) }.count) / \(active.count)"
     }
 
     // MARK: - Templates Section
@@ -401,15 +857,41 @@ struct PulseNutritionView: View {
     private var insightsSection: some View {
         NutritionStreakCard()
         NutritionTrendCard()
+        EnergyFoodCard(modelContext: modelContext)
+        BestValueProteinCard(modelContext: modelContext)
+        WeightTrendCard(modelContext: modelContext)
+        MicronutrientWeekCard(modelContext: modelContext)
         if let profile = lifestyleProfile {
             LifestylePlanCard(profile: profile, onOpen: { showLifestylePlan = true })
                 .requiresPro()
             SymptomDietCard(profile: profile, onOpen: { showSymptomDiet = true })
         }
+        GlucoseInsightsCard()
+        ChronoNutritionCard()
+        DigestivePatternCard()
         MealSuggestionCard(vm: vm, dietPreference: lifestyleProfile?.dietPreference ?? .omnivore, modelContext: modelContext)
         if FeatureFlags.externalAI {
             AISuggestionCard(vm: vm, apiKey: appState.anthropicAPIKey, profile: appState.profile)
                 .requiresPro()
         }
+    }
+}
+
+/// Plain holder for a meal logged yesterday (used by "Repeat yesterday").
+struct NutritionYesterdayMeal: Identifiable {
+    let id: UUID
+    let meal: MealLog
+    let name: String
+    let food: String
+    let protein: Double
+    let calories: Double
+
+    init(id: UUID, meal: MealLog) {
+        self.id = id
+        self.meal = meal
+        self.name = meal.name
+        self.food = meal.food
+        self.protein = meal.protein
+        self.calories = meal.calories
     }
 }

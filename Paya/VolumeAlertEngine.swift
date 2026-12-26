@@ -13,7 +13,7 @@ import SwiftData
 //   weekly resistance training volume and increases in muscle mass"
 //   — minimum effective volume ~10 sets/muscle/week.
 // - Kreher & Schwartz (2012), "Overtraining Syndrome: A Practical
-//   Guide" — acute:chronic workload ratio >1.5 increases injury risk.
+//   Guide" — recent vs usual workload >1.5 increases injury risk.
 
 // MARK: - Engine
 
@@ -82,11 +82,12 @@ enum VolumeAlertEngine {
         // + set count for bodyweight exercises
         var total: Double = 0
         for exercise in session.exercises {
-            for set in exercise.sets where set.isCompleted {
-                if set.weightKg > 0 {
-                    total += Double(set.reps) * set.weightKg
+            for set in exercise.sets where set.isCompleted && !set.isWarmUp {
+                let v = set.volumeKg
+                if v > 0 {
+                    total += v
                 } else {
-                    total += Double(set.reps) // bodyweight: count reps as volume
+                    total += Double(set.totalReps) // reps-only work (no body weight known): count reps
                 }
             }
         }
@@ -119,17 +120,17 @@ struct VolumeAlertCard: View {
             volumeCard(
                 icon: "arrow.down.right.circle.fill",
                 colorHex: "F59E0B",
-                title: "Volume is dropping",
-                message: String(format: "This week's volume is %.0f%% below your 4-week average (%.0f kg vs %.0f kg). A temporary dip is fine — deloads help — but sustained drops can slow progress.", pct, current, avg),
-                source: "Schoenfeld et al. (2017) — minimum effective dose"
+                title: Tr.t("Volume is dropping"),
+                message: Tr.f("This week's volume is %.0f%% below your 4-week average (%.0f kg vs %.0f kg). A temporary dip is fine — deloads help — but sustained drops can slow progress.", pct, current, avg),
+                source: Tr.t("Schoenfeld et al. (2017) — minimum effective dose")
             )
         case .spike(let current, let avg, let pct):
             volumeCard(
                 icon: "arrow.up.right.circle.fill",
-                colorHex: "DC2626",
-                title: "Volume spike detected",
-                message: String(format: "This week's volume is %.0f%% above your 4-week average (%.0f kg vs %.0f kg). Rapid jumps increase injury risk. Consider distributing the increase across 2-3 weeks.", pct, current, avg),
-                source: "Kreher & Schwartz (2012) — acute:chronic workload ratio"
+                colorHex: "FFB547",
+                title: Tr.t("Big volume jump"),
+                message: Tr.f("This week's volume is %.0f%% above your 4-week average (%.0f kg vs %.0f kg). Big jumps are linked to more injuries. Consider spreading the increase over 2-3 weeks.", pct, current, avg),
+                source: Tr.t("Kreher & Schwartz (2012) — recent vs usual workload")
             )
         }
     }
@@ -142,27 +143,27 @@ struct VolumeAlertCard: View {
                         .fill(Color(hex: colorHex).opacity(0.15))
                         .frame(width: 28, height: 28)
                     Image(systemName: icon)
-                        .font(.pulse(size: 12))
+                        .font(.pulse(.caption))
                         .foregroundColor(Color(hex: colorHex))
                 }
                 Text(title)
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                 Spacer()
                 Text("VOLUME")
-                    .font(.pulse(size: 8, weight: .bold))
+                    .font(.pulse(.micro))
                     .foregroundColor(Color(hex: colorHex))
             }
 
             Text(message)
-                .font(.pulse(size: 11))
+                .font(.pulse(.caption))
                 .fixedSize(horizontal: false, vertical: true)
                 .lineSpacing(1.5)
 
             HStack(spacing: 3) {
                 Image(systemName: "lightbulb.fill")
-                    .font(.pulse(size: 8))
+                    .font(.pulse(.caption))
                 Text(source)
-                    .font(.pulse(size: 9))
+                    .font(.pulse(.caption))
             }
             .foregroundColor(.secondary)
         }

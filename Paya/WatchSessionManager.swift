@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import WatchConnectivity
 import HealthKit
 
@@ -30,6 +31,17 @@ struct WatchSessionSnapshot {
     var adjustPct: Int = 0          // signed recovery/progression nudge on the suggested weight
     var isFlareDay: Bool = false
     var flareEnabled: Bool = false
+    var exerciseId: String = ""
+    /// [{id, name, done, total}] in on-screen order — lets the watch switch exercise.
+    var exerciseList: [[String: Any]] = []
+    /// Non-nil when the current exercise is in a superset, e.g. "Superset · alternates with RDL".
+    var supersetNote: String? = nil
+    /// Why this weight/reps was suggested (short), shown under the steppers on the watch.
+    var suggestionReason: String? = nil
+    /// One-sided exercises: which side is up, e.g. "Left side now, then Right". nil otherwise.
+    var sideNote: String? = nil
+    /// What the weight number means for this exercise: "per hand", "total on bar", "stack" ... nil when obvious.
+    var loadHint: String? = nil
 }
 
 @MainActor
@@ -40,6 +52,10 @@ final class WatchSessionManager: NSObject {
 
     /// Set by TrainViewModel; invoked when the watch logs a completed set.
     var onSetLogged: ((Double, Int) -> Void)?
+    /// Exercise the watch was showing when it logged the set — the phone logs to exactly this
+    /// exercise instead of re-deriving it (which could disagree and log to a different lift).
+    var lastSetExerciseId: String?
+    var onSelectExerciseRequested: ((String) -> Void)?
     /// Set by whoever owns water tracking; invoked when the watch adds water.
     var onWaterAdded: ((Int) -> Void)?
     /// Set by TrainViewModel; invoked when the watch asks to skip the rest timer.
@@ -69,9 +85,36 @@ final class WatchSessionManager: NSObject {
     }
     /// Auto-detect suggestion + HR recovery that came with the last watch set.
     var lastSetMeta: (detected: Int?, recovery: Int?) = (nil, nil)
+    /// Per-rep timing + HR the watch sent with the last set (Set Effort Check input).
+    var lastSetSignals: SetEffortCheck.Signals?
     /// Set by the Train view model when a watch-logged set beats the lift's history.
-    var latestPR: (id: String, text: String)?
-    private var processedSetIds: [String] = []
+    var latestPR: (id: String, text: String, exerciseId: String, at: Date)?
+    /// One-line coaching comment for the wrist rest screen (nil = none). Sent with the next snapshot.
+    var coachLine: String?
+    /// Live in-set cue forwarded from the watch ("target", "limit", "fast", "push"); auto-clears.
+    private(set) var liveCueKey: String?
+    @ObservationIgnored private var liveCueTask: Task<Void, Never>?
+    private var processedSetIds: [String] = UserDefaults.standard.stringArray(forKey: "paya_processed_set_ids") ?? []
+    /// Monotonic snapshot number (seeded from the clock so it survives relaunches); the watch drops older ones.
+    private var snapshotSeq: Int = {
+        let clock = Int(Date().timeIntervalSince1970)
+        let last = UserDefaults.standard.integer(forKey: "paya_last_snapshot_seq")
+        return max(clock, last + 1)
+    }()
+    private func persistProcessedIds() {
+        UserDefaults.standard.set(Array(processedSetIds.suffix(200)), forKey: "paya_processed_set_ids")
+    }
+    /// Safe wrapper: logs failures instead of swallowing them. Returns true on success.
+    @discardableResult
+    private func sendContext(_ context: [String: Any], tag: String) -> Bool {
+        do {
+            try WCSession.default.updateApplicationContext(context)
+            return true
+        } catch {
+            DebugLog.log("push", "\(tag) FAILED: \(error.localizedDescription)")
+            return false
+        }
+    }
     /// Returns true if a session was actually started (Train screen loaded + idle).
     var onStartSessionRequested: (() -> Bool)?
     /// Set by ContentView; invoked when the watch sends a quick check-in.
@@ -111,7 +154,10 @@ final class WatchSessionManager: NSObject {
         guard WCSession.isSupported(), hasActivated else { return .unknown }
         guard isWatchPaired else { return .noWatch }
         let freshest = [lastWatchSampleDate, watchHeartRateTimestamp].compactMap { $0 }.max()
-        if let freshest, Date().timeIntervalSince(freshest) < 20 * 60 { return .worn }
+        // Apple Watch writes heart rate every ~10 min while still and hands it to the
+        // iPhone in batches, so a reading can be 30–60 min old on a watch that is on
+        // the wrist. A 20-minute window wrongly reported "not worn".
+        if let freshest, Date().timeIntervalSince(freshest) < 90 * 60 { return .worn }
         return .notWorn
     }
 
@@ -121,7 +167,7 @@ final class WatchSessionManager: NSObject {
         guard HKHealthStore.isHealthDataAvailable(),
               let type = HKQuantityType.quantityType(forIdentifier: .heartRate) else { return }
         let store = HKHealthStore()
-        let since = Date().addingTimeInterval(-6 * 3600)
+        let since = Date().addingTimeInterval(-12 * 3600)
         let predicate = HKQuery.predicateForSamples(withStart: since, end: nil, options: [])
         let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
         let q = HKSampleQuery(sampleType: type, predicate: predicate, limit: 25, sortDescriptors: [sort]) { [weak self] _, samples, _ in
@@ -129,7 +175,8 @@ final class WatchSessionManager: NSObject {
                 ($0.sourceRevision.productType ?? "").hasPrefix("Watch")
             }
             let date = watchSample?.endDate
-            Task { @MainActor in self?.lastWatchSampleDate = date }
+            guard let self else { return }
+            Task { @MainActor [self] in self.lastWatchSampleDate = date }
         }
         store.execute(q)
     }
@@ -137,13 +184,18 @@ final class WatchSessionManager: NSObject {
     /// Human-readable connection status for the UI. Never claims the watch
     /// is on a wrist unless a watch actually produced a recent reading.
     var connectionLabel: String {
-        guard WCSession.isSupported() else { return "Not supported" }
-        guard hasActivated else { return "Checking…" }
+        guard WCSession.isSupported() else { return Tr.t("Not supported") }
+        guard hasActivated else { return Tr.t("Checking…") }
         switch wearState {
-        case .noWatch: return "No watch paired"
-        case .worn: return "Watch on wrist · live"
+        case .noWatch: return Tr.t("No watch paired")
+        case .worn:
+            let freshest = [lastWatchSampleDate, watchHeartRateTimestamp].compactMap { $0 }.max()
+            if let freshest, Date().timeIntervalSince(freshest) > 20 * 60 {
+                return Tr.f("Watch on wrist · last reading %lld min ago", Int(Date().timeIntervalSince(freshest) / 60))
+            }
+            return Tr.t("Watch on wrist · live")
         case .notWorn, .unknown:
-            return isWatchAppInstalled ? "Watch not worn — no recent readings" : "Watch paired — Paya not installed on it"
+            return isWatchAppInstalled ? Tr.t("Watch not worn — no readings in the last 90 min") : Tr.t("Watch paired — Paya not installed on it")
         }
     }
 
@@ -180,17 +232,51 @@ final class WatchSessionManager: NSObject {
         refreshWearSignal()
     }
 
+    // MARK: - Launch the watch app with the phone session
+
+    private let launchStore = HKHealthStore()
+    private var lastWatchLaunch: Date = .distantPast
+
+    /// Opens Paya on the Apple Watch and starts its strength workout at phone session start
+    /// (HealthKit's standard phone -> watch launch). applicationContext alone only reaches a watch
+    /// app that is already running, which is why the watch used to appear after the first set.
+    /// Safe to call repeatedly; no-ops without a paired watch with Paya installed.
+    func launchWatchWorkout() {
+        guard HKHealthStore.isHealthDataAvailable(), WCSession.isSupported() else { return }
+        guard Date().timeIntervalSince(lastWatchLaunch) > 3 else { return }
+        lastWatchLaunch = Date()
+        refreshStatus()
+        guard WCSession.default.activationState == .activated,
+              WCSession.default.isPaired, WCSession.default.isWatchAppInstalled else { return }
+        let config = HKWorkoutConfiguration()
+        config.activityType = .traditionalStrengthTraining
+        config.locationType = .indoor
+        launchStore.startWatchApp(with: config) { [weak self] ok, error in
+            guard let self, !ok || error != nil else { return }
+            // Launch refused (watch locked / unreachable): the queued applicationContext snapshot is
+            // the fallback; the watch self-starts its workout when that context arrives.
+            Task { @MainActor [self] in self.flushPendingPushes() }
+        }
+    }
+
     // MARK: - Push state to watch
 
     func pushSessionSnapshot(_ snapshot: WatchSessionSnapshot?) {
         guard isFullyConnected, WCSession.default.activationState == .activated else {
             // Queue for retry when connectivity returns — only the latest
             // snapshot matters (older ones are stale by definition).
-            if let snapshot { pendingSnapshot = snapshot }
+            if let snapshot {
+                pendingSnapshot = snapshot
+                DebugLog.log("push", "queued (not connected) ex=\(snapshot.exerciseId) w=\(snapshot.suggestedWeightKg)")
+            }
             return
         }
-        pendingSnapshot = nil
         var context: [String: Any] = currentApplicationContext()
+        snapshotSeq += 1
+        UserDefaults.standard.set(snapshotSeq, forKey: "paya_last_snapshot_seq")
+        context["seq"] = snapshotSeq
+        context["sentAt"] = Date()
+        context["ackedSetIds"] = Array(processedSetIds.suffix(20))
         if let snapshot {
             context["sessionActive"] = true
             context["exerciseName"] = snapshot.exerciseName
@@ -209,12 +295,29 @@ final class WatchSessionManager: NSObject {
                 context.removeValue(forKey: "previousReps")
             }
             context["setsCompleted"] = snapshot.setsCompleted
-            if let pr = latestPR { context["prId"] = pr.id; context["prText"] = pr.text }
+            if let pr = latestPR,
+               pr.exerciseId == snapshot.exerciseId,
+               Date().timeIntervalSince(pr.at) < 15 {
+                context["prId"] = pr.id; context["prText"] = pr.text
+                context["prExerciseId"] = pr.exerciseId; context["prAt"] = pr.at
+            } else {
+                context.removeValue(forKey: "prId"); context.removeValue(forKey: "prText")
+                context.removeValue(forKey: "prExerciseId"); context.removeValue(forKey: "prAt")
+            }
+            if let line = coachLine { context["coachLine"] = line } else { context.removeValue(forKey: "coachLine") }
             context["adjustPct"] = snapshot.adjustPct
             context["isFlareDay"] = snapshot.isFlareDay
             context["flareEnabled"] = snapshot.flareEnabled
+            context["exerciseId"] = snapshot.exerciseId
+            context["exerciseList"] = snapshot.exerciseList
+            if let r = snapshot.suggestionReason, !r.isEmpty { context["suggestionReason"] = r } else { context.removeValue(forKey: "suggestionReason") }
+            if let note = snapshot.supersetNote { context["supersetNote"] = note } else { context.removeValue(forKey: "supersetNote") }
+            if let side = snapshot.sideNote { context["sideNote"] = side } else { context.removeValue(forKey: "sideNote") }
+            if let hint = snapshot.loadHint { context["loadHint"] = hint } else { context.removeValue(forKey: "loadHint") }
             context["volumeKg"] = snapshot.volumeKg
             context["prefersLbs"] = prefersLbs
+            context["liveSetCues"] = LiveSetCueSettings.isEnabled
+            context["lang"] = Tr.bundle.preferredLocalizations.first ?? "en"
             context["repOffset"] = WatchTelemetryStore.repOffset
             context["maxHR"] = LiveHRManager.shared.maxHR
             // WCSession application context is plist-serialized — Date
@@ -231,7 +334,12 @@ final class WatchSessionManager: NSObject {
         } else {
             context["sessionActive"] = false
         }
-        try? WCSession.default.updateApplicationContext(context)
+        if sendContext(context, tag: "snapshot seq=\(snapshotSeq)") {
+            pendingSnapshot = nil
+            DebugLog.log("push", "snapshot seq=\(snapshotSeq) ex=\(snapshot?.exerciseId ?? "-") set=\(snapshot?.setLabel ?? "-") w=\(snapshot?.suggestedWeightKg ?? 0) reps=\(snapshot?.suggestedReps ?? 0) rest=\(snapshot?.restEndDate != nil)")
+        } else if let snapshot {
+            pendingSnapshot = snapshot   // retry on the next reachability change
+        }
     }
 
     /// Unit + max-HR preferences the watch needs even before a session starts
@@ -242,9 +350,11 @@ final class WatchSessionManager: NSObject {
         guard isFullyConnected, WCSession.default.activationState == .activated else { return }
         var context = currentApplicationContext()
         context["prefersLbs"] = prefersLbs
+        context["liveSetCues"] = LiveSetCueSettings.isEnabled
+            context["lang"] = Tr.bundle.preferredLocalizations.first ?? "en"
         context["maxHR"] = LiveHRManager.shared.maxHR
         context["repOffset"] = WatchTelemetryStore.repOffset
-        try? WCSession.default.updateApplicationContext(context)
+        sendContext(context, tag: "context")
     }
 
     /// Today's exercises, so the watch can run the session without the phone.
@@ -254,7 +364,7 @@ final class WatchSessionManager: NSObject {
         context["planDayName"] = dayName
         context["planColorHex"] = colorHex
         context["planExercises"] = exercises
-        try? WCSession.default.updateApplicationContext(context)
+        sendContext(context, tag: "context")
     }
 
     /// Generic merge of health keys into the application context.
@@ -268,7 +378,7 @@ final class WatchSessionManager: NSObject {
         pendingHealth.merge(values) { _, new in new }
         pendingHealth.forEach { context[$0.key] = $0.value }
         pendingHealth = [:]
-        try? WCSession.default.updateApplicationContext(context)
+        sendContext(context, tag: "context")
     }
 
     func pushWaterTotal(_ ml: Int) {
@@ -280,15 +390,16 @@ final class WatchSessionManager: NSObject {
         var context: [String: Any] = currentApplicationContext()
         context["waterMl"] = ml
         context["waterTargetMl"] = WaterStore.dailyTargetMl
-        try? WCSession.default.updateApplicationContext(context)
+        sendContext(context, tag: "context")
     }
 
     /// Push the phone's baseline-relative readiness score to the watch so it
     /// doesn't have to fall back on absolute-threshold guesswork (population
     /// averages for HRV/RHR miss personal baselines by a wide margin).
-    func pushReadiness(score: Int, band: String, recommendation: String?) {
+    func pushReadiness(score: Int, band: String, recommendation: String?,
+                       sleepScore: Int? = nil, effortScore: Int? = nil) {
         guard isFullyConnected, WCSession.default.activationState == .activated else {
-            pendingReadiness = (score, band, recommendation)
+            pendingReadiness = (score, band, recommendation, sleepScore, effortScore)
             return
         }
         pendingReadiness = nil
@@ -297,7 +408,35 @@ final class WatchSessionManager: NSObject {
         context["readinessBand"] = band
         context["readinessRecommendation"] = recommendation ?? ""
         context["readinessTimestamp"] = Date()
-        try? WCSession.default.updateApplicationContext(context)
+        // Sleep + Effort scores for the watch's three-ring glance.
+        // Removed when unknown so the watch shows "–", not a stale number.
+        if let sleepScore { context["sleepScore"] = sleepScore } else { context.removeValue(forKey: "sleepScore") }
+        if let effortScore { context["effortScore"] = effortScore } else { context.removeValue(forKey: "effortScore") }
+        sendContext(context, tag: "context")
+    }
+
+    /// Tells the watch which sets the phone has applied (covers sets that arrived via transferUserInfo).
+    fileprivate func pushAck() {
+        guard isFullyConnected, WCSession.default.activationState == .activated else { return }
+        var context = currentApplicationContext()
+        context["ackedSetIds"] = Array(processedSetIds.suffix(20))
+        // Not a new snapshot: drop seq so the watch doesn't re-apply the old one.
+        context.removeValue(forKey: "seq")
+        sendContext(context, tag: "ack")
+    }
+
+    /// Asks the watch to send its debug log (arrives via didReceive file).
+    func requestWatchLogs() {
+        guard WCSession.default.activationState == .activated else { return }
+        let msg: [String: Any] = ["action": "sendLogs"]
+        if WCSession.default.isReachable {
+            WCSession.default.sendMessage(msg, replyHandler: nil, errorHandler: { _ in
+                WCSession.default.transferUserInfo(msg)
+            })
+        } else {
+            WCSession.default.transferUserInfo(msg)
+        }
+        DebugLog.log("diag", "requested watch log")
     }
 
     // MARK: - Pending push queue
@@ -307,7 +446,7 @@ final class WatchSessionManager: NSObject {
     /// snapshot matters — older ones are stale by definition.
     private var pendingSnapshot: WatchSessionSnapshot? = nil
     private var pendingWaterMl: Int? = nil
-    private var pendingReadiness: (score: Int, band: String, recommendation: String?)? = nil
+    private var pendingReadiness: (score: Int, band: String, recommendation: String?, sleepScore: Int?, effortScore: Int?)? = nil
 
     /// Retry any queued pushes — called when reachability flips to true.
     private func flushPendingPushes() {
@@ -323,7 +462,8 @@ final class WatchSessionManager: NSObject {
         }
         if let r = pendingReadiness {
             pendingReadiness = nil
-            pushReadiness(score: r.score, band: r.band, recommendation: r.recommendation)
+            pushReadiness(score: r.score, band: r.band, recommendation: r.recommendation,
+                          sleepScore: r.sleepScore, effortScore: r.effortScore)
         }
     }
 
@@ -343,6 +483,7 @@ extension WatchSessionManager: WCSessionDelegate {
         activationDidCompleteWith activationState: WCSessionActivationState,
         error: Error?
     ) {
+        DebugLog.log("conn", "activated state=\(activationState.rawValue) reachable=\(session.isReachable)")
         Task { @MainActor in
             WatchSessionManager.shared.hasActivated = true
             WatchSessionManager.shared.refreshStatus()
@@ -367,6 +508,7 @@ extension WatchSessionManager: WCSessionDelegate {
     }
 
     nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
+        DebugLog.log("conn", "reachable=\(session.isReachable)")
         Task { @MainActor in
             WatchSessionManager.shared.refreshStatus()
             // When the watch comes back in range, flush any queued pushes
@@ -407,6 +549,11 @@ extension WatchSessionManager: WCSessionDelegate {
             if (message["action"] as? String) == "startSession" {
                 let started = WatchSessionManager.shared.onStartSessionRequested?() ?? false
                 reply(["status": started ? "started" : "unavailable"])
+            } else if (message["action"] as? String) == "logSet" {
+                WatchSessionManager.shared.handleIncomingMessage(message)
+                // Reply even for duplicates so the watch can show "Logged"; but only if the phone can record it.
+                let ok = WatchSessionManager.shared.onSetLogged != nil
+                reply(["status": ok ? "applied" : "unavailable", "setId": (message["setId"] as? String) ?? ""])
             } else {
                 WatchSessionManager.shared.handleIncomingMessage(message)
                 reply(["status": "ok"])
@@ -420,6 +567,17 @@ extension WatchSessionManager: WCSessionDelegate {
         Task { @MainActor in
             WatchSessionManager.shared.handleIncomingMessage(userInfo)
         }
+    }
+
+    // MARK: - Files (the watch's debug log)
+
+    nonisolated func session(_ session: WCSession, didReceive file: WCSessionFile) {
+        guard (file.metadata?["kind"] as? String) == "debuglog" else { return }
+        // The file is deleted when this method returns, so copy it now.
+        let dest = DebugLog.receivedWatchLogURL
+        try? FileManager.default.removeItem(at: dest)
+        try? FileManager.default.copyItem(at: file.fileURL, to: dest)
+        DebugLog.log("diag", "received watch log")
     }
 
     // MARK: - Incoming application context
@@ -458,15 +616,36 @@ extension WatchSessionManager {
         case "logSet":
             // Sets can arrive twice (live message + guaranteed-delivery retry);
             // the watch tags each with a unique id so only one is applied.
+            let setId = (message["setId"] as? String) ?? "-"
+            let sentWeight = message["weightKg"] as? Double ?? 0
+            let sentRepsRaw = message["reps"] as? Int ?? 0
+            let appState = UIApplication.shared.applicationState
             if let id = message["setId"] as? String {
-                guard !processedSetIds.contains(id) else { return }
+                guard !processedSetIds.contains(id) else {
+                    DebugLog.log("logSet", "DUPLICATE ignored id=\(setId.prefix(8)) appState=\(appState.rawValue)")
+                    return
+                }
                 processedSetIds.append(id)
-                if processedSetIds.count > 60 { processedSetIds.removeFirst(30) }
+                if processedSetIds.count > 200 { processedSetIds.removeFirst(100) }
+                persistProcessedIds()
             }
+            DebugLog.log("logSet", "received id=\(setId.prefix(8)) w=\(sentWeight) reps=\(sentRepsRaw) ex=\(message["exerciseId"] as? String ?? "-") appState=\(appState.rawValue)")
             let weight = message["weightKg"] as? Double ?? 0
             let reps = message["reps"] as? Int ?? 0
+            // S-22: ignore impossible values from the watch.
+            guard weight.isFinite, weight >= 0, weight <= 1000, reps >= 0, reps <= 500 else {
+                DebugLog.log("logSet", "REJECTED out-of-range set")
+                return
+            }
             lastSetMeta = (message["detectedReps"] as? Int, message["hrRecovery"] as? Int)
+            lastSetSignals = SetEffortCheck.Signals(message: message)
+            lastSetExerciseId = message["exerciseId"] as? String
             onSetLogged?(weight, reps)
+            pushAck()
+        case "debugLogRequest":
+            break
+        case "selectExercise":
+            if let id = message["exerciseId"] as? String { onSelectExerciseRequested?(id) }
         case "offlineSession":
             if let handler = onOfflineSessionReceived {
                 handler(message)
@@ -501,6 +680,16 @@ extension WatchSessionManager {
             let soreness = message["soreness"] as? Int ?? 1
             let hasSymptom = message["hasSymptom"] as? Bool ?? false
             onCheckInReceived?(energy, soreness, hasSymptom)
+        case "liveCue":
+            guard LiveSetCueSettings.isEnabled, let key = message["cue"] as? String else { break }
+            liveCueKey = key
+            UIImpactFeedbackGenerator(style: key == "fast" ? .soft : .medium).impactOccurred()
+            liveCueTask?.cancel()
+            liveCueTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 8_000_000_000)
+                guard !Task.isCancelled else { return }
+                self?.liveCueKey = nil
+            }
         case "heartRate":
             // Watch companion streams HR samples — Apple Watch writes HR
             // every ~5s during workouts, ~10min passively. This real-time

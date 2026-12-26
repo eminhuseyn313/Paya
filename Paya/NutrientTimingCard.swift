@@ -29,14 +29,14 @@ struct NutrientTimingCard: View {
             HStack {
                 Image(systemName: "clock.arrow.2.circlepath")
                     .foregroundColor(Pulse.nutrition)
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                 Text("Nutrient timing")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if let a = analysis, a.grade != .unknown {
                     Text(a.grade.label)
-                        .font(.pulse(size: 9, weight: .bold))
-                        .foregroundColor(a.grade.color)
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.text(on: a.grade.color))
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)
                         .background(a.grade.color.opacity(0.1))
@@ -48,7 +48,7 @@ struct NutrientTimingCard: View {
                 HStack(spacing: 6) {
                     ProgressView().scaleEffect(0.7)
                     Text("Analyzing meal timing…")
-                        .font(.caption).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 .frame(maxWidth: .infinity).padding(.vertical, 8)
             } else if let a = analysis {
@@ -57,7 +57,7 @@ struct NutrientTimingCard: View {
                     timingRow(
                         icon: "fork.knife",
                         color: preWindowColor(pre),
-                        title: "Pre-workout window",
+                        title: Tr.t("Pre-workout window"),
                         value: formatMinutes(pre),
                         subtitle: preWindowAdvice(pre)
                     )
@@ -68,7 +68,7 @@ struct NutrientTimingCard: View {
                     timingRow(
                         icon: "takeoutbag.and.cup.and.straw.fill",
                         color: postWindowColor(post),
-                        title: "Post-workout meal",
+                        title: Tr.t("Post-workout meal"),
                         value: formatMinutes(post),
                         subtitle: postWindowAdvice(post)
                     )
@@ -79,11 +79,11 @@ struct NutrientTimingCard: View {
                     timingRow(
                         icon: "target",
                         color: protein >= 25 ? "059669" : "DC2626",
-                        title: "Post-workout protein",
+                        title: Tr.t("Post-workout protein"),
                         value: "\(Int(protein))g avg",
                         subtitle: protein >= 25
-                            ? "Good — meeting the 25-40g window for muscle protein synthesis."
-                            : "Low — aim for 25-40g protein within 2h post-workout (Kerksick 2017)."
+                            ? Tr.t("Good — meeting the 25-40g window for muscle protein synthesis.")
+                            : Tr.t("Low — aim for 25-40g protein within 2h post-workout (Kerksick 2017).")
                     )
                 }
 
@@ -91,10 +91,10 @@ struct NutrientTimingCard: View {
                 if a.missedPostWorkoutCount > 0 {
                     HStack(spacing: 6) {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.nutrition)
                         Text("\(a.missedPostWorkoutCount) of your last \(a.totalSessionsAnalyzed) sessions had no meal within 3 hours.")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
@@ -103,9 +103,9 @@ struct NutrientTimingCard: View {
                     Image(systemName: "clock.badge.questionmark")
                         .font(.title3).foregroundColor(Pulse.textTertiary)
                     Text("Not enough data yet")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(.caption))
                     Text("Log meals with timestamps and complete training sessions to unlock timing insights.")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
                 }
@@ -115,9 +115,9 @@ struct NutrientTimingCard: View {
             // Source
             HStack(spacing: 4) {
                 Image(systemName: "book.closed.fill")
-                    .font(.pulse(size: 8))
+                    .font(.pulse(.caption))
                 Text("Based on ISSN nutrient timing guidelines (Kerksick et al. 2017)")
-                    .font(.pulse(size: 9))
+                    .font(.pulse(.caption))
             }
             .foregroundColor(Pulse.textTertiary)
         }
@@ -133,20 +133,20 @@ struct NutrientTimingCard: View {
                     .fill(Color(hex: color).opacity(0.15))
                     .frame(width: 30, height: 30)
                 Image(systemName: icon)
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                     .foregroundColor(Color(hex: color))
             }
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
                     Text(title)
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(.caption))
                     Spacer()
                     Text(value)
-                        .font(.caption.weight(.bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Color(hex: color))
                 }
                 Text(subtitle)
-                    .font(.pulse(size: 10))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -170,9 +170,9 @@ struct NutrientTimingCard: View {
 
         var label: String {
             switch self {
-            case .excellent: return "Excellent"
-            case .good: return "Good"
-            case .needsWork: return "Needs work"
+            case .excellent: return Tr.t("Excellent")
+            case .good: return Tr.t("Good")
+            case .needsWork: return Tr.t("Needs work")
             case .unknown: return ""
             }
         }
@@ -181,7 +181,7 @@ struct NutrientTimingCard: View {
             switch self {
             case .excellent: return Pulse.positive
             case .good: return Pulse.nutrition
-            case .needsWork: return Pulse.critical
+            case .needsWork: return Pulse.warning
             case .unknown: return .secondary
             }
         }
@@ -308,24 +308,24 @@ struct NutrientTimingCard: View {
 
     private func preWindowAdvice(_ min: Double) -> String {
         if min >= 60 && min <= 180 {
-            return "Optimal — your body has fuel without digestive load."
+            return Tr.t("Optimal — your body has fuel without digestive load.")
         }
         if min < 60 {
-            return "Very short — eating too close to training may cause discomfort. Aim for 60-120 min."
+            return Tr.t("Very short — eating too close to training may cause discomfort. Aim for 60-120 min.")
         }
         if min <= 240 {
-            return "Slightly long — consider a small snack 60-90 min before training."
+            return Tr.t("Slightly long — consider a small snack 60-90 min before training.")
         }
-        return "Long gap — you may be training fasted. If intentional, ensure adequate post-workout nutrition."
+        return Tr.t("Long gap — you may be training fasted. If intentional, ensure adequate post-workout nutrition.")
     }
 
     private func postWindowAdvice(_ min: Double) -> String {
         if min <= 60 {
-            return "Excellent — within the optimal post-workout window for glycogen replenishment."
+            return Tr.t("Great timing. Your body is ready to refuel now.")
         }
         if min <= 120 {
-            return "Good — within the 2-hour window for muscle protein synthesis (Aragon & Schoenfeld 2013)."
+            return Tr.t("Good — within the 2-hour window for muscle protein synthesis (Aragon & Schoenfeld 2013).")
         }
-        return "Long gap — aim to eat within 2 hours post-workout, especially if pre-workout meal was >3h prior."
+        return Tr.t("Long gap — aim to eat within 2 hours post-workout, especially if pre-workout meal was >3h prior.")
     }
 }

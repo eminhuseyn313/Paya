@@ -94,15 +94,15 @@ enum PlateauEngine {
             .compactMap { $0.avgHR }
 
         guard !avgHRs.isEmpty, maxHR > 0 else {
-            return "No progress on \(exercise.name) in \(minSessionsToFlag) straight sessions. If fatigue feels normal, try swapping in a variation of the same movement for a few weeks — same pattern, fresh stimulus."
+            return Tr.f("No progress on %@ in %lld straight sessions. If fatigue feels normal, try swapping in a variation of the same movement for a few weeks — same pattern, fresh stimulus.", exercise.name, minSessionsToFlag)
         }
 
         let avgPercentMax = (Double(avgHRs.reduce(0, +)) / Double(avgHRs.count)) / Double(maxHR) * 100
 
         if avgPercentMax < 77 {
-            return "No progress on \(exercise.name) in \(minSessionsToFlag) straight sessions — and your heart rate on it has been running light (~\(Int(avgPercentMax))% of max). Worth leaving less in the tank before assuming this needs a deload or variation."
+            return Tr.f("No progress on %@ in %lld straight sessions — and your heart rate on it has been running light (~%lld%% of max). Worth leaving less in the tank before assuming this needs a deload or variation.", exercise.name, minSessionsToFlag, Int(avgPercentMax))
         } else {
-            return "No progress on \(exercise.name) in \(minSessionsToFlag) straight sessions despite genuinely pushing (~\(Int(avgPercentMax))% of max HR) — this looks like a real accommodation stall, not an effort problem. Try a variation of the same movement for a few weeks, or check whether you're due a deload."
+            return Tr.f("No progress on %@ in %lld straight sessions despite genuinely pushing (~%lld%% of max HR) — this looks like a real accommodation stall, not an effort problem. Try a variation of the same movement for a few weeks, or check whether you're due a deload.", exercise.name, minSessionsToFlag, Int(avgPercentMax))
         }
     }
 }

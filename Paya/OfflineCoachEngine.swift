@@ -35,36 +35,34 @@ struct OfflineCoachCard: View {
                             .fill(Color(hex: s.colorHex).opacity(0.15))
                             .frame(width: 28, height: 28)
                         Image(systemName: s.icon)
-                            .font(.pulse(size: 12))
+                            .font(.pulse(.caption))
                             .foregroundColor(Color(hex: s.colorHex))
                     }
                     VStack(alignment: .leading, spacing: 1) {
                         Text(s.category.uppercased())
-                            .font(.pulse(size: 8, weight: .bold))
-                            .foregroundColor(Color(hex: s.colorHex))
+                            .font(.pulse(size: 13, weight: .bold))
+                            .tracking(0.5)
+                            .foregroundColor(Pulse.textSecondary)
                         Text(s.title)
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.bodySm))
+                            .foregroundColor(Pulse.textPrimary)
                     }
                     Spacer()
                     Image(systemName: "brain.filled.head.profile")
-                        .font(.pulse(size: 10))
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textTertiary)
                 }
 
-                Text(s.message)
-                    .font(.pulse(size: 11))
-                    .foregroundColor(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .lineSpacing(1.5)
+                ClippedAIText(text: s.message, size: 15)
 
                 if let source = s.source {
                     HStack(spacing: 3) {
                         Image(systemName: "lightbulb.fill")
-                            .font(.pulse(size: 8))
+                            .font(.pulse(.caption))
                         Text(source)
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                     }
-                    .foregroundColor(.secondary)
+                    .foregroundColor(Pulse.textSecondary)
                 }
             }
             .payaCard(padding: 14)
@@ -122,11 +120,11 @@ struct OfflineCoachCard: View {
             let hour = calendar.component(.hour, from: .now)
             if hour >= 6 && hour <= 11 {
                 suggestion = CoachSuggestion(
-                    title: "Start with a check-in",
-                    message: "A 10-second morning check-in shapes your readiness score and helps Paya learn your patterns. Tap to log how you feel.",
+                    title: Tr.t("Start with a check-in"),
+                    message: Tr.t("A 10-second check-in shapes your recovery score. Tap to log how you feel."),
                     icon: "sun.max.fill",
-                    colorHex: "F59E0B",
-                    category: "Morning",
+                    colorHex: "FFB547",
+                    category: Tr.t("Morning"),
                     source: nil
                 )
                 return
@@ -137,12 +135,12 @@ struct OfflineCoachCard: View {
         if let readiness = readiness, readiness < 40 {
             if isTrainingDay {
                 suggestion = CoachSuggestion(
-                    title: "Low readiness — consider a lighter session",
-                    message: "Your recovery score is at \(readiness)%. On days like this, reduce volume by 20-30% or switch to mobility work. Pushing through low readiness increases injury risk.",
-                    icon: "exclamationmark.triangle.fill",
-                    colorHex: "DC2626",
-                    category: "Recovery",
-                    source: "Based on your HRV and sleep data"
+                    title: Tr.t("Recovery is low. Consider a lighter session."),
+                    message: Tr.f("Your recovery score is %lld. Consider less volume today, or mobility work. Rest is part of training.", readiness),
+                    icon: "moon.zzz",
+                    colorHex: "4A9BFF",
+                    category: Tr.t("Recovery"),
+                    source: Tr.t("Based on your heart rate variability and sleep")
                 )
                 return
             }
@@ -152,20 +150,20 @@ struct OfflineCoachCard: View {
         if isTrainingDay && !weekSessions.contains(where: { calendar.isDateInToday($0.date) }) {
             let hour = calendar.component(.hour, from: .now)
             if hour >= 8 {
-                let readinessNote = readiness.map { $0 >= 70 ? "Readiness is good — great time to hit it." : "Readiness is moderate — listen to your body." } ?? ""
+                let readinessNote = readiness.map { $0 >= 70 ? Tr.t("Recovery is good. A great time to train.") : Tr.t("Recovery is moderate. Go by how you feel.") } ?? ""
                 suggestion = CoachSuggestion(
-                    title: "Training day — you're up",
-                    message: "Today's a scheduled training day. \(readinessNote) Head to the Train tab when ready.",
+                    title: Tr.t("Training day"),
+                    message: Tr.f("Today's a scheduled training day. %@ Head to the Train tab when you are ready.", readinessNote),
                     icon: "dumbbell.fill",
-                    colorHex: "059669",
-                    category: "Training",
+                    colorHex: "4AE68A",
+                    category: Tr.t("Training"),
                     source: nil
                 )
                 return
             }
         }
 
-        // Rule: Zero sessions this week (overdue)
+        // Rule: Zero sessions this week
         if weekSessions.isEmpty {
             let daysSinceLast: Int
             let allDesc = FetchDescriptor<TrainingSession>(
@@ -177,12 +175,12 @@ struct OfflineCoachCard: View {
 
             if daysSinceLast >= 5 {
                 suggestion = CoachSuggestion(
-                    title: "It's been \(daysSinceLast) days",
-                    message: "No sessions logged this week. Even a 20-minute session maintains momentum. The hardest part is showing up.",
+                    title: Tr.t("A fresh start"),
+                    message: Tr.f("It has been %lld days. A 20-minute session is a great restart.", daysSinceLast),
                     icon: "flame.fill",
-                    colorHex: "F59E0B",
-                    category: "Consistency",
-                    source: "Habit momentum research (Lally 2010)"
+                    colorHex: "FFB547",
+                    category: Tr.t("Consistency"),
+                    source: Tr.t("Habit momentum research (Lally 2010)")
                 )
                 return
             }
@@ -195,11 +193,11 @@ struct OfflineCoachCard: View {
                 let hour = calendar.component(.hour, from: .now)
                 if hour >= 14 { // afternoon check
                     suggestion = CoachSuggestion(
-                        title: "\(Int(proteinGap))g protein to go",
-                        message: "You're \(Int(proteinGap))g short of your protein target. Quick options: Greek yogurt (20g), chicken breast (31g/100g), or a protein shake (25-30g).",
+                        title: Tr.f("%lldg protein to go", Int(proteinGap)),
+                        message: Tr.f("Add %lldg to reach your protein target. Quick options: Greek yogurt (20g), chicken breast (31g/100g), or a protein shake (25-30g).", Int(proteinGap)),
                         icon: "target",
-                        colorHex: "2563EB",
-                        category: "Nutrition",
+                        colorHex: "4A9BFF",
+                        category: Tr.t("Nutrition"),
                         source: nil
                     )
                     return
@@ -212,12 +210,12 @@ struct OfflineCoachCard: View {
             let hour = calendar.component(.hour, from: .now)
             if hour >= 12 {
                 suggestion = CoachSuggestion(
-                    title: "Hydration check",
-                    message: "Only \(totalWaterMl)ml logged so far. Aim for 2L+ daily. Dehydration reduces training performance by up to 25% (Cheuvront 2014).",
+                    title: Tr.t("Hydration check"),
+                    message: Tr.f("Only %lldml logged so far. Aim for about 2L today. Being low on fluids can make training feel harder.", totalWaterMl),
                     icon: "drop.fill",
-                    colorHex: "0891B2",
-                    category: "Hydration",
-                    source: "Cheuvront & Kenefick (2014), Comprehensive Physiology"
+                    colorHex: "4A9BFF",
+                    category: Tr.t("Hydration"),
+                    source: Tr.t("Cheuvront & Kenefick (2014), Comprehensive Physiology")
                 )
                 return
             }
@@ -226,11 +224,11 @@ struct OfflineCoachCard: View {
         // Rule: High readiness on rest day — suggest active recovery
         if let readiness = readiness, readiness >= 80 && !isTrainingDay {
             suggestion = CoachSuggestion(
-                title: "High readiness — great recovery day",
-                message: "Your recovery is at \(readiness)% on a rest day. Consider light cardio (20 min walk) or mobility work to keep blood flowing without adding training stress.",
+                title: Tr.t("Recovery is high. A good day for light movement."),
+                message: Tr.f("Your recovery is %lld on a rest day. Consider a 20-minute walk or mobility work.", readiness),
                 icon: "figure.walk",
-                colorHex: "059669",
-                category: "Recovery",
+                colorHex: "4AE68A",
+                category: Tr.t("Recovery"),
                 source: nil
             )
             return
@@ -243,11 +241,11 @@ struct OfflineCoachCard: View {
         }
         if trainedYesterday && !isTrainingDay {
             suggestion = CoachSuggestion(
-                title: "Recovery day — refuel and rest",
-                message: "You trained yesterday. Today, focus on sleep (7-9h target), protein (spread across meals), and light movement. Your muscles grow during recovery, not during training.",
+                title: Tr.t("Rest day. Refuel and recover."),
+                message: Tr.t("You trained yesterday. Today, focus on sleep (7-9h target), protein (spread across meals), and light movement. Your muscles grow during recovery, not during training."),
                 icon: "bed.double.fill",
-                colorHex: "8B5CF6",
-                category: "Recovery",
+                colorHex: "8B7BF7",
+                category: Tr.t("Recovery"),
                 source: nil
             )
             return

@@ -21,29 +21,30 @@ struct NutrientDashboardCard: View {
                             .foregroundColor(Pulse.positive)
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Nutrient Balance")
-                            .font(.subheadline.weight(.semibold))
+                        Text(Tr.t("Nutrient Balance"))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                         if let report, !hasIntake(report) {
                             // Zero logged food would score every nutrient "low" —
                             // that's missing data, not a deficiency.
-                            Text("Log a meal to see your nutrient balance")
-                                .font(.caption2)
+                            Text(Tr.t("Log a meal to see your nutrient balance"))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         } else if let report {
+                            // The headline count is exactly the rows listed below.
                             let defCount = report.deficits.count
-                            Text(defCount == 0 ? "All nutrients on track" : "\(defCount) nutrient\(defCount == 1 ? "" : "s") running low")
-                                .font(.caption2)
+                            Text(defCount == 0 ? Tr.t("All nutrients on track") : Tr.f(defCount == 1 ? "%lld nutrient running low" : "%lld nutrients running low", defCount))
+                                .font(.pulse(size: 13))
                                 .foregroundColor(defCount == 0 ? .secondary : Pulse.nutrition)
                         } else {
-                            Text("Tap to see your nutrient breakdown")
-                                .font(.caption2)
+                            Text(Tr.t("Tap to see your nutrient breakdown"))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
 
@@ -52,7 +53,9 @@ struct NutrientDashboardCard: View {
                 }
             }
             .payaCard(padding: 14)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
         .onAppear { loadReport() }
         .onChange(of: appState.dataRefreshTrigger) { _, _ in loadReport() }
@@ -78,23 +81,37 @@ struct NutrientDashboardCard: View {
 
     @ViewBuilder
     private func nutrientPreviewBars(_ report: NutrientDeficitEngine.Report) -> some View {
-        let key = report.nutrients.filter { $0.target.id != "sodium" }.prefix(6)
+        // Show exactly the nutrients that are low (same list as the headline count).
+        // When nothing is low, show up to 4 nutrients we simply have no data for.
+        let low = Array(report.deficits.prefix(3))
+        let noData = report.nutrients.filter { $0.isIncomplete && $0.target.id != "sodium" }
+        let key: [NutrientDeficitEngine.NutrientStatus] = low.isEmpty ? Array(noData.prefix(4)) : low
+        let hidden = max(0, report.deficits.count - low.count)
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-            ForEach(Array(key)) { nutrient in
+            ForEach(key) { nutrient in
                 HStack(spacing: 6) {
                     Circle()
                         .fill(Color(hex: nutrient.level.color))
                         .frame(width: 6, height: 6)
-                    Text(nutrient.target.name)
-                        .font(.pulse(size: 10, weight: .medium))
-                        .foregroundColor(Pulse.textPrimary)
-                        .lineLimit(1)
-                    Spacer()
-                    Text("\(Int(nutrient.percentRDA))%")
-                        .font(.pulse(size: 10, weight: .bold, design: .monospaced))
-                        .foregroundColor(Color(hex: nutrient.level.color))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(Tr.t(nutrient.target.name))
+                            .font(.pulse(size: 13, weight: .semibold))
+                            .foregroundColor(Pulse.textPrimary)
+                            .lineLimit(1)
+                        Text(nutrient.isIncomplete ? Tr.t("not logged in most meals")
+                             : (nutrient.percentRDA > 100 ? Tr.t("Above target") : Tr.f("%lld%% of daily need", Int(nutrient.percentRDA))))
+                            .font(.pulse(size: 13))
+                            .foregroundColor(Color(hex: nutrient.level.color))
+                            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
                 }
             }
+        }
+        if hidden > 0 {
+            Text(Tr.f("+%lld more", hidden))
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textTertiary)
         }
     }
 }
@@ -125,11 +142,11 @@ struct NutrientDetailView: View {
                 }
                 .padding(16)
             }
-            .navigationTitle("Nutrients")
+            .navigationTitle(Tr.t("Nutrients"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
         }
@@ -149,21 +166,22 @@ struct NutrientDetailView: View {
                         .foregroundColor(Pulse.positive)
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Daily Nutrient Balance")
-                        .font(.headline)
-                    let ok = report.nutrients.filter { $0.level == .adequate }.count
-                    Text("\(ok)/\(report.nutrients.count) nutrients at adequate levels")
-                        .font(.caption)
+                    Text(Tr.t("Daily Nutrient Balance"))
+                        .font(.pulse(.headline))
+                    let known = report.nutrients.filter { !$0.isIncomplete }
+                    let ok = known.filter { $0.level == .adequate }.count
+                    Text(Tr.f("%lld/%lld nutrients at adequate levels", ok, known.count))
+                        .font(.pulse(size: 13))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
             }
 
             HStack(spacing: 10) {
-                legendPill("Good", color: "059669")
-                legendPill("Low", color: "F59E0B")
-                legendPill("Very Low", color: "DC2626")
-                legendPill("High", color: "2563EB")
+                legendPill(Tr.t("Good"), color: "059669")
+                legendPill(Tr.t("Low"), color: "FFB547")
+                legendPill(Tr.t("Very Low"), color: "A8A29E")
+                legendPill(Tr.t("High"), color: "3B82F6")
             }
         }
         .payaCard(padding: 16)
@@ -172,7 +190,7 @@ struct NutrientDetailView: View {
     private func legendPill(_ label: String, color: String) -> some View {
         HStack(spacing: 4) {
             Circle().fill(Color(hex: color)).frame(width: 6, height: 6)
-            Text(label).font(.pulse(size: 9, weight: .medium)).foregroundColor(Pulse.textTertiary)
+            Text(label).font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
         }
     }
 
@@ -180,8 +198,8 @@ struct NutrientDetailView: View {
 
     private var nutrientGrid: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("YOUR INTAKE VS RDA")
-                .font(.caption.weight(.bold))
+            Text(Tr.t("YOUR INTAKE VS DAILY NEED"))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             ForEach(report.nutrients) { nutrient in
@@ -194,8 +212,8 @@ struct NutrientDetailView: View {
 
     private var recommendationsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("CONSIDER SUPPLEMENTING")
-                .font(.caption.weight(.bold))
+            Text(Tr.t("CONSIDER SUPPLEMENTING"))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             ForEach(Array(report.supplementRecommendations.enumerated()), id: \.offset) { _, rec in
@@ -206,9 +224,9 @@ struct NutrientDetailView: View {
                         .padding(.top, 2)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(rec.nutrientName)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Text(rec.reason)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -220,8 +238,8 @@ struct NutrientDetailView: View {
 
     private var stopSuggestionsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("REVIEW YOUR SUPPLEMENTS")
-                .font(.caption.weight(.bold))
+            Text(Tr.t("REVIEW YOUR SUPPLEMENTS"))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             ForEach(Array(report.supplementStopSuggestions.enumerated()), id: \.offset) { _, stop in
@@ -232,9 +250,9 @@ struct NutrientDetailView: View {
                         .padding(.top, 2)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(stop.supplementName)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Text(stop.reason)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -251,8 +269,8 @@ struct NutrientDetailView: View {
         return Group {
             if !low.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("TOP FOOD SOURCES")
-                        .font(.caption.weight(.bold))
+                    Text(Tr.t("TOP FOOD SOURCES"))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
 
                     ForEach(low) { nutrient in
@@ -260,21 +278,21 @@ struct NutrientDetailView: View {
                         if !sources.isEmpty {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(nutrient.target.name)
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                                 ForEach(sources, id: \.food) { src in
                                     HStack(spacing: 8) {
                                         Text(src.emoji)
                                             .font(.pulse(size: 16))
                                         VStack(alignment: .leading, spacing: 1) {
                                             Text(src.food)
-                                                .font(.caption.weight(.medium))
+                                                .font(.pulse(.caption))
                                             Text(src.portion)
-                                                .font(.pulse(size: 9))
+                                                .font(.pulse(.caption))
                                                 .foregroundColor(Pulse.textTertiary)
                                         }
                                         Spacer()
                                         Text(src.amount)
-                                            .font(.caption.weight(.semibold))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Color(hex: "22C55E"))
                                     }
                                 }
@@ -291,11 +309,11 @@ struct NutrientDetailView: View {
 
     private var rdaSourceNote: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("DATA SOURCE")
-                .font(.caption.weight(.bold))
+            Text(Tr.t("DATA SOURCE"))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
-            Text("RDA values from the Institute of Medicine / National Academies \"Dietary Reference Intakes\" (2019 consolidated tables), adjusted for your age (\(age)) and sex (\(sex.lowercased())). Nutrient amounts are AI-estimated from food descriptions — not lab-measured. Use as directional guidance, not clinical data.")
-                .font(.pulse(size: 10))
+            Text(Tr.f("RDA values from the Institute of Medicine / National Academies \"Dietary Reference Intakes\" (2019 consolidated tables), adjusted for your age (%lld) and sex (%@). Nutrient amounts are AI-estimated from food descriptions — not lab-measured. Use as directional guidance, not clinical data.", age, sex.lowercased()))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -330,14 +348,14 @@ struct NutrientRow: View {
                 VStack(spacing: 6) {
                     HStack {
                         Image(systemName: nutrient.level.icon)
-                            .font(.pulse(size: 11))
+                            .font(.pulse(.caption))
                             .foregroundColor(Color(hex: nutrient.level.color))
-                        Text(nutrient.target.name)
-                            .font(.subheadline.weight(.semibold))
+                        Text(Tr.t(nutrient.target.name))
+                            .font(.pulse(size: 15, weight: .semibold))
 
                         if nutrient.isSupplemented {
                             Image(systemName: "pills.fill")
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.ai)
                         }
 
@@ -345,16 +363,16 @@ struct NutrientRow: View {
 
                         if hasFoodData {
                             Image(systemName: "chevron.down")
-                                .font(.pulse(size: 9, weight: .semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .rotationEffect(.degrees(isExpanded ? 180 : 0))
                         }
 
                         VStack(alignment: .trailing, spacing: 1) {
-                            Text("\(formatted(nutrient.todayIntake))/\(formatted(nutrient.target.rda))\(nutrient.target.unit)")
-                                .font(.pulse(size: 11, weight: .semibold, design: .monospaced))
-                            Text("\(Int(nutrient.percentRDA))% of RDA")
-                                .font(.pulse(size: 9))
+                            Text(nutrient.isIncomplete ? Tr.t("incomplete") : "\(formatted(nutrient.todayIntake))/\(formatted(nutrient.target.rda))\(nutrient.target.unit)")
+                                .font(.pulse(size: 13, weight: .semibold))
+                            Text(nutrient.isIncomplete ? Tr.t("no data") : (nutrient.percentRDA > 100 ? Tr.t("Above target") : Tr.f("%lld%% of daily need", Int(nutrient.percentRDA))))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Color(hex: nutrient.level.color))
                         }
                     }
@@ -386,11 +404,11 @@ struct NutrientRow: View {
 
                     if nutrient.weekPercentRDA > 0 && nutrient.weekPercentRDA != nutrient.percentRDA {
                         HStack(spacing: 4) {
-                            Text("7-day avg:")
-                                .font(.pulse(size: 9))
+                            Text(Tr.t("7-day avg:"))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                             Text("\(formatted(nutrient.weekAvgIntake))\(nutrient.target.unit) (\(Int(nutrient.weekPercentRDA))%)")
-                                .font(.pulse(size: 9, weight: .medium))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Color(hex: nutrient.level.color))
                             Spacer()
                         }
@@ -410,8 +428,8 @@ struct NutrientRow: View {
                         .padding(.horizontal, 10)
 
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("FROM YOUR FOOD LOG")
-                            .font(.pulse(size: 9, weight: .bold))
+                        Text(Tr.t("FROM YOUR FOOD LOG"))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textTertiary)
                             .padding(.top, 4)
 
@@ -425,11 +443,11 @@ struct NutrientRow: View {
 
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(item.foodDescription)
-                                            .font(.caption.weight(.semibold))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textPrimary)
                                             .lineLimit(2)
                                         Text(item.mealName)
-                                            .font(.pulse(size: 9))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
 
@@ -437,11 +455,11 @@ struct NutrientRow: View {
 
                                     VStack(alignment: .trailing, spacing: 1) {
                                         Text("\(formatted(item.amount))\(item.unit)")
-                                            .font(.pulse(size: 11, weight: .semibold, design: .monospaced))
+                                            .font(.pulse(size: 13, weight: .semibold))
                                             .foregroundColor(Pulse.textPrimary)
                                         let pct = nutrient.target.rda > 0 ? (item.amount / nutrient.target.rda) * 100 : 0
-                                        Text("\(Int(pct))% of RDA")
-                                            .font(.pulse(size: 9, weight: .medium))
+                                        Text(pct > 100 ? Tr.t("Above target") : Tr.f("%lld%% of daily need", Int(pct)))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Color(hex: nutrient.level.color))
                                     }
                                 }
@@ -454,7 +472,7 @@ struct NutrientRow: View {
                                             HStack(spacing: 6) {
                                                 ForEach(extras, id: \.label) { extra in
                                                     Text("\(extra.label) \(extra.value)")
-                                                        .font(.pulse(size: 9, weight: .medium))
+                                                        .font(.pulse(.caption))
                                                         .foregroundColor(Pulse.textTertiary)
                                                         .padding(.horizontal, 7)
                                                         .padding(.vertical, 3)
@@ -479,7 +497,7 @@ struct NutrientRow: View {
         .clipShape(RoundedRectangle(cornerRadius: PayaRadius.card))
         .overlay(
             RoundedRectangle(cornerRadius: PayaRadius.card)
-                .strokeBorder(Color.white.opacity(0.04), lineWidth: 1)
+                .strokeBorder(Pulse.ink.opacity(0.04), lineWidth: 1)
         )
     }
 

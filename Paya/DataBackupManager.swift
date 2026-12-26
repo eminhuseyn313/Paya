@@ -24,6 +24,40 @@ struct PayaBackup: Codable {
     let bodyMeasurements: [BackupMeasurement]
     let nutritionLogs: [BackupNutritionLog]
     let healthLogs: [BackupHealthLog]
+    // Added Dec 23: supplements and medicines with their times, stock and course.
+    // Optional, so backup files made before this still open (and older Paya builds
+    // simply skip these parts of a newer file).
+    var supplements: [BackupSupplement]? = nil
+    var medications: [BackupMedication]? = nil
+    var medicationDoses: [BackupMedicationDose]? = nil
+    /// Dose times, purpose, stock, per dose, course, prescriber, protein per dose, skips,
+    /// refill dates (the small file kept next to the database, see DoseStore).
+    var doses: DoseStore.File? = nil
+}
+
+struct BackupSupplement: Codable {
+    var id: String            // the id on the phone that made the backup (links `doses`)
+    var name: String
+    var dose: String
+    var timing: String
+    var orderIndex: Int
+    var isActive: Bool
+    var isAutoSeeded: Bool
+}
+
+struct BackupMedication: Codable {
+    var id: String
+    var name: String
+    var dose: String
+    var frequencyRaw: String
+    var startDate: Date
+    var isActive: Bool
+    var notes: String
+}
+
+struct BackupMedicationDose: Codable {
+    var medicationId: String
+    var takenAt: Date
 }
 
 struct BackupSession: Codable {
@@ -46,6 +80,11 @@ struct BackupExerciseLog: Codable {
     var orderIndex: Int
     var isPersonalBest: Bool
     var sets: [BackupSetLog]
+    // Added later. Optional so old backup files still open.
+    var equipmentRaw: String? = nil
+    var loadEntryRaw: String? = nil
+    var isUnilateral: Bool? = nil
+    var cableFactor: Double? = nil
 }
 
 struct BackupSetLog: Codable {
@@ -54,6 +93,11 @@ struct BackupSetLog: Codable {
     var reps: Int
     var isCompleted: Bool
     var rpe: Int
+    // Added later. Optional so old backup files still open.
+    var repsRight: Int? = nil
+    var isWarmUp: Bool? = nil
+    var setTypeRaw: String? = nil
+    var bodyKg: Double? = nil
 }
 
 struct BackupWeightEntry: Codable {
@@ -96,6 +140,8 @@ struct BackupHealthLog: Codable {
     var sleepHours: Double
     var energyLevel: Int
     var waterMl: Int
+    // Added Dec 23: the supplement checklist of that day. Optional so old files still open.
+    var supplementsTaken: [String]? = nil
 }
 
 enum DataBackupManager {
@@ -125,8 +171,13 @@ enum DataBackupManager {
                         orderIndex: ex.orderIndex,
                         isPersonalBest: ex.isPersonalBest,
                         sets: ex.sets.map { set in
-                            BackupSetLog(setNumber: set.setNumber, weightKg: set.weightKg, reps: set.reps, isCompleted: set.isCompleted, rpe: set.rpe)
-                        }
+                            BackupSetLog(setNumber: set.setNumber, weightKg: set.weightKg, reps: set.reps, isCompleted: set.isCompleted, rpe: set.rpe,
+                                         repsRight: set.repsRight, isWarmUp: set.isWarmUp, setTypeRaw: set.setTypeRaw, bodyKg: set.bodyKg)
+                        },
+                        equipmentRaw: ex.equipmentRaw,
+                        loadEntryRaw: ex.loadEntryRaw,
+                        isUnilateral: ex.isUnilateral,
+                        cableFactor: ex.cableFactor
                     )
                 }
             )
@@ -155,8 +206,21 @@ enum DataBackupManager {
         let healthLogs = ((try? context.fetch(FetchDescriptor<HealthLog>(
             predicate: #Predicate<HealthLog> { $0.profileId == pid }
         ))) ?? []).map {
-            BackupHealthLog(date: $0.date, isFlareDay: $0.isFlareDay, jointPainLevel: $0.jointPainLevel, sleepHours: $0.sleepHours, energyLevel: $0.energyLevel, waterMl: $0.waterMl)
+            BackupHealthLog(date: $0.date, isFlareDay: $0.isFlareDay, jointPainLevel: $0.jointPainLevel, sleepHours: $0.sleepHours, energyLevel: $0.energyLevel, waterMl: $0.waterMl,
+                            supplementsTaken: $0.supplementsTaken)
         }
+
+        let supplements = UserSupplementStore.all(context: context).map {
+            BackupSupplement(id: $0.id.uuidString, name: $0.name, dose: $0.dose, timing: $0.timing,
+                             orderIndex: $0.orderIndex, isActive: $0.isActive, isAutoSeeded: $0.isAutoSeeded)
+        }
+        let medications = MedicationStore.all(context: context).map {
+            BackupMedication(id: $0.id.uuidString, name: $0.name, dose: $0.dose, frequencyRaw: $0.frequencyRaw,
+                             startDate: $0.startDate, isActive: $0.isActive, notes: $0.notes)
+        }
+        let medicationDoses = ((try? context.fetch(FetchDescriptor<MedicationDoseLog>(
+            predicate: #Predicate<MedicationDoseLog> { $0.profileId == pid }
+        ))) ?? []).map { BackupMedicationDose(medicationId: $0.medicationId.uuidString, takenAt: $0.takenAt) }
 
         let backup = PayaBackup(
             schemaVersion: 1,
@@ -165,7 +229,11 @@ enum DataBackupManager {
             bodyWeights: weights,
             bodyMeasurements: measurements,
             nutritionLogs: nutritionLogs,
-            healthLogs: healthLogs
+            healthLogs: healthLogs,
+            supplements: supplements,
+            medications: medications,
+            medicationDoses: medicationDoses,
+            doses: DoseStore.exportForBackup()
         )
 
         let encoder = JSONEncoder()
@@ -183,11 +251,28 @@ enum DataBackupManager {
     static func importBackup(data: Data, context: ModelContext) throws -> Int {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
+        // S-19: size and count limits so a hostile file cannot exhaust memory.
+        guard data.count <= 50_000_000 else { throw CocoaError(.fileReadTooLarge) }
         let backup = try decoder.decode(PayaBackup.self, from: data)
+        guard backup.sessions.count <= 20_000, backup.bodyWeights.count <= 50_000,
+              backup.bodyMeasurements.count <= 50_000, backup.nutritionLogs.count <= 50_000,
+              backup.healthLogs.count <= 50_000,
+              (backup.supplements?.count ?? 0) <= 2_000, (backup.medications?.count ?? 0) <= 2_000,
+              (backup.medicationDoses?.count ?? 0) <= 200_000,
+              backup.sessions.allSatisfy({ $0.exercises.count <= 200 && $0.exercises.allSatisfy { $0.sets.count <= 200 } })
+        else { throw CocoaError(.fileReadCorruptFile) }
         let pid = ActiveProfile.id
         var count = 0
 
+        // Skip sessions already on this device (same start time within 60 s and same day type),
+        // so importing the same backup twice no longer doubles the history.
+        let existingSessions: [TrainingSession] = (try? context.fetch(FetchDescriptor<TrainingSession>(
+            predicate: #Predicate<TrainingSession> { $0.profileId == pid }))) ?? []
+
         for s in backup.sessions {
+            if existingSessions.contains(where: {
+                $0.sessionType == s.sessionType && abs($0.date.timeIntervalSince(s.date)) < 60
+            }) { continue }
             let session = TrainingSession(
                 sessionType: s.sessionType, date: s.date, durationMinutes: s.durationMinutes,
                 isCompleted: true, notes: s.notes, isFlareDay: s.isFlareDay,
@@ -198,7 +283,18 @@ enum DataBackupManager {
             session.sourceRaw = s.sourceRaw
             for e in s.exercises {
                 let exLog = ExerciseLog(exerciseId: e.exerciseId, exerciseName: e.exerciseName, orderIndex: e.orderIndex, isPersonalBest: e.isPersonalBest)
-                exLog.sets = e.sets.map { SetLog(setNumber: $0.setNumber, weightKg: $0.weightKg, reps: $0.reps, isCompleted: $0.isCompleted, rpe: $0.rpe) }
+                exLog.equipmentRaw = e.equipmentRaw ?? ""
+                exLog.loadEntryRaw = e.loadEntryRaw ?? ""
+                exLog.isUnilateral = e.isUnilateral ?? false
+                exLog.cableFactor = e.cableFactor ?? 1.0
+                exLog.sets = e.sets.map { b in
+                    let set = SetLog(setNumber: b.setNumber, weightKg: b.weightKg, reps: b.reps, isCompleted: b.isCompleted, rpe: b.rpe)
+                    set.repsRight = b.repsRight ?? 0
+                    set.isWarmUp = b.isWarmUp ?? false
+                    set.setTypeRaw = b.setTypeRaw ?? ""
+                    set.bodyKg = b.bodyKg ?? 0
+                    return set
+                }
                 exLog.session = session
                 session.exercises.append(exLog)
             }
@@ -241,11 +337,75 @@ enum DataBackupManager {
             let log = HealthLog(date: h.date, isFlareDay: h.isFlareDay, jointPainLevel: h.jointPainLevel, sleepHours: h.sleepHours, energyLevel: h.energyLevel)
             log.profileId = pid
             log.waterMl = h.waterMl
+            log.supplementsTaken = h.supplementsTaken ?? []
             context.insert(log)
             count += 1
         }
 
+        let (doseCount, doseKeys) = importDoses(backup, pid: pid, context: context)
+        count += doseCount
+
         try context.save()
+        if let doses = backup.doses { DoseStore.importFromBackup(doses, keyMap: doseKeys) }
+        DoseLiveActivity.refresh(context: context)
+        DoseReminders.syncAll(context: context)
         return count
+    }
+
+    /// Supplements, medicines and medicine dose logs. An item with the same name already on
+    /// this phone is kept as it is and linked (no duplicate); a dose log within a minute of
+    /// one already here is skipped, so importing the same file twice adds nothing.
+    /// Returns the number added and the backup item key ("sup:<id on the old phone>") → key here.
+    @MainActor
+    private static func importDoses(_ backup: PayaBackup, pid: UUID?, context: ModelContext) -> (Int, [String: String]) {
+        var count = 0
+        var keyMap: [String: String] = [:]
+        if let sups = backup.supplements {
+            let existing = UserSupplementStore.all(context: context)
+            for b in sups {
+                if let match = existing.first(where: { $0.name.caseInsensitiveCompare(b.name) == .orderedSame }) {
+                    keyMap["sup:\(b.id)"] = DoseStore.key(match)
+                    continue
+                }
+                let s = UserSupplement(name: b.name, dose: b.dose, timing: b.timing, orderIndex: b.orderIndex,
+                                       isActive: b.isActive, isAutoSeeded: b.isAutoSeeded)
+                s.profileId = pid
+                context.insert(s)
+                keyMap["sup:\(b.id)"] = DoseStore.key(s)
+                count += 1
+            }
+        }
+        var medIds: [String: UUID] = [:]
+        if let meds = backup.medications {
+            let existing = MedicationStore.all(context: context)
+            for b in meds {
+                let med: Medication
+                if let match = existing.first(where: { $0.name.caseInsensitiveCompare(b.name) == .orderedSame }) {
+                    med = match
+                } else {
+                    med = Medication(name: b.name, dose: b.dose, frequency: .daily, startDate: b.startDate, notes: b.notes)
+                    med.frequencyRaw = b.frequencyRaw
+                    med.isActive = b.isActive
+                    med.profileId = pid
+                    context.insert(med)
+                    count += 1
+                }
+                medIds[b.id] = med.id
+                keyMap["med:\(b.id)"] = DoseStore.key(med)
+            }
+        }
+        if let logs = backup.medicationDoses, !logs.isEmpty {
+            let have = (try? context.fetch(FetchDescriptor<MedicationDoseLog>(
+                predicate: #Predicate<MedicationDoseLog> { $0.profileId == pid }))) ?? []
+            for d in logs {
+                guard let mid = medIds[d.medicationId] else { continue }
+                if have.contains(where: { $0.medicationId == mid && abs($0.takenAt.timeIntervalSince(d.takenAt)) < 60 }) { continue }
+                let log = MedicationDoseLog(medicationId: mid, takenAt: d.takenAt)
+                log.profileId = pid
+                context.insert(log)
+                count += 1
+            }
+        }
+        return (count, keyMap)
     }
 }

@@ -76,7 +76,7 @@ struct SymptomLogSheet: View {
                 VStack(spacing: 20) {
 
                     Text("What are you experiencing?")
-                        .font(.subheadline)
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.textTertiary)
                         .padding(.top, 8)
 
@@ -85,11 +85,11 @@ struct SymptomLogSheet: View {
                             let isOn = selectedTag == option.id
                             Button {
                                 selectedTag = isOn ? nil : option.id
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                Haptics.light()
                             } label: {
                                 HStack(spacing: 5) {
-                                    Text(option.emoji).font(.pulse(size: 13))
-                                    Text(option.label).font(.caption.weight(.semibold))
+                                    Text(option.emoji).font(.pulse(.caption))
+                                    Text(option.label).font(.pulse(.caption))
                                 }
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 7)
@@ -99,7 +99,9 @@ struct SymptomLogSheet: View {
                                 .overlay(
                                     Capsule().strokeBorder(isOn ? Color(hex: option.color).opacity(0.5) : .clear, lineWidth: 1)
                                 )
-                            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                             .buttonStyle(PulsePress())
                         }
                     }
@@ -108,7 +110,7 @@ struct SymptomLogSheet: View {
                     if selectedTag != nil {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("When did it start?")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
 
                             DatePicker("Onset", selection: $onsetDate, in: ...Date.now, displayedComponents: [.hourAndMinute])
                                 .labelsHidden()
@@ -125,17 +127,17 @@ struct SymptomLogSheet: View {
 
                         VStack(alignment: .leading, spacing: 10) {
                             Text("Severity")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
 
                             HStack(spacing: 8) {
                                 ForEach(1...3, id: \.self) { level in
                                     Button {
                                         severity = level
-                                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                        Haptics.light()
                                     } label: {
                                         Text(severityLabels[level - 1])
-                                            .font(.caption.weight(.semibold))
-                                            .foregroundColor(severity == level ? .white : .primary)
+                                            .font(.pulse(.caption))
+                                            .foregroundColor(severity == level ? Pulse.onFill : .primary)
                                             .frame(maxWidth: .infinity)
                                             .padding(.vertical, 10)
                                             .background(severity == level ? Color(hex: severityColors[level - 1]) : Pulse.surfaceElevatedFallback)
@@ -149,9 +151,9 @@ struct SymptomLogSheet: View {
 
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Notes (optional)")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                             TextField("Any context — what you were doing, ate, etc.", text: $notes, axis: .vertical)
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .lineLimit(2...4)
                                 .padding(10)
                                 .background(Pulse.surfaceElevatedFallback)
@@ -163,7 +165,7 @@ struct SymptomLogSheet: View {
                     Button {
                         save()
                         withAnimation(.spring(response: 0.3)) { didSave = true }
-                        UINotificationFeedbackGenerator().notificationOccurred(.success)
+                        Haptics.success()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                             onSaved()
                             dismiss()
@@ -172,13 +174,13 @@ struct SymptomLogSheet: View {
                         HStack(spacing: 6) {
                             if didSave {
                                 Image(systemName: "checkmark")
-                                    .font(.headline.weight(.bold))
+                                    .font(.pulse(size: 17, weight: .bold))
                                     .transition(.scale)
                             }
                             Text(didSave ? "Logged" : "Log symptom")
-                                .font(.headline.weight(.bold))
+                                .font(.pulse(size: 17, weight: .bold))
                         }
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.onFill)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(selectedTag != nil ? Pulse.critical : Color.secondary.opacity(0.3))
@@ -205,16 +207,18 @@ struct SymptomLogSheet: View {
     private func onsetQuickButton(_ label: String, date: Date) -> some View {
         Button {
             onsetDate = date
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.light()
         } label: {
             Text(label)
-                .font(.pulse(size: 11, weight: .semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
                 .background(Pulse.surfaceElevatedFallback)
                 .clipShape(Capsule())
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
     }
 
@@ -240,7 +244,7 @@ struct SymptomLogCard: View {
                 Image(systemName: "stethoscope")
                     .foregroundColor(Pulse.critical)
                 Text("Symptoms")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
                     title: "Symptom Tracking",
                     explanation: "Log symptoms anytime — headache, fatigue, pain, nausea. Each entry records when it started so the correlation engine can trace what happened in the hours before onset (sleep, meals, water gaps, stress, noise)."
@@ -251,40 +255,42 @@ struct SymptomLogCard: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "plus")
-                            .font(.pulse(size: 10, weight: .bold))
+                            .font(.pulse(.caption))
                         Text("Log")
-                            .font(.caption.weight(.bold))
+                            .font(.pulse(size: 13, weight: .bold))
                     }
                     .foregroundColor(Pulse.critical)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(Pulse.critical.opacity(0.1))
                     .clipShape(Capsule())
-                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 .buttonStyle(PulsePress())
             }
 
             if todaysLogs.isEmpty {
                 Text("Nothing logged today — tap + to record a symptom when it happens.")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             } else {
                 ForEach(todaysLogs) { log in
                     let option = symptomOptions.first { $0.id == log.tag }
                     HStack(spacing: 8) {
                         Text(option?.emoji ?? "🩹")
-                            .font(.pulse(size: 14))
+                            .font(.pulse(.bodySm))
                         VStack(alignment: .leading, spacing: 1) {
                             Text(option?.label ?? log.tag)
-                                .font(.caption.weight(.semibold))
-                            Text("Started \(log.onsetDate.formatted(date: .omitted, time: .shortened)) · \(["Mild", "Moderate", "Severe"][min(log.severity - 1, 2)])")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
+                            Text("Started \(log.onsetDate.clock24) · \(["Mild", "Moderate", "Severe"][min(log.severity - 1, 2)])")
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         Spacer()
                         if !log.notes.isEmpty {
                             Image(systemName: "note.text")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -315,43 +321,45 @@ struct SymptomTimelineCard: View {
                 Image(systemName: "stethoscope")
                     .foregroundColor(Pulse.critical)
                 Text("Symptoms")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Button { showSheet = true } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "plus")
-                            .font(.pulse(size: 10, weight: .bold))
+                            .font(.pulse(.caption))
                         Text("Log")
-                            .font(.caption.weight(.bold))
+                            .font(.pulse(size: 13, weight: .bold))
                     }
                     .foregroundColor(Pulse.critical)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(Pulse.critical.opacity(0.1))
                     .clipShape(Capsule())
-                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 .buttonStyle(PulsePress())
             }
 
             if symptomLogs.isEmpty {
                 Text("Log a symptom when it happens — the earlier you capture it, the better the correlation engine can trace what led to it.")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             } else {
                 ForEach(symptomLogs) { log in
                     let option = symptomOptions.first { $0.id == log.tag }
                     HStack(spacing: 8) {
                         Text(option?.emoji ?? "🩹")
-                            .font(.pulse(size: 14))
+                            .font(.pulse(.bodySm))
                         VStack(alignment: .leading, spacing: 1) {
                             Text(option?.label ?? log.tag)
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(.caption))
                             HStack(spacing: 4) {
-                                Text("Started \(log.onsetDate.formatted(date: .omitted, time: .shortened))")
+                                Text("Started \(log.onsetDate.clock24)")
                                 Text("·")
                                 Text(["Mild", "Moderate", "Severe"][min(log.severity - 1, 2)])
                             }
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         }
                         Spacer()

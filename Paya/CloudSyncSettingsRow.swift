@@ -32,13 +32,13 @@ struct CloudSyncSettingsRow: View {
                     Text("Sign In to Sync")
                         .foregroundColor(.primary)
                     Text("Back up your data to the cloud")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
             }
             .contentShape(Rectangle())
         }
@@ -56,17 +56,17 @@ struct CloudSyncSettingsRow: View {
             HStack {
                 SettingsIcon(icon: "person.crop.circle.badge.checkmark", color: Pulse.positive)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(client.userEmail ?? "Signed In")
-                        .font(.subheadline)
+                    Text(client.userEmail ?? Tr.t("Signed In"))
+                        .font(.pulse(.bodySm))
                         .foregroundColor(.primary)
                     if let last = client.lastSyncDate {
                         Text("Last sync: \(last, style: .relative) ago")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     } else {
                         Text("Not synced yet")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                 }
                 Spacer()
@@ -92,8 +92,8 @@ struct CloudSyncSettingsRow: View {
                             .foregroundColor(.primary)
                         Spacer()
                         Image(systemName: "chevron.right")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                 }
             }
@@ -105,15 +105,15 @@ struct CloudSyncSettingsRow: View {
             } label: {
                 HStack {
                     SettingsIcon(icon: "icloud.and.arrow.down.fill", color: Color(hex: "10B981"))
-                    Text(isRestoring ? "Restoring..." : (restoreMessage ?? "Restore from cloud"))
+                    Text(isRestoring ? "Restoring..." : (restoreMessage ?? Tr.t("Restore from cloud")))
                         .foregroundColor(.primary)
                     Spacer()
                     if isRestoring {
                         ProgressView().tint(Pulse.ai)
                     } else {
                         Image(systemName: "chevron.right")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                 }
             }
@@ -123,10 +123,10 @@ struct CloudSyncSettingsRow: View {
             if let error = client.syncError {
                 HStack {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.warning)
                     Text(error)
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.warning)
                         .lineLimit(3)
                 }
@@ -150,8 +150,8 @@ struct CloudSyncSettingsRow: View {
         let result = await CloudRestore.restore(context: modelContext)
         isRestoring = false
         restoreMessage = result.failedTables.isEmpty
-            ? "Restored \(result.inserted) missing records"
-            : "Restored \(result.inserted); \(result.failedTables.count) tables failed"
+            ? Tr.f("Restored %lld missing records", result.inserted)
+            : Tr.f("Restored %lld; %lld tables could not be restored", result.inserted, result.failedTables.count)
     }
 
     private func performSync() async {
@@ -185,7 +185,7 @@ struct CloudAuthView: View {
                     formView
                 }
             }
-            .navigationTitle(showCheckEmail ? "Check Your Email" : (isSignUp ? "Sign Up" : "Sign In"))
+            .navigationTitle(showCheckEmail ? Tr.t("Check Your Email") : (isSignUp ? Tr.t("Sign Up") : Tr.t("Sign In")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -217,8 +217,8 @@ struct CloudAuthView: View {
                     .font(.title2.weight(.bold))
 
                 Text("We sent a confirmation link to **\(email)**. Tap it to finish signing up, then come back here.")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.bodySm))
+                    .foregroundColor(Pulse.textSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
             }
@@ -226,8 +226,8 @@ struct CloudAuthView: View {
 
             VStack(spacing: 12) {
                 Text("Didn't get it?")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
 
                 Button {
                     Task {
@@ -246,9 +246,9 @@ struct CloudAuthView: View {
                                 .tint(Pulse.ai)
                         }
                         Text("Resend Email")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                     }
-                    .foregroundColor(Pulse.ai)
+                    .foregroundColor(Pulse.aiText)
                 }
                 .disabled(isLoading)
             }
@@ -258,7 +258,7 @@ struct CloudAuthView: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundColor(Pulse.warning)
                     Text(error)
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.warning)
                 }
                 .padding(.horizontal, 24)
@@ -269,15 +269,15 @@ struct CloudAuthView: View {
             // device), let them sign in directly.
             VStack(spacing: 8) {
                 Text("Already confirmed?")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
                 Button {
                     showCheckEmail = false
                     isSignUp = false
                 } label: {
                     Text("Sign in instead")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(Pulse.ai)
+                        .font(.pulse(size: 15, weight: .semibold))
+                        .foregroundColor(Pulse.aiText)
                 }
             }
             .padding(.top, 12)
@@ -299,12 +299,12 @@ struct CloudAuthView: View {
                         .foregroundColor(Pulse.ai)
                 }
 
-                Text(isSignUp ? "Create Account" : "Sign In")
+                Text(isSignUp ? Tr.t("Create Account") : Tr.t("Sign In"))
                     .font(.title2.weight(.bold))
 
                 Text("Your data stays on-device and syncs encrypted to the cloud as a backup.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
             }
@@ -329,8 +329,8 @@ struct CloudAuthView: View {
 
                 if isSignUp {
                     Text("Minimum 6 characters")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
             }
             .padding(.horizontal, 24)
@@ -341,7 +341,7 @@ struct CloudAuthView: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundColor(Pulse.warning)
                     Text(error)
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.warning)
                 }
                 .padding(.horizontal, 24)
@@ -354,15 +354,15 @@ struct CloudAuthView: View {
                 HStack {
                     if isLoading {
                         ProgressView()
-                            .tint(.white)
+                            .tint(Pulse.ink)
                     }
-                    Text(isSignUp ? "Create Account" : "Sign In")
-                        .font(.headline)
+                    Text(isSignUp ? Tr.t("Create Account") : Tr.t("Sign In"))
+                        .font(.pulse(.headline))
                 }
                 .frame(maxWidth: .infinity)
                 .padding(14)
                 .background(canSubmit ? Pulse.ai : Pulse.ai.opacity(0.3))
-                .foregroundColor(.white)
+                .foregroundColor(Pulse.onFill)
                 .clipShape(RoundedRectangle(cornerRadius: 14))
             }
             .disabled(!canSubmit || isLoading)
@@ -373,15 +373,15 @@ struct CloudAuthView: View {
                 withAnimation { isSignUp.toggle() }
                 errorMessage = nil
             } label: {
-                Text(isSignUp ? "Already have an account? Sign In" : "Don't have an account? Sign Up")
-                    .font(.subheadline)
-                    .foregroundColor(Pulse.ai)
+                Text(isSignUp ? Tr.t("Already have an account? Sign In") : Tr.t("Don't have an account? Sign Up"))
+                    .font(.pulse(.bodySm))
+                    .foregroundColor(Pulse.aiText)
             }
         }
     }
 
     private var canSubmit: Bool {
-        !email.isEmpty && password.count >= 6
+        !email.isEmpty && password.count >= 8
     }
 
     private func submit() async {

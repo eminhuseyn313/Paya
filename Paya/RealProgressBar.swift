@@ -15,8 +15,8 @@ struct RealProgressBar: View {
     var body: some View {
         VStack(spacing: 10) {
             Text(title)
-                .font(.subheadline)
-                .foregroundColor(.secondary)
+                .font(.pulse(.bodySm))
+                .foregroundColor(Pulse.textSecondary)
             SwiftUI.ProgressView(value: progress.fraction)
                 .frame(maxWidth: 220)
             HStack(spacing: 4) {
@@ -25,8 +25,8 @@ struct RealProgressBar: View {
                     Text("· \(progress.currentStepLabel)")
                 }
             }
-            .font(.caption2)
-            .foregroundColor(.secondary)
+            .font(.pulse(.caption))
+            .foregroundColor(Pulse.textSecondary)
         }
         .frame(maxWidth: .infinity)
     }

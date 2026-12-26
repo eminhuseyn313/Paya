@@ -17,7 +17,11 @@ enum LocalDataWiper {
     @MainActor
     static func wipeAll(context: ModelContext) {
         WatchTelemetryStore.clear()
+        BodyPictureStore.shared.wipeAll()   // own body pictures (Application Support/BodyPicture), like progress photos
+        DoseStore.wipeAll()   // dose times, stock, course, prescriber (file next to the database), reminders, Lock Screen card
+        SetEffortHistory.clear()
         WatchWorkoutSummaryStore.clear()
+        ActivitySummaryStore.clear()
         UserDefaults.standard.removeObject(forKey: "paya_imported_offline_sessions")
         let types: [any PersistentModel.Type] = [
             TrainingSession.self,
@@ -65,5 +69,8 @@ enum LocalDataWiper {
         let defaults = UserDefaults.standard
         defaults.removeObject(forKey: "current_profile_id")
         defaults.removeObject(forKey: "supabase_last_sync")
+        // Quick Add memory (recent foods, last portions) and starred foods live only on this device.
+        defaults.removeObject(forKey: "paya_food_memory_v1")
+        defaults.removeObject(forKey: "paya_food_favorites_v1")
     }
 }

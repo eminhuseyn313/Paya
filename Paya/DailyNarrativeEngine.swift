@@ -68,8 +68,8 @@ enum DailyNarrativeEngine {
             sourceCount += 1
             let severity = assessment.level == .high ? 95 : 80
             points.append(.init(
-                source: "Flare risk",
-                text: "\(assessment.level.rawValue) flare risk today — \(assessment.recommendation.components(separatedBy: ".").first ?? assessment.recommendation).",
+                source: Tr.t("Flare risk"),
+                text: Tr.f("%@ flare risk today — %@.", Tr.t(assessment.level.rawValue), Tr.t(assessment.recommendation.components(separatedBy: ".").first ?? assessment.recommendation)),
                 icon: "exclamationmark.triangle.fill",
                 colorHex: assessment.level == .high ? "DC2626" : "D97706",
                 priority: severity
@@ -80,7 +80,7 @@ enum DailyNarrativeEngine {
             // earns a high priority even though today's raw level is low.
             sourceCount += 1
             points.append(.init(
-                source: "Flare forecast",
+                source: Tr.t("Flare forecast"),
                 text: forecast.summary,
                 icon: "chart.line.uptrend.xyaxis",
                 colorHex: "D97706",
@@ -94,16 +94,16 @@ enum DailyNarrativeEngine {
             sourceCount += 1
             if report.band == .elevated || report.band == .high {
                 points.append(.init(
-                    source: "Stress load",
-                    text: "\(report.band.rawValue) stress load, \(report.trajectory.rawValue.lowercased()) over the last 2 weeks. \(report.recommendation)",
+                    source: Tr.t("Stress load"),
+                    text: Tr.f("%@ stress load, %@ over the last 2 weeks. %@", Tr.t(report.band.rawValue), Tr.t(report.trajectory.rawValue).lowercased(), Tr.t(report.recommendation)),
                     icon: "waveform.path.ecg.rectangle",
                     colorHex: report.band == .high ? "DC2626" : "D97706",
                     priority: report.band == .high ? 90 : 70
                 ))
             } else if report.trajectory == .rising {
                 points.append(.init(
-                    source: "Stress load",
-                    text: "Stress load is trending up, still \(report.band.rawValue.lowercased()) — worth watching before it compounds.",
+                    source: Tr.t("Stress load"),
+                    text: Tr.f("Stress load is trending up, still %@ — worth watching before it compounds.", Tr.t(report.band.rawValue).lowercased()),
                     icon: "arrow.up.right",
                     colorHex: "D97706",
                     priority: 40
@@ -117,7 +117,7 @@ enum DailyNarrativeEngine {
             sourceCount += 1
             points.append(.init(
                 source: "Digestion",
-                text: "\(topTrigger.label) preceded a bad outcome \(Int(topTrigger.badOutcomeRate * 100))% of the time (\(topTrigger.occurrences) occurrences tracked).",
+                text: Tr.f("%@ preceded a bad outcome %lld%% of the time (%lld occurrences tracked).", Tr.t(topTrigger.label), Int(topTrigger.badOutcomeRate * 100), topTrigger.occurrences),
                 icon: "fork.knife.circle.fill",
                 colorHex: "D97706",
                 priority: 55
@@ -159,7 +159,7 @@ enum DailyNarrativeEngine {
         if cycleOverview.isAvailable, let topRec = cycleOverview.recommendations.first {
             sourceCount += 1
             points.append(.init(
-                source: "Cycle phase",
+                source: Tr.t("Cycle phase"),
                 text: "\(topRec.title) — \(topRec.detail)",
                 icon: "moon.stars.fill",
                 colorHex: "8B5CF6",
@@ -175,7 +175,7 @@ enum DailyNarrativeEngine {
             sourceCount += 1
             points.append(.init(
                 source: "Calendar",
-                text: "Today is \(holidayName) — routine (training, meals, sleep timing) commonly shifts on holidays.",
+                text: Tr.f("Today is %@ — routine (training, meals, sleep timing) commonly shifts on holidays.", holidayName),
                 icon: "calendar.badge.clock",
                 colorHex: "8B5CF6",
                 priority: 15
@@ -187,7 +187,7 @@ enum DailyNarrativeEngine {
         if let topWellness = wellnessInsights.first {
             sourceCount += 1
             points.append(.init(
-                source: "Today's pattern",
+                source: Tr.t("Today's pattern"),
                 text: topWellness.text,
                 icon: topWellness.icon,
                 colorHex: topWellness.colorHex,

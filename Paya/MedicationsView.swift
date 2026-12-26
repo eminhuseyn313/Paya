@@ -19,44 +19,46 @@ struct MedicationsCard: View {
             HStack(spacing: 12) {
                 ZStack {
                     Circle()
-                        .fill(Pulse.critical.opacity(0.15))
+                        .fill(Pulse.vitals.opacity(0.15))
                         .frame(width: 40, height: 40)
                     Image(systemName: "pills.fill")
-                        .foregroundColor(Pulse.critical)
+                        .foregroundColor(Pulse.vitals)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Medications")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
                     if medications.isEmpty {
                         Text("Track treatment schedule & adherence")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     } else if dueCount > 0 {
                         Text("\(dueCount) due today")
-                            .font(.caption2)
-                            .foregroundColor(Pulse.critical)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.warning)
                     } else {
                         Text("\(medications.count) tracked — all caught up")
-                            .font(.caption2)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
                 Spacer()
                 if dueCount > 0 {
                     Text("\(dueCount)")
-                        .font(.caption.weight(.bold))
-                        .foregroundColor(.white)
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.onFill)
                         .frame(width: 20, height: 20)
-                        .background(Pulse.critical)
+                        .background(Pulse.warning)
                         .clipShape(Circle())
                 }
                 Image(systemName: "chevron.right")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .payaCard(padding: 14)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
         .onAppear { medications = MedicationStore.active(context: modelContext) }
         .sheet(isPresented: $showFullView, onDismiss: {
@@ -98,14 +100,14 @@ struct MedicationsView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Nearest pharmacy")
                                         .foregroundColor(.primary)
-                                    Text(pharmacy.name + String(format: " — %.1f km away", pharmacy.distanceMeters / 1000))
-                                        .font(.caption2)
-                                        .foregroundColor(.secondary)
+                                    Text(pharmacy.name + Tr.f(" — %.1f km away", pharmacy.distanceMeters / 1000))
+                                        .font(.pulse(.caption))
+                                        .foregroundColor(Pulse.textSecondary)
                                 }
                                 Spacer()
                                 Image(systemName: "arrow.up.right")
-                                    .font(.caption2)
-                                    .foregroundColor(.secondary)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.textSecondary)
                             }
                         }
                     }
@@ -117,10 +119,10 @@ struct MedicationsView: View {
                                 .font(.pulse(size: 32))
                                 .foregroundColor(.secondary.opacity(0.4))
                             Text("No medications tracked yet")
-                                .font(.subheadline)
+                                .font(.pulse(.bodySm))
                                 .foregroundColor(Pulse.textTertiary)
                             Text("Add a biologic, DMARD, or any other treatment on a schedule — Paya will remind you when it's due and let you check whether it correlates with your flares.")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .multilineTextAlignment(.center)
                         }
@@ -145,8 +147,8 @@ struct MedicationsView: View {
             .navigationTitle("Medications")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -193,21 +195,21 @@ private struct MedicationRow: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(medication.name)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Text("\(medication.dose) · \(medication.frequency.displayName)")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                 if let nextDue, medication.frequency != .asNeeded {
-                    Text(takenToday ? "Taken today" : (isDue ? "Due now" : "Next due \(nextDue.formatted(.relative(presentation: .named)))"))
-                        .font(.caption2)
-                        .foregroundColor(takenToday ? Pulse.positive : (isDue ? Pulse.critical : .secondary))
+                    Text(takenToday ? Tr.t("Taken today") : (isDue ? Tr.t("Due now") : Tr.f("Next due %@", nextDue.formatted(.relative(presentation: .named)))))
+                        .font(.pulse(.caption))
+                        .foregroundColor(takenToday ? Pulse.positive : (isDue ? Pulse.warning : .secondary))
                 }
             }
             Spacer()
             Button {
                 MedicationStore.logDose(medication, context: modelContext)
                 refreshTrigger += 1
-                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                Haptics.success()
             } label: {
                 Image(systemName: takenToday ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
@@ -215,7 +217,7 @@ private struct MedicationRow: View {
                     .frame(width: 44, height: 44)
             }
             .disabled(takenToday)
-            .accessibilityLabel(takenToday ? "Already taken today" : "Mark \(medication.name) as taken")
+            .accessibilityLabel(takenToday ? Tr.t("Already taken today") : Tr.f("Mark %@ as taken", medication.name))
         }
         .padding(.vertical, 4)
         .id(refreshTrigger)

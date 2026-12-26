@@ -14,6 +14,7 @@ struct TrainingBlockCard: View {
     var onRebuilt: () -> Void
 
     @Environment(\.modelContext) private var modelContext
+    @Environment(AppState.self) private var appState
     @State private var status: PeriodizationEngine.BlockStatus? = nil
     @State private var isRebuilding = false
 
@@ -28,7 +29,7 @@ struct TrainingBlockCard: View {
                             .font(.subheadline.weight(.semibold))
                         Spacer()
                         Text("Week \(status.weeksInBlock)")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -45,7 +46,7 @@ struct TrainingBlockCard: View {
                     .frame(height: 6)
 
                     Text(status.rationale)
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
 
@@ -59,8 +60,8 @@ struct TrainingBlockCard: View {
                                     .padding(.vertical, 8)
                             } else {
                                 Text("Switch to a \(status.suggestedNextGoal.displayName) block")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundColor(.white)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.onFill)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 8)
                                     .background(Pulse.warning)
@@ -85,9 +86,11 @@ struct TrainingBlockCard: View {
         profile.goalRaw = newGoal.rawValue
         TrainingCoachEngine.rebuildProgram(profile: profile, context: modelContext, priorityMuscle: profile.priorityMuscle)
         try? modelContext.save()
+        // Decision Y1 (Dec 24, my suggested A): the goal is one value; the roadmap and Profil read the same one.
+        if profile.id == ActiveProfile.id { appState.syncFromPersonProfile(profile) }
         isRebuilding = false
         reload()
         onRebuilt()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
     }
 }

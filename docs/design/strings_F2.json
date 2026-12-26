@@ -1,0 +1,142 @@
+[
+ {
+  "new": "Take it easier",
+  "az": "Özünüzə yüngül yanaşın"
+ },
+ {
+  "new": "Flare forecast",
+  "az": "Alovlanma proqnozu"
+ },
+ {
+  "new": "Flare risk",
+  "az": "Alovlanma riski"
+ },
+ {
+  "new": "Stress load",
+  "az": "Stress yükü"
+ },
+ {
+  "new": "Digestion",
+  "az": "Həzm"
+ },
+ {
+  "new": "Above your usual · %@",
+  "az": "Adi səviyyənizdən yuxarı · %@"
+ },
+ {
+  "new": "Below your usual · %@",
+  "az": "Adi səviyyənizdən aşağı · %@"
+ },
+ {
+  "new": "+1 more signal · tap to expand",
+  "az": "+1 siqnal də var · açmaq üçün toxunun"
+ },
+ {
+  "new": "+%lld more signals · tap to expand",
+  "az": "+%lld siqnal də var · açmaq üçün toxunun"
+ },
+ {
+  "new": "from %lld signals",
+  "az": "%lld siqnaldan"
+ },
+ {
+  "new": "%@ flare risk today — %@.",
+  "az": "Bu gün alovlanma riski: %@ — %@."
+ },
+ {
+  "new": "Less sleep",
+  "az": "Daha az yuxu"
+ },
+ {
+  "new": "More sleep",
+  "az": "Daha çox yuxu"
+ },
+ {
+  "new": "Your comfortable training range",
+  "az": "Sizə rahat olan məşq aralığı"
+ },
+ {
+  "new": "Your comfortable range looks like %@.",
+  "az": "Sizə rahat olan aralıq təxminən %@ kimi görünür."
+ },
+ {
+  "new": "4 reminders/day, %lld:00–%lld:00, alternating lubricating drops and the 20-20-20 rule.",
+  "az": "Gündə 4 xatırlatma, %lld:00–%lld:00, nəmləndirici damcı və 20-20-20 qaydası növbə ilə."
+ },
+ {
+  "new": "One reminder at %@ — bright light soon after waking anchors your circadian rhythm (Czeisler et al.).",
+  "az": "Saat %@ üçün bir xatırlatma — oyandıqdan sonra parlaq işıq sirkadiyan ritminizi sabitləyir (Czeisler və b.)."
+ },
+ {
+  "new": "A nudge at %lld:00 if you're under 40%% of your %@L target.",
+  "az": "Hədəfinizin 40%%-dən azını içmisinizsə, saat %lld:00-da xatırlatma — hədəf %@ L."
+ },
+ {
+  "new": "of %lldm goal",
+  "az": "%lld dəq hədəfdən"
+ },
+ {
+  "new": "No outdoor time logged this week yet.",
+  "az": "Bu həftə açıq havada vaxt qeyd edilməyib."
+ },
+ {
+  "new": "Averaging %lldm/day — hitting your target %lld/7 days.",
+  "az": "Gündə orta %lld dəq — hədəfə 7 gündən %lld-də çatmısınız."
+ },
+ {
+  "new": "Averaging %lldm/day — %lldm short of your daily goal.",
+  "az": "Gündə orta %lld dəq — gündəlik hədəfdən %lld dəq azdır."
+ },
+ {
+  "new": "Bristol %lld",
+  "az": "Bristol %lld"
+ },
+ {
+  "new": "Poop",
+  "az": "Nəcis"
+ },
+ {
+  "new": "Pee",
+  "az": "Sidik"
+ },
+ {
+  "new": "Flare-risk and forecast figures are statistical estimates from your own tracked data. They are not a diagnosis or a prediction of illness. Talk to your doctor about symptoms or treatment changes.",
+  "az": "Alovlanma riski və proqnoz rəqəmləri sizin öz qeydlərinizə əsaslanan statistik təxminlərdir. Bu, diaqnoz və ya xəstəlik proqnozu deyil. Simptom və ya müalicə dəyişiklikləri barədə həkiminizlə danışın."
+ },
+ {
+  "new": "Answers are generated from your logged data and general knowledge. They are not medical advice and can be wrong. Check anything health-related with a qualified professional.",
+  "az": "Cavablar qeydlərinizə və ümumi biliyə əsaslanır. Tibbi məsləhət deyil və səhv ola bilər. Sağlamlıqla bağlı hər şeyi mütəxəssislə yoxlayın."
+ },
+ {
+  "new": "General information only — not a recommendation to start, stop or change any supplement or medicine. Check with your doctor or pharmacist, especially if you take prescription medication.",
+  "az": "Yalnız ümumi məlumatdır — əlavə və ya dərmanı başlamaq, dayandırmaq və ya dəyişmək tövsiyəsi deyil. Xüsusilə resept dərmanı qəbul edirsinizsə, həkim və ya əczaçı ilə məsləhətləşin."
+ },
+ {
+  "new": "Paya only helps you remember and log doses you have been prescribed. It does not give dosing advice. Never change or stop medication without your prescriber.",
+  "az": "Paya yalnız sizə təyin olunmuş dozaları xatırlamağa və qeyd etməyə kömək edir. Doza məsləhəti vermir. Həkimsiz dərmanı dəyişməyin və ya dayandırmayın."
+ },
+ {
+  "new": "Eye Care",
+  "az": "Göz qulluğu"
+ },
+ {
+  "new": "Morning Light",
+  "az": "Səhər işığı"
+ },
+ {
+  "new": "Hydration",
+  "az": "Maye qəbulu"
+ },
+ {
+  "new": "Symptoms, thoughts, observations",
+  "az": "Simptomlar, fikirlər, müşahidələr"
+ },
+ {
+  "new": "Wear your watch or log a check-in to get a score.",
+  "az": "Bal almaq üçün saatı taxın və ya hal-əhvalınızı qeyd edin."
+ },
+ {
+  "new": "No data yet",
+  "az": "Hələ məlumat yoxdur"
+ }
+]

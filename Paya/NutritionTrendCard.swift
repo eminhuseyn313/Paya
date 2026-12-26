@@ -30,21 +30,21 @@ struct NutritionTrendCard: View {
             HStack {
                 Image(systemName: "chart.line.uptrend.xyaxis")
                     .foregroundColor(Pulse.hydration)
-                Text("Nutrition Trend")
-                    .font(.subheadline.weight(.semibold))
+                Text(Tr.t("Nutrition Trend"))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
-                Picker("Metric", selection: $metric) {
+                Picker(Tr.t("Metric"), selection: $metric) {
                     ForEach(Metric.allCases, id: \.self) { m in
-                        Text(m.rawValue).tag(m)
+                        Text(Tr.t(m.rawValue)).tag(m)
                     }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 150)
+                .frame(width: 190)
             }
 
             if dataPoints.isEmpty {
-                Text("Log meals to see your trend here.")
-                    .font(.caption)
+                Text(Tr.t("Log meals to see your trend here."))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.vertical, 8)
             } else {
@@ -63,18 +63,21 @@ struct NutritionTrendCard: View {
                                 : Pulse.nutrition.gradient
                         )
                         .cornerRadius(4)
-
-                        RuleMark(y: .value("Target", target))
-                            .foregroundStyle(Pulse.critical.opacity(0.5))
+                    }
+                    // One neutral target line, only when it fits the data scale.
+                    if let t = targetValue, t <= yUpper {
+                        RuleMark(y: .value("Target", t))
+                            .foregroundStyle(Pulse.textTertiary)
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
                     }
                 }
+                .chartYScale(domain: 0...yUpper)
                 .chartYAxis {
                     AxisMarks(position: .leading) { value in
                         AxisValueLabel {
                             if let v = value.as(Double.self) {
                                 Text(metric == .calories ? "\(Int(v))" : "\(Int(v))g")
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                             }
                         }
                         AxisGridLine()
@@ -85,7 +88,7 @@ struct NutritionTrendCard: View {
                         AxisValueLabel {
                             if let label = value.as(String.self) {
                                 Text(label)
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                             }
                         }
                     }
@@ -93,16 +96,15 @@ struct NutritionTrendCard: View {
                 .frame(height: 140)
 
                 HStack(spacing: 12) {
-                    legendDot(color: Pulse.positive, label: "On target")
-                    legendDot(color: Pulse.nutrition, label: "Below target")
-                    legendDot(color: Pulse.critical, label: "Target line", isDashed: true)
+                    legendDot(color: Pulse.positive, label: Tr.t("On target"))
+                    legendDot(color: Pulse.nutrition, label: Tr.t("Below target"))
                 }
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
 
                 if let avg = averageValue {
-                    Text("\(loggedDayCount < 7 ? "Early estimate · " : "")\(loggedDayCount)-day avg: \(metric == .calories ? "\(Int(avg)) kcal" : "\(Int(avg))g protein")")
-                        .font(.caption2.weight(.semibold))
+                    Text(averageLine(avg))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -114,6 +116,28 @@ struct NutritionTrendCard: View {
     /// Days that actually have intake — the average is over these, not a fixed 7.
     private var loggedDayCount: Int {
         dataPoints.filter { ($0.calories > 0 && metric == .calories) || ($0.protein > 0 && metric == .protein) }.count
+    }
+
+    private func averageLine(_ avg: Double) -> String {
+        let core = metric == .calories
+            ? Tr.f("%lld-day avg: %lld kcal", loggedDayCount, Int(avg))
+            : Tr.f("%lld-day avg: %lld g protein", loggedDayCount, Int(avg))
+        return loggedDayCount < 7 ? Tr.f("Early estimate · %@", core) : core
+    }
+
+    private var targetValue: Double? {
+        guard let t = dataPoints.last else { return nil }
+        let v = metric == .calories ? t.calorieTarget : t.proteinTarget
+        return v > 0 ? v : nil
+    }
+
+    /// Y axis fits the data (with headroom), not a far-away target.
+    private var yUpper: Double {
+        let maxVal = dataPoints.map { metric == .calories ? $0.calories : $0.protein }.max() ?? 0
+        let floorVal: Double = metric == .calories ? 500 : 50
+        var upper = max(maxVal, floorVal) * 1.2
+        if let t = targetValue, t <= max(maxVal, floorVal) * 2.2 { upper = max(upper, t * 1.1) }
+        return upper
     }
 
     private var averageValue: Double? {
@@ -144,8 +168,6 @@ struct NutritionTrendCard: View {
         let pid = ActiveProfile.id
         let profile = appState.profile
         var points: [DayPoint] = []
-        let dayFormatter = DateFormatter()
-        dayFormatter.dateFormat = "EEE"
 
         for dayOffset in (0..<7).reversed() {
             guard let date = calendar.date(byAdding: .day, value: -dayOffset, to: Date()) else { continue }
@@ -163,7 +185,7 @@ struct NutritionTrendCard: View {
                 protein: log?.totalProtein ?? 0,
                 calorieTarget: log?.calorieTarget ?? profile.trainingDayCalories,
                 proteinTarget: log?.proteinTarget ?? profile.proteinTargetG,
-                dayLabel: dayFormatter.string(from: date)
+                dayLabel: payaWeekdayShort(date)
             ))
         }
         dataPoints = points

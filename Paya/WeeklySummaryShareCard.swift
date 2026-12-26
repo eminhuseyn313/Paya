@@ -35,11 +35,11 @@ struct WeeklySummaryShareCard: View {
                         Image(systemName: "person.2.fill")
                             .foregroundColor(Pulse.ai)
                         Text("Share your week")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text("Accountability")
-                            .font(.pulse(size: 9, weight: .bold))
-                            .foregroundColor(Pulse.ai)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.aiText)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
                             .background(Pulse.ai.opacity(0.1))
@@ -51,11 +51,11 @@ struct WeeklySummaryShareCard: View {
                         miniStat(value: "\(sessionsThisWeek)", label: "Sessions", icon: "dumbbell.fill", color: Pulse.hydration)
                         miniStat(value: "\(prCount)", label: "PRs", icon: "trophy.fill", color: Pulse.warning)
                         miniStat(value: "\(proteinHitDays)/7", label: "Protein days", icon: "fork.knife", color: Pulse.positive)
-                        miniStat(value: "\(currentStreak)w", label: "Streak", icon: "flame.fill", color: Pulse.critical)
+                        miniStat(value: "\(currentStreak)w", label: "Streak", icon: "flame.fill", color: Pulse.energy)
                     }
 
                     Text("Send your training buddy a summary card to keep each other accountable. 40% better adherence with a training partner.")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
 
                     Button {
@@ -64,11 +64,11 @@ struct WeeklySummaryShareCard: View {
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "square.and.arrow.up")
-                                .font(.pulse(size: 11, weight: .bold))
+                                .font(.pulse(.caption))
                             Text("Share weekly summary")
-                                .font(.pulse(size: 11, weight: .bold))
+                                .font(.pulse(.caption))
                         }
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.onFill)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
                         .background(Pulse.ai)
@@ -89,12 +89,12 @@ struct WeeklySummaryShareCard: View {
     private func miniStat(value: String, label: String, icon: String, color: Color) -> some View {
         VStack(spacing: 4) {
             Image(systemName: icon)
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
                 .foregroundColor(color)
             Text(value)
-                .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                .font(.pulse(size: 15, weight: .bold, design: .rounded))
             Text(label)
-                .font(.pulse(size: 7, weight: .semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -113,7 +113,7 @@ struct WeeklySummaryShareCard: View {
             }
         )
         let sessions = (try? modelContext.fetch(sessionDesc)) ?? []
-        sessionsThisWeek = sessions.count
+        sessionsThisWeek = Set(sessions.filter { GymWeek.isGym($0) }.map { calendar.startOfDay(for: $0.date) }).count
 
         guard sessionsThisWeek > 0 else { return }
         hasData = true
@@ -121,7 +121,7 @@ struct WeeklySummaryShareCard: View {
         // Volume
         totalVolumeKg = sessions.reduce(0.0) { total, session in
             total + session.exercises.reduce(0.0) { t, ex in
-                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
         }
 
@@ -179,8 +179,8 @@ struct WeeklySummaryShareCard: View {
     @MainActor
     private func renderWeeklyCard() -> UIImage {
         let useLbs = appState.profile.prefersLbs
-        let volume = useLbs ? totalVolumeKg * 2.20462 : totalVolumeKg
-        let unit = useLbs ? "lbs" : "kg"
+        let volume = useLbs ? totalVolumeKg * WeightUnit.lbPerKg : totalVolumeKg
+        let unit = WeightUnit.label(useLbs)
         let name = appState.profile.name
 
         let view = VStack(spacing: 0) {
@@ -188,12 +188,12 @@ struct WeeklySummaryShareCard: View {
             VStack(spacing: 6) {
                 HStack {
                     Text("Paya")
-                        .font(.pulse(size: 14, weight: .black))
-                        .foregroundColor(.white.opacity(0.6))
+                        .font(.pulse(size: 15, weight: .black))
+                        .foregroundColor(.white.opacity(0.7))
                     Spacer()
                     Text("Weekly Report")
-                        .font(.pulse(size: 11, weight: .bold))
-                        .foregroundColor(.white.opacity(0.6))
+                        .font(.pulse(.caption))
+                        .foregroundColor(.white.opacity(0.7))
                 }
                 HStack(alignment: .firstTextBaseline) {
                     Text(name)
@@ -203,9 +203,9 @@ struct WeeklySummaryShareCard: View {
                     if currentStreak > 0 {
                         HStack(spacing: 3) {
                             Image(systemName: "flame.fill")
-                                .font(.pulse(size: 12))
+                                .font(.pulse(.caption))
                             Text("\(currentStreak)w streak")
-                                .font(.pulse(size: 12, weight: .bold))
+                                .font(.pulse(.caption))
                         }
                         .foregroundColor(Pulse.nutrition)
                     }
@@ -252,10 +252,10 @@ struct WeeklySummaryShareCard: View {
                         color: Pulse.recovery
                     )
                     shareStatBox(
-                        value: currentStreak > 0 ? "\(currentStreak) weeks" : "—",
+                        value: currentStreak > 0 ? Tr.f("%lld weeks", currentStreak) : "—",
                         label: "Training streak",
                         icon: "flame.fill",
-                        color: Pulse.critical
+                        color: Pulse.energy
                     )
                 }
             }
@@ -265,11 +265,11 @@ struct WeeklySummaryShareCard: View {
             // Footer
             HStack {
                 Text("Tracked with Paya — 100% on-device")
-                    .font(.pulse(size: 9, weight: .semibold))
-                    .foregroundColor(.white.opacity(0.5))
+                    .font(.pulse(.caption))
+                    .foregroundColor(.white.opacity(0.65))
                 Spacer()
                 Image(systemName: "lock.shield.fill")
-                    .font(.pulse(size: 9))
+                    .font(.pulse(.caption))
                     .foregroundColor(.white.opacity(0.3))
             }
             .padding(.horizontal, 20)
@@ -287,14 +287,14 @@ struct WeeklySummaryShareCard: View {
     private func shareStatBox(value: String, label: String, icon: String, color: Color) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon)
-                .font(.pulse(size: 14))
+                .font(.pulse(.bodySm))
                 .foregroundColor(color)
                 .frame(width: 20)
             VStack(alignment: .leading, spacing: 1) {
                 Text(value)
                     .font(.pulse(size: 16, weight: .bold, design: .rounded))
                 Text(label)
-                    .font(.pulse(size: 9, weight: .semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             Spacer()

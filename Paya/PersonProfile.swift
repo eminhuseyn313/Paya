@@ -13,6 +13,8 @@ class PersonProfile {
     /// Birth year — new column added for dynamic age computation.
     /// When nil (legacy profiles), falls back to `age` as a static value.
     var birthYear: Int? = nil
+    /// Optional full birth date (backlog S12, Dec 24). Only for the star sign share card; age still uses birthYear.
+    var birthDate: Date? = nil
     var age: Int = 30
     var sexRaw: String = "male"
     var heightCm: Double = 178

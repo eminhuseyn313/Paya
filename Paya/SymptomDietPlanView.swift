@@ -33,21 +33,23 @@ struct SymptomDietCard: View {
                         .foregroundColor(Pulse.recovery)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Diet Plan")
-                        .font(.subheadline.weight(.semibold))
+                    Text(Tr.t("Diet Plan"))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
-                    Text("Meals, macros & anti-inflammatory foods for your goals")
-                        .font(.caption2)
-                        .foregroundColor(Pulse.textTertiary)
+                    Text(Tr.t("Meals, macros & anti-inflammatory foods for your goals"))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .lineLimit(2)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .payaCard(padding: 14)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
     }
 }
@@ -106,8 +108,8 @@ struct SymptomDietPlanView: View {
 
                     // Disclaimer
                     Text("Nutrition guidance based on USDA data & Mediterranean diet research (Sköldstam 2003, Petersson 2018). Not medical advice.")
-                        .font(.pulse(size: 10))
-                        .foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 30)
 
@@ -119,8 +121,8 @@ struct SymptomDietPlanView: View {
             .navigationTitle("Diet Plan")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
         }
@@ -132,8 +134,8 @@ struct SymptomDietPlanView: View {
         VStack(spacing: 14) {
             // Diet badge
             HStack(spacing: 6) {
-                Text(profile.dietPreference.displayName)
-                    .font(.pulse(size: 11, weight: .bold))
+                Text(Tr.t(profile.dietPreference.displayName))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.recovery)
                     .textCase(.uppercase)
                     .tracking(0.8)
@@ -141,8 +143,8 @@ struct SymptomDietPlanView: View {
                 Text("·")
                     .foregroundColor(Pulse.textTertiary)
 
-                Text(profile.goal.displayName)
-                    .font(.pulse(size: 11, weight: .bold))
+                Text(Tr.t(profile.goal.displayName))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Color(hex: profile.goal.colorHex))
                     .textCase(.uppercase)
                     .tracking(0.8)
@@ -153,8 +155,8 @@ struct SymptomDietPlanView: View {
                 Text("\(Int(selectedDayType == .training ? profile.trainingDayCalories : profile.restDayCalories))")
                     .font(.pulse(size: 44, weight: .bold, design: .rounded))
                     .foregroundColor(Pulse.textPrimary)
-                Text("kcal target")
-                    .font(.pulse(size: 12, weight: .medium))
+                Text(Tr.t("kcal target"))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -180,6 +182,7 @@ struct SymptomDietPlanView: View {
                 )
             }
         }
+        .frame(maxWidth: .infinity)
         .padding(.vertical, 20)
         .padding(.horizontal, 16)
         .background(
@@ -205,14 +208,14 @@ struct SymptomDietPlanView: View {
                     .frame(width: 50, height: 50)
                     .rotationEffect(.degrees(-90))
                 Image(systemName: icon)
-                    .font(.pulse(size: 14))
+                    .font(.pulse(.bodySm))
                     .foregroundColor(color)
             }
             Text("\(grams)g")
-                .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                .font(.pulse(size: 15, weight: .bold))
                 .foregroundColor(Pulse.textPrimary)
-            Text(label)
-                .font(.pulse(size: 10, weight: .medium))
+            Text(Tr.t(label))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }
@@ -255,9 +258,9 @@ struct SymptomDietPlanView: View {
                 } label: {
                     VStack(spacing: 3) {
                         Image(systemName: type == .training ? "dumbbell.fill" : "bed.double.fill")
-                            .font(.pulse(size: 12))
-                        Text(type.rawValue)
-                            .font(.pulse(size: 11, weight: .semibold))
+                            .font(.pulse(.caption))
+                        Text(Tr.t(type.rawValue))
+                            .font(.pulse(.caption))
                     }
                     .foregroundColor(selectedDayType == type ? .white : Pulse.textTertiary)
                     .frame(maxWidth: .infinity)
@@ -296,24 +299,22 @@ struct SymptomDietPlanView: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(meal.name)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
-                        Text("\(meal.mealType.timeHint) · \(meal.totalCalories) kcal")
-                            .font(.pulse(size: 11))
+                        Text(Tr.f("%@ · %lld kcal", Tr.t(meal.mealType.timeHint), meal.totalCalories))
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
+                        // Readable words instead of cryptic P / C / F pills.
+                        Text(Tr.f("Protein %lld g · Carbs %lld g · Fat %lld g", Int(meal.totalProtein), Int(meal.totalCarbs), Int(meal.totalFat)))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    Spacer()
-
-                    // Compact macro chips
-                    HStack(spacing: 6) {
-                        macroChip(value: Int(meal.totalProtein), label: "P", color: Pulse.energy)
-                        macroChip(value: Int(meal.totalCarbs), label: "C", color: Pulse.hydration)
-                        macroChip(value: Int(meal.totalFat), label: "F", color: Pulse.nutrition)
-                    }
+                    Spacer(minLength: 4)
 
                     Image(systemName: "chevron.down")
-                        .font(.pulse(size: 10, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .rotationEffect(.degrees(isExpanded ? 180 : 0))
                 }
@@ -323,7 +324,7 @@ struct SymptomDietPlanView: View {
             // Expanded food list
             if isExpanded {
                 Divider()
-                    .background(Color.white.opacity(0.06))
+                    .background(Pulse.ink.opacity(0.06))
                     .padding(.vertical, 8)
 
                 VStack(spacing: 8) {
@@ -340,7 +341,7 @@ struct SymptomDietPlanView: View {
 
     private func macroChip(value: Int, label: String, color: Color) -> some View {
         Text("\(value)\(label)")
-            .font(.pulse(size: 9, weight: .bold, design: .rounded))
+            .font(.pulse(size: 13, weight: .bold))
             .foregroundColor(color)
             .padding(.horizontal, 6)
             .padding(.vertical, 3)
@@ -355,21 +356,21 @@ struct SymptomDietPlanView: View {
                 .frame(width: 30)
 
             VStack(alignment: .leading, spacing: 1) {
-                Text(food.name)
-                    .font(.pulse(size: 13, weight: .medium))
+                Text(Tr.t(food.name))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textPrimary)
                 HStack(spacing: 4) {
-                    Text(servings == 1 ? food.servingSize : "\(String(format: "%.0f", servings))× \(food.servingSize)")
-                        .font(.pulse(size: 10))
+                    Text(servings == 1 ? Tr.t(food.servingSize) : "\(String(format: "%.0f", servings))× \(Tr.t(food.servingSize))")
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     if food.tags.contains(.antiInflammatory) {
                         Image(systemName: "leaf.fill")
-                            .font(.pulse(size: 8))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.recovery.opacity(0.6))
                     }
                     if food.tags.contains(.omega3Rich) {
                         Image(systemName: "drop.fill")
-                            .font(.pulse(size: 8))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.hydration.opacity(0.6))
                     }
                 }
@@ -379,10 +380,10 @@ struct SymptomDietPlanView: View {
 
             HStack(spacing: 1) {
                 Text("\(Int(Double(food.calories) * servings))")
-                    .font(.pulse(size: 12, weight: .semibold, design: .rounded))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
-                Text(" kcal")
-                    .font(.pulse(size: 9))
+                Text(Tr.t(" kcal"))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
         }
@@ -396,22 +397,22 @@ struct SymptomDietPlanView: View {
             HStack(spacing: 8) {
                 Image(systemName: "leaf.fill")
                     .foregroundColor(Pulse.recovery)
-                Text("Anti-Inflammatory Foods")
-                    .font(.subheadline.weight(.bold))
+                Text(Tr.t("Anti-Inflammatory Foods"))
+                    .font(.pulse(size: 15, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
             }
 
             Text("Prioritize these to reduce systemic inflammation — Mediterranean diet evidence (Sköldstam 2003, Calder 2017)")
-                .font(.pulse(size: 11))
-                .foregroundColor(Pulse.textTertiary)
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textSecondary)
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
                 ForEach(FoodDatabase.antiInflammatoryFoods.prefix(6)) { food in
                     HStack(spacing: 6) {
                         Text(food.emoji)
                             .font(.pulse(size: 16))
-                        Text(food.name)
-                            .font(.pulse(size: 11, weight: .medium))
+                        Text(Tr.t(food.name))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                             .lineLimit(1)
                         Spacer()
@@ -436,8 +437,8 @@ struct SymptomDietPlanView: View {
             HStack(spacing: 8) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundColor(Pulse.warning)
-                Text("Limit These")
-                    .font(.subheadline.weight(.bold))
+                Text(Tr.t("Limit These"))
+                    .font(.pulse(size: 15, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
             }
 
@@ -446,13 +447,15 @@ struct SymptomDietPlanView: View {
                     HStack(spacing: 10) {
                         Text(food.emoji)
                             .font(.pulse(size: 18))
-                        Text(food.name)
-                            .font(.pulse(size: 13, weight: .medium))
+                        Text(Tr.t(food.name))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
-                        Spacer()
+                        Spacer(minLength: 8)
                         Text(limitReason(for: food))
-                            .font(.pulse(size: 10))
-                            .foregroundColor(Pulse.critical.opacity(0.7))
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textTertiary)
+                            .multilineTextAlignment(.trailing)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -462,9 +465,9 @@ struct SymptomDietPlanView: View {
     }
 
     private func limitReason(for food: FoodItem) -> String {
-        if food.tags.contains(.highSodium) { return "Increases inflammation" }
-        if food.tags.contains(.processedSugar) { return "Spikes blood sugar" }
-        return "Promotes inflammation"
+        if food.tags.contains(.highSodium) { return Tr.t("Can worsen inflammation") }
+        if food.tags.contains(.processedSugar) { return Tr.t("Raises blood sugar fast") }
+        return Tr.t("Can worsen inflammation")
     }
 
     // MARK: - Coach Notes (AI Enhancement)
@@ -475,7 +478,7 @@ struct SymptomDietPlanView: View {
                 // AI plan exists — show as collapsible coach notes
                 DisclosureGroup(isExpanded: $showCoachNotes) {
                     Text(plan)
-                        .font(.pulse(size: 12))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 8)
@@ -484,13 +487,13 @@ struct SymptomDietPlanView: View {
                         Image(systemName: "sparkles")
                             .foregroundColor(Pulse.ai)
                         Text("AI Coach Notes")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
 
                         if let date = profile.symptomDietPlanGeneratedAt {
                             Spacer()
                             Text(date.formatted(date: .abbreviated, time: .omitted))
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -507,7 +510,7 @@ struct SymptomDietPlanView: View {
                 HStack(spacing: 8) {
                     if isGenerating {
                         ProgressView()
-                            .tint(.white)
+                            .tint(Pulse.ink)
                             .scaleEffect(0.7)
                     } else {
                         Image(systemName: "sparkles")
@@ -515,9 +518,9 @@ struct SymptomDietPlanView: View {
                     Text(profile.cachedSymptomDietPlan == nil
                          ? "Get personalized AI coaching"
                          : "Refresh AI coaching")
-                        .font(.pulse(size: 13, weight: .semibold))
+                        .font(.pulse(.caption))
                 }
-                .foregroundColor(Pulse.ai)
+                .foregroundColor(Pulse.aiText)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .background(
@@ -534,8 +537,8 @@ struct SymptomDietPlanView: View {
 
             if let errorText {
                 Text(errorText)
-                    .font(.caption2)
-                    .foregroundColor(Pulse.critical)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.criticalText)
                     .padding(.horizontal, 20)
             }
         }

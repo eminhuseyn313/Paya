@@ -29,7 +29,7 @@ struct GoalPickerView: View {
                             withAnimation(.spring(response: 0.25)) {
                                 selected = goal
                             }
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            Haptics.light()
                         } label: {
                             HStack(spacing: 14) {
                                 ZStack {
@@ -42,11 +42,11 @@ struct GoalPickerView: View {
                                 }
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(goal.displayName)
-                                        .font(.subheadline.weight(.bold))
+                                        .font(.pulse(size: 15, weight: .bold))
                                         .foregroundColor(.primary)
                                     Text(goal.summary)
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
+                                        .font(.pulse(.caption))
+                                        .foregroundColor(Pulse.textSecondary)
                                         .fixedSize(horizontal: false, vertical: true)
                                         .multilineTextAlignment(.leading)
                                 }
@@ -69,8 +69,8 @@ struct GoalPickerView: View {
                     // Live preview of derived targets
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Your targets on this goal")
-                            .font(.caption.weight(.bold))
-                            .foregroundColor(.secondary)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(Pulse.textSecondary)
 
                         HStack(spacing: 8) {
                             TargetPill(
@@ -80,12 +80,12 @@ struct GoalPickerView: View {
                             )
                             TargetPill(
                                 label: "TRAIN DAY",
-                                value: "\(Int(previewTargets.trainingDayCalories)) kcal",
+                                value: "\(Int(previewTargets.trainingDayCalories)) \(Tr.t("kcal"))",
                                 colorHex: "059669"
                             )
                             TargetPill(
                                 label: "REST DAY",
-                                value: "\(Int(previewTargets.restDayCalories)) kcal",
+                                value: "\(Int(previewTargets.restDayCalories)) \(Tr.t("kcal"))",
                                 colorHex: "D97706"
                             )
                         }
@@ -102,8 +102,8 @@ struct GoalPickerView: View {
                         }
 
                         Text("Effort measured by: \(selected.effortLevers)")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                     .payaCard(padding: 14)
 
@@ -111,8 +111,8 @@ struct GoalPickerView: View {
                         apply()
                     } label: {
                         Text("Set goal: \(selected.displayName)")
-                            .font(.headline.weight(.bold))
-                            .foregroundColor(.white)
+                            .font(.pulse(size: 17, weight: .bold))
+                            .foregroundColor(Pulse.onFill)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 15)
                             .background(selected.color)
@@ -128,7 +128,6 @@ struct GoalPickerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .scrollContentBackground(.hidden)
             .background(Pulse.canvasFallback)
-            .preferredColorScheme(.dark)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") { dismiss() }
@@ -170,7 +169,7 @@ struct GoalPickerView: View {
         if goalChanged {
             UserSupplementStore.syncForGoal(selected, context: modelContext)
         }
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         dismiss()
     }
 }
@@ -183,14 +182,14 @@ struct TargetPill: View {
     var body: some View {
         VStack(spacing: 3) {
             Text(value)
-                .font(.caption.weight(.bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Color(hex: colorHex))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)
-                .font(.pulse(size: 8, weight: .bold))
-                .foregroundColor(.secondary)
+                .font(.pulse(size: 13, weight: .bold))
+                .foregroundColor(Pulse.textSecondary)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)

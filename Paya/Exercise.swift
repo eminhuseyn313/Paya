@@ -32,9 +32,23 @@ struct Exercise: Identifiable, Codable, Hashable {
     static let imageBaseURL = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/"
 
     var imageURLs: [URL] {
-        (images ?? []).compactMap {
+        let own = (images ?? []).compactMap {
             URL(string: Exercise.imageBaseURL + $0)
         }
+        if !own.isEmpty { return own }
+        // Verified third-party photos (see ExerciseImageSources).
+        if let urls = ExerciseImageSources.source(for: name)?.imageURLs { return urls }
+        // Dec 25: same movement in free-exercise-db (ExerciseImageOverrides). Was only used by the
+        // workout screen, so the library showed nothing for these. Skipped when Paya has its own drawing.
+        if localIllustrationAssetName == nil, let id = ExerciseImageOverrides.libraryIDByName[name.lowercased()] {
+            return ["0.jpg", "1.jpg"].compactMap { URL(string: Exercise.imageBaseURL + id + "/" + $0) }
+        }
+        return []
+    }
+
+    /// Credit info when this exercise's photo comes from a third-party source.
+    var photoCredit: ExerciseImageSource? {
+        (images ?? []).isEmpty ? ExerciseImageSources.source(for: name) : nil
     }
 
     var thumbnailURL: URL? {
@@ -46,21 +60,23 @@ struct Exercise: Identifiable, Codable, Hashable {
     /// dataset never had photos for. Named identically to the exercise's
     /// `id` (e.g. "Paya_Pec_Deck") so this needs no separate lookup table.
     var localIllustrationAssetName: String? {
-        guard id.hasPrefix("Paya_") else { return nil }
+        // Dec 25: only when the drawing really is in Assets (42 of 297). Before, every "Paya_" id
+        // returned a name, the image view drew nothing and a grey box covered the muscle icon.
+        guard id.hasPrefix("Paya_"), PayaIllustrationAssets.exists(id) else { return nil }
         return id
     }
 
     // MARK: - Display
 
     var equipmentLabel: String {
-        equipment?.capitalized ?? "Unknown"
+        LibraryText.value(equipment)
     }
 
     var levelLabel: String {
-        level.capitalized
+        LibraryText.value(level)
     }
 
     var primaryMusclesLabel: String {
-        primaryMuscles.map { $0.capitalized }.joined(separator: ", ")
+        primaryMuscles.map { LibraryText.value($0) }.joined(separator: ", ")
     }
 }

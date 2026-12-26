@@ -18,9 +18,9 @@ struct PersonalBestTimelineCard: View {
 
     private var useLbs: Bool { appState.profile.prefersLbs }
     private func convert(_ kg: Double) -> Double {
-        useLbs ? kg * 2.20462 : kg
+        useLbs ? kg * WeightUnit.lbPerKg : kg
     }
-    private var unit: String { useLbs ? "lbs" : "kg" }
+    private var unit: String { WeightUnit.label(useLbs) }
 
     var body: some View {
         Group {
@@ -30,10 +30,10 @@ struct PersonalBestTimelineCard: View {
                         Image(systemName: "trophy.fill")
                             .foregroundColor(Pulse.nutrition)
                         Text("PR timeline")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text("\(prs.count) records")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.nutrition)
                     }
 
@@ -59,12 +59,12 @@ struct PersonalBestTimelineCard: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack(spacing: 6) {
                                     Text(pr.exerciseName)
-                                        .font(.pulse(size: 12, weight: .bold))
+                                        .font(.pulse(size: 13, weight: .bold))
                                         .lineLimit(1)
                                     if pr.isRecent {
                                         Text("NEW")
-                                            .font(.pulse(size: 7, weight: .black))
-                                            .foregroundColor(.white)
+                                            .font(.pulse(size: 13, weight: .black))
+                                            .foregroundColor(Pulse.onFill)
                                             .padding(.horizontal, 4)
                                             .padding(.vertical, 1)
                                             .background(Pulse.nutrition)
@@ -74,17 +74,17 @@ struct PersonalBestTimelineCard: View {
 
                                 HStack(spacing: 8) {
                                     Text(String(format: "%.0f %@ × %d", convert(pr.weightKg), unit, pr.reps))
-                                        .font(.pulse(size: 11, weight: .semibold))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textPrimary)
 
                                     Text("e1RM \(String(format: "%.0f", convert(pr.e1rm)))")
-                                        .font(.pulse(size: 10, weight: .bold))
-                                        .foregroundColor(Pulse.hydration)
+                                        .font(.pulse(size: 13, weight: .bold))
+                                        .foregroundColor(Pulse.textSecondary)
 
                                     Spacer()
 
                                     Text(pr.dateLabel)
-                                        .font(.pulse(size: 9))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                             }
@@ -100,9 +100,9 @@ struct PersonalBestTimelineCard: View {
                         } label: {
                             HStack(spacing: 4) {
                                 Text(showAll ? "Show less" : "Show all \(prs.count) PRs")
-                                    .font(.pulse(size: 11, weight: .semibold))
+                                    .font(.pulse(.caption))
                                 Image(systemName: showAll ? "chevron.up" : "chevron.down")
-                                    .font(.pulse(size: 9, weight: .bold))
+                                    .font(.pulse(size: 13, weight: .bold))
                             }
                             .foregroundColor(Pulse.nutrition)
                         }
@@ -136,7 +136,7 @@ struct PersonalBestTimelineCard: View {
         for session in sessions {
             for log in session.exercises {
                 for set in log.sets where set.isCompleted && set.weightKg > 0 && set.reps > 0 {
-                    let e1rm = set.weightKg * (1 + Double(set.reps) / 30.0)
+                    let e1rm = set.e1RMKg
                     let key = log.exerciseName
 
                     if let currentBest = bestE1RM[key] {

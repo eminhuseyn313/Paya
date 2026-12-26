@@ -23,11 +23,7 @@ struct SessionComparisonBanner: View {
     }
 
     private func displayVol(_ kg: Double) -> String {
-        let val = useLbs ? kg * 2.20462 : kg
-        if abs(val) >= 1000 {
-            return String(format: "%.1f%@", val / 1000, useLbs ? "klbs" : "t")
-        }
-        return String(format: "%.0f %@", val, useLbs ? "lbs" : "kg")
+        VolumeText.text(kg: kg, useLbs: useLbs)
     }
 
     private var completedExerciseCount: Int {
@@ -62,7 +58,7 @@ struct SessionComparisonBanner: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text("vs last session")
-                            .font(.pulse(size: 10, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         HStack(spacing: 6) {
                             Text(volumeDelta >= 0 ? "+\(displayVol(abs(volumeDelta)))" : "-\(displayVol(abs(volumeDelta)))")
@@ -70,7 +66,7 @@ struct SessionComparisonBanner: View {
                                 .foregroundColor(volumeDelta >= 0 ? Pulse.positive : Pulse.nutrition)
                             if abs(volumePercent) >= 1 {
                                 Text(String(format: "%+.0f%%", volumePercent))
-                                    .font(.pulse(size: 10, weight: .bold))
+                                    .font(.pulse(.micro))
                                     .foregroundColor(Pulse.textTertiary)
                                     .padding(.horizontal, 5)
                                     .padding(.vertical, 2)
@@ -87,7 +83,7 @@ struct SessionComparisonBanner: View {
                             .font(.pulse(size: 14, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
                         Text("exercises")
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
@@ -97,7 +93,7 @@ struct SessionComparisonBanner: View {
                 .clipShape(RoundedRectangle(cornerRadius: 14))
                 .overlay(
                     RoundedRectangle(cornerRadius: 14)
-                        .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                        .stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5)
                 )
             }
         }

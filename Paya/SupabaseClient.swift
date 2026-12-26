@@ -139,7 +139,7 @@ final class SupabaseClient {
         let errorDescription: String?
         let msg: String?
 
-        var message: String { errorDescription ?? msg ?? error ?? "Unknown auth error" }
+        var message: String { errorDescription ?? msg ?? error ?? Tr.t("Unknown auth error") }
     }
 
     /// Sign up with email + password. When Supabase has email confirmation
@@ -168,7 +168,7 @@ final class SupabaseClient {
 
         if http.statusCode >= 400 {
             let authErr = try? decoder.decode(AuthError.self, from: data)
-            throw SyncError.auth(authErr?.message ?? "Sign up failed (\(http.statusCode))")
+            throw SyncError.auth(authErr?.message ?? Tr.f("Sign up failed (%lld)", http.statusCode))
         }
 
         // When email confirmation is enabled, Supabase returns a user
@@ -182,6 +182,7 @@ final class SupabaseClient {
         // Confirmation required — store the email so we can show it in
         // the "check your inbox" state.
         pendingConfirmationEmail = email
+        markPendingAuthFlow()
         return false  // confirmation email sent
     }
 
@@ -201,7 +202,7 @@ final class SupabaseClient {
 
         if http.statusCode >= 400 {
             let authErr = try? decoder.decode(AuthError.self, from: data)
-            throw SyncError.auth(authErr?.message ?? "Sign in failed (\(http.statusCode))")
+            throw SyncError.auth(authErr?.message ?? Tr.f("Sign in failed (%lld)", http.statusCode))
         }
 
         let auth = try decoder.decode(AuthResponse.self, from: data)
@@ -226,9 +227,10 @@ final class SupabaseClient {
 
         if http.statusCode >= 400 {
             let authErr = try? decoder.decode(AuthError.self, from: data)
-            throw SyncError.auth(authErr?.message ?? "Password reset failed (\(http.statusCode))")
+            throw SyncError.auth(authErr?.message ?? Tr.f("Password reset failed (%lld)", http.statusCode))
         }
         // Success — Supabase sends the email. No token in response.
+        markPendingAuthFlow()
     }
 
     /// Update the user's password (requires a valid access token — e.g.
@@ -250,7 +252,7 @@ final class SupabaseClient {
 
         if http.statusCode >= 400 {
             let authErr = try? decoder.decode(AuthError.self, from: data)
-            throw SyncError.auth(authErr?.message ?? "Password update failed (\(http.statusCode))")
+            throw SyncError.auth(authErr?.message ?? Tr.f("Password update failed (%lld)", http.statusCode))
         }
     }
 
@@ -277,12 +279,121 @@ final class SupabaseClient {
         let (_, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw SyncError.networkError }
         guard http.statusCode < 400 else {
-            throw SyncError.auth("Account deletion failed (\(http.statusCode)). Please try again or contact support.")
+            throw SyncError.auth(Tr.f("Account deletion failed (%lld). Please try again or contact support.", http.statusCode))
         }
         // Account is gone server-side. Keep the last-user marker so the NEXT
         // account to sign in on this device triggers the different-user wipe
         // instead of inheriting the deleted user's local health data.
         signOut()
+    }
+
+    /// Asks the `coach` Edge Function (AI session coach) for short suggestions.
+    /// Sends ONLY the aggregate summary from SessionAdvisor.aiSummary. Throws if the
+    /// function is not deployed or the user is not signed in.
+    /// One quick retry on a brand-new connection when the first try times out or the connection drops.
+    /// (A stuck connection on a flaky network often works on the second go.)
+    private func dataWithRetry(for request: URLRequest) async throws -> (Data, URLResponse) {
+        // Two different routes, so one stuck connection type cannot block the AI:
+        //  1) fresh plain-TCP connection (no HTTP/3): the log shows stuck QUIC packets on this network,
+        //  2) the normal session (HTTP/3 allowed) in case TCP is the blocked one.
+        // Hard limits: 20 s + 15 s, so a screen never spins for minutes.
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.timeoutIntervalForRequest = 20
+        cfg.waitsForConnectivity = false
+        var first = request
+        first.assumesHTTP3Capable = false
+        first.timeoutInterval = 20
+        do { return try await URLSession(configuration: cfg).data(for: first) }
+        catch let e as URLError where [.timedOut, .networkConnectionLost, .cannotConnectToHost].contains(e.code) {
+            var second = request
+            second.timeoutInterval = 15
+            return try await session.data(for: second)
+        }
+    }
+
+    func askCoach(summary: [String: Any]) async throws -> String {
+        // S-04: server-side AI stays off until the AI feature flag is on
+        // (and the consent dialog from the privacy work is in place).
+        guard FeatureFlags.externalAI else { throw SyncError.auth(Tr.t("AI features are not available in this version.")) }
+        // Defence in depth: whatever screen calls this, nothing leaves the phone without the person's consent
+        // (same switch as Settings > Allow External AI and the .aiConsentDialog "Allow" button).
+        guard UserDefaults.standard.bool(forKey: "hasConsentedToExternalAI") else { throw SyncError.auth(Tr.t("AI data sharing is not enabled. Turn on \"Allow External AI\" in Settings to use cloud-based AI features.")) }
+        guard let token = accessToken else { throw SyncError.auth("Not signed in") }
+        let url = URL(string: "\(baseURL)/functions/v1/coach")!
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.httpBody = try JSONSerialization.data(withJSONObject: summary)
+        let (data, response) = try await dataWithRetry(for: request)
+        guard let http = response as? HTTPURLResponse else { throw SyncError.networkError }
+        if http.statusCode == 429 { throw SyncError.download("quota reached") }
+        guard http.statusCode < 400 else {
+            // Keep the server's short reason ("bad model output", "upstream error"...) so the app can say why.
+            let reason = ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["error"] as? String ?? ""
+            throw SyncError.download("AI server error \(http.statusCode): \(String(reason.prefix(60)))")
+        }
+        let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        return (obj?["text"] as? String) ?? ""
+    }
+
+    // MARK: AI connection test (no health data is ever sent here)
+
+    /// True when a sign-in token is stored on this phone.
+    var hasAIToken: Bool { accessToken != nil }
+
+    struct CoachPing {
+        let status: Int?        // nil = no answer at all
+        let detail: String      // the server's short error text, or the URL error code
+        let body: String        // the server's `text` on success (full test only)
+    }
+
+    /// Calls the `coach` function. `full == false`: a deliberately empty request, so the server
+    /// answers "bad request" (400) before it counts anything: proves the function is deployed and
+    /// the sign-in token is accepted, and uses NO AI message. `full == true`: a tiny made-up daily
+    /// sample (no personal data) that runs the whole path, and uses ONE AI message.
+    func coachPing(full: Bool) async -> CoachPing {
+        guard let token = accessToken else { return CoachPing(status: nil, detail: "no token", body: "") }
+        guard let url = URL(string: "\(baseURL)/functions/v1/coach") else { return CoachPing(status: nil, detail: "bad url", body: "") }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 25
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let body: [String: Any] = full
+            ? ["task": "daily", "language": "en", "goal": "stayFit",
+               "yesterday": ["sleepHours": 7.5, "steps": 8000], "last7": ["sleepHours": 7.0, "steps": 7500]]
+            : ["task": "daily"]
+        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        do {
+            let (data, response) = try await dataWithRetry(for: request)
+            guard let http = response as? HTTPURLResponse else { return CoachPing(status: nil, detail: "no http", body: "") }
+            let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+            let err = (obj?["error"] as? String) ?? (obj?["message"] as? String) ?? ""
+            return CoachPing(status: http.statusCode, detail: String(err.prefix(60)), body: (obj?["text"] as? String) ?? "")
+        } catch {
+            return CoachPing(status: nil, detail: "url error \((error as NSError).code)", body: "")
+        }
+    }
+
+    /// Generic food search through the `food-search` Edge Function (USDA FoodData Central).
+    /// The USDA key lives on the server, never in the app. Only the search words are sent.
+    /// Uses the public anon key, so it also works without an account. Returns [] on any problem.
+    func searchFoodsUSDA(query: String) async -> [[String: Any]] {
+        guard let url = URL(string: "\(baseURL)/functions/v1/food-search") else { return [] }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 12
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(anonKey)", forHTTPHeaderField: "Authorization")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: ["query": query])
+        guard let (data, response) = try? await session.data(for: request),
+              let http = response as? HTTPURLResponse, http.statusCode == 200,
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [] }
+        return (obj["foods"] as? [[String: Any]]) ?? []
     }
 
     // MARK: - Sign In with Apple (via Supabase OAuth)
@@ -327,11 +438,26 @@ final class SupabaseClient {
 
         if http.statusCode >= 400 {
             let authErr = try? decoder.decode(AuthError.self, from: data)
-            throw SyncError.auth(authErr?.message ?? "Apple sign-in failed (\(http.statusCode))")
+            throw SyncError.auth(authErr?.message ?? Tr.f("Apple sign-in failed (%lld)", http.statusCode))
         }
 
         let auth = try decoder.decode(AuthResponse.self, from: data)
         applySession(auth)
+    }
+
+    /// Sends Apple's one-time authorization code to the `apple-link` Edge Function,
+    /// which stores the Apple refresh token so Delete Account can revoke it
+    /// (App Store guideline 5.1.1(v)). Best effort: never blocks sign-in.
+    func linkAppleAccount(authorizationCode: String) async {
+        guard let token = accessToken else { return }
+        let url = URL(string: "\(baseURL)/functions/v1/apple-link")!
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: ["authorization_code": authorizationCode])
+        _ = try? await session.data(for: request)
     }
 
     func signOut() {
@@ -345,6 +471,7 @@ final class SupabaseClient {
         KeychainStore.set(nil, for: "supabase_access_token")
         KeychainStore.set(nil, for: "supabase_refresh_token")
         UserDefaults.standard.removeObject(forKey: "paya_guest_mode")
+        Task { @MainActor in PurchaseManager.shared.clearRole() }   // roles belong to the account, not the device
     }
 
     // MARK: - Guest Mode
@@ -368,11 +495,13 @@ final class SupabaseClient {
     /// Supabase redirects to: paya://auth/callback#access_token=...&refresh_token=...
     /// The tokens are in the URL fragment (after #), not query parameters.
     func handleAuthCallback(url: URL) async {
+        // S-02: only accept a callback if THIS app started a sign-up / reset
+        // in the last 24 h. A random paya:// link from another app is ignored.
+        guard hasPendingAuthFlow else { return }
+        guard url.scheme == "paya", url.host == "auth" else { return }
+
         // Supabase puts tokens in the fragment: #access_token=...&refresh_token=...&...
-        // URL.fragment gives us everything after #
         guard let fragment = url.fragment else {
-            // No fragment — might be an error callback or a different format.
-            // Try query params as fallback.
             if let code = URLComponents(url: url, resolvingAgainstBaseURL: false)?
                 .queryItems?.first(where: { $0.name == "code" })?.value {
                 await exchangeCodeForSession(code: code)
@@ -380,32 +509,51 @@ final class SupabaseClient {
             return
         }
 
-        // Parse fragment as query parameters
         let params = parseFragment(fragment)
 
         if let access = params["access_token"],
            let refresh = params["refresh_token"] {
-            accessToken = access
-            refreshToken = refresh
-            pendingConfirmationEmail = nil
-
-            // Decode user from JWT
-            let parts = access.split(separator: ".")
-            if parts.count == 3,
-               let payload = base64Decode(String(parts[1])),
-               let json = try? JSONSerialization.jsonObject(with: payload) as? [String: Any] {
-                if let sub = json["sub"] as? String, let uid = UUID(uuidString: sub) {
-                    userId = uid
-                }
-                if let email = json["email"] as? String {
-                    userEmail = email
-                }
+            // S-02: ask the server who this token belongs to BEFORE storing
+            // anything or changing any state. Nothing is trusted from the JWT.
+            guard let verified = await verifyTokenWithServer(access) else {
+                syncError = Tr.t("Failed to verify email confirmation")
+                return
             }
-            isSignedIn = true
-            authState = .signedIn
+            applySession(AuthResponse(accessToken: access, refreshToken: refresh, user: verified))
+            pendingConfirmationEmail = nil
+            clearPendingAuthFlow()
         } else if let errorDesc = params["error_description"] {
             syncError = errorDesc.removingPercentEncoding ?? errorDesc
         }
+    }
+
+    // MARK: - Pending auth flow (S-02)
+
+    private static let pendingFlowKey = "paya_pending_auth_flow_at"
+
+    private var hasPendingAuthFlow: Bool {
+        guard let t = UserDefaults.standard.object(forKey: Self.pendingFlowKey) as? Date else { return false }
+        return Date().timeIntervalSince(t) < 24 * 3600
+    }
+    private func markPendingAuthFlow() {
+        UserDefaults.standard.set(Date(), forKey: Self.pendingFlowKey)
+    }
+    private func clearPendingAuthFlow() {
+        UserDefaults.standard.removeObject(forKey: Self.pendingFlowKey)
+    }
+
+    /// GET /auth/v1/user with the candidate token. Returns the user only if
+    /// the server accepts the token.
+    private func verifyTokenWithServer(_ token: String) async -> AuthUser? {
+        guard let url = URL(string: "\(baseURL)/auth/v1/user") else { return nil }
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        guard let (data, response) = try? await session.data(for: request),
+              let http = response as? HTTPURLResponse, http.statusCode == 200,
+              let user = try? decoder.decode(AuthUser.self, from: data) else { return nil }
+        return user
     }
 
     /// Exchange an auth code (PKCE flow) for a session.
@@ -422,11 +570,12 @@ final class SupabaseClient {
         guard let (data, response) = try? await session.data(for: request),
               let http = response as? HTTPURLResponse, http.statusCode < 400,
               let auth = try? decoder.decode(AuthResponse.self, from: data) else {
-            syncError = "Failed to verify email confirmation"
+            syncError = Tr.t("Failed to verify email confirmation")
             return
         }
         applySession(auth)
         pendingConfirmationEmail = nil
+        clearPendingAuthFlow()
     }
 
     private func parseFragment(_ fragment: String) -> [String: String] {
@@ -452,6 +601,7 @@ final class SupabaseClient {
         // configure() runs at app launch before sign-in, so isDeveloper
         // was false then — this catches the post-auth case.
         PurchaseManager.shared.checkDeveloperAccess(email: auth.user.email)
+        Task { @MainActor in await PurchaseManager.shared.refreshRole() }
     }
 
     private func restoreSession() {
@@ -480,6 +630,7 @@ final class SupabaseClient {
         isSignedIn = true
         authState = .signedIn
         PurchaseManager.shared.checkDeveloperAccess(email: userEmail)
+        Task { @MainActor in await PurchaseManager.shared.refreshRole() }
     }
 
     private func refreshAccessToken() async {
@@ -555,8 +706,9 @@ final class SupabaseClient {
         }
 
         if http.statusCode >= 400 {
-            let body = String(data: data, encoding: .utf8) ?? ""
-            throw SyncError.upload("Upsert \(table) failed (\(http.statusCode)): \(body)")
+            // S-21: never show the raw server body to the user.
+            DebugLog.log("sync", "Upsert \(table) failed (\(http.statusCode)) body bytes: \(data.count)")
+            throw SyncError.upload(Tr.t("Sync failed. Please try again later."))
         }
     }
 
@@ -585,8 +737,9 @@ final class SupabaseClient {
         }
 
         if http.statusCode >= 400 {
-            let body = String(data: data, encoding: .utf8) ?? ""
-            throw SyncError.upload("Upsert \(table) failed (\(http.statusCode)): \(body)")
+            // S-21: never show the raw server body to the user.
+            DebugLog.log("sync", "Upsert \(table) failed (\(http.statusCode)) body bytes: \(data.count)")
+            throw SyncError.upload(Tr.t("Sync failed. Please try again later."))
         }
     }
 
@@ -651,7 +804,7 @@ final class SupabaseClient {
         var errorDescription: String? {
             switch self {
             case .auth(let msg): return msg
-            case .networkError: return "Network error — check your connection"
+            case .networkError: return Tr.t("Network error — check your connection")
             case .upload(let msg): return msg
             case .download(let msg): return msg
             }

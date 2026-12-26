@@ -12,237 +12,6 @@ private enum NutritionSection: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-struct NutritionView: View {
-
-    @Environment(AppState.self) private var appState
-    @Environment(\.modelContext) private var modelContext
-    @State private var vm = NutritionViewModel()
-    @State private var showManualLogSheet = false
-    @State private var showAzeQuickAdd = false
-    @State private var showLabelScanner = false
-    @State private var scannedLabel: ParsedNutritionLabel? = nil
-    @State private var showLifestylePlan = false
-    @State private var lifestyleProfile: PersonProfile? = nil
-    @State private var showDescribeFood = false
-    @State private var showPhotoEstimate = false
-    @State private var showDrinkManagement = false
-    @State private var section: NutritionSection = .today
-
-    var body: some View {
-        NavigationStack {
-            GeometryReader { geo in
-            ScrollView {
-                VStack(spacing: 14) {
-
-                    // Progress rings
-                    NutritionProgressCard(vm: vm, appState: appState)
-
-                    // Voice log — primary input, always visible
-                    DescribeFoodCard(onOpen: { showDescribeFood = true })
-
-                    // Quick action chips — compact horizontal scroll
-                    QuickActionBar(
-                        onScan: { vm.showBarcodeScanner = true },
-                        onSearch: { vm.showSearchSheet = true },
-                        onManual: { showManualLogSheet = true },
-                        onAze: { showAzeQuickAdd = true },
-                        onLabel: { showLabelScanner = true },
-                        onPhoto: { showPhotoEstimate = true }
-                    )
-
-                    // Loading indicator when looking up barcode
-                    if vm.isLookingUpBarcode {
-                        HStack {
-                            ProgressView()
-                            Text("Looking up product…")
-                                .font(.caption)
-                                .foregroundColor(Pulse.textTertiary)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Pulse.surfaceFallback)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                    }
-
-                    if let error = vm.lookupError {
-                        Text(error)
-                            .font(.caption)
-                            .foregroundColor(Pulse.warning)
-                            .padding(10)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Pulse.warning.opacity(0.1))
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                    }
-
-                    Picker("Section", selection: $section) {
-                        ForEach(NutritionSection.allCases) { s in
-                            Text(s.rawValue).tag(s)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .padding(.top, 4)
-
-                    switch section {
-                    case .today:
-                        QuickSavedMealTemplatesCard(onMealLogged: {
-                            vm.load(context: modelContext)
-                        })
-                        CalorieDeficitCard()
-                        DrinkQuickCard(modelContext: modelContext, onOpenFull: { showDrinkManagement = true })
-                        NutritionSupplementsCard()
-                        if !vm.meals.isEmpty {
-                            LoggedMealsCard(vm: vm, modelContext: modelContext)
-                        }
-                        NutrientDashboardCard()
-                        if !vm.recentMeals.isEmpty {
-                            RecentMealsCard(vm: vm, modelContext: modelContext)
-                        }
-
-                    case .templates:
-                        if !vm.customTemplates.isEmpty {
-                            CustomTemplatesCard(vm: vm, modelContext: modelContext)
-                        }
-                        MealTemplatesCard(vm: vm, modelContext: modelContext)
-
-                    case .insights:
-                        NutritionStreakCard()
-                        NutritionTrendCard()
-                        if let profile = lifestyleProfile {
-                            LifestylePlanCard(profile: profile, onOpen: { showLifestylePlan = true })
-                                .requiresPro()
-                        }
-                        MealSuggestionCard(vm: vm, dietPreference: lifestyleProfile?.dietPreference ?? .omnivore, modelContext: modelContext)
-                        AISuggestionCard(vm: vm, apiKey: appState.anthropicAPIKey, profile: appState.profile)
-                            .requiresPro()
-                    }
-
-                    Spacer().frame(height: 40)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .frame(width: geo.size.width)
-            }
-            }
-            .navigationTitle("Nutrition")
-            .navigationBarTitleDisplayMode(.large)
-        }
-        .onAppear {
-            vm.appStateRef = appState
-            vm.load(context: modelContext, profile: appState.profile)
-            vm.checkAdaptiveCalories(appState: appState, context: modelContext)
-            Task { await vm.loadTDEE(context: modelContext, profile: appState.profile) }
-            Task { await vm.checkRecoveryNudge() }
-            lifestyleProfile = ProfileStore.current(context: modelContext)
-            applyPendingNutritionAction()
-        }
-        .onChange(of: appState.pendingNutritionAction) { _, action in
-            if action != nil { applyPendingNutritionAction() }
-        }
-        .sheet(isPresented: $showLifestylePlan) {
-            if let profile = lifestyleProfile {
-                LifestylePlanView(profile: profile)
-            }
-        }
-        .sheet(isPresented: $showDescribeFood) {
-            DescribeFoodView(vm: vm)
-        }
-        .sheet(isPresented: $showDrinkManagement) {
-            DrinkManagementView()
-        }
-        .fullScreenCover(isPresented: $showPhotoEstimate) {
-            FoodPhotoEstimateView(vm: vm)
-        }
-        .onChange(of: appState.dataRefreshTrigger) { _, _ in
-            vm.load(context: modelContext, profile: appState.profile)
-            Task { await vm.loadTDEE(context: modelContext, profile: appState.profile) }
-        }
-        .onChange(of: vm.mealVersion) { _, _ in
-            appState.dataRefreshTrigger = UUID()
-        }
-        .sheet(isPresented: $vm.showBarcodeScanner) {
-            BarcodeScannerView(
-                onCodeScanned: { code in
-                    Task {
-                        await vm.handleScannedCode(code, context: modelContext)
-                    }
-                },
-                onCancel: {
-                    vm.showBarcodeScanner = false
-                }
-            )
-        }
-        .sheet(isPresented: $vm.showScannedProductSheet) {
-                    if let product = vm.scannedProduct {
-                        ProductDetailSheet(product: product) { name, protein, calories in
-                            vm.addMeal(
-                                name: name,
-                                food: name,
-                                protein: protein,
-                                calories: calories,
-                                context: modelContext
-                            )
-                        }
-                    }
-                }
-        .sheet(isPresented: $vm.showSearchSheet) {
-            FoodSearchSheet(vm: vm)
-        }
-        .sheet(isPresented: $vm.showServingSizeSheet) {
-            if let product = vm.selectedProduct {
-                ServingSizeSheet(vm: vm, product: product)
-            }
-        }
-        .sheet(isPresented: $showManualLogSheet) {
-            ManualLogSheet(vm: vm)
-        }
-        .sheet(isPresented: $showAzeQuickAdd) {
-                    AzeQuickAddView { name, protein, calories in
-                        vm.addMeal(
-                            name: name,
-                            food: name,
-                            protein: protein,
-                            calories: calories,
-                            context: modelContext
-                        )
-                    }
-                }
-        .fullScreenCover(isPresented: $showLabelScanner) {
-            NutritionLabelScannerView { parsed in
-                scannedLabel = parsed
-            }
-        }
-        .sheet(item: $scannedLabel) { label in
-            LabelScanConfirmSheet(label: label) { name, protein, calories in
-                vm.addMeal(
-                    name: name,
-                    food: name,
-                    protein: protein,
-                    calories: calories,
-                    context: modelContext
-                )
-            }
-        }
-            }
-
-    // MARK: - Deep-Link Action
-
-    private func applyPendingNutritionAction() {
-        guard let action = appState.pendingNutritionAction else { return }
-        appState.pendingNutritionAction = nil
-        // Small delay so the tab switch animation completes
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-            switch action {
-            case .search:   vm.showSearchSheet = true
-            case .scan:     vm.showBarcodeScanner = true
-            case .manual:   showManualLogSheet = true
-            case .describe: showDescribeFood = true
-            case .label:    showLabelScanner = true
-            case .photo:    showPhotoEstimate = true
-            }
-        }
-    }
-        }
-
 // MARK: - Progress Card
 
 struct NutritionProgressCard: View {
@@ -274,7 +43,7 @@ struct NutritionProgressCard: View {
                 .font(.pulse(size: 13, weight: .bold, design: .monospaced))
                 .foregroundColor(Color(hex: hex))
             Text(label)
-                .font(.pulse(size: 9, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -283,20 +52,20 @@ struct NutritionProgressCard: View {
     var body: some View {
         VStack(spacing: 12) {
             Text(appState.calorieTargetLabel())
-                .font(.caption.weight(.semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
 
             if let tdee = vm.tdeeToday {
                 HStack(spacing: 4) {
                     Image(systemName: "flame.fill")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.warning)
                     Text("Calories out ~\(Int(tdee.total)) kcal (BMR \(Int(tdee.bmr)) + \(Int(tdee.activityKcal)) activity)")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     if let delta = tdeeDelta, abs(delta) >= 50 {
                         Text(delta > 0 ? "+\(Int(delta))" : "\(Int(delta))")
-                            .font(.caption2.weight(.bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(delta > 0 ? Pulse.positive : Pulse.warning)
                     }
                 }
@@ -305,10 +74,10 @@ struct NutritionProgressCard: View {
             if let kcal = vm.adaptiveAdjustmentKcal, let reason = vm.adaptiveAdjustmentReason {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "arrow.triangle.2.circlepath")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.hydration)
                     Text("Target adjusted \(kcal > 0 ? "+" : "")\(Int(kcal)) kcal — \(reason)")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.leading)
                 }
@@ -320,10 +89,10 @@ struct NutritionProgressCard: View {
             if let nudge = vm.recoveryNudge {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "moon.zzz.fill")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.ai)
                     Text(nudge)
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.leading)
                 }
@@ -338,7 +107,7 @@ struct NutritionProgressCard: View {
                 MacroRing(
                     progress: proteinProgress,
                     color: Pulse.hydration,
-                    label: "Protein",
+                    label: Tr.t("Protein"),
                     value: "\(Int(vm.todaysLog?.totalProtein ?? 0))g",
                     target: "\(Int(vm.todaysLog?.proteinTarget ?? 170))g"
                 )
@@ -347,7 +116,7 @@ struct NutritionProgressCard: View {
                 MacroRing(
                     progress: calorieProgress,
                     color: Pulse.positive,
-                    label: "Calories",
+                    label: Tr.t("Calories"),
                     value: "\(Int(vm.todaysLog?.totalCalories ?? 0))",
                     target: "\(Int(vm.todaysLog?.calorieTarget ?? 2200))"
                 )
@@ -355,10 +124,10 @@ struct NutritionProgressCard: View {
 
             if let log = vm.todaysLog, (log.totalFat > 0 || log.totalCarbs > 0) {
                 HStack(spacing: 0) {
-                    macroStat(label: "Carbs", value: "\(Int(log.totalCarbs))g", hex: "F97316")
-                    macroStat(label: "Fat", value: "\(Int(log.totalFat))g", hex: "8B5CF6")
-                    macroStat(label: "Fiber", value: "\(Int(log.totalFiber))g", hex: "22C55E")
-                    macroStat(label: "Sugar", value: "\(Int(log.totalSugar))g", hex: "F59E0B")
+                    macroStat(label: Tr.t("Carbs"), value: "\(Int(log.totalCarbs))g", hex: "F97316")
+                    macroStat(label: Tr.t("Fat"), value: "\(Int(log.totalFat))g", hex: "8B5CF6")
+                    macroStat(label: Tr.t("Fiber"), value: "\(Int(log.totalFiber))g", hex: "22C55E")
+                    macroStat(label: Tr.t("Sugar"), value: "\(Int(log.totalSugar))g", hex: "F59E0B")
                 }
             }
         }
@@ -387,14 +156,14 @@ struct MacroRing: View {
                     .animation(.spring(response: 0.6), value: progress)
                 VStack(spacing: 2) {
                     Text(value)
-                        .font(.headline.bold())
+                        .font(.pulse(size: 20, weight: .bold))
                     Text("/ \(target)")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
             Text(label)
-                .font(.caption.weight(.semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -416,12 +185,12 @@ struct QuickActionBar: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                QuickActionChip(icon: "camera.viewfinder", label: "Photo", color: Pulse.critical, action: onPhoto)
+                QuickActionChip(icon: "camera.viewfinder", label: "Photo", color: Pulse.vitals, action: onPhoto)
                 QuickActionChip(icon: "barcode.viewfinder", label: "Scan", color: Pulse.hydration, action: onScan)
                 QuickActionChip(icon: "doc.text.viewfinder", label: "Label", color: Pulse.ai, action: onLabel)
                 QuickActionChip(icon: "magnifyingglass", label: "Search", color: Pulse.positive, action: onSearch)
                 QuickActionChip(icon: "plus.circle.fill", label: "Manual", color: Pulse.warning, action: onManual)
-                QuickActionChip(emoji: "🇦🇿", label: "Local", color: Pulse.positive, action: onAze)
+                QuickActionChip(emoji: "🇦🇿", label: Tr.t("Local"), color: Pulse.positive, action: onAze)
             }
             .padding(.horizontal, 2)
         }
@@ -446,11 +215,12 @@ struct QuickActionChip: View {
                         .foregroundColor(color)
                 }
                 Text(label)
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textPrimary)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
+            .frame(minHeight: 44)
             .background(Pulse.surfaceFallback)
             .clipShape(Capsule())
         }
@@ -467,45 +237,76 @@ struct LoggedMealsCard: View {
 
     @State private var selectedMeal: MealLog?
 
+    /// Supplements are tracked in their own row and never counted as meals.
+    private func isSupplement(_ m: MealLog) -> Bool {
+        let n = m.name.lowercased()
+        return n == "supplement" || n == "əlavə" || n.hasPrefix("supplement")
+    }
+    private var foodMeals: [MealLog] { vm.meals.filter { !isSupplement($0) } }
+    private var supplementMeals: [MealLog] { vm.meals.filter { isSupplement($0) } }
+
+    /// Meals grouped by the clock hour they were eaten ("15:00 · 775 kcal · P 41 g"), in order.
+    private var timeGroups: [(name: String, meals: [MealLog])] {
+        let ordered = foodMeals.sorted { $0.loggedAt < $1.loggedAt }
+        var result: [(name: String, meals: [MealLog])] = []
+        for m in ordered {
+            let h = Calendar.current.component(.hour, from: m.loggedAt)
+            let key = String(format: "%02d:00", h)
+            if let i = result.firstIndex(where: { $0.name == key }) { result[i].meals.append(m) } else { result.append((key, [m])) }
+        }
+        return result
+    }
+
+    private func groupSummary(_ g: (name: String, meals: [MealLog])) -> String {
+        let kcal = Int(g.meals.reduce(0) { $0 + $1.calories })
+        let p = Int(g.meals.reduce(0) { $0 + $1.protein })
+        return "\(g.name) · \(kcal) \(Tr.t("kcal")) · \(Tr.t("P")) \(p) \(Tr.t("g"))"
+    }
+
+    @AppStorage("paya_meal_legend_seen") private var legendSeen = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Image(systemName: "checklist")
                     .foregroundColor(Pulse.positive)
-                Text("Today's meals")
-                    .font(.subheadline.weight(.semibold))
+                Text(Tr.t("Today's meals"))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
-                Text("\(vm.meals.count)")
-                    .font(.caption.weight(.bold))
+                Text("\(foodMeals.count)")
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.positive)
             }
 
+            // Legend for the compact "P · F · C" lines: shown until the user dismisses it once.
+            if !legendSeen && !vm.meals.isEmpty {
+                HStack(spacing: 8) {
+                    Text(Tr.t("P = Protein · F = Fat · C = Carbs"))
+                        .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    Spacer(minLength: 0)
+                    Button(Tr.t("Got it")) { legendSeen = true }
+                        .font(.pulse(size: 13, weight: .semibold)).frame(minHeight: 44)
+                }
+            }
+
             VStack(spacing: 6) {
-                ForEach(vm.meals) { meal in
+                ForEach(timeGroups, id: \.name) { group in
+                    Text(verbatim: groupSummary(group)).font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
+                    ForEach(group.meals) { meal in
                     Button { selectedMeal = meal } label: {
                         HStack(alignment: .top, spacing: 10) {
-                            VStack(alignment: .leading, spacing: 3) {
+                            VStack(alignment: .leading, spacing: 6) {
                                 Text(meal.food)
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.pulse(size: 16, weight: .semibold))
                                     .foregroundColor(Pulse.textPrimary)
                                     .multilineTextAlignment(.leading)
-                                HStack(spacing: 6) {
-                                    Text(meal.name)
-                                        .font(.caption2.weight(.semibold))
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 2)
-                                        .background(Pulse.positive.opacity(0.12))
-                                        .foregroundColor(Pulse.positive)
-                                        .clipShape(Capsule())
-                                    Text("\(Int(meal.protein))g P · \(Int(meal.calories)) kcal")
-                                        .font(.caption)
-                                        .foregroundColor(Pulse.textTertiary)
-                                    if meal.fatG > 0 || meal.carbsG > 0 {
-                                        Text("· \(Int(meal.fatG))g F · \(Int(meal.carbsG))g C")
-                                            .font(.caption)
-                                            .foregroundColor(Pulse.textTertiary)
-                                    }
-                                }
+                                    .lineLimit(2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(verbatim: "\(Tr.t(meal.name)) · \(meal.loggedAt.clock24)")
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.textTertiary)
+                                MealMacroLine(meal: meal)
                             }
                             Spacer()
                             Menu {
@@ -531,6 +332,18 @@ struct LoggedMealsCard: View {
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                     }
                     .buttonStyle(PulsePress())
+                    }
+                }
+                if !supplementMeals.isEmpty {
+                    Divider().overlay(Pulse.ink.opacity(0.06)).padding(.top, 4)
+                    HStack(spacing: 8) {
+                        Image(systemName: "pills.fill").foregroundColor(Pulse.nutrition)
+                        Text(verbatim: Tr.f("Supplements · %lld", supplementMeals.count))
+                            .font(.pulse(size: 15, weight: .semibold))
+                            .foregroundColor(Pulse.textPrimary)
+                        Spacer()
+                    }
+                    .frame(minHeight: 44)
                 }
             }
         }
@@ -575,15 +388,15 @@ struct MealNutrientDetailView: View {
                         Text(meal.food)
                             .font(.title3.weight(.bold))
                         HStack(spacing: 8) {
-                            Text(meal.name)
-                                .font(.caption.weight(.semibold))
+                            Text(verbatim: Tr.t(meal.name))
+                                .font(.pulse(.caption))
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
                                 .background(Pulse.positive.opacity(0.12))
                                 .foregroundColor(Pulse.positive)
                                 .clipShape(Capsule())
                             Text(meal.loggedAt.formatted(.dateTime.hour().minute()))
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -592,11 +405,11 @@ struct MealNutrientDetailView: View {
                         ForEach(nutrients, id: \.label) { item in
                             HStack {
                                 Text(item.label)
-                                    .font(.subheadline)
+                                    .font(.pulse(.bodySm))
                                     .foregroundColor(Pulse.textTertiary)
                                 Spacer()
                                 Text("\(formatted(item.value)) \(item.unit)")
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                             }
                             .padding(10)
                             .background(Pulse.surfaceElevatedFallback)
@@ -610,7 +423,7 @@ struct MealNutrientDetailView: View {
                                 .font(.title3)
                                 .foregroundColor(Pulse.textTertiary)
                             Text("Detailed nutrients are available when food is logged via \"Describe a Food\" or photo scan. Manual entries only have protein and calories.")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .multilineTextAlignment(.center)
                         }
@@ -623,8 +436,8 @@ struct MealNutrientDetailView: View {
             .navigationTitle("Meal Details")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
         }
@@ -633,6 +446,12 @@ struct MealNutrientDetailView: View {
     private func formatted(_ value: Double) -> String {
         value < 10 ? String(format: "%.1f", value) : String(format: "%.0f", value)
     }
+}
+
+/// "35 g protein · 190 kcal" — kcal is hidden when it is 0 (protein-only logs).
+func nutritionMacroText(protein: Double, calories: Double) -> String {
+    if calories > 0 { return Tr.f("%lld g protein · %lld kcal", Int(protein), Int(calories)) }
+    return Tr.f("%lld g protein", Int(protein))
 }
 
 // MARK: - Meal Suggestions (instant, no AI)
@@ -661,41 +480,42 @@ struct MealSuggestionCard: View {
             HStack(spacing: 6) {
                 Image(systemName: "fork.knife.circle.fill")
                     .foregroundColor(Pulse.positive)
-                Text("What to Eat Next")
-                    .font(.subheadline.weight(.semibold))
+                Text(Tr.t("What to Eat Next"))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
-                Text("\(Int(remainingProtein))g protein left")
-                    .font(.caption2.weight(.semibold))
+                Text(Tr.f("%lld g protein left", Int(remainingProtein)))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
             if remainingProtein <= 0 {
-                Text("Protein target hit for today — nice work.")
-                    .font(.caption)
+                Text(Tr.t("Protein target hit for today — nice work."))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             } else if suggestions.isEmpty {
-                Text("No matching options for your diet preference right now.")
-                    .font(.caption)
+                Text(Tr.t("No matching options for your diet preference right now."))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             } else {
                 VStack(spacing: 6) {
                     ForEach(suggestions) { option in
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(option.name)
-                                    .font(.caption.weight(.semibold))
-                                Text("\(option.servingNote) · \(Int(option.proteinG))g protein · \(Int(option.calories)) kcal")
-                                    .font(.caption2)
+                                Text(Tr.t(option.name))
+                                    .font(.pulse(.caption))
+                                Text(Tr.f("%@ · %lld g protein · %lld kcal", Tr.t(option.servingNote), Int(option.proteinG), Int(option.calories)))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                             Spacer()
                             Button {
                                 vm.addMeal(name: "Snack", food: option.name, protein: option.proteinG, calories: option.calories, context: modelContext)
-                                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                                Haptics.success()
                             } label: {
                                 Image(systemName: "plus.circle.fill")
                                     .font(.title3)
                                     .foregroundColor(Pulse.positive)
+                                    .frame(minWidth: 44, minHeight: 44)
                             }
                             .buttonStyle(PulsePress())
                         }
@@ -723,10 +543,10 @@ struct AISuggestionCard: View {
                 Image(systemName: AIService.shared.providerIcon)
                     .foregroundColor(Pulse.ai)
                 Text("AI Suggestion")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text(AIService.shared.providerName)
-                    .font(.caption2.weight(.semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -736,12 +556,12 @@ struct AISuggestionCard: View {
 
             if let suggestion = vm.aiSuggestion {
                 Text(suggestion)
-                    .font(.subheadline)
+                    .font(.pulse(.bodySm))
                     .foregroundColor(Pulse.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("Ask AI what to eat next based on your remaining protein and calorie goals.")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -752,15 +572,15 @@ struct AISuggestionCard: View {
             } label: {
                 HStack {
                     if vm.isFetchingAI {
-                        ProgressView().tint(.white)
+                        ProgressView().tint(Pulse.onFill)
                         Text("Thinking…")
                     } else {
                         Image(systemName: "sparkles")
-                        Text(vm.aiSuggestion == nil ? "Get suggestion" : "Get new suggestion")
+                        Text(vm.aiSuggestion == nil ? Tr.t("Get suggestion") : Tr.t("Get new suggestion"))
                     }
                 }
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(.white)
+                .font(.pulse(size: 15, weight: .semibold))
+                .foregroundColor(Pulse.onFill)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
                 .background(Pulse.ai)
@@ -780,6 +600,7 @@ struct FoodSearchSheet: View {
     @Bindable var vm: NutritionViewModel
     @State private var db = FoodDatabaseService.shared
     @State private var showAzeQuickAdd = false
+    @State private var favorites: [FavFood] = FoodFavorites.all()
     @Environment(AppState.self) private var appState
 
     private var azeShortcuts: [AzeFood] {
@@ -801,6 +622,14 @@ struct FoodSearchSheet: View {
                             Task {
                                 await db.search(query: vm.searchQuery, usdaAPIKey: appState.usdaAPIKey)
                             }
+                        }
+                        // Search as you type: wait for a short pause so we don't fire a request per letter.
+                        .task(id: vm.searchQuery) {
+                            let q = vm.searchQuery.trimmingCharacters(in: .whitespaces)
+                            guard q.count >= 3 else { return }
+                            try? await Task.sleep(for: .milliseconds(450))
+                            guard !Task.isCancelled else { return }
+                            await db.search(query: q, usdaAPIKey: appState.usdaAPIKey)
                         }
                     if !vm.searchQuery.isEmpty {
                         Button {
@@ -826,10 +655,34 @@ struct FoodSearchSheet: View {
                 if vm.searchQuery.isEmpty {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 16) {
+                            if !favorites.isEmpty {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text("Favorites ★")
+                                        .font(.pulse(size: 13, weight: .bold))
+                                        .foregroundColor(Pulse.textTertiary)
+                                    ForEach(favorites) { fav in
+                                        Button {
+                                            vm.selectedProduct = fav.product
+                                            vm.servingSizeGrams = fav.servingSize ?? 100
+                                            vm.showServingSizeSheet = true
+                                            dismiss()
+                                        } label: {
+                                            VStack(alignment: .leading, spacing: 4) {
+                                                Text(fav.brand.isEmpty ? fav.name : "\(fav.brand) — \(fav.name)")
+                                                    .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                                                Text(Tr.f("%lld g protein · %lld kcal per 100 g", Int(fav.proteinPer100g), Int(fav.caloriesPer100g)))
+                                                    .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
+                                            }
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                            .payaCard(padding: 10)
+                                        }
+                                    }
+                                }
+                            }
                             if !vm.recentMeals.isEmpty {
                                 VStack(alignment: .leading, spacing: 8) {
-                                    Text("Recent")
-                                        .font(.caption.weight(.bold))
+                                    Text(Tr.t("Recent"))
+                                        .font(.pulse(size: 13, weight: .bold))
                                         .foregroundColor(Pulse.textTertiary)
                                     VStack(spacing: 8) {
                                         ForEach(vm.recentMeals.prefix(5)) { meal in
@@ -838,11 +691,11 @@ struct FoodSearchSheet: View {
                                                 dismiss()
                                             } label: {
                                                 VStack(alignment: .leading, spacing: 4) {
-                                                    Text(meal.name)
-                                                        .font(.subheadline.weight(.semibold))
+                                                    Text(verbatim: Tr.t(meal.name))
+                                                        .font(.pulse(size: 15, weight: .semibold))
                                                         .foregroundColor(Pulse.textPrimary)
-                                                    Text("\(Int(meal.protein))g P · \(Int(meal.calories)) kcal")
-                                                        .font(.caption)
+                                                    Text(nutritionMacroText(protein: meal.protein, calories: meal.calories))
+                                                        .font(.pulse(.caption))
                                                         .foregroundColor(Pulse.textTertiary)
                                                 }
                                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -856,11 +709,11 @@ struct FoodSearchSheet: View {
                             VStack(alignment: .leading, spacing: 8) {
                                 HStack {
                                     Text("AZE Shortcuts")
-                                        .font(.caption.weight(.bold))
+                                        .font(.pulse(size: 13, weight: .bold))
                                         .foregroundColor(Pulse.textTertiary)
                                     Spacer()
                                     Button("Browse all") { showAzeQuickAdd = true }
-                                        .font(.caption.weight(.semibold))
+                                        .font(.pulse(.caption))
                                 }
                                 VStack(spacing: 8) {
                                     ForEach(azeShortcuts) { food in
@@ -881,10 +734,10 @@ struct FoodSearchSheet: View {
                                                     .frame(width: 20)
                                                 VStack(alignment: .leading, spacing: 2) {
                                                     Text(food.name)
-                                                        .font(.subheadline.weight(.semibold))
+                                                        .font(.pulse(size: 15, weight: .semibold))
                                                         .foregroundColor(Pulse.textPrimary)
-                                                    Text("\(food.portionLabel) · \(Int(food.nutrition(grams: food.typicalPortionG).protein))g P")
-                                                        .font(.caption)
+                                                    Text(Tr.f("%@ · %lld g protein", Tr.t(food.portionLabel), Int(food.nutrition(grams: food.typicalPortionG).protein)))
+                                                        .font(.pulse(.caption))
                                                         .foregroundColor(Pulse.textTertiary)
                                                 }
                                                 Spacer()
@@ -913,13 +766,13 @@ struct FoodSearchSheet: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     HStack(spacing: 6) {
                                         Text(product.displayName)
-                                            .font(.subheadline.weight(.semibold))
+                                            .font(.pulse(size: 15, weight: .semibold))
                                             .foregroundColor(Pulse.textPrimary)
                                             .lineLimit(2)
                                             .multilineTextAlignment(.leading)
                                         if product.source == "USDA" {
                                             Text("USDA")
-                                                .font(.pulse(size: 8, weight: .bold))
+                                                .font(.pulse(size: 13, weight: .bold))
                                                 .foregroundColor(Pulse.positive)
                                                 .padding(.horizontal, 5)
                                                 .padding(.vertical, 1)
@@ -927,8 +780,8 @@ struct FoodSearchSheet: View {
                                                 .clipShape(Capsule())
                                         }
                                     }
-                                    Text("\(Int(product.proteinPer100g))g P · \(Int(product.caloriesPer100g)) kcal per 100g")
-                                        .font(.caption)
+                                    Text(Tr.f("%lld g protein · %lld kcal per 100 g", Int(product.proteinPer100g), Int(product.caloriesPer100g)))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                     // Sodium/sugar data existed in Open Food
                                     // Facts' response all along, just never
@@ -940,12 +793,12 @@ struct FoodSearchSheet: View {
                                         HStack(spacing: 6) {
                                             if product.isHighSodium {
                                                 Text("High sodium")
-                                                    .font(.pulse(size: 9, weight: .bold))
+                                                    .font(.pulse(size: 13, weight: .bold))
                                                     .foregroundColor(Pulse.warning)
                                             }
                                             if product.isHighSugar {
                                                 Text("High sugar")
-                                                    .font(.pulse(size: 9, weight: .bold))
+                                                    .font(.pulse(size: 13, weight: .bold))
                                                     .foregroundColor(Pulse.warning)
                                             }
                                         }
@@ -953,6 +806,17 @@ struct FoodSearchSheet: View {
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .payaCard(padding: 10)
+                            }
+                            .overlay(alignment: .topTrailing) {
+                                Button {
+                                    FoodFavorites.toggle(product)
+                                    favorites = FoodFavorites.all()
+                                    Haptics.select()
+                                } label: {
+                                    Image(systemName: favorites.contains { $0.id == product.id } ? "star.fill" : "star")
+                                        .foregroundColor(Pulse.warning)
+                                        .frame(width: 44, height: 44)
+                                }
                             }
                         }
                     }
@@ -991,10 +855,10 @@ struct ServingSizeSheet: View {
             ScrollView {
                 VStack(spacing: 16) {
                     Text(product.displayName)
-                        .font(.headline)
+                        .font(.pulse(.headline))
                         .multilineTextAlignment(.center)
                     Text("Serving size (grams)")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     TextField("Grams", value: $vm.servingSizeGrams, format: .number)
                         .keyboardType(.decimalPad)
@@ -1009,14 +873,14 @@ struct ServingSizeSheet: View {
                         VStack {
                             Text("\(Int(protein))g")
                                 .font(.title3.bold())
-                                .foregroundColor(Pulse.hydration)
-                            Text("Protein").font(.caption).foregroundColor(Pulse.textTertiary)
+                                .foregroundColor(Pulse.hydrationText)
+                            Text("Protein").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         }
                         VStack {
                             Text("\(Int(calories))")
                                 .font(.title3.bold())
                                 .foregroundColor(Pulse.positive)
-                            Text("kcal").font(.caption).foregroundColor(Pulse.textTertiary)
+                            Text("kcal").font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                         }
                     }
 
@@ -1025,8 +889,8 @@ struct ServingSizeSheet: View {
                         dismiss()
                     } label: {
                         Text("Log meal")
-                            .font(.headline.weight(.bold))
-                            .foregroundColor(.white)
+                            .font(.pulse(size: 20, weight: .bold))
+                            .foregroundColor(Pulse.onFill)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                             .background(Pulse.positive)
@@ -1058,18 +922,18 @@ struct ManualLogSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 12) {
-                    LabeledField(label: "Meal name", text: $vm.mealName)
-                    LabeledField(label: "What you ate", text: $vm.mealFood)
-                    LabeledField(label: "Protein (g)", text: $vm.mealProtein, keyboard: .decimalPad)
-                    LabeledField(label: "Calories", text: $vm.mealCalories, keyboard: .numberPad)
+                    LabeledField(label: Tr.t("Meal name"), text: $vm.mealName)
+                    LabeledField(label: Tr.t("What you ate"), text: $vm.mealFood)
+                    LabeledField(label: Tr.t("Protein (g)"), text: $vm.mealProtein, keyboard: .decimalPad)
+                    LabeledField(label: Tr.t("Calories"), text: $vm.mealCalories, keyboard: .numberPad)
 
                     Button {
                         vm.addManualMeal(context: modelContext)
                         dismiss()
                     } label: {
                         Text("Log meal")
-                            .font(.headline.weight(.bold))
-                            .foregroundColor(.white)
+                            .font(.pulse(size: 20, weight: .bold))
+                            .foregroundColor(Pulse.onFill)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                             .background(vm.mealFood.isEmpty
@@ -1101,7 +965,7 @@ struct LabeledField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.caption.weight(.semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
             TextField(label, text: $text)
                 .keyboardType(keyboard)
@@ -1122,8 +986,8 @@ struct RecentMealsCard: View {
             HStack {
                 Image(systemName: "clock.arrow.circlepath")
                     .foregroundColor(Pulse.textTertiary)
-                Text("Log again")
-                    .font(.subheadline.weight(.semibold))
+                Text(Tr.t("Log again"))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
             }
             ScrollView(.horizontal, showsIndicators: false) {
@@ -1134,11 +998,11 @@ struct RecentMealsCard: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(meal.food)
-                                    .font(.caption.weight(.semibold))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textPrimary)
                                     .lineLimit(2)
-                                Text("\(Int(meal.protein))g P · \(Int(meal.calories)) kcal")
-                                    .font(.caption2)
+                                Text(nutritionMacroText(protein: meal.protein, calories: meal.calories))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                             .frame(width: 130, alignment: .leading)
@@ -1166,8 +1030,8 @@ struct CustomTemplatesCard: View {
             HStack {
                 Image(systemName: "star.fill")
                     .foregroundColor(Pulse.warning)
-                Text("Your saved meals")
-                    .font(.subheadline.weight(.semibold))
+                Text(Tr.t("Your saved meals"))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
             }
 
@@ -1182,10 +1046,10 @@ struct CustomTemplatesCard: View {
                                     .foregroundColor(Pulse.warning)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(template.name)
-                                        .font(.subheadline.weight(.semibold))
+                                        .font(.pulse(size: 15, weight: .semibold))
                                         .foregroundColor(Pulse.textPrimary)
-                                    Text("\(Int(template.protein))g P · \(Int(template.calories)) kcal")
-                                        .font(.caption)
+                                    Text(nutritionMacroText(protein: template.protein, calories: template.calories))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                                 Spacer()
@@ -1197,7 +1061,7 @@ struct CustomTemplatesCard: View {
                             templatePendingDelete = template
                         } label: {
                             Image(systemName: "trash")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(.red)
                                 .frame(width: 44, height: 44)
                         }
@@ -1211,7 +1075,7 @@ struct CustomTemplatesCard: View {
         }
         .payaCard(padding: 14)
         .confirmationDialog(
-            "Delete this saved meal?",
+            Tr.t("Delete this saved meal?"),
             isPresented: Binding(
                 get: { templatePendingDelete != nil },
                 set: { if !$0 { templatePendingDelete = nil } }
@@ -1240,8 +1104,8 @@ struct MealTemplatesCard: View {
             HStack {
                 Image(systemName: "square.grid.2x2")
                     .foregroundColor(Pulse.textTertiary)
-                Text("Quick add")
-                    .font(.subheadline.weight(.semibold))
+                Text(Tr.t("Quick add"))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
             }
 
@@ -1251,11 +1115,11 @@ struct MealTemplatesCard: View {
                         vm.logMealFromTemplate(template, context: modelContext)
                     } label: {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(template.name)
-                                .font(.caption.weight(.semibold))
+                            Text(Tr.t(template.name))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
-                            Text("\(Int(template.protein))g P · \(Int(template.calories)) kcal")
-                                .font(.caption2)
+                            Text(nutritionMacroText(protein: template.protein, calories: template.calories))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1296,23 +1160,23 @@ struct DrinkQuickCard: View {
                         .frame(width: 40, height: 40)
                         .rotationEffect(.degrees(-90))
                     Image(systemName: "drop.fill")
-                        .font(.pulse(size: 12))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.recovery)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Drinks")
-                        .font(.subheadline.weight(.semibold))
+                    Text(Tr.t("Drinks"))
+                        .font(.pulse(size: 15, weight: .semibold))
                     Text(String(format: "%.1fL / %.1fL", Double(waterMl) / 1000.0, Double(WaterStore.dailyTargetMl) / 1000.0))
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
                 Button { onOpenFull() } label: {
-                    Text("Details")
-                        .font(.caption.weight(.semibold))
+                    Text(Tr.t("Details"))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.recovery)
                         .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
+                        .frame(minHeight: 44)
                         .background(Pulse.recovery.opacity(0.1))
                         .clipShape(Capsule())
                 }
@@ -1325,11 +1189,13 @@ struct DrinkQuickCard: View {
                         ForEach(DrinkType.allCases) { type in
                             Button { selectedDrink = type } label: {
                                 Image(systemName: type.icon)
-                                    .font(.pulse(size: 11))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(selectedDrink == type ? Pulse.recovery : .secondary)
                                     .frame(width: 28, height: 28)
                                     .background(selectedDrink == type ? Pulse.recovery.opacity(0.12) : Pulse.surfaceElevatedFallback)
                                     .clipShape(Circle())
+                                    .frame(minWidth: 44, minHeight: 44)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(PulsePress())
                         }
@@ -1337,11 +1203,12 @@ struct DrinkQuickCard: View {
                 }
                 ForEach([250, 500], id: \.self) { amount in
                     Button { add(amount) } label: {
-                        Text("+\(amount)ml")
-                            .font(.pulse(size: 11, weight: .semibold))
+                        Text(Tr.f("+%lld ml", amount))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.recovery)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 5)
+                            .frame(minHeight: 44)
                             .background(Pulse.recovery.opacity(0.08))
                             .clipShape(Capsule())
                     }
@@ -1358,6 +1225,42 @@ struct DrinkQuickCard: View {
     private func add(_ ml: Int) {
         waterMl = WaterStore.addWater(ml, drinkType: selectedDrink, context: modelContext)
         WatchSessionManager.shared.pushWaterTotal(waterMl)
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
+    }
+}
+
+
+/// One calm line of numbers under a logged meal: calories first, then protein / carbs / fat.
+/// Same layout for every row, so the eye can scan the list. No coloured pills.
+struct MealMacroLine: View {
+    let meal: MealLog
+    var body: some View {
+        // Compact "P 31 · F 21 · C 48" with a coloured dot each; calories sit on the right.
+        // May use two lines: nothing is cut or scaled down.
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            HStack(spacing: 10) {
+                macro(Tr.t("P"), Int(meal.protein), Pulse.nutrition)
+                if meal.carbsG > 0 || meal.fatG > 0 {
+                    macro(Tr.t("F"), Int(meal.fatG), Pulse.energy)
+                    macro(Tr.t("C"), Int(meal.carbsG), Pulse.hydration)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 6)
+            if meal.calories > 0 {
+                Text(Tr.f("%lld kcal", Int(meal.calories)))
+                    .font(.pulse(size: 14, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                    .lineLimit(1)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(Tr.t("protein")) \(Int(meal.protein)) g, \(Tr.t("fat")) \(Int(meal.fatG)) g, \(Tr.t("carbs")) \(Int(meal.carbsG)) g, \(Int(meal.calories)) \(Tr.t("kcal"))"))
+    }
+    private func macro(_ letter: String, _ g: Int, _ tint: Color) -> some View {
+        HStack(spacing: 4) {
+            Circle().fill(tint).frame(width: 7, height: 7)
+            Text(verbatim: "\(letter) \(g)").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                .lineLimit(1)
+        }
     }
 }

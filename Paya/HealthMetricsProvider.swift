@@ -24,6 +24,7 @@ final class HealthMetricsProvider {
     /// sleep data, falls back to a CoreMotion-derived estimate (longest
     /// overnight stationary stretch) so the user still sees a number.
     func fetchSleepRobust() async -> Double? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         if let fromHealthKit = await fetchSleepFromHealthKit() {
             return fromHealthKit
         }
@@ -149,6 +150,7 @@ final class HealthMetricsProvider {
     // MARK: - Steps
 
     func fetchStepsRobust() async -> Int? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         // 1st: HealthKit (aggregates iPhone + watch + Zepp)
         if let hkSteps = await fetchHealthKitSteps(), hkSteps > 0 {
             return hkSteps

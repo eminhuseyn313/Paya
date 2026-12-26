@@ -33,14 +33,14 @@ struct PersonalHealthNarrativeCard: View {
             HStack {
                 Image(systemName: "text.book.closed.fill")
                     .foregroundColor(Pulse.hydration)
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                 Text("Your health story")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if lastGenerated != nil {
                     Text("Monthly")
-                        .font(.pulse(size: 9, weight: .bold))
-                        .foregroundColor(Pulse.hydration)
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.hydrationText)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)
                         .background(Pulse.hydration.opacity(0.1))
@@ -52,16 +52,17 @@ struct PersonalHealthNarrativeCard: View {
                 VStack(spacing: 8) {
                     ProgressView()
                     Text("Synthesizing your month…")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
             } else if let narrative = narrative {
                 VStack(alignment: .leading, spacing: 6) {
-                    let displayText = isExpanded ? narrative : String(narrative.prefix(200)) + "…"
+                    let clipped = ShortText.clip(narrative, sentences: 2)
+                    let displayText = (isExpanded || !clipped.cut) ? narrative : clipped.short
                     Text(displayText)
-                        .font(.pulse(size: 11))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                         .lineSpacing(2)
@@ -69,15 +70,16 @@ struct PersonalHealthNarrativeCard: View {
                     Button {
                         withAnimation { isExpanded.toggle() }
                     } label: {
-                        Text(isExpanded ? "Show less" : "Read full narrative")
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(Pulse.hydration)
+                        Text(isExpanded ? Tr.t("Show less") : Tr.t("Read full narrative"))
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.hydrationText)
+                            .frame(minHeight: 44)
                     }
 
                     if let date = lastGenerated {
                         let formatter = RelativeDateTimeFormatter()
                         Text("Generated \(formatter.localizedString(for: date, relativeTo: .now))")
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
@@ -87,9 +89,9 @@ struct PersonalHealthNarrativeCard: View {
                         .font(.title3)
                         .foregroundColor(Pulse.textTertiary)
                     Text("Generate your monthly health narrative")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(.caption))
                     Text("AI synthesizes 30 days of training, nutrition, sleep, and recovery into one coherent story.")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
 
@@ -97,10 +99,11 @@ struct PersonalHealthNarrativeCard: View {
                         Task { await generate() }
                     } label: {
                         Text("Generate narrative")
-                            .font(.caption.weight(.bold))
-                            .foregroundColor(.white)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(Pulse.onFill)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 8)
+                            .frame(minHeight: 44)
                             .background(Pulse.hydration)
                             .clipShape(Capsule())
                     }
@@ -111,9 +114,9 @@ struct PersonalHealthNarrativeCard: View {
 
             HStack(spacing: 4) {
                 Image(systemName: AIService.shared.providerIcon)
-                    .font(.pulse(size: 8))
+                    .font(.pulse(.caption))
                 Text("Powered by \(AIService.shared.providerName) · Your data stays \(AIService.shared.isAppleIntelligenceAvailable ? "on-device" : "encrypted in transit")")
-                    .font(.pulse(size: 9))
+                    .font(.pulse(.caption))
             }
             .foregroundColor(Pulse.textTertiary)
         }
@@ -177,7 +180,7 @@ struct PersonalHealthNarrativeCard: View {
         let sessions = (try? modelContext.fetch(sDesc)) ?? []
         let totalVolume = sessions.reduce(0.0) { total, s in
             total + s.exercises.reduce(0.0) { t, ex in
-                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + ($1.weightKg * Double($1.reps)) }
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
         }
         let prs = ProgressAnalytics.recentPRs(sessions: sessions, daysBack: 30)

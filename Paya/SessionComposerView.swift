@@ -32,6 +32,23 @@ struct SessionComposerView: View {
 
                     ComposerHeaderCard(dayCode: dayCode, dayName: dayName, dayColor: dayColor, isCustomized: custom != nil)
 
+                    if custom != nil {
+                        Button {
+                            showLibraryPicker = true
+                        } label: {
+                            HStack {
+                                Image(systemName: "plus.circle.fill")
+                                Text("Add exercise from library")
+                                    .font(.subheadline.weight(.semibold))
+                            }
+                            .foregroundColor(dayColor)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(dayColor.opacity(0.1))
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
+                    }
+
                     if let custom = custom {
                         let sorted = custom.sortedExercises
                         ForEach(Array(sorted.enumerated()), id: \.element.id) { index, exercise in
@@ -50,21 +67,6 @@ struct SessionComposerView: View {
                                 hasNext: index + 1 < sorted.count,
                                 onToggleSuperset: { toggleSuperset(exercise, next: index + 1 < sorted.count ? sorted[index + 1] : nil) }
                             )
-                        }
-
-                        Button {
-                            showLibraryPicker = true
-                        } label: {
-                            HStack {
-                                Image(systemName: "plus.circle.fill")
-                                Text("Add exercise from library")
-                                    .font(.subheadline.weight(.semibold))
-                            }
-                            .foregroundColor(dayColor)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                            .background(dayColor.opacity(0.1))
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
                         }
                     }
 
@@ -161,7 +163,7 @@ struct SessionComposerView: View {
         exercise.orderIndex = other.orderIndex
         other.orderIndex = tmp
         touchLastEdited()
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
     }
 
     /// Toggles a superset link between an exercise and the next one in
@@ -184,7 +186,7 @@ struct SessionComposerView: View {
             next.supersetGroup = group
         }
         touchLastEdited()
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
     }
 
     private func remove(_ exercise: CustomSessionExercise) {
@@ -196,11 +198,12 @@ struct SessionComposerView: View {
             ex.orderIndex = idx
         }
         touchLastEdited()
-        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        Haptics.warning()
     }
 
     private func add(fromLibrary libraryExercise: Exercise) {
         guard let custom = custom else { return }
+        guard !CustomSessionStore.containsExercise(named: libraryExercise.name, in: custom) else { return }
         let nextIndex = (custom.exercises.map { $0.orderIndex }.max() ?? -1) + 1
         let primaryMuscle = libraryExercise.primaryMuscles.first ?? "General"
         let cse = CustomSessionExercise(
@@ -220,13 +223,13 @@ struct SessionComposerView: View {
         modelContext.insert(cse)
         cse.session = custom
         touchLastEdited()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
     }
 
     private func reset() {
         CustomSessionStore.resetToDefault(code: dayCode, context: modelContext)
         custom = nil
-        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        Haptics.warning()
         dismiss()
         onSave()
     }
@@ -253,8 +256,8 @@ struct ComposerHeaderCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(dayName)
                     .font(.subheadline.weight(.semibold))
-                Text(isCustomized ? "Custom composition" : "Using default program")
-                    .font(.caption)
+                Text(isCustomized ? Tr.t("Custom composition") : Tr.t("Using default program"))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             Spacer()
@@ -290,20 +293,20 @@ struct ComposerExerciseCard: View {
                         .lineLimit(2)
                     HStack(spacing: 6) {
                         Text(exercise.muscleGroup)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         if exercise.source == .library {
                             Text("Library")
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(.micro))
                                 .padding(.horizontal, 5)
                                 .padding(.vertical, 2)
                                 .background(Pulse.hydration.opacity(0.15))
-                                .foregroundColor(Pulse.hydration)
+                                .foregroundColor(Pulse.hydrationText)
                                 .clipShape(Capsule())
                         }
                         if exercise.isJointSensitive {
                             Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.warning)
                         }
                     }
@@ -314,9 +317,9 @@ struct ComposerExerciseCard: View {
                 VStack(spacing: 4) {
                     Button(action: onMoveUp) {
                         Image(systemName: "chevron.up")
-                            .font(.caption.weight(.bold))
-                            .foregroundColor(canMoveUp ? sessionColor : .secondary.opacity(0.3))
-                            .frame(width: 28, height: 20)
+                            .font(.pulse(.caption))
+                            .foregroundColor(canMoveUp ? sessionColor : Pulse.textDisabled)
+                            .frame(width: 44, height: 44)
                             .background(Pulse.surfaceElevatedFallback)
                             .clipShape(RoundedRectangle(cornerRadius: 5))
                     }
@@ -324,9 +327,9 @@ struct ComposerExerciseCard: View {
                     .accessibilityLabel("Move exercise up")
                     Button(action: onMoveDown) {
                         Image(systemName: "chevron.down")
-                            .font(.caption.weight(.bold))
-                            .foregroundColor(canMoveDown ? sessionColor : .secondary.opacity(0.3))
-                            .frame(width: 28, height: 20)
+                            .font(.pulse(.caption))
+                            .foregroundColor(canMoveDown ? sessionColor : Pulse.textDisabled)
+                            .frame(width: 44, height: 44)
                             .background(Pulse.surfaceElevatedFallback)
                             .clipShape(RoundedRectangle(cornerRadius: 5))
                     }
@@ -339,20 +342,20 @@ struct ComposerExerciseCard: View {
                 ParamPill(icon: "square.stack.3d.up.fill",
                           label: "\(exercise.sets) × \(exercise.repMin)-\(exercise.repMax)")
                 ParamPill(icon: "scalemass",
-                          label: String(format: "%.1f kg", exercise.startWeightKg))
+                          label: String(format: "%.1f \(Tr.t("kg"))", exercise.startWeightKg))
                 ParamPill(icon: "timer",
-                          label: "\(exercise.restSeconds)s rest")
+                          label: Tr.f("%llds rest", exercise.restSeconds))
             }
 
             if hasNext {
                 Button(action: onToggleSuperset) {
                     HStack(spacing: 6) {
                         Image(systemName: isLinkedWithNext ? "link.circle.fill" : "link")
-                        Text(isLinkedWithNext ? "Superset with next — tap to unlink" : "Link with next as superset")
+                        Text(isLinkedWithNext ? Tr.t("Superset with next — tap to unlink") : Tr.t("Link with next as superset"))
                     }
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(isLinkedWithNext ? .white : Pulse.ai)
-                    .frame(maxWidth: .infinity)
+                    .font(.pulse(.caption))
+                    .foregroundColor(isLinkedWithNext ? Pulse.onFill : Pulse.aiText)
+                    .frame(maxWidth: .infinity, minHeight: 44)
                     .padding(.vertical, 8)
                     .background(isLinkedWithNext ? Pulse.ai : Pulse.ai.opacity(0.1))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -370,25 +373,29 @@ struct ComposerExerciseCard: View {
                         Image(systemName: "slider.horizontal.3")
                         Text("Edit")
                     }
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(sessionColor)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                     .background(sessionColor.opacity(0.1))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 Button(action: onDelete) {
                     HStack(spacing: 6) {
                         Image(systemName: "trash")
                         Text("Remove")
                     }
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(.red)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                     .background(Color.red.opacity(0.08))
                     .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
             }
         }
         .payaCard(padding: 12)
@@ -402,9 +409,9 @@ struct ParamPill: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: icon)
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
             Text(label)
-                .font(.pulse(size: 10, weight: .semibold))
+                .font(.pulse(.micro))
                 .monospacedDigit()
         }
         .foregroundColor(Pulse.textTertiary)
@@ -437,7 +444,7 @@ struct ExerciseParamEditor: View {
                         .padding(.top, 8)
 
                     // Sets stepper
-                    ParamRow(label: "Sets", value: "\(exercise.sets)") {
+                    ParamRow(label: Tr.t("Sets"), value: "\(exercise.sets)") {
                         Stepper("", value: $exercise.sets, in: 1...10)
                             .labelsHidden()
                     }
@@ -445,12 +452,12 @@ struct ExerciseParamEditor: View {
                     // Rep range
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Rep range")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         HStack(spacing: 8) {
                             HStack {
                                 Text("Min")
-                                    .font(.caption)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                 Stepper("\(exercise.repMin)", value: $exercise.repMin, in: 1...30)
                                     .labelsHidden()
@@ -463,7 +470,7 @@ struct ExerciseParamEditor: View {
 
                             HStack {
                                 Text("Max")
-                                    .font(.caption)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                 Stepper("\(exercise.repMax)", value: $exercise.repMax, in: 1...30)
                                     .labelsHidden()
@@ -479,15 +486,15 @@ struct ExerciseParamEditor: View {
 
                     // Starting weight
                     ParamRow(
-                        label: "Starting weight",
-                        value: String(format: "%.1f kg", exercise.startWeightKg)
+                        label: Tr.t("Starting weight"),
+                        value: String(format: "%.1f \(Tr.t("kg"))", exercise.startWeightKg)
                     ) {
                         Stepper("", value: $exercise.startWeightKg, in: 0...500, step: 1.25)
                             .labelsHidden()
                     }
 
                     // Rest
-                    ParamRow(label: "Rest between sets", value: "\(exercise.restSeconds)s") {
+                    ParamRow(label: Tr.t("Rest between sets"), value: "\(exercise.restSeconds)s") {
                         Stepper("", value: $exercise.restSeconds, in: 30...300, step: 15)
                             .labelsHidden()
                     }
@@ -500,7 +507,7 @@ struct ExerciseParamEditor: View {
                             Text("Joint-sensitive")
                                 .font(.subheadline.weight(.semibold))
                             Text("Flags for extra caution on flare days")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         Spacer()
@@ -512,7 +519,7 @@ struct ExerciseParamEditor: View {
                     // Notes
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Notes")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         TextField("Form cues, warnings", text: $exercise.notes, axis: .vertical)
                             .lineLimit(2...5)
@@ -555,7 +562,7 @@ struct ParamRow<Control: View>: View {
             Spacer()
             Text(value)
                 .font(.subheadline.weight(.bold))
-                .foregroundColor(Pulse.hydration)
+                .foregroundColor(Pulse.hydrationText)
                 .frame(minWidth: 60, alignment: .trailing)
             control
         }
@@ -570,11 +577,15 @@ struct LibraryPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     var db: ExerciseDatabase = .shared
 
+    var addedNames: Set<String> = []
     let onPick: (Exercise) -> Void
 
     @State private var filter: ExerciseDatabase.Filter = ExerciseDatabase.Filter()
     @State private var results: [Exercise] = []
     @State private var recomputeTask: Task<Void, Never>? = nil
+    @State private var byBody = false
+    @AppStorage("paya_library_big_cards") private var bigCards = true   // same switch as the library
+    @State private var muscleCounts: [String: Int] = [:]
 
     func recomputeResults() {
         recomputeTask?.cancel()
@@ -590,6 +601,19 @@ struct LibraryPickerSheet: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                Picker("", selection: $byBody) {
+                    Text(Tr.t("List")).tag(false)
+                    Text(Tr.t("Body")).tag(true)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 16).padding(.top, 8)
+
+                if byBody {
+                    BodyExerciseBrowser(db: db, addedNames: addedNames) { ex in
+                        onPick(ex)
+                        dismiss()
+                    }
+                } else {
                 LibrarySearchBar(text: $filter.query)
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
@@ -600,7 +624,25 @@ struct LibraryPickerSheet: View {
                     .padding(.bottom, 8)
 
                 LibraryFilterChips(filter: $filter, db: db)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, 4)
+
+                // Pick the muscle first, then browse its exercises as big photo cards.
+                MuscleSwipeBar(muscles: db.allMuscles, selected: $filter.muscle, counts: muscleCounts)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                HStack {
+                    Text(verbatim: filter.muscle.map { Tr.f("%lld exercises · %@", results.count, LibraryText.value($0)) }
+                         ?? Tr.f("%lld exercises", results.count))
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textTertiary)
+                    Spacer()
+                    Button { bigCards.toggle(); Haptics.select() } label: {
+                        Image(systemName: bigCards ? "list.bullet" : "square.grid.2x2")
+                            .font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel(Tr.t(bigCards ? "Compact list" : "Big cards"))
+                }
+                .padding(.horizontal, 16)
 
                 if results.isEmpty {
                     LibraryEmptyState(
@@ -610,11 +652,26 @@ struct LibraryPickerSheet: View {
                     )
                 } else {
                     ScrollView {
-                        LazyVStack(spacing: 8) {
+                        LazyVStack(spacing: bigCards ? 14 : 8) {
                             ForEach(Array(results.enumerated()), id: \.element.id) { index, exercise in
-                                ExerciseRow(exercise: exercise) {
-                                    onPick(exercise)
-                                    dismiss()
+                                Group {
+                                    if bigCards {
+                                        ExerciseBigCard(exercise: exercise) { onPick(exercise); dismiss() }
+                                            .overlay(alignment: .topTrailing) {
+                                                if addedNames.contains(exercise.name.lowercased()) {
+                                                    Label(Tr.t("Added"), systemImage: "checkmark.circle.fill")
+                                                        .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.onFill)
+                                                        .padding(.horizontal, 10).padding(.vertical, 6)
+                                                        .background(Capsule().fill(Pulse.positive))
+                                                        .padding(10)
+                                                }
+                                            }
+                                    } else {
+                                        ExerciseRow(exercise: exercise, isAdded: addedNames.contains(exercise.name.lowercased())) {
+                                            onPick(exercise)
+                                            dismiss()
+                                        }
+                                    }
                                 }
                                 .onAppear {
                                     for offset in 1...10 {
@@ -637,6 +694,7 @@ struct LibraryPickerSheet: View {
                         .padding(.bottom, 20)
                     }
                 }
+                }
             }
             .navigationTitle("Pick an exercise")
             .navigationBarTitleDisplayMode(.inline)
@@ -653,6 +711,14 @@ struct LibraryPickerSheet: View {
         .onChange(of: filter) { _, _ in recomputeResults() }
         .onChange(of: db.isLoaded) { _, _ in recomputeResults() }
         .onChange(of: db.showOnlyRecommended) { _, _ in recomputeResults() }
+        .task(id: db.isLoaded) {
+            var c: [String: Int] = [:]
+            for m in db.allMuscles {
+                var f = ExerciseDatabase.Filter(); f.muscle = m
+                c[m] = db.filtered(f).count
+            }
+            muscleCounts = c
+        }
     }
 }//
 //  SessionComposerView.swift

@@ -20,7 +20,7 @@ struct TodayTrainingDayCard: View {
                             RoundedRectangle(cornerRadius: 14)
                                 .fill(day.color.opacity(0.15))
                                 .frame(width: 60, height: 60)
-                            Text(day.code)
+                            Image(systemName: "figure.strengthtraining.traditional")
                                 .font(.title.bold())
                                 .foregroundColor(day.color)
                         }
@@ -29,10 +29,10 @@ struct TodayTrainingDayCard: View {
                                 .font(.headline)
                                 .foregroundColor(Pulse.textPrimary)
                             Text(day.focus)
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(day.color)
                             Text("Today")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         Spacer()
@@ -53,7 +53,7 @@ struct TodayTrainingDayCard: View {
                                 .font(.headline)
                                 .foregroundColor(Pulse.textPrimary)
                             Text("Recovery + nutrition focus")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         Spacer()
@@ -66,7 +66,7 @@ struct TodayTrainingDayCard: View {
                     HStack(spacing: 6) {
                         ForEach(exercises.prefix(4), id: \.self) { name in
                             Text(shortName(name))
-                                .font(.pulse(size: 9, weight: .semibold))
+                                .font(.pulse(.micro))
                                 .foregroundColor(day.color)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 3)
@@ -75,7 +75,7 @@ struct TodayTrainingDayCard: View {
                         }
                         if exercises.count > 4 {
                             Text("+\(exercises.count - 4)")
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(.micro))
                                 .foregroundColor(Pulse.textTertiary)
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 3)
@@ -86,7 +86,9 @@ struct TodayTrainingDayCard: View {
                 }
             }
             .payaCard()
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
         .onAppear {
             TrainingDayStore.seedIfNeeded(context: modelContext)

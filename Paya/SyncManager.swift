@@ -29,46 +29,73 @@ final class SyncManager {
         do {
             // 1. Profile
             try await syncProfiles(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             // 2. Training
             try await syncTrainingSessions(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncExerciseLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncSetLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             // 3. Nutrition
             try await syncNutritionLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncMealLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             // 4. Health
             try await syncHealthLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncBodyWeightLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncBodyMeasurementLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncDailyCheckIns(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncWaterEventLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncBloodPressureLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncOutdoorTimeLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncSorenessRegionLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncMobilityCheckIns(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncSymptomLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             // 5. Supplements & Meds
             try await syncUserSupplements(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncMedications(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncMedicationDoseLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             // 6. Templates & Config
             try await syncCustomSessions(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncCustomSessionExercises(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncTrainingDayConfigs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncCustomMealTemplates(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             // 7. Bathroom
             try await syncBathroomLogs(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             // 8. Misc
             try await syncAchievements(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncEnvironmentalReadings(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncWellnessInsightRecords(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             // Last: the "experiments" Supabase table doesn't exist yet
             // server-side (needs to be created before this can succeed) —
@@ -77,7 +104,9 @@ final class SyncManager {
             // in the chain. Local storage is unaffected either way; this
             // only blocks the cloud copy.
             try await syncExperiments(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
             try await syncNarrativeHistory(context: context, userId: uid)
+            await Task.yield()   // let the UI breathe between big table uploads
 
             client.markSynced()
         } catch {
@@ -89,7 +118,7 @@ final class SyncManager {
     // MARK: - Table Sync Methods
 
     private func syncProfiles(context: ModelContext, userId: UUID) async throws {
-        let profiles = (try? context.fetch(FetchDescriptor<PersonProfile>())) ?? []
+        let profiles = try context.fetch(FetchDescriptor<PersonProfile>())
         let rows: [[String: Any]] = profiles.map { p in
             [
                 "id": p.id.uuidString,
@@ -120,7 +149,7 @@ final class SyncManager {
     }
 
     private func syncTrainingSessions(context: ModelContext, userId: UUID) async throws {
-        let sessions = (try? context.fetch(FetchDescriptor<TrainingSession>())) ?? []
+        let sessions = try context.fetch(FetchDescriptor<TrainingSession>())
         let rows: [[String: Any]] = sessions.map { s in
             [
                 "id": s.id.uuidString,
@@ -151,7 +180,7 @@ final class SyncManager {
     }
 
     private func syncExerciseLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<ExerciseLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<ExerciseLog>())
         let rows: [[String: Any]] = logs.compactMap { e in
             guard let sessionId = e.session?.id else { return nil }
             return [
@@ -164,13 +193,20 @@ final class SyncManager {
                 "order_index": e.orderIndex,
                 "muscle_group": e.muscleGroup,
                 "note": e.note,
+                "equipment_raw": e.equipmentRaw,
+                "load_entry_raw": e.loadEntryRaw,
+                "is_unilateral": e.isUnilateral,
+                "cable_factor": e.cableFactor,
+                "cable_attachment": e.cableAttachment as Any,
+                "cable_position": e.cablePosition as Any,
             ]
         }
-        try await upsertJSON(table: "exercise_logs", rows: rows)
+        try await upsertJSON(table: "exercise_logs", rows: rows,
+                             optionalKeys: ["equipment_raw", "load_entry_raw", "is_unilateral", "cable_factor", "cable_attachment", "cable_position"])
     }
 
     private func syncSetLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<SetLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<SetLog>())
         let rows: [[String: Any]] = logs.compactMap { s in
             guard let exerciseId = s.exercise?.id else { return nil }
             return [
@@ -185,13 +221,20 @@ final class SyncManager {
                 "peak_hr": s.peakHR as Any,
                 "avg_hr": s.avgHR as Any,
                 "end_hr": s.endHR as Any,
+                "rest_before_seconds": s.restBeforeSeconds as Any,
+                "completed_at": s.completedAt.map { iso($0) } as Any,
+                "is_warm_up": s.isWarmUp,
+                "set_type_raw": s.setTypeRaw,
+                "reps_right": s.repsRight,
+                "body_kg": s.bodyKg,
             ]
         }
-        try await upsertJSON(table: "set_logs", rows: rows)
+        try await upsertJSON(table: "set_logs", rows: rows,
+                             optionalKeys: ["rest_before_seconds", "completed_at", "is_warm_up", "set_type_raw", "reps_right", "body_kg"])
     }
 
     private func syncNutritionLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<NutritionLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<NutritionLog>())
         let rows: [[String: Any]] = logs.map { n in
             [
                 "id": n.id.uuidString,
@@ -209,7 +252,7 @@ final class SyncManager {
     }
 
     private func syncMealLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<MealLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<MealLog>())
         let rows: [[String: Any]] = logs.compactMap { m in
             guard let nutritionId = m.nutritionLog?.id else { return nil }
             return [
@@ -239,7 +282,7 @@ final class SyncManager {
     }
 
     private func syncHealthLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<HealthLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<HealthLog>())
         let rows: [[String: Any]] = logs.map { h in
             [
                 "id": h.id.uuidString,
@@ -259,7 +302,7 @@ final class SyncManager {
     }
 
     private func syncBodyWeightLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<BodyWeightLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<BodyWeightLog>())
         let rows: [[String: Any]] = logs.map { w in
             [
                 "id": w.id.uuidString,
@@ -273,7 +316,7 @@ final class SyncManager {
     }
 
     private func syncBodyMeasurementLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<BodyMeasurementLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<BodyMeasurementLog>())
         let rows: [[String: Any]] = logs.map { b in
             [
                 "id": b.id.uuidString,
@@ -293,7 +336,7 @@ final class SyncManager {
     }
 
     private func syncDailyCheckIns(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<DailyCheckIn>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<DailyCheckIn>())
         let rows: [[String: Any]] = logs.map { c in
             [
                 "id": c.id.uuidString,
@@ -309,7 +352,7 @@ final class SyncManager {
     }
 
     private func syncWaterEventLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<WaterEventLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<WaterEventLog>())
         let rows: [[String: Any]] = logs.map { w in
             [
                 "id": w.id.uuidString,
@@ -324,7 +367,7 @@ final class SyncManager {
     }
 
     private func syncBloodPressureLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<BloodPressureLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<BloodPressureLog>())
         let rows: [[String: Any]] = logs.map { b in
             [
                 "id": b.id.uuidString,
@@ -340,7 +383,7 @@ final class SyncManager {
     }
 
     private func syncOutdoorTimeLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<OutdoorTimeLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<OutdoorTimeLog>())
         let rows: [[String: Any]] = logs.map { o in
             [
                 "id": o.id.uuidString,
@@ -354,7 +397,7 @@ final class SyncManager {
     }
 
     private func syncSorenessRegionLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<SorenessRegionLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<SorenessRegionLog>())
         let rows: [[String: Any]] = logs.map { s in
             [
                 "id": s.id.uuidString,
@@ -368,7 +411,7 @@ final class SyncManager {
     }
 
     private func syncMobilityCheckIns(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<MobilityCheckIn>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<MobilityCheckIn>())
         let rows: [[String: Any]] = logs.map { m in
             [
                 "id": m.id.uuidString,
@@ -384,7 +427,7 @@ final class SyncManager {
     }
 
     private func syncSymptomLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<SymptomLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<SymptomLog>())
         let rows: [[String: Any]] = logs.map { s in
             [
                 "id": s.id.uuidString,
@@ -401,7 +444,7 @@ final class SyncManager {
     }
 
     private func syncUserSupplements(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<UserSupplement>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<UserSupplement>())
         let rows: [[String: Any]] = logs.map { s in
             [
                 "id": s.id.uuidString,
@@ -413,13 +456,16 @@ final class SyncManager {
                 "order_index": s.orderIndex,
                 "is_active": s.isActive,
                 "is_auto_seeded": s.isAutoSeeded,
+                "dose_meta": doseMetaJSON(DoseStore.key(s), profileId: s.profileId) as Any,
             ]
         }
-        try await upsertJSON(table: "user_supplements", rows: rows)
+        // dose_meta: times, stock, course (backlog wave 2). Needs
+        // supabase/migrations/20261223000200_dose_meta.sql; until then it is left out.
+        try await upsertJSON(table: "user_supplements", rows: rows, optionalKeys: ["dose_meta"])
     }
 
     private func syncMedications(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<Medication>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<Medication>())
         let rows: [[String: Any]] = logs.map { m in
             [
                 "id": m.id.uuidString,
@@ -431,13 +477,21 @@ final class SyncManager {
                 "start_date": iso(m.startDate),
                 "is_active": m.isActive,
                 "notes": m.notes,
+                "dose_meta": doseMetaJSON(DoseStore.key(m), profileId: m.profileId) as Any,
             ]
         }
-        try await upsertJSON(table: "medications", rows: rows)
+        try await upsertJSON(table: "medications", rows: rows, optionalKeys: ["dose_meta"])
+    }
+
+    /// The item's saved dose details (DoseMeta) as JSON text, or nil when it has none.
+    private func doseMetaJSON(_ key: String, profileId: UUID?) -> String? {
+        guard let m = DoseStore.savedMeta(key, profileId: profileId),
+              let d = try? JSONEncoder().encode(m) else { return nil }
+        return String(data: d, encoding: .utf8)
     }
 
     private func syncMedicationDoseLogs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<MedicationDoseLog>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<MedicationDoseLog>())
         let rows: [[String: Any]] = logs.map { d in
             [
                 "id": d.id.uuidString,
@@ -451,7 +505,7 @@ final class SyncManager {
     }
 
     private func syncCustomSessions(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<CustomSession>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<CustomSession>())
         let rows: [[String: Any]] = logs.map { c in
             [
                 "id": c.id.uuidString,
@@ -465,7 +519,7 @@ final class SyncManager {
     }
 
     private func syncCustomSessionExercises(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<CustomSessionExercise>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<CustomSessionExercise>())
         let rows: [[String: Any]] = logs.compactMap { e in
             guard let sessionId = e.session?.id else { return nil }
             return [
@@ -492,7 +546,7 @@ final class SyncManager {
     }
 
     private func syncTrainingDayConfigs(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<TrainingDayConfig>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<TrainingDayConfig>())
         let rows: [[String: Any]] = logs.map { t in
             [
                 "id": t.id.uuidString,
@@ -510,7 +564,7 @@ final class SyncManager {
     }
 
     private func syncCustomMealTemplates(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<CustomMealTemplate>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<CustomMealTemplate>())
         let rows: [[String: Any]] = logs.map { t in
             [
                 "id": t.id.uuidString,
@@ -527,7 +581,7 @@ final class SyncManager {
     }
 
     private func syncExperiments(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<Experiment>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<Experiment>())
         let rows: [[String: Any]] = logs.map { e in
             [
                 "id": e.id.uuidString,
@@ -545,7 +599,7 @@ final class SyncManager {
     }
 
     private func syncNarrativeHistory(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<NarrativeHistoryEntry>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<NarrativeHistoryEntry>())
         let rows: [[String: Any]] = logs.map { n in
             [
                 "id": n.id.uuidString,
@@ -562,7 +616,7 @@ final class SyncManager {
     }
 
     private func syncAchievements(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<Achievement>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<Achievement>())
         let rows: [[String: Any]] = logs.map { a in
             [
                 "id": a.id.uuidString,
@@ -581,7 +635,7 @@ final class SyncManager {
     }
 
     private func syncEnvironmentalReadings(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<EnvironmentalReading>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<EnvironmentalReading>())
         let rows: [[String: Any]] = logs.map { e in
             [
                 "id": e.id.uuidString,
@@ -596,7 +650,7 @@ final class SyncManager {
     }
 
     private func syncWellnessInsightRecords(context: ModelContext, userId: UUID) async throws {
-        let logs = (try? context.fetch(FetchDescriptor<WellnessInsightRecord>())) ?? []
+        let logs = try context.fetch(FetchDescriptor<WellnessInsightRecord>())
         let rows: [[String: Any]] = logs.map { w in
             [
                 "id": w.id.uuidString,
@@ -616,7 +670,7 @@ final class SyncManager {
         let descriptor = FetchDescriptor<BathroomLog>(
             predicate: #Predicate { $0.profileId == pid }
         )
-        let logs = (try? context.fetch(descriptor)) ?? []
+        let logs = try context.fetch(descriptor)
         // PostgREST requires every row in a batch to have the same set
         // of keys ("all object keys must match"). Always include optional
         // columns with NSNull when nil, and let upsertJSON's compactMapValues
@@ -664,6 +718,27 @@ final class SyncManager {
     /// New approach: collect the union of all keys across the batch, then ensure
     /// every row has every key (defaulting to NSNull). This is resilient to any
     /// sync method that forgets to include an optional column.
+    /// `optionalKeys` are newer columns. If the server table does not have them yet, the first
+    /// upload fails; we then upload without them (and remember, so we do not try twice every time).
+    /// Run `supabase/migrations/20261219000000_sync_new_exercise_fields.sql` to turn them on.
+    private func upsertJSON(table: String, rows: [[String: Any]], optionalKeys: [String]) async throws {
+        let flag = "paya_sync_noextra_\(table)"
+        // Remembers WHEN the server last refused the newer columns and tries them again a week
+        // later, so they start syncing on their own once the SQL file has been run.
+        // (Older builds stored `true` here; that reads as 1970, so it is tried again at once.)
+        let refusedAt = UserDefaults.standard.double(forKey: flag)
+        if refusedAt > 0, Date().timeIntervalSince1970 - refusedAt < 7 * 86_400 {
+            return try await upsertJSON(table: table, rows: rows.map { $0.filter { !optionalKeys.contains($0.key) } })
+        }
+        do {
+            try await upsertJSON(table: table, rows: rows)
+            if refusedAt > 0 { UserDefaults.standard.removeObject(forKey: flag) }
+        } catch {
+            try await upsertJSON(table: table, rows: rows.map { $0.filter { !optionalKeys.contains($0.key) } })
+            UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: flag)
+        }
+    }
+
     private func upsertJSON(table: String, rows: [[String: Any]]) async throws {
         guard !rows.isEmpty else { return }
 

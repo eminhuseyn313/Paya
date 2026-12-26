@@ -50,7 +50,7 @@ struct TrainingProfileView: View {
                                     Text(level.displayName.capitalized)
                                         .foregroundColor(Pulse.textPrimary)
                                     Text(level == .beginner ? "0–1 year" : level == .intermediate ? "1–3 years" : "3+ years")
-                                        .font(.caption)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                                 Spacer()
@@ -92,7 +92,7 @@ struct TrainingProfileView: View {
                                     Text(access.displayName)
                                         .foregroundColor(Pulse.textPrimary)
                                     Text(access.subtitle)
-                                        .font(.caption)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                                 Spacer()
@@ -100,6 +100,18 @@ struct TrainingProfileView: View {
                                     Image(systemName: "checkmark.circle.fill")
                                         .foregroundColor(Pulse.positive)
                                 }
+                            }
+                        }
+                    }
+                    // Backlog U3 B: tick what your gym has, as picture tiles.
+                    if equipment == .fullGym {
+                        NavigationLink {
+                            GymInventoryView()
+                        } label: {
+                            HStack(spacing: 12) {
+                                SettingsIcon(icon: "square.grid.3x3.fill", color: Pulse.energy)
+                                Text(verbatim: NCopy.t("My gym's equipment", "Zalımdakı avadanlıq"))
+                                    .foregroundColor(Pulse.textPrimary)
                             }
                         }
                     }
@@ -132,7 +144,7 @@ struct TrainingProfileView: View {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(pref.displayName).foregroundColor(Pulse.textPrimary)
-                                    Text(pref.subtitle).font(.caption).foregroundColor(Pulse.textTertiary)
+                                    Text(pref.subtitle).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                                 }
                                 Spacer()
                                 if dietPreference == pref {
@@ -199,7 +211,7 @@ struct TrainingProfileView: View {
         profile.stressLevel = stressLevel
         profile.priorityMuscle = priorityMuscle
         try? modelContext.save()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         dismiss()
     }
 }

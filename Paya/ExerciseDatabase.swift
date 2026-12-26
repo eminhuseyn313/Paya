@@ -106,6 +106,46 @@ class ExerciseDatabase {
         }
     }
 
+
+    // MARK: - Search helpers
+
+    private static func searchNormalize(_ s: String) -> String {
+        s.lowercased()
+            .replacingOccurrences(of: "-", with: " ")
+            .replacingOccurrences(of: "'", with: "")
+            .replacingOccurrences(of: "\u{2019}", with: "")
+    }
+
+    /// Common gym names -> wording used by the bundled dataset.
+    private static let searchSynonyms: [String: [String]] = [
+        "pull up": ["pullup"], "push up": ["pushup"], "chin up": ["chin"],
+        "trx": ["suspended"], "suspension": ["suspended"],
+        "hammer strength": ["leverage"], "plate loaded": ["leverage"],
+        "pec deck": ["butterfly", "pec deck"], "chest fly machine": ["butterfly"],
+        "hip abduction": ["thigh abductor"], "abductor machine": ["thigh abductor"],
+        "hip adduction": ["thigh adductor"], "adductor machine": ["thigh adductor"],
+        "neck curl": ["neck resistance"], "neck extension": ["neck resistance"],
+        "neck flexion": ["neck resistance"], "bicycle crunch": ["air bike"],
+        "woodchop": ["wood chop"], "prowler": ["sled push", "prowler"],
+        "sled pull": ["sled drag"], "stationary bike": ["bicycling stationary"],
+        "spin bike": ["bicycling stationary"], "rowing machine": ["rowing stationary"],
+        "stair climber": ["stairmaster"], "treadmill": ["treadmill"],
+        "waiter walk": ["overhead carry"], "farmers carry": ["farmers walk"],
+        "skull crusher": ["skullcrusher"], "pendlay": ["pendlay"],
+        "calf raise machine": ["calf press"], "t bar": ["t bar"],
+        "dead hang": ["hang"], "tib raise": ["tibialis"],
+        "single arm": ["one arm"], "one hand": ["one arm"],
+        "push down": ["pushdown"],
+        "glute abductor": ["hip abduction machine"], "hip abductor": ["hip abduction machine"],
+        "abductor": ["hip abduction machine", "thigh abductor"], "outer thigh machine": ["hip abduction machine"],
+        "adductor": ["hip adduction machine"], "inner thigh machine": ["hip adduction machine"],
+        "glute kickback": ["cable glute kickback"], "kickback glute": ["cable glute kickback"],
+        "pec fly": ["pec deck"], "rear delt machine": ["reverse machine flyes"], "rear delt fly": ["reverse machine flyes"],
+        "reverse pec deck": ["reverse machine flyes"], "chest machine": ["chest press machine"],
+        "shoulder machine": ["shoulder press machine"], "dip machine": ["triceps dip machine"],
+        "pull through": ["cable pull-through"], "hip thrust smith": ["smith machine hip thrust"],
+    ]
+
     // MARK: - Filter
 
     struct Filter: Equatable {
@@ -131,6 +171,16 @@ class ExerciseDatabase {
             if category != nil { count += 1 }
             return count
         }
+    }
+
+    /// How many exercises each muscle has, in one pass with no sorting (same rule as `filtered` with
+    /// only a muscle chosen). Used by the picker chips instead of 17 full filter-and-sort runs.
+    func muscleCounts() -> [String: Int] {
+        var out: [String: Int] = [:]
+        for ex in exercises where !showOnlyRecommended || ex.isRecommended {
+            for m in Set(ex.primaryMuscles) { out[m, default: 0] += 1 }
+        }
+        return out
     }
 
     func filtered(_ filter: Filter) -> [Exercise] {
@@ -163,10 +213,21 @@ class ExerciseDatabase {
 
         let q = filter.query.trimmingCharacters(in: .whitespaces).lowercased()
         if !q.isEmpty {
-            results = results.filter {
-                $0.name.lowercased().contains(q)
-                    || $0.primaryMuscles.contains(where: { $0.lowercased().contains(q) })
-                    || ($0.equipment?.lowercased().contains(q) ?? false)
+            // Hyphens/apostrophes are ignored so "pull up" finds "Pull-Up",
+            // and every typed word must match (any order), so
+            // "incline barbell bench" finds "Barbell Incline Bench Press".
+            // Gym slang (TRX, Hammer Strength, pec deck...) is expanded to
+            // the dataset's own wording via `searchSynonyms`.
+            let qn = Self.searchNormalize(q)
+            let tokens = qn.split(separator: " ").map(String.init)
+            let extra = Self.searchSynonyms.merging(ExerciseAliases.extra) { mine, _ in mine }.filter { qn.contains($0.key) }.flatMap { $0.value }
+            results = results.filter { ex in
+                let hay = Self.searchNormalize(
+                    ex.name + " " + ex.primaryMuscles.joined(separator: " ") + " " + (ex.equipment ?? "")
+                )
+                if tokens.allSatisfy({ hay.contains($0) }) { return true }
+                let nameN = Self.searchNormalize(ex.name)
+                return extra.contains { nameN.contains($0) }
             }
         }
 

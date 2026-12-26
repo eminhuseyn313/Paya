@@ -13,7 +13,7 @@ struct FloatingSessionBar: View {
             withAnimation(.spring(response: 0.3)) {
                 selectedTab = 1   // Train tab
             }
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.medium()
         } label: {
             VStack(spacing: 0) {
 
@@ -41,26 +41,26 @@ struct FloatingSessionBar: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 4) {
                             Text(appState.isSessionPaused ? "Paused" : "In progress")
-                                .font(.pulse(size: 12, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textPrimary)
                             Text("·")
                                 .foregroundColor(Pulse.textTertiary)
-                            Text(appState.activeSessionLabel)
-                                .font(.pulse(size: 12, weight: .semibold))
-                                .foregroundColor(appState.activeSessionColor)
+                            Text(verbatim: DayText.name(appState.activeSessionLabel))
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.text(on: appState.activeSessionColor))
                                 .lineLimit(1)
                         }
                         .lineLimit(1)
                         HStack(spacing: 6) {
                             Image(systemName: "timer")
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                             Text(appState.sessionDurationDisplay)
                                 .monospacedDigit()
                             Text("·")
                             Text("\(appState.completedSetsInSession)/\(appState.totalSetsInSession) sets")
                                 .monospacedDigit()
                         }
-                        .font(.pulse(size: 10, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .lineLimit(1)
                     }
@@ -69,11 +69,11 @@ struct FloatingSessionBar: View {
 
                     HStack(spacing: 4) {
                         Text("Resume")
-                            .font(.pulse(size: 12, weight: .bold))
-                            .foregroundColor(appState.activeSessionColor)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(Pulse.text(on: appState.activeSessionColor))
                         Image(systemName: "arrow.right")
-                            .font(.pulse(size: 10, weight: .bold))
-                            .foregroundColor(appState.activeSessionColor)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(Pulse.text(on: appState.activeSessionColor))
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)
@@ -107,7 +107,9 @@ struct FloatingSessionBar: View {
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .shadow(color: appState.activeSessionColor.opacity(0.12), radius: 12, y: 4)
             .shadow(color: .black.opacity(0.25), radius: 8, y: 2)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress(scale: 0.98))
         .padding(.horizontal, 12)
         .transition(.move(edge: .top).combined(with: .opacity))

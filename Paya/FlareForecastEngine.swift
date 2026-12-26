@@ -99,7 +99,7 @@ enum FlareForecastEngine {
             momentum += badSlope * 12 // scale factor tuned so a 0.5 SD/day drift ≈ +6 forecast points
             drivers.append(.init(
                 label: signal.label,
-                detail: String(format: "%+.1f SD/day toward %@", badSlope, signal.risingIsBad ? "elevated" : "low"),
+                detail: Tr.f("%+.1f SD/day toward %@", badSlope, Tr.t(signal.risingIsBad ? "elevated" : "low")),
                 icon: signal.icon
             ))
         }
@@ -115,7 +115,7 @@ enum FlareForecastEngine {
                 momentum += comingDrop >= 2.0 ? 15 : 8
                 drivers.append(.init(
                     label: "Barometric Pressure",
-                    detail: String(format: "↓%.1f kPa drop forecast within 48h", comingDrop),
+                    detail: Tr.f("↓%.1f kPa drop forecast within 48h", comingDrop),
                     icon: "barometer"
                 ))
             }
@@ -143,12 +143,12 @@ enum FlareForecastEngine {
 
         let summary: String
         if drivers.isEmpty {
-            summary = "No signals trending toward the flare zone — today's assessment is a reasonable read on the next 24-48h too."
+            summary = Tr.t("No signals trending toward the flare zone — today's assessment is a reasonable read on the next 24-48h too.")
         } else if drivers.count == 1 {
-            summary = "\(drivers[0].label) has been drifting toward the flare zone over the last few days — worth a lighter approach even if today's score looks fine."
+            summary = Tr.f("%@ has been drifting toward the flare zone over the last few days — worth a lighter approach even if today's score looks fine.", Tr.t(drivers[0].label))
         } else {
-            let names = drivers.map(\.label).joined(separator: " and ")
-            summary = "\(names) have both been trending toward the flare zone over the last few days — risk is likely to climb over the next 24-48h even though today's read is lower."
+            let names = drivers.map { Tr.t($0.label) }.joined(separator: " " + Tr.t("and") + " ")
+            summary = Tr.f("%@ have both been trending toward the flare zone over the last few days — risk is likely to climb over the next 24-48h even though today's read is lower.", names)
         }
 
         return Forecast(

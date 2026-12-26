@@ -25,10 +25,10 @@ struct PrivacyPolicyView: View {
                     Group {
                         sectionHeader("Privacy policy")
                         Text("Last updated: November 15, 2026")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                        Link("Read the latest version online", destination: URL(string: "https://eminhuseyn313.github.io/Paya/privacy")!)
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
+                        Link("Read the latest version online", destination: URL(string: "https://eminhuseyn313.github.io/Paya/privacy.html")!)
+                            .font(.pulse(.caption))
 
                         bodyText("""
                         Paya ("we", "our", "the app") is a personal fitness and health tracking application. \
@@ -49,16 +49,27 @@ struct PrivacyPolicyView: View {
                         • Nutrition data — meals, calories, macronutrients, and supplement schedules you enter.
                         • Profile information — name, age, height, weight, and fitness goals you provide during setup.
                         • Progress photos — stay on your device.
+                        • Form check — the camera watches one set on your device to score each rep; the video is not saved or sent.
+                        • Gym Duo "My photo" (off unless you turn it on) — one small head-and-shoulders picture is shared with your crew; turning it off deletes it from our server.
+                        • Log sets by voice (off unless you turn it on) — the microphone listens for a few seconds after a set; Apple's speech recognition turns your answer into a number.
                         • Location data — used to fetch local weather, UV, air quality, pollen and pressure \
                         (Open-Meteo) and, if you opt in, background air-quality alerts. Coordinates are sent to \
-                        those services; we do not store your location history.
+                        those services; we do not store your location history. If you turn on "At the gym", \
+                        your phone keeps one gym spot (learned from where you start workouts) to offer \
+                        today's workout when you arrive; it never leaves your device.
                         """)
 
                         sectionHeader("AI features")
                         bodyText("""
-                        This version of Paya does not send your data to any AI service. If AI features \
-                        are added in a future version, we will update this policy and ask for your \
-                        explicit consent before any data is sent.
+                        Paya has optional AI features (including the Daily health consultant). They are off \
+                        until you allow them. Paya then sends limited, aggregate information (rounded totals, \
+                        no name, email or dates) to Google Gemini through Paya's own secure server to write \
+                        the answer. This can include wristband or watch signals as rounded averages compared \
+                        with your own normal (never raw readings) and, for the Gym roadmap, rounded training \
+                        totals with standard exercise names (never custom names). \
+                        Nothing is sent before you tap Allow, and you can turn it off any time \
+                        in Settings. If you choose Not now, Paya writes the daily note on your phone and \
+                        sends nothing.
                         """)
 
                         sectionHeader("Third-party services")
@@ -67,11 +78,16 @@ struct PrivacyPolicyView: View {
 
                         • Open-Meteo (open-meteo.com) — weather and UV data. Your approximate location is sent \
                         to retrieve local conditions. Open-Meteo is open-source and does not track users.
-                        • OpenFoodFacts (openfoodfacts.org) — barcode lookup for nutrition data. Only the \
-                        barcode number is sent.
-                        • USDA FoodData Central — food search text. OpenStreetMap — place lookups.
+                        • Hugging Face (huggingface.co) — Paya downloads the public MoveKit exercise list from it \
+                        about once a month. Nothing about you is sent besides the request itself.
+                        • Open Food Facts (openfoodfacts.org) — barcode lookup and packaged-food search, with \
+                        product photos. Only the barcode number or the search words you typed are sent, with a \
+                        generic app name. No name, account or device ID.
+                        • USDA FoodData Central — food search words, sent through Paya's own server (the USDA \
+                        key stays on that server). OpenStreetMap — place lookups.
+                        • A meal you type in Quick Add is read on your phone. Nothing is sent. (Speaking uses Apple speech recognition.)
                         • Supabase — account authentication and cloud backup.
-                        • GitHub raw content — exercise demonstration images.
+                        • GitHub raw content — exercise demonstration images and 3D exercise animations (only your IP address reaches GitHub).
 
                         We do not use any analytics SDKs, advertising networks, crash reporting services, \
                         or tracking pixels.
@@ -136,7 +152,7 @@ struct PrivacyPolicyView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
         }
@@ -150,8 +166,8 @@ struct PrivacyPolicyView: View {
 
     private func bodyText(_ text: String) -> some View {
         Text(text)
-            .font(.pulse(size: 14))
-            .foregroundColor(.secondary)
+            .font(.pulse(.bodySm))
+            .foregroundColor(Pulse.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -168,10 +184,10 @@ struct TermsOfServiceView: View {
                     Group {
                         sectionHeader("Terms of service")
                         Text("Last updated: November 15, 2026")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                        Link("Read the latest version online", destination: URL(string: "https://eminhuseyn313.github.io/Paya/terms")!)
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
+                        Link("Read the latest version online", destination: URL(string: "https://eminhuseyn313.github.io/Paya/terms.html")!)
+                            .font(.pulse(.caption))
 
                         bodyText("""
                         By using Paya ("the app"), you agree to these terms. If you do not agree, \
@@ -211,9 +227,10 @@ struct TermsOfServiceView: View {
 
                         sectionHeader("4. AI features")
                         bodyText("""
-                        This version of Paya does not send your data to any AI service. If AI features \
-                        are added in a future version, we will update these terms and our Privacy \
-                        Policy and ask for your explicit consent first.
+                        Paya has optional AI features, including the Daily health consultant. They send \
+                        limited information to an AI service only after you tap Allow, as described in our \
+                        Privacy Policy, and you can turn them off at any time. AI content is an estimate, \
+                        can be wrong, and is not medical advice.
                         """)
                     }
 
@@ -264,7 +281,7 @@ struct TermsOfServiceView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
         }
@@ -278,8 +295,8 @@ struct TermsOfServiceView: View {
 
     private func bodyText(_ text: String) -> some View {
         Text(text)
-            .font(.pulse(size: 14))
-            .foregroundColor(.secondary)
+            .font(.pulse(.bodySm))
+            .foregroundColor(Pulse.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

@@ -9,10 +9,7 @@ import SwiftUI
 // decay model where older debt contributes less (Van Dongen et al.
 // 2003, "The cumulative cost of additional wakefulness").
 //
-// Why this matters for training: sleep debt above 5 hours impairs
-// testosterone production (Leproult & Van Cauter 2011), reduces
-// glycogen resynthesis, and increases cortisol — all directly
-// reducing training adaptations.
+// Why this matters for training: sleep also affects how well you recover.
 
 struct SleepDebtCard: View {
 
@@ -39,14 +36,14 @@ struct SleepDebtCard: View {
     private var emptyView: some View {
         HStack(spacing: 8) {
             Image(systemName: "moon.zzz.fill")
-                .font(.pulse(size: 12))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
             VStack(alignment: .leading, spacing: 2) {
-                Text("SLEEP DEBT · —")
-                    .font(.pulse(size: 8, weight: .bold))
+                Text("SLEEP BALANCE · —")
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
-                Text("Needs ~3 nights of sleep data (wear your Apple Watch to bed)")
-                    .font(.caption)
+                Text("Needs 3 nights of sleep data. Wear your Apple Watch to bed.")
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -63,23 +60,24 @@ struct SleepDebtCard: View {
                         .fill(debtColor.opacity(0.15))
                         .frame(width: 28, height: 28)
                     Image(systemName: "moon.zzz.fill")
-                        .font(.pulse(size: 12))
+                        .font(.pulse(.caption))
                         .foregroundColor(debtColor)
                 }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("SLEEP DEBT")
-                        .font(.pulse(size: 8, weight: .bold))
-                        .foregroundColor(debtColor)
+                    Text("SLEEP BALANCE")
+                        .font(.pulse(.caption))
+                        .foregroundColor(debtTextColor)
                     Text(debtLabel)
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textPrimary)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text(String(format: "%.1fh", abs(sleepDebt)))
+                    Text(DurationText.hm(abs(sleepDebt)))
                         .font(.pulse(size: 20, weight: .bold, design: .rounded))
-                        .foregroundColor(debtColor)
-                    Text(sleepDebt <= 0 ? "surplus" : "debt")
-                        .font(.pulse(size: 9))
+                        .foregroundColor(Pulse.textPrimary)
+                    Text(sleepDebt <= 0 ? Tr.t("ahead") : Tr.t("to catch up"))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -93,7 +91,7 @@ struct SleepDebtCard: View {
                             .frame(width: 18, height: max(4, CGFloat(entry.hours / 12.0) * 40))
 
                         Text(entry.day)
-                            .font(.pulse(size: 7))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
@@ -105,22 +103,22 @@ struct SleepDebtCard: View {
                 Rectangle()
                     .fill(Pulse.positive.opacity(0.4))
                     .frame(width: 12, height: 1)
-                Text("8h target")
-                    .font(.pulse(size: 8))
+                Text("8h goal")
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
             if recentSleep.count < 7 {
                 Text("Early estimate · \(recentSleep.count) nights of data")
-                    .font(.pulse(size: 10, weight: .medium))
-                    .foregroundColor(Pulse.textTertiary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
             }
 
             Text(recommendation)
-                .font(.pulse(size: 10))
-                .foregroundColor(Pulse.textTertiary)
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-                .lineSpacing(1)
+                .lineSpacing(2)
         }
         .payaCard(padding: 14)
     }
@@ -168,35 +166,38 @@ struct SleepDebtCard: View {
 
     // MARK: - Presentation
 
+    /// Calm colours only: green when rested, amber for a little behind, blue when well behind. Never red.
     private var debtColor: Color {
         if sleepDebt <= 0 { return Pulse.positive }
         if sleepDebt < 3 { return Pulse.nutrition }
-        return Pulse.critical
+        return Pulse.hydration
     }
 
+    private var debtTextColor: Color { Pulse.text(on: debtColor) }
+
     private var debtLabel: String {
-        if sleepDebt <= 0 { return "Fully recovered" }
-        if sleepDebt < 3 { return "Mild — manageable" }
-        if sleepDebt < 5 { return "Moderate — prioritize sleep" }
-        return "High — recovery impaired"
+        if sleepDebt <= 0 { return Tr.t("Well rested") }
+        if sleepDebt < 3 { return Tr.t("A little behind") }
+        if sleepDebt < 5 { return Tr.t("Behind. Sleep helps most") }
+        return Tr.t("Well behind. Rest is part of training")
     }
 
     private var recommendation: String {
         if sleepDebt <= 0 {
-            return "You're at or above your sleep target. Consistent sleep is one of the strongest predictors of training adaptation."
+            return Tr.t("You are at or above your sleep target. Steady sleep helps you adapt to training.")
         }
         if sleepDebt < 3 {
-            return "A small debt — an extra 30 min tonight can close this gap. Avoid caffeine after 2pm."
+            return Tr.t("An extra 30 minutes tonight can close this gap. Try skipping caffeine after 2pm.")
         }
         if sleepDebt < 5 {
-            return "Sleep debt this high reduces testosterone and growth hormone output (Leproult 2011). Consider lighter sessions until you've caught up."
+            return Tr.t("Consider a lighter session and an earlier night until you catch up.")
         }
-        return "Severe sleep debt impairs reaction time, immune function, and muscle recovery. Prioritize 9h nights for the next 3 days."
+        return Tr.t("Consider a lighter week and aim for 9 hours a night for the next 3 days.")
     }
 
     private func barColor(for hours: Double) -> Color {
         if hours >= 7 { return Pulse.positive }
         if hours >= 6 { return Pulse.nutrition }
-        return Pulse.critical
+        return Pulse.hydration
     }
 }

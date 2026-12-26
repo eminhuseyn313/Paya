@@ -1,0 +1,759 @@
+import SwiftUI
+import SwiftData
+
+/// Home hero (final brief H3): ONE body, three views of the same week.
+/// Həftə = work this week vs the good range, Bərpa = how rested each muscle is, Bu gün = what today's session hit.
+/// Shows the person's OWN front/back body picture (BodyPictureStore, made in BodyPictureWizard); falls back
+/// to the app's body artwork when they have none, with a small "+ Öz şəklini qoy" chip under the body.
+struct HomeBodyHero: View {
+    @Environment(AppState.self) private var appState
+    @Query(sort: \TrainingSession.date, order: .reverse) private var sessions: [TrainingSession]
+    @State private var mode: Mode = .week
+    @State private var front = true
+    @State private var picked: BodyRegion?
+    /// H3: Hazırlıq row above the switch and the five rings under the body live inside this card.
+    var top: AnyView? = nil
+    var footer: AnyView? = nil
+    /// Bərpa proqnozu: hours ahead (0...48) the body is shown at in Recovery mode.
+    @State private var forecastHours: Double = 0
+    /// Front/back 3D turn angle (own render).
+    @State private var turn: Double = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+
+    enum Mode: String, CaseIterable { case week = "Last 7 days", recovery = "Recovery", today = "Today"
+        var title: String { Tr.t(rawValue) } }
+
+    @State private var addToSession: TrainingSession?
+    @State private var askSetless: TrainingSession?   // backlog S11
+    @State private var showBodyWizard = false
+
+    /// Gym workouts of the last 7 days that came without sets (Apple Fitness strength): the body can't fill in until exercises are added.
+    private var setlessGym: TrainingSession? {
+        let from = Calendar.current.date(byAdding: .day, value: -7, to: .now) ?? .now
+        return sessions.first { $0.date >= from && GymWeek.isGym($0) && MuscleWork.sets(for: $0).isEmpty }
+    }
+
+    private let goodLow = 10.0, goodHigh = 20.0
+
+    /// The muscle maths reads every set of the last sessions. The figure breathes several times a second
+    /// and asked for it on every frame, which froze the Home tab. It is worked out once per data change
+    /// (and once per day) and the frames only read the result.
+    private final class Memo {
+        var key = ""
+        var weekSets: [BodyRegion: Double] = [:]
+        var lastWorked: [BodyRegion: Date] = [:]
+        var hard: [BodyRegion: Bool] = [:]
+        var today: Set<BodyRegion> = []
+    }
+    @State private var memo = Memo()
+
+    private var memoized: Memo {
+        let day = Calendar.current.startOfDay(for: .now).timeIntervalSince1970
+        let key = "\(sessions.count)|\(appState.dataRefreshTrigger)|\(day)"
+        if memo.key == key { return memo }
+        let start = Calendar.current.date(byAdding: .day, value: -7, to: Calendar.current.startOfDay(for: .now)) ?? .now
+        var week: [BodyRegion: Double] = [:]
+        var last: [BodyRegion: Date] = [:]
+        var hard: [BodyRegion: Bool] = [:]
+        var todayRegions: Set<BodyRegion> = []
+        for (i, s) in sessions.enumerated() {
+            if Calendar.current.isDateInToday(s.date) { todayRegions.formUnion(MuscleWork.sets(for: s).keys) }
+            let sets = (i < 40 || (s.date >= start && GymWeek.isGym(s))) ? MuscleWork.sets(for: s) : [:]
+            if s.date >= start && GymWeek.isGym(s) { for (r, v) in sets { week[r, default: 0] += v } }
+            if i < 40 { for (r, v) in sets where v > 0 && last[r] == nil { last[r] = s.date; hard[r] = v >= 6 } }
+            if i >= 40 && s.date < start { break }
+        }
+        memo.today = todayRegions; memo.key = key; memo.weekSets = week; memo.lastWorked = last; memo.hard = hard
+        return memo
+    }
+
+    private var weekSets: [BodyRegion: Double] { memoized.weekSets }
+    private var lastWorked: [BodyRegion: Date] { memoized.lastWorked }
+
+    /// Large muscles need about 72 h, small ones about 48 h (x1.2 after a hard session of 6+ sets).
+    private func recoveryHours(_ r: BodyRegion) -> Double {
+        switch r {
+        case .quads, .back, .glutes, .hamstrings, .chest, .lowerBack: return 72
+        default: return 48
+        }
+    }
+
+    private func recovery(_ r: BodyRegion, plus extraHours: Double = 0) -> Double? {
+        guard let d = lastWorked[r] else { return nil }
+        let hours = Date.now.timeIntervalSince(d) / 3600 + extraHours
+        return min(100, max(0, hours / recoveryNeed(r, last: d) * 100))
+    }
+
+    private func recoveryNeed(_ r: BodyRegion, last d: Date) -> Double {
+        let hard = memoized.hard[r] ?? false
+        return recoveryHours(r) * (hard ? 1.2 : 1.0)
+    }
+
+    /// Recovery as shown on the body: now, or `forecastHours` ahead when the forecast slider is moved.
+    private func shownRecovery(_ r: BodyRegion) -> Double? { recovery(r, plus: forecastHours) }
+
+    /// Hours until the muscle is fully recovered (0 = recovered). nil = no recent workout.
+    private func hoursToRecovered(_ r: BodyRegion) -> Int? {
+        guard let d = lastWorked[r] else { return nil }
+        let left = recoveryNeed(r, last: d) - Date.now.timeIntervalSince(d) / 3600
+        return max(0, Int(left.rounded(.up)))
+    }
+
+    /// Number shown on each muscle: sets this week (Həftə), % rested (Bərpa), nothing for Bu gün.
+    private func chipText(_ r: BodyRegion) -> String? {
+        switch mode {
+        case .week:   // backlog BF: a "0" label hid the muscle and said nothing; muscles with no sets get none
+            let n = Int((weekSets[r] ?? 0).rounded())
+            return n > 0 ? "\(n)" : nil
+        case .recovery: return shownRecovery(r).map { "\(Int($0.rounded()))" }
+        case .today: return nil
+        }
+    }
+
+    /// Ring around a chip's number (own render): sets vs the top of the good range, or % rested.
+    private func chipProgress(_ r: BodyRegion) -> Double {
+        switch mode {
+        case .week: return min(1, (weekSets[r] ?? 0) / goodHigh)
+        case .recovery: return (shownRecovery(r) ?? 100) / 100
+        case .today: return 0
+        }
+    }
+
+    /// Own render: how strong each muscle glows. Həftə = load vs the good range, Bərpa = how tired, Bu gün = full.
+    private var levels: [BodyRegion: Double] {
+        var map: [BodyRegion: Double] = [:]
+        for r in BodyRegion.allCases {
+            switch mode {
+            case .week: map[r] = min(1, (weekSets[r] ?? 0) / goodHigh)
+            case .recovery: map[r] = 0.5 + 0.5 * (100 - (shownRecovery(r) ?? 100)) / 100
+            case .today: map[r] = 1
+            }
+        }
+        return map
+    }
+
+    /// Muscles that pulse slowly: still recovering (Həftə, Bərpa) or worked today (Bu gün).
+    private var pulsing: Set<BodyRegion> {
+        guard ownArt else { return [] }
+        switch mode {
+        case .week, .recovery:
+            return Set(BodyRegion.allCases.filter { (shownRecovery($0) ?? 100) < 100 })
+        case .today:
+            return memoized.today
+        }
+    }
+
+    /// Where each chip sits on the own render, in its 564 x 1008 space (prototype H3 spots, else the muscle's centre).
+    private func ownChipSpot(_ r: BodyRegion, front: Bool) -> CGPoint? {
+        if front {
+            switch r {
+            case .chest: return CGPoint(x: 282, y: 282)
+            case .frontDelts: return CGPoint(x: 150, y: 250)
+            case .biceps: return CGPoint(x: 158, y: 372)
+            case .abs: return CGPoint(x: 282, y: 420)
+            case .quads: return CGPoint(x: 234, y: 687)
+            default: return nil
+            }
+        } else {
+            switch r {
+            case .back: return CGPoint(x: 282, y: 330)
+            case .rearDelts: return CGPoint(x: 158, y: 252)
+            case .triceps: return CGPoint(x: 156, y: 362)
+            case .lowerBack: return CGPoint(x: 283, y: 418)
+            case .glutes: return CGPoint(x: 282, y: 510)
+            case .hamstrings: return CGPoint(x: 240, y: 640)
+            case .calves: return CGPoint(x: 227, y: 770)
+            default: return nil
+            }
+        }
+    }
+
+    /// Where each chip sits, in the artwork's 400 x 850 space.
+    private func chipSpot(_ r: BodyRegion, front: Bool) -> CGPoint? {
+        if front {
+            switch r {
+            case .chest: return CGPoint(x: 200, y: 138)
+            case .frontDelts: return CGPoint(x: 126, y: 140)
+            case .biceps: return CGPoint(x: 112, y: 205)
+            case .abs: return CGPoint(x: 200, y: 210)
+            case .quads: return CGPoint(x: 172, y: 350)
+            default: return nil
+            }
+        } else {
+            switch r {
+            case .back: return CGPoint(x: 200, y: 185)
+            case .rearDelts: return CGPoint(x: 126, y: 140)
+            case .triceps: return CGPoint(x: 112, y: 205)
+            case .lowerBack: return CGPoint(x: 200, y: 270)
+            case .glutes: return CGPoint(x: 200, y: 330)
+            case .hamstrings: return CGPoint(x: 168, y: 440)
+            case .calves: return CGPoint(x: 156, y: 585)
+            default: return nil
+            }
+        }
+    }
+
+    private var ownArt: Bool { BodyArt.ownAvailable }
+    /// Prototype H3 shows the body 235 pt wide (420 pt tall); the old artwork keeps 360 pt.
+    private var figureH: CGFloat { ownArt ? 420 : 360 }
+    private var figureW: CGFloat { ownArt ? figureH * BodyArt.ownSize.width / BodyArt.ownSize.height : figureH * 160 / 340 }
+
+    /// Chip position in the figure's own points.
+    private func chipPoint(_ r: BodyRegion) -> CGPoint? {
+        if ownArt {
+            // Backlog Z1 A: the label follows the muscle onto this person's joints.
+            return ownChipSpot(r, front: front)
+                .map { BodyFit.shared.map($0, region: r, front: front) }
+                .map { CGPoint(x: $0.x * figureW / BodyArt.ownSize.width, y: $0.y * figureH / BodyArt.ownSize.height) }
+        }
+        return chipSpot(r, front: front).map { CGPoint(x: $0.x * figureW / 400, y: $0.y * figureH / 850) }
+    }
+
+    /// Backlog BF (Dec 24): on the own picture the labels sit BESIDE the body, joined to their muscle by a
+    /// thin line, so they never cover the muscle. Left or right by where the muscle is; stacked 30 pt apart.
+    private var chipLayout: [BodyRegion: (muscle: CGPoint, label: CGPoint)] {
+        var out: [BodyRegion: (muscle: CGPoint, label: CGPoint)] = [:]
+        let items = BodyRegion.allCases.compactMap { r -> (BodyRegion, CGPoint)? in
+            guard let p = chipPoint(r), chipText(r) != nil else { return nil }
+            return (r, p)
+        }
+        for leftSide in [true, false] {
+            let side = items.filter { item in
+                let rel = item.1.x / max(1, figureW)
+                if rel < 0.45 { return leftSide }
+                if rel > 0.55 { return !leftSide }
+                return leftSide == (item.0 == .abs || item.0 == .lowerBack || item.0 == .glutes)   // centre muscles split
+            }.sorted { $0.1.y < $1.1.y }
+            var lastY = -CGFloat.infinity
+            for (r, p) in side {
+                let y = max(p.y, lastY + 30)
+                lastY = y
+                out[r] = (p, CGPoint(x: leftSide ? -26 : figureW + 26, y: y))
+            }
+        }
+        return out
+    }
+
+    private var chips: some View {
+        let layout = ownArt ? chipLayout : [:]
+        return ZStack {
+            if ownArt {
+                Path { path in
+                    for (_, v) in layout {
+                        path.move(to: v.muscle)
+                        path.addLine(to: CGPoint(x: v.label.x + (v.label.x < 0 ? 14 : -14), y: v.label.y))
+                    }
+                }
+                .stroke(Pulse.textTertiary.opacity(0.7), lineWidth: 1)
+                .allowsHitTesting(false)
+                ForEach(Array(layout.keys), id: \.self) { r in
+                    if let v = layout[r] {
+                        Circle().fill(colors[r] ?? Self.protoGrey).frame(width: 6, height: 6)
+                            .position(x: v.muscle.x, y: v.muscle.y).allowsHitTesting(false)
+                    }
+                }
+            }
+            ForEach(BodyRegion.allCases) { r in
+                if let spot0 = chipPoint(r), let t = chipText(r) {
+                    let spot = layout[r]?.label ?? spot0
+                    Button { picked = r; Haptics.select() } label: {
+                        if ownArt {
+                            // Prototype H3 chip: dark pill, status-coloured border and number.
+                            let c = colors[r] ?? Self.protoGrey
+                            HStack(spacing: 4) {
+                                ZStack {   // A · ring: progress of this muscle
+                                    Circle().stroke(Pulse.ink.opacity(0.15), lineWidth: 2.5)
+                                    Circle().trim(from: 0, to: chipProgress(r))
+                                        .stroke(c, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                                        .rotationEffect(.degrees(-90))
+                                }
+                                .frame(width: 12, height: 12)
+                                Text(verbatim: t)
+                                    .font(.pulse(size: 13, weight: .heavy, design: .rounded)).monospacedDigit()
+                                    .foregroundColor(c)
+                            }
+                                .padding(.leading, 5).padding(.trailing, 7).frame(minWidth: 30, minHeight: 24)
+                                .background(Capsule().fill(Color(red: 11/255, green: 14/255, blue: 20/255).opacity(0.82)))
+                                .overlay(Capsule().stroke(c, lineWidth: 1.5))
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
+                        } else {
+                            Text(verbatim: t)
+                                .font(.pulse(size: 12, weight: .bold, design: .rounded)).monospacedDigit()
+                                .foregroundColor(.black)
+                                .padding(.horizontal, 6).frame(minWidth: 22, minHeight: 22)
+                                .background(Capsule().fill(Color.white.opacity(0.92)))
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .position(x: spot.x, y: spot.y)
+                }
+            }
+        }
+        .frame(width: figureW, height: figureH)
+    }
+
+    // Prototype H3 palette (home-options/h2.js): çox / dincəlir, yaxşı / hazır, az, yorğun, Bu gün.
+    static let protoRed = Color(hex: "F87171"), protoGreen = Color(hex: "4ADE80"), protoGrey = Color(hex: "9AA1AE")
+    static let protoAmber = Color(hex: "FBBF24"), protoToday = Color(hex: "FF6A3D")
+
+    /// Own render: muscles under the good range are drawn softer (prototype "az").
+    private var weak: Set<BodyRegion> {
+        guard ownArt, mode == .week else { return [] }
+        return Set(BodyRegion.allCases.filter { (weekSets[$0] ?? 0) < goodLow })
+    }
+
+    private var colors: [BodyRegion: Color] {
+        if ownArt { return ownColors }
+        var map: [BodyRegion: Color] = [:]
+        switch mode {
+        case .week:
+            for r in BodyRegion.allCases {
+                // Rounded like the number on screen; 20 of 10–20 is still good (Emin's pick A, Dec 23).
+                let v = (weekSets[r] ?? 0).rounded()
+                map[r] = v > goodHigh ? Pulse.critical : v >= goodLow ? Pulse.positive : (v > 0 ? Pulse.warning : Pulse.ink.opacity(0.18))
+            }
+        case .recovery:
+            for r in BodyRegion.allCases {
+                if let p = shownRecovery(r) { map[r] = p >= 90 ? Pulse.positive : p >= 55 ? Pulse.warning : Pulse.critical }
+                else { map[r] = Pulse.ink.opacity(0.18) }
+            }
+        case .today:
+            let today = sessions.filter { Calendar.current.isDateInToday($0.date) }
+            var hit: [BodyRegion: Double] = [:]
+            for s in today { for (r, v) in MuscleWork.sets(for: s) { hit[r, default: 0] += v } }
+            for r in BodyRegion.allCases { map[r] = hit[r] != nil ? Pulse.energy : Pulse.ink.opacity(0.18) }
+        }
+        return map
+    }
+
+    /// Same thresholds as `colors`, prototype colours. Muscles with nothing to show are left grey (not lit).
+    private var ownColors: [BodyRegion: Color] {
+        var map: [BodyRegion: Color] = [:]
+        switch mode {
+        case .week:
+            for r in BodyRegion.allCases {
+                let v = (weekSets[r] ?? 0).rounded()
+                map[r] = v > goodHigh ? Self.protoRed : v >= goodLow ? Self.protoGreen : Self.protoGrey
+            }
+        case .recovery:
+            for r in BodyRegion.allCases {
+                if let p = shownRecovery(r) { map[r] = p >= 90 ? Self.protoGreen : p >= 55 ? Self.protoAmber : Self.protoRed }
+            }
+        case .today:
+            let today = sessions.filter { Calendar.current.isDateInToday($0.date) }
+            for s in today { for (r, _) in MuscleWork.sets(for: s) { map[r] = Self.protoToday } }
+        }
+        return map
+    }
+
+    /// The one muscle worth a word: the furthest under the good range this week.
+    private var signal: (BodyRegion, Int)? {
+        let candidates = BodyRegion.allCases.filter { $0 != .neck && $0 != .forearms }
+        guard let worst = candidates.min(by: { (weekSets[$0] ?? 0) < (weekSets[$1] ?? 0) }) else { return nil }
+        let v = Int((weekSets[worst] ?? 0).rounded())
+        return v < Int(goodLow) ? (worst, v) : nil
+    }
+
+    var body: some View {
+        VStack(spacing: 12) {
+            if let top { top }
+            Picker("", selection: $mode) {
+                ForEach(Mode.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .task { await BodyFit.shared.ensure() }   // backlog Z1 A: joints for pictures saved before this update
+
+            ZStack(alignment: .topTrailing) {
+                ZStack {
+                    if ownArt { depthLight }
+                    ZStack {
+                        // A · Canlı bədən: recovering muscles pulse slowly (paused with Reduce Motion).
+                        TimelineView(.animation(minimumInterval: 1.0 / 8.0, paused: pulsing.isEmpty || reduceMotion || scenePhase != .active)) { tl in
+                            let wave = 0.72 + 0.28 * (0.5 + 0.5 * sin(tl.date.timeIntervalSinceReferenceDate * 2.4))
+                            BodyFigure(isFront: front, regionColors: colors, fillOpacity: 0.85, height: figureH,
+                                       onTapRegion: { r in picked = r; Haptics.select() }, art: .own, weakRegions: weak,
+                                       regionLevels: pulsedLevels(wave))
+                                .shadow(color: ownArt ? Color(hex: "60A5FA").opacity(0.18) : .clear, radius: 12)
+                        }
+                        if !BodyModel3D.isAvailable { chips }
+                    }
+                    .rotation3DEffect(.degrees(turn), axis: (x: 0, y: 1, z: 0), perspective: 0.55)
+                }
+                .frame(maxWidth: .infinity)
+                Button {
+                    flip()
+                } label: {
+                    Label(Tr.t(front ? "Front" : "Back"), systemImage: "arrow.triangle.2.circlepath")
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                        .padding(.horizontal, 12).frame(minHeight: 44)
+                        .background(Capsule().fill(Pulse.surfaceFallback))
+                }
+                .buttonStyle(.plain)
+            }
+
+            if !ownArt {
+                // No own body picture yet: one small way in to make it.
+                Button { showBodyWizard = true; Haptics.select() } label: {
+                    Label(BodyPictureText.addOwn, systemImage: "plus")
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.energy)
+                        .padding(.horizontal, 14).frame(minHeight: 32)
+                        .background(Capsule().fill(Pulse.energy.opacity(0.14)))
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+
+            legend
+
+            if mode == .recovery { forecastSlider }
+
+            if let (r, v) = signal, mode == .week {
+                Button { picked = r } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "arrow.up.right.circle.fill").foregroundColor(Pulse.warning)
+                        Text(verbatim: Tr.f("%@ is behind · %lld / %lld–%lld", Tr.t(r.displayName), v, Int(goodLow), Int(goodHigh)))
+                            .font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary).lineLimit(1)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                    }
+                    .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+            }
+            if let s = setlessGym {
+                Button { addToSession = s; Haptics.select() } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "plus.circle.fill").foregroundColor(Pulse.energy)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(verbatim: Tr.f("Strength · %lld min · no sets logged", s.durationMinutes))
+                                .font(.pulse(size: 14, weight: .semibold)).foregroundColor(Pulse.textPrimary).lineLimit(1)
+                            Text(Tr.t("Add exercises")).font(.pulse(size: 13)).foregroundColor(Pulse.energy)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                    }
+                    .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+            }
+            if let footer { footer }
+        }
+        .sheet(item: $addToSession) { s in SessionEditView(session: s) }
+        // Backlog S11 (FIXES-23DEC §7): an Apple Fitness strength workout with no sets asks once which exercises it was.
+        .sheet(item: $askSetless) { s in
+            SetlessAskSheet(session: s) { open in askSetless = nil; if open { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { addToSession = s } } }
+        }
+        .task(id: setlessGym?.id) {
+            guard let s = setlessGym, Date().timeIntervalSince(s.date) < 2 * 86_400, !SetlessAskSheet.wasAsked(s) else { return }
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            SetlessAskSheet.markAsked(s)
+            askSetless = s
+        }
+        .sheet(isPresented: $showBodyWizard) { BodyPictureWizard() }
+        .padding(16)
+        .background(heroBackground)
+        .sheet(item: $picked) { r in HomeMuscleSheet(region: r, sets: weekSets[r] ?? 0, recovery: recovery(r),
+                                                     last: lastWorked[r], low: goodLow, high: goodHigh,
+                                                     hoursLeft: hoursToRecovered(r)) }
+    }
+
+    /// Glow levels with the slow pulse applied to the muscles in `pulsing`.
+    private func pulsedLevels(_ wave: Double) -> [BodyRegion: Double] {
+        let p = pulsing
+        guard !p.isEmpty, !reduceMotion else { return levels }
+        var out = levels
+        for r in p { out[r] = (out[r] ?? 1) * wave }
+        return out
+    }
+
+    /// A · Front/back as a 3D turn: rotate to the edge, swap side, rotate in. Plain swap with Reduce Motion or the old artwork.
+    private func flip() {
+        guard ownArt, !reduceMotion else {
+            withAnimation(.easeInOut(duration: 0.25)) { front.toggle() }
+            return
+        }
+        withAnimation(.easeIn(duration: 0.2)) { turn = 90 } completion: {
+            front.toggle()
+            turn = -90
+            withAnimation(.easeOut(duration: 0.32)) { turn = 0 }
+        }
+    }
+
+    /// A · depth: soft light behind the body and a shadow under the feet.
+    private var depthLight: some View {
+        ZStack {
+            Circle()
+                .fill(RadialGradient(colors: [Color(hex: "2DD4BF").opacity(0.20), .clear], center: .center, startRadius: 0, endRadius: 150))
+                .frame(width: 300, height: 300)
+                .offset(y: -40)
+            Ellipse()
+                .fill(RadialGradient(colors: [Color.black.opacity(0.6), .clear], center: .center, startRadius: 0, endRadius: 85))
+                .frame(width: 170, height: 22)
+                .offset(y: figureH / 2 - 8)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// B's recovery forecast inside Bərpa: slide up to +48 h to see which muscles will be ready.
+    private var forecastSlider: some View {
+        VStack(spacing: 2) {
+            HStack {
+                Text(Tr.t("Recovery forecast"))
+                    .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                Spacer()
+                Text(verbatim: forecastHours == 0 ? Tr.t("now") : "+" + Tr.f("%lld h", Int(forecastHours)))
+                    .font(.pulse(size: 15, weight: .bold, design: .rounded)).monospacedDigit()
+                    .foregroundColor(Color(hex: "2DD4BF"))
+            }
+            Slider(value: $forecastHours, in: 0...48, step: 6)
+                .tint(Color(hex: "2DD4BF"))
+                .frame(minHeight: 44)
+                .accessibilityLabel(Tr.t("Recovery forecast"))
+                .accessibilityValue(forecastHours == 0 ? Tr.t("now") : "+" + Tr.f("%lld h", Int(forecastHours)))
+        }
+        .padding(.horizontal, 12).padding(.vertical, 6)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Pulse.ink.opacity(0.05)))
+    }
+
+    /// Prototype H3 card: soft teal glow behind the body (homex.css .hxhero). Old look when the own render is missing.
+    @ViewBuilder private var heroBackground: some View {
+        if ownArt {
+            RoundedRectangle(cornerRadius: 26).fill(
+                EllipticalGradient(stops: [.init(color: Color.adaptive(dark: "173235", light: "D6F1EE"), location: 0),
+                                           .init(color: Color.adaptive(dark: "12161F", light: "ECF2F4"), location: 0.55),
+                                           .init(color: Color.adaptive(dark: "0F1219", light: "F4F5F8"), location: 1)],
+                                   center: UnitPoint(x: 0.5, y: 0.42), startRadiusFraction: 0, endRadiusFraction: 0.6))
+        } else {
+            RoundedRectangle(cornerRadius: 22).fill(Pulse.surfaceFallback)
+        }
+    }
+
+    private var legend: some View {
+        HStack(spacing: 14) {
+            switch mode {
+            case .week:
+                if ownArt {
+                    dot(Self.protoRed, "A lot"); dot(Self.protoGreen, "Good"); dot(Self.protoGrey, "Little")
+                } else {
+                    dot(Pulse.warning, "Little"); dot(Pulse.positive, "Good"); dot(Pulse.critical, "A lot")
+                }
+            case .recovery:
+                if ownArt {
+                    dot(Self.protoGreen, "Ready"); dot(Self.protoAmber, "Tired"); dot(Self.protoRed, "Resting")
+                } else {
+                    dot(Pulse.critical, "Resting"); dot(Pulse.warning, "Tired"); dot(Pulse.positive, "Ready")
+                }
+            case .today:
+                dot(ownArt ? Self.protoToday : Pulse.energy, "Worked today")
+            }
+        }
+        .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+    }
+
+    private func dot(_ c: Color, _ t: String) -> some View {
+        HStack(spacing: 5) { Circle().fill(c).frame(width: 8, height: 8); Text(Tr.t(t)) }
+    }
+}
+
+extension BodyRegion: Identifiable { var id: String { rawValue } }
+
+/// Tap a muscle (option B, docs/mocks/next6.html #v-b): two bars, sets of the last 7 days vs the good range
+/// and how rested it is, then one action. Small sheet so the body stays visible.
+struct HomeMuscleSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let region: BodyRegion
+    let sets: Double
+    let recovery: Double?
+    let last: Date?
+    let low: Double
+    let high: Double
+    /// Hours until fully recovered (0 = recovered, nil = no recent workout).
+    var hoursLeft: Int? = nil
+
+    private var name: String { Tr.t(region.displayName) }
+    private var setsInt: Int { Int(sets.rounded()) }
+    private var setsUnit: String { DeepL10n.t("sets", az: "set", tr: "set", ru: "подх.") }
+
+    /// Bar 1 scale: a little past the top of the good range (or past the value if higher).
+    private var scaleMax: Double { max(high * 1.2, sets * 1.05, 1) }
+
+    /// Same thresholds as the body's Bərpa colours.
+    private var recoveryColor: Color {
+        guard let p = recovery else { return Pulse.ink.opacity(0.18) }
+        return p >= 90 ? HomeBodyHero.protoGreen : p >= 55 ? HomeBodyHero.protoAmber : HomeBodyHero.protoRed
+    }
+
+    /// The whole number on screen. Colour and action follow it, so "10 / 10–20" is never called "add more".
+    private var shownSets: Double { Double(setsInt) }
+
+    private var setsColor: Color {
+        shownSets > high ? HomeBodyHero.protoRed : shownSets >= low ? HomeBodyHero.protoGreen : HomeBodyHero.protoGrey
+    }
+
+    /// Never "100 %" while hours of recovery are still left (99.6 % used to round up next to "1 h").
+    private var recoveryText: String {
+        guard let r = recovery else { return "—" }
+        var v = Int(r.rounded())
+        if (hoursLeft ?? 0) > 0 { v = min(v, 99) }
+        return "\(v) %"
+    }
+
+    private var fullRecoveryText: String {
+        guard let h = hoursLeft else { return "—" }
+        return h > 0 ? Tr.t("Full recovery in") + " " + Tr.f("%lld h", h) : Tr.t("Recovered")
+    }
+
+    /// Expected time the muscle is fully rested (same calc as `hoursLeft`). nil once recovered.
+    private var recoveredAt: Date? {
+        guard let h = hoursLeft, h > 0 else { return nil }
+        return Date.now.addingTimeInterval(Double(h) * 3600)
+    }
+
+    /// "Yesterday 19:10" / "Today 08:30" / "Tomorrow 13:00", else weekday and time.
+    private func when(_ d: Date) -> String {
+        let cal = Calendar.current
+        let time = d.formatted(date: .omitted, time: .shortened)
+        if cal.isDateInToday(d) { return DeepL10n.t("Today", az: "Bu gün", tr: "Bugün", ru: "Сегодня") + " " + time }
+        if cal.isDateInYesterday(d) { return DeepL10n.t("Yesterday", az: "Dünən", tr: "Dün", ru: "Вчера") + " " + time }
+        if cal.isDateInTomorrow(d) { return DeepL10n.t("Tomorrow", az: "Sabah", tr: "Yarın", ru: "Завтра") + " " + time }
+        return d.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
+    }
+
+    private enum Action { case add, ease, good }
+    /// Same cut-offs as the body's Həftə colours (red from `high`), on the number shown.
+    private var action: Action { shownSets < low ? .add : shownSets > high ? .ease : .good }
+    private var actionText: String {
+        switch action {
+        case .add: return Tr.f("Add %@ to your plan this week", name.lowercased())
+        case .ease: return Tr.f("Ease off %@ this week", name.lowercased())
+        case .good: return Tr.t("This muscle is in the good range")
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text(verbatim: name).font(.pulse(size: 22, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
+                Spacer()
+                Button(Tr.t("Close")) { dismiss() }.frame(minHeight: 44)
+            }
+            setsBand
+            recoveryBand
+            actionButton
+        }
+        .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 12)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(Pulse.canvasFallback.ignoresSafeArea())
+        .presentationDetents([.medium])
+        .presentationDragIndicator(.visible)
+    }
+
+    // MARK: Bar 1 · sets of the last 7 days vs the good range
+
+    private var setsBand: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(verbatim: DeepL10n.t("Sets · last 7 days", az: "Set · son 7 gün", tr: "Set · son 7 gün", ru: "Подходы · 7 дней"))
+                    .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+                Spacer(minLength: 8)
+                Text(verbatim: "\(setsInt)").font(.pulse(size: 20, weight: .bold, design: .rounded)).monospacedDigit()
+                    .foregroundColor(Pulse.textPrimary)
+                Text(verbatim: "/ \(Int(low))–\(Int(high)) " + setsUnit).font(.pulse(size: 14)).monospacedDigit()
+                    .foregroundColor(Pulse.textSecondary)
+            }
+            GeometryReader { g in
+                let w = g.size.width
+                let x0 = w * CGFloat(low / scaleMax)
+                let x1 = w * CGFloat(high / scaleMax)
+                let mx = min(max(w * CGFloat(sets / scaleMax), 5), w - 5)
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Pulse.ink.opacity(0.08))
+                    Rectangle().fill(HomeBodyHero.protoGreen.opacity(0.32))
+                        .frame(width: max(0, x1 - x0)).offset(x: x0)
+                    Capsule().fill(setsColor).frame(width: 4, height: 18)
+                        .overlay(Capsule().stroke(Color.black.opacity(0.4), lineWidth: 1))
+                        .offset(x: mx - 2)
+                }
+                .frame(height: 10)
+                .frame(maxHeight: .infinity)
+            }
+            .frame(height: 18)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(DeepL10n.t("Sets · last 7 days", az: "Set · son 7 gün", tr: "Set · son 7 gün", ru: "Подходы · 7 дней"))
+        .accessibilityValue("\(setsInt) / \(Int(low))–\(Int(high)) " + setsUnit)
+    }
+
+    // MARK: Bar 2 · recovery
+
+    private var recoveryBand: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(Tr.t("Recovery")).font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+                Spacer(minLength: 8)
+                Text(verbatim: recoveryText).font(.pulse(size: 20, weight: .bold, design: .rounded)).monospacedDigit()
+                    .foregroundColor(Pulse.textPrimary)
+                Text(verbatim: "· " + fullRecoveryText).font(.pulse(size: 14)).monospacedDigit()
+                    .foregroundColor(Pulse.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Pulse.ink.opacity(0.08))
+                    Capsule().fill(recoveryColor)
+                        .frame(width: g.size.width * CGFloat(min(100, max(0, recovery ?? 0)) / 100))
+                }
+            }
+            .frame(height: 10)
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(Tr.t("Last trained")).font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                    Text(verbatim: last.map { when($0) } ?? "—").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                }
+                Spacer(minLength: 8)
+                if let at = recoveredAt {
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(verbatim: DeepL10n.t("Recovered by", az: "Bərpa olunacaq", tr: "Toparlanma", ru: "Восстановится"))
+                            .font(.pulse(size: 12)).foregroundColor(Pulse.textTertiary)
+                        Text(verbatim: when(at)).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Action
+
+    @ViewBuilder private var actionButton: some View {
+        if action == .good {
+            // Status, not a task: nothing to change in the plan.
+            Label(actionText, systemImage: "checkmark.circle.fill")
+                .font(.pulse(size: 15, weight: .semibold)).foregroundColor(HomeBodyHero.protoGreen)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(Capsule().fill(Pulse.ink.opacity(0.06)))
+        } else {
+            Button {
+                Haptics.select()
+                MorningBrief.openTrainTab()   // same route the Morning Brief sheet uses to open the Train tab
+                dismiss()
+            } label: {
+                HStack(spacing: 6) {
+                    Text(verbatim: actionText).lineLimit(2).multilineTextAlignment(.center)
+                    Image(systemName: "chevron.right").font(.pulse(size: 12, weight: .semibold))
+                }
+                .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.aiText)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .padding(.horizontal, 12)
+                .background(Capsule().fill(Pulse.ink.opacity(0.06)))
+                .overlay(Capsule().stroke(Pulse.aiText.opacity(0.35), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}

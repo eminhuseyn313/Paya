@@ -46,30 +46,33 @@ struct StrengthRadarCard: View {
                         if !strongest.isEmpty {
                             HStack(spacing: 4) {
                                 Image(systemName: "arrow.up.circle.fill")
-                                    .font(.pulse(size: 10))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.positive)
                                 Text("Strongest: \(strongest)")
-                                    .font(.pulse(size: 10, weight: .semibold))
+                                    .font(.pulse(.micro))
                                     .foregroundColor(Pulse.positive)
                             }
                         }
                         if !weakest.isEmpty {
                             HStack(spacing: 4) {
                                 Image(systemName: "arrow.down.circle.fill")
-                                    .font(.pulse(size: 10))
-                                    .foregroundColor(Pulse.critical)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(Pulse.warning)
                                 Text("Weakest: \(weakest)")
-                                    .font(.pulse(size: 10, weight: .semibold))
-                                    .foregroundColor(Pulse.critical)
+                                    .font(.pulse(.micro))
+                                    .foregroundColor(Pulse.warning)
                             }
                         }
                     }
 
                     Text("Relative strength across 6 movement patterns. Based on estimated 1RM (Epley). A balanced hexagon means balanced development.")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
+            } else {
+                // A 1 pt placeholder so the loading below runs: an empty Group never appears.
+                Color.clear.frame(width: 1, height: 1)
             }
         }
         .onAppear { compute() }
@@ -87,7 +90,7 @@ struct StrengthRadarCard: View {
                         let best = log.sets.filter(\.isCompleted)
                             .map { set -> Double in
                                 guard set.reps > 0 else { return set.weightKg }
-                                return set.weightKg * (1 + Double(set.reps) / 30.0)
+                                return set.e1RMKg
                             }
                             .max() ?? 0
                         if best > (patternBest[pattern.key] ?? 0) {
@@ -106,7 +109,7 @@ struct StrengthRadarCard: View {
         axes = patterns.map { pattern in
             let value = patternBest[pattern.key] ?? 0
             let normalized = value / maxE1RM
-            let display = useLbs ? value * 2.20462 : value
+            let display = useLbs ? value * WeightUnit.lbPerKg : value
             return RadarAxis(
                 label: pattern.label,
                 value: normalized,
@@ -158,7 +161,7 @@ private struct RadarChartView: View {
                         }
                         path.closeSubpath()
                     }
-                    .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
+                    .stroke(Pulse.ink.opacity(0.08), lineWidth: 0.5)
                 }
 
                 // Spoke lines
@@ -169,7 +172,7 @@ private struct RadarChartView: View {
                         path.move(to: center)
                         path.addLine(to: pt)
                     }
-                    .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                    .stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5)
                 }
 
                 // Data polygon fill
@@ -227,10 +230,10 @@ private struct RadarChartView: View {
                     let pt = pointAt(center: center, radius: labelR, angle: angle)
                     VStack(spacing: 1) {
                         Text(axes[i].label)
-                            .font(.pulse(size: 8, weight: .bold))
+                            .font(.pulse(.micro))
                         Text(String(format: "%.0f", axes[i].rawValue))
-                            .font(.pulse(size: 7, weight: .semibold, design: .rounded))
-                            .foregroundColor(Pulse.hydration)
+                            .font(.pulse(.micro))
+                            .foregroundColor(Pulse.hydrationText)
                     }
                     .foregroundColor(Pulse.textTertiary)
                     .position(pt)

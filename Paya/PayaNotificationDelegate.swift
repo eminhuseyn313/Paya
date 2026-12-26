@@ -35,22 +35,22 @@ final class PayaNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
     static func registerActionCategories() {
         let add250 = UNNotificationAction(
             identifier: addWater250Action,
-            title: "💧 250ml Water",
+            title: NCopy.t("💧 250 ml water", "💧 250 ml su"),
             options: []
         )
         let add500 = UNNotificationAction(
             identifier: addWater500Action,
-            title: "💧 500ml Water",
+            title: NCopy.t("💧 500 ml water", "💧 500 ml su"),
             options: []
         )
         let addCoffee = UNNotificationAction(
             identifier: addCoffeeAction,
-            title: "☕ Coffee",
+            title: NCopy.t("☕ Coffee", "☕ Qəhvə"),
             options: []
         )
         let openDrinks = UNNotificationAction(
             identifier: openDrinksAction,
-            title: "More drinks...",
+            title: NCopy.t("More drinks", "Başqa içki"),
             options: [.foreground]
         )
         let hydrationCategory = UNNotificationCategory(
@@ -59,7 +59,18 @@ final class PayaNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
             intentIdentifiers: [],
             options: []
         )
-        UNUserNotificationCenter.current().setNotificationCategories([hydrationCategory])
+        UNUserNotificationCenter.current().setNotificationCategories(Set([hydrationCategory, DoseReminders.category] + NCopy.categories))
+    }
+
+    static func route(forIdentifier id: String) -> String? {
+        if id.hasPrefix("weekly_review") { return "weeklyReview" }
+        if id.hasPrefix("preflare_alert_") { return "flare" }
+        if id.hasPrefix("recovery_prompt_") { return "recovery" }
+        if id.hasPrefix("lifestyle_water") { return "water" }
+        if id.hasPrefix("lifestyle_weigh") { return "weight" }
+        if id.hasPrefix("lifestyle_meal") { return "food" }
+        if id.hasPrefix("daily_briefing_") { return "home" }
+        return nil
     }
 
     private static let destinationToTab: [NotificationDestination: Int] = [
@@ -82,6 +93,8 @@ final class PayaNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
+        // Dose reminder buttons ("I took it", "In 10 min"): handled without opening the app.
+        if DoseReminders.handle(response, done: completionHandler) { return }
         switch response.actionIdentifier {
         case Self.addWater250Action:
             addWaterInBackground(ml: 250, drinkType: .water)
@@ -99,6 +112,11 @@ final class PayaNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
            let destination = NotificationDestination(rawValue: raw),
            let tab = Self.destinationToTab[destination] {
             UserDefaults.standard.set(tab, forKey: PayaIntentNavigation.requestedTabKey)
+        }
+        // Deep-link target, derived from the request identifier, so a tap opens the
+        // specific screen (weekly review, water sheet, flare detail…) and not just a tab.
+        if let route = Self.route(forIdentifier: response.notification.request.identifier) {
+            UserDefaults.standard.set(route, forKey: "paya_pending_notification_route")
         }
         DispatchQueue.main.async {
             NotificationCenter.default.post(name: Self.didNavigateNotification, object: nil)

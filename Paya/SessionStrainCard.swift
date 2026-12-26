@@ -10,10 +10,14 @@ struct SessionStrainCard: View {
                     .foregroundColor(Color(hex: report.strainColorHex))
                 Text("Session Load")
                     .font(.subheadline.weight(.semibold))
+                CardInfoButton(
+                    title: SessionVerdictEngine.explanation(for: .trimp).title,
+                    explanation: SessionVerdictEngine.explanation(for: .trimp).body
+                )
                 Spacer()
-                Text(report.strainLabel)
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(.white)
+                Text(Tr.t(report.strainLabel))
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.onFill)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 3)
                     .background(Color(hex: report.strainColorHex))
@@ -22,7 +26,7 @@ struct SessionStrainCard: View {
 
             HStack(spacing: 8) {
                 StatMini(
-                    label: "TRIMP",
+                    label: Tr.t("Effort"),
                     value: String(format: "%.0f", report.trimpScore),
                     color: Color(hex: report.strainColorHex)
                 )
@@ -30,7 +34,7 @@ struct SessionStrainCard: View {
                     StatMini(
                         label: "PEAK HR",
                         value: "\(peak)",
-                        color: Pulse.critical
+                        color: Pulse.vitals
                     )
                 }
                 if let avg = report.avgHR {
@@ -44,15 +48,22 @@ struct SessionStrainCard: View {
 
             if report.totalActiveSeconds > 0 {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Time in zones")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(Pulse.textTertiary)
+                    HStack(spacing: 4) {
+                        Text("Time in zones")
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textTertiary)
+                        CardInfoButton(
+                            title: SessionVerdictEngine.explanation(for: .zones).title,
+                            explanation: SessionVerdictEngine.explanation(for: .zones).body
+                        )
+                    }
                     ZoneBar(zoneSeconds: report.timeInZoneSeconds)
                     ZoneLegend(zoneSeconds: report.timeInZoneSeconds)
                 }
                 .padding(.top, 4)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .payaCard(padding: 14)
     }
 }
@@ -68,8 +79,10 @@ struct StatMini: View {
                 .font(.title3.bold())
                 .foregroundColor(color)
                 .monospacedDigit()
-            Text(label)
-                .font(.pulse(size: 9, weight: .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(Tr.t(label))
+                .font(.pulse(.micro))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -87,7 +100,7 @@ struct ZoneBar: View {
         Pulse.positive,
         Pulse.warning,
         Color(hex: "C2410C"),
-        Pulse.critical
+        Pulse.vitals
     ]
 
     var total: Int {
@@ -118,11 +131,12 @@ struct ZoneLegend: View {
         Pulse.positive,
         Pulse.warning,
         Color(hex: "C2410C"),
-        Pulse.critical
+        Pulse.vitals
     ]
 
     var body: some View {
-        HStack(spacing: 10) {
+        // Up to 5 entries ("Z1 12:30" ...) can exceed a 390pt card — wrap instead of clipping.
+        FlowLayout(spacing: 10) {
             ForEach(0..<5, id: \.self) { i in
                 if zoneSeconds[i] > 0 {
                     HStack(spacing: 3) {
@@ -130,15 +144,14 @@ struct ZoneLegend: View {
                             .fill(colors[i])
                             .frame(width: 6, height: 6)
                         Text("Z\(i + 1)")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(.micro))
                             .foregroundColor(Pulse.textTertiary)
                         Text(SessionStrainCalculator.formatDuration(zoneSeconds[i]))
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
             }
-            Spacer()
         }
     }
 }//

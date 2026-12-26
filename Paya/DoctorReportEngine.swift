@@ -46,6 +46,10 @@ struct DoctorReport {
     let avgCheckInEnergy: Double?
     let avgCheckInSoreness: Double?
     let checkInCount: Int
+
+    /// "Pattern findings": one line per surfaced pattern / trend (ConditionInsights),
+    /// each already carrying n and q. Empty when nothing cleared the guards.
+    var patternFindings: [String] = []
 }
 
 enum DoctorReportEngine {
@@ -53,7 +57,7 @@ enum DoctorReportEngine {
     typealias MedicationAdherence = DoctorReport.MedicationAdherence
 
     @MainActor
-    static func generate(daysBack: Int, profileName: String, context: ModelContext, progress: LoadProgress? = nil) async -> DoctorReport {
+    static func generate(daysBack: Int, profileName: String, context: ModelContext, progress: LoadProgress? = nil, sexRaw: String = "") async -> DoctorReport {
         progress?.reset(total: 5)
         let calendar = Calendar.current
         let periodStart = calendar.date(byAdding: .day, value: -daysBack, to: .now) ?? .now
@@ -104,7 +108,7 @@ enum DoctorReportEngine {
         let sessions = (try? context.fetch(sessionDescriptor)) ?? []
         let totalVolume = sessions.reduce(0.0) { total, session in
             total + session.exercises.reduce(0.0) { t, ex in
-                t + ex.sets.filter { $0.isCompleted }.reduce(0.0) { $0 + ($1.weightKg * Double($1.reps)) }
+                t + ex.sets.filter { $0.isCompleted }.reduce(0.0) { $0 + $1.volumeKg }
             }
         }
         let weeks = max(1.0, Double(daysBack) / 7.0)
@@ -154,6 +158,7 @@ enum DoctorReportEngine {
         // Correlations worth mentioning
         let dailyMetrics = await CorrelationEngine.gatherDailyMetrics(daysBack: daysBack, context: context)
         let insights = Array(CorrelationEngine.discoverInsights(from: dailyMetrics).prefix(3))
+        let conditionSnapshot = await ConditionInsightsStore.compute(context: context, sexRaw: sexRaw)
         progress?.step("Patterns")
 
         return DoctorReport(
@@ -174,7 +179,8 @@ enum DoctorReportEngine {
             topBehaviors: topBehaviors,
             avgCheckInEnergy: avgEnergy,
             avgCheckInSoreness: avgSoreness,
-            checkInCount: checkIns.count
+            checkInCount: checkIns.count,
+            patternFindings: conditionSnapshot.clinicianLines
         )
     }
 }

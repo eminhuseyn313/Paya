@@ -12,6 +12,8 @@ struct DailyCheckInView: View {
     @State private var energy: Int? = nil
     @State private var sleep: Int? = nil
     @State private var stress: Int? = nil
+    /// Morning stiffness minutes (bucket midpoint), nil = not answered.
+    @State private var stiffnessMin: Int? = nil
     @State private var selectedTags: Set<String> = []
     @State private var selectedBehaviors: Set<String> = []
     @State private var didSave = false
@@ -32,17 +34,13 @@ struct DailyCheckInView: View {
 
                     // MARK: - Header
                     VStack(spacing: 10) {
-                        Text(greetingEmoji)
-                            .font(.pulse(size: 56))
-                            .id(greetingEmoji)
-                            .transition(.scale.combined(with: .opacity))
-                            .shadow(color: Pulse.recovery.opacity(0.3), radius: 20)
-                        Text(greetingText)
+                        Text(Tr.t("How are you feeling today?"))
                             .font(.pulse(size: 22, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
-                        Text("Takes 10 seconds · shapes your readiness score")
-                            .font(.pulse(size: 12, weight: .medium))
-                            .foregroundColor(Pulse.textTertiary)
+                            .multilineTextAlignment(.center)
+                        Text(Tr.t("10 seconds · sharpens today's plan"))
+                            .font(.pulse(size: 13))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                     .padding(.top, 16)
                     .opacity(hasAppeared ? 1 : 0)
@@ -51,13 +49,13 @@ struct DailyCheckInView: View {
 
                     // MARK: - Body
                     MoodRow(
-                        title: "Body",
-                        subtitle: "How does your body feel?",
+                        title: Tr.t("Body"),
+                        subtitle: Tr.t("How does your body feel?"),
                         value: $soreness,
                         options: [
-                            (1, "😣", "Wrecked"),
+                            (1, "😣", "Very sore"),
                             (2, "😕", "Sore"),
-                            (3, "😐", "Tight"),
+                            (3, "😐", "Tense"),
                             (4, "🙂", "Good"),
                             (5, "💪", "Fresh")
                         ]
@@ -65,62 +63,67 @@ struct DailyCheckInView: View {
 
                     // MARK: - Energy
                     MoodRow(
-                        title: "Energy",
-                        subtitle: "How's your energy right now?",
+                        title: Tr.t("Energy"),
+                        subtitle: Tr.t("How's your energy right now?"),
                         value: $energy,
                         options: [
-                            (1, "🪫", "Empty"),
+                            (1, "🪫", "Drained"),
                             (2, "😴", "Low"),
                             (3, "⚡", "Normal"),
                             (4, "🔋", "Good"),
-                            (5, "🚀", "Wired")
+                            (5, "🚀", "Very high")
                         ]
                     )
 
                     // MARK: - Sleep
                     MoodRow(
-                        title: "Sleep",
-                        subtitle: "How'd you sleep?",
+                        title: Tr.t("Sleep"),
+                        subtitle: Tr.t("How'd you sleep?"),
                         value: $sleep,
                         options: [
-                            (1, "💀", "Awful"),
+                            (1, "💀", "Very poor"),
                             (2, "😩", "Poor"),
-                            (3, "😶", "OK"),
+                            (3, "😶", "Normal"),
                             (4, "😊", "Good"),
-                            (5, "😴", "Great")
+                            (5, "😴", "Excellent")
                         ]
                     )
 
                     // MARK: - Stress
                     MoodRow(
-                        title: "Stress",
-                        subtitle: "Mental load today?",
+                        title: Tr.t("Stress"),
+                        subtitle: Tr.t("Mental load today?"),
                         value: $stress,
                         options: [
-                            (1, "🧘", "Calm"),
-                            (2, "😌", "Light"),
-                            (3, "😐", "Normal"),
+                            (5, "🤯", "Very high"),
                             (4, "😤", "High"),
-                            (5, "🤯", "Maxed")
+                            (3, "😐", "Normal"),
+                            (2, "😌", "Low"),
+                            (1, "🧘", "None")
                         ]
                     )
+
+                    // MARK: - Morning stiffness
+                    StiffnessRow(value: $stiffnessMin)
 
                     // MARK: - Behavior Tags
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 6) {
                             Image(systemName: "tag.fill")
                                 .foregroundColor(Pulse.ai)
-                                .font(.pulse(size: 12))
+                                .font(.pulse(.caption))
                             Text("Yesterday's behaviors")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                             Spacer()
-                            Text("\(selectedBehaviors.count) tagged")
-                                .font(.caption2)
-                                .foregroundColor(Pulse.textTertiary)
+                            if !selectedBehaviors.isEmpty {
+                                Text(verbatim: Tr.f("%lld tagged", selectedBehaviors.count))
+                                    .font(.pulse(size: 13))
+                                    .foregroundColor(Pulse.textSecondary)
+                            }
                         }
 
                         Text("What did you do yesterday? This helps Paya learn what helps your recovery.")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
 
                         FlowLayout(spacing: 6) {
@@ -129,13 +132,13 @@ struct DailyCheckInView: View {
                                 Button {
                                     if isOn { selectedBehaviors.remove(tag.id) }
                                     else { selectedBehaviors.insert(tag.id) }
-                                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                    Haptics.light()
                                 } label: {
                                     HStack(spacing: 4) {
                                         Image(systemName: tag.icon)
-                                            .font(.pulse(size: 10))
+                                            .font(.pulse(.caption))
                                         Text(tag.label)
-                                            .font(.pulse(size: 11, weight: .medium))
+                                            .font(.pulse(.caption))
                                     }
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 7)
@@ -146,7 +149,9 @@ struct DailyCheckInView: View {
                                         Capsule()
                                             .strokeBorder(isOn ? Color(hex: tag.colorHex).opacity(0.5) : .clear, lineWidth: 1)
                                     )
-                                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                                 .buttonStyle(PulsePress())
                             }
                         }
@@ -156,7 +161,7 @@ struct DailyCheckInView: View {
                     // MARK: - Flags
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Anything to flag?")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
 
                         FlowLayout(spacing: 6) {
                             ForEach(flagOptions, id: \.id) { flag in
@@ -164,13 +169,13 @@ struct DailyCheckInView: View {
                                 Button {
                                     if isOn { selectedTags.remove(flag.id) }
                                     else { selectedTags.insert(flag.id) }
-                                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                    Haptics.light()
                                 } label: {
                                     HStack(spacing: 5) {
                                         Text(flag.emoji)
-                                            .font(.pulse(size: 13))
+                                            .font(.pulse(.caption))
                                         Text(flag.label)
-                                            .font(.caption.weight(.semibold))
+                                            .font(.pulse(size: 13, weight: .semibold))
                                     }
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 7)
@@ -181,7 +186,9 @@ struct DailyCheckInView: View {
                                         Capsule()
                                             .strokeBorder(isOn ? Color(hex: flag.color).opacity(0.5) : .clear, lineWidth: 1)
                                     )
-                                }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                                 .buttonStyle(PulsePress())
                             }
                         }
@@ -193,7 +200,7 @@ struct DailyCheckInView: View {
                         Button {
                             save()
                             withAnimation(.spring(response: 0.3)) { didSave = true }
-                            UINotificationFeedbackGenerator().notificationOccurred(.success)
+                            Haptics.success()
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                                 onDone()
                                 dismiss()
@@ -205,16 +212,16 @@ struct DailyCheckInView: View {
                                         .font(.pulse(size: 18, weight: .bold))
                                         .transition(.scale.combined(with: .opacity))
                                 }
-                                Text(didSave ? "Logged" : "Log check-in")
+                                Text(didSave ? "Logged" : Tr.t("Log check-in"))
                                     .font(.pulse(size: 16, weight: .bold, design: .rounded))
                             }
-                            .foregroundColor(.white)
+                            .foregroundColor(hasAnyData ? Color.white : Pulse.textSecondary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
                             .background(
                                 hasAnyData
                                     ? LinearGradient(colors: [Pulse.positive, Pulse.positive.opacity(0.8)], startPoint: .leading, endPoint: .trailing)
-                                    : LinearGradient(colors: [Color.white.opacity(0.1), Color.white.opacity(0.05)], startPoint: .leading, endPoint: .trailing)
+                                    : LinearGradient(colors: [Pulse.ink.opacity(0.1), Pulse.ink.opacity(0.05)], startPoint: .leading, endPoint: .trailing)
                             )
                             .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.sm))
                             .shadow(color: hasAnyData ? Pulse.positive.opacity(0.3) : .clear, radius: 12, y: 4)
@@ -227,11 +234,13 @@ struct DailyCheckInView: View {
                             dismiss()
                         } label: {
                             Text("Skip today")
-                                .font(.pulse(size: 13, weight: .medium))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 8)
-                        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                     }
 
                     Spacer().frame(height: 16)
@@ -243,7 +252,7 @@ struct DailyCheckInView: View {
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("Morning check-in")
+                    Text(verbatim: checkInTitle)
                         .font(.pulse(size: 17, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                 }
@@ -256,7 +265,7 @@ struct DailyCheckInView: View {
     // MARK: - Data
 
     private var hasAnyData: Bool {
-        soreness != nil || energy != nil || sleep != nil || stress != nil || !selectedTags.isEmpty
+        soreness != nil || energy != nil || sleep != nil || stress != nil || stiffnessMin != nil || !selectedTags.isEmpty
     }
 
     private var greetingEmoji: String {
@@ -266,11 +275,18 @@ struct DailyCheckInView: View {
         return "☀️"
     }
 
+    private var checkInTitle: String {
+        let hour = Calendar.current.component(.hour, from: .now)
+        if hour < 12 { return Tr.t("Morning check-in") }
+        if hour < 17 { return Tr.t("Afternoon check-in") }
+        return Tr.t("Evening check-in")
+    }
+
     private var greetingText: String {
         let hour = Calendar.current.component(.hour, from: .now)
-        if hour < 12 { return "Good morning" }
-        if hour < 17 { return "Good afternoon" }
-        return "Good evening"
+        if hour < 12 { return Tr.t("Good morning") }
+        if hour < 17 { return Tr.t("Good afternoon") }
+        return Tr.t("Good evening")
     }
 
     private func save() {
@@ -296,6 +312,7 @@ struct DailyCheckInView: View {
             symptomTags: allTags
         )
         checkIn.profileId = ActiveProfile.id
+        checkIn.morningStiffnessMin = stiffnessMin
         modelContext.insert(checkIn)
 
         // Save behavior tags for yesterday (behaviors are "what did you do yesterday")
@@ -344,10 +361,10 @@ struct MoodRow: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 15, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
                 Text(subtitle)
-                    .font(.pulse(size: 11, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -358,16 +375,16 @@ struct MoodRow: View {
                         withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) {
                             value = opt.id
                         }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         VStack(spacing: 4) {
-                            Text(opt.emoji)
-                                .font(.pulse(size: isSelected ? 28 : 22))
-                                .scaleEffect(isSelected ? 1.15 : 1.0)
-                                .shadow(color: isSelected ? accentColor.opacity(0.4) : .clear, radius: 8)
-                            Text(opt.label)
-                                .font(.pulse(size: 9, weight: isSelected ? .bold : .medium))
+                            Text(verbatim: Tr.t(opt.label))
+                                .font(.pulse(size: 13, weight: isSelected ? .bold : .medium))
                                 .foregroundColor(isSelected ? Pulse.textPrimary : Pulse.textTertiary)
+                                .multilineTextAlignment(.center)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.7)
+                                .frame(minHeight: 36)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
@@ -379,7 +396,7 @@ struct MoodRow: View {
                         .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.sm))
                         .overlay(
                             RoundedRectangle(cornerRadius: Pulse.Radius.sm)
-                                .strokeBorder(isSelected ? accentColor.opacity(0.4) : Color.white.opacity(0.06), lineWidth: isSelected ? 1.5 : 0.5)
+                                .strokeBorder(isSelected ? accentColor.opacity(0.4) : Pulse.ink.opacity(0.06), lineWidth: isSelected ? 1.5 : 0.5)
                         )
                     }
                     .buttonStyle(PulsePress())
@@ -390,23 +407,74 @@ struct MoodRow: View {
     }
 }
 
+// MARK: - Morning stiffness row
+//
+// One tap, minutes of morning stiffness - the standard symptom marker in
+// rheumatology (BASDAI question 6 / RA morning-stiffness duration). Each chip
+// stores the bucket midpoint, so values are approximate by design.
+
+struct StiffnessRow: View {
+    @Binding var value: Int?
+
+    private let options: [(minutes: Int, label: String)] = [
+        (0, "None"), (10, "Under 15 min"), (25, "15-30 min"),
+        (45, "30-60 min"), (90, "1-2 hours"), (150, "Over 2 hours")
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Morning stiffness")
+                    .font(.pulse(size: 15, weight: .bold))
+                    .foregroundColor(Pulse.textPrimary)
+                Text("How long were your joints stiff after waking?")
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textTertiary)
+            }
+            FlowLayout(spacing: 6) {
+                ForEach(options, id: \.minutes) { opt in
+                    let isOn = value == opt.minutes
+                    Button {
+                        withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) {
+                            value = isOn ? nil : opt.minutes
+                        }
+                        Haptics.light()
+                    } label: {
+                        Text(LocalizedStringKey(opt.label))
+                            .font(.pulse(size: 13, weight: isOn ? .bold : .medium))
+                            .foregroundColor(isOn ? Pulse.textPrimary : Pulse.textSecondary)
+                            .padding(.horizontal, 12)
+                            .frame(minHeight: 44)
+                            .background(isOn ? Pulse.vitals.opacity(0.18) : Pulse.surfaceElevatedFallback)
+                            .clipShape(Capsule())
+                            .overlay(Capsule().strokeBorder(isOn ? Pulse.vitals.opacity(0.5) : Pulse.ink.opacity(0.06), lineWidth: isOn ? 1.5 : 0.5))
+                    }
+                    .buttonStyle(PulsePress())
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .payaCard(padding: 14)
+    }
+}
+
 // MARK: - Soreness Section (used by other views)
 
 struct SorenessSection: View {
     @Binding var soreness: Int?
 
-    let labels = ["", "Fresh", "A little tight", "Sore", "Quite sore", "Very sore"]
+    let labels = ["", "Fresh", Tr.t("A little tight"), "Sore", Tr.t("Quite sore"), Tr.t("Very sore")]
     let colors = ["", "059669", "84CC16", "D97706", "F97316", "DC2626"]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("Muscle soreness")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if let s = soreness {
                     Text(labels[s])
-                        .font(.caption.weight(.bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Color(hex: colors[s]))
                 }
             }
@@ -414,10 +482,10 @@ struct SorenessSection: View {
                 ForEach(1...5, id: \.self) { value in
                     Button {
                         withAnimation(.spring(response: 0.2)) { soreness = value }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         Text("\(value)")
-                            .font(.subheadline.weight(.bold))
+                            .font(.pulse(size: 15, weight: .bold))
                             .foregroundColor(soreness == value ? .white : .primary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)

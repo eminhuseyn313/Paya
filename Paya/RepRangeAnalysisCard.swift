@@ -22,10 +22,10 @@ struct RepRangeAnalysisCard: View {
                         Image(systemName: "chart.pie.fill")
                             .foregroundColor(Pulse.ai)
                         Text("Rep Range Distribution")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text("\(totalSets) total sets")
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -47,20 +47,20 @@ struct RepRangeAnalysisCard: View {
                                 }
 
                                 Text(String(format: "%.0f%%", zone.percent))
-                                    .font(.pulse(size: 10, weight: .bold, design: .rounded))
+                                    .font(.pulse(size: 13, weight: .bold, design: .rounded))
                                     .foregroundColor(zone.color)
 
-                                Text(zone.label)
-                                    .font(.pulse(size: 8, weight: .semibold))
+                                Text(Tr.t(zone.label))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textPrimary)
                                     .lineLimit(1)
 
                                 Text(zone.repRange)
-                                    .font(.pulse(size: 7))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
 
-                                Text(zone.purpose)
-                                    .font(.pulse(size: 6, weight: .medium))
+                                Text(Tr.t(zone.purpose))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(zone.color)
                             }
                             .frame(maxWidth: .infinity)
@@ -69,18 +69,18 @@ struct RepRangeAnalysisCard: View {
 
                     HStack(alignment: .top, spacing: 6) {
                         Image(systemName: "lightbulb.fill")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.nutrition)
                             .padding(.top, 1)
                         Text(insight)
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Text("Based on Schoenfeld (2021) meta-analysis on rep ranges and training adaptations.")
-                        .font(.pulse(size: 8))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
             }
@@ -94,13 +94,13 @@ struct RepRangeAnalysisCard: View {
         let end = zones.first { $0.label == "Endur." }?.percent ?? 0
 
         if hyp > 60 {
-            return "Strongly hypertrophy-focused — great for muscle building. Consider adding some heavy 3-5 rep sets for strength."
+            return Tr.t("Strongly hypertrophy-focused — great for muscle building. Consider adding some heavy 3-5 rep sets for strength.")
         } else if str > 50 {
-            return "Strength-dominant training. Add some 8-12 rep sets on accessories for muscle growth."
+            return Tr.t("Strength-dominant training. Add some 8-12 rep sets on accessories for muscle growth.")
         } else if end > 40 {
-            return "High proportion of endurance work. If building muscle is the goal, shift more sets to 6-12 reps."
+            return Tr.t("High proportion of endurance work. If building muscle is the goal, shift more sets to 6-12 reps.")
         } else {
-            return "Well-balanced rep distribution across training zones. Good variety for overall development."
+            return Tr.t("Well-balanced rep distribution across training zones. Good variety for overall development.")
         }
     }
 
@@ -132,7 +132,7 @@ struct RepRangeAnalysisCard: View {
         let t = Double(total)
         zones = [
             RepZone(label: "Power", repRange: "1-3", purpose: "Max Strength",
-                    percent: Double(power) / t * 100, color: Pulse.critical),
+                    percent: Double(power) / t * 100, color: Pulse.vitals),
             RepZone(label: "Strength", repRange: "4-5", purpose: "Strength",
                     percent: Double(strength) / t * 100, color: Pulse.nutrition),
             RepZone(label: "Hyp.", repRange: "6-12", purpose: "Muscle",

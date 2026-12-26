@@ -47,27 +47,30 @@ enum WeeklyReviewEngine {
         ))) ?? []
         let thisSessions = sessions.filter { $0.date >= thisStart }
         let prevSessions = sessions.filter { $0.date < thisStart }
+        // Plain loops: the nested reduce(0) closures took 0.36 s to type-check.
         func volume(_ s: [TrainingSession]) -> Double {
-            s.reduce(0) { acc, session in
-                acc + session.exercises.reduce(0) { a, ex in
-                    a + ex.sets.filter(\.isCompleted).reduce(0) { $0 + $1.weightKg * Double($1.reps) }
+            var total: Double = 0
+            for session in s {
+                for ex in session.exercises {
+                    for set in ex.sets where set.isCompleted { total += set.volumeKg }
                 }
             }
+            return total
         }
         let vol = volume(thisSessions)
         if !thisSessions.isEmpty || !prevSessions.isEmpty {
             rows.append(.init(
                 icon: "dumbbell.fill", title: "Training",
-                value: "\(thisSessions.count) session\(thisSessions.count == 1 ? "" : "s")",
-                detail: delta(thisSessions.count, prevSessions.count, unit: "", suffix: " vs last week"),
+                value: Tr.f(thisSessions.count == 1 ? "%lld session" : "%lld sessions", thisSessions.count),
+                detail: delta(thisSessions.count, prevSessions.count, unit: "", suffix: " " + Tr.t("vs last week")),
                 color: Pulse.energy))
             if vol > 0 {
                 let useLbs = profile.prefersLbs
-                let shown = vol * (useLbs ? 2.20462 : 1)
+                let shown = vol * (useLbs ? WeightUnit.lbPerKg : 1)
                 rows.append(.init(
                     icon: "scalemass.fill", title: "Weight lifted",
-                    value: "\(Int(shown).formatted()) \(useLbs ? "lb" : "kg")",
-                    detail: volume(prevSessions) > 0 ? delta(Int(vol), Int(volume(prevSessions)), unit: "", suffix: " vs last week", percent: true) : nil,
+                    value: "\(Int(shown).formatted()) \(WeightUnit.label(useLbs))",
+                    detail: volume(prevSessions) > 0 ? delta(Int(vol), Int(volume(prevSessions)), unit: "", suffix: " " + Tr.t("vs last week"), percent: true) : nil,
                     color: Pulse.recovery))
             }
         }
@@ -84,8 +87,8 @@ enum WeeklyReviewEngine {
             let proteinDays = logged.filter { $0.proteinTarget > 0 && $0.totalProtein >= 0.9 * $0.proteinTarget }.count
             rows.append(.init(
                 icon: "fork.knife", title: "Protein target",
-                value: "\(proteinDays) of \(logged.count) logged days",
-                detail: "Food logged on \(logged.count) of 7 days",
+                value: Tr.f("%lld of %lld logged days", proteinDays, logged.count),
+                detail: Tr.f("Food logged on %lld of 7 days", logged.count),
                 color: Pulse.positive))
             if proteinDays < max(1, logged.count / 2) {
                 notes.append(.init(icon: "fork.knife", text: "Protein was on target on fewer than half of your logged days.", color: Pulse.warning))
@@ -105,19 +108,19 @@ enum WeeklyReviewEngine {
             let prev = avg({ $0.sleepHours }, from: prevStart, to: thisStart)?.0
             rows.append(.init(
                 icon: "moon.fill", title: "Sleep",
-                value: String(format: "%.1f h avg", sleep),
-                detail: prev.map { String(format: "%+.1f h vs last week", sleep - $0) } ?? "\(n) nights",
+                value: Tr.f("%@ avg", DurationText.hm(sleep)),
+                detail: prev.map { Tr.f("%+.1f h vs last week", sleep - $0) } ?? Tr.f("%lld nights", n),
                 color: Pulse.ai))
             if sleep < 7 {
-                notes.append(.init(icon: "moon.zzz.fill", text: String(format: "Sleep averaged %.1f h, under the 7 h or more that sleep-medicine guidance recommends for adults.", sleep), color: Pulse.warning))
+                notes.append(.init(icon: "moon.zzz.fill", text: Tr.f("Sleep averaged %.1f h, under the 7 h or more that sleep-medicine guidance recommends for adults.", sleep), color: Pulse.warning))
             }
         }
         if let (hrv, _) = avg({ $0.hrv }, from: thisStart, to: end) {
             let prev = avg({ $0.hrv }, from: prevStart, to: thisStart)?.0
             rows.append(.init(
-                icon: "waveform.path.ecg", title: "HRV",
-                value: "\(Int(hrv.rounded())) ms avg",
-                detail: prev.map { "\(Int((hrv - $0).rounded()) >= 0 ? "+" : "")\(Int((hrv - $0).rounded())) ms vs last week" },
+                icon: "waveform.path.ecg", title: "Heart rate variability",
+                value: Tr.f("%lld ms avg", Int(hrv.rounded())),
+                detail: prev.map { Tr.f("%@%lld ms vs last week", Int((hrv - $0).rounded()) >= 0 ? "+" : "", Int((hrv - $0).rounded())) },
                 color: Pulse.recovery))
         }
 
@@ -132,8 +135,8 @@ enum WeeklyReviewEngine {
             let useLbs = profile.prefersLbs
             rows.append(.init(
                 icon: "scalemass", title: "Weight",
-                value: String(format: "%.1f %@", latest.weightKg * (useLbs ? 2.20462 : 1), useLbs ? "lb" : "kg"),
-                detail: String(format: "%+.1f %@ vs last week", d * (useLbs ? 2.20462 : 1), useLbs ? "lb" : "kg"),
+                value: String(format: "%.1f %@", latest.weightKg * (useLbs ? WeightUnit.lbPerKg : 1), WeightUnit.label(useLbs)),
+                detail: Tr.f("%+.1f %@ vs last week", d * (useLbs ? WeightUnit.lbPerKg : 1), WeightUnit.label(useLbs)),
                 color: Pulse.hydration))
         }
 
@@ -201,10 +204,10 @@ struct WeeklyReviewView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("YOUR WEEK")
-                            .font(.pulse(size: 12, weight: .black, design: .rounded))
+                            .font(.pulse(size: 13, weight: .black, design: .rounded))
                             .foregroundColor(Pulse.textSecondary)
                         Text(review?.rangeText ?? "")
-                            .font(.pulse(size: 13))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     Spacer()
@@ -218,7 +221,7 @@ struct WeeklyReviewView: View {
                 }
 
                 if let r = review {
-                    Text(r.headline)
+                    Text(Tr.t(r.headline))
                         .font(.pulse(size: 28, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
 
@@ -232,12 +235,12 @@ struct WeeklyReviewView: View {
                                         .frame(width: 34, height: 34)
                                         .background(Circle().fill(row.color.opacity(0.15)))
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(row.title).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                                        Text(Tr.t(row.title)).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
                                         Text(row.value).font(.pulse(size: 17, weight: .bold, design: .rounded)).foregroundColor(Pulse.textPrimary)
                                     }
                                     Spacer()
                                     if let d = row.detail, !d.isEmpty {
-                                        Text(d).font(.pulse(size: 12)).foregroundColor(Pulse.textSecondary).multilineTextAlignment(.trailing)
+                                        Text(d).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary).multilineTextAlignment(.trailing)
                                     }
                                 }
                                 .padding(12)
@@ -249,20 +252,20 @@ struct WeeklyReviewView: View {
 
                     if !r.notes.isEmpty {
                         Text("WORTH A LOOK")
-                            .font(.pulse(size: 12, weight: .black, design: .rounded))
+                            .font(.pulse(size: 13, weight: .black, design: .rounded))
                             .foregroundColor(Pulse.textSecondary)
                             .padding(.top, 4)
                         ForEach(r.notes) { n in
                             HStack(alignment: .top, spacing: 10) {
                                 Image(systemName: n.icon).foregroundColor(n.color).frame(width: 22)
-                                Text(n.text).font(.pulse(size: 15)).foregroundColor(Pulse.textPrimary)
+                                Text(Tr.t(n.text)).font(.pulse(size: 15)).foregroundColor(Pulse.textPrimary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
                     }
 
                     Text("Built only from what you logged and what your Apple Watch measured. Metrics with too little data are left out, not guessed. This is a wellness summary, not medical advice.")
-                        .font(.pulse(size: 12))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .padding(.top, 6)
                 } else {
@@ -272,7 +275,6 @@ struct WeeklyReviewView: View {
             .padding(20)
         }
         .background(Pulse.canvasFallback.ignoresSafeArea())
-        .preferredColorScheme(.dark)
         .task {
             if BiometricStore.shared.history.isEmpty { await BiometricStore.shared.loadHistory(daysBack: 30) }
             review = WeeklyReviewEngine.build(context: modelContext, profile: appState.profile, flareTracked: appState.flareEngineEnabled)
@@ -298,7 +300,7 @@ struct WeeklyReviewCard: View {
                         .font(.pulse(size: 17, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                     Text("Training, nutrition, sleep and more vs last week")
-                        .font(.pulse(size: 13))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textSecondary)
                 }
                 Spacer()

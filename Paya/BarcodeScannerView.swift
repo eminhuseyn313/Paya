@@ -38,7 +38,7 @@ struct BarcodeScannerView: View {
                         onCancel()
                     } label: {
                         Image(systemName: "xmark")
-                            .font(.title3.weight(.semibold))
+                            .font(.pulse(size: 20, weight: .semibold))
                             .foregroundColor(.white)
                             .frame(width: 44, height: 44)
                             .background(.ultraThinMaterial)
@@ -48,7 +48,7 @@ struct BarcodeScannerView: View {
                     Spacer()
 
                     Text("Scan Barcode")
-                        .font(.headline)
+                        .font(.pulse(.headline))
                         .foregroundColor(.white)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
@@ -59,10 +59,10 @@ struct BarcodeScannerView: View {
 
                     Button {
                         flashOn.toggle()
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         Image(systemName: flashOn ? "bolt.fill" : "bolt.slash.fill")
-                            .font(.title3.weight(.semibold))
+                            .font(.pulse(size: 20, weight: .semibold))
                             .foregroundColor(flashOn ? .yellow : .white)
                             .frame(width: 44, height: 44)
                             .background(.ultraThinMaterial)
@@ -82,8 +82,8 @@ struct BarcodeScannerView: View {
                         Image(systemName: "camera.fill.badge.ellipsis")
                             .font(.pulse(size: 44))
                             .foregroundColor(.white)
-                        Text(cameraError ?? "Camera unavailable")
-                            .font(.subheadline)
+                        Text(cameraError ?? Tr.t("Camera unavailable"))
+                            .font(.pulse(.bodySm))
                             .foregroundColor(.white)
                             .multilineTextAlignment(.center)
                         Button("Close") {
@@ -104,7 +104,7 @@ struct BarcodeScannerView: View {
                         ProgressView()
                             .tint(.white)
                         Text("Looking up product...")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(.white)
                     }
                     .padding(.horizontal, 20)
@@ -114,10 +114,10 @@ struct BarcodeScannerView: View {
                 } else {
                     VStack(spacing: 8) {
                         Text("Point at a barcode")
-                            .font(.headline)
+                            .font(.pulse(.headline))
                             .foregroundColor(.white)
                         Text("Most food packages have a barcode on the back or side")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(.white.opacity(0.85))
                             .multilineTextAlignment(.center)
                     }
@@ -134,7 +134,7 @@ struct BarcodeScannerView: View {
         .onChange(of: scannedCode) { _, code in
             guard let code = code, !isProcessing else { return }
             isProcessing = true
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            Haptics.success()
             onCodeScanned(code)
         }
     }
@@ -201,7 +201,7 @@ class ScannerUIView: UIView {
                 if granted {
                     self?.configureSession()
                 } else {
-                    self?.onCameraError?("Camera permission denied. Enable in Settings.")
+                    self?.onCameraError?(Tr.t("Camera permission denied. Enable in Settings."))
                 }
             }
         }
@@ -210,7 +210,7 @@ class ScannerUIView: UIView {
     private func configureSession() {
         let session = AVCaptureSession()
         guard let device = AVCaptureDevice.default(for: .video) else {
-            onCameraError?("No camera available on this device")
+            onCameraError?(Tr.t("No camera available on this device"))
             return
         }
         self.device = device
@@ -218,14 +218,14 @@ class ScannerUIView: UIView {
         do {
             let input = try AVCaptureDeviceInput(device: device)
             guard session.canAddInput(input) else {
-                onCameraError?("Could not configure camera input")
+                onCameraError?(Tr.t("Could not configure camera input"))
                 return
             }
             session.addInput(input)
 
             let output = AVCaptureMetadataOutput()
             guard session.canAddOutput(output) else {
-                onCameraError?("Could not configure metadata output")
+                onCameraError?(Tr.t("Could not configure metadata output"))
                 return
             }
             session.addOutput(output)
@@ -251,7 +251,7 @@ class ScannerUIView: UIView {
                 session.startRunning()
             }
         } catch {
-            onCameraError?("Camera setup failed: \(error.localizedDescription)")
+            onCameraError?(Tr.f("Camera setup failed: %@", error.localizedDescription))
         }
     }
 

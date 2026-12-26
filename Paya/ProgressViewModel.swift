@@ -36,7 +36,8 @@ class ProgressViewModel {
             predicate: #Predicate<BodyWeightLog> { $0.profileId == pid },
             sortBy: [SortDescriptor(\.date)]
         )
-        weightLogs = (try? context.fetch(descriptor)) ?? []
+        // Ignore bogus entries (0 / tiny values from failed imports) so charts and totals stay honest.
+        weightLogs = ((try? context.fetch(descriptor)) ?? []).filter { $0.weightKg >= 20 && $0.weightKg <= 400 }
     }
 
     // MARK: - Sessions
@@ -58,7 +59,9 @@ class ProgressViewModel {
         let calendar = Calendar.current
         var grouped: [Date: [TrainingSession]] = [:]
 
-        for session in allSessions {
+        // Only the last 12 weeks are shown, so older sessions are not walked set by set.
+        let cutoff = calendar.date(byAdding: .weekOfYear, value: -13, to: .now) ?? .distantPast
+        for session in allSessions where session.date >= cutoff {
             let weekStart = calendar.date(
                 from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: session.date)
             ) ?? session.date
@@ -69,7 +72,7 @@ class ProgressViewModel {
             let volume = sessions.reduce(0.0) { total, session in
                 total + session.exercises.reduce(0.0) { exTotal, ex in
                     exTotal + ex.sets.filter { $0.isCompleted }.reduce(0.0) {
-                        $0 + ($1.weightKg * Double($1.reps))
+                        $0 + $1.volumeKg
                     }
                 }
             }

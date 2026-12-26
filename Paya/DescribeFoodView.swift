@@ -11,6 +11,7 @@ struct DescribeFoodCard: View {
     var onOpen: () -> Void
 
     @State private var pulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: onOpen) {
@@ -28,16 +29,16 @@ struct DescribeFoodCard: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Describe your meal")
-                        .font(.subheadline.weight(.bold))
+                        .font(.pulse(size: 15, weight: .bold))
                         .foregroundColor(Pulse.textPrimary)
                     Text("Type or speak what you ate — AI estimates calories & macros")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .lineLimit(2)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(size: 13, weight: .semibold))
                     .foregroundColor(Pulse.ai.opacity(0.6))
             }
             .padding(14)
@@ -52,6 +53,7 @@ struct DescribeFoodCard: View {
         }
         .buttonStyle(PulsePress())
         .onAppear {
+            guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true)) {
                 pulse = true
             }
@@ -70,36 +72,26 @@ struct DescribeFoodView: View {
     @State private var isLoading = false
     @State private var estimate: GeminiFoodService.Estimate? = nil
     @State private var errorText: String? = nil
+    @State private var showQuickFallback = false
     @FocusState private var isFocused: Bool
     @State private var recorder = AudioRecorderService()
     @State private var isTranscribing = false
     @State private var micPulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var useGemini: Bool { GeminiSwitch.enabled && !appState.geminiAPIKey.isEmpty }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
-                if appState.geminiAPIKey.isEmpty {
-                    VStack(spacing: 10) {
-                        Image(systemName: "key.slash")
-                            .font(.pulse(size: 32))
-                            .foregroundColor(Pulse.textTertiary)
-                        Text("Add a free Gemini API key in Settings to use this.")
-                            .font(.subheadline)
-                            .foregroundColor(Pulse.textTertiary)
-                            .multilineTextAlignment(.center)
-                        Text("Google AI Studio gives free API keys with a generous daily limit — no card required.")
-                            .font(.caption2)
-                            .foregroundColor(Pulse.textTertiary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, 40)
-                    .padding(.horizontal, 24)
-                } else {
+                // Emin Dec 25: no API-key screen. Without a Gemini key the estimate runs on the phone
+                // (Quick Add: food catalogue + Apple Intelligence), so the text box is always shown.
+                Group {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text("What did you eat?")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                             Spacer()
+                            if useGemini {
                             Button {
                                 if recorder.isRecording {
                                     micPulse = false
@@ -108,8 +100,10 @@ struct DescribeFoodView: View {
                                     isFocused = false
                                     Task {
                                         await recorder.start()
-                                        withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) {
-                                            micPulse = true
+                                        if !reduceMotion {
+                                            withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) {
+                                                micPulse = true
+                                            }
                                         }
                                     }
                                 }
@@ -122,16 +116,19 @@ struct DescribeFoodView: View {
                                     }
                                     Text(isTranscribing ? "Processing…" : (recorder.isRecording ? "Tap to stop" : "Speak"))
                                 }
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(size: 13, weight: .semibold))
                                 .foregroundColor(recorder.isRecording ? .white : Pulse.ai)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
                                 .background(recorder.isRecording ? Pulse.ai : Pulse.ai.opacity(0.12))
                                 .clipShape(Capsule())
                                 .scaleEffect(recorder.isRecording && micPulse ? 1.05 : 1.0)
-                            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                             .disabled(isTranscribing || isLoading)
                             .accessibilityLabel(recorder.isRecording ? "Stop recording" : "Speak a food description, any language")
+                            }
                         }
                         TextEditor(text: $description)
                             .frame(height: 90)
@@ -141,13 +138,15 @@ struct DescribeFoodView: View {
                                     .stroke(recorder.isRecording ? Pulse.ai : .clear, lineWidth: 2)
                             )
                             .focused($isFocused)
-                        Text("Tap Speak and talk in any language, or type directly.")
-                            .font(.caption2)
+                        Text(verbatim: !useGemini
+                             ? NCopy.t("Type what you ate. Paya works it out on this iPhone.", "Nə yediyini yaz. Paya bunu bu iPhone-da hesablayır.")
+                             : Tr.t("Tap Speak and talk in any language, or type directly."))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         if let recorderError = recorder.errorText {
                             Text(recorderError)
-                                .font(.caption2)
-                                .foregroundColor(Pulse.critical)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.criticalText)
                         }
                     }
                     .padding(.horizontal, 16)
@@ -162,8 +161,8 @@ struct DescribeFoodView: View {
                                 .padding(.vertical, 14)
                         } else {
                             Text("Estimate")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundColor(.white)
+                                .font(.pulse(size: 15, weight: .semibold))
+                                .foregroundColor(Color.white)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
                                 .background(Pulse.ai)
@@ -175,31 +174,40 @@ struct DescribeFoodView: View {
 
                     if let errorText {
                         Text(errorText)
-                            .font(.caption)
-                            .foregroundColor(Pulse.critical)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.warning)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 16)
+                        // The AI can fail (allowance used up, no internet). Quick Add reads the same sentence for free.
+                        Button { showQuickFallback = true } label: {
+                            Text(Tr.t("Use free Quick Add instead"))
+                                .font(.pulse(size: 15, weight: .semibold))
+                                .foregroundColor(Pulse.nutrition)
+                                .frame(maxWidth: .infinity, minHeight: 48)
+                                .background(Pulse.nutrition.opacity(0.14), in: RoundedRectangle(cornerRadius: 14))
+                        }
+                        .padding(.horizontal, 16)
                     }
 
                     if let estimate {
                         VStack(alignment: .leading, spacing: 10) {
                             Text(estimate.foodName)
-                                .font(.headline)
+                                .font(.pulse(.headline))
                             HStack(spacing: 16) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("\(Int(estimate.proteinG))g")
-                                        .font(.title3.bold())
-                                        .foregroundColor(Pulse.hydration)
+                                        .font(.pulse(size: 20, weight: .bold))
+                                        .foregroundColor(Pulse.hydrationText)
                                     Text("protein")
-                                        .font(.caption2)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("\(Int(estimate.calories))")
-                                        .font(.title3.bold())
+                                        .font(.pulse(size: 20, weight: .bold))
                                         .foregroundColor(Pulse.warning)
                                     Text("kcal")
-                                        .font(.caption2)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                             }
@@ -207,7 +215,7 @@ struct DescribeFoodView: View {
 
                             if !estimate.confidence.isEmpty {
                                 Text(estimate.confidence)
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -224,8 +232,8 @@ struct DescribeFoodView: View {
                                 dismiss()
                             } label: {
                                 Text("Log this")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundColor(.white)
+                                    .font(.pulse(size: 15, weight: .semibold))
+                                    .foregroundColor(Color.white)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 12)
                                     .background(Pulse.positive)
@@ -252,6 +260,7 @@ struct DescribeFoodView: View {
             isFocused = true
         }
         .onDisappear { _ = recorder.stop() }
+        .sheet(isPresented: $showQuickFallback) { QuickAddView(vm: vm, initialText: description) }
     }
 
     private func stopAndTranscribe() async {
@@ -271,6 +280,8 @@ struct DescribeFoodView: View {
     }
 
     private func runEstimate() async {
+        // No key: the on-device Quick Add reads the same sentence (catalogue + Apple Intelligence).
+        guard useGemini else { showQuickFallback = true; return }
         isLoading = true
         errorText = nil
         estimate = nil

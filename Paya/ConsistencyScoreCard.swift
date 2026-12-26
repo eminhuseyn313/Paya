@@ -15,8 +15,8 @@ struct ConsistencyScoreCard: View {
             HStack {
                 Image(systemName: "checkmark.seal.fill")
                     .foregroundColor(scoreColor)
-                Text("Consistency")
-                    .font(.subheadline.weight(.semibold))
+                Text(Tr.t("Consistency"))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 ZStack {
                     Circle()
@@ -28,18 +28,18 @@ struct ConsistencyScoreCard: View {
                         .frame(width: 36, height: 36)
                         .rotationEffect(.degrees(-90))
                     Text(weeksOfHistory == 0 || plannedPerWeek == 0 ? "—" : "\(score)")
-                        .font(.pulse(size: 12, weight: .black, design: .rounded))
+                        .font(.pulse(size: 13, weight: .black))
                         .foregroundColor(scoreColor)
                 }
             }
 
             Text(scoreMessage)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
 
             if weeksOfHistory > 0 && weeksOfHistory < 4 {
-                Text("Early estimate · \(weeksOfHistory) week\(weeksOfHistory == 1 ? "" : "s") of history")
-                    .font(.pulse(size: 10, weight: .medium))
+                Text(Tr.f("Early estimate · %lld weeks of history", weeksOfHistory))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -58,7 +58,7 @@ struct ConsistencyScoreCard: View {
                             .frame(height: min(30, max(4, CGFloat(week.sessions) / CGFloat(max(1, plannedPerWeek)) * 30)))
 
                         Text(week.label)
-                            .font(.pulse(size: 7))
+                            .font(.pulse(.caption))
                             .foregroundColor(week.isCurrent ? .primary : .secondary)
                             .fontWeight(week.isCurrent ? .bold : .regular)
                     }
@@ -70,15 +70,15 @@ struct ConsistencyScoreCard: View {
             HStack(spacing: 16) {
                 HStack(spacing: 4) {
                     Circle().fill(scoreColor).frame(width: 5, height: 5)
-                    Text("Target: \(plannedPerWeek)/week")
-                        .font(.pulse(size: 9))
+                    Text(Tr.f("Target: %lld/week", plannedPerWeek))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 HStack(spacing: 4) {
                     let avg = weekData.isEmpty ? 0 : weekData.map(\.sessions).reduce(0, +) / max(1, weekData.count)
                     Circle().fill(scoreColor.opacity(0.4)).frame(width: 5, height: 5)
-                    Text("Avg: \(avg)/week")
-                        .font(.pulse(size: 9))
+                    Text(Tr.f("Avg: %lld/week", avg))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -89,23 +89,22 @@ struct ConsistencyScoreCard: View {
 
     private var scoreColor: Color {
         if score >= 80 { return Pulse.positive }
-        if score >= 50 { return Pulse.warning }
-        return Pulse.critical
+        return Pulse.hydration
     }
 
     private var scoreMessage: String {
-        if weeksOfHistory == 0 { return "Log a workout to see your consistency." }
-        if score >= 90 { return "Elite consistency. You're building a real habit." }
-        if score >= 75 { return "Strong consistency. Keep showing up." }
-        if score >= 50 { return "Decent, but there's room to improve." }
-        if score >= 25 { return "Getting started. Even 2 sessions/week builds a streak." }
-        return "Start training this week to build your score."
+        if weeksOfHistory == 0 { return Tr.t("Log a workout to see your consistency.") }
+        if score >= 90 { return Tr.t("Elite consistency. You're building a real habit.") }
+        if score >= 75 { return Tr.t("Strong consistency. Keep showing up.") }
+        if score >= 50 { return Tr.t("Decent, but there's room to improve.") }
+        if score >= 25 { return Tr.t("Getting started. Even 2 sessions/week builds a streak.") }
+        return Tr.t("Start training this week to build your score.")
     }
 
     private func compute() {
         let calendar = Calendar.current
         let now = Date()
-        let completed = sessions.filter(\.isCompleted)
+        let completed = sessions.filter { GymWeek.isGym($0) }
 
         // Only weeks since the first logged session count — weeks before the
         // user started aren't "missed", they're outside the data.
@@ -124,7 +123,7 @@ struct ConsistencyScoreCard: View {
             let ws = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: weekStart))!
             let we = calendar.date(byAdding: .day, value: 7, to: ws)!
             let count = completed.filter { $0.date >= ws && $0.date < we }.count
-            let label = ws.formatted(.dateTime.month(.defaultDigits).day())
+            let label = ws.formatted(.dateTime.month(.abbreviated).day())
             weeks.append(WeekBar(label: label, sessions: count, isCurrent: i == 0))
         }
         weekData = weeks

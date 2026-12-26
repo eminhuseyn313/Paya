@@ -23,6 +23,13 @@ import Combine
 // 5. Bottom bar gets Pulse styling
 // 6. Pre-session context collapses into ambient info, not card dump
 
+enum TrainSection: String, CaseIterable, Identifiable {
+    case workout = "Workout"
+    case program = "Program"
+    case history = "History"
+    var id: String { rawValue }
+}
+
 struct PulseTrainView: View {
 
     @Environment(AppState.self) private var appState
@@ -37,7 +44,7 @@ struct PulseTrainView: View {
     @State private var showSessionEditor = false
     @State private var showDaysManager = false
     @State private var showProgramPicker = false
-    @State private var sessionDurationTicker: Int = 0
+    @State private var showProgramImport = false   // Noop D18
     @State private var showTrainingCoach = false
     @State private var coachProfile: PersonProfile? = nil
     @State private var showAddExerciseForToday = false
@@ -45,9 +52,322 @@ struct PulseTrainView: View {
     @State private var hasTodaysMobilityCheckIn = false
     @State private var hasAppeared = false
     @State private var showRetroactiveLog = false
+    @State private var showTools = false
     @State private var showProgramCheckup = false
+    @State private var showRoadmap = false
+    @State private var showJourney = false
+    @State private var section: TrainSection = .workout
+    @State private var showPlanSheet = false
+    @State private var expandedExerciseIds: Set<String> = []
+    @State private var showAllExercises = false
+    @State private var detailExerciseId: String? = nil
+    @State private var showExercisesSheet = false
+    @State private var showTidyDays = false
+    @State private var showTidyToast = false
+    @State private var hiddenExerciseIds: Set<String> = []
+    /// Light/Full choice for today. nil = follow today's call (Light on easy and rest days).
+    @State private var lightChoice: Bool? = nil
+    /// Məşq C: Niyə sheet, full muscle view, ETA chip shows the clock.
+    @State private var showTrainWhy = false
+    @State private var showTrainMuscles = false
+    @State private var showFinishClock = false
+    /// Exercises left out of a running session by the Light/Full cap (fixed when the session starts).
+    @State private var sessionExcluded: Set<String> = []
 
-    let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    private static let fullCap = 8
+    private static let lightCap = 5
+    private var isLight: Bool {
+        lightChoice ?? (appState.todayState.call == .easy || appState.todayState.call == .rest)
+    }
+    private var exerciseCap: Int { isLight ? Self.lightCap : Self.fullCap }
+    @State private var dockHeight: CGFloat = 0
+
+
+    // MARK: - Live helpers
+
+    private var liveActive: Bool { vm?.isSessionActive == true }
+
+    /// Exercises still part of today. "Remove from today" (exercises sheet) hides an
+    /// unstarted exercise here without touching the view model's program data.
+    private func visibleExercises(_ vm: TrainViewModel) -> [ExerciseDefinition] {
+        vm.isSessionActive
+            ? vm.orderedExercises.filter { !hiddenExerciseIds.contains($0.id) && !sessionExcluded.contains($0.id) }
+            : Array(vm.orderedExercises.prefix(exerciseCap))
+    }
+
+    private func activeExerciseId(_ vm: TrainViewModel, _ visible: [ExerciseDefinition]) -> String? {
+        if let f = vm.focusedExerciseId, visible.contains(where: { $0.id == f }) { return f }
+        return visible.first(where: { vm.exerciseStates[$0.id]?.allSetsCompleted != true })?.id ?? visible.first?.id
+    }
+
+    private func allVisibleDone(_ vm: TrainViewModel, _ visible: [ExerciseDefinition]) -> Bool {
+        !visible.isEmpty && visible.allSatisfy { vm.exerciseStates[$0.id]?.allSetsCompleted == true }
+    }
+
+    private func finishTapped(_ vm: TrainViewModel) {
+        let visible = visibleExercises(vm)
+        // Everything is logged: finish in one tap instead of asking "are you sure?" first.
+        // The confirmation sheet stays for sessions that still have unfinished sets.
+        if allVisibleDone(vm, visible) {
+            vm.completeSession(context: modelContext)
+            Haptics.success()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showCelebration = true }
+        } else {
+            showCompleteSheet = true
+        }
+    }
+
+    private func removeFromToday(_ vm: TrainViewModel, _ ex: ExerciseDefinition) {
+        // Real removal (today's list + saved program; refuses if a set is logged). The view-level
+        // hide stays as a fallback so the row always disappears.
+        vm.removeExerciseForToday(ex.id, context: modelContext)
+        hiddenExerciseIds.insert(ex.id)
+        if vm.focusedExerciseId == ex.id {
+            let visible = visibleExercises(vm)
+            if let next = visible.first(where: { vm.exerciseStates[$0.id]?.allSetsCompleted != true }) {
+                vm.focusExercise(exerciseId: next.id)
+            }
+        }
+    }
+
+    /// Bring the current set to ~35% from the top of the area ABOVE the dock (the dock is a
+    /// safeAreaInset of the scroll view, so "centre" is already dock-aware; 0.35 keeps the
+    /// set clear of it while leaving the previous line visible).
+    private func scrollToCurrentSet(_ proxy: ScrollViewProxy, _ vm: TrainViewModel, delay: Double) {
+        guard vm.isSessionActive else { return }
+        let visible = visibleExercises(vm)
+        guard let id = activeExerciseId(vm, visible),
+              let st = vm.exerciseStates[id],
+              let next = st.sets.firstIndex(where: { !$0.isCompleted }) else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            withAnimation(.easeInOut(duration: 0.3)) {
+                proxy.scrollTo("set_\(id)_\(next)", anchor: UnitPoint(x: 0.5, y: 0.35))
+            }
+        }
+    }
+
+    /// Split out of `body` (Dec 25): the whole tab took 15 s to type-check in one piece.
+    @ViewBuilder
+    private func trainScrollContent(vm: TrainViewModel, visible: [ExerciseDefinition], activeId: String?,
+                                    scrollProxy: ScrollViewProxy, showDock: Bool) -> some View {
+        VStack(spacing: 16) {
+
+            // ━━━ Session Comparison ━━━
+            // Mid-workout it only shows once you have BEATEN last time
+            // (never a negative number).
+            if vm.isSessionActive,
+               vm.previousSessionVolume > 0,
+               vm.totalSessionVolume > vm.previousSessionVolume,
+               vm.exerciseStates.values.contains(where: { $0.allSetsCompleted }) {
+                VolumeVsLastRow(vm: vm)
+            }
+
+            // Backlog W8 A: Apple Music mini player while training.
+            if vm.isSessionActive { WorkoutMusicBar() }
+
+            if !vm.isSessionActive {
+                Picker("Workout section", selection: $section) {
+                    ForEach(TrainSection.allCases) { Text(Tr.t($0.rawValue)).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .padding(.top, 6)
+                .padding(.bottom, 2)
+            }
+
+            if section == .history && !vm.isSessionActive {
+                // Məşq C · Tarixçə: gym workouts first, walks marked, Təkrarla.
+                TrainHistoryPaneC(
+                    canRepeat: { code in vm.availableDays.contains { $0.code == code } },
+                    onRepeat: { code in
+                        guard let day = vm.availableDays.first(where: { $0.code == code }) else { return }
+                        withAnimation(Pulse.Motion.standard) {
+                            vm.switchDay(to: day, context: modelContext)
+                            section = .workout
+                        }
+                        Haptics.light()
+                    },
+                    onLogPast: { showRetroactiveLog = true }
+                )
+            } else if section == .program && !vm.isSessionActive {
+                programSection(vm: vm)
+            } else {
+
+            // ━━━ Pre-Session: Day Hero ━━━
+            if !vm.isSessionActive {
+                // Week at a glance
+                TrainWeekStrip(days: vm.availableDays, selected: vm.selectedDay, onSelect: { day in
+                    withAnimation(Pulse.Motion.standard) {
+                        vm.switchDay(to: day, context: modelContext)
+                    }
+                    Haptics.light()
+                })
+
+                // Only days that have no weekday (so the week strip can't show them)
+                pulseDayPicker(vm: vm)
+
+                // Hero day card
+                pulseDayHero(vm: vm)
+                AdaptiveWorkoutNote()
+
+                // Deload alert (under the day, so the plan is seen first)
+                DeloadCard(onChanged: {
+                    Task { await vm.loadRecoveryContext(context: modelContext, appState: appState) }
+                })
+                TrainReturnedCards()   // Dec 24 "everything": warm-up, volume check (+ fold-out)
+
+            } else if appState.flareEngineEnabled && appState.isFlareDay {
+                FlareNotice(text: appState.flareWarningText)
+            }
+
+            // ━━━ Add Exercise (during session) ━━━
+            if vm.isSessionActive {
+                Button { showAddExerciseForToday = true } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.pulse(size: 16))
+                        Text("Add exercise")
+                            .font(.pulse(size: 14, weight: .semibold))
+                    }
+                    .foregroundColor(Pulse.energyText)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(Pulse.energy.opacity(0.08))
+                    .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.md))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: Pulse.Radius.md)
+                            .stroke(Pulse.energy.opacity(0.2), lineWidth: 0.5)
+                    )
+                }
+            }
+
+            // ━━━ Exercise Overview ━━━
+            if vm.orderedExercises.isEmpty {
+                pulseEmptyDay(vm: vm)
+            } else {
+                exerciseOverview(vm: vm, visible: visible, activeId: activeId, scrollProxy: scrollProxy)
+                if !vm.isSessionActive { trainBelowList(vm: vm) }
+            }
+
+
+            }   // end workout section
+
+            // Small breathing room only: the dock is a real safe-area inset now.
+            Color.clear.frame(height: showDock ? 16 : 96)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+    }
+
+    /// Split out of `body` (Dec 25) to keep type-checking fast.
+    @ToolbarContentBuilder
+    private var trainToolbar: some ToolbarContent {
+        // ── Idle: plain title
+        if !liveActive {
+            ToolbarItem(placement: .principal) {
+                Text("Train")
+                    .font(.pulse(size: 17, weight: .bold, design: .rounded))
+                    .foregroundColor(Pulse.textPrimary)
+            }
+        }
+        // ── Live: slim bar = elapsed + pause | n/N + heart rate | quiet Finish
+        if liveActive, let vm {
+            ToolbarItem(placement: .principal) {
+                let list = visibleExercises(vm)
+                let doneCount = list.filter { vm.exerciseStates[$0.id]?.allSetsCompleted ?? false }.count
+                VStack(spacing: 0) {
+                    Text(verbatim: Tr.f("%lld / %lld exercises done", doneCount, list.count))
+                        .font(.pulse(size: 15, weight: .bold, design: .rounded))
+                        .foregroundColor(Pulse.textPrimary)
+                    Text(verbatim: Tr.f("%lld sets done", vm.totalCompletedSets))
+                        .font(.pulse(size: 12))
+                        .foregroundColor(Pulse.textSecondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            ToolbarItem(placement: .topBarLeading) {
+                HStack(spacing: 6) {
+                    Button {
+                        vm.isSessionPaused ? vm.resumeSession() : vm.pauseSession()
+                        Haptics.light()
+                    } label: {
+                        Image(systemName: vm.isSessionPaused ? "play.fill" : "pause.fill")
+                            .font(.pulse(size: 15, weight: .semibold))
+                            .foregroundColor(vm.isSessionPaused ? Pulse.positive : Pulse.textSecondary)
+                            .frame(width: 44, height: 44)
+                            .background((vm.isSessionPaused ? Pulse.positive : Pulse.ink).opacity(0.12))
+                            .clipShape(Circle())
+                    }
+                    .accessibilityLabel(vm.isSessionPaused ? "Resume" : "Pause")
+                    LiveElapsedLabel(vm: vm)
+                }
+            }
+            if !allVisibleDone(vm, visibleExercises(vm)) {
+                ToolbarItem(placement: .topBarTrailing) {
+                    // Quiet by design: the dock's primary is the next set, not "stop".
+                    Button { finishTapped(vm) } label: {
+                        Text("Finish")
+                            .font(.pulse(size: 15, weight: .semibold))
+                            .foregroundColor(Pulse.textSecondary)
+                            .frame(minWidth: 44, minHeight: 44)
+                    }
+                    .accessibilityLabel("Finish workout")
+                }
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            if liveActive {
+                // During a workout: only things that belong to THIS workout.
+                Menu {
+                    if appState.flareEngineEnabled {
+                        Button { showFlareToggle = true } label: {
+                            Label(appState.isFlareDay ? "Flare day on" : "Flare day", systemImage: appState.isFlareDay ? "flame.fill" : "flame")
+                        }
+                    }
+                    Button(role: .destructive) { showDiscardConfirm = true } label: {
+                        Label("Discard session", systemImage: "xmark.circle")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.pulse(size: 18, weight: .semibold))
+                        .foregroundColor(Pulse.textPrimary)
+                        .padding(.horizontal, 4)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .accessibilityLabel("Workout options")
+            } else {
+                // Outside a workout: one sheet with three clear groups instead of a 12-item menu.
+                Button { showTools = true; Haptics.light() } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.pulse(size: 18, weight: .semibold))
+                        .foregroundColor(Pulse.textPrimary)
+                        .padding(.horizontal, 4)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .accessibilityLabel("Workout tools")
+            }
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            if appState.flareEngineEnabled && !liveActive {
+                Button { showFlareToggle = true } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: appState.isFlareDay ? "flame.fill" : "flame")
+                            .font(.pulse(size: 13, weight: .semibold))
+                        Text(appState.isFlareDay ? Tr.t("Flare day on") : Tr.t("Flare day"))
+                            .font(.pulse(size: 13, weight: .semibold))
+                            .lineLimit(1)
+                    }
+                    .foregroundColor(appState.isFlareDay ? Pulse.energyText : Pulse.textSecondary)
+                    .padding(.horizontal, 10)
+                    .frame(minHeight: 36)
+                    .background(Capsule().fill(Pulse.energy.opacity(appState.isFlareDay ? 0.14 : 0.06)))
+                    .overlay(Capsule().stroke(Pulse.energy.opacity(0.3), lineWidth: 1))
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .accessibilityLabel(appState.isFlareDay ? Tr.t("Flare day is on") : Tr.t("Flare day"))
+            }
+        }
+    
+    }
 
     var body: some View {
         NavigationStack {
@@ -56,99 +376,54 @@ struct PulseTrainView: View {
                 trainBackground
 
                 if let vm = vm {
+                    let visible = visibleExercises(vm)
+                    let activeId = activeExerciseId(vm, visible)
+                    let showDock = !vm.orderedExercises.isEmpty && (section == .workout || vm.isSessionActive)
                     ScrollViewReader { scrollProxy in
                         ScrollView(showsIndicators: false) {
-                            VStack(spacing: 16) {
-
-                                // ━━━ Active Session: Immersive Header ━━━
-                                if vm.isSessionActive {
-                                    pulseSessionHeader(vm: vm)
-                                }
-
-                                // ━━━ Rest Timer ━━━
-                                if RestTimerManager.shared.isActive {
-                                    RestTimerBar(manager: RestTimerManager.shared)
-                                        .id("restTimer")
-                                }
-
-                                // ━━━ Session Comparison ━━━
-                                if vm.isSessionActive {
-                                    SessionComparisonBanner(vm: vm, ticker: sessionDurationTicker)
-                                }
-
-                                // ━━━ Pre-Session: Day Hero ━━━
-                                if !vm.isSessionActive {
-                                    // Deload alert
-                                    DeloadCard(onChanged: {
-                                        Task { await vm.loadRecoveryContext(context: modelContext, appState: appState) }
-                                    })
-
-                                    // Day selector — pill-style
-                                    pulseDayPicker(vm: vm)
-
-                                    // Hero day card
-                                    pulseDayHero(vm: vm)
-
-                                    // Volume-landmark gap for THIS day, if any —
-                                    // shown before the collapsed prep checklist since
-                                    // it's an actionable recommendation, not reference info
-                                    ProgramGapCard(
-                                        dayCode: vm.selectedDay.code,
-                                        onAdded: { vm.buildExerciseStates(context: modelContext) }
-                                    )
-
-                                    // Pre-session context (collapsed by default)
-                                    PreSessionContextSection(
-                                        vm: vm,
-                                        hasMobilityCheckIn: hasTodaysMobilityCheckIn,
-                                        coachProfile: coachProfile,
-                                        onMobilityOpen: { showMobilityCheckIn = true },
-                                        onCoachOpen: { showTrainingCoach = true },
-                                        onRebuilt: { vm.reloadDays(context: modelContext) }
-                                    )
-                                } else if appState.flareEngineEnabled && appState.isFlareDay {
-                                    FlareNotice(text: appState.flareWarningText)
-                                }
-
-                                // ━━━ Exercise Overview ━━━
-                                if vm.orderedExercises.isEmpty {
-                                    pulseEmptyDay(vm: vm)
-                                } else {
-                                    exerciseOverview(vm: vm, scrollProxy: scrollProxy)
-                                }
-
-                                // ━━━ Add Exercise (during session) ━━━
-                                if vm.isSessionActive {
-                                    Button { showAddExerciseForToday = true } label: {
-                                        HStack(spacing: 8) {
-                                            Image(systemName: "plus.circle.fill")
-                                                .font(.pulse(size: 16))
-                                            Text("Add exercise")
-                                                .font(.pulse(size: 14, weight: .semibold))
-                                        }
-                                        .foregroundColor(Pulse.energy)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 14)
-                                        .background(Pulse.energy.opacity(0.08))
-                                        .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.md))
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: Pulse.Radius.md)
-                                                .stroke(Pulse.energy.opacity(0.2), lineWidth: 0.5)
-                                        )
-                                    }
-                                }
-
-                                Spacer().frame(height: 100)
-                            }
-                            .padding(.horizontal, 16)
-                            .padding(.top, 8)
+                            trainScrollContent(vm: vm, visible: visible, activeId: activeId, scrollProxy: scrollProxy, showDock: showDock)
                         }
-                        .onChange(of: RestTimerManager.shared.isActive) { _, isActive in
-                            if isActive {
-                                withAnimation(.easeOut(duration: 0.3)) {
-                                    scrollProxy.scrollTo("restTimer", anchor: .top)
+.safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 28) }
+                        // ONE bottom dock, applied to the scroll view itself so its inset is
+                        // part of the scroll geometry (never a Spacer guess). The floating
+                        // tab bar is already in the safe area; the dock sits above it.
+                        .safeAreaInset(edge: .top, spacing: 0) {
+                            if vm.isSessionActive {
+                                LiveStatusRow(vm: vm, visible: visible, activeId: activeId) {
+                                    Haptics.light()
+                                    showExercisesSheet = true
                                 }
                             }
+                        }
+                        .safeAreaInset(edge: .bottom, spacing: 0) {
+                            if showDock {
+                                LiveDock(
+                                    vm: vm,
+                                    visible: visible,
+                                    activeId: activeId,
+                                    allDone: allVisibleDone(vm, visible),
+                                    onStart: {
+                                        sessionExcluded = Set(vm.orderedExercises.dropFirst(exerciseCap).map { $0.id })
+                                        vm.isSimpleMode = false
+                                        vm.startSession(appState: appState)
+                                        Haptics.medium()
+                                    },
+                                    onFinish: { finishTapped(vm) },
+                                    onAddExercise: { showAddExerciseForToday = true }
+                                )
+                            }
+                        }
+                        .onPreferenceChange(LiveDockHeightKey.self) { h in
+                            guard abs(h - dockHeight) > 0.5 else { return }
+                            dockHeight = h
+                            // Rest card <-> Log button changes the dock height: re-aim.
+                            scrollToCurrentSet(scrollProxy, vm, delay: 0.1)
+                        }
+                        // After logging a set, bring the NEXT set of that exercise into
+                        // view so it is never hidden behind the dock.
+                        .onChange(of: vm.undoTarget?.label) { _, label in
+                            guard label != nil else { return }
+                            scrollToCurrentSet(scrollProxy, vm, delay: 0.3)
                         }
                     }
                 } else {
@@ -164,78 +439,20 @@ struct PulseTrainView: View {
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(.hidden, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text("Train")
-                        .font(.pulse(size: 17, weight: .bold, design: .rounded))
-                        .foregroundColor(Pulse.textPrimary)
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showProgramCheckup = true } label: {
-                        Image(systemName: "wand.and.stars")
-                            .font(.pulse(size: 16))
-                            .foregroundColor(Pulse.textSecondary)
-                            .frame(width: 36, height: 36)
-                            .background(Pulse.surfaceFallback)
-                            .clipShape(Circle())
-                    }
-                    .accessibilityLabel("Program check-up")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button { showProgramPicker = true } label: {
-                            Label("Choose a Program", systemImage: "list.clipboard")
-                        }
-                        .disabled(vm?.isSessionActive == true)
-                        Button { showDaysManager = true } label: {
-                            Label("Manage Training Days", systemImage: "calendar.badge.plus")
-                        }
-                        .disabled(vm?.isSessionActive == true)
-                        Button { showSessionEditor = true } label: {
-                            Label("Customize Exercises", systemImage: "slider.horizontal.3")
-                        }
-                        .disabled(vm?.isSessionActive == true)
-                        Button { showLibrary = true } label: {
-                            Label("Exercise Library", systemImage: "books.vertical")
-                        }
-                        Divider()
-                        Button { showRetroactiveLog = true } label: {
-                            Label("Log Past Workout", systemImage: "clock.arrow.circlepath")
-                        }
-                        .disabled(vm?.isSessionActive == true)
-                    } label: {
-                        HStack(spacing: 5) {
-                            Image(systemName: "slider.horizontal.3")
-                                .font(.pulse(size: 13, weight: .semibold))
-                            Text("Program")
-                                .font(.pulse(size: 13, weight: .semibold))
-                        }
-                        .foregroundColor(Pulse.textPrimary)
-                        .padding(.horizontal, 12)
-                        .frame(height: 36)
-                        .background(Pulse.surfaceFallback)
-                        .clipShape(Capsule())
-                    }
-                    .accessibilityLabel("Program options")
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    if appState.flareEngineEnabled {
-                        Button { showFlareToggle = true } label: {
-                            Image(systemName: appState.isFlareDay ? "exclamationmark.triangle.fill" : "exclamationmark.triangle")
-                                .foregroundColor(appState.isFlareDay ? Pulse.warning : Pulse.textTertiary)
-                                .font(.pulse(size: 14))
-                                .frame(width: 36, height: 36)
-                                .background(Pulse.surfaceFallback)
-                                .clipShape(Circle())
-                        }
-                        .accessibilityLabel(appState.isFlareDay ? "Flare day is on" : "Flare day")
-                    }
-                }
-            }
-            .safeAreaInset(edge: .bottom) {
-                if let vm = vm, !vm.orderedExercises.isEmpty {
-                    pulseBottomBar(vm: vm)
+            // Solid bar so content never scrolls under (and clips behind) the title.
+            .toolbarBackground(Pulse.canvasFallback, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar { trainToolbar }
+            .sheet(isPresented: $showExercisesSheet) {
+                if let vm {
+                    let visible = visibleExercises(vm)
+                    LiveExercisesSheet(
+                        vm: vm,
+                        visible: visible,
+                        activeId: activeExerciseId(vm, visible),
+                        onRemove: { removeFromToday(vm, $0) },
+                        onAdd: { showAddExerciseForToday = true }
+                    )
                 }
             }
             // ━━━ All sheets — identical to original ━━━
@@ -243,38 +460,75 @@ struct PulseTrainView: View {
                 Button("Cancel", role: .cancel) {}
                 Button("Discard", role: .destructive) {
                     vm?.discardSession(appState: appState)
-                    UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                    Haptics.warning()
                 }
             } message: { Text("All logged sets for this session will be lost.") }
-            .sheet(isPresented: $showCompleteSheet) {
+            .fullScreenCover(isPresented: $showCompleteSheet) {
                 if let vm = vm {
                     CompleteSessionSheet(
                         vm: vm,
                         onConfirm: {
                             vm.completeSession(context: modelContext)
                             showCompleteSheet = false
-                            UINotificationFeedbackGenerator().notificationOccurred(.success)
+                            Haptics.success()
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showCelebration = true }
                         },
                         onCancel: { showCompleteSheet = false }
                     )
                 }
             }
-            .sheet(isPresented: $showReflectionSheet) {
+            .fullScreenCover(isPresented: $showReflectionSheet) {
                 if let session = vm?.completedSession { ReflectionSheet(session: session) }
             }
             .fullScreenCover(isPresented: $showCelebration) {
                 if let session = vm?.completedSession {
                     SessionCelebrationView(session: session) {
                         showCelebration = false
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                             showReflectionSheet = true
                         }
                     }
                 }
             }
             .sheet(isPresented: $showLibrary) { ExerciseLibraryView() }
+            .sheet(isPresented: $showTrainWhy) {
+                TrainWhySheet(state: appState.todayState, isLight: isLight) { lightChoice = true }
+            }
+            .sheet(isPresented: $showTrainMuscles) {
+                if let vm {
+                    TrainMuscleSheet(exercises: Array(vm.orderedExercises.prefix(exerciseCap)), color: vm.selectedDay.color)
+                }
+            }
+            .alert(Tr.t("Check this weight"),
+                   isPresented: Binding(get: { vm?.outlierPrompt != nil },
+                                        set: { if !$0 { vm?.outlierPrompt = nil } }),
+                   presenting: vm?.outlierPrompt) { p in
+                if let fix = p.finding.suggestionKg {
+                    Button(Tr.f("Use %@ kg", String(format: "%.1f", fix))) { vm?.applyOutlierFix() }
+                }
+                Button(Tr.t("Keep it as typed")) { vm?.keepOutlierWeight() }
+            } message: { p in
+                Text(verbatim: Tr.f("%@ looks very heavy. Records and load ignore typos only if you fix them.",
+                                    String(format: "%.1f \(Tr.t("kg"))", p.finding.weightKg)))
+            }
+            .sheet(isPresented: $showTidyDays) {
+                if let vm { TidyDaysView(vm: vm, onApplied: { withAnimation { showTidyToast = true } }) }
+            }
+            .overlay(alignment: .bottom) {
+                if showTidyToast {
+                    TidyUndoToast(
+                        onUndo: {
+                            if let vm, TidyDaysStore.undo(vm: vm, context: modelContext) { TidyDaysStore.syncWatch(vm: vm); Haptics.success() }
+                            withAnimation { showTidyToast = false }
+                        },
+                        onDismiss: { withAnimation { showTidyToast = false } })
+                    .padding(.bottom, 96)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
             .sheet(isPresented: $showProgramCheckup) { ProgramCheckupView() }
+            .sheet(isPresented: $showRoadmap) { GymRoadmapSheet() }
+            .sheet(isPresented: $showJourney) { MyJourneyView() }
             .sheet(isPresented: $showSessionEditor) {
                 if let vm = vm {
                     SessionComposerView(
@@ -297,9 +551,75 @@ struct PulseTrainView: View {
             .sheet(isPresented: $showProgramPicker) {
                 ProgramTemplatePickerView(onInstalled: { vm?.reloadDays(context: modelContext) })
             }
+            .sheet(isPresented: $showProgramImport, onDismiss: { vm?.reloadDays(context: modelContext) }) {
+                ProgramImportView().presentationDetents([.medium, .large])
+            }
+            .sheet(isPresented: $showPlanSheet) {
+                if let vm = vm {
+                    NavigationStack {
+                        ScrollView {
+                            VStack(spacing: 14) {
+                                ProgramGapCard(
+                                    dayCode: vm.selectedDay.code,
+                                    onAdded: { vm.buildExerciseStates(context: modelContext) }
+                                )
+                                PreSessionContextSection(
+                                    vm: vm,
+                                    hasMobilityCheckIn: hasTodaysMobilityCheckIn,
+                                    coachProfile: coachProfile,
+                                    onMobilityOpen: { showPlanSheet = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showMobilityCheckIn = true } },
+                                    onCoachOpen: { showPlanSheet = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { showTrainingCoach = true } },
+                                    onRebuilt: { vm.reloadDays(context: modelContext) }
+                                )
+                                if DailyConsultant.shared.isOn && DailyConsultant.shared.roadmapOn {
+                                    GymRoadmapCard()
+                                }
+                            }
+                            .padding(16)
+                        }
+                        .background(Pulse.canvasFallback.ignoresSafeArea())
+                        .navigationTitle("Plan & Coach")
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { showPlanSheet = false } } }
+                    }
+                    .presentationDetents([.large])
+                }
+            }
+            .sheet(isPresented: $showTools) {
+                TrainToolsSheet(sessionActive: vm?.isSessionActive == true, hasUndoTidy: TidyDaysStore.hasBackup, onPick: { tool in
+                    showTools = false
+                    // Let the sheet finish closing before the next one opens.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { openTool(tool) }
+                }, todayPlan: vm?.effectiveExercises ?? [])   // backlog wave 3: Train together tools
+                .presentationDetents([.medium, .large])
+            }
             .sheet(isPresented: $showTrainingCoach) {
                 if let coachProfile {
                     TrainingCoachView(profile: coachProfile, onProgramRebuilt: { vm?.reloadDays(context: modelContext) })
+                }
+            }
+            .sheet(isPresented: Binding(get: { detailExerciseId != nil }, set: { if !$0 { detailExerciseId = nil } })) {
+                if let vm, let id = detailExerciseId,
+                   let ex = vm.orderedExercises.first(where: { $0.id == id }),
+                   let state = vm.exerciseStates[id],
+                   let index = vm.orderedExercises.firstIndex(where: { $0.id == id }) {
+                    NavigationStack {
+                        ScrollView {
+                            VStack(spacing: 16) {
+                                // Hərəkət səhifəsi A: render, today, target, tiles, chart, records, last sessions.
+                                ExercisePageTop(vm: vm, exercise: ex, color: vm.selectedDay.color,
+                                                onSkipped: { detailExerciseId = nil })
+                                ExerciseCardView(vm: vm, exercise: ex, state: { var s = state; s.isExpanded = true; return s }(),
+                                                 exerciseNumber: index + 1, totalExercises: vm.orderedExercises.count)
+                            }
+                            .padding(16)
+                        }
+                        .background(Pulse.canvasFallback.ignoresSafeArea())
+                        .navigationTitle(Tr.exercise(ex.name))
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { detailExerciseId = nil } } }
+                    }
+                    .presentationDetents([.large])
                 }
             }
             .sheet(isPresented: $showAddExerciseForToday) {
@@ -309,20 +629,28 @@ struct PulseTrainView: View {
                 // ever kept in memory for that view session, never actually
                 // saved. Looked fine during the workout, gone the next time
                 // the app opened or that day's program was viewed.
-                LibraryPickerSheet { picked in vm?.addExerciseForToday(picked, context: modelContext) }
+                LibraryPickerSheet(addedNames: Set((vm?.effectiveExercises ?? []).map { $0.name.lowercased() })) { picked in vm?.addExerciseForToday(picked, context: modelContext) }
             }
             .sheet(isPresented: $showRetroactiveLog) {
                 RetroactiveWorkoutView()
             }
             .confirmationDialog("Flare day", isPresented: $showFlareToggle, titleVisibility: .visible) {
-                Button(appState.isFlareDay ? "Turn off flare day" : "Turn on flare day") {
+                Button(appState.isFlareDay ? Tr.t("Turn off flare day") : Tr.t("Turn on flare day")) {
                     appState.isFlareDay.toggle()
                     vm?.updateFlareDay(appState.isFlareDay)
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    Haptics.medium()
                 }
                 Button("Cancel", role: .cancel) {}
-            } message: { Text("Flare day reduces suggested weights by 25%.") }
+            } message: {
+                Text(appState.isFlareDay
+                     ? Tr.t("Flare day is on: today's suggested weights are 25% lower. Turning it off restores your normal weights. Your logged sets are never changed.")
+                     : Tr.t("Turning on flare day lowers today's suggested weights by 25%. You can turn it off any time to restore them."))
+            }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .payaLogNextSetFromActivity)) { _ in
+            vm?.logNextSetFromActivity(profile: appState.profile)
+        }
+        .lockScreenSetControls(vm)   // backlog wave 1: lock screen -/+, +15 s, Skip
         .onReceive(NotificationCenter.default.publisher(for: .payaWillBackground)) { _ in
             vm?.persistSession()
         }
@@ -338,26 +666,28 @@ struct PulseTrainView: View {
             }
             if coachProfile == nil { coachProfile = ProfileStore.current(context: modelContext) }
             hasTodaysMobilityCheckIn = MobilityStore.todaysCheckIn(context: modelContext) != nil
-            WatchSessionManager.shared.onSetLogged = { [weak vm] w, r in vm?.logSetFromWatch(weightKg: w, reps: r, context: modelContext) }
+            let viewModel = vm
+            WatchSessionManager.shared.onSetLogged = { [weak viewModel] w, r in viewModel?.logSetFromWatch(weightKg: w, reps: r, context: modelContext) }
             if let vm { WatchSessionManager.shared.pushPlan(dayName: vm.selectedDay.name, colorHex: vm.selectedDay.colorHex, exercises: vm.watchPlanPayload()) }
-            WatchSessionManager.shared.onAddWarmupsRequested = { [weak vm] in vm?.addWarmupsFromWatch() }
-            WatchSessionManager.shared.onNoteReceived = { [weak vm] text in vm?.appendWatchNote(text) }
+            WatchSessionManager.shared.onAddWarmupsRequested = { [weak viewModel] in viewModel?.addWarmupsFromWatch() }
+            WatchSessionManager.shared.onNoteReceived = { [weak viewModel] text in viewModel?.appendWatchNote(text) }
             WatchSessionManager.shared.pushPreferences(prefersLbs: appState.profile.prefersLbs)
+            WatchSessionManager.shared.onSelectExerciseRequested = { [weak viewModel] id in viewModel?.focusExercise(exerciseId: id) }
             WatchSessionManager.shared.onSkipRestRequested = { RestTimerManager.shared.skip() }
-            WatchSessionManager.shared.onFlareDayRequested = { [weak vm] value in
+            WatchSessionManager.shared.onFlareDayRequested = { [weak viewModel] value in
                 guard appState.flareEngineEnabled else { return }
                 appState.isFlareDay = value
-                vm?.updateFlareDay(value)
-                vm?.pushWatchSnapshot()
+                viewModel?.updateFlareDay(value)
+                viewModel?.pushWatchSnapshot()
             }
-            WatchSessionManager.shared.onStartSessionRequested = { [weak vm] in
-                guard let vm, !vm.isSessionActive else { return false }
-                vm.startSession(appState: appState)
+            WatchSessionManager.shared.onStartSessionRequested = { [weak viewModel] in
+                guard let viewModel, !viewModel.isSessionActive else { return false }
+                viewModel.startSession(appState: appState)
                 return true
             }
-            WatchSessionManager.shared.onEndSessionRequested = { [weak vm] in
-                guard let vm, vm.isSessionActive else { return }
-                vm.completeSession(context: modelContext)
+            WatchSessionManager.shared.onEndSessionRequested = { [weak viewModel] in
+                guard let viewModel, viewModel.isSessionActive else { return }
+                viewModel.completeSession(context: modelContext)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     showCelebration = true
                 }
@@ -365,11 +695,16 @@ struct PulseTrainView: View {
             Task { await vm?.loadRecoveryContext(context: modelContext, appState: appState) }
             withAnimation(.easeOut(duration: 0.6).delay(0.1)) { hasAppeared = true }
         }
-        .onReceive(timer) { _ in sessionDurationTicker += 1 }
+        .onChange(of: vm?.isSessionActive) { _, active in
+                hiddenExerciseIds = []
+                if active != true { sessionExcluded = [] }
+            }
         .onChange(of: appState.dataRefreshTrigger) { _, _ in
             vm?.reloadDays(context: modelContext)
             if let vm { WatchSessionManager.shared.pushPlan(dayName: vm.selectedDay.name, colorHex: vm.selectedDay.colorHex, exercises: vm.watchPlanPayload()) }
-            Task { await vm?.loadRecoveryContext(context: modelContext, appState: appState) }
+            if appState.activeTab == 1 || appState.isSessionActive {
+                Task { await vm?.loadRecoveryContext(context: modelContext, appState: appState) }
+            }
         }
     }
 
@@ -377,7 +712,7 @@ struct PulseTrainView: View {
 
     private var trainBackground: some View {
         ZStack {
-            Pulse.canvasFallback.ignoresSafeArea()
+            PulseTabGlow(tint: Pulse.energy)
 
             if let vm = vm, vm.isSessionActive {
                 // Active session: energy gradient pulses
@@ -397,117 +732,316 @@ struct PulseTrainView: View {
 
     // MARK: - Day Picker (pill-style)
 
-    private func pulseDayPicker(vm: TrainViewModel) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+    private func pulseDayPicker(vm: TrainViewModel) -> AnyView {
+        var seenCodes = Set<String>()
+        let selectableDays = vm.availableDays.filter { $0.weekday <= 0 && seenCodes.insert($0.code).inserted }
+
+        if selectableDays.isEmpty { return AnyView(EmptyView()) }
+        return AnyView(ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(vm.availableDays, id: \.code) { day in
+                ForEach(selectableDays, id: \.code) { day in
                     let isSelected = vm.selectedDay.code == day.code
+                    let isToday = day.weekday == Calendar.current.component(.weekday, from: Date())
+                    let doneThisWeek = (lastDone(code: day.code)).map { $0 >= (Calendar.current.dateInterval(of: .weekOfYear, for: Date())?.start ?? .distantFuture) } ?? false
                     Button {
                         withAnimation(Pulse.Motion.standard) {
                             vm.switchDay(to: day, context: modelContext)
                         }
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         VStack(spacing: 3) {
-                            Text(day.code)
-                                .font(.pulse(size: 16, weight: .bold, design: .rounded))
-                            Text(day.name.split(separator: " ").first.map(String.init) ?? day.name)
-                                .font(.pulse(size: 9, weight: .semibold))
+                            Text(verbatim: DayText.name(day.name))
+                                .font(.pulse(size: 14, weight: .bold, design: .rounded))
                                 .lineLimit(1)
+                            if doneThisWeek {
+                                Label(Tr.t("Done"), systemImage: "checkmark.circle.fill")
+                                    .font(.pulse(.caption))
+                                    .lineLimit(1)
+                            } else if isToday {
+                                Text(verbatim: Tr.t("Today"))
+                                    .font(.pulse(size: 13, weight: .bold))
+                                    .lineLimit(1)
+                            } else if day.weekday > 0 {
+                                Text(verbatim: Tr.t(Calendar.current.weekdaySymbols[day.weekday - 1]))
+                                    .font(.pulse(.caption))
+                                    .lineLimit(1)
+                            }
                         }
-                        .frame(width: 60, height: 52)
+                        .padding(.horizontal, 14)
+                        .frame(minWidth: 84, minHeight: 60)
                         .background(isSelected ? day.color : Pulse.surfaceFallback)
-                        .foregroundColor(isSelected ? .white : Pulse.textSecondary)
+                        .foregroundColor(isSelected ? Pulse.onFill : Pulse.textSecondary)
                         .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.sm))
                         .overlay(
                             RoundedRectangle(cornerRadius: Pulse.Radius.sm)
-                                .stroke(isSelected ? Color.clear : Color.white.opacity(0.06), lineWidth: 0.5)
+                                .stroke(isSelected ? Color.clear : Pulse.ink.opacity(0.06), lineWidth: 0.5)
                         )
                     }
                 }
             }
             .padding(.horizontal, 4)
-        }
+        })
+    }
+
+    /// The day chips asked the database for their last workout on every redraw of the Train tab.
+    /// The answers are kept (per day) until the data really changes.
+    private final class DoneCache { var stamp: UUID?; var map: [String: Date?] = [:] }
+    @State private var doneCache = DoneCache()
+
+    private func lastDone(code: String) -> Date? {
+        if doneCache.stamp != appState.dataRefreshTrigger { doneCache.stamp = appState.dataRefreshTrigger; doneCache.map = [:] }
+        if let hit = doneCache.map[code] { return hit }
+        let value = fetchLastDone(code: code)
+        doneCache.map[code] = .some(value)
+        return value
+    }
+
+    private func fetchLastDone(code: String) -> Date? {
+        var d = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate { $0.sessionType == code && $0.isCompleted },
+            sortBy: [SortDescriptor(\.date, order: .reverse)])
+        d.fetchLimit = 20
+        return (try? modelContext.fetch(d))?.first(where: { GymWeek.isGym($0) })?.date
     }
 
     // MARK: - Day Hero Card
 
+    private func trainMetaLine(count: Int, sets: Int, minutes: Int, last: Date?) -> String {
+        var parts = ["\(count) \(Tr.t("exercises"))", "\(sets) \(Tr.t("sets"))", "~\(minutes) \(Tr.t("min"))"]
+        if let last { parts.append(trainAgoText(last)) }
+        return parts.joined(separator: " · ")
+    }
+
+    /// Under the list: muscle chips with set counts (→ full view), then Plan və Məşqçi, Mənim yolum, library.
+    private func trainBelowList(vm: TrainViewModel) -> some View {
+        let exercises = Array(vm.orderedExercises.prefix(exerciseCap))
+        let counts = TrainMuscles.setCounts(exercises)
+        let libCount = ExerciseDatabase.shared.exercises.count
+        return VStack(spacing: 10) {
+            if !counts.isEmpty {
+                HStack(spacing: 8) {
+                    TrainMuscleChips(counts: counts, color: vm.selectedDay.color) { showTrainMuscles = true }
+                    Button { Haptics.light(); showTrainMuscles = true } label: {
+                        Image(systemName: "rotate.3d")
+                            .font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                            .frame(width: 44, height: 44)
+                            .background(Circle().fill(Pulse.ink.opacity(0.08)))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(Tr.t("Muscles today")))
+                }
+            }
+            TrainLinkRow(icon: "list.bullet.clipboard.fill", tint: Pulse.energyText, title: Tr.t("Plan & Coach"),
+                         dot: vm.currentAdjustment != nil) {
+                withAnimation(Pulse.Motion.standard) { section = .program }
+            }
+            MyJourneyRow(onOpen: { showJourney = true })
+            TrainLinkRow(icon: "books.vertical.fill", tint: Pulse.hydration, title: Tr.t("Exercise library"),
+                         value: libCount > 0 ? libCount.formatted() : nil) { showLibrary = true }
+        }
+    }
+
+    /// "Program" tab, Məşq C mock: prep rows, gym roadmap tiles, next 2 weeks, AI roadmap, tools,
+    /// journey and library. Everything the old tab had is still here (see TrainProgramPaneC).
+    private func programSection(vm: TrainViewModel) -> some View {
+        TrainProgramPaneC(
+            vm: vm,
+            hasMobilityCheckIn: hasTodaysMobilityCheckIn,
+            coachProfile: coachProfile,
+            onMobilityOpen: { showMobilityCheckIn = true },
+            onCoachOpen: { showTrainingCoach = true },
+            onRebuilt: { vm.reloadDays(context: modelContext) },
+            onTidyOpen: { showTidyDays = true },
+            onJourney: { showJourney = true },
+            onLibrary: { showLibrary = true },
+            onRoadmapOpen: { showRoadmap = true },
+            onTool: { openTool($0) }
+        )
+    }
+
+    /// One place for the ••• tools, used by the tools sheet and the Proqram tab.
+    private func openTool(_ tool: TrainToolsSheet.Tool) {
+        switch tool {
+        case .chooseProgram: showProgramPicker = true
+        case .importProgram: showProgramImport = true
+        case .manageDays: showDaysManager = true
+        case .tidyDays: showTidyDays = true
+        case .undoTidy:
+            if let vm, TidyDaysStore.undo(vm: vm, context: modelContext) {
+                TidyDaysStore.syncWatch(vm: vm); showTidyToast = false; Haptics.success()
+            }
+        case .library: showLibrary = true
+        case .customize: showSessionEditor = true
+        case .logPast: showRetroactiveLog = true
+        case .journey: showJourney = true
+        case .checkup: showProgramCheckup = true
+        case .roadmap: showRoadmap = true
+        }
+    }
+
     private func pulseDayHero(vm: TrainViewModel) -> some View {
-        let exercises = vm.orderedExercises
+        let exercises = Array(vm.orderedExercises.prefix(exerciseCap))
         let totalSets = exercises.reduce(0) { $0 + $1.sets }
         let estimatedMin = Int(Double(totalSets) * 2.5)
-        let muscleGroups: [String] = {
-            var seen = Set<String>()
-            return exercises.map(\.muscleGroup).filter { seen.insert($0).inserted }
-        }()
 
-        return VStack(alignment: .leading, spacing: 14) {
-            // Day name + color accent
-            HStack(spacing: 12) {
-                RoundedRectangle(cornerRadius: 3)
-                    .fill(vm.selectedDay.color)
-                    .frame(width: 4, height: 40)
+        // The advice stack used to render even when empty, adding its 12 pt + the outer 16 pt
+        // spacing as a dead gap between the hero card and the Plan & Coach row.
+        let hasFlareWarning = appState.flareEngineEnabled && appState.isFlareDay && !appState.flareWarningText.isEmpty
+        let hasGlucose = (vm.preWorkoutGlucoseAlert?.level ?? .optimal) != .optimal
+        let hasAdvice = hasFlareWarning || hasGlucose || vm.currentAdjustment != nil
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(vm.selectedDay.name)
+        return VStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
+            // Məşq C card: his render with today's muscles · name + focus · Hazırlıq ring (→ Niyə).
+            HStack(alignment: .center, spacing: 14) {
+                Button { Haptics.light(); showTrainMuscles = true } label: {
+                    TrainDayThumb(exercises: exercises, color: vm.selectedDay.color)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(Tr.t("Muscles today")))
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: DayText.name(vm.selectedDay.name))
                         .font(.pulse(size: 22, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
-                    Text(vm.selectedDay.focus)
-                        .font(.pulse(size: 13, weight: .medium))
+                        .lineLimit(2).minimumScaleFactor(0.8)
+                    Text(verbatim: DayText.focus(vm.selectedDay.focus))
+                        .font(.pulse(size: 14, weight: .semibold))
                         .foregroundColor(vm.selectedDay.color)
+                        .lineLimit(2)
                 }
-
-                Spacer()
-
-                // Stats
-                if !exercises.isEmpty {
-                    HStack(spacing: 14) {
-                        trainStat("\(exercises.count)", "exercises")
-                        trainStat("\(totalSets)", "sets")
-                        trainStat("~\(estimatedMin)m", "est.")
-                    }
+                Spacer(minLength: 4)
+                Button { showTrainWhy = true } label: {
+                    TrainScoreRing(score: appState.todayState.score)
+                        .frame(minWidth: 44, minHeight: 44)
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(Tr.f("Readiness %lld", appState.todayState.score)))
             }
 
-            // Muscle chips
-            if !muscleGroups.isEmpty {
+            // One meta line: "5 hərəkət · 18 set · ~45 dəq · 4 gün öncə"
+            if !exercises.isEmpty {
+                Text(verbatim: trainMetaLine(count: exercises.count, sets: totalSets, minutes: estimatedMin,
+                                             last: lastDone(code: vm.selectedDay.code)))
+                    .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+            }
+
+            if !vm.isSessionActive {
+                // Version: Yüngül · Tam · Bərpa. Default follows today's call (easy or rest day → Yüngül).
+                Picker("", selection: Binding(
+                    get: { (lightChoice == nil && appState.todayState.call == .rest) ? TrainVersion.recovery : (isLight ? TrainVersion.light : TrainVersion.full) },
+                    set: { v in
+                        Haptics.select()
+                        switch v {
+                        case .light: lightChoice = true
+                        case .full: lightChoice = false
+                        case .recovery: showMobilityCheckIn = true
+                        }
+                    })) {
+                    Text(Tr.t("Light")).tag(TrainVersion.light)
+                    Text(Tr.t("Full")).tag(TrainVersion.full)
+                    Text(Tr.t("Recovery")).tag(TrainVersion.recovery)
+                }
+                .pickerStyle(.segmented)
+
+                // Chips: each one acts.
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        ForEach(muscleGroups, id: \.self) { group in
-                            Text(group)
-                                .font(.pulse(size: 10, weight: .semibold))
-                                .foregroundColor(vm.selectedDay.color)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(vm.selectedDay.color.opacity(0.1))
-                                .clipShape(Capsule())
+                    HStack(spacing: 8) {
+                        let call = appState.todayState.call
+                        if call == .easy || call == .rest {
+                            TrainChip(text: Tr.f("%@ · why?", call.word),
+                                      icon: call.icon, tint: Pulse.energyText) { showTrainWhy = true }
                         }
-
-                        if FocusModeManager.shared.isEnabled {
-                            HStack(spacing: 4) {
-                                Image(systemName: "moon.fill").font(.pulse(size: 8))
-                                Text("Focus").font(.pulse(size: 10, weight: .semibold))
+                        if vm.fullExerciseCountBeforeQuickMode == nil {
+                            TrainChip(text: Tr.t("Short · 20 min"), icon: "bolt.fill", tint: Pulse.aiText) {
+                                vm.applyQuickSessionMode()
                             }
-                            .foregroundColor(Pulse.ai)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(Pulse.ai.opacity(0.1))
-                            .clipShape(Capsule())
+                        } else {
+                            TrainChip(text: Tr.t("Short · on"), icon: "bolt.fill", tint: Pulse.aiText, on: true) {
+                                vm.buildExerciseStates(context: modelContext)
+                            }
+                        }
+                        // Backlog W1 A: "Vaxtım azdır" — fit today's plan into 20 / 30 / 45 minutes.
+                        Menu {
+                            ForEach([20, 30, 45], id: \.self) { m in
+                                Button(NCopy.f("%lld min", "%lld dəq", m)) { vm.applyTimeBudget(m, context: modelContext) }
+                            }
+                            if vm.timeBudgetMinutes != nil {
+                                Button(NCopy.t("Full plan", "Tam plan")) { vm.applyTimeBudget(nil, context: modelContext) }
+                            }
+                        } label: {
+                            let on = vm.timeBudgetMinutes != nil
+                            HStack(spacing: 5) {
+                                Image(systemName: "timer").font(.pulse(size: 12, weight: .bold))
+                                Text(verbatim: on ? NCopy.f("%lld min", "%lld dəq", vm.timeBudgetMinutes ?? 0)
+                                                  : NCopy.t("Short on time", "Vaxtım azdır"))
+                                    .font(.pulse(size: 13, weight: .semibold)).lineLimit(1)
+                            }
+                            .foregroundColor(on ? Pulse.onFill : Pulse.aiText)
+                            .padding(.horizontal, 12).frame(minHeight: 32)
+                            .background(Capsule().fill(on ? Pulse.aiText : Pulse.aiText.opacity(0.14)))
+                            .frame(minHeight: 44)
+                        }
+                        // Backlog W5 A: "Səfərdəyəm" — dumbbell / bodyweight plan for a few days.
+                        Menu {
+                            ForEach([3, 5, 7], id: \.self) { d in
+                                Button(NCopy.f("%lld days", "%lld gün", d)) { vm.setTravelMode(days: d, context: modelContext) }
+                            }
+                            if TravelMode.isActive {
+                                Button(NCopy.t("I'm back", "Qayıtdım"), role: .destructive) { vm.setTravelMode(days: nil, context: modelContext) }
+                            }
+                        } label: {
+                            let on = TravelMode.isActive
+                            HStack(spacing: 5) {
+                                Image(systemName: "airplane").font(.pulse(size: 12, weight: .bold))
+                                Text(verbatim: on ? NCopy.f("Travel · %lld d", "Səfər · %lld gün", TravelMode.daysLeft)
+                                                  : NCopy.t("Travelling", "Səfərdəyəm"))
+                                    .font(.pulse(size: 13, weight: .semibold)).lineLimit(1)
+                            }
+                            .foregroundColor(on ? Pulse.onFill : Pulse.hydration)
+                            .padding(.horizontal, 12).frame(minHeight: 32)
+                            .background(Capsule().fill(on ? Pulse.hydration : Pulse.hydration.opacity(0.14)))
+                            .frame(minHeight: 44)
+                        }
+                        if !exercises.isEmpty {
+                            TrainChip(text: showFinishClock
+                                        ? Tr.f("Ends about %@", Date().addingTimeInterval(Double(estimatedMin) * 60).formatted(date: .omitted, time: .shortened))
+                                        : "~\(estimatedMin) \(Tr.t("min"))",
+                                      icon: "flag.checkered") { showFinishClock.toggle() }
                         }
                     }
                 }
             }
 
+            if FocusModeManager.shared.isEnabled {
+                HStack(spacing: 4) {
+                    Image(systemName: "moon.fill").font(.pulse(.caption))
+                    Text("Focus").font(.pulse(.caption))
+                }
+                .foregroundColor(Pulse.aiText)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Pulse.ai.opacity(0.1))
+                .clipShape(Capsule())
+            }
+
+        }
+        .pulseSurfaceGlow(color: vm.selectedDay.color, padding: 16)
+
+        // Today's advice: readiness, flare and glucose live apart from the workout identity card
+        if hasAdvice {
+        VStack(alignment: .leading, spacing: 10) {
             // Flare warning
             if appState.flareEngineEnabled && appState.isFlareDay && !appState.flareWarningText.isEmpty {
                 HStack(spacing: 6) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.pulse(size: 10))
-                        .foregroundColor(Pulse.warning)
+                    Image(systemName: "flame.fill")
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.energyText)
                     Text(appState.flareWarningText)
-                        .font(.pulse(size: 11, weight: .semibold))
-                        .foregroundColor(Pulse.warning)
-                        .lineLimit(1)
+                        .font(.pulse(size: 13, weight: .regular))
+                        .foregroundColor(Pulse.textPrimary)
+                        .lineLimit(3)
                 }
                 .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -522,11 +1056,11 @@ struct PulseTrainView: View {
                         .font(.pulse(size: 14, weight: .bold))
                         .foregroundColor(glucoseAlert.level == .low ? Pulse.warning : Pulse.critical)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(glucoseAlert.level == .low ? "Low glucose" : "High glucose")
-                            .font(.pulse(size: 12, weight: .bold))
+                        Text(glucoseAlert.level == .low ? Tr.t("Low glucose") : Tr.t("High glucose"))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.textPrimary)
                         Text(glucoseAlert.message)
-                            .font(.pulse(size: 10, weight: .medium))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -548,104 +1082,47 @@ struct PulseTrainView: View {
                 if (adjustment.severity == .caution || adjustment.severity == .deload) && vm.fullExerciseCountBeforeQuickMode == nil {
                     Button { vm.applyQuickSessionMode() } label: {
                         HStack(spacing: 8) {
-                            Image(systemName: "bolt.fill").font(.pulse(size: 11)).foregroundColor(Pulse.ai)
-                            Text("Switch to 20-min compounds-only").font(.pulse(size: 11, weight: .semibold)).foregroundColor(Pulse.ai)
+                            Image(systemName: "bolt.fill").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.energyText)
+                            Text("Shorter option: 20 min, big lifts only").font(.pulse(size: 13, weight: .regular)).foregroundColor(Pulse.textSecondary)
+                                .multilineTextAlignment(.leading)
                             Spacer()
-                            Text("Switch").font(.pulse(size: 11, weight: .bold)).foregroundColor(.white)
-                                .padding(.horizontal, 10).padding(.vertical, 5)
-                                .background(Pulse.ai).clipShape(Capsule())
+                            Text("Use shorter").font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.energyText)
+                                .padding(.horizontal, 10).padding(.vertical, 8)
+                                .overlay(Capsule().stroke(Pulse.energy.opacity(0.5), lineWidth: 1))
                         }
                     }
                     .buttonStyle(PulsePress())
                     .padding(10)
-                    .background(Pulse.ai.opacity(0.06))
+                    .frame(minHeight: 44)
+                    .background(Pulse.surfaceFallback)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
             }
         }
-        .pulseSurfaceGlow(color: vm.selectedDay.color, padding: 16)
+        }
+        }
         .opacity(hasAppeared ? 1 : 0)
         .offset(y: hasAppeared ? 0 : 20)
     }
 
-    private func trainStat(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 1) {
+    private func trainStat(_ value: String, _ label: String, icon: String = "circle.fill") -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon)
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textTertiary)
             Text(value)
-                .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                .font(.pulse(size: 20, weight: .bold, design: .rounded))
                 .foregroundColor(Pulse.textPrimary)
                 .monospacedDigit()
-            Text(label)
-                .font(.pulse(size: 9, weight: .medium))
-                .foregroundColor(Pulse.textTertiary)
+            Text(verbatim: label)
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textSecondary)
         }
-    }
-
-    // MARK: - Session Live Header (Immersive)
-
-    private func pulseSessionHeader(vm: TrainViewModel) -> some View {
-        let totalSets = vm.orderedExercises.reduce(0) { $0 + $1.sets }
-        let progress = totalSets > 0 ? Double(vm.totalCompletedSets) / Double(totalSets) : 0.0
-        let totalVolumeKg = vm.orderedExercises.reduce(0.0) { total, ex in
-            guard let state = vm.exerciseStates[ex.id] else { return total }
-            return total + state.sets.filter { $0.isCompleted }.reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
-        }
-        let totalVolume = appState.profile.prefersLbs ? totalVolumeKg * 2.20462 : totalVolumeKg
-
-        return VStack(spacing: 14) {
-            // Timer + controls
-            HStack(spacing: 12) {
-                HStack(spacing: 8) {
-                    if vm.isSessionPaused {
-                        Image(systemName: "pause.fill").font(.pulse(size: 10)).foregroundColor(Pulse.warning)
-                    } else {
-                        Circle().fill(Pulse.positive).frame(width: 8, height: 8).modifier(PulseModifier())
-                    }
-                    let _ = sessionDurationTicker
-                    Text(vm.sessionDurationFormatted)
-                        .font(.pulse(size: 32, weight: .bold, design: .rounded).monospacedDigit())
-                        .foregroundColor(vm.isSessionPaused ? Pulse.textSecondary : Pulse.textPrimary)
-
-                    Button {
-                        vm.isSessionPaused ? vm.resumeSession() : vm.pauseSession()
-                    } label: {
-                        Image(systemName: vm.isSessionPaused ? "play.fill" : "pause.fill")
-                            .font(.pulse(size: 13, weight: .semibold))
-                            .foregroundColor(vm.isSessionPaused ? Pulse.positive : Pulse.textSecondary)
-                            .frame(width: 34, height: 34)
-                            .background((vm.isSessionPaused ? Pulse.positive : Color.white).opacity(0.12))
-                            .clipShape(Circle())
-                    }
-                }
-
-                Spacer()
-
-                VStack(alignment: .trailing, spacing: 2) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "checkmark.circle.fill").font(.pulse(size: 11)).foregroundColor(Pulse.positive)
-                        Text("\(vm.totalCompletedSets)/\(totalSets)")
-                            .font(.pulse(size: 15, weight: .bold, design: .rounded).monospacedDigit())
-                            .foregroundColor(Pulse.textPrimary)
-                    }
-                    Text(String(format: "%.0f %@", totalVolume, appState.profile.prefersLbs ? "lbs" : "kg"))
-                        .font(.pulse(size: 11, weight: .medium))
-                        .foregroundColor(Pulse.textTertiary)
-                }
-
-                LiveHRPill()
-            }
-
-            // Progress wave
-            WaveProgressBar(progress: progress, color: vm.selectedDay.color, height: 6)
-
-            if let eta = vm.estimatedTimeRemaining {
-                let _ = sessionDurationTicker
-                Text("~\(eta) remaining")
-                    .font(.pulse(size: 11, weight: .medium))
-                    .foregroundColor(Pulse.textTertiary)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-            }
-        }
-        .pulseSurfaceGlow(color: vm.selectedDay.color, padding: 16)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .padding(.vertical, 10)
+        .background(Pulse.surfaceElevatedFallback.opacity(0.6))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Exercise Overview
@@ -659,19 +1136,68 @@ struct PulseTrainView: View {
     // for whichever exercise is active — never more than one exercise's
     // set-logging rows on screen at a time, and every other exercise is
     // one tap away instead of a scroll away.
-    private func exerciseOverview(vm: TrainViewModel, scrollProxy: ScrollViewProxy) -> some View {
-        let exercises = vm.orderedExercises
-        let activeId = vm.focusedExerciseId
-            ?? exercises.first(where: { vm.exerciseStates[$0.id]?.allSetsCompleted != true })?.id
-            ?? exercises.first?.id
+    private func exerciseOverview(vm: TrainViewModel, visible: [ExerciseDefinition], activeId: String?, scrollProxy: ScrollViewProxy) -> AnyView {
+        let exercises = visible
 
-        return VStack(spacing: 14) {
-            exerciseGrid(vm: vm, exercises: exercises, activeId: activeId)
+        // Before the session starts: one slim row per exercise; tap opens the full card.
+        if !vm.isSessionActive {
+            return AnyView(VStack(spacing: 10) {
+                ForEach(Array(exercises.enumerated()).filter { showAllExercises || $0.offset < 6 || expandedExerciseIds.contains($0.element.id) }, id: \.element.id) { index, ex in
+                    if let state = vm.exerciseStates[ex.id] {
+                        if expandedExerciseIds.contains(ex.id) {
+                            ExerciseCardView(vm: vm, exercise: ex, state: { var s = state; s.isExpanded = true; return s }(),
+                                             exerciseNumber: index + 1, totalExercises: exercises.count)
+                                .overlay(alignment: .topTrailing) {
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) { _ = expandedExerciseIds.remove(ex.id) }
+                                    } label: {
+                                        Image(systemName: "chevron.up.circle.fill")
+                                            .font(.title3).foregroundColor(Pulse.textTertiary)
+                                            .frame(width: 44, height: 44)
+                                    }
+                                    .accessibilityLabel("Collapse")
+                                }
+                        } else {
+                            PulseSlimExerciseRow(
+                                number: index + 1, exercise: ex, color: vm.selectedDay.color,
+                                lastText: vm.previousData(for: ex).map {
+                                    LiveFormat.setValue(weightKg: $0.weightKg, reps: $0.reps, exercise: ex, vm: vm, useLbs: appState.profile.prefersLbs)
+                                }
+                            ) {
+                                Haptics.light()
+                                detailExerciseId = ex.id
+                            }
+                        }
+                    }
+                }
+                if !showAllExercises && exercises.count > 6 {
+                    Button { withAnimation(.easeInOut(duration: 0.2)) { showAllExercises = true } } label: {
+                        Text(Tr.f("Show all %lld exercises", exercises.count))
+                            .font(.pulse(.caption))
+                            .foregroundColor(vm.selectedDay.color)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                }
+            })
+        }
+
+        return AnyView(VStack(spacing: 12) {
+
+            // Recap of the exercise just finished (collapses to a line in the Done list).
+            if let summary = vm.coachVisibleSummary {
+                CoachSummaryCard(summary: summary) { vm.coachDismissSummary(summary.exerciseId) }
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
 
             if let activeId,
                let index = exercises.firstIndex(where: { $0.id == activeId }),
                let state = vm.exerciseStates[activeId] {
                 let displayState = { var s = state; s.isExpanded = true; return s }()
+                // Canlı məşq D+F: his render with this exercise's muscles, name, Set n / N.
+                TrainLiveHero(exercise: exercises[index],
+                              setNumber: min(state.sets.count, (state.sets.firstIndex(where: { !$0.isCompleted }) ?? state.sets.count - 1) + 1),
+                              setTotal: state.sets.count,
+                              color: vm.selectedDay.color)
                 ExerciseCardView(
                     vm: vm,
                     exercise: exercises[index],
@@ -680,6 +1206,39 @@ struct PulseTrainView: View {
                     totalExercises: exercises.count
                 )
                 .id(activeId)
+
+                // Next-exercise preview (Hevy/Strong pattern): name, target, last result. One tap jumps to it.
+                if let next = exercises.dropFirst(index + 1).first(where: { vm.exerciseStates[$0.id]?.allSetsCompleted != true }) {
+                    Button {
+                        Haptics.light()
+                        vm.focusExercise(exerciseId: next.id)
+                    } label: {
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(Tr.t("Next up"))
+                                    .font(.pulse(size: 13, weight: .semibold))
+                                    .foregroundColor(Pulse.textSecondary)
+                                Text(Tr.exercise(next.name))
+                                    .font(.pulse(size: 16, weight: .semibold))
+                                    .foregroundColor(Pulse.textPrimary)
+                                    .lineLimit(1)
+                                if let prev = vm.previousData(for: next) {
+                                    Text(Tr.f("Last: %@", LiveFormat.setValue(weightKg: prev.weightKg, reps: prev.reps, exercise: next, vm: vm, useLbs: appState.profile.prefersLbs)))
+                                        .font(.pulse(size: 13))
+                                        .foregroundColor(Pulse.textSecondary)
+                                }
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundColor(Pulse.textTertiary)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .pulseSurface()
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Tr.f("Next up: %@", Tr.exercise(next.name)))
+                }
             }
         }
         // Whenever the active exercise changes — tapping a grid tile, or
@@ -692,68 +1251,7 @@ struct PulseTrainView: View {
             withAnimation(.easeInOut(duration: 0.3)) {
                 scrollProxy.scrollTo(newId, anchor: .top)
             }
-        }
-    }
-
-    private func exerciseGrid(vm: TrainViewModel, exercises: [ExerciseDefinition], activeId: String?) -> some View {
-        let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
-        return LazyVGrid(columns: columns, spacing: 10) {
-            ForEach(Array(exercises.enumerated()), id: \.element.id) { index, exercise in
-                let state = vm.exerciseStates[exercise.id]
-                let done = state?.allSetsCompleted == true
-                let active = exercise.id == activeId
-
-                Button {
-                    vm.focusExercise(exerciseId: exercise.id)
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                } label: {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(spacing: 6) {
-                            ZStack {
-                                Circle()
-                                    .fill(done ? Pulse.positive : (active ? vm.selectedDayColor : Pulse.surfaceElevatedFallback))
-                                    .frame(width: 20, height: 20)
-                                if done {
-                                    Image(systemName: "checkmark")
-                                        .font(.pulse(size: 9, weight: .bold))
-                                        .foregroundColor(.white)
-                                } else {
-                                    Text("\(index + 1)")
-                                        .font(.pulse(size: 10, weight: .bold))
-                                        .foregroundColor(active ? .white : Pulse.textSecondary)
-                                }
-                            }
-                            Spacer()
-                            if let state, state.completedSetsCount > 0, !done {
-                                Text("\(state.completedSetsCount)/\(exercise.sets)")
-                                    .font(.pulse(size: 9, weight: .bold))
-                                    .monospacedDigit()
-                                    .foregroundColor(vm.selectedDayColor)
-                            }
-                        }
-                        Text(exercise.name)
-                            .font(.pulse(size: 12, weight: .bold))
-                            .foregroundColor(done ? Pulse.textSecondary : Pulse.textPrimary)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(exercise.muscleGroup)
-                            .font(.pulse(size: 9, weight: .semibold))
-                            .foregroundColor(vm.selectedDayColor)
-                            .lineLimit(1)
-                    }
-                    .padding(10)
-                    .frame(maxWidth: .infinity, minHeight: 82, alignment: .topLeading)
-                    .background(active ? vm.selectedDayColor.opacity(0.1) : Pulse.surfaceFallback)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(active ? vm.selectedDayColor.opacity(0.4) : (done ? Pulse.positive.opacity(0.2) : Color.white.opacity(0.06)), lineWidth: active ? 1.5 : 0.5)
-                    )
-                }
-                .buttonStyle(PulsePress())
-            }
-        }
+        })
     }
 
     // MARK: - Empty Day
@@ -761,98 +1259,15 @@ struct PulseTrainView: View {
     private func pulseEmptyDay(vm: TrainViewModel) -> some View {
         PulseEmptyState(
             icon: "figure.strengthtraining.traditional",
-            title: "No exercises yet",
-            message: "Build your \(vm.selectedDay.name) session — pick exercises from the library or let the composer do it for you.",
-            ctaLabel: "Compose session",
+            title: Tr.t("No exercises yet"),
+            message: Tr.f("Build your %@ session — pick exercises from the library or let the composer do it for you.", DayText.name(vm.selectedDay.name)),
+            ctaLabel: Tr.t("Compose session"),
             ctaIcon: "plus.circle.fill",
             accentColor: vm.selectedDay.color,
             action: { showSessionEditor = true }
         )
     }
 
-    // MARK: - Bottom Action Bar
-
-    private func pulseBottomBar(vm: TrainViewModel) -> some View {
-        let totalSets = vm.orderedExercises.reduce(0) { $0 + $1.sets }
-        let progress = totalSets > 0 ? Double(vm.totalCompletedSets) / Double(totalSets) : 0.0
-
-        return VStack(spacing: 0) {
-            if vm.isSessionActive {
-                // Progress line
-                GeometryReader { geo in
-                    Rectangle()
-                        .fill(LinearGradient(colors: [vm.selectedDay.color, Pulse.positive], startPoint: .leading, endPoint: .trailing))
-                        .frame(width: geo.size.width * progress)
-                        .animation(.spring(response: 0.4), value: progress)
-                }
-                .frame(height: 3)
-                .background(Pulse.positive.opacity(0.1))
-            }
-
-            HStack(spacing: 12) {
-                if vm.isSessionActive {
-                    HStack(spacing: 6) {
-                        Circle().fill(Pulse.positive).frame(width: 7, height: 7).modifier(PulseModifier())
-                        Text("\(vm.totalCompletedSets)/\(totalSets) sets")
-                            .font(.pulse(size: 13, weight: .semibold))
-                            .monospacedDigit()
-                            .foregroundColor(Pulse.textSecondary)
-                        if vm.isSimpleMode {
-                            Text("· Simple")
-                                .font(.pulse(size: 11, weight: .bold))
-                                .foregroundColor(Pulse.ai)
-                        }
-                    }
-                    Spacer()
-                    Button(action: { showDiscardConfirm = true }) {
-                        Image(systemName: "xmark")
-                            .font(.pulse(size: 13, weight: .bold))
-                            .foregroundColor(Pulse.critical)
-                            .frame(width: 40, height: 40)
-                            .background(Pulse.critical.opacity(0.1))
-                            .clipShape(Circle())
-                    }
-                    Button(action: { showCompleteSheet = true }) {
-                        HStack(spacing: 6) {
-                            Image(systemName: vm.allExercisesComplete ? "checkmark.circle.fill" : "flag.checkered")
-                                .font(.pulse(size: 13))
-                            Text(vm.allExercisesComplete ? "Complete" : "Finish")
-                                .font(.pulse(size: 14, weight: .bold))
-                        }
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 12)
-                        .background(vm.allExercisesComplete ? Pulse.positive : vm.selectedDay.color)
-                        .clipShape(Capsule())
-                    }
-                } else {
-                    // Pre-session: Start buttons
-                    Button {
-                        vm.isSimpleMode = false
-                        vm.startSession(appState: appState)
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                    } label: {
-                        HStack(spacing: 8) {
-                            Image(systemName: "play.fill").font(.pulse(size: 14))
-                            Text("Start \(vm.selectedDay.code)")
-                                .font(.pulse(size: 16, weight: .bold))
-                        }
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(vm.selectedDay.color)
-                        .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.md))
-                    }
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-            .background(
-                Pulse.surfaceFallback
-                    .overlay(Color.white.opacity(0.02))
-            )
-        }
-    }
 }
 
 // MARK: - Recovery Badge (Pulse-styled)
@@ -860,51 +1275,120 @@ struct PulseTrainView: View {
 struct PulseRecoveryBadge: View {
     let adjustment: RecoveryAdjuster.Adjustment
     @State private var expanded = false
+    @State private var showGlossary = false
+
+    /// Calm one-line summary, no negative number up front.
+    static func headline(_ a: RecoveryAdjuster.Adjustment) -> String {
+        let pct = abs(Int(((a.multiplier - 1.0) * 100).rounded()))
+        if a.multiplier > 1.0 { return Tr.f("Ready for a small step up (about %lld%% more)", pct) }
+        if a.severity == .deload { return Tr.f("Easier day suggested (about %lld%% less)", pct) }
+        return Tr.f("Lighter day suggested (about %lld%% less)", pct)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             Button {
                 withAnimation(Pulse.Motion.standard) { expanded.toggle() }
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                Haptics.light()
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: adjustment.severity.icon)
-                        .font(.pulse(size: 12))
-                        .foregroundColor(adjustment.severity.color)
-                    Text(adjustment.multiplier > 1.0 ? "Primed" : adjustment.severity.label)
-                        .font(.pulse(size: 12, weight: .bold))
+                    Image(systemName: adjustment.multiplier > 1.0 ? "arrow.up.circle" : "leaf")
+                        .font(.pulse(size: 13, weight: .semibold))
+                        .foregroundColor(Pulse.energyText)
+                    Text(verbatim: PulseRecoveryBadge.headline(adjustment))
+                        .font(.pulse(size: 13, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
-                    Text(adjustment.signedPercentLabel)
-                        .font(.pulse(size: 12, weight: .bold))
-                        .foregroundColor(adjustment.severity.color)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer()
-                    Text("\(adjustment.reasons.count) signal\(adjustment.reasons.count == 1 ? "" : "s")")
-                        .font(.pulse(size: 10)).foregroundColor(Pulse.textTertiary)
+                    Text(Tr.f(adjustment.reasons.count == 1 ? "%lld reason" : "%lld reasons", adjustment.reasons.count))
+                        .font(.pulse(size: 13, weight: .regular)).foregroundColor(Pulse.textSecondary)
                     Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                        .font(.pulse(size: 9, weight: .bold)).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(size: 13, weight: .bold)).foregroundColor(Pulse.textTertiary)
                 }
             }
+            .frame(minHeight: 44)
             .buttonStyle(PulsePress())
 
             if expanded {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(adjustment.reasons) { reason in
                         HStack(spacing: 8) {
-                            Image(systemName: reason.icon).font(.pulse(size: 10))
-                                .foregroundColor(adjustment.severity.color).frame(width: 16)
-                            Text(reason.text).font(.pulse(size: 11)).foregroundColor(Pulse.textSecondary)
+                            Image(systemName: reason.icon).font(.pulse(.caption))
+                                .foregroundColor(Pulse.energyText).frame(width: 16)
+                            Text(Tr.t(reason.text)).font(.pulse(.caption)).foregroundColor(Pulse.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
+                    Button { showGlossary = true } label: {
+                        Label(Tr.t("What do these mean?"), systemImage: "questionmark.circle")
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.aiText)
+                            .frame(minHeight: 44)
+                    }
+                    .padding(.top, 2)
                 }
                 .padding(.top, 8)
             }
         }
+        .sheet(isPresented: $showGlossary) { GlossarySheet() }
         .padding(12)
-        .background(adjustment.severity.color.opacity(0.06))
+        .background(Pulse.energy.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.sm))
         .overlay(
             RoundedRectangle(cornerRadius: Pulse.Radius.sm)
-                .stroke(adjustment.severity.color.opacity(0.15), lineWidth: 0.5)
+                .stroke(Pulse.energy.opacity(0.2), lineWidth: 0.5)
         )
+    }
+}
+
+// MARK: - Volume vs last time (replaces the cryptic "-7.4t -76% 2/25" banner)
+//
+// The old banner compared volume-so-far against the WHOLE previous session, so
+// it always read as a big negative early on. This shows the same two numbers
+// plainly, as progress toward last time's total: "Volume today 2.1 t of 7.8 t".
+// Hidden until at least one exercise is finished (one set of data is noise).
+
+struct VolumeVsLastRow: View {
+    @Environment(AppState.self) private var appState
+    var vm: TrainViewModel
+
+    private func fmt(_ kg: Double) -> String {
+        VolumeText.text(kg: kg, useLbs: appState.profile.prefersLbs)
+    }
+
+    var body: some View {
+        let now = vm.totalSessionVolume
+        let last = vm.previousSessionVolume
+        if last > 0 {
+            let progress = min(now / last, 1.0)
+            let beaten = now >= last
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("Volume today")
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
+                    Spacer()
+                    Text(verbatim: Tr.f("%@ of %@ last time", fmt(now), fmt(last)))
+                        .font(.pulse(size: 13, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundColor(beaten ? Pulse.positive : Pulse.textPrimary)
+                }
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Pulse.ink.opacity(0.08))
+                        Capsule().fill(beaten ? Pulse.positive : vm.selectedDayColor)
+                            .frame(width: geo.size.width * CGFloat(progress))
+                            .animation(.spring(response: 0.4), value: progress)
+                    }
+                }
+                .frame(height: 4)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(Pulse.surfaceFallback)
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .accessibilityElement(children: .combine)
+        }
     }
 }

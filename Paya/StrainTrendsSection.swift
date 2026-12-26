@@ -22,7 +22,7 @@ struct HRRecoveryCard: View {
         switch hrr {
         case 25...: return ("Well-trained", "059669")
         case 13..<25: return ("Average", "D97706")
-        default: return ("Slow — worth watching", "DC2626")
+        default: return (Tr.t("Slow — worth watching"), "DC2626")
         }
     }
 
@@ -30,44 +30,55 @@ struct HRRecoveryCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Image(systemName: "arrow.down.heart.fill")
-                    .foregroundColor(Pulse.critical)
+                    .foregroundColor(Pulse.vitals)
                 Text("HR Recovery")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if let latest {
-                    let interp = interpretation(latest)
-                    Text("\(latest) bpm · \(interp.label)")
-                        .font(.caption.weight(.bold))
-                        .foregroundColor(Color(hex: interp.colorHex))
+                    // Wave 7 · 3B: one short word in its colour, the number sits big below.
+                    Text(verbatim: W3.t(latest >= 25 ? "Good" : latest >= 13 ? "Fair" : "Slow"))
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Self.band(latest))
                 }
             }
 
             if recent.isEmpty {
-                EmptyChartHint(message: "Train with your HR monitor and linger a minute on the completion screen to capture recovery")
+                EmptyChartHint(message: Tr.t("Train with your HR monitor and linger a minute on the completion screen to capture recovery"))
             } else {
+                if let latest {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(verbatim: "\(latest)").font(.pulse(size: 34, weight: .bold, design: .rounded)).monospacedDigit()
+                            .foregroundColor(Pulse.textPrimary)
+                        Text(W3.t("bpm in 1 minute")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    }
+                }
                 HStack(alignment: .bottom, spacing: 4) {
                     ForEach(Array(recent.enumerated()), id: \.offset) { _, point in
                         VStack(spacing: 2) {
+                            Text(verbatim: "\(point.hrr)").font(.pulse(size: 13)).monospacedDigit().foregroundColor(Pulse.textSecondary)
                             RoundedRectangle(cornerRadius: 2)
-                                .fill(Color(hex: interpretation(point.hrr).colorHex).opacity(0.75))
+                                .fill(Self.band(point.hrr))
                                 .frame(height: max(6, CGFloat(point.hrr) * 1.6))
                             Text(point.date.formatted(.dateTime.day()))
-                                .font(.pulse(size: 8))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                         .frame(maxWidth: .infinity)
                     }
                 }
-                .frame(height: 72, alignment: .bottom)
+                .frame(height: 92, alignment: .bottom)
 
-                Text("How fast your heart rate falls in the minute after your last effort — a direct read on cardiovascular fitness. Higher is better.")
-                    .font(.caption2)
+                Text(Tr.t("How fast your heart rate falls in the minute after your last effort. A bigger drop usually means better fitness."))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .payaCard(padding: 8)
     }
+
+    /// Green 25+, amber 13–24, red under 13 (same bands as the Puls dial).
+    static func band(_ hrr: Int) -> Color { hrr >= 25 ? Pulse.positive : hrr >= 13 ? Pulse.warning : Pulse.critical }
 }
 
 // MARK: - TRIMP Timeline Card
@@ -79,13 +90,18 @@ struct TrimpTimelineCard: View {
         SessionTrendsCalculator.trimpTimeline(sessions: sessions, daysBack: 30)
     }
 
-    func color(for type: String) -> Color {
-        switch type {
-        case "A": return Pulse.hydration
-        case "B": return Pulse.positive
-        case "C": return Pulse.warning
-        default:  return .secondary
-        }
+    @State private var selected: Date?
+
+    /// Wave 7 · 3B (Emin's pick B): each workout coloured by how heavy it was for you,
+    /// against your own usual (the median of these 30 days): usual green, more amber, heavy red.
+    private var usual: Double {
+        let v = points.map(\.trimp).sorted()
+        return v.isEmpty ? 0 : v[v.count / 2]
+    }
+    func color(for trimp: Double) -> Color {
+        guard usual > 0 else { return Pulse.positive }
+        let r = trimp / usual
+        return r <= 1.15 ? Pulse.positive : r <= 1.4 ? Pulse.warning : Pulse.critical
     }
 
     var body: some View {
@@ -94,65 +110,83 @@ struct TrimpTimelineCard: View {
                 Image(systemName: "chart.line.uptrend.xyaxis")
                     .foregroundColor(Pulse.ai)
                 Text("30-day Load")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
-                    title: "30-day Load",
-                    explanation: "TRIMP (Training Impulse) scores each session's cardiovascular cost from heart-rate zones and duration — a way to compare a short intense session against a long easy one on the same scale. Color = your session type (A/B/C)."
+                    title: Tr.t("30-day Load"),
+                    explanation: Tr.t("Each dot is one workout. A higher dot means your heart worked harder for longer.")
                 )
                 Spacer()
-                Text("\(points.count) sessions")
-                    .font(.caption)
+                Text(verbatim: Tr.f("%lld workouts", points.count))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
             if points.isEmpty {
-                EmptyChartHint(message: "Complete a session with your HR monitor to see load trends")
+                EmptyChartHint(message: Tr.t("Complete a session with your HR monitor to see load trends"))
             } else {
                 Chart {
+                    if usual > 0 {
+                        // Your usual range, as a soft band.
+                        RectangleMark(yStart: .value("Low", usual * 0.85), yEnd: .value("High", usual * 1.15))
+                            .foregroundStyle(Pulse.positive.opacity(0.10))
+                    }
                     ForEach(points) { point in
                         BarMark(
                             x: .value("Date", point.date, unit: .day),
                             y: .value("TRIMP", point.trimp)
                         )
-                        .foregroundStyle(color(for: point.sessionType ?? "A"))
+                        .foregroundStyle(color(for: point.trimp).opacity(isPicked(point.date) ? 1 : 0.35))
                         .cornerRadius(3)
                     }
                 }
-                .frame(height: 78)
+                .chartXSelection(value: $selected)
+                .chartPlotStyle { $0.padding(.vertical, 4) }
+                .frame(height: 96)
                 .accessibilityLabel("30 day training load")
-                .accessibilityValue("\(points.count) sessions, latest TRIMP \(Int(points.last?.trimp ?? 0))")
+                .accessibilityValue("\(points.count) sessions, latest effort \(Int(points.last?.trimp ?? 0))")
                 .chartXAxis {
-                    AxisMarks(preset: .aligned, values: .stride(by: .day, count: 7)) { value in
+                    AxisMarks(preset: .aligned, values: .stride(by: .day, count: 10)) { value in
                         AxisGridLine()
                         AxisValueLabel {
                             if let date = value.as(Date.self) {
                                 Text(date.formatted(.dateTime.day().month(.abbreviated)))
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                             }
                         }
                     }
                 }
                 .chartYAxis {
-                    AxisMarks(preset: .aligned, position: .leading) { value in
+                    AxisMarks(preset: .aligned, position: .leading, values: .automatic(desiredCount: 3)) { value in
                         AxisGridLine()
                         AxisValueLabel {
                             if let trimp = value.as(Double.self) {
                                 Text("\(Int(trimp))")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                             }
                         }
                     }
                 }
 
                 HStack(spacing: 12) {
-                    LegendDot(color: Pulse.hydration, label: "A")
-                    LegendDot(color: Pulse.positive, label: "B")
-                    LegendDot(color: Pulse.warning, label: "C")
+                    LegendDot(color: Pulse.positive, label: W3.t("usual"))
+                    LegendDot(color: Pulse.warning, label: W3.t("more"))
+                    LegendDot(color: Pulse.critical, label: W3.t("heavy"))
                     Spacer()
+                }
+                if let sel = selected, let p = points.first(where: { Calendar.current.isDate($0.date, inSameDayAs: sel) }) {
+                    Text(verbatim: "\(p.date.formatted(.dateTime.day().month(.wide).locale(BW.locale))) · \(W3.t("load")) \(Int(p.trimp))")
+                        .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                } else {
+                    Text(W3.t("Tap a bar")).font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
                 }
             }
         }
         .payaCard(padding: 8)
+    }
+
+    private func isPicked(_ d: Date) -> Bool {
+        guard let selected else { return true }
+        return Calendar.current.isDate(d, inSameDayAs: selected)
     }
 }
 
@@ -179,9 +213,9 @@ struct WeeklyLoadCard: View {
     }
 
     var weeklyLoadAccessibilitySummary: String {
-        var text = "This week's load \(Int(currentTrimp))"
+        var text = Tr.f("This week's load %lld", Int(currentTrimp))
         if let trend = trendPercent {
-            text += ", \(trend >= 0 ? "up" : "down") \(abs(trend))% versus last week"
+            text += ", " + Tr.f("%@ %lld%% versus last week", Tr.t(trend >= 0 ? "up" : "down"), abs(trend))
         }
         return text
     }
@@ -192,18 +226,18 @@ struct WeeklyLoadCard: View {
                 Image(systemName: "calendar.day.timeline.left")
                     .foregroundColor(Pulse.positive)
                 Text("Weekly Rhythm")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
-                    title: "Weekly Rhythm",
-                    explanation: "Total training load (TRIMP) per week over the last 6 weeks — steady week-to-week load without big spikes tends to build fitness with less injury risk than boom-and-bust weeks (the acute:chronic workload literature)."
+                    title: Tr.t("Weekly Rhythm"),
+                    explanation: Tr.t("Total training load per week over the last 6 weeks. A steady build without big jumps works well for most people.")
                 )
                 Spacer()
                 if let trend = trendPercent {
                     HStack(spacing: 3) {
                         Image(systemName: trend >= 0 ? "arrow.up.right" : "arrow.down.right")
-                            .font(.pulse(size: 9, weight: .bold))
-                        Text("\(abs(trend))% vs last week")
-                            .font(.caption.weight(.bold))
+                            .font(.pulse(.caption))
+                        Text(Tr.f("%lld%% vs last week", abs(trend)))
+                            .font(.pulse(size: 13, weight: .bold))
                     }
                     .foregroundColor(trend >= 0 ? Pulse.positive : Pulse.warning)
                     .padding(.horizontal, 8)
@@ -216,11 +250,11 @@ struct WeeklyLoadCard: View {
             }
 
             if weeks.allSatisfy({ $0.totalTrimp == 0 && $0.sessionCount == 0 }) {
-                EmptyChartHint(message: "No sessions logged yet")
+                EmptyChartHint(message: Tr.t("No sessions logged yet"))
             } else if weeks.allSatisfy({ $0.totalTrimp == 0 }) {
                 // Sessions exist but none carried heart-rate data — plotting
                 // zero-height bars would read as "no load" rather than "not measured".
-                EmptyChartHint(message: "Needs heart-rate data (Apple Watch or BLE strap) during sessions to compute load")
+                EmptyChartHint(message: Tr.t("Needs heart-rate data (Apple Watch or BLE strap) during sessions to compute load"))
             } else {
                 Chart {
                     ForEach(weeks) { week in
@@ -233,13 +267,16 @@ struct WeeklyLoadCard: View {
                         .annotation(position: .top) {
                             if week.sessionCount > 0 {
                                 Text("\(week.sessionCount)x")
-                                    .font(.pulse(size: 9, weight: .bold))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
                     }
                 }
-                .frame(height: 70)
+                .chartPlotStyle { $0.padding(.top, 16) }
+                .frame(height: 100)
+                .padding(.top, 4)
+                .clipped()
                 .accessibilityLabel("Weekly training load")
                 .accessibilityValue(weeklyLoadAccessibilitySummary)
                 .chartXAxis {
@@ -247,7 +284,7 @@ struct WeeklyLoadCard: View {
                         AxisValueLabel {
                             if let label = value.as(String.self) {
                                 Text(label)
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                             }
                         }
                     }
@@ -287,7 +324,7 @@ struct SessionBaselinesCard: View {
     }
 
     private func focus(for code: String) -> String {
-        dayMap[code]?.focus ?? "Custom day"
+        dayMap[code]?.focus ?? Tr.t("Custom day")
     }
 
     private func reload() {
@@ -304,10 +341,10 @@ struct SessionBaselinesCard: View {
                 Image(systemName: "gauge.medium")
                     .foregroundColor(Pulse.hydration)
                 Text("Session Baselines")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
-                    title: "Session Baselines",
-                    explanation: "Your typical training load (TRIMP) and duration for each session type, built from your own history. \"Last\" compares your most recent session of that type against your average — a big jump up or down is worth noticing."
+                    title: Tr.t("Session Baselines"),
+                    explanation: Tr.t("Your usual load and time for each kind of workout, from your own history. \"Last\" compares your latest one with your usual.")
                 )
                 Spacer()
             }
@@ -320,28 +357,28 @@ struct SessionBaselinesCard: View {
                                 .fill(color(for: baseline.sessionType).opacity(0.15))
                                 .frame(width: 32, height: 32)
                             Text(baseline.sessionType)
-                                .font(.subheadline.bold())
+                                .font(.pulse(size: 15, weight: .bold))
                                 .foregroundColor(color(for: baseline.sessionType))
                         }
                         VStack(alignment: .leading, spacing: 1) {
                             Text(focus(for: baseline.sessionType))
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(.caption))
                             if baseline.count == 0 {
                                 Text("No data yet")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             } else {
                                 HStack(spacing: 6) {
-                                    Text("Avg TRIMP \(Int(baseline.avgTrimp))")
-                                        .font(.caption2)
+                                    Text(verbatim: Tr.f("Usual load %lld", Int(baseline.avgTrimp)))
+                                        .font(.pulse(.caption))
                                     Text("·")
                                         .foregroundColor(Pulse.textTertiary)
                                     Text("\(Int(baseline.avgDurationMin))m")
-                                        .font(.caption2)
+                                        .font(.pulse(.caption))
                                     Text("·")
                                         .foregroundColor(Pulse.textTertiary)
                                     Text("\(baseline.count)x")
-                                        .font(.caption2)
+                                        .font(.pulse(.caption))
                                 }
                                 .foregroundColor(Pulse.textTertiary)
                             }
@@ -351,13 +388,13 @@ struct SessionBaselinesCard: View {
                             let delta = last - baseline.avgTrimp
                             VStack(alignment: .trailing, spacing: 1) {
                                 Text("Last")
-                                    .font(.pulse(size: 8, weight: .bold))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                 Text("\(Int(last))")
-                                    .font(.caption.weight(.bold))
+                                    .font(.pulse(size: 13, weight: .bold))
                                 if abs(delta) >= 5 {
                                     Text(delta > 0 ? "+\(Int(delta))" : "\(Int(delta))")
-                                        .font(.pulse(size: 9, weight: .bold))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(delta > 0
                                             ? Pulse.warning
                                             : Pulse.positive)
@@ -405,15 +442,15 @@ struct FeltVsMeasuredCard: View {
                 Image(systemName: report.calibrationHint.icon)
                     .foregroundColor(Color(hex: report.calibrationHint.color))
                 Text("Felt vs Measured")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 CardInfoButton(
-                    title: "Felt vs Measured",
-                    explanation: "Compares your self-rated effort (RPE) against what your heart rate actually measured. Consistently rating sessions harder than your HR suggests can mean under-recovery or a mismatch between perceived and actual intensity — either is worth noticing."
+                    title: Tr.t("Felt vs Measured"),
+                    explanation: Tr.t("Compares how hard sessions felt with what your heart rate measured. A gap can mean you need more rest. It is worth noticing.")
                 )
                 Spacer()
                 if report.sessionCount >= 3 {
-                    Text("\(report.sessionCount) sessions")
-                        .font(.caption)
+                    Text(verbatim: Tr.f("%lld workouts", report.sessionCount))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -423,14 +460,14 @@ struct FeltVsMeasuredCard: View {
                 HStack(spacing: 10) {
                     VStack(spacing: 2) {
                         Text(String(format: "%.1f", subj))
-                            .font(.title3.bold())
-                            .foregroundColor(Pulse.ai)
+                            .font(.pulse(size: 20, weight: .bold))
+                            .foregroundColor(Pulse.aiText)
                             .monospacedDigit()
-                        Text("Felt")
-                            .font(.pulse(size: 9, weight: .bold))
+                        Text(verbatim: Tr.t("Felt"))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
-                        Text("Your RPE")
-                            .font(.pulse(size: 9))
+                        Text("Your rating")
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     .frame(maxWidth: .infinity)
@@ -440,25 +477,25 @@ struct FeltVsMeasuredCard: View {
 
                     VStack(spacing: 2) {
                         Text(String(format: "%.1f", obj))
-                            .font(.title3.bold())
-                            .foregroundColor(Pulse.critical)
+                            .font(.pulse(size: 20, weight: .bold))
+                            .foregroundColor(Pulse.energyText)
                             .monospacedDigit()
                         Text("Measured")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                         Text("HR-derived")
-                            .font(.pulse(size: 9))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
-                    .background(Pulse.critical.opacity(0.08))
+                    .background(Pulse.energy.opacity(0.08))
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
             }
 
             Text(report.calibrationHint.message)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -468,21 +505,21 @@ struct FeltVsMeasuredCard: View {
                     ForEach(perSession) { comparison in
                         HStack(spacing: 8) {
                             Text(comparison.sessionType)
-                                .font(.caption2.weight(.bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(color(for: comparison.sessionType))
                                 .frame(width: 16)
                             Text(comparison.date.formatted(.dateTime.day().month(.abbreviated)))
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                             Spacer()
                             Text("Felt \(comparison.subjectiveRPE)")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundColor(Pulse.ai)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.aiText)
                             Text("·")
                                 .foregroundColor(Pulse.textTertiary)
-                            Text(String(format: "Measured %.1f", comparison.objectiveIntensity))
-                                .font(.caption2.weight(.semibold))
-                                .foregroundColor(Pulse.critical)
+                            Text(Tr.f("Measured %.1f", comparison.objectiveIntensity))
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.energyText)
                         }
                     }
                 }
@@ -504,7 +541,7 @@ struct LegendDot: View {
                 .fill(color)
                 .frame(width: 7, height: 7)
             Text(label)
-                .font(.pulse(size: 10, weight: .bold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }
@@ -518,7 +555,7 @@ struct EmptyChartHint: View {
             Image(systemName: "info.circle")
                 .foregroundColor(Pulse.textTertiary)
             Text(message)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()

@@ -15,6 +15,10 @@ struct AskPayaView: View {
     @State private var inputText = ""
     @State private var isThinking = false
     @State private var speech = SpeechDictationService()
+    // AI consent: asked once, before the first question is sent. "Not now"
+    // keeps Ask Paya working with on-device answers only (no external AI).
+    @State private var showConsent = false
+    @State private var consentAsked = false
 
     var body: some View {
         NavigationStack {
@@ -33,7 +37,7 @@ struct AskPayaView: View {
                                     HStack(spacing: 8) {
                                         ProgressView().tint(Pulse.ai)
                                         Text("Thinking…")
-                                            .font(.caption)
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
                                     .padding(.leading, 4)
@@ -56,12 +60,19 @@ struct AskPayaView: View {
             .navigationTitle("Ask Paya")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
         }
-        .preferredColorScheme(.dark)
+        .aiConsentDialog(
+            isPresented: $showConsent,
+            sendTitle: Tr.t("Send your question to the AI coach?"),
+            sendLabel: Tr.t("Send"),
+            detail: Tr.t("Your question and a short summary of your own Paya data (training, nutrition, sleep and body totals) are sent so the coach can answer. No names or account details."),
+            onDecline: { consentAsked = true; send() },
+            onDevice: appState.anthropicAPIKey.isEmpty   // Dec 25 (QA): with no own Claude key the answer is written on the phone only
+        ) { consentAsked = true; send() }
         .onChange(of: speech.isRecording) { _, recording in
             if !recording, !inputText.isEmpty {
                 // Recognition finalized — leave the transcribed text in the
@@ -81,9 +92,9 @@ struct AskPayaView: View {
                 .font(.pulse(size: 40))
                 .foregroundColor(Pulse.ai)
             Text("Ask about your own data")
-                .font(.headline)
+                .font(.pulse(.headline))
             Text("\"Why do I feel worse on Mondays?\" · \"Is my sleep actually improving?\" · \"Should I train today?\"")
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
@@ -96,7 +107,7 @@ struct AskPayaView: View {
         HStack {
             if message.isUser { Spacer(minLength: 40) }
             Text(message.text)
-                .font(.subheadline)
+                .font(.pulse(.bodySm))
                 .foregroundColor(message.isUser ? .white : Pulse.textPrimary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
@@ -113,8 +124,8 @@ struct AskPayaView: View {
             } label: {
                 Image(systemName: speech.isRecording ? "mic.fill" : "mic")
                     .font(.pulse(size: 16, weight: .semibold))
-                    .foregroundColor(speech.isRecording ? .white : Pulse.ai)
-                    .frame(width: 36, height: 36)
+                    .foregroundColor(speech.isRecording ? Pulse.onFill : Pulse.ai)
+                    .frame(width: 44, height: 44)
                     .background(speech.isRecording ? Pulse.ai : Pulse.ai.opacity(0.12))
                     .clipShape(Circle())
             }
@@ -141,6 +152,10 @@ struct AskPayaView: View {
     private func send() {
         let question = inputText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !question.isEmpty else { return }
+        if FeatureFlags.externalAI && !appState.hasConsentedToExternalAI && !consentAsked {
+            showConsent = true
+            return
+        }
         if speech.isRecording { speech.stop() }
         inputText = ""
 

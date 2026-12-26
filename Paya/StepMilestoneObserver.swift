@@ -46,6 +46,7 @@ enum StepMilestoneObserver {
     }
 
     private static func checkToday() async {
+        guard SourcePrefs.appleHealthOn else { return }
         guard let steps = await HealthMetricsProvider.shared.fetchStepsRobust(),
               let profileId = ActiveProfile.id else { return }
 

@@ -1,0 +1,17 @@
+{
+  "Ready": "Hazır",
+  "Below your usual": "Adi səviyyənizdən aşağı",
+  "Big effort": "Böyük səy",
+  "Steady": "Sabit",
+  "Light": "yüngül",
+  "0–54 Light": "0–54 Yüngül",
+  "55–74 Steady": "55–74 Sabit",
+  "75+ Big effort": "75+ Böyük səy",
+  "Big volume jump": "Böyük həcm artımı",
+  "This week's volume is %.0f%% above your 4-week average (%.0f kg vs %.0f kg). Big jumps are linked to more injuries. Consider spreading the increase over 2-3 weeks.": "Bu həftəki həcm 4 həftəlik ortalamanızdan %.0f%% yuxarıdır (%.0f kq, ortalama %.0f kq). Böyük artımlar daha çox zədə ilə əlaqələndirilir. Artımı 2-3 həftəyə yaymağı düşünün.",
+  "a good fit once you have four days": "dörd gününüz olduqda yaxşı seçimdir",
+  "Session logged. A demanding one. It is now your starting point.": "Məşq qeyd edildi. Ağır idi. İndi bu sizin başlanğıc nöqtənizdir.",
+  "Session logged. It is now your starting point for next time.": "Məşq qeyd edildi. İndi bu növbəti dəfə üçün başlanğıc nöqtənizdir.",
+  "You left this out in %lld of your last %lld sessions of this day.": "Bunu bu günün son %2$lld məşqinin %1$lld-ində buraxmısınız.",
+  "Often left out (%@) · %@": "Tez-tez buraxılır (%@) · %@"
+}

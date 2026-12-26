@@ -1,36 +1,11 @@
 import SwiftUI
 import SwiftData
 
-// MARK: - Pulse Dashboard
+// MARK: - Pulse Dashboard (Home)
 //
-// A radically different home screen. Not a card dump — a living health canvas.
-//
-// Architecture:
-// ┌──────────────────────────────────────┐
-// │  Atmospheric Background (ambient)    │  Gradient + breathing orb
-// ├──────────────────────────────────────┤
-// │  Greeting + Controls (minimal)       │  Name + 2 icons
-// ├──────────────────────────────────────┤
-// │  HERO: Readiness Ring + Score        │  The ONE thing — large, central
-// │  + Band label + insight line         │
-// ├──────────────────────────────────────┤
-// │  Vitals Orbs (horizontal scroll)     │  Protein · Cal · Water · Weight · HR
-// ├──────────────────────────────────────┤
-// │  Hero Insight Card                   │  Context-aware "one big thing"
-// ├──────────────────────────────────────┤
-// │  Today's Focus (training/rest)       │  What to do — one CTA
-// ├──────────────────────────────────────┤
-// │  Week Pulse (compact)                │  3/3 sessions · 7.1t volume
-// ├──────────────────────────────────────┤
-// │  Quick Actions (chips)               │  Log food · Check in · Start session
-// └──────────────────────────────────────┘
-//
-// Design principles:
-// 1. Hero-first: Readiness score dominates — understood in <3 seconds
-// 2. Atmospheric: Dark canvas with ambient glow reflecting state
-// 3. Organic: Circles, arcs, orbs — no rectangular grid
-// 4. Motion: Ring fills, numbers count, orb breathes
-// 5. Progressive: Tap anything for detail sheets
+// Order (brief 3.1): greeting + Ask, today's call (the only verdict), three status rows,
+// quick log, this week + streak. Nothing else. The adaptive composer orders the slots.
+// Building blocks live in HomeComponents.swift.
 
 struct WeekDayStatus: Identifiable {
     let id: Int
@@ -49,6 +24,8 @@ struct WeekDayStatus: Identifiable {
 
 struct PulseDashboardView: View {
 
+    @State private var showHealthPrimer = false
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(AppState.self) private var appState
     @Environment(\.modelContext) private var modelContext
 
@@ -57,6 +34,8 @@ struct PulseDashboardView: View {
     @State private var weightInput = ""
     @State private var showSettings = false
     @State private var showProfileSwitcher = false
+    @State private var ringKind: HomeRingKind?
+    @State private var showMeHub = false
     @State private var showNotifications = false
     @State private var showCheckIn = false
     @State private var showFlareRiskDetail = false
@@ -73,7 +52,19 @@ struct PulseDashboardView: View {
     @State private var showHealthProfileSummary = false
     @State private var showFoodQuickPicker = false
     @State private var showAskPaya = false
-    @State private var trainingStreak: Int = 0
+    @State private var showMorningBrief = false
+    @State private var adaptiveTick = 0
+    @State private var foodDaysCache = 0
+    @State private var memo = HomeMemo()
+    @State private var showSetup = false
+    @State private var showKnowsYou = false
+    @State private var brief = MorningBrief.shared
+    @State private var weeklyStreak: Int = 0
+    @State private var streakFrozen = false   // backlog U4 A: a short week was saved this month
+    @State var showEndOfDay = false
+    @State var showMoreToday = false   // S9
+    @State var homeStress: AllostasisEngine.AllostasisReport? = nil
+    @State private var waterTodayMl = 0
 
     private var readinessScore: Int {
         viewModel.readiness?.score ?? viewModel.recoveryScore ?? 0
@@ -81,49 +72,31 @@ struct PulseDashboardView: View {
 
     /// True only when a real readiness/recovery value exists. `readinessScore`
     /// coerces nil to 0, so every "is it low/high" check MUST gate on this
-    /// first — otherwise a user with no data reads as "Recovery day / 0".
+    /// first — otherwise a user with no data reads as a score of 0.
     private var hasReadiness: Bool {
         viewModel.readiness != nil || viewModel.recoveryScore != nil
     }
 
-    /// Qualifier shown under the score when it rests on thin data.
-    private var readinessEarlyNote: String? {
-        if let report = viewModel.readiness { return report.earlyEstimateNote }
-        if viewModel.recoveryScore != nil {
-            return "Early estimate · no personal baseline yet"
-        }
-        return nil
-    }
 
     private var readinessBand: String {
-        viewModel.readiness?.band.rawValue ?? (readinessScore >= 80 ? "Primed" : readinessScore >= 60 ? "Steady" : readinessScore >= 40 ? "Caution" : "Recover")
+        hasReadiness ? Pulse.state(.recovery, Double(readinessScore)).label : Tr.t("No data yet")
     }
 
     private var stateColor: Color {
         if !hasReadiness { return Pulse.textTertiary }
-        if readinessScore >= 80 { return Pulse.positive }
-        if readinessScore >= 60 { return Pulse.recovery }
-        if readinessScore >= 40 { return Pulse.warning }
-        return Pulse.critical
+        return Pulse.scoreTint(.recovery, Double(readinessScore))
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var whyItem: WhyItem?
     @State private var showWeeklyReview = false
-    @AppStorage("home_more_expanded") private var moreExpanded = false
-
-    // MARK: - One next action
-    // Home answers one question first — "what should I do right now?" — with a
-    // single card, in priority order: a health warning, then the morning
-    // check-in, then today's training/rest focus. Everything else is one tap
-    // away under "More for today" (progressive disclosure, as Oura's Today tab
-    // and WHOOP's tiered home do) instead of stacking ten cards.
-
-    private enum NextAction { case flare, checkIn, weekly, focus }
+    @State private var showTrainingCalendar = false
+    @State private var showWeekSheet = false
+    @State private var showCheckup = false
 
     private var flareNeeded: Bool {
-        guard appState.flareEngineEnabled, let a = viewModel.flareAssessment else { return false }
-        return a.level != .low || viewModel.flareForecast?.trajectory == .worsening
+        TodayState.isFlare(assessment: viewModel.flareAssessment,
+                           forecast: viewModel.flareForecast,
+                           enabled: appState.flareEngineEnabled && AdaptiveStore.flareAllowed(isFlareDay: appState.isFlareDay))
     }
 
     private var checkInDue: Bool {
@@ -131,236 +104,35 @@ struct PulseDashboardView: View {
             && Calendar.current.component(.hour, from: .now) < 12
     }
 
-    private var nextAction: NextAction {
-        if flareNeeded { return .flare }
-        if checkInDue { return .checkIn }
-        if WeeklyReviewEngine.isDue { return .weekly }
-        return .focus
+
+
+
+    private var checkInCard: some View {
+        HeroInsight(
+            emoji: "☀️",
+            headline: Tr.t("Start your day"),
+            detail: Tr.t("A quick check-in helps personalize your training intensity and recovery recommendations."),
+            accentColor: Pulse.nutrition,
+            action: { showCheckIn = true }
+        )
     }
 
-    @ViewBuilder
-    private var nextActionCard: some View {
-        switch nextAction {
-        case .flare:
-            if let assessment = viewModel.flareAssessment {
-                flareAlert(assessment, forecast: viewModel.flareForecast)
-            }
-        case .checkIn:
-            heroInsightCard
-        case .weekly:
-            WeeklyReviewCard { showWeeklyReview = true }
-        case .focus:
-            todayFocus
-        }
+    // MARK: - Coach text (always names one of the user's numbers, or is hidden)
+
+
+    private var weekDoneCount: Int { viewModel.thisWeekSessions }
+    private var weekPlannedCount: Int { max(1, viewModel.thisWeekPossibleSessions) }
+
+    private var lastWorkoutText: String? {
+        guard viewModel.lastSessionDaysAgo != nil else { return nil }
+        return lastSessionLabel
     }
 
-    private var moreToday: some View {
-        VStack(spacing: 16) {
-            Button {
-                withAnimation(Pulse.Motion.standard) { moreExpanded.toggle() }
-                UISelectionFeedbackGenerator().selectionChanged()
-            } label: {
-                HStack {
-                    Text("More for today")
-                        .font(.pulse(size: 15, weight: .semibold, design: .rounded))
-                        .foregroundColor(Pulse.textPrimary)
-                    Spacer()
-                    Image(systemName: "chevron.down")
-                        .font(.pulse(size: 13, weight: .bold))
-                        .foregroundColor(Pulse.textSecondary)
-                        .rotationEffect(.degrees(moreExpanded ? 180 : 0))
-                }
-                .padding(.horizontal, 16)
-                .frame(minHeight: 52)
-                .background(RoundedRectangle(cornerRadius: Pulse.Radius.sm).fill(Pulse.surfaceFallback))
-            }
-            .buttonStyle(PulsePress())
-            .accessibilityLabel("More for today")
-            .accessibilityValue(moreExpanded ? "Expanded" : "Collapsed")
-            .accessibilityHint("Shows insights, daily actions and health shortcuts")
-
-            if moreExpanded {
-                VStack(spacing: 24) {
-                    if nextAction != .weekly { WeeklyReviewCard { showWeeklyReview = true } }
-                    if nextAction != .checkIn { heroInsightCard }
-                    if nextAction != .focus { todayFocus }
-                    DailyActionCard()
-                    healthSummaryEntry
-                }
-                .transition(.opacity.combined(with: .move(edge: .top)))
-            }
-        }
-    }
-
+    // Dec 25: body split in three parts (home stack, sheets, lifecycle) so the compiler
+    // type-checks smaller expressions (it took 0.94 s as one).
     var body: some View {
         NavigationStack {
-            ZStack {
-                // ━━━ Atmospheric Background ━━━
-                atmosphericBackground
-
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 24) {
-
-                        // 1. Greeting
-                        greetingBar
-                            .padding(.top, 8)
-
-                        // 2. Hero: the one number, with its basis right beneath it
-                        heroReadiness
-                        HStack(spacing: 8) {
-                            watchConnectionPill
-                            Spacer(minLength: 0)
-                            if hasReadiness {
-                                Button { whyItem = heroWhy() } label: {
-                                    Text("Why this number?")
-                                        .font(.pulse(size: 13, weight: .semibold))
-                                        .foregroundColor(Pulse.hydration)
-                                        .frame(minHeight: 44)
-                                }
-                            }
-                        }
-
-                        // 3. The single next action
-                        nextActionCard
-
-                        // 4. Vitals at a glance
-                        vitalsOrbs
-
-                        // 5. Consistency + fast logging
-                        weekPulse
-                        quickActions
-
-                        // 6. Everything else, one tap deeper
-                        moreToday
-
-                        Spacer().frame(height: 56)
-                    }
-                    .padding(.horizontal, 20)
-                }
-                // Scroll-edge protection: content scrolls under the status
-                // bar (navigationBarHidden removes the normal opaque nav-bar
-                // backing that would otherwise sit behind it), so without
-                // this a scrolled-up row — e.g. the readiness driver strip's
-                // "Resting HR" label — renders directly under the clock/
-                // signal icons with no legibility protection. Pinned outside
-                // the ScrollView so it stays put regardless of scroll offset.
-                VStack {
-                    LinearGradient(
-                        colors: [Pulse.canvasFallback, Pulse.canvasFallback.opacity(0)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .frame(height: 50)
-                    .ignoresSafeArea(edges: .top)
-                    .allowsHitTesting(false)
-                    Spacer()
-                }
-            }
-            .navigationBarHidden(true)
-            .sheet(isPresented: $showSettings) { SettingsView() }
-            .sheet(isPresented: $showProfileSwitcher) { ProfileSwitcherView() }
-            .sheet(isPresented: $showNotifications) {
-                if let profileId = appState.currentProfileId {
-                    NotificationCenterView(profileId: profileId) { record in
-                        switch record.destination {
-                        case .home: selectedTab = 0
-                        case .train: selectedTab = 1
-                        case .nutrition: selectedTab = 2
-                        case .health: selectedTab = 3
-                        case .progress: selectedTab = 4
-                        case .settings: showSettings = true
-                        case .none: break
-                        }
-                        if record.category == .flareRisk {
-                            selectedTab = 0
-                            if viewModel.flareAssessment != nil { showFlareRiskDetail = true }
-                        }
-                        // Recovery notifications used to just switch to Home
-                        // and leave the user to find the ring themselves —
-                        // now opens the actual driver breakdown directly,
-                        // matching what the notification body now explains.
-                        if record.category == .recovery {
-                            selectedTab = 0
-                            if viewModel.readiness != nil { showReadinessDetail = true }
-                        }
-                    }
-                }
-            }
-            .sheet(isPresented: $showCheckIn) {
-                DailyCheckInView(onDone: { loadData() })
-            }
-            .sheet(isPresented: $showFlareRiskDetail) {
-                if let assessment = viewModel.flareAssessment {
-                    FlareRiskDetailView(assessment: assessment, forecast: viewModel.flareForecast)
-                }
-            }
-            .sheet(isPresented: $showReadinessDetail) {
-                if let readiness = viewModel.readiness {
-                    ReadinessDetailView(report: readiness)
-                } else if let score = viewModel.recoveryScore {
-                    ReadinessDetailView(report: ReadinessEngine.Report(
-                        score: score,
-                        band: score >= 80 ? .primed : score >= 60 ? .steady : score >= 40 ? .caution : .recover,
-                        drivers: [],
-                        recommendation: "Limited biometric history — check back tomorrow for a baseline-relative score.",
-                        journeyNotes: []
-                    ))
-                } else {
-                    ReadinessEmptySheet()
-                }
-            }
-            .sheet(isPresented: $showWeightEntry) {
-                DashboardView.WeightEntrySheet(
-                    weightInput: $weightInput,
-                    onSave: {
-                        if let kg = Double(weightInput) {
-                            Task {
-                                await viewModel.logWeight(kg, context: modelContext, appState: appState)
-                                weightInput = ""
-                                showWeightEntry = false
-                            }
-                        }
-                    },
-                    onCancel: {
-                        weightInput = ""
-                        showWeightEntry = false
-                    }
-                )
-            }
-            .sheet(isPresented: $showAskPaya) {
-                AskPayaView()
-            }
-            .sheet(isPresented: $showWeeklyReview) { WeeklyReviewView() }
-            .sheet(item: $whyItem) { item in
-                WhySheet(item: item).presentationDetents([.medium, .large])
-            }
-            .sheet(isPresented: $showWaterSheet) {
-                WaterQuickSheet()
-                    .presentationDetents([.medium, .large])
-            }
-            .sheet(isPresented: $showFoodQuickPicker) {
-                FoodQuickPickerSheet { action in
-                    showFoodQuickPicker = false
-                    appState.pendingNutritionAction = action
-                    // Small delay so the sheet dismiss animation completes
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        selectedTab = 2
-                    }
-                }
-                .presentationDetents([.medium])
-            }
-            .fullScreenCover(isPresented: $showHealthJourney) {
-                if let profile = ProfileStore.current(context: modelContext) {
-                    HealthJourneyView(profile: profile)
-                }
-            }
-            .sheet(isPresented: $showHealthProfileSummary) {
-                if let profile = ProfileStore.current(context: modelContext) {
-                    HealthProfileSummaryView(profile: profile) {
-                        showHealthJourney = true
-                    }
-                }
-            }
+            homeSheets(homeStack)
         }
         .onAppear {
             loadData()
@@ -368,7 +140,253 @@ struct PulseDashboardView: View {
                 hasAppeared = true
             }
         }
-        .onChange(of: appState.dataRefreshTrigger) { _, _ in loadData() }
+        // The water total was read from the database on every redraw of Home; now once per change.
+        .task { waterTodayMl = WaterStore.todayTotal(context: modelContext) }
+        .onChange(of: appState.dataRefreshTrigger) { _, _ in
+            waterTodayMl = WaterStore.todayTotal(context: modelContext)
+            loadData(); refreshAdaptiveCache()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .adaptiveChanged)) { _ in adaptiveTick += 1; loadData() }
+        .fullScreenCover(isPresented: $showSetup) {
+            AdaptiveSetupView { showSetup = false; adaptiveTick += 1 }
+                .environment(appState)
+        }
+        .sheet(isPresented: $showKnowsYou) {
+            KnowsYouView { adaptiveTick += 1; loadData() }
+        }
+        .task {
+            refreshAdaptiveCache()
+            if AdaptiveStore.needsSetup { showSetup = true }
+            if let p = AdaptiveStore.current(), AdaptiveStore.personaName.isEmpty {
+                AdaptiveLearner.learn(now: .now, profile: p, events: BehaviourLog.all(), lateMin: RemoteConfig.current.lateWorkoutMin ?? 6)
+                adaptiveTick += 1
+            }
+            await RemoteConfig.refreshIfStale()
+            adaptiveTick += 1
+        }
+        .onChange(of: flareNeeded) { _, now in appState.publishToday(flare: now) }
+        .onChange(of: appState.pendingNotificationRoute) { _, route in handlePendingRoute(route) }
+        .onAppear { handlePendingRoute(appState.pendingNotificationRoute) }
+        // Coming back to the app re-pushes the readiness score (and the rest of the
+        // watch snapshot) so the watch, complication and Home never drift apart.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { loadData() }
+        }
+        .task {
+            // Explain before the system Health prompt (App Review expects clear
+            // purpose text, and users accept far more often with context).
+            guard !UserDefaults.standard.bool(forKey: "healthPrimerAccepted") else { return }
+            // Offer at most once per day — "Not now" must not nag on every tab switch.
+            let today = Calendar.current.startOfDay(for: .now).timeIntervalSince1970
+            guard UserDefaults.standard.double(forKey: "healthPrimerLastOffered") < today else { return }
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "healthPrimerLastOffered")
+            showHealthPrimer = true
+        }
+        .alert("Connect Apple Health?", isPresented: $showHealthPrimer) {
+            Button("Continue") {
+                UserDefaults.standard.set(true, forKey: "healthPrimerAccepted")
+                loadData()
+            }
+            Button("Not now", role: .cancel) {}
+        } message: {
+            Text("Paya reads your sleep, heart rate, heart rate variability, steps, weight and workouts to personalize training, recovery and nutrition. It writes back only your weight and completed workouts. Your data stays on your device and is never sold.")
+        }
+    }
+
+    private var homeStack: some View {
+        ZStack {
+            // ━━━ Atmospheric Background ━━━
+            atmosphericBackground
+
+            ScrollView(showsIndicators: false) {
+                LazyVStack(spacing: Pulse.homeGap) {
+
+                    Group {
+                        // 1. Greeting
+
+                        // 2. Today's call (the only verdict in the app). The rings are gone:
+                        // recovery lives inside "Why" on the call card.
+                        greetingBar.padding(.top, 0)
+                        .onChange(of: viewModel.readiness?.score, initial: true) { _, _ in
+                            // Same readiness feeds the one shared verdict (also published from Health).
+                            if let r = viewModel.readiness {
+                                appState.publishToday(readiness: .some(TodayState.Readiness(band: r.band)),
+                                                      deloadActive: DeloadEngine.isDeloadActive)
+                            }
+                        }
+
+                    }
+
+                    // Backlog T5 · Home A (Emin, 24 Dec): a dose due now sits on top; hidden otherwise.
+                    HomeDoseDueCard()
+                    // ━━━ H3 · Tək bədən (Emin picked 22 Dec), top to bottom as the prototype ━━━
+                    if adaptiveProfile.isLearning(now: .now) { learningPill }
+                    // 4-week Check-up made in the background: a small pill, at most once a day.
+                    CheckupReadyPill { showCheckup = true }
+                    // Hero card: Hazırlıq · seriya · Mərhələ, switch, body, legend, signal, five rings.
+                    HomeBodyHero(top: AnyView(heroTopRow), footer: AnyView(homeRings))
+                    IllnessWatchCard()
+                    // Same Hazırlıq number as the hero (it printed the raw engine score: "Hazırlıq 80" next to the hero's 40).
+                    ReadinessLoadRing(readiness: hasReadiness && appState.hasFreshToday ? appState.todayState.score : nil)   // Noop D8
+                    primaryAction
+                    // Backlog wave 4 · 4A: the week strip with day status + Start (keeps everything HomeWeekCard showed).
+                    WeekPlanStripCard(lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true }, onStart: { selectedTab = 1 })
+                    WeekReviewCard(readiness: hasReadiness && appState.hasFreshToday ? appState.todayState.score : nil)   // Noop D16 · G3 B (same number as the load ring)
+                    AdaptiveLevelUpCard(profile: adaptiveProfile) { adaptiveTick += 1 }
+                    FriendStatusStrip()   // backlog wave 4 · 1A: who trains today (shows only with a crew)
+                    CrewHomeCard()   // backlog wave 1: Gym Duo (3A duel for 2, 3B board for 3-6)
+                    WeeklyDuelCard()      // backlog wave 4 · 2A: weekly duel, % of own goal (shows only with a crew)
+                    homeTiles
+                    HomeQuickLog(
+                        kinds: [.food, .weight, .water, .feel], more: [],
+                        onFood: { showFoodQuickPicker = true },
+                        onWater: {
+                            waterTodayMl = WaterStore.addWater(250, context: modelContext)
+                            Haptics.light()
+                            appState.dataRefreshTrigger = UUID()
+                        },
+                        onWeight: { showWeightEntry = true },
+                        onFeel: { showCheckIn = true }
+                    )
+                    homeList
+
+                    // Brought back on Emin's "Do all" (24 Dec): the daily "why" pattern card and the
+                    // Share cards row, as they were on Home before 20 Dec. Nothing else moved.
+                    DailyWhyCard()
+                    ShareCardsRow()
+                    HomeReturnedCards()   // Dec 24 "everything": hidden cards back (repeats in a fold-out)
+
+                    // Cards the adaptive composer still adds on some days (tips, lessons, invites,
+                    // weekly check-in, first weeks). Everything else above is fixed, as in the prototype.
+                    ForEach(Array(adaptiveSlots.enumerated()), id: \.offset) { _, item in
+                        if Self.keepsOwnCard(item.slot) { slotView(item) }
+                    }
+
+                    // One gentle check-in prompt (before noon, once a day). Everything that used to hide
+                    // under "More for today" now lives on its own tab (brief section 5).
+                    if checkInDue { checkInCard }
+
+                    Spacer().frame(height: 56)
+                }
+                .padding(.horizontal, 20)
+            }
+.safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 28) }
+            .contentMargins(.bottom, 20, for: .scrollContent)   // keeps the last card clear of the tab bar
+            // Scroll-edge protection: content scrolls under the status
+            // bar (navigationBarHidden removes the normal opaque nav-bar
+            // backing that would otherwise sit behind it), so without
+            // this a scrolled-up row — e.g. the readiness driver strip's
+            // "Resting HR" label — renders directly under the clock/
+            // signal icons with no legibility protection. Pinned outside
+            // the ScrollView so it stays put regardless of scroll offset.
+            VStack {
+                LinearGradient(
+                    colors: [Pulse.canvasFallback, Pulse.canvasFallback.opacity(0)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: 50)
+                .ignoresSafeArea(edges: .top)
+                .allowsHitTesting(false)
+                Spacer()
+            }
+        }
+        .navigationBarHidden(true)
+    }
+
+    private func homeSheets<Content: View>(_ content: Content) -> some View {
+        content
+        .sheet(isPresented: $showSettings) { SettingsView() }
+        .sheet(isPresented: $showProfileSwitcher) { ProfileSwitcherView() }
+        .sheet(isPresented: $showMeHub) { MeHubView() }
+    .sheet(item: $ringKind) { kind in ringSheet(kind) }
+        .sheet(isPresented: $showNotifications) {
+            if let profileId = appState.currentProfileId {
+                NotificationCenterView(profileId: profileId) { record in
+                    routeNotification(category: record.category, destination: record.destination)
+                }
+            }
+        }
+        .sheet(isPresented: $showCheckIn) {
+            DailyCheckInView(onDone: { loadData(force: true) })
+        }
+        .sheet(isPresented: $showFlareRiskDetail) {
+            if let assessment = viewModel.flareAssessment {
+                FlareRiskDetailView(assessment: assessment, forecast: viewModel.flareForecast)
+            }
+        }
+        .sheet(isPresented: $showReadinessDetail) {
+            if let readiness = viewModel.readiness {
+                ReadinessDetailView(report: readiness)
+            } else if let score = viewModel.recoveryScore {
+                ReadinessDetailView(report: ReadinessEngine.Report(
+                    score: score,
+                    band: score >= 80 ? .primed : score >= 60 ? .steady : score >= 40 ? .caution : .recover,
+                    drivers: [],
+                    recommendation: Tr.t("Limited biometric history — check back tomorrow for a baseline-relative score."),
+                    journeyNotes: []
+                ))
+            } else {
+                ReadinessEmptySheet()
+            }
+        }
+        .sheet(isPresented: $showWeightEntry) {
+            DashboardView.WeightEntrySheet(
+                weightInput: $weightInput,
+                onSave: {
+                    if let kg = Double(weightInput) {
+                        Task {
+                            await viewModel.logWeight(kg, context: modelContext, appState: appState)
+                            weightInput = ""
+                            showWeightEntry = false
+                        }
+                    }
+                },
+                onCancel: {
+                    weightInput = ""
+                    showWeightEntry = false
+                }
+            )
+        }
+        .sheet(isPresented: $showAskPaya) {
+            AskPayaView()
+        }
+        .sheet(isPresented: $showMorningBrief) { MorningBriefView() }
+        .sheet(isPresented: $showWeeklyReview) { WeeklyReviewView() }
+        .sheet(isPresented: $showTrainingCalendar) {
+            // backlog wave 3 · 7A (Emin hasn't decided yet): flip HomeCalendarChoice.iconCalendar to go back.
+            if HomeCalendarChoice.iconCalendar { MonthIconCalendarView() } else { TrainingCalendarSheet() }
+        }
+        .sheet(isPresented: $showWeekSheet) { WeekSheet(onClose: { showWeekSheet = false }) }
+        .sheet(isPresented: $showCheckup) { ProgramCheckupView() }
+        .sheet(isPresented: $showWaterSheet) {
+            WaterQuickSheet()
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showFoodQuickPicker) {
+            FoodQuickPickerSheet { action in
+                showFoodQuickPicker = false
+                appState.pendingNutritionAction = action
+                // Small delay so the sheet dismiss animation completes
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    selectedTab = 2
+                }
+            }
+            .presentationDetents([.medium])
+        }
+        .fullScreenCover(isPresented: $showHealthJourney) {
+            if let profile = ProfileStore.current(context: modelContext) {
+                HealthJourneyView(profile: profile)
+            }
+        }
+        .sheet(isPresented: $showHealthProfileSummary) {
+            if let profile = ProfileStore.current(context: modelContext) {
+                HealthProfileSummaryView(profile: profile) {
+                    showHealthJourney = true
+                }
+            }
+        }
     }
 
     // MARK: - Atmospheric Background
@@ -376,8 +394,7 @@ struct PulseDashboardView: View {
     private var atmosphericBackground: some View {
         ZStack {
             // Base canvas
-            Pulse.canvasFallback
-                .ignoresSafeArea()
+            PulseTabGlow(tint: stateColor)
 
             // State-responsive ambient glow
             BreathingOrb(color: stateColor, size: 300)
@@ -385,11 +402,86 @@ struct PulseDashboardView: View {
                 .opacity(0.6)
 
             // Secondary ambient
+            // Soft glow as a gradient: a live blur filter on a full-screen layer is costly while scrolling.
             Circle()
-                .fill(Pulse.hydration.opacity(0.04))
+                .fill(RadialGradient(colors: [Pulse.hydration.opacity(0.04), Pulse.hydration.opacity(0)], center: .center, startRadius: 0, endRadius: 200))
                 .frame(width: 400, height: 400)
-                .blur(radius: 80)
                 .offset(x: 150, y: 300)
+        }
+    }
+
+    // MARK: - Five rings (brief H3)
+
+    private var homeRings: some View {
+        let protein = viewModel.todaysNutrition?.totalProtein ?? 0
+        let proteinTarget = Double(max(1, viewModel.todaysNutrition?.proteinTarget ?? appState.profile.proteinTargetG))
+        let water = Double(waterTodayMl)
+        let steps = Double(viewModel.appleHealthSteps ?? 0)
+        let rec = Double(appState.todayState.score)
+        return HomeRingsRow(rings: [
+            .init(id: "train", icon: "dumbbell.fill", title: Tr.t("Workout"),
+                  value: "\(weekDoneCount)/\(weekPlannedCount)", progress: Double(weekDoneCount) / Double(max(1, weekPlannedCount)),
+                  tint: Pulse.energy, action: { ringKind = HomeRingKind(id: "train") }),
+            .init(id: "rec", icon: "heart.fill", title: Tr.t("Recovery"),
+                  value: "\(Int(rec))", progress: rec / 100,
+                  tint: Pulse.recovery, action: { ringKind = HomeRingKind(id: "rec") }),
+            .init(id: "protein", icon: "fork.knife", title: Tr.t("Protein"),
+                  value: "\(Int(protein))", progress: protein / proteinTarget,
+                  tint: Pulse.nutrition, action: { ringKind = HomeRingKind(id: "protein") }),
+            .init(id: "water", icon: "drop.fill", title: Tr.t("Water"),
+                  value: String(format: "%.1f", water / 1000), progress: water / 2500,
+                  tint: Pulse.hydration,
+                  // Owner (22 Dec): one tap adds 250 ml again; the water details stay on long press.
+                  action: {
+                      waterTodayMl = WaterStore.addWater(250, context: modelContext)
+                      appState.dataRefreshTrigger = UUID()
+                  },
+                  longPress: { ringKind = HomeRingKind(id: "water") }),
+            .init(id: "steps", icon: "figure.walk", title: Tr.t("Steps"),
+                  value: steps > 0 ? "\(Int(steps))" : "—", progress: steps / 10000,
+                  tint: Pulse.positive, action: { ringKind = HomeRingKind(id: "steps") })
+        ])
+    }
+
+    /// One detail sheet per ring (kart pəncərəsi A · Halqa): ring, number, one line, one hero action.
+    @ViewBuilder
+    private func ringSheet(_ kind: HomeRingKind) -> some View {
+        let protein = viewModel.todaysNutrition?.totalProtein ?? 0
+        let proteinTarget = Double(max(1, viewModel.todaysNutrition?.proteinTarget ?? appState.profile.proteinTargetG))
+        let water = Double(waterTodayMl)
+        let steps = Double(viewModel.appleHealthSteps ?? 0)
+        let rec = Double(appState.todayState.score)
+        switch kind.id {
+        case "train":
+            RingDetailSheet(title: Tr.t("Workout"), icon: "dumbbell.fill", tint: Pulse.energy,
+                            value: "\(weekDoneCount)/\(weekPlannedCount)", unit: Tr.t("this week"),
+                            progress: Double(weekDoneCount) / Double(max(1, weekPlannedCount)),
+                            line: Tr.t("Workouts done against your plan this week."),
+                            actionTitle: Tr.t("Open Workout"), action: { selectedTab = 1 })
+        case "rec":
+            RingDetailSheet(title: Tr.t("Recovery"), icon: "heart.fill", tint: Pulse.recovery,
+                            value: "\(Int(rec))", unit: appState.todayState.scoreWord, progress: rec / 100,
+                            line: Tr.t("Your readiness today, from recovery, sleep and training load."),
+                            actionTitle: Tr.t("Why this number?"), action: { showReadinessDetail = true })
+        case "protein":
+            RingDetailSheet(title: Tr.t("Protein"), icon: "fork.knife", tint: Pulse.nutrition,
+                            value: "\(Int(protein))", unit: Tr.f("of %lld g", Int(proteinTarget)), progress: protein / proteinTarget,
+                            line: Tr.t("Protein helps muscles repair after training."),
+                            actionTitle: Tr.t("Add food"), action: { showFoodQuickPicker = true })
+        case "water":
+            RingDetailSheet(title: Tr.t("Water"), icon: "drop.fill", tint: Pulse.hydration,
+                            value: String(format: "%.1f", water / 1000), unit: Tr.t("litres"), progress: water / 2500,
+                            line: Tr.t("About 2.5 litres a day keeps energy steady."),
+                            actionTitle: Tr.t("Add 250 ml"), action: {
+                                waterTodayMl = WaterStore.addWater(250, context: modelContext)
+                                appState.dataRefreshTrigger = UUID()
+                            })
+        default:
+            RingDetailSheet(title: Tr.t("Steps"), icon: "figure.walk", tint: Pulse.positive,
+                            value: steps > 0 ? "\(Int(steps))" : "—", unit: Tr.t("steps"), progress: steps / 10000,
+                            line: Tr.t("A daily goal of 10 000 steps keeps recovery easy."),
+                            actionTitle: Tr.t("Open Health"), action: { selectedTab = 3 },
+                            source: stepsSourceLine)
         }
     }
 
@@ -398,7 +490,7 @@ struct PulseDashboardView: View {
     private var greetingBar: some View {
         HStack {
             // Tappable profile avatar — opens profile editor
-            Button { showProfileSwitcher = true } label: {
+            Button { showMeHub = true } label: {
                 HStack(spacing: 12) {
                     ZStack {
                         Circle()
@@ -406,31 +498,18 @@ struct PulseDashboardView: View {
                             .frame(width: 44, height: 44)
                         Text(profileInitials)
                             .font(.pulse(size: 16, weight: .bold, design: .rounded))
-                            .foregroundColor(Pulse.ai)
+                            .foregroundColor(Pulse.aiText)
                     }
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(greetingText)
-                            .font(.pulse(size: 14, weight: .medium))
+                            .font(.pulse(size: 15, weight: .medium))
                             .foregroundColor(Pulse.textTertiary)
                         HStack(spacing: 8) {
                             Text(appState.profile.name.isEmpty ? "Athlete" : appState.profile.name.components(separatedBy: " ").first ?? "Athlete")
                                 .font(.pulse(size: 26, weight: .bold, design: .rounded))
                                 .foregroundColor(Pulse.textPrimary)
 
-                            if trainingStreak >= 2 {
-                                HStack(spacing: 3) {
-                                    Image(systemName: "flame.fill")
-                                        .font(.pulse(size: 10))
-                                    Text("\(trainingStreak)")
-                                        .font(.pulse(size: 11, weight: .black, design: .rounded))
-                                }
-                                .foregroundColor(Pulse.energy)
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 3)
-                                .background(Pulse.energy.opacity(0.12))
-                                .clipShape(Capsule())
-                            }
                         }
                     }
                 }
@@ -439,6 +518,20 @@ struct PulseDashboardView: View {
             .accessibilityLabel("Profile and switch profile")
 
             Spacer()
+
+            // One entry to every coach and Q&A: "Ask"
+            Button { showAskPaya = true } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "sparkles").font(.pulse(size: 14, weight: .semibold))
+                    Text(verbatim: Tr.t("Ask")).font(.pulse(size: 15, weight: .semibold))
+                }
+                .foregroundColor(Pulse.aiText)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .background(Pulse.ai.opacity(0.14))
+                .clipShape(Capsule())
+            }
+            .accessibilityLabel(Tr.t("Ask"))
 
             // Notification bell
             Button { showNotifications = true } label: {
@@ -450,19 +543,15 @@ struct PulseDashboardView: View {
                         .background(Pulse.surfaceFallback)
                         .clipShape(Circle())
 
-                    if unreadNotificationCount > 0 {
-                        Text("\(min(unreadNotificationCount, 99))")
-                            .font(.pulse(size: 9, weight: .bold))
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 4)
-                            .padding(.vertical, 1)
-                            .background(Pulse.critical)
-                            .clipShape(Capsule())
-                            .offset(x: 4, y: -2)
+                    if hasUnreadNotifications {
+                        Circle()
+                            .fill(Pulse.hydration)
+                            .frame(width: 10, height: 10)
+                            .offset(x: -8, y: 8)
                     }
                 }
             }
-            .accessibilityLabel(unreadNotificationCount > 0 ? "Notifications, \(unreadNotificationCount) unread" : "Notifications")
+            .accessibilityLabel(unreadNotificationCount > 0 ? Tr.f("Notifications, %lld unread", unreadNotificationCount) : Tr.t("Notifications"))
 
             // Settings
             Button { showSettings = true } label: {
@@ -477,758 +566,383 @@ struct PulseDashboardView: View {
         }
     }
 
-    // MARK: - Hero Readiness
 
-    private var heroReadiness: some View {
-        Button { showReadinessDetail = true } label: {
-            VStack(spacing: 16) {
-                ZStack {
-                    if hasReadiness {
-                        // The ring
-                        PulseRing(
-                            progress: CGFloat(readinessScore) / 100.0,
-                            size: 180,
-                            lineWidth: 14,
-                            color: stateColor
-                        )
+    // MARK: - ONE main action
 
-                        // Score inside
-                        VStack(spacing: 4) {
-                            PulseCounter(
-                                value: readinessScore,
-                                font: .pulse(size: 56, weight: .bold, design: .rounded),
-                                color: stateColor
-                            )
-                            Text("Readiness")
-                                .font(.pulse(size: 12, weight: .medium))
-                                .foregroundColor(Pulse.textTertiary)
-                        }
-                    } else {
-                        // No real readiness input — a small, quiet ring (never a number),
-                        // so an empty state doesn't take half the screen.
-                        PulseRing(
-                            progress: 0,
-                            size: 104,
-                            lineWidth: 10,
-                            color: Pulse.textTertiary.opacity(0.3),
-                            showGlow: false
-                        )
-                        VStack(spacing: 4) {
-                            Image(systemName: "heart.text.square")
-                                .font(.pulse(size: 24))
-                                .foregroundColor(Pulse.textTertiary)
-                            Text("Readiness")
-                                .font(.pulse(size: 12, weight: .medium))
-                                .foregroundColor(Pulse.textSecondary)
-                        }
-                    }
+    private var primaryAction: some View {
+        let running = appState.isSessionActive
+        let day = todayTrainingDay
+        let isTrainingToday = day != nil || appState.isTrainingDay
+        return VStack(spacing: 4) {
+            if running {
+                HomePrimaryButton(
+                    title: appState.activeSessionLabel.isEmpty
+                        ? Tr.t("Resume workout")
+                        : Tr.f("Resume %@", DayText.name(appState.activeSessionLabel)),
+                    icon: "play.fill", tint: Pulse.energy
+                ) { selectedTab = 1 }
+            } else if appState.todayState.call == .rest && (day != nil || isTrainingToday) {
+                // One call everywhere: under 50 the hero is a short walk; the planned session stays one tap away.
+                HomePrimaryButton(title: Tr.t("15 min walk"), icon: "figure.walk", tint: Pulse.positive) {
+                    selectedTab = 1
                 }
-
-                if hasReadiness {
-                    // Band label
-                    Text(readinessBand)
-                        .font(.pulse(size: 16, weight: .bold, design: .rounded))
-                        .foregroundColor(stateColor)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 6)
-                        .background(stateColor.opacity(0.12))
-                        .clipShape(Capsule())
-
-                    if let note = readinessEarlyNote {
-                        Text(note)
-                            .font(.pulse(size: 11, weight: .medium))
-                            .foregroundColor(Pulse.textTertiary)
-                    }
-
-                    // One-line recommendation
-                    if let recommendation = viewModel.readiness?.recommendation {
-                        Text(recommendation.components(separatedBy: ".").first ?? recommendation)
-                            .font(.pulse(size: 13, weight: .medium))
-                            .foregroundColor(Pulse.textSecondary)
-                            .multilineTextAlignment(.center)
-                            .lineLimit(2)
-                            .padding(.horizontal, 20)
-                    }
-
-                    // ━━━ Driver breakdown — Whoop/Oura-style factor indicators ━━━
-                    // Shows what's driving the score up or down at a glance
-                    // without tapping into the detail sheet.
-                    if let drivers = viewModel.readiness?.drivers, !drivers.isEmpty {
-                        heldBackLine(drivers: drivers)
-                    }
-                } else {
-                    // No wearable explanation — one clear line, no placeholder dash.
-                    Text("Readiness appears after about 7 days of Apple Watch data, or once you log a check-in.")
-                        .font(.pulse(size: 13, weight: .medium))
-                        .foregroundColor(Pulse.textSecondary)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(3)
-                        .padding(.horizontal, 20)
+                HomeLinkButton(title: day.map { Tr.f("Train anyway: %@", Tr.t($0.name)) } ?? Tr.t("Train anyway")) {
+                    selectedTab = 1
+                }
+            } else if let day {
+                HomePrimaryButton(title: Tr.f("Start %@", Tr.t(day.name)), icon: "figure.strengthtraining.traditional", tint: Pulse.energy) {
+                    selectedTab = 1
+                }
+            } else if isTrainingToday {
+                HomePrimaryButton(title: Tr.t("Start training"), icon: "figure.strengthtraining.traditional", tint: Pulse.energy) {
+                    selectedTab = 1
+                }
+            } else {
+                HomePrimaryButton(title: Tr.t("Log food"), icon: "fork.knife", tint: Pulse.nutrition) {
+                    showFoodQuickPicker = true
+                }
+                // One line instead of "No session planned" + a separate "Train anyway".
+                HomeLinkButton(title: appState.todayState.planLine) { showAdHocPicker = true }
+            }
+        }
+        .confirmationDialog("Pick a session", isPresented: $showAdHocPicker) {
+            let days = TrainingDayStore.allSnapshots(context: modelContext)
+            ForEach(days, id: \.code) { d in
+                Button("\(d.name) — \(d.focus)") {
+                    selectedTab = 1
                 }
             }
-            .padding(.vertical, 12)
         }
-        .buttonStyle(PulsePress())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(hasReadiness
-            ? "Readiness \(readinessScore), \(readinessBand)"
-            : "Readiness not available yet")
-        .accessibilityHint("Opens the readiness breakdown")
-        .opacity(hasAppeared ? 1 : 0)
-        .scaleEffect(hasAppeared || reduceMotion ? 1 : 0.9)
     }
 
-    // MARK: - Why this number?
+    // MARK: - Adaptive layer
 
-    private func heroWhy() -> WhyItem {
-        let watch = WatchSessionManager.shared
-        var rows: [(label: String, text: String)] = [
-            ("How it's calculated", "Today's HRV, resting heart rate and sleep are compared with your own recent baseline, not with other people. Training load and your check-in then adjust the result."),
-            ("What it's based on", readinessEarlyNote ?? (hasReadiness ? "Enough history for a full baseline." : "Not enough data yet.")),
-            ("Latest watch data", watch.hasActivated ? watch.connectionLabel : "No watch connection detected."),
-        ]
-        if let d = viewModel.readiness?.drivers, !d.isEmpty {
-            rows.append(("Each signal", d.map { "\($0.label) \(Int($0.score))" }.joined(separator: " · ")))
+    private var adaptiveProfile: AdaptiveProfile {
+        _ = adaptiveTick
+        if let p = AdaptiveStore.current() { return p }
+        // Before setup: behave like the classic Home (nothing hidden).
+        var legacy = AdaptiveProfile(goal: .strength, level: .advanced, days: appState.profile.trainingDays,
+                                     food: .daily, createdAt: .distantPast)
+        legacy.appleHealth = true
+        return legacy
+    }
+
+    private var hasWatchData: Bool {
+        let cutoff = Date().addingTimeInterval(-3 * 86_400)
+        return BiometricStore.shared.history.contains {
+            $0.date >= cutoff && ($0.restingHR != nil || $0.hrv != nil || ($0.sleepHours ?? 0) > 0)
         }
-        return WhyItem(
-            title: "Readiness",
-            value: hasReadiness ? "\(readinessScore) · \(readinessBand)" : "Not available yet",
-            rows: rows,
-            note: "A wellness estimate, not a medical measurement. The weighting of each signal is a design choice, not a clinical standard."
+    }
+
+    private var adaptiveCall: AdaptiveCall {
+        switch appState.todayState.call {
+        case .push: return .push
+        case .asPlanned: return .asPlanned
+        case .easy: return .easy
+        case .rest: return .rest
+        }
+    }
+
+    private func refreshAdaptiveCache() {
+        let w = DayTotals.week(context: modelContext, proteinTarget: Double(appState.profile.proteinTargetG),
+                               plannedPerWeek: adaptiveProfile.weeklyPlanned)
+        foodDaysCache = w.loggedFoodDays
+    }
+
+    /// Reference-type memo (mutating it inside body does not trigger a redraw).
+    private final class HomeMemo {
+        var inputsKey = ""
+        var unused: Set<String> = []
+        var learnedOrder: [String]? = nil
+        var eventsEmpty = true
+        var recordKey = ""
+        var record: String? = nil
+    }
+
+    private var adaptiveInputs: AdaptiveInputs {
+        _ = adaptiveTick
+        let now = Date()
+        let call = adaptiveCall
+        // BehaviourLog is a JSON decode from UserDefaults: do it once per change / minute, not on every redraw.
+        let memoKey = "\(adaptiveTick)-\(appState.dataRefreshTrigger)-\(Int(now.timeIntervalSince1970 / 60))"
+        if memo.inputsKey != memoKey {
+            let events = BehaviourLog.all()
+            memo.unused = Set(AdaptiveLearner.defaultQuick.filter {
+                BehaviourLog.count(events, kind: "quickLog", id: $0, lastDays: 14, now: now) == 0
+            })
+            memo.learnedOrder = LearnedRules.isActive("quickLogOrder")
+                ? AdaptiveLearner.quickOrderByUse(events: events, now: now) : nil
+            memo.eventsEmpty = events.isEmpty
+            memo.inputsKey = memoKey
+        }
+        let unused = memo.unused
+        let learnedOrder = memo.learnedOrder
+        let p = adaptiveProfile
+        var i = AdaptiveInputs(now: now, profile: p, call: call, hasWatchData: hasWatchData,
+                               foodDaysLast7: foodDaysCache, checkedInToday: viewModel.hasCheckedInToday,
+                               trainedToday: appState.todayState.trainedToday, daysSinceWorkout: viewModel.lastSessionDaysAgo)
+        i.inviteDismissals = AdaptiveState.inviteDismissals
+        i.inviteShownLast7Days = AdaptiveState.inviteShownLast7Days
+        i.lessonShownToday = AdaptiveState.lessonShownToday()
+        i.quickOrder = learnedOrder
+        let rc = RemoteConfig.current
+        i.disabledSlots = Set(rc.disabledSlots ?? [])
+        i.tip = RemoteTips.pick(rc.tips ?? [], profile: p, now: now, dismissed: RemoteConfig.dismissedTips)
+        // A new learner has no history: do not hide tiles in the first 14 days.
+        i.quickUnused14 = (p.isLearning(now: now) || memo.eventsEmpty) ? [] : unused
+        if let persona = Persona(rawValue: AdaptiveStore.personaName) { i = persona.inputs(now: now, real: i) }
+        return i
+    }
+
+    private var adaptiveSlots: [SlotItem] { AdaptiveComposer.compose(adaptiveInputs) }
+
+    @ViewBuilder
+    private func slotView(_ item: SlotItem) -> some View {
+        switch item.slot {
+        case .checkInPrompt:
+            VStack(spacing: 6) { checkInCard; AdaptiveWhyLine(text: item.why) }
+        case .call:
+            VStack(spacing: 8) {
+                if adaptiveProfile.isLearning(now: .now) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "brain.head.profile").font(.pulse(size: 12))
+                        Text(verbatim: Tr.t("Paya is learning")).font(.pulse(size: 12, weight: .semibold))
+                    }
+                    .foregroundColor(Pulse.ai)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+                }
+                TodayVerdictCard()
+                if let fresh = LearnedRules.freshChange(now: .now) {
+                    Button { showKnowsYou = true } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "sparkles")
+                            Text(verbatim: Tr.t(fresh.change)).lineLimit(1)
+                            Spacer(minLength: 0)
+                            Text(verbatim: Tr.t("Why?")).underline()
+                        }
+                        .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.warning)
+                        .frame(minHeight: 44)
+                    }.buttonStyle(.plain)
+                }
+                AdaptiveWhyLine(text: item.why)
+            }
+        case .workoutButton:
+            primaryAction
+        case .remainingToday:
+            adaptiveRemaining
+        case .statusRows(let kinds):
+            if kinds == [.firstWeeks] {
+                AdaptiveFirstWeeksCard(startedAt: adaptiveProfile.createdAt)
+            } else {
+                VStack(spacing: 6) { adaptiveStatusRows(kinds); AdaptiveWhyLine(text: item.why) }
+            }
+        case .tip(let t):
+            AdaptiveTipCard(tip: t) { adaptiveTick += 1 }
+        case .teaching:
+            AdaptiveLessonCard { AdaptiveState.markLessonDone(); adaptiveTick += 1 }
+        case .quickLog(let shown, let more):
+            HomeQuickLog(
+                kinds: shown, more: more,
+                onFood: { showFoodQuickPicker = true },
+                onWater: {
+                    waterTodayMl = WaterStore.addWater(250, context: modelContext)
+                    Haptics.light()
+                    appState.dataRefreshTrigger = UUID()
+                },
+                onWeight: { showWeightEntry = true },
+                onFeel: { showCheckIn = true }
+            )
+        case .weeklyCheckIn:
+            AdaptiveWeeklyCheckInCard(goal: adaptiveProfile.goal)
+        case .dataInvite(let kind):
+            AdaptiveDataInviteCard(kind: kind) {
+                UserDefaults.standard.removeObject(forKey: "healthPrimerAccepted")
+                showHealthPrimer = true
+                AdaptiveState.markInviteShown(); adaptiveTick += 1
+            } onDismiss: {
+                AdaptiveState.dismissInvite(); AdaptiveState.markInviteShown(); adaptiveTick += 1
+            }
+            .onAppear { AdaptiveState.markInviteShown() }
+        case .weekStrip:
+            VStack(spacing: 8) {
+                AdaptiveLevelUpCard(profile: adaptiveProfile) { adaptiveTick += 1 }
+                HomeWeekCard(days: weekDayStatuses, done: weekDoneCount, planned: weekPlannedCount,
+                             weeklyStreak: weeklyStreak, lastWorkout: lastWorkoutText, onOpen: { showWeekSheet = true })
+                AdaptiveWeekNote(profile: adaptiveProfile, doneThisWeek: weekDoneCount)
+            }
+        case .weekFirst:
+            Button { showWeekSheet = true } label: {
+                HStack {
+                    Image(systemName: "calendar").foregroundColor(Pulse.ai)
+                    Text(verbatim: Tr.t("Your week")).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                    Spacer()
+                    Image(systemName: "chevron.right").foregroundColor(Pulse.textTertiary)
+                }
+                .frame(minHeight: 56).padding(.horizontal, 16).pulseSurface(padding: 0)
+            }.buttonStyle(.plain)
+        case .windDown:
+            let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
+            AdaptiveWindDownCard(tomorrowTrains: adaptiveProfile.days.contains(Calendar.current.component(.weekday, from: tomorrow)))
+        }
+    }
+
+    private var adaptiveRemaining: some View {
+        let protein = viewModel.todaysNutrition?.totalProtein ?? 0
+        let target = viewModel.todaysNutrition?.proteinTarget ?? appState.profile.proteinTargetG
+        let left = max(0, Int(Double(target) - protein))
+        return VStack(spacing: 0) {
+            PStatusRow(icon: "fork.knife", tint: Pulse.nutrition,
+                       title: left > 0 ? Tr.f("%lld g protein left today", left) : Tr.t("Protein goal reached"),
+                       sub: Tr.t("Tap to log a meal"), action: { showFoodQuickPicker = true })
+        }
+        .padding(.horizontal, 16).padding(.vertical, 4)
+        .pulseSurface(padding: 0)
+    }
+
+    private func adaptiveStatusRows(_ kinds: [StatusKind]) -> some View {
+        // Sleep / protein / steps keep their existing wording; calories and weight are added.
+        let all = homeStatusRowsParts()
+        return VStack(spacing: 0) {
+            ForEach(Array(kinds.enumerated()), id: \.offset) { idx, k in
+                if idx > 0 { Divider().overlay(Pulse.ink.opacity(0.06)) }
+                switch k {
+                case .sleep: all.sleep
+                case .protein: all.protein
+                case .steps: all.steps
+                case .calories: all.calories
+                case .weight: all.weight
+                case .firstWeeks: EmptyView()
+                }
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 4)
+        .pulseSurface(padding: 0)
+    }
+
+    private struct StatusParts { let sleep: PStatusRow; let protein: PStatusRow; let steps: PStatusRow; let calories: PStatusRow; let weight: PStatusRow }
+
+    private func homeStatusRowsParts() -> StatusParts {
+        let protein = viewModel.todaysNutrition?.totalProtein ?? 0
+        let proteinTarget = Double(viewModel.todaysNutrition?.proteinTarget ?? appState.profile.proteinTargetG)
+        let calories = viewModel.todaysNutrition?.totalCalories ?? 0
+        let calorieTarget = viewModel.todaysNutrition?.calorieTarget
+            ?? (appState.isTrainingDay ? appState.profile.trainingDayCalories : appState.profile.restDayCalories)
+        let left: Int? = calorieTarget > 0 ? Int(Double(calorieTarget) - calories) : nil
+        let h = viewModel.appleHealthSleep ?? 0
+        let past = BiometricStore.shared.history.filter { !Calendar.current.isDateInToday($0.date) }.sorted { $0.date > $1.date }.prefix(14)
+        let sl = past.compactMap { $0.sleepHours }.filter { $0 > 0 }
+        let usualSleep: Double? = sl.count >= 4 ? sl.reduce(0, +) / Double(sl.count) : nil
+        var sleepSub = Tr.t("Last night")
+        if h > 0, let n = usualSleep {
+            let d = h - n
+            sleepSub = abs(d) < 0.25 ? Tr.t("Same as your week average")
+                : (d > 0 ? Tr.f("%@ more than your week average", DurationText.hm(d)) : Tr.f("%@ less than your week average", DurationText.hm(-d)))
+        }
+        let st = past.compactMap { $0.steps }.filter { $0 > 0 }
+        let usualSteps: Int? = st.count >= 4 ? st.reduce(0, +) / st.count : nil
+        let lastWeight = BiometricStore.shared.history.sorted { $0.date > $1.date }.compactMap { $0.weight }.first(where: { $0 > 0 })
+        return StatusParts(
+            sleep: PStatusRow(icon: "moon.stars.fill", tint: Pulse.recovery,
+                              title: h > 0 ? Tr.f("%@ sleep", DurationText.hm(h)) : Tr.t("No sleep data yet"),
+                              sub: h > 0 ? sleepSub : Tr.t("Wear your watch tonight"),
+                              chip: h >= 7 ? Tr.t("Good") : nil, action: { selectedTab = 3 }),
+            protein: PStatusRow(icon: "fork.knife", tint: Pulse.nutrition,
+                                title: Tr.f("%lld / %lld g protein", Int(protein), Int(proteinTarget)),
+                                sub: Tr.t("Tap to log a meal"),
+                                chip: proteinTarget > 0 && protein >= proteinTarget ? Tr.t("Goal reached") : nil, action: { selectedTab = 2 }),
+            steps: PStatusRow(icon: "figure.walk", tint: Pulse.positive,
+                              title: viewModel.appleHealthSteps.map { Tr.f("%lld steps", $0) } ?? Tr.t("No step data yet"),
+                              sub: usualSteps.map { Tr.f("Your usual day: %@", "\($0)") } ?? Tr.t("From Apple Health"),
+                              action: { selectedTab = 3 }),
+            calories: PStatusRow(icon: "flame.fill", tint: Pulse.nutrition,
+                                 title: left.map { $0 >= 0 ? Tr.f("%lld kcal left", $0) : Tr.t("Calorie goal reached") } ?? Tr.t("Tap to log a meal"),
+                                 sub: Tr.f("Target %lld kcal", Int(calorieTarget)), action: { selectedTab = 2 }),
+            weight: PStatusRow(icon: "scalemass.fill", tint: Pulse.recovery,
+                               title: lastWeight.map { Tr.f("%@ kg", String(format: "%.1f", $0)) } ?? Tr.t("No weight yet"),
+                               sub: Tr.t("Tap to log your weight"), action: { showWeightEntry = true })
         )
     }
 
-    private func whyDate(_ d: Date?) -> String {
-        guard let d else { return "date unknown" }
-        return d.formatted(date: .abbreviated, time: .shortened)
-    }
+    // MARK: - Vitals grid (tinted tiles, 2 columns)
 
-    // MARK: - Held-back line
-    // Replaces the four-bar driver strip (10–11 pt text, ~5 numbers competing
-    // with the score). One glanceable sentence says what matters; the full
-    // breakdown is one tap away in the readiness sheet.
-
-    @ViewBuilder
-    private func heldBackLine(drivers: [ReadinessEngine.Driver]) -> some View {
-        let low = drivers.filter { $0.score < 70 }.sorted { $0.score < $1.score }.prefix(2).map(\.label)
-        HStack(spacing: 6) {
-            Image(systemName: low.isEmpty ? "checkmark.circle.fill" : "arrow.down.circle.fill")
-                .font(.pulse(size: 13, weight: .semibold))
-                .foregroundColor(low.isEmpty ? Pulse.positive : Pulse.warning)
-            Text(low.isEmpty ? "All signals in range" : "Held back by \(low.joined(separator: " and "))")
-                .font(.pulse(size: 13, weight: .medium))
-                .foregroundColor(Pulse.textSecondary)
-        }
-        .padding(.top, 2)
-    }
-
-    // MARK: - Readiness Driver Strip
-
-    /// Compact horizontal factor bars showing what's driving the readiness score.
-    /// Each driver shows icon + label + mini progress bar + score.
-    /// Inspired by Oura's contributing-factor breakdown.
-    @ViewBuilder
-    private func readinessDriverStrip(drivers: [ReadinessEngine.Driver]) -> some View {
-        VStack(spacing: 6) {
-            ForEach(drivers.prefix(4)) { driver in
-                HStack(spacing: 8) {
-                    // Semantic icon per driver type
-                    Image(systemName: driverIcon(for: driver.id))
-                        .font(.pulse(size: 10, weight: .semibold))
-                        .foregroundColor(driverColor(for: driver.id))
-                        .frame(width: 14)
-
-                    Text(driver.label)
-                        .font(.pulse(size: 11, weight: .medium))
-                        .foregroundColor(Pulse.textSecondary)
-                        .frame(width: 72, alignment: .leading)
-
-                    // Mini progress bar — score 0-100 mapped to fill
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            RoundedRectangle(cornerRadius: 2)
-                                .fill(Pulse.surfaceFallback)
-                                .frame(height: 4)
-
-                            RoundedRectangle(cornerRadius: 2)
-                                .fill(driverBarColor(score: driver.score))
-                                .frame(width: geo.size.width * CGFloat(min(driver.score, 100) / 100.0), height: 4)
-                        }
-                    }
-                    .frame(height: 4)
-
-                    Text("\(Int(driver.score))")
-                        .font(.pulse(size: 10, weight: .bold, design: .rounded))
-                        .foregroundColor(driverBarColor(score: driver.score))
-                        .monospacedDigit()
-                        .frame(width: 24, alignment: .trailing)
-                }
-            }
-        }
-        .padding(.horizontal, 24)
-        .padding(.top, 4)
-    }
-
-    private func driverIcon(for id: String) -> String {
-        switch id {
-        case "hrv":     return "waveform.path.ecg"
-        case "rhr":     return "heart.fill"
-        case "sleep":   return "moon.fill"
-        case "load":    return "figure.strengthtraining.traditional"
-        case "checkin": return "face.smiling"
-        default:        return "circle.fill"
-        }
-    }
-
-    private func driverColor(for id: String) -> Color {
-        switch id {
-        case "hrv":     return Pulse.recovery
-        case "rhr":     return Pulse.vitals
-        case "sleep":   return Pulse.ai
-        case "load":    return Pulse.energy
-        case "checkin": return Pulse.positive
-        default:        return Pulse.textSecondary
-        }
-    }
-
-    /// Bar fill color based on individual driver score.
-    /// Green ≥ 70, amber 40–69, red < 40 — matches readiness band thresholds
-    /// shifted down slightly for individual components.
-    private func driverBarColor(score: Double) -> Color {
-        if score >= 70 { return Pulse.positive }
-        if score >= 40 { return Pulse.warning }
-        return Pulse.critical
-    }
-
-    // MARK: - Watch Connection Pill
-
-    @ViewBuilder
-    private var watchConnectionPill: some View {
-        // Read directly from source @Observable singletons — LiveHRManager's
-        // computed properties don't propagate observation to the BLE/Watch
-        // objects they delegate to.
-        let watch = WatchSessionManager.shared
-        let ble = BLEHeartRateManager.shared
-        let hasBLE = ble.currentBPM != nil
-        let hasWatchHR: Bool = {
-            guard let _ = watch.watchHeartRate,
-                  let ts = watch.watchHeartRateTimestamp else { return false }
-            return Date().timeIntervalSince(ts) < 30
-        }()
-        let isLive = hasBLE || hasWatchHR
-
-        if watch.hasActivated {
-            HStack(spacing: 8) {
-                // Connection dot — green when reachable, amber when paired but not on wrist
-                Circle()
-                    .fill(watch.wearState == .worn ? Pulse.positive : (watch.isConnected ? Pulse.warning : Pulse.textTertiary))
-                    .frame(width: 6, height: 6)
-
-                Image(systemName: watch.wearState == .worn ? "applewatch" : "applewatch.slash")
-                    .font(.pulse(size: 11))
-                    .foregroundColor(watch.wearState == .worn ? Pulse.positive : Pulse.textTertiary)
-
-                Text(watch.connectionLabel)
-                    .font(.pulse(size: 11, weight: .medium))
-                    .foregroundColor(Pulse.textSecondary)
-
-                // Live HR source indicator
-                if isLive {
-                    Spacer(minLength: 4)
-                    LiveHRPill()
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(
-                Capsule()
-                    .fill(Pulse.surfaceFallback)
-                    .overlay(
-                        Capsule()
-                            .stroke(
-                                (watch.wearState == .worn ? Pulse.positive : Pulse.textTertiary).opacity(0.15),
-                                lineWidth: 0.5
-                            )
-                    )
-            )
-        }
-    }
-
-    // MARK: - Vitals Orbs
-
-    private func progressColor(_ progress: Double) -> Color {
-        if progress <= 0 { return Pulse.textTertiary }   // nothing logged yet is neutral, not "failing"
-        let hour = Calendar.current.component(.hour, from: Date())
-        let dayFraction = max(0.3, Double(hour) / 24.0)
-        let adjusted = progress / dayFraction
-        if adjusted >= 0.8 { return Pulse.positive }
-        if adjusted >= 0.5 { return Pulse.warning }
-        return Pulse.critical
-    }
-
-    private var vitalsOrbs: some View {
+    private var homeStatusRows: some View {
         let protein = viewModel.todaysNutrition?.totalProtein ?? 0
         let proteinTarget = viewModel.todaysNutrition?.proteinTarget ?? appState.profile.proteinTargetG
         let calories = viewModel.todaysNutrition?.totalCalories ?? 0
-        // No hardcoded 2200 fallback: use the user's own configured target.
         let calorieTarget = viewModel.todaysNutrition?.calorieTarget
             ?? (appState.isTrainingDay ? appState.profile.trainingDayCalories : appState.profile.restDayCalories)
-        let waterMl = WaterStore.todayTotal(context: modelContext)
-        let waterTarget: Double = Double(WaterStore.dailyTargetMl)
-        let proteinProgress = proteinTarget > 0 ? protein / proteinTarget : 0
-        let calorieProgress = calorieTarget > 0 ? calories / calorieTarget : 0
-        let waterProgress = waterTarget > 0 ? Double(waterMl) / waterTarget : 0
-
-        return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 16) {
-                MetricOrb(
-                    value: "\(Int(protein))",
-                    unit: "g",
-                    label: "Protein",
-                    color: progressColor(proteinProgress),
-                    progress: proteinProgress,
-                    action: { showFoodQuickPicker = true },
-                    onWhy: {
-                        whyItem = WhyItem(title: "Protein today", value: "\(Int(protein)) g of \(Int(proteinTarget)) g",
-                            rows: [("Source", "The meals and snacks you've logged today."),
-                                   ("Target", "\(Int(proteinTarget)) g, set from your goal and body weight during setup. Change it in your profile.")],
-                            note: "Food database and photo entries are estimates, so totals can be off by a margin.")
-                    }
-                )
-
-                MetricOrb(
-                    value: "\(Int(calories))",
-                    unit: "kcal",
-                    label: "Calories",
-                    color: progressColor(calorieProgress),
-                    progress: calorieProgress,
-                    action: { showFoodQuickPicker = true },
-                    onWhy: {
-                        whyItem = WhyItem(title: "Calories today", value: "\(Int(calories)) of \(Int(calorieTarget)) kcal",
-                            rows: [("Source", "The meals and snacks you've logged today."),
-                                   ("Target", "\(Int(calorieTarget)) kcal for \(appState.isTrainingDay ? "a training day" : "a rest day"), from your goal and body stats during setup.")],
-                            note: "Calorie counts from food databases are estimates.")
-                    }
-                )
-
-                MetricOrb(
-                    value: waterMl >= 1000 ? String(format: "%.1f", Double(waterMl) / 1000) : "\(waterMl)",
-                    unit: waterMl >= 1000 ? "L" : "ml",
-                    label: "Water",
-                    color: progressColor(waterProgress),
-                    progress: waterProgress,
-                    action: { showWaterSheet = true },
-                    onWhy: {
-                        whyItem = WhyItem(title: "Water today", value: "\(waterMl) of \(Int(waterTarget)) ml",
-                            rows: [("Source", "Drinks you've logged in Paya, including ones added from your Apple Watch."),
-                                   ("Target", "\(Int(waterTarget)) ml per day.")],
-                            note: "Paya only counts what you log. It can't see water you drink without logging it.")
-                    }
-                )
-
-                MetricOrb(
-                    value: viewModel.latestWeight.map { String(format: "%.1f", $0) } ?? "—",
-                    unit: "kg",
-                    label: "Weight",
-                    color: Pulse.recovery,
-                    action: { showWeightEntry = true },
-                    onWhy: {
-                        let src: String
-                        switch viewModel.latestWeightSource {
-                        case .appleHealth: src = "Apple Health (e.g. a smart scale)"
-                        case .manual: src = "You entered it manually"
-                        default: src = "No weight recorded yet"
-                        }
-                        whyItem = WhyItem(title: "Weight", value: viewModel.latestWeight.map { String(format: "%.1f kg", $0) } ?? "No weight yet",
-                            rows: [("Source", src), ("Recorded", whyDate(viewModel.latestWeightDate))],
-                            note: "Day-to-day weight moves with water and food. Look at the trend, not a single reading.")
-                    }
-                )
-
-                // Live HR (BLE/Watch) takes priority over resting HR from HealthKit.
-                // Read directly from source @Observable — LiveHRManager's computed
-                // properties don't propagate observation across object boundaries.
-                if let liveBPM = BLEHeartRateManager.shared.currentBPM {
-                    MetricOrb(
-                        value: "\(liveBPM)",
-                        unit: "bpm",
-                        label: "♥ Live",
-                        color: LiveHRManager.shared.zone(for: liveBPM)?.color ?? Pulse.vitals,
-                        progress: min(Double(liveBPM) / 200.0, 1.0),
-                        action: { selectedTab = 3 }
-                    )
-                } else if let watchBPM = WatchSessionManager.shared.watchHeartRate,
-                          let ts = WatchSessionManager.shared.watchHeartRateTimestamp,
-                          Date().timeIntervalSince(ts) < 30 {
-                    MetricOrb(
-                        value: "\(watchBPM)",
-                        unit: "bpm",
-                        label: "♥ Watch",
-                        color: LiveHRManager.shared.zone(for: watchBPM)?.color ?? Pulse.vitals,
-                        progress: min(Double(watchBPM) / 200.0, 1.0),
-                        action: { selectedTab = 3 }
-                    )
-                } else if let hr = viewModel.appleHealthHR {
-                    MetricOrb(
-                        value: "\(hr)",
-                        unit: "bpm",
-                        label: viewModel.appleHealthHRIsResting ? "Resting HR" : "Last HR",
-                        color: Pulse.vitals,
-                        // Inverted: lower resting HR = better (Reimers et al. 2013).
-                        // Only meaningful for a true RESTING reading — a latest-sample
-                        // fallback is activity-influenced, so no ring rather than a made-up one.
-                        progress: viewModel.appleHealthHRIsResting
-                            ? 1.0 - max(0, min((Double(hr) - 45) / 55, 1.0))
-                            : nil,
-                        action: { selectedTab = 3 },
-                        freshness: viewModel.appleHealthHRDate.map {
-                            let m = max(1, Int(Date().timeIntervalSince($0) / 60))
-                            return m < 60 ? "\(m)m ago" : "\(m / 60)h ago"
-                        },
-                        onWhy: {
-                            whyItem = WhyItem(title: viewModel.appleHealthHRIsResting ? "Resting heart rate" : "Last heart rate",
-                                value: "\(hr) bpm",
-                                rows: [("Source", viewModel.appleHealthHRIsResting
-                                    ? "Apple Health's resting heart rate, calculated by your Apple Watch."
-                                    : "The most recent heart-rate reading in Apple Health (not a resting value)."),
-                                       ("Recorded", whyDate(viewModel.appleHealthHRDate))],
-                                note: viewModel.appleHealthHRIsResting ? nil : "Only shown if it's under 3 hours old.")
-                        }
-                    )
-                }
-            }
-            .padding(.horizontal, 4)
-            .padding(.vertical, 14)
-        }
-        .scrollClipDisabled()
-        .opacity(hasAppeared ? 1 : 0)
-        .offset(y: hasAppeared ? 0 : 20)
+        // "Usual" = average of the last 14 days, excluding today (needs 4+ days).
+        let past = BiometricStore.shared.history
+            .filter { !Calendar.current.isDateInToday($0.date) }
+            .sorted { $0.date > $1.date }
+            .prefix(14)
+        let sleeps = past.compactMap { $0.sleepHours }.filter { $0 > 0 }
+        let stepsList = past.compactMap { $0.steps }.filter { $0 > 0 }
+        let sleepUsual: Double? = sleeps.count >= 4 ? sleeps.reduce(0, +) / Double(sleeps.count) : nil
+        let stepsUsual: Int? = stepsList.count >= 4 ? stepsList.reduce(0, +) / stepsList.count : nil
+        return HomeStatusRows(
+            sleepHours: viewModel.appleHealthSleep,
+            sleepNormalHours: sleepUsual,
+            protein: protein,
+            proteinTarget: Double(proteinTarget),
+            caloriesLeft: calorieTarget > 0 ? Int(Double(calorieTarget) - calories) : nil,
+            steps: viewModel.appleHealthSteps,
+            stepsNormal: stepsUsual,
+            onSleep: { selectedTab = 3 },
+            onFood: { selectedTab = 2 },
+            onSteps: { selectedTab = 3 }
+        )
     }
 
-    // MARK: - Hero Insight
-
-    private var heroInsightCard: some View {
-        Group {
-            let hour = Calendar.current.component(.hour, from: .now)
-
-            if appState.morningCheckInEnabled && !viewModel.hasCheckedInToday && hour < 12 {
-                HeroInsight(
-                    emoji: "☀️",
-                    headline: "Start your day",
-                    detail: "A quick check-in helps personalize your training intensity and recovery recommendations.",
-                    accentColor: Pulse.nutrition,
-                    action: { showCheckIn = true }
-                )
-            } else if let sleep = viewModel.appleHealthSleep, hour < 10 {
-                HeroInsight(
-                    emoji: sleep >= 7 ? "😴" : "⚡",
-                    headline: sleep >= 7 ? "Solid recovery base" : "Light sleep — go easier today",
-                    detail: String(format: "%.1f hours of sleep. %@", sleep,
-                                   sleep >= 7 ? "Your body had time to recover. Push if readiness agrees." : "Below 7h — consider reducing volume ~20%."),
-                    accentColor: sleep >= 7 ? Pulse.recovery : Pulse.warning
-                )
-            } else if let lastSession = viewModel.lastSession,
-                      Calendar.current.isDateInToday(lastSession.date),
-                      lastSession.isCompleted {
-                let duration = Int(lastSession.durationMinutes)
-                let exerciseCount = lastSession.exercises.count
-                HeroInsight(
-                    emoji: "🏋️",
-                    headline: "Session complete",
-                    detail: "\(exerciseCount) exercises in \(duration) min. Great work — check your trends to see progress.",
-                    accentColor: Pulse.positive,
-                    action: { selectedTab = 4 }
-                )
-            } else if hasReadiness && readinessScore >= 80 {
-                HeroInsight(
-                    emoji: "🟢",
-                    headline: "You're ready to push",
-                    detail: "Readiness is high. Your body is primed for progression — consider adding intensity or volume.",
-                    accentColor: Pulse.positive
-                )
-            } else if hasReadiness && readinessScore < 40 {
-                HeroInsight(
-                    emoji: "🔴",
-                    headline: "Recovery needs attention",
-                    detail: "Low readiness score. Consider a rest day or light mobility work. Your body is asking for time.",
-                    accentColor: Pulse.critical
-                )
-            } else {
-                HeroInsight(
-                    emoji: "💪",
-                    headline: appState.isTrainingDay ? "Training day" : "Rest & recover",
-                    detail: appState.isTrainingDay
-                        ? "Your session is ready. Warm up before lifting to reduce injury risk."
-                        : "Recovery + nutrition focus today. Protein front-loading optimizes repair.",
-                    accentColor: appState.isTrainingDay ? Pulse.energy : Pulse.recovery,
-                    action: appState.isTrainingDay ? { selectedTab = 1 } : nil
-                )
+    private var vitalsGrid: some View {
+        let protein = viewModel.todaysNutrition?.totalProtein ?? 0
+        let proteinTarget = viewModel.todaysNutrition?.proteinTarget ?? appState.profile.proteinTargetG
+        let calories = viewModel.todaysNutrition?.totalCalories ?? 0
+        let calorieTarget = viewModel.todaysNutrition?.calorieTarget
+            ?? (appState.isTrainingDay ? appState.profile.trainingDayCalories : appState.profile.restDayCalories)
+        let waterMl = waterTodayMl
+        let waterTarget = Double(WaterStore.dailyTargetMl)
+        let cols = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+        return VStack(alignment: .leading, spacing: 12) {
+            PulseCapsLabel(title: Tr.t("Today"), icon: "sun.max.fill")
+                .padding(.horizontal, 4)
+            LazyVGrid(columns: cols, spacing: 12) {
+                PulseVitalTile(title: Tr.t("Protein"), icon: "fork.knife", value: "\(Int(protein))", unit: "g",
+                               detail: Tr.f("of %lld g", Int(proteinTarget)), tint: Pulse.nutrition,
+                               progress: proteinTarget > 0 ? protein / proteinTarget : 0,
+                               action: { showFoodQuickPicker = true })
+                PulseVitalTile(title: Tr.t("Calories"), icon: "flame.fill", value: "\(Int(calories))", unit: "kcal",
+                               detail: Tr.f("of %lld", Int(calorieTarget)), tint: Pulse.energy,
+                               progress: calorieTarget > 0 ? calories / calorieTarget : 0,
+                               action: { showFoodQuickPicker = true })
+                PulseVitalTile(title: Tr.t("Water"), icon: "drop.fill",
+                               value: waterMl >= 1000 ? String(format: "%.1f", Double(waterMl) / 1000) : "\(waterMl)",
+                               unit: waterMl >= 1000 ? "L" : "ml",
+                               detail: Tr.f("of %lld ml", Int(waterTarget)), tint: Pulse.hydration,
+                               progress: waterTarget > 0 ? Double(waterMl) / waterTarget : 0,
+                               action: { showWaterSheet = true })
+                PulseVitalTile(title: Tr.t("Weight"), icon: "scalemass.fill",
+                               value: viewModel.latestWeight.map { String(format: "%.1f", $0) } ?? "–",
+                               unit: "kg", detail: Tr.t("Tap to log"), tint: Pulse.recovery,
+                               action: { showWeightEntry = true })
             }
         }
     }
 
     // MARK: - Flare Alert
 
-    private func flareAlert(_ assessment: FlareRiskAssessment, forecast: FlareForecastEngine.Forecast?) -> some View {
-        // Today's level can legitimately be .low while the forecast is
-        // worsening — the card's headline and color should track whichever
-        // is more urgent, not just today's snapshot, or the leading-
-        // indicator case would show as a bland "low risk" card.
-        let isForecastLed = assessment.level == .low && forecast?.trajectory == .worsening
-        let color = assessment.level == .high ? Pulse.critical
-            : (assessment.level == .low && isForecastLed) ? Pulse.warning
-            : Pulse.warning
 
-        return Button { showFlareRiskDetail = true } label: {
-            HStack(spacing: 12) {
-                Image(systemName: isForecastLed ? "chart.line.uptrend.xyaxis" : "exclamationmark.triangle.fill")
-                    .font(.pulse(size: 20))
-                    .foregroundColor(color)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text((isForecastLed ? "Flare risk rising" : "Flare risk: \(assessment.level.rawValue)")
-                         + (assessment.confidence == .learning ? " · early estimate" : ""))
-                        .font(.pulse(size: 14, weight: .bold))
-                        .foregroundColor(Pulse.textPrimary)
-                    Text(isForecastLed
-                         ? (forecast?.summary ?? "")
-                         : (assessment.recommendation.components(separatedBy: ".").first ?? ""))
-                        .font(.pulse(size: 12))
-                        .foregroundColor(Pulse.textSecondary)
-                        .lineLimit(2)
-                }
-
-                Spacer()
-
-                Image(systemName: "chevron.right")
-                    .font(.pulse(size: 11, weight: .bold))
-                    .foregroundColor(Pulse.textTertiary)
-            }
-            .pulseSurfaceGlow(
-                color: color,
-                padding: 16
-            )
-        }
-        .buttonStyle(PulsePress())
-    }
-
-    // MARK: - Today's Focus
-
-    private var todayFocus: some View {
-        Group {
-            if appState.isTrainingDay {
-                Button { selectedTab = 1 } label: {
-                    HStack(spacing: 16) {
-                        ZStack {
-                            Circle()
-                                .fill(Pulse.energy.opacity(0.15))
-                                .frame(width: 52, height: 52)
-                            Image(systemName: "figure.strengthtraining.traditional")
-                                .font(.pulse(size: 22))
-                                .foregroundColor(Pulse.energy)
-                        }
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Start training")
-                                .font(.pulse(size: 17, weight: .bold, design: .rounded))
-                                .foregroundColor(Pulse.textPrimary)
-                            if let dayName = todayTrainingDay?.name {
-                                Text(dayName)
-                                    .font(.pulse(size: 13, weight: .medium))
-                                    .foregroundColor(Pulse.textSecondary)
-                            }
-                        }
-
-                        Spacer()
-
-                        Image(systemName: "arrow.right.circle.fill")
-                            .font(.pulse(size: 28))
-                            .foregroundColor(Pulse.energy)
-                    }
-                    .pulseSurfaceGlow(color: Pulse.energy, padding: 16)
-                }
-                .buttonStyle(PulsePress())
-            } else {
-                VStack(spacing: 0) {
-                    HStack(spacing: 16) {
-                        ZStack {
-                            Circle()
-                                .fill(Pulse.recovery.opacity(0.15))
-                                .frame(width: 52, height: 52)
-                            Image(systemName: "leaf.fill")
-                                .font(.pulse(size: 22))
-                                .foregroundColor(Pulse.recovery)
-                        }
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Rest day")
-                                .font(.pulse(size: 17, weight: .bold, design: .rounded))
-                                .foregroundColor(Pulse.textPrimary)
-                            Text("Recovery + nutrition focus")
-                                .font(.pulse(size: 13, weight: .medium))
-                                .foregroundColor(Pulse.textSecondary)
-                        }
-
-                        Spacer()
-
-                        Button {
-                            showAdHocPicker = true
-                        } label: {
-                            Text("Train anyway")
-                                .font(.pulse(size: 12, weight: .semibold))
-                                .foregroundColor(Pulse.energy)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
-                                .background(Pulse.energy.opacity(0.12))
-                                .clipShape(Capsule())
-                        }
-                    }
-                }
-                .pulseSurfaceGlow(color: Pulse.recovery, padding: 16)
-                .confirmationDialog("Pick a session", isPresented: $showAdHocPicker) {
-                    let days = TrainingDayStore.allSnapshots(context: modelContext)
-                    ForEach(days, id: \.code) { day in
-                        Button("\(day.name) — \(day.focus)") {
-                            selectedTab = 1
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // MARK: - Week Pulse
+    // MARK: - Week data (filled by loadData)
 
     @State private var weekDayStatuses: [WeekDayStatus] = []
-
-    private var weekPulse: some View {
-        VStack(spacing: 12) {
-            PulseSectionHeader(title: "This week", icon: "calendar")
-
-            VStack(spacing: 14) {
-                // Day-by-day dot strip (Mon–Sun)
-                if !weekDayStatuses.isEmpty {
-                    HStack(spacing: 0) {
-                        ForEach(weekDayStatuses) { day in
-                            VStack(spacing: 6) {
-                                Text(day.label)
-                                    .font(.pulse(size: 9, weight: .bold))
-                                    .foregroundColor(day.isToday ? Pulse.textPrimary : Pulse.textTertiary)
-
-                                ZStack {
-                                    Circle()
-                                        .fill(day.dotColor.opacity(day.isToday ? 0.2 : 0.1))
-                                        .frame(width: 28, height: 28)
-
-                                    if day.trained {
-                                        Image(systemName: "checkmark")
-                                            .font(.pulse(size: 10, weight: .black))
-                                            .foregroundColor(Pulse.positive)
-                                    } else if day.isToday {
-                                        Circle()
-                                            .fill(Pulse.energy)
-                                            .frame(width: 6, height: 6)
-                                    } else if day.isFuture {
-                                        Circle()
-                                            .stroke(Color.white.opacity(0.08), lineWidth: 1)
-                                            .frame(width: 28, height: 28)
-                                    }
-                                }
-
-                                if day.isToday {
-                                    Capsule()
-                                        .fill(Pulse.energy)
-                                        .frame(width: 12, height: 2)
-                                } else {
-                                    Spacer().frame(height: 2)
-                                }
-                            }
-                            .frame(maxWidth: .infinity)
-                        }
-                    }
-                }
-
-                // Stats row
-                HStack(spacing: 0) {
-                    weekStat(
-                        value: "\(viewModel.thisWeekSessions)/\(viewModel.thisWeekPossibleSessions)",
-                        label: "Sessions",
-                        color: Pulse.energy
-                    )
-                    Divider()
-                        .frame(height: 30)
-                        .overlay(Color.white.opacity(0.1))
-                    weekStat(
-                        value: viewModel.thisWeekVolume > 0 ? String(format: "%.1ft", viewModel.thisWeekVolume / 1000) : "—",
-                        label: "Volume",
-                        color: Pulse.positive
-                    )
-                    Divider()
-                        .frame(height: 30)
-                        .overlay(Color.white.opacity(0.1))
-                    weekStat(
-                        value: lastSessionLabel,
-                        label: "Last session",
-                        color: Pulse.recovery
-                    )
-                }
-            }
-            .pulseSurface(padding: 16)
-        }
-    }
-
-    private func weekStat(value: String, label: String, color: Color) -> some View {
-        VStack(spacing: 4) {
-            Text(value)
-                .font(.pulse(size: 18, weight: .bold, design: .rounded))
-                .foregroundColor(color)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Text(label)
-                .font(.pulse(size: 10, weight: .medium))
-                .foregroundColor(Pulse.textTertiary)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    // MARK: - Quick Actions
-
-    private var quickActions: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                PulseChip(icon: "fork.knife", label: "Log food", color: Pulse.nutrition) {
-                    showFoodQuickPicker = true
-                }
-                PulseChip(icon: "drop.fill", label: "Water", color: Pulse.hydration) {
-                    showWaterSheet = true
-                }
-                if appState.morningCheckInEnabled && !viewModel.hasCheckedInToday {
-                    PulseChip(icon: "sun.max.fill", label: "Check in", color: Pulse.nutrition) {
-                        showCheckIn = true
-                    }
-                }
-                PulseChip(icon: "chart.line.uptrend.xyaxis", label: "Insights", color: Pulse.ai) {
-                    selectedTab = 4
-                }
-                if FeatureFlags.externalAI {
-                    PulseChip(icon: "sparkles", label: "Ask Paya", color: Pulse.ai) {
-                        showAskPaya = true
-                    }
-                }
-            }
-            .padding(.horizontal, 20)
-        }
-        .padding(.horizontal, -20)
-    }
 
     // MARK: - Helpers
 
     private var lastSessionLabel: String {
         guard let days = viewModel.lastSessionDaysAgo else { return "—" }
-        if days == 0 { return "Today" }
-        if days == 1 { return "Yesterday" }
-        return "\(days)d ago"
+        if days == 0 { return Tr.t("Today") }
+        if days == 1 { return Tr.t("Yesterday") }
+        return Tr.f("%lldd ago", days)
     }
 
     private var profileInitials: String {
@@ -1241,170 +955,43 @@ struct PulseDashboardView: View {
 
     private var greetingText: String {
         let hour = Calendar.current.component(.hour, from: .now)
-        if hour < 12 { return "Good morning," }
-        if hour < 17 { return "Good afternoon," }
-        return "Good evening,"
+        if hour >= 5 && hour < 12 { return Tr.t("Good morning,") }
+        if hour >= 12 && hour < 18 { return Tr.t("Good afternoon,") }
+        return Tr.t("Good evening,")
     }
+
+    private var hasUnreadNotifications: Bool { unreadNotificationCount > 0 }
 
     private var unreadNotificationCount: Int {
         guard let profileId = appState.currentProfileId else { return 0 }
-        return notificationRecords.filter { $0.profileId == profileId && $0.readAt == nil }.count
-    }
-
-    // MARK: - Health Journey Banner
-
-    private func healthJourneyBanner(profile: PersonProfile) -> some View {
-        Button {
-            showHealthJourney = true
-        } label: {
-            HStack(spacing: 14) {
-                ZStack {
-                    Circle()
-                        .fill(Pulse.ai.opacity(0.15))
-                        .frame(width: 44, height: 44)
-                    Image(systemName: "heart.text.clipboard.fill")
-                        .font(.pulse(size: 20))
-                        .foregroundColor(Pulse.ai)
-                }
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Complete your Health Journey")
-                        .font(.subheadline.weight(.bold))
-                        .foregroundColor(Pulse.textPrimary)
-                    Text("Personalize nutrition, exercise & supplement safety")
-                        .font(.caption2)
-                        .foregroundColor(Pulse.textSecondary)
-                }
-
-                Spacer()
-
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(Pulse.ai)
-            }
-            .pulseSurfaceGlow(color: Pulse.ai, radius: 16, padding: 14)
-        }
-        .buttonStyle(.plain)
+        // Only recent alerts light the dot; anything older than 3 days is stale.
+        let cutoff = Calendar.current.date(byAdding: .day, value: -3, to: .now) ?? .now
+        return notificationRecords.filter { $0.profileId == profileId && $0.readAt == nil && $0.createdAt >= cutoff }.count
     }
 
     // MARK: - Health Summary Entry
     //
-    // Single consolidated entry point — was up to 3 separate full-width
-    // cards (journey banner, contraindication badge, up to 2 nudge cards)
-    // stacked back to back, all routine/informational and all competing for
-    // the same visual weight as the flare alert above. Now one card: a
-    // header that surfaces the single most urgent thing (top contraindication
-    // warning, or a completion prompt), with nudges as compact rows inside
-    // the same card instead of their own separate one.
-    @ViewBuilder
-    private var healthSummaryEntry: some View {
-        if let profile = ProfileStore.current(context: modelContext) {
-            if !profile.healthJourneyCompleted {
-                healthJourneyBanner(profile: profile)
-            } else {
-                let report = HealthContraindicationEngine.generate(for: profile)
-                let topWarning = report.allWarnings.sorted(by: { $0.severity > $1.severity }).first
-                let nudges = HealthNudgeEngine.generate(profile: profile, context: modelContext)
-                let visibleNudges = Array(nudges.prefix(2))
-                let extraCount = nudges.count - visibleNudges.count
-                let accentColor: Color = {
-                    switch topWarning?.severity {
-                    case .critical: return Pulse.critical
-                    case .warning:  return Pulse.warning
-                    case .caution:  return Pulse.warning
-                    default:        return Pulse.ai
-                    }
-                }()
-
-                if !report.isEmpty || !visibleNudges.isEmpty {
-                    VStack(spacing: 0) {
-                        Button {
-                            showHealthProfileSummary = true
-                        } label: {
-                            VStack(spacing: 8) {
-                                HStack(spacing: 10) {
-                                    Image(systemName: "heart.text.clipboard")
-                                        .font(.pulse(size: 16, weight: .semibold))
-                                        .foregroundColor(accentColor)
-                                        .frame(width: 32, height: 32)
-                                        .background(accentColor.opacity(0.12))
-                                        .clipShape(RoundedRectangle(cornerRadius: 8))
-
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text("Health")
-                                            .font(.pulse(size: 12, weight: .bold))
-                                            .foregroundColor(Pulse.textPrimary)
-                                        Text(topWarning.map { $0.title } ?? "\(report.totalCount) personalized rules active")
-                                            .font(.pulse(size: 10))
-                                            .foregroundColor(Pulse.textTertiary)
-                                            .lineLimit(2)
-                                    }
-
-                                    Spacer()
-
-                                    Image(systemName: "chevron.right")
-                                        .font(.pulse(size: 10, weight: .bold))
-                                        .foregroundColor(Pulse.textTertiary)
-                                }
-                            }
-                        }
-                        .buttonStyle(.plain)
-
-                        if !visibleNudges.isEmpty {
-                            Divider().padding(.vertical, 8)
-                            VStack(spacing: 8) {
-                                ForEach(visibleNudges) { nudge in
-                                    nudgeCard(nudge)
-                                }
-                                if extraCount > 0 {
-                                    Button {
-                                        selectedTab = 3 // Health tab
-                                    } label: {
-                                        HStack {
-                                            Text("+\(extraCount) more insight\(extraCount == 1 ? "" : "s")")
-                                                .font(.pulse(size: 11, weight: .semibold))
-                                                .foregroundColor(Pulse.ai)
-                                            Spacer()
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    .padding(12)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14)
-                            .fill(Pulse.surfaceFallback)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 14)
-                                    .stroke(accentColor.opacity(0.1), lineWidth: 1)
-                            )
-                    )
-                }
-            }
-        }
-    }
+    // One consolidated card: the most urgent warning, plus up to two nudges.
+    // (The old "Complete your Health Journey" banner is gone from Home.)
 
     private func nudgeCard(_ nudge: HealthNudgeEngine.Nudge) -> some View {
         let accentColor = nudgeColor(nudge.priority)
 
         return HStack(alignment: .top, spacing: 12) {
-            // Icon
             Image(systemName: nudge.icon)
-                .font(.pulse(size: 14, weight: .semibold))
+                .font(.pulse(size: 15, weight: .semibold))
                 .foregroundColor(accentColor)
-                .frame(width: 30, height: 30)
+                .frame(width: 32, height: 32)
                 .background(accentColor.opacity(0.12))
                 .clipShape(RoundedRectangle(cornerRadius: 8))
 
-            // Content
             VStack(alignment: .leading, spacing: 4) {
                 Text(nudge.title)
-                    .font(.pulse(size: 13, weight: .bold))
+                    .font(.pulse(size: 15, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
 
                 Text(nudge.detail)
-                    .font(.pulse(size: 11.5))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -1413,10 +1000,11 @@ struct PulseDashboardView: View {
                         handleNudgeAction(nudge.action)
                     } label: {
                         Text(actionLabel)
-                            .font(.pulse(size: 11, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(accentColor)
+                            .frame(minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
                     }
-                    .padding(.top, 2)
                 }
             }
 
@@ -1424,14 +1012,16 @@ struct PulseDashboardView: View {
         }
         .padding(12)
         .background(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(Pulse.surfaceFallback)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12)
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .stroke(accentColor.opacity(0.15), lineWidth: 0.5)
                 )
         )
     }
+
+
 
     private func handleNudgeAction(_ action: HealthNudgeEngine.Nudge.Action) {
         switch action {
@@ -1458,16 +1048,72 @@ struct PulseDashboardView: View {
         }
     }
 
-    private func loadData() {
+    /// One router for both the in-app notification list and system notification taps,
+    /// so every notification lands on the thing it is about.
+    private func routeNotification(category: NotificationCategory?, destination: NotificationDestination?) {
+        switch category {
+        case .weeklyDigest: selectedTab = 0; showWeeklyReview = true; return
+        case .flareRisk:
+            selectedTab = 0
+            if viewModel.flareAssessment != nil { showFlareRiskDetail = true }
+            return
+        case .recovery:
+            selectedTab = 0
+            if viewModel.readiness != nil { showReadinessDetail = true }
+            return
+        case .hydration: selectedTab = 0; showWaterSheet = true; return
+        case .weighIn: selectedTab = 0; showWeightEntry = true; return
+        case .meal: selectedTab = 0; showFoodQuickPicker = true; return
+        case .medication, .supplement: selectedTab = 3; return
+        default: break
+        }
+        switch destination {
+        case .home: selectedTab = 0
+        case .train: selectedTab = 1
+        case .nutrition: selectedTab = 2
+        case .health: selectedTab = 3
+        case .progress: selectedTab = 4
+        case .settings: showSettings = true
+        case .none: break
+        }
+    }
+
+    private func handlePendingRoute(_ route: String?) {
+        guard let route else { return }
+        appState.pendingNotificationRoute = nil
+        // Give Home a moment to finish loading the data the detail sheets need.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            switch route {
+            case "weeklyReview": routeNotification(category: .weeklyDigest, destination: nil)
+            case "flare": routeNotification(category: .flareRisk, destination: nil)
+            case "recovery": routeNotification(category: .recovery, destination: nil)
+            case "water": routeNotification(category: .hydration, destination: nil)
+            case "weight": routeNotification(category: .weighIn, destination: nil)
+            case "food": routeNotification(category: .meal, destination: nil)
+            default: break
+            }
+        }
+    }
+
+    private func loadData(force: Bool = false) {
         let now = Date()
-        guard now.timeIntervalSince(lastLoadTime) > 15 else { return }
+        guard force || now.timeIntervalSince(lastLoadTime) > 15 else { return }
         lastLoadTime = now
+        // The verdict is rebuilt at most every 5 minutes (or after a check-in): opening the app twice shows the same number.
+        let rebuildVerdict = force || appState.todayBuiltAt.map { now.timeIntervalSince($0) > 300 } ?? true
 
         viewModel.load(context: modelContext)
         todayTrainingDay = TrainingDayStore.today(context: modelContext)
+        appState.publishToday(restDay: todayTrainingDay == nil && !appState.isTrainingDay)
+        if rebuildVerdict { appState.beginTodayLoad() }
         Task {
-            todaysPicture = await PersonalHealthTimelineEngine.build(for: .now, context: modelContext)
-            await viewModel.loadAppleHealthData(context: modelContext, profile: appState.profile)
+            todaysPicture = await viewModel.loadDashboardSnapshot(context: modelContext, profile: appState.profile)
+            // Owner Dec 25 (80 → 40 jump): every input of today's Hazırlıq lands at once, then is stored for the next open.
+            if rebuildVerdict {
+                appState.applyFreshToday(TodayStateBuilder.build(
+                    base: appState.todayState, viewModel: viewModel, context: modelContext,
+                    flareEnabled: appState.flareEngineEnabled, isFlareDay: appState.isFlareDay))
+            }
             if appState.flareEngineEnabled,
                appState.profile.preFlareAlertsEnabled,
                let assessment = viewModel.flareAssessment {
@@ -1528,10 +1174,28 @@ struct PulseDashboardView: View {
                 )
                 // Push the phone's baseline-relative score to the watch so
                 // it doesn't have to guess from population-average thresholds
+                // Sleep score + Effort score use the same maths as the Home hero
+                // (TodayRingsHero.load in PulseKit.swift).
+                var watchSleepScore: Int? = nil
+                let bio = BiometricStore.shared.today
+                let sleepTotal = bio?.sleepHours ?? 0
+                if sleepTotal > 0 {
+                    var sc = Int((100 * min(1, sleepTotal / 8)).rounded())
+                    if let deep = bio?.sleepDeep, let rem = bio?.sleepREM {
+                        sc = Int((60 * min(1, sleepTotal / 8) + 20 * min(1, (deep / sleepTotal) / 0.15) + 20 * min(1, (rem / sleepTotal) / 0.22)).rounded())
+                    }
+                    watchSleepScore = sc
+                }
+                let effortSince = Calendar.current.date(byAdding: .day, value: -1, to: Date()) ?? Date()
+                let effortSessions = (try? modelContext.fetch(FetchDescriptor<TrainingSession>(
+                    predicate: #Predicate { $0.date >= effortSince }))) ?? []
+                let watchEffort = StrainEngine.today(sessions: effortSessions, readiness: readiness.score).score
                 WatchSessionManager.shared.pushReadiness(
                     score: readiness.score,
                     band: readiness.band.rawValue,
-                    recommendation: readiness.recommendation
+                    recommendation: readiness.recommendation,
+                    sleepScore: watchSleepScore,
+                    effortScore: watchEffort
                 )
             }
             WatchHealthPush.pushFlareAndBriefing(
@@ -1548,8 +1212,8 @@ struct PulseDashboardView: View {
                 let day = Calendar.current.startOfDay(for: Date()).timeIntervalSince1970
                 NotificationManager.shared.recordInInbox(
                     category: .training,
-                    title: "Training day",
-                    body: "Your planned session is ready when you are.",
+                    title: Tr.t("Training day"),
+                    body: Tr.t("Your planned session is ready when you are."),
                     destination: .train,
                     deduplicationKey: "training_day_\(Int(day))",
                     context: modelContext
@@ -1568,6 +1232,11 @@ struct PulseDashboardView: View {
                 let exercises = ProgramData.exercises(for: sessionType)
                 return exercises.prefix(5).map(\.name)
             }
+            let widgetExtras = WidgetSnapshotWriter.trainingExtras(
+                context: modelContext,
+                todayCode: todayDay?.code,
+                completedSessionDates: viewModel.allCompletedSessions.map(\.date)
+            )
             WidgetSnapshotWriter.write(
                 recoveryScore: viewModel.readiness?.score,
                 recoveryBand: viewModel.readiness?.band.rawValue,
@@ -1579,42 +1248,314 @@ struct PulseDashboardView: View {
                 proteinTargetG: viewModel.todaysNutrition?.proteinTarget ?? 0,
                 calories: viewModel.todaysNutrition?.totalCalories ?? 0,
                 calorieTarget: viewModel.todaysNutrition?.calorieTarget ?? 0,
-                nextExercises: exerciseNames
+                nextExercises: exerciseNames,
+                exerciseCount: widgetExtras.exerciseCount,
+                weekWorkoutsDone: widgetExtras.weekDone,
+                weekWorkoutsPlanned: widgetExtras.weekPlanned
             )
 
-            // Training streak: consecutive days with completed sessions ending today or yesterday
+            // Week day statuses (Mon–Sun) + weekly streak
             let streakCalendar = Calendar.current
-            let streakToday = streakCalendar.startOfDay(for: Date())
             let completed = viewModel.allCompletedSessions
-            var streak = 0
-            for dayOffset in 0...30 {
-                guard let checkDay = streakCalendar.date(byAdding: .day, value: -dayOffset, to: streakToday) else { break }
-                if completed.contains(where: { streakCalendar.isDate($0.date, inSameDayAs: checkDay) }) {
-                    streak += 1
-                } else if dayOffset == 0 {
-                    continue
-                } else {
-                    break
-                }
-            }
-            trainingStreak = streak
-
-            // Week day statuses (Mon–Sun)
             let weekCalendar = Calendar(identifier: .iso8601)
             let todayWeekday = weekCalendar.component(.weekday, from: Date())
             let mondayOffset = (todayWeekday + 5) % 7
             guard let monday = weekCalendar.date(byAdding: .day, value: -mondayOffset, to: streakCalendar.startOfDay(for: Date())) else { return }
-            let dayLabels = ["M", "T", "W", "T", "F", "S", "S"]
+            let dayLabels = Tr.t("M,T,W,T,F,S,S").components(separatedBy: ",")
             var statuses: [WeekDayStatus] = []
             for i in 0..<7 {
                 guard let day = streakCalendar.date(byAdding: .day, value: i, to: monday) else { continue }
                 let dayStart = streakCalendar.startOfDay(for: day)
                 let isToday = streakCalendar.isDateInToday(day)
                 let isFuture = day > Date()
-                let trained = completed.contains(where: { streakCalendar.isDate($0.date, inSameDayAs: dayStart) })
+                let trained = completed.contains(where: { GymWeek.isGym($0) && streakCalendar.isDate($0.date, inSameDayAs: dayStart) })
                 statuses.append(WeekDayStatus(id: i, label: dayLabels[i], trained: trained, isToday: isToday, isFuture: isFuture && !isToday))
             }
             weekDayStatuses = statuses
+
+            // Weekly streak: consecutive weeks that hit the planned number of
+            // workout days. Rest days never break it. The current week counts
+            // once its goal is hit, and never breaks the streak before then.
+            let planned = max(1, viewModel.thisWeekPossibleSessions)
+            let weeks = GymWeek.streak(completed, planned: planned)
+            weeklyStreak = weeks
+            streakFrozen = GymWeek.freezeUsedThisMonth(completed, planned: planned)
         }
+    }
+}
+/// Which Home ring detail sheet is open.
+struct HomeRingKind: Identifiable { let id: String }
+
+
+// MARK: - H3 Home pieces (prototype home-options/h2.js + homex.js)
+
+extension PulseDashboardView {
+    /// Adaptive cards that have no place in the fixed H3 layout and stay as their own card.
+    static func keepsOwnCard(_ slot: Slot) -> Bool {
+        switch slot {
+        case .tip, .teaching, .weeklyCheckIn, .dataInvite, .checkInPrompt: return true
+        case .statusRows(let kinds): return kinds == [.firstWeeks]
+        default: return false
+        }
+    }
+
+    /// "Paya öyrənir" pill (header row 3 of the brief).
+    var learningPill: some View {
+        Button { showKnowsYou = true } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "brain.head.profile").font(.pulse(size: 12))
+                Text(verbatim: Tr.t("Paya is learning")).font(.pulse(size: 13, weight: .semibold))
+            }
+            .foregroundColor(Pulse.aiText)
+            .padding(.horizontal, 12).frame(minHeight: 32)
+            .background(Capsule().fill(Pulse.ai.opacity(0.14)))
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Workouts done in total → Mərhələ (milestones 10 / 25 / 50 / 75 / 100 / 150, Mənim yolum).
+    private var stageNumber: Int {
+        // Same count and same steps as Mənim yolum (gym days, JourneyEngine.sessionSteps).
+        let cal = Calendar.current
+        let total = Set(viewModel.allCompletedSessions.filter { GymWeek.isGym($0) }.map { cal.startOfDay(for: $0.date) }).count
+        return JourneyEngine.sessionSteps.filter { total >= $0 }.count
+    }
+
+    /// Hero row: Hazırlıq ring (→ Niyə), week streak (→ Bu həftə), Mərhələ (→ Mən / Mənim yolum).
+    var heroTopRow: some View {
+        let score = appState.todayState.score
+        // No finished verdict for today yet: a neutral "…", never a number that then jumps (owner Dec 25).
+        let ready = appState.hasFreshToday
+        let tint = ready ? Pulse.scoreTint(.recovery, Double(score)) : Pulse.textTertiary
+        return HStack(spacing: 8) {
+            Button { showReadinessDetail = true } label: {
+                HStack(spacing: 8) {
+                    ZStack {
+                        Circle().stroke(Pulse.ink.opacity(0.08), lineWidth: 5)
+                        Circle().trim(from: 0, to: ready ? Double(score) / 100 : 0)
+                            .stroke(tint, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                        Text(verbatim: ready ? "\(score)" : "…").font(.pulse(size: 13, weight: .heavy, design: .rounded)).monospacedDigit()
+                            .foregroundColor(Pulse.textPrimary)
+                    }
+                    .frame(width: 40, height: 40)
+                    .noopLearningRing([.hrv, .restingHR, .sleepHours], size: 40, toggleOnTap: false)   // Noop D1
+                    // Backlog BF (Dec 24): the ring's number is named, so "46" isn't a mystery.
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: NCopy.t("Readiness", "Hazırlıq"))
+                            .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                        Text(verbatim: ready ? appState.todayState.scoreWord : "…")
+                            .font(.pulse(size: 15, weight: .bold)).foregroundColor(tint).lineLimit(1)
+                    }
+                }
+                .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            Spacer(minLength: 4)
+            Button { showWeekSheet = true } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "flame.fill").foregroundColor(Pulse.energy)
+                    Text(verbatim: "\(weeklyStreak)").monospacedDigit()
+                    if streakFrozen {
+                        Image(systemName: "snowflake").foregroundColor(Pulse.hydration)
+                            .accessibilityLabel(Text(verbatim: NCopy.t("protected this month", "bu ay qorundu")))
+                    }
+                }
+                .font(.pulse(size: 14, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                .padding(.horizontal, 11).frame(minHeight: 32)
+                .background(Capsule().fill(Pulse.ink.opacity(0.08)))
+                .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Tr.f("%lld week streak", weeklyStreak))
+            Button { showMeHub = true } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "flag.checkered").foregroundColor(Pulse.energy)
+                    Text(verbatim: Tr.f("Stage %lld", stageNumber))
+                }
+                .font(.pulse(size: 14, weight: .bold)).foregroundColor(Color(hex: "FF9A6E"))
+                .padding(.horizontal, 11).frame(minHeight: 32)
+                .background(Capsule().fill(Pulse.energy.opacity(0.16)))
+                .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func tile(_ title: String, _ value: String, _ sub: String?, _ tint: Color, _ action: @escaping () -> Void) -> some View {
+        Button { Haptics.light(); action() } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: title).font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                Text(verbatim: value).font(.pulse(size: 22, weight: .heavy, design: .rounded)).monospacedDigit()
+                    .foregroundColor(tint).lineLimit(1).minimumScaleFactor(0.6)
+                if let sub {
+                    Text(verbatim: sub).font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary).lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, minHeight: 92, alignment: .leading)
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 20).fill(Pulse.surfaceFallback))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// "+23 kq" from the month's progress line, "Yeni" when the line has no gain number, "–" without a record.
+    private func recordValue(_ line: String?) -> String {
+        guard let line else { return "–" }
+        if let r = line.range(of: #"\+\s?\d+"#, options: .regularExpression) {
+            return Tr.f("%@ kg", String(line[r]).replacingOccurrences(of: " ", with: ""))
+        }
+        return Tr.t("New")
+    }
+
+    /// Çəki · Rekord · Alovlanma · Stress (brief rows 10, 14, 15, 16).
+    var homeTiles: some View {
+        let w = viewModel.latestWeight
+        var wSub: String? = nil
+        if let d = viewModel.latestWeightDate, !Calendar.current.isDateInToday(d) {
+            wSub = d.formatted(.dateTime.day().month(.abbreviated))
+        }
+        // Two months of sessions were fetched + looped on every redraw; now once per data change.
+        let recKey = "\(adaptiveTick)-\(appState.dataRefreshTrigger)-\(adaptiveProfile.level)"
+        if memo.recordKey != recKey {
+            memo.record = AdaptiveProgress.line(context: modelContext, level: adaptiveProfile.level)
+            memo.recordKey = recKey
+        }
+        let record = memo.record
+        let flare = viewModel.flareForecast?.level ?? viewModel.flareAssessment?.level
+        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            tile(Tr.t("Weight"), w.map { Tr.f("%@ kg", String(format: "%.1f", $0)) } ?? "–", wSub, Pulse.textPrimary) { showWeightEntry = true }
+            tile(Tr.t("Record"), recordValue(record), record.map { ($0.components(separatedBy: ":").first ?? $0) + (adaptiveProfile.level == .advanced ? " · " + Tr.t("est. max") : "") },
+                 Color(hex: "F5B544")) { selectedTab = 4 }
+            tile(Tr.t("Flare"), flare.map { l in viewModel.flareAssessment.map { "\(l.displayName) · \($0.score)" } ?? l.displayName } ?? "–", nil,
+                 flare == .high || flare == .elevated ? Pulse.critical : Pulse.textPrimary) { showFlareRiskDetail = true }
+            tile(Tr.t("Stress"), homeStress.map { "\(Tr.t($0.band.rawValue)) · \($0.score)" } ?? "–", nil, Pulse.textPrimary) { selectedTab = 3 }
+        }
+        .task { if homeStress == nil { homeStress = await AllostasisEngine.compute() } }
+    }
+
+    private func listRow(_ icon: String, _ tint: Color, _ title: String, _ trailing: String? = nil) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon).font(.pulse(size: 15, weight: .semibold)).foregroundColor(tint)
+                .frame(width: 34, height: 34).background(RoundedRectangle(cornerRadius: 10).fill(tint.opacity(0.14)))
+            Text(verbatim: title).font(.pulse(size: 16, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+            Spacer()
+            if let trailing { Text(verbatim: trailing).font(.pulse(size: 14)).foregroundColor(Pulse.textTertiary) }
+            Image(systemName: "chevron.right").font(.pulse(size: 12, weight: .semibold)).foregroundColor(Pulse.textTertiary)
+        }
+        .frame(minHeight: 52).contentShape(Rectangle())
+    }
+
+    /// Virtual məşqçi · Günün sonu · Niyə bunlar · Daha çox (brief rows 17, 19, 8, 20).
+    var homeList: some View {
+        VStack(spacing: 0) {
+            Button { showAskPaya = true } label: { listRow("sparkles", Pulse.ai, Tr.t("Virtual coach")) }.buttonStyle(.plain)
+            Divider().overlay(Pulse.ink.opacity(0.06))
+            Button { showEndOfDay = true } label: {
+                listRow("moon.fill", Pulse.ai, Tr.t("End of day"), eodReady ? NCopy.t("Ready", "Hazırdır") : NCopy.t("Ready at 21:00", "21:00-da hazır olur"))
+            }.buttonStyle(.plain)
+            Divider().overlay(Pulse.ink.opacity(0.06))
+            Button { showKnowsYou = true } label: { listRow("info.circle", Pulse.textSecondary, Tr.t("Why these")) }.buttonStyle(.plain)
+            Divider().overlay(Pulse.ink.opacity(0.06))
+            // S9 (FIXES-23DEC §6): "Daha çox" opens a sheet of rows like the H3 mock (was a menu); same 5 items.
+            Button { showMoreToday = true } label: { listRow("plus", Pulse.textSecondary, Tr.t("More")) }.buttonStyle(.plain)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 4)
+        .background(RoundedRectangle(cornerRadius: 20).fill(Pulse.surfaceFallback))
+        .sheet(isPresented: $showMoreToday) {
+            MoreTodaySheet { pick in
+                showMoreToday = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    switch pick {
+                    case 0: showMorningBrief = true
+                    case 1: showWeeklyReview = true
+                    case 2: showHealthJourney = true
+                    case 3: showTrainingCalendar = true
+                    default: selectedTab = 4
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $showEndOfDay) {
+            let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
+            VStack(spacing: 14) {
+                if !eodReady {
+                    // S9: before 21:00 the sheet says when it is ready, like the mock.
+                    VStack(spacing: 6) {
+                        Image(systemName: "moon.stars.fill").font(.system(size: 36)).foregroundColor(Pulse.ai)
+                        Text(verbatim: NCopy.t("Ready at 21:00", "21:00-da hazır olur")).font(.pulse(size: 17, weight: .bold)).foregroundColor(Pulse.textPrimary)
+                        Text(verbatim: NCopy.t("A summary of your day and one step for tomorrow", "Günün xülasəsi və sabah üçün bir addım"))
+                            .font(.pulse(size: 14)).foregroundColor(Pulse.textSecondary).multilineTextAlignment(.center)
+                    }
+                    .padding(20).frame(maxWidth: .infinity)
+                    .background(RoundedRectangle(cornerRadius: 20).fill(Pulse.surfaceFallback))
+                }
+                AdaptiveWindDownCard(tomorrowTrains: adaptiveProfile.days.contains(Calendar.current.component(.weekday, from: tomorrow)))
+                Spacer()
+            }
+            .padding(20)
+            .background(Pulse.canvasFallback.ignoresSafeArea())
+            .presentationDetents([.medium])
+        }
+    }
+}
+
+/// Which calendar Home's "This week" card opens. true = the new icon calendar (wave 3 · 7A, the previous
+/// calendar is a tap away from its toolbar); false = the previous calendar straight away.
+enum HomeCalendarChoice {
+    static let iconCalendar = true
+}
+
+
+// Backlog S1 (Dec 24 sweep): the steps number says where it comes from.
+extension PulseDashboardView {
+    var stepsSourceLine: String {
+        guard let o = BiometricStore.shared.signalOrigins[.steps] else {
+            return NCopy.t("Source: Apple Health", "Mənbə: Apple Health")
+        }
+        let f = DateFormatter(); f.dateFormat = "HH:mm"
+        return NCopy.f("Source: %@ · updated %@", "Mənbə: %@ · yeniləndi %@", o.source.displayName, f.string(from: o.lastDate))
+    }
+}
+
+
+// S9: end of day is ready from 21:00.
+extension PulseDashboardView {
+    var eodReady: Bool { Calendar.current.component(.hour, from: Date()) >= 21 }
+}
+
+/// S9: "Bu gün üçün daha çox", rows like the H3 mock.
+struct MoreTodaySheet: View {
+    let open: (Int) -> Void
+    var body: some View {
+        let items: [(String, String)] = [("sunrise", Tr.t("Start your day")), ("calendar", Tr.t("Week review")),
+                                         ("bed.double", Tr.t("Sleep and lifestyle")), ("calendar.badge.clock", Tr.t("Training calendar")),
+                                         ("chart.line.uptrend.xyaxis", Tr.t("Trends"))]
+        VStack(alignment: .leading, spacing: 12) {
+            Text(verbatim: NCopy.t("More for today", "Bu gün üçün daha çox")).font(.pulse(size: 20, weight: .bold)).foregroundColor(Pulse.textPrimary)
+            VStack(spacing: 0) {
+                ForEach(Array(items.enumerated()), id: \.offset) { i, it in
+                    if i > 0 { Divider().overlay(Pulse.ink.opacity(0.06)) }
+                    Button { open(i) } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: it.0).foregroundColor(Pulse.textSecondary).frame(width: 24)
+                            Text(verbatim: it.1).font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textPrimary)
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.pulse(size: 12, weight: .semibold)).foregroundColor(Pulse.textTertiary)
+                        }
+                        .frame(minHeight: 52).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16).padding(.vertical, 4)
+            .background(RoundedRectangle(cornerRadius: 20).fill(Pulse.surfaceFallback))
+            Spacer(minLength: 0)
+        }
+        .padding(20)
+        .background(Pulse.canvasFallback.ignoresSafeArea())
+        .presentationDetents([.medium])
     }
 }

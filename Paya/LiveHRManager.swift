@@ -14,8 +14,8 @@ class LiveHRManager {
 
         var displayName: String {
             switch self {
-            case .ble:   return "BLE"
-            case .watch: return "Watch"
+            case .ble:   return Tr.t("BLE")
+            case .watch: return Tr.t("Watch")
             case .none:  return "—"
             }
         }
@@ -34,17 +34,17 @@ class LiveHRManager {
             case .two:   return Pulse.positive
             case .three: return Pulse.warning
             case .four:  return Color(hex: "C2410C")
-            case .five:  return Pulse.critical
+            case .five:  return Pulse.vitals
             }
         }
 
         var displayName: String {
             switch self {
-            case .one:   return "Z1 · Recovery"
-            case .two:   return "Z2 · Endurance"
-            case .three: return "Z3 · Aerobic"
-            case .four:  return "Z4 · Threshold"
-            case .five:  return "Z5 · Max"
+            case .one:   return Tr.t("Z1 · Recovery")
+            case .two:   return Tr.t("Z2 · Endurance")
+            case .three: return Tr.t("Z3 · Aerobic")
+            case .four:  return Tr.t("Z4 · Threshold")
+            case .five:  return Tr.t("Z5 · Max")
             }
         }
 
@@ -74,6 +74,35 @@ class LiveHRManager {
     /// falls back to Apple Watch HR forwarded via WatchConnectivity.
     /// Watch HR is considered stale after 30s (Apple Watch passive sampling
     /// cadence is ~10min; during workouts it's ~5s — Hernando et al. 2018).
+    // MARK: HealthKit fallback (session-scoped)
+    // The watch records HR to HealthKit all workout long and HealthKit syncs it to the phone
+    // within seconds. While a session is active, poll it so the live pill still shows a reading
+    // when the WatchConnectivity relay is stale (phone locked / watch not reachable).
+    private(set) var hkFallbackBPM: Int?
+    private(set) var hkFallbackDate: Date?
+    private var hkPollTask: Task<Void, Never>?
+
+    func startHealthKitFallback() {
+        hkPollTask?.cancel()
+        hkPollTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                if let s = await HealthKitManager.shared.fetchLatestHRSample(),
+                   Date().timeIntervalSince(s.date) < 120 {
+                    self?.hkFallbackBPM = s.bpm
+                    self?.hkFallbackDate = s.date
+                }
+                try? await Task.sleep(for: .seconds(8))
+            }
+        }
+    }
+
+    func stopHealthKitFallback() {
+        hkPollTask?.cancel()
+        hkPollTask = nil
+        hkFallbackBPM = nil
+        hkFallbackDate = nil
+    }
+
     var currentBPM: Int? {
         if let ble = BLEHeartRateManager.shared.currentBPM,
            case .connected = BLEHeartRateManager.shared.connectionState {
@@ -85,6 +114,11 @@ class LiveHRManager {
            let ts = watch.watchHeartRateTimestamp,
            Date().timeIntervalSince(ts) < 30 {
             return watchBPM
+        }
+        if let airpods = PhoneWorkoutHR.shared.freshBPM { return airpods }   // N20: AirPods Pro 3 / Powerbeats Pro 2
+        if hkPollTask != nil, let bpm = hkFallbackBPM, let ts = hkFallbackDate,
+           Date().timeIntervalSince(ts) < 60 {
+            return bpm
         }
         return nil
     }
@@ -98,6 +132,10 @@ class LiveHRManager {
         if let _ = watch.watchHeartRate,
            let ts = watch.watchHeartRateTimestamp,
            Date().timeIntervalSince(ts) < 30 {
+            return .watch
+        }
+        if hkPollTask != nil, hkFallbackBPM != nil, let ts = hkFallbackDate,
+           Date().timeIntervalSince(ts) < 60 {
             return .watch
         }
         return .none

@@ -25,19 +25,21 @@ struct CorrelationBuilderCard: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Build a correlation")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(.primary)
                     Text("Pick any two metrics and see how they relate")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(.secondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(.secondary)
             }
             .payaCard(padding: 14)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(.plain)
     }
 }
@@ -72,15 +74,14 @@ struct CorrelationBuilderView: View {
                     VStack(spacing: 10) {
                         metricPicker("First metric", selection: $metricAId, excluding: metricBId)
                         Image(systemName: "arrow.up.arrow.down")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(.secondary)
                         metricPicker("Second metric", selection: $metricBId, excluding: metricAId)
                     }
                     .payaCard(padding: 14)
 
                     if isLoading {
-                        SwiftUI.ProgressView()
-                            .padding(.top, 40)
+                        TimedSpinner(message: Tr.t("Still gathering your data. This pair needs about 8 days."))
                     } else {
                         resultCard
                     }
@@ -92,8 +93,8 @@ struct CorrelationBuilderView: View {
             .navigationTitle("Build a Correlation")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
         }
@@ -108,7 +109,7 @@ struct CorrelationBuilderView: View {
     private func metricPicker(_ label: String, selection: Binding<String>, excluding: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(.secondary)
             Picker(label, selection: selection) {
                 ForEach(CorrelationEngine.metrics) { metric in
@@ -137,22 +138,22 @@ struct CorrelationBuilderView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(metricA.label) vs \(metricB.label)")
-                        .font(.subheadline.weight(.semibold))
-                    Text(result.strengthLabel + (r != nil ? " correlation" : ""))
-                        .font(.caption)
+                        .font(.pulse(size: 15, weight: .semibold))
+                    Text(result.strengthLabel + (r != nil ? " " + Tr.t("correlation") : ""))
+                        .font(.pulse(.caption))
                         .foregroundColor(.secondary)
                 }
                 Spacer()
                 if let r {
                     Text(String(format: "r = %.2f", r))
-                        .font(.subheadline.weight(.bold))
+                        .font(.pulse(size: 15, weight: .bold))
                         .foregroundColor(abs(r) >= 0.3 ? Color(hex: "0891B2") : .secondary)
                 }
             }
 
             if result.sampleSize < 8 {
                 Text("Only \(result.sampleSize) day\(result.sampleSize == 1 ? "" : "s") with both metrics logged — keep tracking both for a trustworthy read. Fewer than 8 overlapping days makes any coefficient unstable.")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else if result.pairs.count >= 3 {
@@ -169,7 +170,7 @@ struct CorrelationBuilderView: View {
             }
 
             Text("Correlation, not causation — this shows two things moving together across \(result.sampleSize) days, not that one causes the other.")
-                .font(.caption2)
+                .font(.pulse(.caption))
                 .foregroundColor(.secondary)
         }
         .payaCard(padding: 14)

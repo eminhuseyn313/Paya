@@ -22,24 +22,24 @@ struct AllostasisCard: View {
                             .fill(iconColor.opacity(0.15))
                             .frame(width: 36, height: 36)
                         Image(systemName: "gauge.with.dots.needle.50percent")
-                            .font(.pulse(size: 14, weight: .semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(iconColor)
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Stress Load")
-                            .font(.subheadline.weight(.semibold))
+                        Text("Body stress (estimate)")
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                         if let report {
-                            Text("\(report.band.rawValue) · \(report.trajectory.rawValue)")
-                                .font(.caption2)
+                            Text("\(Tr.t(report.band.rawValue)) · \(Tr.t(report.trajectory.rawValue))")
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         } else if isLoading {
                             Text("Analyzing 30 days of data...")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         } else {
                             Text("Need 14+ days of HRV data")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -51,7 +51,7 @@ struct AllostasisCard: View {
                                 .font(.pulse(size: 22, weight: .black, design: .rounded))
                                 .foregroundColor(bandColor(report.band))
                             Image(systemName: report.trajectory.icon)
-                                .font(.pulse(size: 10, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(trajectoryColor(report.trajectory))
                         }
                     } else if isLoading {
@@ -59,7 +59,7 @@ struct AllostasisCard: View {
                     }
 
                     Image(systemName: "chevron.right")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(size: 13, weight: .semibold))
                         .foregroundColor(Pulse.textTertiary)
                 }
 
@@ -80,25 +80,27 @@ struct AllostasisCard: View {
                                 .frame(height: 20)
                                 .background(
                                     RoundedRectangle(cornerRadius: 2)
-                                        .fill(Color.white.opacity(0.05))
+                                        .fill(Pulse.ink.opacity(0.05))
                                 )
 
                                 Image(systemName: driver.icon)
-                                    .font(.pulse(size: 7))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
                     }
 
-                    Text(report.recommendation)
-                        .font(.pulse(size: 10))
+                    Text(Tr.t(report.recommendation))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .payaCard(padding: 14)
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
         .disabled(report == nil && !isLoading)
         .task {
@@ -122,13 +124,13 @@ struct AllostasisCard: View {
         case .low:      return Pulse.positive
         case .moderate: return Pulse.recovery
         case .elevated: return Pulse.warning
-        case .high:     return Pulse.critical
+        case .high:     return Pulse.warning
         }
     }
 
     private func trajectoryColor(_ t: AllostasisEngine.Trajectory) -> Color {
         switch t {
-        case .rising:  return Pulse.critical
+        case .rising:  return Pulse.warning
         case .stable:  return Pulse.textTertiary
         case .falling: return Pulse.positive
         }
@@ -138,7 +140,7 @@ struct AllostasisCard: View {
         switch score {
         case 0..<0.3:  return Pulse.positive
         case 0.3..<0.6: return Pulse.warning
-        default:       return Pulse.critical
+        default:       return Pulse.warning
         }
     }
 }
@@ -161,11 +163,11 @@ struct AllostasisDetailView: View {
                 }
                 .padding(16)
             }
-            .navigationTitle("Stress Load")
+            .navigationTitle("Body stress")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(Tr.t("Close")) { dismiss() }
                 }
             }
         }
@@ -176,7 +178,7 @@ struct AllostasisDetailView: View {
             ZStack {
                 // Score ring
                 Circle()
-                    .stroke(Color.white.opacity(0.06), lineWidth: 8)
+                    .stroke(Pulse.ink.opacity(0.06), lineWidth: 8)
                     .frame(width: 100, height: 100)
                 Circle()
                     .trim(from: 0, to: Double(report.score) / 100)
@@ -193,20 +195,20 @@ struct AllostasisDetailView: View {
                         .foregroundColor(bandColor(report.band))
                     HStack(spacing: 3) {
                         Image(systemName: report.trajectory.icon)
-                            .font(.pulse(size: 9))
-                        Text(report.trajectory.rawValue)
-                            .font(.pulse(size: 10, weight: .bold))
+                            .font(.pulse(.caption))
+                        Text(Tr.t(report.trajectory.rawValue))
+                            .font(.pulse(size: 13, weight: .bold))
                     }
                     .foregroundColor(trajectoryColor(report.trajectory))
                 }
             }
 
-            Text(report.band.rawValue)
-                .font(.headline.weight(.bold))
+            Text(Tr.t(report.band.rawValue))
+                .font(.pulse(size: 20, weight: .bold))
                 .foregroundColor(bandColor(report.band))
 
             Text("Based on \(report.dataPoints) days of wearable data")
-                .font(.caption2)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -216,7 +218,7 @@ struct AllostasisDetailView: View {
     private var driversSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("STRESS DRIVERS")
-                .font(.caption.weight(.bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             ForEach(report.drivers) { driver in
@@ -226,18 +228,18 @@ struct AllostasisDetailView: View {
                             .fill(driverColor(driver.score).opacity(0.12))
                             .frame(width: 32, height: 32)
                         Image(systemName: driver.icon)
-                            .font(.pulse(size: 13))
+                            .font(.pulse(.caption))
                             .foregroundColor(driverColor(driver.score))
                     }
 
                     VStack(alignment: .leading, spacing: 3) {
                         HStack {
-                            Text(driver.label)
-                                .font(.caption.weight(.bold))
+                            Text(Tr.t(driver.label))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textPrimary)
                             Spacer()
                             Text("\(Int(driver.weight * 100))%")
-                                .font(.pulse(size: 9, weight: .bold, design: .monospaced))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textTertiary)
                         }
 
@@ -245,7 +247,7 @@ struct AllostasisDetailView: View {
                         GeometryReader { geo in
                             ZStack(alignment: .leading) {
                                 RoundedRectangle(cornerRadius: 3)
-                                    .fill(Color.white.opacity(0.06))
+                                    .fill(Pulse.ink.opacity(0.06))
                                 RoundedRectangle(cornerRadius: 3)
                                     .fill(driverColor(driver.score))
                                     .frame(width: max(4, driver.score * geo.size.width))
@@ -253,8 +255,8 @@ struct AllostasisDetailView: View {
                         }
                         .frame(height: 6)
 
-                        Text(driver.detail)
-                            .font(.pulse(size: 10))
+                        Text(Tr.t(driver.detail))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -270,15 +272,15 @@ struct AllostasisDetailView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: "lightbulb.fill")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.nutrition)
                 Text("RECOMMENDATION")
-                    .font(.caption.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
             }
 
-            Text(report.recommendation)
-                .font(.subheadline)
+            Text(Tr.t(report.recommendation))
+                .font(.pulse(.bodySm))
                 .foregroundColor(Pulse.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -288,14 +290,14 @@ struct AllostasisDetailView: View {
     private var methodologySection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("HOW THIS WORKS")
-                .font(.caption.weight(.bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             VStack(alignment: .leading, spacing: 6) {
                 methodRow("heart.fill", "Combines HRV trend, resting HR, sleep, temperature, and training load into one composite score")
-                methodRow("chart.line.uptrend.xyaxis", "Uses 30-day baseline with 14-day trend analysis (Johns Hopkins 2025, Davy et al. 2024)")
-                methodRow("person.fill", "All thresholds are relative to YOUR baseline, not population averages")
-                methodRow("exclamationmark.triangle.fill", "This is not a medical diagnosis — it tracks stress accumulation from wearable signals")
+                methodRow("chart.line.uptrend.xyaxis", "Compares you with your own 30-day normal and a 14-day trend (Johns Hopkins 2025, Davy et al. 2024)")
+                methodRow("person.fill", "Everything is compared with your own normal, not population averages")
+                methodRow("exclamationmark.triangle.fill", "Estimate, not medical. It follows stress build-up from your watch signals.")
             }
         }
         .padding(14)
@@ -306,12 +308,12 @@ struct AllostasisDetailView: View {
     private func methodRow(_ icon: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: icon)
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .frame(width: 14)
                 .padding(.top, 2)
-            Text(text)
-                .font(.pulse(size: 10))
+            Text(Tr.t(text))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -322,13 +324,13 @@ struct AllostasisDetailView: View {
         case .low:      return Pulse.positive
         case .moderate: return Pulse.recovery
         case .elevated: return Pulse.warning
-        case .high:     return Pulse.critical
+        case .high:     return Pulse.warning
         }
     }
 
     private func trajectoryColor(_ t: AllostasisEngine.Trajectory) -> Color {
         switch t {
-        case .rising:  return Pulse.critical
+        case .rising:  return Pulse.warning
         case .stable:  return Pulse.textTertiary
         case .falling: return Pulse.positive
         }
@@ -338,7 +340,7 @@ struct AllostasisDetailView: View {
         switch score {
         case 0..<0.3:  return Pulse.positive
         case 0.3..<0.6: return Pulse.warning
-        default:       return Pulse.critical
+        default:       return Pulse.warning
         }
     }
 }

@@ -7,7 +7,7 @@ struct WorkoutIntensityScoreCard: View {
 
     private var recentScores: [IntensityPoint] {
         let sorted = sessions
-            .filter(\.isCompleted)
+            .filter { GymWeek.isGym($0) }   // gym workouts only: walks crowded out the real sessions
             .sorted { $0.date > $1.date }
             .prefix(10)
 
@@ -22,7 +22,7 @@ struct WorkoutIntensityScoreCard: View {
         var score: Double = 0
 
         let totalVolume = session.exercises.reduce(0.0) { total, ex in
-            total + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+            total + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
         }
         let totalSets = session.exercises.reduce(0) { $0 + $1.sets.filter(\.isCompleted).count }
 
@@ -50,24 +50,22 @@ struct WorkoutIntensityScoreCard: View {
     private func relativeDay(_ date: Date) -> String {
         let days = Calendar.current.dateComponents([.day], from: date, to: Date()).day ?? 0
         switch days {
-        case 0: return "Today"
-        case 1: return "Yest."
+        case 0: return Tr.t("Today")
+        case 1: return Tr.t("Yest.")
         default: return date.formatted(.dateTime.weekday(.abbreviated))
         }
     }
 
     private func scoreColor(_ score: Double) -> Color {
-        if score >= 75 { return Pulse.critical }
-        if score >= 50 { return Pulse.nutrition }
-        if score >= 25 { return Pulse.positive }
+        if score >= 75 { return Pulse.warning }
+        if score >= 55 { return Pulse.positive }
         return Pulse.hydration
     }
 
     private func scoreLabel(_ score: Double) -> String {
-        if score >= 75 { return "Overreaching" }
-        if score >= 50 { return "Optimal" }
-        if score >= 25 { return "Light" }
-        return "Recovery"
+        if score >= 75 { return Tr.t("Big effort") }
+        if score >= 55 { return Tr.t("Steady") }
+        return Tr.t("Light")
     }
 
     var body: some View {
@@ -80,7 +78,7 @@ struct WorkoutIntensityScoreCard: View {
                 Spacer()
                 if let latest = recentScores.last {
                     Text(scoreLabel(latest.score))
-                        .font(.pulse(size: 10, weight: .bold))
+                        .font(.pulse(.micro))
                         .foregroundColor(scoreColor(latest.score))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
@@ -91,7 +89,7 @@ struct WorkoutIntensityScoreCard: View {
 
             if recentScores.isEmpty {
                 Text("Complete sessions to see intensity trends")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.vertical, 12)
@@ -100,7 +98,7 @@ struct WorkoutIntensityScoreCard: View {
                     ForEach(recentScores) { point in
                         VStack(spacing: 4) {
                             Text(String(format: "%.0f", point.score))
-                                .font(.pulse(size: 8, weight: .bold))
+                                .font(.pulse(.micro))
                                 .foregroundColor(scoreColor(point.score))
 
                             RoundedRectangle(cornerRadius: 4)
@@ -114,7 +112,7 @@ struct WorkoutIntensityScoreCard: View {
                                 .frame(height: max(8, CGFloat(point.score) * 0.8))
 
                             Text(point.label)
-                                .font(.pulse(size: 7))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                                 .lineLimit(1)
                         }
@@ -124,12 +122,11 @@ struct WorkoutIntensityScoreCard: View {
                 .frame(height: 100)
 
                 HStack(spacing: 16) {
-                    IntensityLegend(color: Pulse.hydration, label: "0–24 Recovery")
-                    IntensityLegend(color: Pulse.positive, label: "25–49 Light")
-                    IntensityLegend(color: Pulse.nutrition, label: "50–74 Optimal")
-                    IntensityLegend(color: Pulse.critical, label: "75+ Hard")
+                    IntensityLegend(color: Pulse.hydration, label: Tr.t("0–54 Light"))
+                    IntensityLegend(color: Pulse.positive, label: Tr.t("55–74 Steady"))
+                    IntensityLegend(color: Pulse.warning, label: Tr.t("75+ Big effort"))
                 }
-                .font(.pulse(size: 8))
+                .font(.pulse(.caption))
             }
         }
         .payaCard(padding: 14)

@@ -102,24 +102,32 @@ enum AdaptiveCalorieEngine {
         deltaKcal: Double, goal: TrainingGoal, actual: Double, expected: Double
     ) -> (String, String) {
         let sign = deltaKcal > 0 ? "+" : ""
-        let headline = "\(sign)\(Int(deltaKcal)) kcal"
+        let headline = "\(sign)\(Int(deltaKcal)) \(Tr.t("kcal"))"
         let actualStr = String(format: "%.2f", abs(actual))
         let detail: String
         switch goal {
         case .fatLoss:
             detail = actual < expected
-                ? "You're losing faster than planned (\(actualStr)kg/wk) — a bit more room to protect muscle and energy."
-                : "Weight loss has slowed (\(actualStr)kg/wk) — trimming a little to get back on pace."
+                ? Tr.f("You're losing faster than planned (%@kg/wk) — a bit more room to protect muscle and energy.", actualStr)
+                : Tr.f("Weight loss has slowed (%@kg/wk) — trimming a little to get back on pace.", actualStr)
         case .hypertrophy, .strength:
             detail = actual < expected
-                ? "You're gaining slower than planned (\(actualStr)kg/wk) — adding calories to support growth."
-                : "Gaining faster than planned (\(actualStr)kg/wk) — easing back so it stays lean."
+                ? Tr.f("You're gaining slower than planned (%@kg/wk) — adding calories to support growth.", actualStr)
+                : Tr.f("Gaining faster than planned (%@kg/wk) — easing back so it stays lean.", actualStr)
         case .stayFit, .endurance:
             detail = actual < 0
-                ? "Trending down (\(actualStr)kg/wk) — adding calories to hold steady."
-                : "Trending up (\(actualStr)kg/wk) — trimming to hold steady."
+                ? Tr.f("Trending down (%@kg/wk) — adding calories to hold steady.", actualStr)
+                : Tr.f("Trending up (%@kg/wk) — trimming to hold steady.", actualStr)
         }
         return (headline, detail)
+    }
+
+    /// Lowest daily target the app will ever set automatically: 1,500 kcal for men,
+    /// 1,200 kcal for women — the conventional lower bounds below which intake should
+    /// only be reduced under medical supervision (NIH / Harvard Health guidance on
+    /// very-low-calorie diets). Guards against runaway automatic cuts.
+    static func safeCalorieFloor(sexRaw: String) -> Double {
+        sexRaw.lowercased() == "female" ? 1200 : 1500
     }
 
     /// Applies the adjustment to both the persisted profile and the live
@@ -141,8 +149,9 @@ enum AdaptiveCalorieEngine {
 
         guard let adjustment = computeAdjustment(goal: profile.goal, logs: logs, bodyWeightKg: profile.currentWeightKg) else { return }
 
-        profile.trainingDayCalories = max(1200, profile.trainingDayCalories + adjustment.deltaKcal)
-        profile.restDayCalories = max(1200, profile.restDayCalories + adjustment.deltaKcal)
+        let floor = safeCalorieFloor(sexRaw: profile.sexRaw)
+        profile.trainingDayCalories = max(floor, profile.trainingDayCalories + adjustment.deltaKcal)
+        profile.restDayCalories = max(floor, profile.restDayCalories + adjustment.deltaKcal)
         profile.lastCalorieAdjustmentDate = now
         profile.lastCalorieAdjustmentKcal = adjustment.deltaKcal
         profile.lastCalorieAdjustmentReason = adjustment.reasonDetail

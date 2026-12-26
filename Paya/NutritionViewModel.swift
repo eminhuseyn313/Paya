@@ -155,6 +155,10 @@ class NutritionViewModel {
         var seen: Set<String> = []
         var unique: [MealLog] = []
         for meal in recent {
+            // Skip junk rows (no name, or nothing logged: 0 kcal and 0 protein).
+            let hasName = !meal.food.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                || !meal.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            if !hasName || (meal.calories <= 0 && meal.protein <= 0) { continue }
             let key = "\(meal.name)|\(meal.food)"
             if !seen.contains(key) {
                 seen.insert(key)
@@ -236,7 +240,8 @@ class NutritionViewModel {
             food: meal.food,
             protein: meal.protein,
             calories: meal.calories,
-            context: context
+            context: context,
+            copyingMacrosFrom: meal
         )
     }
 
@@ -248,7 +253,8 @@ class NutritionViewModel {
         protein: Double,
         calories: Double,
         context: ModelContext,
-        estimate: GeminiFoodService.Estimate? = nil
+        estimate: GeminiFoodService.Estimate? = nil,
+        copyingMacrosFrom source: MealLog? = nil
     ) {
         guard let log = todaysLog else { return }
         let meal = MealLog(
@@ -256,20 +262,27 @@ class NutritionViewModel {
             food: food,
             protein: protein,
             calories: calories,
-            fatG: estimate?.fatG ?? 0,
-            carbsG: estimate?.carbsG ?? 0,
-            fiberG: estimate?.fiberG ?? 0,
-            sugarG: estimate?.sugarG ?? 0,
-            sodiumMg: estimate?.sodiumMg ?? 0,
-            ironMg: estimate?.ironMg ?? 0,
-            calciumMg: estimate?.calciumMg ?? 0,
-            magnesiumMg: estimate?.magnesiumMg ?? 0,
-            zincMg: estimate?.zincMg ?? 0,
-            vitaminDMcg: estimate?.vitaminDMcg ?? 0,
-            potassiumMg: estimate?.potassiumMg ?? 0,
-            vitaminCMg: estimate?.vitaminCMg ?? 0
+            fatG: estimate?.fatG ?? source?.fatG ?? 0,
+            carbsG: estimate?.carbsG ?? source?.carbsG ?? 0,
+            fiberG: estimate?.fiberG ?? source?.fiberG ?? 0,
+            sugarG: estimate?.sugarG ?? source?.sugarG ?? 0,
+            sodiumMg: estimate?.sodiumMg ?? source?.sodiumMg ?? 0,
+            ironMg: estimate?.ironMg ?? source?.ironMg ?? 0,
+            calciumMg: estimate?.calciumMg ?? source?.calciumMg ?? 0,
+            magnesiumMg: estimate?.magnesiumMg ?? source?.magnesiumMg ?? 0,
+            zincMg: estimate?.zincMg ?? source?.zincMg ?? 0,
+            vitaminDMcg: estimate?.vitaminDMcg ?? source?.vitaminDMcg ?? 0,
+            potassiumMg: estimate?.potassiumMg ?? source?.potassiumMg ?? 0,
+            vitaminCMg: estimate?.vitaminCMg ?? source?.vitaminCMg ?? 0
         )
+        // A supplement typed as food: keep the nutrients but file it under Supplements
+        // and tick the checklist, so it is never counted as a meal or twice.
+        if let supplementName = SupplementFoodLink.match(food: food, context: context) {
+            meal.name = "Supplement"
+            SupplementFoodLink.tick(supplementName, context: context)
+        }
         context.insert(meal)
+        DoseAnchors.mealLogged(context: context)   // backlog T5 A: meal doses remind now
         meal.nutritionLog = log
         log.meals.append(meal)
         log.recalculateTotals()
@@ -277,7 +290,7 @@ class NutritionViewModel {
         load(context: context)
         mealVersion += 1
         appStateRef?.dataRefreshTrigger = UUID()
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        Haptics.medium()
     }
 
     // MARK: - Add manual meal
@@ -312,9 +325,16 @@ class NutritionViewModel {
             calories: meal.calories
         )
         context.insert(template)
+        // One saved-meal system: the same meal also appears in the Today "Quick meals" grid.
+        let h = Calendar.current.component(.hour, from: meal.loggedAt)
+        let slot = h < 11 ? "Breakfast" : (h < 16 ? "Lunch" : (h < 21 ? "Dinner" : "Snack"))
+        let quick = SavedMealTemplate(name: meal.name, food: meal.food, protein: meal.protein, calories: meal.calories,
+                                      fatG: meal.fatG, carbsG: meal.carbsG, fiberG: meal.fiberG, mealSlot: slot)
+        quick.setMicros(meal.microsValue)   // backlog S2: a saved meal keeps its minerals and vitamins
+        context.insert(quick)
         try? context.save()
         load(context: context)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
     }
 
     func deleteCustomTemplate(_ template: CustomMealTemplate, context: ModelContext) {

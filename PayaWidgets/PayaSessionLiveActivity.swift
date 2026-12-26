@@ -19,10 +19,10 @@ struct PayaSessionLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(context.attributes.sessionLabel)
-                            .font(.caption2.weight(.bold))
+                            .font(.system(size: 13, weight: .bold))
                             .foregroundColor(Color(hex: context.attributes.colorHex))
                         Text(context.state.exerciseName)
-                            .font(.caption.weight(.semibold))
+                            .font(.system(size: 13, weight: .semibold))
                             .lineLimit(1)
                     }
                 }
@@ -30,23 +30,23 @@ struct PayaSessionLiveActivity: Widget {
                     if let restEndDate = context.state.restEndDate {
                         VStack(alignment: .trailing, spacing: 2) {
                             Text("REST")
-                                .font(.system(size: 9, weight: .bold))
-                                .foregroundColor(.secondary)
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundColor(Color.white.opacity(0.78))
                             Text(timerInterval: Date.now...restEndDate, countsDown: true)
-                                .font(.caption.monospacedDigit())
-                                .frame(width: 40)
+                                .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                                .frame(width: 44)
                         }
                     } else {
                         VStack(alignment: .trailing, spacing: 2) {
                             Text(context.state.setLabel)
-                                .font(.caption2.weight(.semibold))
+                                .font(.system(size: 13, weight: .semibold))
                             // Show current weight × reps so the user sees
                             // what they entered without opening the app
                             if let w = context.state.weightKg,
                                context.state.measurementRaw != "bodyweightReps",
                                context.state.measurementRaw != "timed" {
-                                Text(setValueLabel(weight: w, reps: context.state.reps))
-                                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                                Text(setValueLabel(weight: w, reps: context.state.reps, useLbs: context.state.useLbs ?? false, side: context.state.sideText))
+                                    .font(.system(size: 13, weight: .bold, design: .rounded))
                                     .foregroundColor(Color(hex: context.attributes.colorHex))
                             }
                         }
@@ -54,8 +54,8 @@ struct PayaSessionLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     Text(context.state.exerciseProgress)
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(Color.white.opacity(0.78))
                 }
             } compactLeading: {
                 Image(systemName: "dumbbell.fill")
@@ -63,11 +63,11 @@ struct PayaSessionLiveActivity: Widget {
             } compactTrailing: {
                 if let restEndDate = context.state.restEndDate {
                     Text(timerInterval: Date.now...restEndDate, countsDown: true)
-                        .font(.caption2.monospacedDigit())
-                        .frame(width: 34)
+                        .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                        .frame(width: 42)
                 } else {
                     Text(context.state.setLabel)
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                 }
             } minimal: {
                 Image(systemName: "dumbbell.fill")
@@ -82,6 +82,7 @@ private struct LockScreenSessionView: View {
     let state: PayaSessionActivityAttributes.ContentState
 
     var body: some View {
+        VStack(spacing: 10) {
         HStack(spacing: 14) {
             ZStack {
                 Circle()
@@ -93,14 +94,14 @@ private struct LockScreenSessionView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(attributes.sessionLabel)
-                    .font(.caption2.weight(.bold))
+                    .font(.system(size: 13, weight: .bold))
                     .foregroundColor(Color(hex: attributes.colorHex))
                 Text(state.exerciseName)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                 Text(state.exerciseProgress)
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(Color.white.opacity(0.78))
             }
 
             Spacer()
@@ -108,8 +109,8 @@ private struct LockScreenSessionView: View {
             if let restEndDate = state.restEndDate {
                 VStack(spacing: 2) {
                     Text("REST")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundColor(.secondary)
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundColor(Color.white.opacity(0.78))
                     Text(timerInterval: Date.now...restEndDate, countsDown: true)
                         .font(.title3.monospacedDigit().weight(.bold))
                         .frame(width: 56)
@@ -123,7 +124,7 @@ private struct LockScreenSessionView: View {
                     if let w = state.weightKg,
                        state.measurementRaw != "bodyweightReps",
                        state.measurementRaw != "timed" {
-                        Text(setValueLabel(weight: w, reps: state.reps))
+                        Text(setValueLabel(weight: w, reps: state.reps, useLbs: state.useLbs ?? false, side: state.sideText))
                             .font(.system(size: 13, weight: .bold, design: .rounded))
                             .foregroundColor(Color(hex: attributes.colorHex))
                     } else if let reps = state.reps {
@@ -134,19 +135,34 @@ private struct LockScreenSessionView: View {
                 }
             }
         }
+        // One-tap logging from the Lock Screen — only when not resting.
+        if state.restEndDate == nil {
+            Button(intent: LogNextSetIntent()) {
+                Label("Log set", systemImage: "checkmark.circle.fill")
+                    .font(.subheadline.weight(.bold))
+                    .frame(maxWidth: .infinity, minHeight: 36)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Color(hex: attributes.colorHex))
+        }
+        }
         .padding(16)
     }
 }
 
 /// Formats weight × reps for compact display in Live Activity / Lock Screen.
-private func setValueLabel(weight: Double, reps: Int?) -> String {
-    let weightStr = weight.truncatingRemainder(dividingBy: 1) == 0
-        ? "\(Int(weight))"
-        : String(format: "%.1f", weight)
+private func setValueLabel(weight kg: Double, reps: Int?, useLbs: Bool, side: String?) -> String {
+    // Stored in kilograms; pound users see pounds, tidied to 2 decimals ("135", never "135.0").
+    let shown = useLbs ? kg * 2.2046226218 : kg
+    let t = (shown * 100).rounded() / 100
+    let weightStr = t == t.rounded() ? String(format: "%.0f", t)
+        : (abs(t * 10 - (t * 10).rounded()) < 0.001 ? String(format: "%.1f", t) : String(format: "%.2f", t))
+    let unit = useLbs ? "lb" : "kg"
+    let prefix = side.map { "\($0) · " } ?? ""
     if let reps, reps > 0 {
-        return "\(weightStr) kg × \(reps)"
+        return "\(prefix)\(weightStr) \(unit) × \(reps)"
     }
-    return "\(weightStr) kg"
+    return "\(prefix)\(weightStr) \(unit)"
 }
 
 private extension Color {

@@ -7,7 +7,7 @@ struct PostWorkoutNutritionCard: View {
 
     private var intensity: SessionIntensity {
         let vol = session.exercises.reduce(0.0) { t, ex in
-            t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+            t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
         }
         let duration = session.durationMinutes
         let trimp = session.sessionTrimpScore ?? 0
@@ -58,15 +58,15 @@ struct PostWorkoutNutritionCard: View {
                 }
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Post-Workout Nutrition")
-                        .font(.subheadline.weight(.semibold))
-                    Text("Eat within \(windowMinutes) min for optimal recovery")
-                        .font(.caption2)
+                        .font(.pulse(size: 15, weight: .semibold))
+                    Text(Tr.f("Eat within %lld min to help recovery", windowMinutes))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
                 Text(intensity.label)
-                    .font(.pulse(size: 9, weight: .bold))
-                    .foregroundColor(.white)
+                    .font(.pulse(size: 13, weight: .bold))
+                    .foregroundColor(Pulse.onFill)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
                     .background(intensity.color)
@@ -76,12 +76,12 @@ struct PostWorkoutNutritionCard: View {
             HStack(spacing: 12) {
                 macroBlock(value: "\(proteinTarget)g", label: "Protein", color: Pulse.hydration, icon: "p.circle.fill")
                 macroBlock(value: "\(carbTarget)g", label: "Carbs", color: Pulse.nutrition, icon: "c.circle.fill")
-                macroBlock(value: "Low", label: "Fat", color: Pulse.critical, icon: "f.circle.fill")
+                macroBlock(value: "Low", label: "Fat", color: Pulse.vitals, icon: "f.circle.fill")
             }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("Suggested meals")
-                    .font(.pulse(size: 10, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
 
                 ForEach(mealSuggestions, id: \.self) { meal in
@@ -90,7 +90,7 @@ struct PostWorkoutNutritionCard: View {
                             .fill(Pulse.positive)
                             .frame(width: 4, height: 4)
                         Text(meal)
-                            .font(.pulse(size: 11))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                     }
                 }
@@ -98,7 +98,7 @@ struct PostWorkoutNutritionCard: View {
             .padding(.top, 2)
 
             Text("Prioritize fast-digesting protein + carbs. Delay fat to avoid slowing absorption.")
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .payaCard(padding: 14)
@@ -112,7 +112,7 @@ struct PostWorkoutNutritionCard: View {
             Text(value)
                 .font(.pulse(size: 14, weight: .bold, design: .rounded))
             Text(label)
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -125,21 +125,21 @@ struct PostWorkoutNutritionCard: View {
         switch intensity {
         case .high:
             return [
-                "Whey shake + banana + honey",
-                "Rice + chicken breast + fruit juice",
-                "Greek yogurt + granola + berries"
+                Tr.t("Whey shake + banana + honey"),
+                Tr.t("Rice + chicken breast + fruit juice"),
+                Tr.t("Greek yogurt + granola + berries")
             ]
         case .moderate:
             return [
-                "Protein shake + rice cake",
-                "Eggs + toast + fruit",
-                "Cottage cheese + crackers"
+                Tr.t("Protein shake + rice cake"),
+                Tr.t("Eggs + toast + fruit"),
+                Tr.t("Cottage cheese + crackers")
             ]
         case .light:
             return [
-                "Protein bar + apple",
-                "Smoothie with protein powder",
-                "Boiled eggs + fruit"
+                Tr.t("Protein bar + apple"),
+                Tr.t("Smoothie with protein powder"),
+                Tr.t("Boiled eggs + fruit")
             ]
         }
     }
@@ -150,9 +150,9 @@ private enum SessionIntensity {
 
     var label: String {
         switch self {
-        case .light: return "Light"
-        case .moderate: return "Moderate"
-        case .high: return "Intense"
+        case .light: return Tr.t("Light")
+        case .moderate: return Tr.t("Moderate")
+        case .high: return Tr.t("Intense")
         }
     }
 
@@ -160,7 +160,7 @@ private enum SessionIntensity {
         switch self {
         case .light: return Pulse.positive
         case .moderate: return Pulse.nutrition
-        case .high: return Pulse.critical
+        case .high: return Pulse.warning
         }
     }
 }

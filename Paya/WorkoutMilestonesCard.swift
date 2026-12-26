@@ -33,10 +33,10 @@ struct WorkoutMilestonesCard: View {
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(ms.title)
-                                    .font(.pulse(size: 12, weight: .semibold))
-                                    .foregroundColor(ms.isAchieved ? .primary : .secondary)
+                                    .font(.pulse(.caption))
+                                    .foregroundColor(ms.isAchieved ? Pulse.textPrimary : Pulse.textSecondary)
                                 Text(ms.subtitle)
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
 
@@ -48,7 +48,7 @@ struct WorkoutMilestonesCard: View {
                                     .font(.pulse(size: 16))
                             } else {
                                 Text(ms.progressLabel)
-                                    .font(.pulse(size: 10, weight: .bold, design: .rounded))
+                                    .font(.pulse(.micro))
                                     .foregroundColor(Pulse.nutrition)
                             }
                         }
@@ -68,7 +68,7 @@ struct WorkoutMilestonesCard: View {
                             }
                             .frame(height: 6)
                             Text(String(format: "%.0f%%", next.progress * 100))
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(.micro))
                                 .foregroundColor(Pulse.nutrition)
                                 .frame(width: 30)
                         }
@@ -86,7 +86,7 @@ struct WorkoutMilestonesCard: View {
 
         let totalVolume = completed.reduce(0.0) { total, session in
             total + session.exercises.reduce(0.0) { t, ex in
-                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
         }
 
@@ -132,7 +132,7 @@ struct WorkoutMilestonesCard: View {
 
             all.append(Milestone(
                 emoji: def.emoji,
-                title: def.title,
+                title: Tr.t(def.title),
                 subtitle: def.type.subtitle(target: def.target),
                 isAchieved: achieved,
                 progress: prog,
@@ -152,9 +152,9 @@ private enum MilestoneType {
 
     func subtitle(target: Int) -> String {
         switch self {
-        case .sessions: return "Complete \(target) training sessions"
-        case .weekStreak: return "Train consistently for \(target) weeks"
-        case .volume: return "Lift \(target >= 1000 ? "\(target/1000)t" : "\(target)kg") total volume"
+        case .sessions: return Tr.f("Complete %lld training sessions", target)
+        case .weekStreak: return Tr.f("Train consistently for %lld weeks", target)
+        case .volume: return Tr.f("Lift %@ total volume", target >= 1000 ? "\(target/1000)t" : "\(target)kg")
         }
     }
 }

@@ -31,14 +31,14 @@ struct BiologicalAgeCard: View {
             HStack {
                 Image(systemName: "heart.text.clipboard.fill")
                     .foregroundColor(Pulse.ai)
-                    .font(.pulse(size: 12))
+                    .font(.pulse(.caption))
                 Text("Biological age estimate")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if bioAge != nil {
                     Text("Quarterly")
-                        .font(.pulse(size: 9, weight: .bold))
-                        .foregroundColor(Pulse.ai)
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.aiText)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)
                         .background(Pulse.ai.opacity(0.1))
@@ -50,7 +50,7 @@ struct BiologicalAgeCard: View {
                 HStack(spacing: 6) {
                     ProgressView().scaleEffect(0.7)
                     Text("Analyzing biomarkers…")
-                        .font(.caption).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
                 }
                 .frame(maxWidth: .infinity).padding(.vertical, 8)
             } else if let est = bioAge {
@@ -62,24 +62,24 @@ struct BiologicalAgeCard: View {
                             .font(.pulse(size: 36, weight: .bold, design: .rounded))
                             .foregroundColor(est.deltaColor)
                         Text("Bio age")
-                            .font(.pulse(size: 10, weight: .semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
                     // vs chronological
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Chronological: \(est.chronologicalAge)")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                         HStack(spacing: 4) {
                             Image(systemName: est.delta < 0 ? "arrow.down" : est.delta > 0 ? "arrow.up" : "equal")
-                                .font(.pulse(size: 10, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                             Text(est.deltaText)
-                                .font(.caption.weight(.bold))
+                                .font(.pulse(size: 13, weight: .bold))
                         }
                         .foregroundColor(est.deltaColor)
 
                         Text(est.summaryText)
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -89,29 +89,29 @@ struct BiologicalAgeCard: View {
 
                 if est.dataDays < 30 {
                     Text("Early estimate · \(est.dataDays) days of data — firms up at 30+ days")
-                        .font(.pulse(size: 10, weight: .medium))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
 
                 // Component breakdown
                 VStack(spacing: 6) {
                     Text("COMPONENTS")
-                        .font(.pulse(size: 9, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
 
                     ForEach(est.components) { comp in
                         HStack {
                             Image(systemName: comp.icon)
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Color(hex: comp.colorHex))
                                 .frame(width: 20)
                             Text(comp.label)
-                                .font(.pulse(size: 11))
+                                .font(.pulse(.caption))
                             Spacer()
                             Text(comp.valueText)
-                                .font(.pulse(size: 11, weight: .medium))
+                                .font(.pulse(.caption))
                             Text(comp.impactText)
-                                .font(.pulse(size: 10, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(comp.impactColor)
                                 .frame(width: 40, alignment: .trailing)
                         }
@@ -121,19 +121,19 @@ struct BiologicalAgeCard: View {
                 // Disclaimer
                 HStack(spacing: 4) {
                     Image(systemName: "info.circle")
-                        .font(.pulse(size: 8))
-                    Text("Estimate from consumer wearable data, not clinical biomarkers. Not a diagnosis. Levine (2013) phenotypic age model adapted.")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
+                    Text("Estimate from consumer wearable data, not clinical biomarkers. Estimate, not medical. Levine (2013) phenotypic age model adapted.")
+                        .font(.pulse(.caption))
                 }
                 .foregroundColor(Pulse.textTertiary)
             } else {
                 VStack(spacing: 6) {
                     Image(systemName: "heart.text.clipboard")
-                        .font(.title3).foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(size: 20)).foregroundColor(Pulse.textTertiary)
                     Text("Not enough data")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(size: 13, weight: .semibold))
                     Text("Needs ~14 days of Apple Watch HRV and resting HR (30+ for a firm estimate). Wear your watch to build this.")
-                        .font(.pulse(size: 10))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .multilineTextAlignment(.center)
                 }
@@ -195,7 +195,7 @@ struct BiologicalAgeCard: View {
         ageAdjustments.append(rhrAgeImpact)
         components.append(BioAgeComponent(
             id: "rhr", label: "Resting HR", icon: "heart.fill",
-            colorHex: "DC2626", valueText: "\(Int(avgRHR)) bpm",
+            colorHex: "DC2626", valueText: Tr.f("%lld bpm", Int(avgRHR)),
             impact: rhrAgeImpact, weight: 0.25
         ))
 
@@ -212,7 +212,7 @@ struct BiologicalAgeCard: View {
             ageAdjustments.append(sleepImpact)
             components.append(BioAgeComponent(
                 id: "sleep", label: "Sleep", icon: "moon.fill",
-                colorHex: "2563EB", valueText: String(format: "%.1fh", sleep),
+                colorHex: "2563EB", valueText: DurationText.hm(sleep),
                 impact: sleepImpact, weight: 0.2
             ))
         }
@@ -259,15 +259,15 @@ struct BiologicalAgeCard: View {
 
         let summaryText: String
         if delta <= -3 {
-            summaryText = "Your biomarkers suggest physiological fitness well ahead of your age. Keep it up."
+            summaryText = Tr.t("Your biomarkers suggest physiological fitness well ahead of your age. Keep it up.")
         } else if delta < 0 {
-            summaryText = "Slightly younger than your calendar age — your recovery and cardio metrics look healthy."
+            summaryText = Tr.t("Slightly younger than your calendar age — your recovery and cardio metrics look healthy.")
         } else if delta == 0 {
-            summaryText = "Right on track — your biological markers match your chronological age."
+            summaryText = Tr.t("Right on track — your biological markers match your chronological age.")
         } else if delta <= 3 {
-            summaryText = "Slightly above your calendar age. Focus on sleep quality and consistent training."
+            summaryText = Tr.t("Slightly above your calendar age. Focus on sleep quality and consistent training.")
         } else {
-            summaryText = "Your markers suggest room for improvement. Prioritize sleep, recovery, and aerobic fitness."
+            summaryText = Tr.t("Your markers suggest room for improvement. Prioritize sleep, recovery, and aerobic fitness.")
         }
 
         bioAge = BiologicalAgeEstimate(
@@ -294,14 +294,14 @@ private struct BiologicalAgeEstimate {
     let dataDays: Int
 
     var deltaText: String {
-        if delta < 0 { return "\(abs(delta)) years younger" }
-        if delta > 0 { return "\(delta) years older" }
-        return "Same as calendar age"
+        if delta < 0 { return Tr.f("%lld years younger", abs(delta)) }
+        if delta > 0 { return Tr.f("%lld years older", delta) }
+        return Tr.t("Same as calendar age")
     }
 
     var deltaColor: Color {
         if delta < 0 { return Pulse.positive }
-        if delta > 0 { return Pulse.critical }
+        if delta > 0 { return Pulse.warning }
         return Pulse.nutrition
     }
 }
@@ -323,7 +323,7 @@ private struct BioAgeComponent: Identifiable {
 
     var impactColor: Color {
         if impact < -0.5 { return Pulse.positive }
-        if impact > 0.5 { return Pulse.critical }
+        if impact > 0.5 { return Pulse.warning }
         return .secondary
     }
 }

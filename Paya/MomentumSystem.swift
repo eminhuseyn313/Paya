@@ -154,6 +154,7 @@ enum MomentumEngine {
     static func computeStreaks(context: ModelContext) -> [MomentumStreak] {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: .now)
+        let protectedDays = flareProtectedDays(context: context, calendar: calendar)
 
         return HabitRegistry.all.map { habit in
             var streak = 0
@@ -174,6 +175,9 @@ enum MomentumEngine {
                         streak += 1
                     }
                     // Always count for longest
+                } else if protectedDays.contains(checkDay) {
+                    // Flare day: the streak pauses instead of breaking. Missing a
+                    // habit on a day you were flaring is not a failure.
                 } else {
                     if counting {
                         longest = max(longest, streak)
@@ -196,6 +200,18 @@ enum MomentumEngine {
         }
     }
 
+    /// Days (start-of-day) logged as flare days in the last ~4 months.
+    @MainActor
+    private static func flareProtectedDays(context: ModelContext, calendar: Calendar) -> Set<Date> {
+        let pid = ActiveProfile.id
+        let since = calendar.date(byAdding: .day, value: -125, to: .now) ?? .distantPast
+        let descriptor = FetchDescriptor<HealthLog>(
+            predicate: #Predicate<HealthLog> { $0.profileId == pid && $0.isFlareDay && $0.date >= since }
+        )
+        let logs = (try? context.fetch(descriptor)) ?? []
+        return Set(logs.map { calendar.startOfDay(for: $0.date) })
+    }
+
     /// Grants Achievement badges for momentum milestones.
     @MainActor
     static func grantBadges(context: ModelContext) {
@@ -215,8 +231,8 @@ enum MomentumEngine {
                 if !existingKeys.contains(key) {
                     let badge = Achievement(
                         key: key,
-                        title: "Habit formed: \(s.habit.label)",
-                        subtitle: "21-day \(s.habit.label.lowercased()) streak",
+                        title: Tr.f("Habit formed: %@", Tr.t(s.habit.label)),
+                        subtitle: Tr.f("21-day %@ streak", Tr.t(s.habit.label).lowercased()),
                         icon: "checkmark.seal.fill",
                         colorHex: s.habit.colorHex,
                         category: "momentum"
@@ -231,8 +247,8 @@ enum MomentumEngine {
                 if !existingKeys.contains(key) {
                     let badge = Achievement(
                         key: key,
-                        title: "Automatic: \(s.habit.label)",
-                        subtitle: "66 days — habit is now automatic (Lally 2010)",
+                        title: Tr.f("Automatic: %@", Tr.t(s.habit.label)),
+                        subtitle: Tr.t("66 days — habit is now automatic (Lally 2010)"),
                         icon: "star.circle.fill",
                         colorHex: s.habit.colorHex,
                         category: "momentum"

@@ -23,12 +23,12 @@ final class WorkoutManager: NSObject {
 
         var title: String {
             switch self {
-            case .strength: return "Strength"
-            case .run: return "Run"
-            case .walk: return "Walk"
-            case .cycle: return "Cycle"
-            case .hiit: return "HIIT"
-            case .other: return "Other"
+            case .strength: return String(localized: "Strength")
+            case .run: return String(localized: "Run")
+            case .walk: return String(localized: "Walk")
+            case .cycle: return String(localized: "Cycle")
+            case .hiit: return String(localized: "HIIT")
+            case .other: return String(localized: "Other")
             }
         }
         var symbol: String {
@@ -98,6 +98,23 @@ final class WorkoutManager: NSObject {
         let level = recoveredLevel ?? Int(Double(peak) * 0.75)
         guard peak > level + 5 else { return false }
         return hr <= level + Int(0.35 * Double(peak - level))
+    }
+
+    /// Measured by the motion detector for the set just logged (nil when not detected confidently).
+    var lastSetSeconds: Double?
+    var lastPreSetHR: Int?
+    /// Median of the last 3 confidently measured set durations for this exercise (before today's set).
+    var usualSetSeconds: Double?
+
+    func recordSetMeasurement(exerciseId: String, seconds: Double?, confidence: Double, preSetHR: Int?) {
+        lastPreSetHR = preSetHR
+        let key = "paya_set_secs_\(exerciseId)"
+        var arr = (UserDefaults.standard.array(forKey: key) as? [Double]) ?? []
+        usualSetSeconds = arr.count >= 3 ? arr.sorted()[arr.count / 2] : nil
+        guard let seconds, confidence >= 0.7, seconds > 3 else { lastSetSeconds = nil; return }
+        lastSetSeconds = seconds
+        arr.append(seconds)
+        UserDefaults.standard.set(Array(arr.suffix(3)), forKey: key)
     }
 
     func markSetEnd() {
@@ -174,8 +191,8 @@ final class WorkoutManager: NSObject {
     func recoverIfNeeded() {
         guard !isActive, HKHealthStore.isHealthDataAvailable() else { return }
         healthStore.recoverActiveWorkoutSession { [weak self] session, _ in
-            guard let session else { return }
-            Task { @MainActor in self?.attach(session) }
+            guard let self, let session else { return }
+            Task { @MainActor [self, session] in self.attach(session) }
         }
     }
 
@@ -302,8 +319,12 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
         if let latest, latest > 30, latest < 250 {
             WatchConnectivityManager.relayHeartRate(Int(latest.rounded()))
         }
-        Task { @MainActor in
-            self.apply(heartRate: latest, average: average, active: active, basal: basal)
+        let heartRate = latest
+        let averageHeartRate = average
+        let activeCalories = active
+        let basalCalories = basal
+        Task { @MainActor [weak self] in
+            self?.apply(heartRate: heartRate, average: averageHeartRate, active: activeCalories, basal: basalCalories)
         }
     }
 }

@@ -35,19 +35,19 @@ struct PostWorkoutWindowCard: View {
                         Image(systemName: "fork.knife.circle.fill")
                             .foregroundColor(Pulse.positive)
                         Text("Post-workout fuel")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         if minutesSinceSession < 120 {
                             HStack(spacing: 3) {
                                 Image(systemName: "clock.fill")
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                                 Text("\(120 - minutesSinceSession)min window left")
-                                    .font(.pulse(size: 9, weight: .bold))
+                                    .font(.pulse(size: 13, weight: .bold))
                             }
                             .foregroundColor(minutesSinceSession < 60 ? Pulse.positive : Pulse.nutrition)
                         } else {
                             Text("Window closed")
-                                .font(.pulse(size: 9, weight: .bold))
+                                .font(.pulse(size: 13, weight: .bold))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -55,14 +55,14 @@ struct PostWorkoutWindowCard: View {
                     // Remaining macros
                     HStack(spacing: 8) {
                         macroGauge(
-                            label: "Protein left",
+                            label: Tr.t("Protein left"),
                             remaining: proteinRemaining,
                             target: proteinTarget,
                             unit: "g",
                             color: Pulse.hydration
                         )
                         macroGauge(
-                            label: "Calories left",
+                            label: Tr.t("Calories left"),
                             remaining: caloriesRemaining,
                             target: calorieTarget,
                             unit: "cal",
@@ -73,18 +73,18 @@ struct PostWorkoutWindowCard: View {
                     // Suggestion
                     HStack(alignment: .top, spacing: 6) {
                         Image(systemName: "lightbulb.fill")
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.nutrition)
                             .padding(.top, 1)
                         Text(suggestion)
-                            .font(.pulse(size: 10))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Text("Schoenfeld & Aragon (2018): total daily protein > timing, but protein within 2h post-training slightly enhances MPS.")
-                        .font(.pulse(size: 8))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
             }
@@ -95,14 +95,14 @@ struct PostWorkoutWindowCard: View {
     private func macroGauge(label: String, remaining: Double, target: Double, unit: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.pulse(size: 9, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
 
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(String(format: "%.0f", max(0, remaining)))
                     .font(.pulse(size: 20, weight: .bold, design: .rounded))
                 Text(unit)
-                    .font(.pulse(size: 10, weight: .semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -119,7 +119,7 @@ struct PostWorkoutWindowCard: View {
             .frame(height: 6)
 
             Text(String(format: "%.0f/%.0f %@", max(0, target - remaining), target, unit))
-                .font(.pulse(size: 8))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -130,13 +130,13 @@ struct PostWorkoutWindowCard: View {
 
     private var suggestion: String {
         if proteinRemaining > 40 {
-            return "You still need \(Int(proteinRemaining))g protein today. A shake (40g whey) or chicken breast (35g) would cover most of it."
+            return Tr.f("You still need %lldg protein today. A shake (40g whey) or chicken breast (35g) would cover most of it.", Int(proteinRemaining))
         } else if proteinRemaining > 20 {
-            return "Only \(Int(proteinRemaining))g protein to go — a Greek yogurt (20g) or a protein bar would close the gap."
+            return Tr.f("Only %lldg protein to go — a Greek yogurt (20g) or a protein bar would close the gap.", Int(proteinRemaining))
         } else if proteinRemaining > 0 {
-            return "Almost there — just \(Int(proteinRemaining))g protein left. You're on track for a solid recovery day."
+            return Tr.f("Almost there — just %lldg protein left. You're on track for a solid recovery day.", Int(proteinRemaining))
         } else {
-            return "Protein target hit. Focus on whole foods for remaining calories and you're set for optimal recovery."
+            return Tr.t("Protein target reached. Whole foods for the rest of your calories will help recovery.")
         }
     }
 

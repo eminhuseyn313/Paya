@@ -51,17 +51,17 @@ struct AuthGateView: View {
 
     private var formView: some View {
         ScrollView {
-            VStack(spacing: 32) {
+            VStack(spacing: 22) {
                 Spacer()
-                    .frame(height: 60)
+                    .frame(height: 8)
 
                 // Logo + tagline
                 VStack(spacing: 12) {
-                    PayaMark(size: 96)
+                    PayaMark(size: 76)
 
                     Text("Paya")
                         .font(.pulse(size: 42, weight: .black, design: .rounded))
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.ink)
 
                     Text("Fitness, done right.")
                         .font(.pulse(size: 17, weight: .medium))
@@ -69,7 +69,7 @@ struct AuthGateView: View {
                 }
 
                 // MARK: Sign In with Apple (§ 4.8)
-                SignInWithAppleButton(.continue) { request in
+                AppleSignInButton { request in
                     let nonce = randomNonceString()
                     currentNonce = nonce
                     request.requestedScopes = [.email, .fullName]
@@ -77,9 +77,6 @@ struct AuthGateView: View {
                 } onCompletion: { result in
                     handleAppleSignIn(result)
                 }
-                .signInWithAppleButtonStyle(.white)
-                .frame(height: 52)
-                .clipShape(RoundedRectangle(cornerRadius: 14))
                 .padding(.horizontal, 32)
                 .disabled(isLoading)
 
@@ -88,8 +85,8 @@ struct AuthGateView: View {
                 // "nothing happened".
                 if let error = errorMessage {
                     Text(error)
-                        .font(.caption)
-                        .foregroundColor(Pulse.critical)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.criticalText)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 40)
                 }
@@ -97,13 +94,13 @@ struct AuthGateView: View {
                 // Divider
                 HStack(spacing: 12) {
                     Rectangle()
-                        .fill(Color.white.opacity(0.12))
+                        .fill(Pulse.ink.opacity(0.12))
                         .frame(height: 1)
                     Text("or")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                     Rectangle()
-                        .fill(Color.white.opacity(0.12))
+                        .fill(Pulse.ink.opacity(0.12))
                         .frame(height: 1)
                 }
                 .padding(.horizontal, 40)
@@ -116,21 +113,21 @@ struct AuthGateView: View {
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                         .padding(16)
-                        .background(Color.white.opacity(0.08))
+                        .background(Pulse.ink.opacity(0.08))
                         .clipShape(RoundedRectangle(cornerRadius: 14))
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.ink)
 
                     SecureField("Password", text: $password)
                         .textContentType(isSignUp ? .newPassword : .password)
                         .padding(16)
-                        .background(Color.white.opacity(0.08))
+                        .background(Pulse.ink.opacity(0.08))
                         .clipShape(RoundedRectangle(cornerRadius: 14))
-                        .foregroundColor(.white)
+                        .foregroundColor(Pulse.ink)
 
                     if isSignUp {
                         Text("Minimum 6 characters")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                 }
                 .padding(.horizontal, 32)
@@ -140,9 +137,9 @@ struct AuthGateView: View {
                     HStack(spacing: 6) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .foregroundColor(Pulse.warning)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                         Text(error)
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.warning)
                             .multilineTextAlignment(.leading)
                     }
@@ -156,15 +153,15 @@ struct AuthGateView: View {
                     HStack(spacing: 8) {
                         if isLoading {
                             ProgressView()
-                                .tint(.white)
+                                .tint(Pulse.ink)
                         }
-                        Text(isSignUp ? "Create Account" : "Sign In")
-                            .font(.headline.weight(.bold))
+                        Text(isSignUp ? Tr.t("Create Account") : Tr.t("Sign In"))
+                            .font(.pulse(size: 17, weight: .bold))
                     }
                     .frame(maxWidth: .infinity)
                     .padding(16)
                     .background(canSubmit ? Pulse.hydration : Pulse.hydration.opacity(0.3))
-                    .foregroundColor(.white)
+                    .foregroundColor(Pulse.onFill)
                     .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
                 .disabled(!canSubmit || isLoading)
@@ -175,11 +172,11 @@ struct AuthGateView: View {
                     withAnimation { isSignUp.toggle() }
                     errorMessage = nil
                 } label: {
-                    Text(isSignUp
-                         ? "Already have an account? **Sign In**"
-                         : "Don't have an account? **Sign Up**")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
+                    Text(LocalizedStringKey(isSignUp
+                         ? Tr.t("Already have an account? **Sign In**")
+                         : Tr.t("Don't have an account? **Sign Up**")))
+                        .font(.pulse(.bodySm))
+                        .foregroundColor(Pulse.textSecondary)
                 }
 
                 // Forgot password
@@ -188,8 +185,8 @@ struct AuthGateView: View {
                         Task { await sendPasswordReset() }
                     } label: {
                         Text("Forgot password?")
-                            .font(.subheadline)
-                            .foregroundColor(Pulse.hydration)
+                            .font(.pulse(.bodySm))
+                            .foregroundColor(Pulse.hydrationText)
                     }
                     .disabled(email.isEmpty || isLoading)
                 }
@@ -204,14 +201,15 @@ struct AuthGateView: View {
                         .frame(maxWidth: .infinity, minHeight: 50)
                         .background(
                             RoundedRectangle(cornerRadius: 14)
-                                .stroke(Color.white.opacity(0.28), lineWidth: 1.2)
+                                .stroke(Pulse.ink.opacity(0.28), lineWidth: 1.2)
                         )
                 }
                 .padding(.top, 4)
+                .padding(.horizontal, 32)
                 .accessibilityHint("Starts Paya with data kept on this device only")
 
                 Text("Your data stays on this device. You can create an account later.")
-                    .font(.footnote)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
@@ -220,14 +218,16 @@ struct AuthGateView: View {
 
                 // Legal links
                 HStack(spacing: 16) {
-                    Link("Privacy Policy", destination: URL(string: "https://eminhuseyn313.github.io/Paya/privacy")!)
-                        .font(.pulse(size: 11))
-                        .foregroundColor(.secondary)
+                    Link("Privacy Policy", destination: URL(string: "https://eminhuseyn313.github.io/Paya/privacy.html")!)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
+                        .frame(minHeight: 44)
                     Text("·")
-                        .foregroundColor(.secondary.opacity(0.5))
-                    Link("Terms of Service", destination: URL(string: "https://eminhuseyn313.github.io/Paya/terms")!)
-                        .font(.pulse(size: 11))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(Pulse.textTertiary)
+                    Link("Terms of Service", destination: URL(string: "https://eminhuseyn313.github.io/Paya/terms.html")!)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
+                        .frame(minHeight: 44)
                 }
                 .padding(.bottom, 20)
             }
@@ -253,11 +253,11 @@ struct AuthGateView: View {
 
                 Text("Check Your Email")
                     .font(.title.weight(.bold))
-                    .foregroundColor(.white)
+                    .foregroundColor(Pulse.ink)
 
                 Text("We sent a confirmation link to\n**\(email)**\n\nTap the link to finish signing up,\nthen come back here.")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.bodySm))
+                    .foregroundColor(Pulse.textSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
             }
@@ -265,8 +265,8 @@ struct AuthGateView: View {
             // Resend
             VStack(spacing: 12) {
                 Text("Didn't get it? Check your spam folder.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
 
                 Button {
                     Task {
@@ -285,9 +285,9 @@ struct AuthGateView: View {
                                 .tint(Pulse.hydration)
                         }
                         Text("Resend Email")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                     }
-                    .foregroundColor(Pulse.hydration)
+                    .foregroundColor(Pulse.hydrationText)
                 }
                 .disabled(isLoading)
             }
@@ -297,7 +297,7 @@ struct AuthGateView: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundColor(Pulse.warning)
                     Text(error)
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.warning)
                 }
                 .padding(.horizontal, 32)
@@ -306,15 +306,15 @@ struct AuthGateView: View {
             // Sign in fallback
             VStack(spacing: 8) {
                 Text("Already confirmed?")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
                 Button {
                     showCheckEmail = false
                     isSignUp = false
                 } label: {
                     Text("Sign in instead")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(Pulse.hydration)
+                        .font(.pulse(size: 15, weight: .semibold))
+                        .foregroundColor(Pulse.hydrationText)
                 }
             }
             .padding(.top, 8)
@@ -341,19 +341,19 @@ struct AuthGateView: View {
 
                 Text("Reset Link Sent")
                     .font(.title.weight(.bold))
-                    .foregroundColor(.white)
+                    .foregroundColor(Pulse.ink)
 
                 Text("We sent a password reset link to\n**\(email)**\n\nTap the link to set a new password,\nthen come back and sign in.")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.bodySm))
+                    .foregroundColor(Pulse.textSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 40)
             }
 
             VStack(spacing: 12) {
                 Text("Didn't get it? Check your spam folder.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
 
                 Button {
                     Task { await sendPasswordReset() }
@@ -364,9 +364,9 @@ struct AuthGateView: View {
                                 .tint(Pulse.hydration)
                         }
                         Text("Resend Link")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                     }
-                    .foregroundColor(Pulse.hydration)
+                    .foregroundColor(Pulse.hydrationText)
                 }
                 .disabled(isLoading)
             }
@@ -376,7 +376,7 @@ struct AuthGateView: View {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .foregroundColor(Pulse.warning)
                     Text(error)
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.warning)
                 }
                 .padding(.horizontal, 32)
@@ -384,15 +384,15 @@ struct AuthGateView: View {
 
             VStack(spacing: 8) {
                 Text("Remember your password?")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
                 Button {
                     showResetSent = false
                     errorMessage = nil
                 } label: {
                     Text("Back to sign in")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(Pulse.hydration)
+                        .font(.pulse(size: 15, weight: .semibold))
+                        .foregroundColor(Pulse.hydrationText)
                 }
             }
             .padding(.top, 8)
@@ -404,7 +404,7 @@ struct AuthGateView: View {
     // MARK: - Logic
 
     private var canSubmit: Bool {
-        !email.isEmpty && password.count >= 6
+        !email.isEmpty && password.count >= 8
     }
 
     private func submit() async {
@@ -431,7 +431,7 @@ struct AuthGateView: View {
 
     private func sendPasswordReset() async {
         guard !email.isEmpty else {
-            errorMessage = "Enter your email address first"
+            errorMessage = Tr.t("Enter your email address first")
             return
         }
         isLoading = true
@@ -455,7 +455,7 @@ struct AuthGateView: View {
                   let identityTokenData = appleIDCredential.identityToken,
                   let idToken = String(data: identityTokenData, encoding: .utf8),
                   let nonce = currentNonce else {
-                errorMessage = "Could not process Apple credentials"
+                errorMessage = Tr.t("Could not process Apple credentials")
                 return
             }
 
@@ -469,6 +469,10 @@ struct AuthGateView: View {
                         nonce: nonce,
                         fullName: appleIDCredential.fullName
                     )
+                    if let codeData = appleIDCredential.authorizationCode,
+                       let code = String(data: codeData, encoding: .utf8) {
+                        await client.linkAppleAccount(authorizationCode: code)
+                    }
                 } catch {
                     errorMessage = error.localizedDescription
                 }

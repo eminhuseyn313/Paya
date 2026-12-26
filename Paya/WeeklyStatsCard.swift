@@ -25,7 +25,7 @@ struct WeeklyStatsCard: View {
                 icon: "flame.fill",
                 value: "\(weekStreak)",
                 label: weekStreak == 1 ? "Week" : "Weeks",
-                color: Pulse.critical
+                color: Pulse.energy
             )
             divider
             statCell(
@@ -45,12 +45,7 @@ struct WeeklyStatsCard: View {
     }
 
     private var volumeLabel: String {
-        let vol = useLbs ? thisWeekVolume * 2.20462 : thisWeekVolume
-        let unit = useLbs ? "lbs" : "kg"
-        if vol >= 1000 {
-            return String(format: "%.1f%@", vol / 1000, useLbs ? "klbs" : "t")
-        }
-        return String(format: "%.0f%@", vol, unit)
+        VolumeText.text(kg: thisWeekVolume, useLbs: useLbs)
     }
 
     private var divider: some View {
@@ -64,7 +59,7 @@ struct WeeklyStatsCard: View {
         VStack(spacing: 4) {
             HStack(spacing: 4) {
                 Image(systemName: icon)
-                    .font(.pulse(size: 10))
+                    .font(.pulse(.caption))
                     .foregroundColor(color)
                 Text(value)
                     .font(.pulse(size: 17, weight: .bold, design: .rounded))
@@ -72,7 +67,7 @@ struct WeeklyStatsCard: View {
                     .foregroundColor(color)
             }
             Text(label)
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)

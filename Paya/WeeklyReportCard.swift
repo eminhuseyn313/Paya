@@ -22,7 +22,7 @@ struct WeeklyReportCard: View {
                         Image(systemName: "doc.text.fill")
                             .foregroundColor(Pulse.hydration)
                         Text("Weekly Report")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         overallGradeBadge(report.overallGrade)
                     }
@@ -39,11 +39,11 @@ struct WeeklyReportCard: View {
                             ForEach(report.highlights, id: \.self) { highlight in
                                 HStack(alignment: .top, spacing: 6) {
                                     Image(systemName: "checkmark.circle.fill")
-                                        .font(.pulse(size: 10))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.positive)
                                         .padding(.top, 1)
                                     Text(highlight)
-                                        .font(.pulse(size: 10))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textPrimary)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
@@ -53,11 +53,11 @@ struct WeeklyReportCard: View {
                                 ForEach(report.improvements, id: \.self) { improvement in
                                     HStack(alignment: .top, spacing: 6) {
                                         Image(systemName: "arrow.up.circle")
-                                            .font(.pulse(size: 10))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.nutrition)
                                             .padding(.top, 1)
                                         Text(improvement)
-                                            .font(.pulse(size: 10))
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textPrimary)
                                             .fixedSize(horizontal: false, vertical: true)
                                     }
@@ -70,8 +70,8 @@ struct WeeklyReportCard: View {
                         withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
                     } label: {
                         Text(expanded ? "Show less" : "See details")
-                            .font(.pulse(size: 10, weight: .semibold))
-                            .foregroundColor(Pulse.hydration)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.hydrationText)
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(PulsePress())
@@ -84,8 +84,8 @@ struct WeeklyReportCard: View {
 
     private func overallGradeBadge(_ grade: String) -> some View {
         Text(grade)
-            .font(.pulse(size: 14, weight: .heavy, design: .rounded))
-            .foregroundColor(.white)
+            .font(.pulse(size: 15, weight: .heavy, design: .rounded))
+            .foregroundColor(Pulse.onFill)
             .frame(width: 32, height: 32)
             .background(colorForGrade(grade))
             .clipShape(RoundedRectangle(cornerRadius: 8))
@@ -94,13 +94,13 @@ struct WeeklyReportCard: View {
     private func gradeColumn(title: String, grade: String, icon: String, color: String) -> some View {
         VStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.pulse(size: 12))
+                .font(.pulse(.caption))
                 .foregroundColor(Color(hex: color))
             Text(grade)
                 .font(.pulse(size: 18, weight: .heavy, design: .rounded))
                 .foregroundColor(colorForGrade(grade))
             Text(title)
-                .font(.pulse(size: 8, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -114,7 +114,7 @@ struct WeeklyReportCard: View {
         case "A+", "A": return Pulse.positive
         case "A-", "B+", "B": return Pulse.hydration
         case "B-", "C+", "C": return Pulse.nutrition
-        case "C-", "D+", "D": return Pulse.critical
+        case "C-", "D+", "D": return Pulse.hydration
         default: return .secondary
         }
     }
@@ -189,38 +189,38 @@ struct WeeklyReportCard: View {
         var improvements: [String] = []
 
         if sessionCount >= targetSessions {
-            highlights.append("Hit your \(targetSessions)-session target this week")
+            highlights.append(Tr.f("Hit your %lld-session target this week", targetSessions))
         } else if sessionCount > 0 {
-            improvements.append("Trained \(sessionCount)/\(targetSessions) planned sessions")
+            improvements.append(Tr.f("Trained %lld/%lld planned sessions", sessionCount, targetSessions))
         }
 
         if proteinHitDays >= 5 {
-            highlights.append("Hit protein target \(proteinHitDays) out of \(loggedDays) days")
+            highlights.append(Tr.f("Hit protein target %lld out of %lld days", proteinHitDays, loggedDays))
         } else if proteinHitDays < 3 && loggedDays > 0 {
-            improvements.append("Protein target hit only \(proteinHitDays)/\(loggedDays) days — try meal prep")
+            improvements.append(Tr.f("Protein target hit only %lld/%lld days — try meal prep", proteinHitDays, loggedDays))
         }
 
         if avgSleep >= 7.5 && !weekHealth.isEmpty {
-            highlights.append(String(format: "Averaged %.1f hours sleep — solid recovery", avgSleep))
+            highlights.append(Tr.f("Averaged %.1f hours sleep — solid recovery", avgSleep))
         } else if avgSleep < 7 && avgSleep > 0 {
-            improvements.append(String(format: "Sleep averaged %.1f hrs — aim for 7.5+ for recovery", avgSleep))
+            improvements.append(Tr.f("Sleep averaged %.1f hrs — aim for 7.5+ for recovery", avgSleep))
         }
 
         if flareDays == 0 && !weekHealth.isEmpty {
             highlights.append("Zero flare days — great week")
         } else if flareDays >= 3 {
-            improvements.append("\(flareDays) flare days — consider lowering training volume")
+            improvements.append(Tr.f("%lld flare days — consider lowering training volume", flareDays))
         }
 
         let totalVolume = weekSessions.reduce(0.0) { total, session in
             total + session.exercises.reduce(0.0) { t, ex in
-                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
         }
         if totalVolume > 0 {
-            let vol = appState.profile.prefersLbs ? totalVolume * 2.20462 : totalVolume
-            let unit = appState.profile.prefersLbs ? "lbs" : "kg"
-            highlights.append(String(format: "Total volume: %.0f %@", vol, unit))
+            let vol = appState.profile.prefersLbs ? totalVolume * WeightUnit.lbPerKg : totalVolume
+            let unit = WeightUnit.label(appState.profile.prefersLbs)
+            highlights.append(Tr.f("Total volume: %.0f %@", vol, Tr.t(unit)))
         }
 
         report = WeeklyReport(

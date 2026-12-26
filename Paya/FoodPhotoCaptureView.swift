@@ -63,22 +63,18 @@ struct FoodPhotoEstimateView: View {
     @State private var errorText: String? = nil
     @State private var portionCount: Double = 1.0
     @State private var photoComment: String = ""
+    // On-device path (GeminiSwitch off): Vision's food guesses → Quick Add.
+    @State private var guesses: [OnDeviceFoodPhoto.Guess] = []
+    @State private var picked: Set<String> = []
+    @State private var scanned = false
+    @State private var showQuickAdd = false
+    private var useGemini: Bool { GeminiSwitch.enabled && !appState.geminiAPIKey.isEmpty }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
-                if appState.geminiAPIKey.isEmpty {
-                    VStack(spacing: 10) {
-                        Image(systemName: "key.slash")
-                            .font(.pulse(size: 32))
-                            .foregroundColor(Pulse.textTertiary)
-                        Text("Add a free Gemini API key in Settings to use this.")
-                            .font(.subheadline)
-                            .foregroundColor(Pulse.textTertiary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.top, 40)
-                    .padding(.horizontal, 24)
+                if !useGemini, let capturedImage {
+                    onDeviceResult(capturedImage)
                 } else if let capturedImage {
                     Image(uiImage: capturedImage)
                         .resizable()
@@ -90,17 +86,17 @@ struct FoodPhotoEstimateView: View {
                     if estimate == nil && !isLoading {
                         HStack(spacing: 8) {
                             Image(systemName: "text.bubble")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                             TextField("Add context (e.g. 'large serving', 'just the chicken')", text: $photoComment)
-                                .font(.subheadline)
+                                .font(.pulse(.bodySm))
                                 .textFieldStyle(.roundedBorder)
                             if !photoComment.isEmpty {
                                 Button {
                                     Task { await runEstimate(on: capturedImage) }
                                 } label: {
                                     Text("Re-scan")
-                                        .font(.caption.weight(.semibold))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.positive)
                                 }
                             }
@@ -120,8 +116,8 @@ struct FoodPhotoEstimateView: View {
                                 .font(.pulse(size: 24))
                                 .foregroundColor(Pulse.warning)
                             Text(errorText)
-                                .font(.caption)
-                                .foregroundColor(Pulse.critical)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.criticalText)
                                 .multilineTextAlignment(.center)
 
                             Button {
@@ -131,8 +127,8 @@ struct FoodPhotoEstimateView: View {
                                     Image(systemName: "arrow.clockwise")
                                     Text("Retry with this photo")
                                 }
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundColor(.white)
+                                .font(.pulse(size: 15, weight: .semibold))
+                                .foregroundColor(Pulse.onFill)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
                                 .background(Pulse.positive)
@@ -150,8 +146,8 @@ struct FoodPhotoEstimateView: View {
                         self.photoComment = ""
                         self.showCamera = true
                     } label: {
-                        Text(errorText != nil ? "Take a new photo" : "Retake Photo")
-                            .font(.subheadline.weight(.semibold))
+                        Text(errorText != nil ? Tr.t("Take a new photo") : Tr.t("Retake Photo"))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
                     }
@@ -183,13 +179,16 @@ struct FoodPhotoEstimateView: View {
                 )
                 .ignoresSafeArea()
             }
+            .sheet(isPresented: $showQuickAdd, onDismiss: { dismiss() }) {
+                QuickAddView(vm: vm, initialText: quickAddText)
+            }
         }
     }
 
     private var portionSelector: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("My portion")
-                .font(.caption.weight(.semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
             HStack(spacing: 8) {
                 ForEach([0.5, 1.0, 2.0, 3.0], id: \.self) { p in
@@ -203,12 +202,14 @@ struct FoodPhotoEstimateView: View {
                             .background(portionCount == p ? Pulse.positive : Color(.tertiarySystemGroupedBackground))
                             .foregroundColor(portionCount == p ? .white : .primary)
                             .clipShape(Capsule())
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 }
             }
             if portionCount != 1.0 {
-                Text(portionCount < 1 ? "Logging half the plate" : "Plate shared \(Int(portionCount)) ways — logging your portion")
-                    .font(.caption2)
+                Text(portionCount < 1 ? Tr.t("Logging half the plate") : Tr.f("Plate shared %lld ways — logging your portion", Int(portionCount)))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
         }
@@ -226,14 +227,14 @@ struct FoodPhotoEstimateView: View {
         let adjCalories = estimate.calories * frac
         VStack(alignment: .leading, spacing: 10) {
             Text(estimate.foodName)
-                .font(.headline)
+                .font(.pulse(.headline))
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(Int(adjProtein))g")
                         .font(.title3.bold())
-                        .foregroundColor(Pulse.hydration)
+                        .foregroundColor(Pulse.hydrationText)
                     Text("protein")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 VStack(alignment: .leading, spacing: 2) {
@@ -241,14 +242,14 @@ struct FoodPhotoEstimateView: View {
                         .font(.title3.bold())
                         .foregroundColor(Pulse.warning)
                     Text("kcal")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
             MicronutrientChips(estimate: estimate, portionFraction: frac)
             if !estimate.confidence.isEmpty {
                 Text(estimate.confidence)
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -265,9 +266,9 @@ struct FoodPhotoEstimateView: View {
                 )
                 dismiss()
             } label: {
-                Text(portionCount == 1.0 ? "Log this" : "Log my portion")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(.white)
+                Text(portionCount == 1.0 ? Tr.t("Log this") : Tr.t("Log my portion"))
+                    .font(.pulse(size: 15, weight: .semibold))
+                    .foregroundColor(Pulse.onFill)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .background(Pulse.positive)
@@ -278,9 +279,75 @@ struct FoodPhotoEstimateView: View {
         .padding(.horizontal, 16)
     }
 
+    /// Emin Dec 25: no key, no server. The phone names the foods it sees; the person ticks what's right
+    /// and Quick Add finds the calories (food catalogue + Apple Intelligence) with the portion to adjust.
+    @ViewBuilder
+    private func onDeviceResult(_ image: UIImage) -> some View {
+        Image(uiImage: image)
+            .resizable().scaledToFit()
+            .frame(maxHeight: 260)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .padding(.horizontal, 16).padding(.top, 8)
+        if !scanned {
+            SwiftUI.ProgressView(NCopy.t("Looking at the photo…", "Şəklə baxıram…")).padding(.top, 12)
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(verbatim: guesses.isEmpty
+                     ? NCopy.t("No food recognised. Type what's on the plate.", "Yemək tanınmadı. Boşqabda nə olduğunu yaz.")
+                     : NCopy.t("Tick what's on the plate", "Boşqabda olanları seç"))
+                    .font(.pulse(size: 15, weight: .semibold))
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(guesses, id: \.self) { g in
+                            let on = picked.contains(g.label)
+                            Button {
+                                if on { picked.remove(g.label) } else { picked.insert(g.label) }
+                                Haptics.light()
+                            } label: {
+                                Text(verbatim: Tr.t(g.label.capitalized))
+                                    .font(.pulse(size: 14, weight: .semibold))
+                                    .foregroundColor(on ? Pulse.onFill : Pulse.textPrimary)
+                                    .padding(.horizontal, 14).frame(minHeight: 44)
+                                    .background(on ? Pulse.positive : Pulse.surfaceElevatedFallback, in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                TextField(NCopy.t("Add or fix (e.g. 2 eggs, a slice of bread)", "Əlavə et və ya düzəlt (məs. 2 yumurta, 1 dilim çörək)"), text: $photoComment)
+                    .font(.pulse(.bodySm))
+                    .textFieldStyle(.roundedBorder)
+                Button { showQuickAdd = true } label: {
+                    Text(verbatim: NCopy.t("Count calories", "Kalorini hesabla"))
+                        .font(.pulse(size: 16, weight: .semibold))
+                        .foregroundColor(Pulse.onFill)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .background(Pulse.positive, in: RoundedRectangle(cornerRadius: 14))
+                }
+                Text(verbatim: NCopy.t("Recognised on this iPhone. Nothing is sent.", "Bu iPhone-da tanınır. Heç nə göndərilmir."))
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)
+            }
+            .padding(.horizontal, 16)
+        }
+    }
+
+    private var quickAddText: String {
+        let chosen = guesses.map(\.label).filter { picked.contains($0) }
+        return (chosen + [photoComment.trimmingCharacters(in: .whitespaces)]).filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
+    private func scanOnDevice(_ image: UIImage) async {
+        scanned = false
+        let g = await OnDeviceFoodPhoto.guesses(for: image)
+        guesses = g
+        picked = Set(g.prefix(2).map(\.label))   // the two most likely start ticked
+        scanned = true
+    }
+
     private func runEstimate(on image: UIImage) async {
+        guard useGemini else { await scanOnDevice(image); return }
         guard let jpegData = image.jpegData(compressionQuality: 0.7) else {
-            errorText = "Couldn't process that photo — try again."
+            errorText = Tr.t("Couldn't process that photo — try again.")
             return
         }
         isLoading = true

@@ -76,10 +76,10 @@ private struct MilestoneToastCard: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(milestone.title)
-                    .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 15, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
                 Text(milestone.body)
-                    .font(.pulse(size: 12, weight: .medium))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                     .lineLimit(2)
             }
@@ -101,7 +101,7 @@ private struct MilestoneToastCard: View {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                 appeared = true
             }
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Haptics.medium()
         }
     }
 }

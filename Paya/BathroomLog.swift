@@ -40,33 +40,35 @@ struct BathroomTrackingCard: View {
     private var todaysLogs: [BathroomLog] {
         let cal = Calendar.current
         let pid = ActiveProfile.id
+        // The query already sorts newest first, so filtering preserves the
+        // display order without another sort on every view update.
         return allLogs.filter { $0.profileId == pid && cal.isDateInToday($0.date) }
-            .sorted { $0.date > $1.date }
     }
 
-    private var poopCount: Int { todaysLogs.filter { $0.type == "poop" }.count }
-    private var peeCount: Int { todaysLogs.filter { $0.type == "pee" }.count }
-
     var body: some View {
+        let todayLogs = todaysLogs
+        let poopCount = todayLogs.filter { $0.type == "poop" }.count
+        let peeCount = todayLogs.filter { $0.type == "pee" }.count
+
         VStack(spacing: 12) {
             // Header
             HStack {
                 Image(systemName: "drop.halffull")
-                    .font(.pulse(size: 13))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.hydration)
                 Text("Bathroom")
-                    .font(.pulse(size: 14, weight: .semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                     .foregroundColor(Pulse.textPrimary)
                 Spacer()
             }
 
             // Today's counts
             HStack(spacing: 16) {
-                bathroomStat(icon: "💩", count: poopCount, label: "Poop") {
+                bathroomStat(icon: "circle.hexagongrid.fill", count: poopCount, label: "Poop") {
                     logType = "poop"
                     showLogSheet = true
                 }
-                bathroomStat(icon: "💧", count: peeCount, label: "Pee") {
+                bathroomStat(icon: "drop.fill", count: peeCount, label: "Pee") {
                     logType = "pee"
                     showLogSheet = true
                 }
@@ -76,20 +78,20 @@ struct BathroomTrackingCard: View {
             if !todaysLogs.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("TODAY")
-                        .font(.pulse(size: 9, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
                         .tracking(1)
 
                     ForEach(todaysLogs.prefix(5)) { log in
                         HStack(spacing: 8) {
-                            Text(log.type == "poop" ? "💩" : "💧")
-                                .font(.pulse(size: 12))
+                            Image(systemName: log.type == "poop" ? "circle.hexagongrid.fill" : "drop.fill")
+                                .font(.pulse(.caption)).foregroundColor(Pulse.hydration)
                             Text(log.date, style: .time)
-                                .font(.pulse(size: 12, weight: .medium, design: .monospaced))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                             if let bs = log.bristolScale {
-                                Text("Bristol \(bs)")
-                                    .font(.pulse(size: 10, weight: .medium))
+                                Text(verbatim: Tr.f("Bristol %lld", Int(bs)))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(bristolColor(bs))
                                     .padding(.horizontal, 6)
                                     .padding(.vertical, 2)
@@ -98,7 +100,7 @@ struct BathroomTrackingCard: View {
                             }
                             if let note = log.note, !note.isEmpty {
                                 Text(note)
-                                    .font(.pulse(size: 11))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                     .lineLimit(1)
                             }
@@ -120,22 +122,24 @@ struct BathroomTrackingCard: View {
         Button(action: action) {
             VStack(spacing: 6) {
                 HStack(spacing: 6) {
-                    Text(icon)
+                    Image(systemName: icon)
                         .font(.pulse(size: 20))
+                        .foregroundColor(Pulse.hydration)
                     Text("\(count)")
                         .font(.pulse(size: 22, weight: .bold, design: .rounded))
                         .foregroundColor(Pulse.textPrimary)
                 }
-                Text(label)
-                    .font(.pulse(size: 11, weight: .medium))
-                    .foregroundColor(Pulse.textTertiary)
+                Text(verbatim: Tr.t(label))
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-            .background(Pulse.surfaceFallback)
-            .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.sm))
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .padding(.vertical, 4)
+            .overlay(RoundedRectangle(cornerRadius: Pulse.Radius.sm).stroke(Pulse.ink.opacity(0.10), lineWidth: 1))
             .contentShape(Rectangle())
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(.plain)
     }
 
@@ -144,7 +148,7 @@ struct BathroomTrackingCard: View {
         case 1, 2: return Pulse.warning      // constipated
         case 3, 4: return Pulse.positive      // ideal
         case 5: return Pulse.recovery         // soft
-        case 6, 7: return Pulse.critical      // loose/diarrhea
+        case 6, 7: return Pulse.warning      // loose/diarrhea
         default: return Pulse.textSecondary
         }
     }
@@ -170,9 +174,9 @@ struct BathroomLogSheet: View {
                 VStack(spacing: 20) {
                     // Type indicator
                     VStack(spacing: 8) {
-                        Text(isPoop ? "💩" : "💧")
-                            .font(.pulse(size: 48))
-                        Text("Log \(isPoop ? "bowel movement" : "urination")")
+                        Image(systemName: isPoop ? "circle.hexagongrid.fill" : "drop.fill")
+                            .font(.pulse(size: 44)).foregroundColor(Pulse.hydration)
+                        Text(Tr.t(isPoop ? "Log bowel movement" : "Log urination"))
                             .font(.pulse(size: 18, weight: .bold, design: .rounded))
                             .foregroundColor(Pulse.textPrimary)
                     }
@@ -183,13 +187,13 @@ struct BathroomLogSheet: View {
                         VStack(alignment: .leading, spacing: 10) {
                             HStack {
                                 Text("Bristol Stool Scale")
-                                    .font(.pulse(size: 14, weight: .semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                                     .foregroundColor(Pulse.textPrimary)
                                 Button {
                                     showBristolInfo.toggle()
                                 } label: {
                                     Image(systemName: "info.circle")
-                                        .font(.pulse(size: 13))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                             }
@@ -201,8 +205,8 @@ struct BathroomLogSheet: View {
                                     bristolDesc(3, "Sausage with cracks", Pulse.positive)
                                     bristolDesc(4, "Smooth soft sausage ✓", Pulse.positive)
                                     bristolDesc(5, "Soft blobs with clear edges", Pulse.recovery)
-                                    bristolDesc(6, "Mushy, fluffy pieces", Pulse.critical)
-                                    bristolDesc(7, "Watery, no solid pieces", Pulse.critical)
+                                    bristolDesc(6, "Mushy, fluffy pieces", Pulse.warning)
+                                    bristolDesc(7, "Watery, no solid pieces", Pulse.warning)
                                 }
                                 .padding(12)
                                 .background(Pulse.surfaceFallback)
@@ -214,11 +218,11 @@ struct BathroomLogSheet: View {
                                 ForEach(1...7, id: \.self) { scale in
                                     Button {
                                         bristolScale = scale
-                                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                        Haptics.light()
                                     } label: {
                                         Text("\(scale)")
-                                            .font(.pulse(size: 14, weight: .bold, design: .rounded))
-                                            .frame(width: 40, height: 40)
+                                            .font(.pulse(size: 15, weight: .bold))
+                                            .frame(width: 44, height: 44)
                                             .background(bristolScale == scale ? bristolColor(scale) : Pulse.surfaceFallback)
                                             .foregroundColor(bristolScale == scale ? .white : Pulse.textSecondary)
                                             .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -231,7 +235,7 @@ struct BathroomLogSheet: View {
                     // Note
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Note (optional)")
-                            .font(.pulse(size: 14, weight: .semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                         TextField("Any observations...", text: $note)
                             .textFieldStyle(.plain)
@@ -253,7 +257,7 @@ struct BathroomLogSheet: View {
                         .frame(maxWidth: .infinity)
                         .padding(14)
                         .background(Pulse.hydration)
-                        .foregroundColor(.white)
+                        .foregroundColor(Color.white)
                         .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
                 .padding(.horizontal, 20)
@@ -278,20 +282,20 @@ struct BathroomLogSheet: View {
         )
         modelContext.insert(log)
         try? modelContext.save()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         dismiss()
     }
 
     private func bristolDesc(_ scale: Int, _ desc: String, _ color: Color) -> some View {
         HStack(spacing: 8) {
             Text("\(scale)")
-                .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                .font(.pulse(size: 13, weight: .bold))
                 .frame(width: 20, height: 20)
                 .background(color.opacity(0.2))
                 .foregroundColor(color)
                 .clipShape(Circle())
-            Text(desc)
-                .font(.pulse(size: 12))
+            Text(Tr.t(desc))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textSecondary)
         }
     }
@@ -301,7 +305,7 @@ struct BathroomLogSheet: View {
         case 1, 2: return Pulse.warning
         case 3, 4: return Pulse.positive
         case 5: return Pulse.recovery
-        case 6, 7: return Pulse.critical
+        case 6, 7: return Pulse.warning
         default: return Pulse.textSecondary
         }
     }

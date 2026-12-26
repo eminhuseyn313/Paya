@@ -76,6 +76,16 @@ final class WeatherService: NSObject {
     private var cachedLocationAt: Date?
     private var inFlightLocationTask: Task<CLLocation?, Never>?
 
+    private struct HourlyWeatherCacheEntry {
+        let value: [HourlyWeather]
+        let expiresAt: Date
+        let cachedAt: Date
+    }
+
+    private var hourlyWeatherCache: [String: HourlyWeatherCacheEntry] = [:]
+    private var inFlightHourlyWeather: [String: Task<[HourlyWeather]?, Never>] = [:]
+    private let hourlyWeatherCacheLimit = 90
+
     private override init() {
         super.init()
         locationManager.delegate = self
@@ -162,31 +172,67 @@ final class WeatherService: NSObject {
         }
         guard let url = URL(string: urlString) else { return nil }
 
-        do {
-            let (data, _) = try await URLSession.shared.data(from: url)
-            let decoded = try JSONDecoder().decode(OpenMeteoResponse.self, from: data)
-            let hourly = decoded.hourly
-            guard hourly.time.count == hourly.temperature_2m.count,
-                  hourly.time.count == hourly.weathercode.count,
-                  hourly.time.count == hourly.is_day.count else { return nil }
-
-            let altFormatter = DateFormatter()
-            altFormatter.dateFormat = "yyyy-MM-dd'T'HH:mm"
-
-            return hourly.time.indices.compactMap { i -> HourlyWeather? in
-                guard let parsed = altFormatter.date(from: hourly.time[i]),
-                      calendar.isDate(parsed, inSameDayAs: date) else { return nil }
-                let hour = calendar.component(.hour, from: parsed)
-                return HourlyWeather(
-                    hour: hour,
-                    temperatureC: hourly.temperature_2m[i],
-                    weatherCode: hourly.weathercode[i],
-                    isDaylight: hourly.is_day[i] == 1
-                )
+        let now = Date()
+        if let cached = hourlyWeatherCache[urlString] {
+            if cached.expiresAt > now {
+                return cached.value
             }
-        } catch {
-            return nil
+            hourlyWeatherCache[urlString] = nil
         }
+
+        if let inFlight = inFlightHourlyWeather[urlString] {
+            return await inFlight.value
+        }
+
+        let request = Task<[HourlyWeather]?, Never> {
+            do {
+                let (data, _) = try await URLSession.shared.data(from: url)
+                let decoded = try JSONDecoder().decode(OpenMeteoResponse.self, from: data)
+                let hourly = decoded.hourly
+                guard hourly.time.count == hourly.temperature_2m.count,
+                      hourly.time.count == hourly.weathercode.count,
+                      hourly.time.count == hourly.is_day.count else { return nil }
+
+                let altFormatter = DateFormatter()
+                altFormatter.dateFormat = "yyyy-MM-dd'T'HH:mm"
+
+                return hourly.time.indices.compactMap { i -> HourlyWeather? in
+                    guard let parsed = altFormatter.date(from: hourly.time[i]),
+                          calendar.isDate(parsed, inSameDayAs: date) else { return nil }
+                    let hour = calendar.component(.hour, from: parsed)
+                    return HourlyWeather(
+                        hour: hour,
+                        temperatureC: hourly.temperature_2m[i],
+                        weatherCode: hourly.weathercode[i],
+                        isDaylight: hourly.is_day[i] == 1
+                    )
+                }
+            } catch {
+                return nil
+            }
+        }
+        inFlightHourlyWeather[urlString] = request
+        let result = await request.value
+        inFlightHourlyWeather[urlString] = nil
+
+        if let result {
+            let cachedAt = Date()
+            let timeToLive: TimeInterval = isPast ? 30 * 24 * 60 * 60 : 15 * 60
+            hourlyWeatherCache[urlString] = HourlyWeatherCacheEntry(
+                value: result,
+                expiresAt: cachedAt.addingTimeInterval(timeToLive),
+                cachedAt: cachedAt
+            )
+
+            while hourlyWeatherCache.count > hourlyWeatherCacheLimit {
+                guard let oldestKey = hourlyWeatherCache.min(by: {
+                    $0.value.cachedAt < $1.value.cachedAt
+                })?.key else { break }
+                hourlyWeatherCache[oldestKey] = nil
+            }
+        }
+
+        return result
     }
 
     /// European AQI (0-100+, EU-standard scale) for today at the device's

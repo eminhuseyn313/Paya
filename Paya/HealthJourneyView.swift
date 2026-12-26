@@ -168,34 +168,36 @@ struct HealthJourneyView: View {
                     }
                 } label: {
                     Image(systemName: step > 0 ? "chevron.left" : "xmark")
-                        .font(.body.weight(.semibold))
+                        .font(.pulse(size: 17, weight: .semibold))
                         .foregroundColor(Pulse.textSecondary)
                         .frame(width: 36, height: 36)
                         .background(Pulse.surfaceFallback)
                         .clipShape(Circle())
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
 
                 // Segmented progress bar
                 HStack(spacing: 3) {
                     ForEach(0..<Self.totalSteps, id: \.self) { i in
                         Capsule()
-                            .fill(i <= step ? accent : Color.white.opacity(0.1))
+                            .fill(i <= step ? accent : Pulse.ink.opacity(0.1))
                             .frame(height: 3)
                             .animation(.spring(response: 0.3), value: step)
                     }
                 }
 
                 Text("\(step + 1)/\(Self.totalSteps)")
-                    .font(.pulse(size: 11, weight: .bold, design: .monospaced))
+                    .font(.pulse(size: 13, weight: .bold, design: .monospaced))
                     .foregroundColor(Pulse.textTertiary)
                     .frame(width: 36)
             }
             .padding(.horizontal, 20)
 
             // Step title
-            Text(stepTitle)
-                .font(.caption2.weight(.bold))
-                .foregroundColor(accent)
+            Text(Tr.t(stepTitle))
+                .font(.pulse(size: 13, weight: .bold))
+                .foregroundColor(Pulse.text(on: accent))
                 .textCase(.uppercase)
                 .tracking(1.2)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -232,7 +234,7 @@ struct HealthJourneyView: View {
                     icon: "heart.text.clipboard.fill",
                     color: Pulse.vitals,
                     title: "Your Health Journey",
-                    subtitle: "Answer what you're comfortable with — every answer makes Paya smarter about what's safe and effective for you."
+                    subtitle: "Answer what you're comfortable with — every answer makes Paya smarter about what works well for you."
                 )
 
                 // Blood type picker
@@ -244,9 +246,9 @@ struct HealthJourneyView: View {
                         ForEach(bloodTypes, id: \.self) { bt in
                             Button {
                                 withAnimation(.spring(response: 0.2)) { bloodType = bt }
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                Haptics.light()
                             } label: {
-                                Text(bt.isEmpty ? "Skip" : bt)
+                                Text(bt.isEmpty ? Tr.t("Skip") : bt)
                                     .font(.pulse(size: 14, weight: .bold))
                                     .foregroundColor(bloodType == bt ? .white : Pulse.textSecondary)
                                     .frame(maxWidth: .infinity)
@@ -312,7 +314,7 @@ struct HealthJourneyView: View {
                     icon: "stethoscope",
                     color: Pulse.vitals,
                     title: "Any chronic conditions?",
-                    subtitle: "Select all that apply. This shapes exercise safety limits, nutrition guidance, and supplement warnings."
+                    subtitle: "Select all that apply. This shapes your exercise limits, food tips and supplement notes."
                 )
 
                 multiSelectGrid(
@@ -407,7 +409,7 @@ struct HealthJourneyView: View {
                 // Custom allergy entry
                 HStack(spacing: 8) {
                     TextField("Other allergy...", text: $customAllergy)
-                        .font(.subheadline)
+                        .font(.pulse(.bodySm))
                         .padding(12)
                         .background(Pulse.surfaceFallback)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -599,7 +601,7 @@ struct HealthJourneyView: View {
                         sectionLabel("Daily screen time")
                         Spacer()
                         Text("\(Int(screenTime))h")
-                            .font(.subheadline.weight(.bold))
+                            .font(.pulse(size: 15, weight: .bold))
                             .foregroundColor(Pulse.textPrimary)
                     }
                     Slider(value: $screenTime, in: 1...16, step: 1)
@@ -611,9 +613,9 @@ struct HealthJourneyView: View {
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "iphone.badge.play")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                             Text("Open Screen Time Settings to check your average")
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                         }
                         .foregroundColor(accent)
                     }
@@ -742,13 +744,13 @@ struct HealthJourneyView: View {
                 VStack(spacing: 12) {
                     HStack {
                         Text("Avg. daily urinations")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                         Spacer()
                         Stepper("\(dailyUrinations)", value: $dailyUrinations, in: 1...20)
                             .labelsHidden()
                         Text("\(dailyUrinations)×")
-                            .font(.subheadline.weight(.bold))
+                            .font(.pulse(size: 15, weight: .bold))
                             .foregroundColor(Pulse.textPrimary)
                             .frame(width: 36)
                     }
@@ -757,13 +759,13 @@ struct HealthJourneyView: View {
 
                     HStack {
                         Text("Avg. daily bowel movements")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                         Spacer()
                         Stepper("\(dailyBowels)", value: $dailyBowels, in: 0...10)
                             .labelsHidden()
                         Text("\(dailyBowels)×")
-                            .font(.subheadline.weight(.bold))
+                            .font(.pulse(size: 15, weight: .bold))
                             .foregroundColor(Pulse.textPrimary)
                             .frame(width: 36)
                     }
@@ -884,12 +886,12 @@ struct HealthJourneyView: View {
                             Image(systemName: "sparkles")
                                 .foregroundColor(Pulse.ai)
                             Text("What Paya found")
-                                .font(.subheadline.weight(.bold))
+                                .font(.pulse(size: 15, weight: .bold))
                                 .foregroundColor(Pulse.textPrimary)
                             Spacer()
                             Text("\(report.totalCount) insights")
-                                .font(.caption.weight(.bold))
-                                .foregroundColor(Pulse.ai)
+                                .font(.pulse(size: 13, weight: .bold))
+                                .foregroundColor(Pulse.aiText)
                         }
 
                         summaryRow(count: report.nutritionWarnings.count, label: "Nutrition", icon: "fork.knife", color: Pulse.nutrition)
@@ -907,8 +909,8 @@ struct HealthJourneyView: View {
                                 Image(systemName: "doc.text.magnifyingglass")
                                 Text("See full report")
                             }
-                            .font(.caption.weight(.bold))
-                            .foregroundColor(Pulse.ai)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(Pulse.aiText)
                         }
                         .padding(.top, 4)
                     }
@@ -930,8 +932,8 @@ struct HealthJourneyView: View {
                         Image(systemName: "checkmark.circle.fill")
                         Text("Complete Health Journey")
                     }
-                    .font(.headline.weight(.bold))
-                    .foregroundColor(.white)
+                    .font(.pulse(size: 20, weight: .bold))
+                    .foregroundColor(Pulse.onFill)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
                     .background(accentGradient)
@@ -949,11 +951,11 @@ struct HealthJourneyView: View {
         if count > 0 {
             HStack(spacing: 10) {
                 Image(systemName: icon)
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(color)
                     .frame(width: 20)
-                Text("\(count) \(label.lowercased()) \(count == 1 ? "insight" : "insights")")
-                    .font(.caption)
+                Text(Tr.f(count == 1 ? "%lld %@ insight" : "%lld %@ insights", count, Tr.t(label).lowercased()))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textSecondary)
                 Spacer()
             }
@@ -1002,6 +1004,12 @@ struct HealthJourneyView: View {
     private func saveAllToProfile() {
         profile.bloodTypeRaw = bloodType
         profile.chronicConditionsRaw = Array(selectedConditions)
+        // Decision Y2 (Dec 24, my suggested A while Emin's pick is open): choosing a chronic condition
+        // switches pain/condition tracking on, so the two settings never disagree. Turning it off stays manual.
+        if !selectedConditions.isEmpty, var ap = AdaptiveStore.loadReal(), ap.setupDone, !ap.trackFlare {
+            ap.trackFlare = true
+            AdaptiveStore.saveReal(ap)
+        }
         profile.geneticDisordersRaw = Array(selectedGenetics)
         profile.allergiesRaw = Array(selectedAllergies)
         profile.medicationsRaw = medications
@@ -1036,7 +1044,7 @@ struct HealthJourneyView: View {
         }
 
         try? modelContext.save()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         onComplete?()
         dismiss()
     }
@@ -1058,12 +1066,12 @@ struct HealthJourneyView: View {
                     .foregroundColor(color)
             }
 
-            Text(title)
+            Text(Tr.t(title))
                 .font(.title2.bold())
                 .foregroundColor(Pulse.textPrimary)
 
-            Text(subtitle)
-                .font(.subheadline)
+            Text(Tr.t(subtitle))
+                .font(.pulse(.bodySm))
                 .foregroundColor(Pulse.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1073,8 +1081,8 @@ struct HealthJourneyView: View {
     }
 
     private func sectionLabel(_ text: String) -> some View {
-        Text(text)
-            .font(.caption.weight(.bold))
+        Text(Tr.t(text))
+            .font(.pulse(size: 13, weight: .bold))
             .foregroundColor(Pulse.textTertiary)
             .textCase(.uppercase)
             .tracking(0.8)
@@ -1097,7 +1105,7 @@ struct HealthJourneyView: View {
                             selected.wrappedValue.insert(item.id)
                         }
                     }
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.light()
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: isSelected ? "checkmark.circle.fill" : item.icon)
@@ -1105,8 +1113,8 @@ struct HealthJourneyView: View {
                             .foregroundColor(isSelected ? color : Pulse.textTertiary)
                             .frame(width: 18)
 
-                        Text(item.name)
-                            .font(.pulse(size: 12, weight: .semibold))
+                        Text(Tr.t(item.name))
+                            .font(.pulse(.caption))
                             .foregroundColor(isSelected ? Pulse.textPrimary : Pulse.textSecondary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
@@ -1140,7 +1148,7 @@ struct HealthJourneyView: View {
                 let isSelected = selected.wrappedValue == option.id
                 Button {
                     withAnimation(.spring(response: 0.2)) { selected.wrappedValue = option.id }
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    Haptics.light()
                 } label: {
                     HStack(spacing: 10) {
                         Image(systemName: option.icon)
@@ -1148,14 +1156,14 @@ struct HealthJourneyView: View {
                             .foregroundColor(isSelected ? color : Pulse.textTertiary)
                             .frame(width: 22)
 
-                        Text(option.label)
-                            .font(.subheadline.weight(.semibold))
+                        Text(Tr.t(option.label))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(isSelected ? Pulse.textPrimary : Pulse.textSecondary)
 
                         Spacer()
 
                         Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                            .foregroundColor(isSelected ? color : Color.white.opacity(0.15))
+                            .foregroundColor(isSelected ? color : Pulse.ink.opacity(0.15))
                     }
                     .padding(.horizontal, 14)
                     .padding(.vertical, 12)
@@ -1183,8 +1191,8 @@ struct HealthJourneyView: View {
         VStack(spacing: 10) {
             // Input field
             HStack(spacing: 8) {
-                TextField(placeholder, text: newItem)
-                    .font(.subheadline)
+                TextField(Tr.t(placeholder), text: newItem)
+                    .font(.pulse(.bodySm))
                     .padding(12)
                     .background(Pulse.surfaceFallback)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -1208,14 +1216,14 @@ struct HealthJourneyView: View {
                     ForEach(Array(items.wrappedValue.enumerated()), id: \.offset) { idx, item in
                         HStack(spacing: 4) {
                             Text(item)
-                                .font(.caption.weight(.semibold))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
 
                             Button {
                                 items.wrappedValue.remove(at: idx)
                             } label: {
                                 Image(systemName: "xmark.circle.fill")
-                                    .font(.caption2)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                             }
                         }
@@ -1233,21 +1241,21 @@ struct HealthJourneyView: View {
     private func infoCard(icon: String, text: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: icon)
-                .font(.subheadline)
+                .font(.pulse(.bodySm))
                 .foregroundColor(Pulse.textTertiary)
                 .frame(width: 20)
-            Text(text)
-                .font(.caption)
+            Text(Tr.t(text))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color.white.opacity(0.03))
+                .fill(Pulse.ink.opacity(0.03))
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color.white.opacity(0.05), lineWidth: 0.5)
+                        .stroke(Pulse.ink.opacity(0.05), lineWidth: 0.5)
                 )
         )
         .padding(.horizontal, 20)
@@ -1257,8 +1265,8 @@ struct HealthJourneyView: View {
     private func continueButton(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text("Continue")
-                .font(.headline.weight(.bold))
-                .foregroundColor(.white)
+                .font(.pulse(size: 20, weight: .bold))
+                .foregroundColor(Pulse.onFill)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 15)
                 .background(accentGradient)
@@ -1276,7 +1284,7 @@ struct HealthJourneyView: View {
                 action()
             } label: {
                 Text("Skip this step")
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
         }
@@ -1315,20 +1323,20 @@ struct HealthJourneyView: View {
             if !active.isEmpty {
                 HStack(spacing: 10) {
                     Image(systemName: "sparkles")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.ai)
 
                     Text("Activated:")
-                        .font(.pulse(size: 10, weight: .bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
 
                     ForEach(active, id: \.2) { icon, count, label, color in
                         HStack(spacing: 3) {
                             Image(systemName: icon)
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                                 .foregroundColor(color)
-                            Text("\(count) \(label)")
-                                .font(.pulse(size: 10, weight: .semibold))
+                            Text("\(count) \(Tr.t(label))")
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textSecondary)
                         }
                     }
@@ -1417,7 +1425,7 @@ struct ContraindicationPreviewSheet: View {
                             .font(.title2.bold())
                             .foregroundColor(Pulse.textPrimary)
                         Text("Based on your health profile, here's what Paya will watch for.")
-                            .font(.subheadline)
+                            .font(.pulse(.bodySm))
                             .foregroundColor(Pulse.textSecondary)
                             .multilineTextAlignment(.center)
                     }
@@ -1434,16 +1442,16 @@ struct ContraindicationPreviewSheet: View {
                     // Disclaimer
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: "heart.text.clipboard")
-                            .font(.subheadline)
-                            .foregroundColor(Pulse.critical)
+                            .font(.pulse(.bodySm))
+                            .foregroundColor(Pulse.vitals)
                         Text("These insights are based on published clinical guidelines and your self-reported conditions. They are not diagnoses. Always consult your healthcare provider before making medical decisions.")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     .padding(14)
                     .background(
                         RoundedRectangle(cornerRadius: 12)
-                            .fill(Pulse.critical.opacity(0.06))
+                            .fill(Pulse.vitals.opacity(0.06))
                     )
                     .padding(.horizontal, 20)
 
@@ -1454,8 +1462,8 @@ struct ContraindicationPreviewSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
-                        .foregroundColor(Pulse.ai)
+                    Button(Tr.t("Close")) { dismiss() }
+                        .foregroundColor(Pulse.aiText)
                 }
             }
         }
@@ -1467,15 +1475,15 @@ struct ContraindicationPreviewSheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Image(systemName: icon)
-                        .font(.caption.weight(.bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(color)
-                    Text(title)
-                        .font(.subheadline.weight(.bold))
+                    Text(Tr.t(title))
+                        .font(.pulse(size: 15, weight: .bold))
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Text("\(warnings.count)")
-                        .font(.caption.weight(.black))
-                        .foregroundColor(color)
+                        .font(.pulse(size: 13, weight: .black))
+                        .foregroundColor(Pulse.text(on: color))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
                         .background(color.opacity(0.15))
@@ -1495,17 +1503,17 @@ struct ContraindicationPreviewSheet: View {
             HStack(spacing: 6) {
                 severityBadge(warning.severity)
                 Text(warning.title)
-                    .font(.caption.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
             }
 
             Text(warning.detail)
-                .font(.caption2)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(warning.source)
-                .font(.pulse(size: 9, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .italic()
         }
@@ -1522,9 +1530,9 @@ struct ContraindicationPreviewSheet: View {
 
     @ViewBuilder
     private func severityBadge(_ severity: HealthContraindicationEngine.Warning.Severity) -> some View {
-        Text(severity.rawValue.uppercased())
-            .font(.pulse(size: 8, weight: .black))
-            .foregroundColor(.white)
+        Text(Tr.t(severity.rawValue.capitalized).uppercased())
+            .font(.pulse(size: 13, weight: .black))
+            .foregroundColor(Pulse.onFill)
             .padding(.horizontal, 5)
             .padding(.vertical, 2)
             .background(severityColor(severity))

@@ -46,11 +46,11 @@ struct DailyActionCard: View {
                         Image(systemName: "checklist")
                             .foregroundColor(Pulse.hydration)
                         Text("Today's game plan")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text("\(actions.count) actions")
-                            .font(.pulse(size: 9, weight: .bold))
-                            .foregroundColor(Pulse.hydration)
+                            .font(.pulse(size: 13, weight: .bold))
+                            .foregroundColor(Pulse.hydrationText)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
                             .background(Pulse.hydration.opacity(0.1))
@@ -67,10 +67,10 @@ struct DailyActionCard: View {
                             withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
                         } label: {
                             HStack(spacing: 4) {
-                                Text(expanded ? "Show less" : "\(actions.count - 3) more")
-                                    .font(.pulse(size: 10, weight: .semibold))
+                                Text(expanded ? Tr.t("Show less") : "\(actions.count - 3) more")
+                                    .font(.pulse(.caption))
                                 Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                                    .font(.pulse(size: 8, weight: .bold))
+                                    .font(.pulse(size: 13, weight: .bold))
                             }
                             .foregroundColor(Pulse.hydration)
                             .frame(maxWidth: .infinity)
@@ -78,8 +78,8 @@ struct DailyActionCard: View {
                     }
 
                     Text("Personalized from your sleep, nutrition, training, and recovery data. On-device, no cloud.")
-                        .font(.pulse(size: 8))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                 }
                 .payaCard(padding: 14)
             }
@@ -94,16 +94,16 @@ struct DailyActionCard: View {
                     .fill(action.color.opacity(0.12))
                     .frame(width: 30, height: 30)
                 Image(systemName: action.icon)
-                    .font(.pulse(size: 13))
+                    .font(.pulse(.caption))
                     .foregroundColor(action.color)
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(action.title)
-                    .font(.pulse(size: 12, weight: .bold))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textPrimary)
                 Text(action.detail)
-                    .font(.pulse(size: 10))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -112,7 +112,7 @@ struct DailyActionCard: View {
 
             // Domain pill
             Text(action.domain)
-                .font(.pulse(size: 8, weight: .bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(action.color)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
@@ -144,17 +144,17 @@ struct DailyActionCard: View {
             if sleep < 6 {
                 result.append(DailyAction(
                     icon: "moon.fill",
-                    title: "Low sleep — adjust intensity",
-                    detail: String(format: "You logged %.1fh sleep. Drop training volume ~20%% or switch to light cardio. Knowles et al. (2018): <6h sleep reduces strength output 10-15%%.", sleep),
-                    color: Pulse.critical,
+                    title: Tr.t("Low sleep — adjust intensity"),
+                    detail: Tr.f("You logged %.1fh sleep. Drop training volume ~20%% or switch to light cardio. Knowles et al. (2018): <6h sleep reduces strength output 10-15%%.", sleep),
+                    color: Pulse.hydration,
                     priority: 1,
                     domain: "recovery"
                 ))
             } else if sleep >= 8 {
                 result.append(DailyAction(
                     icon: "moon.stars.fill",
-                    title: "Great sleep — push harder today",
-                    detail: String(format: "%.1fh of sleep is above optimal. Your recovery is primed for a high-intensity session.", sleep),
+                    title: Tr.t("Great sleep — push harder today"),
+                    detail: Tr.f("%.1fh of sleep. Your body is ready for a hard session.", sleep),
                     color: Pulse.positive,
                     priority: 5,
                     domain: "recovery"
@@ -173,8 +173,8 @@ struct DailyActionCard: View {
             if deficit > 30 {
                 result.append(DailyAction(
                     icon: "fork.knife",
-                    title: "Front-load protein today",
-                    detail: String(format: "You missed %.0fg protein yesterday. Start with a high-protein breakfast (eggs + Greek yogurt = ~40g) to stay on track today.", deficit),
+                    title: Tr.t("Front-load protein today"),
+                    detail: Tr.f("You were %.0fg short on protein yesterday. Try a high-protein breakfast (eggs + Greek yogurt = ~40g).", deficit),
                     color: Pulse.hydration,
                     priority: 2,
                     domain: "nutrition"
@@ -187,8 +187,8 @@ struct DailyActionCard: View {
         if isTrainingDay {
             result.append(DailyAction(
                 icon: "dumbbell.fill",
-                title: "Training day",
-                detail: "Your session is planned for today. Warm up properly — 5 min light cardio + dynamic stretches for the target muscles.",
+                title: Tr.t("Training day"),
+                detail: Tr.t("Your session is planned for today. Warm up properly — 5 min light cardio + dynamic stretches for the target muscles."),
                 color: Pulse.ai,
                 priority: 3,
                 domain: "training"
@@ -196,8 +196,8 @@ struct DailyActionCard: View {
         } else {
             result.append(DailyAction(
                 icon: "figure.walk",
-                title: "Active recovery day",
-                detail: "Rest day — but don't be sedentary. A 20-30 min walk and 10 min mobility work speeds recovery more than sitting.",
+                title: Tr.t("Active recovery day"),
+                detail: Tr.t("Rest day — but don't be sedentary. A 20-30 min walk and 10 min mobility work speeds recovery more than sitting."),
                 color: Pulse.positive,
                 priority: 4,
                 domain: "recovery"
@@ -229,8 +229,8 @@ struct DailyActionCard: View {
         if consecutiveDays >= 3 && isTrainingDay {
             result.append(DailyAction(
                 icon: "exclamationmark.triangle.fill",
-                title: "Watch for overreaching",
-                detail: "\(consecutiveDays) consecutive training days. If RPE feels >8 today, cut 1-2 sets per exercise to avoid overtraining. Consider a rest day tomorrow.",
+                title: Tr.t("Watch for overreaching"),
+                detail: Tr.f("%lld consecutive training days. If RPE feels >8 today, cut 1-2 sets per exercise. Consider a rest day tomorrow.", consecutiveDays),
                 color: Pulse.nutrition,
                 priority: 2,
                 domain: "training"
@@ -241,7 +241,7 @@ struct DailyActionCard: View {
         let weekSessions = recentSessions.count
         let weekVolume = recentSessions.reduce(0.0) { total, session in
             total + session.exercises.reduce(0.0) { t, ex in
-                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
         }
         let fatigueEstimate = min(100, Int(Double(weekSessions) * 6 + weekVolume / 1000))
@@ -249,9 +249,9 @@ struct DailyActionCard: View {
         if fatigueEstimate >= 65 {
             result.append(DailyAction(
                 icon: "battery.25percent",
-                title: "Consider a deload",
-                detail: "Your fatigue index is \(fatigueEstimate)/100. A deload week (50-60% of normal volume) would help recovery without losing progress.",
-                color: Pulse.critical,
+                title: Tr.t("Consider a deload"),
+                detail: Tr.f("Your fatigue index is %lld/100. A deload week (50-60%% of normal volume) would help recovery without losing progress.", fatigueEstimate),
+                color: Pulse.warning,
                 priority: 1,
                 domain: "training"
             ))
@@ -273,8 +273,8 @@ struct DailyActionCard: View {
                 if weeklyLoss > 1.0 {
                     result.append(DailyAction(
                         icon: "scalemass.fill",
-                        title: "Weight dropping fast",
-                        detail: String(format: "%.1f kg lost this week — aim for 0.5-1%% bodyweight/week to preserve muscle. Consider adding 200 cal today.", weeklyLoss),
+                        title: Tr.t("Weight dropping fast"),
+                        detail: Tr.f("%.1f kg lost this week — aim for 0.5-1%% bodyweight/week to preserve muscle. Consider adding 200 cal today.", weeklyLoss),
                         color: Pulse.nutrition,
                         priority: 3,
                         domain: "nutrition"
@@ -287,8 +287,8 @@ struct DailyActionCard: View {
         if let energy = lastHealth?.energyLevel, energy == 1 {
             result.append(DailyAction(
                 icon: "bolt.slash.fill",
-                title: "Low energy yesterday",
-                detail: "You reported low energy. Check hydration (aim 2-3L), eat within 1h of waking, and consider 200mg caffeine 30 min pre-workout if training today.",
+                title: Tr.t("Low energy yesterday"),
+                detail: Tr.t("You reported low energy. Check hydration (aim 2-3L), eat within 1h of waking, and consider 200mg caffeine 30 min pre-workout if training today."),
                 color: Pulse.nutrition,
                 priority: 3,
                 domain: "health"

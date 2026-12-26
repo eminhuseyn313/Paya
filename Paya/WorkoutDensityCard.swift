@@ -19,7 +19,7 @@ struct WorkoutDensityCard: View {
     @State private var bestSession: DensityPoint? = nil
 
     private var useLbs: Bool { appState.profile.prefersLbs }
-    private var unit: String { useLbs ? "lbs" : "kg" }
+    private var unit: String { WeightUnit.label(useLbs) }
 
     var body: some View {
         Group {
@@ -27,36 +27,36 @@ struct WorkoutDensityCard: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Image(systemName: "gauge.with.dots.needle.33percent")
-                            .foregroundColor(Pulse.critical)
+                            .foregroundColor(Pulse.energy)
                         Text("Workout Density")
                             .font(.subheadline.weight(.semibold))
                         Spacer()
                         if let t = trend {
                             HStack(spacing: 3) {
                                 Image(systemName: t >= 0 ? "arrow.up.right" : "arrow.down.right")
-                                    .font(.pulse(size: 9, weight: .bold))
+                                    .font(.pulse(.micro))
                                 Text(String(format: "%+.0f%%", t))
-                                    .font(.pulse(size: 10, weight: .bold))
+                                    .font(.pulse(.micro))
                             }
-                            .foregroundColor(t > 0 ? Pulse.positive : Pulse.critical)
+                            .foregroundColor(t > 0 ? Pulse.positive : Pulse.textSecondary)
                         }
                     }
 
                     HStack(spacing: 16) {
                         densityStat(
                             title: "Current",
-                            value: String(format: "%.0f", useLbs ? (data.last?.density ?? 0) * 2.20462 : (data.last?.density ?? 0)),
+                            value: String(format: "%.0f", useLbs ? (data.last?.density ?? 0) * WeightUnit.lbPerKg : (data.last?.density ?? 0)),
                             subtitle: "\(unit)/min"
                         )
                         densityStat(
                             title: "Average",
-                            value: String(format: "%.0f", useLbs ? avgDensity * 2.20462 : avgDensity),
+                            value: String(format: "%.0f", useLbs ? avgDensity * WeightUnit.lbPerKg : avgDensity),
                             subtitle: "\(unit)/min"
                         )
                         if let best = bestSession {
                             densityStat(
                                 title: "Best",
-                                value: String(format: "%.0f", useLbs ? best.density * 2.20462 : best.density),
+                                value: String(format: "%.0f", useLbs ? best.density * WeightUnit.lbPerKg : best.density),
                                 subtitle: "\(unit)/min"
                             )
                         }
@@ -65,16 +65,16 @@ struct WorkoutDensityCard: View {
                     Chart(data) { point in
                         BarMark(
                             x: .value("Date", point.date, unit: .day),
-                            y: .value("Density", useLbs ? point.density * 2.20462 : point.density)
+                            y: .value("Density", useLbs ? point.density * WeightUnit.lbPerKg : point.density)
                         )
                         .foregroundStyle(
                             point.density >= avgDensity
                                 ? Pulse.positive.opacity(0.7)
-                                : Pulse.critical.opacity(0.5)
+                                : Pulse.hydration.opacity(0.6)
                         )
                         .cornerRadius(3)
 
-                        RuleMark(y: .value("Avg", useLbs ? avgDensity * 2.20462 : avgDensity))
+                        RuleMark(y: .value("Avg", useLbs ? avgDensity * WeightUnit.lbPerKg : avgDensity))
                             .foregroundStyle(Color.secondary.opacity(0.3))
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
                     }
@@ -83,18 +83,18 @@ struct WorkoutDensityCard: View {
                     .chartXAxis {
                         AxisMarks(values: .stride(by: .day, count: 7)) {
                             AxisValueLabel(format: .dateTime.day().month())
-                                .font(.pulse(size: 8))
+                                .font(.pulse(.caption))
                         }
                     }
                     .chartYAxis {
                         AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) {
                             AxisValueLabel()
-                                .font(.pulse(size: 8))
+                                .font(.pulse(.caption))
                         }
                     }
 
                     Text("Volume ÷ duration. Higher density = more efficient sessions. Green bars are above your average.")
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
@@ -108,11 +108,11 @@ struct WorkoutDensityCard: View {
             Text(value)
                 .font(.pulse(size: 16, weight: .bold, design: .rounded))
             Text(title)
-                .font(.pulse(size: 8, weight: .semibold))
+                .font(.pulse(.micro))
                 .foregroundColor(Pulse.textTertiary)
             Text(subtitle)
-                .font(.pulse(size: 7))
-                .foregroundColor(.secondary.opacity(0.7))
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
     }
@@ -127,7 +127,7 @@ struct WorkoutDensityCard: View {
 
         data = completed.map { session in
             let vol = session.exercises.reduce(0.0) { total, ex in
-                total + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                total + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
             let density = vol / Double(max(1, session.durationMinutes))
             return DensityPoint(date: session.date, density: density, volume: vol, duration: session.durationMinutes)

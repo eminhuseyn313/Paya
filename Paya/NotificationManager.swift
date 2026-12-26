@@ -97,14 +97,19 @@ class NotificationManager {
 
         let calendar = Calendar.current
         let comps = calendar.dateComponents([.hour, .minute], from: time)
-        guard let hour = comps.hour, let minute = comps.minute else { return }
+        guard let pickedHour = comps.hour, let pickedMinute = comps.minute else { return }
+        // Learned habit: when most workouts start after 19:00 the reminder moves there (undoable).
+        let learnedLate = LearnedRules.isActive("lateWorkouts")
+        let hour = learnedLate ? 19 : pickedHour
+        let minute = learnedLate ? 0 : pickedMinute
 
         guard !isQuietHours(hour: hour, minute: minute, profile: profile) else { return }
 
         for day in TrainingDayStore.allSnapshots(context: context) where (1...7).contains(day.weekday) {
             let content = UNMutableNotificationContent()
-            content.title = "\(day.name) · \(day.focus)"
-            content.body = "Today's the day — \(day.focus.lowercased()) is on the plan."
+            content.title = NCopy.f("Today: %@", "Bu gün: %@", day.focus)
+            content.body = NCopy.t("Your plan is ready", "Planın hazırdır")
+            content.categoryIdentifier = NCopy.startCategory
             content.sound = .default
             content.threadIdentifier = "training"
             content.userInfo = ["destination": NotificationDestination.train.rawValue]
@@ -120,6 +125,50 @@ class NotificationManager {
                 trigger: UNCalendarNotificationTrigger(dateMatching: trigger, repeats: true)
             )
             try? await UNUserNotificationCenter.current().add(request)
+        }
+        await scheduleFuelNudges(context: context, profile: profile, fallbackHour: hour, fallbackMinute: minute)
+    }
+
+    // MARK: Backlog U7 A (Emin, Dec 24): one food nudge 90 min before the usual workout time
+
+    nonisolated static let fuelEnabledKey = "fuel_nudge_enabled"
+    static var fuelEnabled: Bool { UserDefaults.standard.object(forKey: fuelEnabledKey) as? Bool ?? true }
+
+    /// The usual start time of the last 10 workouts (median), or the reminder time.
+    private func usualWorkoutStart(context: ModelContext, fallbackHour: Int, fallbackMinute: Int) -> Int {
+        let pid = ActiveProfile.id
+        var d = FetchDescriptor<TrainingSession>(predicate: #Predicate { $0.profileId == pid && $0.isCompleted },
+                                                 sortBy: [SortDescriptor(\.date, order: .reverse)])
+        d.fetchLimit = 10
+        let cal = Calendar.current
+        let mins = ((try? context.fetch(d)) ?? []).map { cal.component(.hour, from: $0.date) * 60 + cal.component(.minute, from: $0.date) }
+        guard mins.count >= 3 else { return fallbackHour * 60 + fallbackMinute }
+        return mins.sorted()[mins.count / 2]
+    }
+
+    private func scheduleFuelNudges(context: ModelContext, profile: UserProfile, fallbackHour: Int, fallbackMinute: Int) async {
+        guard Self.fuelEnabled else { return }
+        let start = usualWorkoutStart(context: context, fallbackHour: fallbackHour, fallbackMinute: fallbackMinute)
+        let at = start - 90
+        guard at >= 6 * 60 else { return }   // no food nudges before 06:00
+        guard !isQuietHours(hour: at / 60, minute: at % 60, profile: profile) else { return }
+        let startText = String(format: "%02d:%02d", start / 60, start % 60)
+        for day in TrainingDayStore.allSnapshots(context: context) where (1...7).contains(day.weekday) {
+            let content = UNMutableNotificationContent()
+            content.title = NCopy.f("Workout at %@", "%@ məşq", startText)
+            content.body = NCopy.t("Eat something light now: a banana or yoghurt", "İndi yüngül ye: banan və ya yoqurt")
+            content.categoryIdentifier = NCopy.doneCategory
+            content.sound = .default
+            content.threadIdentifier = "training"
+            content.userInfo = ["destination": NotificationDestination.nutrition.rawValue]
+            var trigger = DateComponents()
+            trigger.weekday = day.weekday
+            trigger.hour = at / 60
+            trigger.minute = at % 60
+            try? await UNUserNotificationCenter.current().add(UNNotificationRequest(
+                identifier: "\(Self.trainingReminderPrefix)fuel_\(day.code)",
+                content: content,
+                trigger: UNCalendarNotificationTrigger(dateMatching: trigger, repeats: true)))
         }
     }
 
@@ -145,19 +194,37 @@ class NotificationManager {
         profile: UserProfile,
         atHour hour: Int = 9
     ) async {
+        // One flare alert per day per severity. Previously every Home load
+        // cancelled and re-added the same identifier, so once delivered it fired
+        // again (60 s after each app open) — the "repeating flare risk" ping.
+        let sentKey = "paya_preflare_sent"
+        let tag = "\(Self.todayStamp())|\(riskLevel == .high ? "high" : "elevated")"
+        if riskLevel == .elevated || riskLevel == .high {
+            let prior = UserDefaults.standard.string(forKey: sentKey) ?? ""
+            if prior == tag || (riskLevel == .elevated && prior == "\(Self.todayStamp())|high") { return }
+        }
+
         cancelPreFlareAlertForToday()
 
         guard riskLevel == .elevated || riskLevel == .high else { return }
+        // Never interrupt a workout in progress with a flare warning; it stays
+        // visible in the Health tab.
+        guard !UserDefaults.standard.bool(forKey: "paya_session_active") else { return }
 
+        UserDefaults.standard.set(tag, forKey: sentKey)
         let id = "\(Self.preFlareAlertPrefix)\(Self.todayStamp())"
 
         let content = UNMutableNotificationContent()
         content.title = riskLevel == .high
-            ? "⚠️ Flare risk: High"
-            : "Flare risk: Elevated"
-        content.body = recommendation
+            ? NCopy.t("Take it easy today", "Bu gün yüngül gün")
+            : NCopy.t("Go a bit easier today", "Bu gün bir az yüngül")
+        content.body = NCopy.oneLine(recommendation)
+        content.categoryIdentifier = NCopy.viewCategory
         content.sound = .default
         content.threadIdentifier = "preflare"
+        // A flare warning is the one alert worth breaking through Focus and
+        // Notification Summary for (Apple HIG: Time Sensitive = act-now events).
+        content.interruptionLevel = .timeSensitive
         content.userInfo = ["destination": NotificationDestination.health.rawValue]
 
         recordInInbox(
@@ -222,8 +289,9 @@ class NotificationManager {
         center.removePendingNotificationRequests(withIdentifiers: ["weekly_review"])
         guard isCategoryEnabled(.weeklyDigest, profile: profile) else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Your week in review"
-        content.body = "See how training, nutrition and sleep went compared with last week."
+        content.title = NCopy.t("Your week is ready", "Həftən hazırdır")
+        content.body = NCopy.t("Training, food and sleep vs last week", "Məşq, qida və yuxu: keçən həftə ilə")
+        content.categoryIdentifier = NCopy.viewCategory
         content.sound = .default
         content.userInfo = ["destination": NotificationDestination.home.rawValue]
         var when = DateComponents()
@@ -232,6 +300,63 @@ class NotificationManager {
         when.minute = 30
         let trigger = UNCalendarNotificationTrigger(dateMatching: when, repeats: true)
         try? await center.add(UNNotificationRequest(identifier: "weekly_review", content: content, trigger: trigger))
+    }
+
+    /// 1st of the month, ~9:00: "Your <month> recap is ready". A repeating
+    /// calendar trigger cannot know the workout count, so this schedules ONE
+    /// non-repeating request for the next 1st and is refreshed on every launch
+    /// and every time the app becomes active (count = completed sessions in
+    /// the month that ends at that 1st). Uses the Milestones toggle (Progress group).
+    func scheduleMonthlyRecap(profile: UserProfile, context: ModelContext) async {
+        let id = "monthly_recap"
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [id])
+        guard isCategoryEnabled(.milestone, profile: profile) else { return }
+        guard !isQuietHours(hour: 9, minute: 0, profile: profile) else { return }
+
+        let calendar = Calendar.current
+        // Next "day 1, 09:00" strictly in the future.
+        guard let fireDate = calendar.nextDate(
+            after: Date(),
+            matching: DateComponents(day: 1, hour: 9, minute: 0),
+            matchingPolicy: .nextTime
+        ) else { return }
+        // The month being recapped is the one just before the fire date.
+        guard let monthStart = calendar.date(byAdding: .month, value: -1, to: fireDate),
+              let recapStart = calendar.dateInterval(of: .month, for: monthStart)?.start,
+              let recapEnd = calendar.dateInterval(of: .month, for: monthStart)?.end else { return }
+
+        let descriptor = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate<TrainingSession> {
+                $0.isCompleted && $0.date >= recapStart && $0.date < recapEnd
+            }
+        )
+        let activeId = ActiveProfile.id
+        let sessions = ((try? context.fetch(descriptor)) ?? []).filter {
+            $0.profileId == nil || $0.profileId == activeId
+        }
+        let count = sessions.count
+        guard count > 0 else { return }   // never say "0 times"
+
+        let language = UserDefaults.standard.string(forKey: "paya_language") ?? "system"
+        let formatter = DateFormatter()
+        formatter.locale = language == "system" ? Locale.autoupdatingCurrent : Locale(identifier: language)
+        formatter.dateFormat = "LLLL"
+        let monthName = formatter.string(from: recapStart)
+
+        let content = UNMutableNotificationContent()
+        content.title = NCopy.f("Your %@ is ready", "%@ ayın hazırdır", monthName)
+        content.body = NCopy.f("%lld workouts", "%lld məşq", count)
+        content.categoryIdentifier = NCopy.viewCategory
+        content.sound = .default
+        content.threadIdentifier = "monthly_recap"
+        content.userInfo = ["destination": NotificationDestination.progress.rawValue]
+
+        let trigger = UNCalendarNotificationTrigger(
+            dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate),
+            repeats: false
+        )
+        try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
     }
 
     func scheduleDailyBriefing(
@@ -246,8 +371,9 @@ class NotificationManager {
 
         let id = "\(Self.dailyBriefingPrefix)\(Self.todayStamp())"
         let content = UNMutableNotificationContent()
-        content.title = "Your day, in short"
-        content.body = headline
+        content.title = NCopy.t("Today", "Bu gün")
+        content.body = NCopy.oneLine(headline)
+        content.categoryIdentifier = NCopy.viewCategory
         content.sound = .default
         content.userInfo = ["destination": NotificationDestination.health.rawValue]
 
@@ -309,13 +435,13 @@ class NotificationManager {
         profile: UserProfile
     ) {
         let dedupKey = "\(Self.recoveryPromptPrefix)\(Self.todayStamp())"
-        let title = "Recovery: \(bandLabel)"
+        let title = Tr.f("Recovery: %@", Tr.t(bandLabel))
 
         let body: String
         if let worst = drivers.min(by: { $0.score < $1.score }) {
-            body = "\(score)/100 — \(worst.label) is today's biggest factor (\(Int(worst.score)))."
+            body = Tr.f("%lld/100 — %@ is today's biggest factor (%lld).", score, Tr.t(worst.label), Int(worst.score))
         } else {
-            body = "Today's score is \(score)."
+            body = Tr.f("Today's score is %lld.", score)
         }
 
         recordInInbox(
@@ -351,8 +477,8 @@ class NotificationManager {
         let fireDate = Date().addingTimeInterval(90 * 60)
         guard !isQuietHours(hour: Calendar.current.component(.hour, from: fireDate), minute: Calendar.current.component(.minute, from: fireDate), profile: profile) else { return }
 
-        let title = "Refuel 🍽️"
-        let body = "Protein sometime in the next couple hours supports recovery from today's session — the meaningful window is hours wide, not a 30-minute sprint."
+        let title = Tr.t("Refuel 🍽️")
+        let body = Tr.t("Protein sometime in the next couple hours supports recovery from today's session — the meaningful window is hours wide, not a 30-minute sprint.")
         let id = "postworkout_nutrition_\(UUID().uuidString)"
 
         recordInInbox(

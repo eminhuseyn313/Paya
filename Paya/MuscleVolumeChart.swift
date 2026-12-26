@@ -18,13 +18,13 @@ struct MuscleVolumeChart: View {
                         Image(systemName: "figure.strengthtraining.traditional")
                             .foregroundColor(Pulse.ai)
                         Text("Volume by Muscle (4 wk)")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                     }
 
                     Chart(data) { item in
                         BarMark(
-                            x: .value("Volume", useLbs ? item.volumeKg * 2.20462 : item.volumeKg),
+                            x: .value("Volume", useLbs ? item.volumeKg * WeightUnit.lbPerKg : item.volumeKg),
                             y: .value("Muscle", item.muscle)
                         )
                         .foregroundStyle(
@@ -39,27 +39,27 @@ struct MuscleVolumeChart: View {
                     .chartXAxis {
                         AxisMarks(values: .automatic(desiredCount: 4)) {
                             AxisValueLabel()
-                                .font(.pulse(size: 8))
+                                .font(.pulse(.caption))
                         }
                     }
                     .chartYAxis {
                         AxisMarks {
                             AxisValueLabel()
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                         }
                     }
 
                     HStack(spacing: 12) {
                         let totalVol = data.reduce(0.0) { $0 + $1.volumeKg }
-                        let displayTotal = useLbs ? totalVol * 2.20462 : totalVol
-                        miniStat(label: "Total", value: displayTotal >= 1000
-                            ? String(format: "%.1f%@", displayTotal / 1000, useLbs ? "klbs" : "t")
-                            : String(format: "%.0f %@", displayTotal, useLbs ? "lbs" : "kg"))
-                        miniStat(label: "Top muscle", value: data.first?.muscle ?? "—")
+                        miniStat(label: Tr.t("Total"), value: VolumeText.text(kg: totalVol, useLbs: useLbs))
+                        miniStat(label: "Top muscle", value: data.last?.muscle ?? "—")   // data is smallest → biggest (reversed for the chart)
                         miniStat(label: "Groups", value: "\(data.count)")
                     }
                 }
                 .payaCard(padding: 14)
+            } else {
+                // A 1 pt placeholder so the loading below runs: an empty Group never appears.
+                Color.clear.frame(width: 1, height: 1)
             }
         }
         .onAppear { compute() }
@@ -68,9 +68,9 @@ struct MuscleVolumeChart: View {
     private func miniStat(label: String, value: String) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                .font(.pulse(size: 13, weight: .bold, design: .rounded))
             Text(label)
-                .font(.pulse(size: 8))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }
@@ -86,7 +86,7 @@ struct MuscleVolumeChart: View {
                 let group = log.muscleGroup
                 guard !group.isEmpty else { continue }
                 let vol = log.sets.filter(\.isCompleted)
-                    .reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                    .reduce(0.0) { $0 + $1.volumeKg }
                 muscleVolume[group, default: 0] += vol
             }
         }

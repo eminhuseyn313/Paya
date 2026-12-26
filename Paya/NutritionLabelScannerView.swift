@@ -47,7 +47,7 @@ struct NutritionLabelScannerView: View {
                     Spacer()
 
                     Text("Scan Nutrition Label")
-                        .font(.headline)
+                        .font(.pulse(.headline))
                         .foregroundColor(.white)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
@@ -58,7 +58,7 @@ struct NutritionLabelScannerView: View {
 
                     Button {
                         flashOn.toggle()
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         Image(systemName: flashOn ? "bolt.fill" : "bolt.slash.fill")
                             .font(.title3.weight(.semibold))
@@ -80,8 +80,8 @@ struct NutritionLabelScannerView: View {
                         Image(systemName: "camera.fill.badge.ellipsis")
                             .font(.pulse(size: 44))
                             .foregroundColor(.white)
-                        Text(cameraError ?? "Camera unavailable")
-                            .font(.subheadline)
+                        Text(cameraError ?? Tr.t("Camera unavailable"))
+                            .font(.pulse(.bodySm))
                             .foregroundColor(.white)
                             .multilineTextAlignment(.center)
                         Button("Close") { dismiss() }
@@ -99,7 +99,7 @@ struct NutritionLabelScannerView: View {
                     HStack(spacing: 12) {
                         ProgressView().tint(.white)
                         Text("Reading label…")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(.white)
                     }
                     .padding(.horizontal, 20)
@@ -109,10 +109,10 @@ struct NutritionLabelScannerView: View {
                 } else if noResultFound {
                     VStack(spacing: 6) {
                         Text("Couldn't read the label")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(.white)
                         Text("Fill the frame with just the Nutrition Facts panel and try again")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(.white.opacity(0.85))
                             .multilineTextAlignment(.center)
                     }
@@ -123,7 +123,7 @@ struct NutritionLabelScannerView: View {
                     .padding(.horizontal, 30)
                 } else {
                     Text("Fill the frame with the Nutrition Facts panel")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(.white)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 12)
@@ -136,7 +136,7 @@ struct NutritionLabelScannerView: View {
                     captureRequested = true
                     isCapturing = true
                     noResultFound = false
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    Haptics.medium()
                 } label: {
                     ZStack {
                         Circle()
@@ -166,7 +166,7 @@ struct NutritionLabelScannerView: View {
             await MainActor.run {
                 isAnalyzing = false
                 if let parsed {
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    Haptics.success()
                     onExtracted(parsed)
                     dismiss()
                 } else {
@@ -237,7 +237,7 @@ class PhotoCaptureUIView: UIView {
                 if granted {
                     self?.configureSession()
                 } else {
-                    self?.onCameraError?("Camera permission denied. Enable in Settings.")
+                    self?.onCameraError?(Tr.t("Camera permission denied. Enable in Settings."))
                 }
             }
         }
@@ -247,7 +247,7 @@ class PhotoCaptureUIView: UIView {
         let session = AVCaptureSession()
         session.sessionPreset = .photo
         guard let device = AVCaptureDevice.default(for: .video) else {
-            onCameraError?("No camera available on this device")
+            onCameraError?(Tr.t("No camera available on this device"))
             return
         }
         self.device = device
@@ -255,14 +255,14 @@ class PhotoCaptureUIView: UIView {
         do {
             let input = try AVCaptureDeviceInput(device: device)
             guard session.canAddInput(input) else {
-                onCameraError?("Could not configure camera input")
+                onCameraError?(Tr.t("Could not configure camera input"))
                 return
             }
             session.addInput(input)
 
             let output = AVCapturePhotoOutput()
             guard session.canAddOutput(output) else {
-                onCameraError?("Could not configure photo output")
+                onCameraError?(Tr.t("Could not configure photo output"))
                 return
             }
             session.addOutput(output)
@@ -280,7 +280,7 @@ class PhotoCaptureUIView: UIView {
                 session.startRunning()
             }
         } catch {
-            onCameraError?("Camera setup failed: \(error.localizedDescription)")
+            onCameraError?(Tr.f("Camera setup failed: %@", error.localizedDescription))
         }
     }
 
@@ -327,7 +327,7 @@ struct LabelScanConfirmSheet: View {
     let label: ParsedNutritionLabel
     var onConfirm: (String, Double, Double) -> Void   // name, protein, calories
 
-    @State private var name: String = "Scanned food"
+    @State private var name: String = Tr.t("Scanned food")
     @State private var caloriesText: String
     @State private var proteinText: String
 
@@ -371,17 +371,17 @@ struct LabelScanConfirmSheet: View {
                     if let carbs = label.carbsG {
                         HStack {
                             Text("Carbs (detected)")
-                                .foregroundColor(.secondary)
+                                .foregroundColor(Pulse.textSecondary)
                             Spacer()
-                            Text("\(Int(carbs))g").foregroundColor(.secondary)
+                            Text("\(Int(carbs))g").foregroundColor(Pulse.textSecondary)
                         }
                     }
                     if let fat = label.fatG {
                         HStack {
                             Text("Fat (detected)")
-                                .foregroundColor(.secondary)
+                                .foregroundColor(Pulse.textSecondary)
                             Spacer()
-                            Text("\(Int(fat))g").foregroundColor(.secondary)
+                            Text("\(Int(fat))g").foregroundColor(Pulse.textSecondary)
                         }
                     }
                 } header: {

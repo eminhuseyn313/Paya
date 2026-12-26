@@ -19,22 +19,32 @@ struct CardInfoButton: View {
             showing = true
         } label: {
             Image(systemName: "info.circle")
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .buttonStyle(PulsePress())
-        .popover(isPresented: $showing) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(title)
-                    .font(.subheadline.weight(.bold))
-                Text(explanation)
-                    .font(.caption)
-                    .foregroundColor(Pulse.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
+        .sheet(isPresented: $showing) {
+            NavigationStack {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(Tr.t(title))
+                            .font(.pulse(size: 20, weight: .bold))
+                        Text(Tr.t(explanation))
+                            .font(.pulse(.bodySm))
+                            .foregroundColor(Pulse.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button(Tr.t("Close")) { showing = false }
+                    }
+                }
             }
-            .padding(16)
-            .frame(minWidth: 250, idealWidth: 280, maxWidth: 320)
-            .presentationCompactAdaptation(.popover)
+            .presentationDetents([.medium])
         }
     }
 }

@@ -246,6 +246,18 @@ class AppState {
     // Bumped whenever the user switches tabs so dashboards reload fresh data
 
     var dataRefreshTrigger: UUID = UUID()
+    /// Which tab is on screen (0 Home, 1 Məşq, 2 Qida, 3 Sağlamlıq, 4 İrəliləyiş). Hidden tabs skip
+    /// data-change reloads: they reload when they appear.
+    var activeTab: Int = 0
+    /// One shared verdict for today (see TodayState.swift). Cards read it, loaders publish it.
+    var todayState = TodayState()
+    /// When `todayState` was last finished (fresh compute or today's stored one). Nil = nothing finished yet.
+    var todayStateDay: Date? = nil
+    /// Set while Home builds a new verdict, so half-loaded inputs don't move the number (see ReadinessPrecompute.swift).
+    var todayLoadingSince: Date? = nil
+    @ObservationIgnored var todayBuiltAt: Date? = nil   // when the shown verdict was last built from fresh data
+    /// Deep-link target requested by a tapped notification; consumed by the Home screen.
+    var pendingNotificationRoute: String? = nil
 
     // MARK: - Deep-Link Navigation
     //
@@ -274,6 +286,11 @@ class AppState {
     // MARK: - Init
 
     init() {
+        // Owner Dec 25 (80 → 40 jump): open on today's last finished Hazırlıq, never on a default.
+        if let cached = TodayStateCache.loadToday() {
+            todayState = cached
+            todayStateDay = .now
+        }
         // Restore flare day
         isFlareDay = UserDefaults.standard.bool(forKey: "isFlareDay")
 
@@ -329,10 +346,10 @@ class AppState {
     var greeting: String {
         let hour = Calendar.current.component(.hour, from: Date())
         switch hour {
-        case 5..<12:  return "Good morning"
-        case 12..<17: return "Good afternoon"
-        case 17..<22: return "Good evening"
-        default:      return "Good night"
+        case 5..<12:  return Tr.t("Good morning")
+        case 12..<17: return Tr.t("Good afternoon")
+        case 17..<22: return Tr.t("Good evening")
+        default:      return Tr.t("Good night")
         }
     }
 
@@ -345,9 +362,13 @@ class AppState {
     func startSession() {
         isSessionActive = true
         sessionStartTime = Date()
+        // A flare/risk ping mid-workout is noise — drop today's pending one.
+        UserDefaults.standard.set(true, forKey: "paya_session_active")
+        NotificationManager.shared.cancelPreFlareAlertForToday()
     }
 
     func endSession() {
+        UserDefaults.standard.set(false, forKey: "paya_session_active")
         isSessionActive = false
         isSessionPaused = false
         sessionStartTime = nil
@@ -388,8 +409,8 @@ class AppState {
 
     func calorieTargetLabel() -> String {
         isTrainingDay
-            ? "Training Day — \(Int(profile.trainingDayCalories)) kcal"
-            : "Rest Day — \(Int(profile.restDayCalories)) kcal"
+            ? "Training Day — \(Int(profile.trainingDayCalories)) \(Tr.t("kcal"))"
+            : "Rest Day — \(Int(profile.restDayCalories)) \(Tr.t("kcal"))"
     }
 
     // MARK: - Energy Label
@@ -405,7 +426,7 @@ class AppState {
 
     func energyColor(_ level: Int) -> Color {
         switch level {
-        case 1: return .red
+        case 1: return Pulse.hydration
         case 2: return Pulse.warning
         case 3: return Pulse.positive
         default: return .gray
@@ -422,9 +443,10 @@ enum KeychainHelper {
         let query: [CFString: Any] = [
             kSecClass:           kSecClassGenericPassword,
             kSecAttrAccount:     key,
-            kSecValueData:       data
+            kSecValueData:       data,
+            kSecAttrAccessible:  kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly   // S-17
         ]
-        SecItemDelete(query as CFDictionary)
+        SecItemDelete([kSecClass: kSecClassGenericPassword, kSecAttrAccount: key] as CFDictionary)
         SecItemAdd(query as CFDictionary, nil)
     }
 

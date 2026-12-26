@@ -68,6 +68,10 @@ class HealthKitManager {
         if let steps = HKObjectType.quantityType(forIdentifier: .stepCount) {
             types.insert(steps)
         }
+        // Share card 43 "Floors climbed" (Emin, Dec 24: build everything): shows in Apple's permission list.
+        if let flights = HKObjectType.quantityType(forIdentifier: .flightsClimbed) {
+            types.insert(flights)
+        }
         if let resp = HKObjectType.quantityType(forIdentifier: .respiratoryRate) {
             types.insert(resp)
         }
@@ -107,6 +111,18 @@ class HealthKitManager {
         // app's blocked Family Controls entitlement. Blood pressure stays
         // manual-entry-only until this is safely root-caused.
         types.insert(HKObjectType.workoutType())
+        types.formUnion(RunForm.readTypes)   // Z8: stride, ground contact, bounce, power
+        types.formUnion(SensorTrends.readTypes)   // N9, N10, N22, N23
+        if let effort = HKObjectType.quantityType(forIdentifier: .workoutEffortScore) { types.insert(effort) }   // N12
+        // Activity detail (route map, splits, pace, cadence). Route points are
+        // read on demand and never stored or uploaded.
+        types.insert(HKSeriesType.workoutRoute())
+        let activityIds: [HKQuantityTypeIdentifier] = [
+            .heartRate, .distanceWalkingRunning, .distanceCycling, .distanceSwimming, .cyclingCadence
+        ]
+        for id in activityIds {
+            if let t = HKObjectType.quantityType(forIdentifier: id) { types.insert(t) }
+        }
 
         return types
     }
@@ -118,8 +134,25 @@ class HealthKitManager {
             types.insert(weight)
         }
         types.insert(HKObjectType.workoutType())
+        if let mindful = HKObjectType.categoryType(forIdentifier: .mindfulSession) {
+            types.insert(mindful)
+        }
+        // N12: each Paya workout's effort shows in Apple Fitness.
+        if let effort = HKObjectType.quantityType(forIdentifier: .workoutEffortScore) { types.insert(effort) }
 
         return types
+    }
+
+    /// Writes a mindful session that ends now. Returns false when Apple Health
+    /// isn't available or the person hasn't allowed Paya to write mindful minutes.
+    func saveMindfulMinutes(_ minutes: Double) async -> Bool {
+        guard isHealthDataAvailable,
+              let type = HKObjectType.categoryType(forIdentifier: .mindfulSession),
+              healthStore.authorizationStatus(for: type) == .sharingAuthorized else { return false }
+        let end = Date()
+        let sample = HKCategorySample(type: type, value: HKCategoryValue.notApplicable.rawValue,
+                                      start: end.addingTimeInterval(-minutes * 60), end: end)
+        do { try await healthStore.save(sample); return true } catch { return false }
     }
 
     // MARK: - Availability
@@ -152,6 +185,7 @@ class HealthKitManager {
     // MARK: - Latest Body Weight (kg)
 
     func fetchLatestBodyWeight() async -> (weight: Double, date: Date)? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         guard let weightType = HKObjectType.quantityType(forIdentifier: .bodyMass) else {
             return nil
         }
@@ -182,6 +216,7 @@ class HealthKitManager {
     // MARK: - Height (cm)
 
     func fetchHeight() async -> Double? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         guard let heightType = HKObjectType.quantityType(forIdentifier: .height) else { return nil }
         let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
 
@@ -200,12 +235,14 @@ class HealthKitManager {
     // MARK: - Date of Birth
 
     func fetchDateOfBirth() async -> Date? {
-        try? healthStore.dateOfBirthComponents().date
+        guard SourcePrefs.appleHealthOn else { return nil }
+        return try? healthStore.dateOfBirthComponents().date
     }
 
     // MARK: - Biological Sex
 
     func fetchBiologicalSex() async -> String? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         guard let bio = try? healthStore.biologicalSex().biologicalSex else { return nil }
         switch bio {
         case .female: return "female"
@@ -218,6 +255,7 @@ class HealthKitManager {
     // MARK: - Resting Heart Rate (latest)
 
     func fetchRestingHR() async -> Int? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         guard let hrType = HKObjectType.quantityType(forIdentifier: .restingHeartRate) else {
             return nil
         }
@@ -253,12 +291,14 @@ class HealthKitManager {
     // available yet.
 
     func fetchLatestHR() async -> Int? {
-        await fetchLatestHRSample()?.bpm
+        guard SourcePrefs.appleHealthOn else { return nil }
+        return await fetchLatestHRSample()?.bpm
     }
 
     /// Latest heart-rate sample with its timestamp, ignoring anything older
     /// than 3 hours so a stale reading is never presented as current.
     func fetchLatestHRSample() async -> (bpm: Int, date: Date)? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         guard let hrType = HKObjectType.quantityType(forIdentifier: .heartRate) else {
             return nil
         }
@@ -291,6 +331,7 @@ class HealthKitManager {
     // heart-rate behavior against when meals/water were actually logged.
 
     func fetchHeartRateSamples(since start: Date, until end: Date = .now) async -> [(date: Date, bpm: Double)] {
+        guard SourcePrefs.appleHealthOn else { return [] }
         guard let hrType = HKObjectType.quantityType(forIdentifier: .heartRate) else { return [] }
 
         let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
@@ -313,6 +354,7 @@ class HealthKitManager {
     }
 
     func fetchAverageHR(from start: Date, to end: Date) async -> Int? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         let samples = await fetchHeartRateSamples(since: start, until: end)
         guard !samples.isEmpty else { return nil }
         let avg = samples.map(\.bpm).reduce(0, +) / Double(samples.count)
@@ -326,6 +368,7 @@ class HealthKitManager {
     /// needs an answer to, at hourly granularity rather than a single
     /// daily total.
     func fetchHourlySteps(for date: Date) async -> [Int: Int] {
+        guard SourcePrefs.appleHealthOn else { return [:] }
         guard let stepsType = HKObjectType.quantityType(forIdentifier: .stepCount) else { return [:] }
         let calendar = Calendar.current
         let dayStart = calendar.startOfDay(for: date)
@@ -362,6 +405,7 @@ class HealthKitManager {
     /// do. Returns nothing for hours with no samples rather than a
     /// misleading zero.
     func fetchHourlyEnvironmentalNoise(for date: Date) async -> [Int: Double] {
+        guard SourcePrefs.appleHealthOn else { return [:] }
         guard let noiseType = HKObjectType.quantityType(forIdentifier: .environmentalAudioExposure) else { return [:] }
         let calendar = Calendar.current
         let dayStart = calendar.startOfDay(for: date)
@@ -395,6 +439,7 @@ class HealthKitManager {
     /// correlation engine — one query covering the whole window rather than
     /// one call per day.
     func fetchDailyEnvironmentalNoise(daysBack: Int) async -> [Date: Double] {
+        guard SourcePrefs.appleHealthOn else { return [:] }
         guard let noiseType = HKObjectType.quantityType(forIdentifier: .environmentalAudioExposure) else { return [:] }
         let calendar = Calendar.current
         let dayEnd = calendar.startOfDay(for: .now)
@@ -428,6 +473,7 @@ class HealthKitManager {
     /// not to compute a total (BiometricStore/HealthMetricsProvider own
     /// that, with proper multi-source overlap merging).
     func fetchSleepPeriods(for date: Date) async -> [(start: Date, end: Date)] {
+        guard SourcePrefs.appleHealthOn else { return [] }
         guard let sleepType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else { return [] }
         let calendar = Calendar.current
         let dayStart = calendar.date(byAdding: .hour, value: -6, to: calendar.startOfDay(for: date)) ?? date
@@ -454,6 +500,7 @@ class HealthKitManager {
     // MARK: - HRV (latest SDNN in ms)
 
     func fetchHRV() async -> Double? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         guard let hrvType = HKObjectType.quantityType(forIdentifier: .heartRateVariabilitySDNN) else {
             return nil
         }
@@ -484,6 +531,7 @@ class HealthKitManager {
     // MARK: - Blood Oxygen (SpO2 %)
 
     func fetchBloodOxygen() async -> Double? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         guard let spo2Type = HKObjectType.quantityType(forIdentifier: .oxygenSaturation) else {
             return nil
         }
@@ -514,6 +562,7 @@ class HealthKitManager {
     // MARK: - Respiratory Rate (breaths/min)
 
     func fetchRespiratoryRate() async -> Double? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         guard let respType = HKObjectType.quantityType(forIdentifier: .respiratoryRate) else {
             return nil
         }
@@ -544,29 +593,34 @@ class HealthKitManager {
     // MARK: - Timestamped Fetches (value + sample date for freshness display)
 
     func fetchRestingHRTimestamped() async -> TimestampedValue<Int>? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         guard let hrType = HKObjectType.quantityType(forIdentifier: .restingHeartRate) else { return nil }
         return await fetchLatestTimestamped(type: hrType, unit: HKUnit.count().unitDivided(by: .minute()))
             .map { TimestampedValue(value: Int($0.value.rounded()), sampleDate: $0.sampleDate) }
     }
 
     func fetchHRVTimestamped() async -> TimestampedValue<Double>? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         guard let hrvType = HKObjectType.quantityType(forIdentifier: .heartRateVariabilitySDNN) else { return nil }
         return await fetchLatestTimestamped(type: hrvType, unit: .secondUnit(with: .milli))
     }
 
     func fetchBloodOxygenTimestamped() async -> TimestampedValue<Double>? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         guard let spo2Type = HKObjectType.quantityType(forIdentifier: .oxygenSaturation) else { return nil }
         return await fetchLatestTimestamped(type: spo2Type, unit: .percent())
             .map { TimestampedValue(value: $0.value * 100, sampleDate: $0.sampleDate) }
     }
 
     func fetchRespiratoryRateTimestamped() async -> TimestampedValue<Double>? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         guard let respType = HKObjectType.quantityType(forIdentifier: .respiratoryRate) else { return nil }
         return await fetchLatestTimestamped(type: respType, unit: HKUnit.count().unitDivided(by: .minute()))
     }
 
     /// Generic single-sample fetch that returns value + sample end date.
     private func fetchLatestTimestamped(type: HKQuantityType, unit: HKUnit) async -> TimestampedValue<Double>? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
         return await withCheckedContinuation { continuation in
             let query = HKSampleQuery(
@@ -589,6 +643,7 @@ class HealthKitManager {
     // MARK: - Today's Active Energy (kcal)
 
     func fetchTodayActiveEnergy() async -> Double? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         guard let energyType = HKObjectType.quantityType(forIdentifier: .activeEnergyBurned) else {
             return nil
         }
@@ -623,6 +678,7 @@ class HealthKitManager {
     // tracked as a slow-moving fitness trend rather than a daily metric.
 
     func fetchVO2Max() async -> (value: Double, date: Date)? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         guard let type = HKObjectType.quantityType(forIdentifier: .vo2Max) else { return nil }
         let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
         let unit = HKUnit(from: "mL/(kg*min)")
@@ -645,6 +701,7 @@ class HealthKitManager {
     // Watch during outdoor workouts (iOS 16+/watchOS 9+).
 
     func fetchHeartRateRecovery() async -> (value: Double, date: Date)? {
+        guard SourcePrefs.appleHealthOn else { return nil }
         guard let type = HKObjectType.quantityType(forIdentifier: .heartRateRecoveryOneMinute) else { return nil }
         let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
         let unit = HKUnit.count().unitDivided(by: .minute())
@@ -666,7 +723,35 @@ class HealthKitManager {
     // rather than the weather+steps inference PersonalHealthTimelineEngine
     // previously had to rely on.
 
+    /// Floors climbed over the last 7 days (0 when none or not allowed). Share card 443.
+    func fetchWeekFlightsClimbed() async -> Int {
+        guard SourcePrefs.appleHealthOn else { return 0 }
+        guard let type = HKObjectType.quantityType(forIdentifier: .flightsClimbed) else { return 0 }
+        let start = Calendar.current.date(byAdding: .day, value: -6, to: Calendar.current.startOfDay(for: .now)) ?? .now
+        let pred = HKQuery.predicateForSamples(withStart: start, end: .now, options: .strictStartDate)
+        return await withCheckedContinuation { c in
+            let q = HKStatisticsQuery(quantityType: type, quantitySamplePredicate: pred, options: .cumulativeSum) { _, st, _ in
+                c.resume(returning: Int(st?.sumQuantity()?.doubleValue(for: .count()) ?? 0))
+            }
+            healthStore.execute(q)
+        }
+    }
+
+    /// Today's daylight minutes from the Watch light sensor (0 when none).
+    func fetchTodayDaylightMinutes() async -> Double {
+        guard SourcePrefs.appleHealthOn else { return 0 }
+        guard let type = HKObjectType.quantityType(forIdentifier: .timeInDaylight) else { return 0 }
+        let pred = HKQuery.predicateForSamples(withStart: Calendar.current.startOfDay(for: .now), end: .now, options: .strictStartDate)
+        return await withCheckedContinuation { c in
+            let q = HKStatisticsQuery(quantityType: type, quantitySamplePredicate: pred, options: .cumulativeSum) { _, st, _ in
+                c.resume(returning: st?.sumQuantity()?.doubleValue(for: .minute()) ?? 0)
+            }
+            healthStore.execute(q)
+        }
+    }
+
     func fetchDailyTimeInDaylight(daysBack: Int) async -> [Date: Double] {
+        guard SourcePrefs.appleHealthOn else { return [:] }
         guard let type = HKObjectType.quantityType(forIdentifier: .timeInDaylight) else { return [:] }
         let calendar = Calendar.current
         let dayEnd = calendar.startOfDay(for: .now)
@@ -698,6 +783,7 @@ class HealthKitManager {
     // MARK: - Mindful minutes (trailing 7 days)
 
     func fetchWeeklyMindfulMinutes() async -> Double {
+        guard SourcePrefs.appleHealthOn else { return 0 }
         guard let type = HKObjectType.categoryType(forIdentifier: .mindfulSession) else { return 0 }
         let start = Calendar.current.date(byAdding: .day, value: -7, to: .now) ?? .now
         let predicate = HKQuery.predicateForSamples(withStart: start, end: .now, options: .strictStartDate)
@@ -718,6 +804,7 @@ class HealthKitManager {
     /// Workouts recorded by another source (Zepp, watchOS Workout app, etc.) —
     /// excludes anything Paya itself wrote via `saveWorkout`.
     func fetchRecentExternalWorkouts(daysBack: Int = 7) async -> [HKWorkout] {
+        guard SourcePrefs.appleHealthOn else { return [] }
         let calendar = Calendar.current
         let startDate = calendar.date(byAdding: .day, value: -daysBack, to: Date()) ?? Date()
         let predicate = HKQuery.predicateForSamples(

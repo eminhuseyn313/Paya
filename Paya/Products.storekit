@@ -1,75 +1,182 @@
 {
-  "identifier" : "Paya StoreKit Configuration",
-  "type" : "local",
-  "version" : 3,
-  "products" : [
+  "identifier": "Paya StoreKit Configuration",
+  "type": "local",
+  "version": {
+    "major": 3,
+    "minor": 0
+  },
+  "products": [
     {
-      "displayPrice" : "14.99",
-      "familyShareable" : true,
-      "internalID" : "paya_pro_lifetime",
-      "localizations" : [
+      "displayPrice": "79.99",
+      "familyShareable": false,
+      "internalID": "6700000003",
+      "localizations": [
         {
-          "description" : "Unlock AI coaching, advanced analytics, unlimited history, and daily routines — once, forever.",
-          "displayName" : "Paya Pro — Lifetime",
-          "locale" : "en_US"
+          "description": "Pay once, Pro for life",
+          "displayName": "Paya Pro Lifetime",
+          "locale": "en_US"
+        },
+        {
+          "description": "Bir dəfə ödə, həmişə Pro",
+          "displayName": "Paya Pro Ömürlük",
+          "locale": "az"
+        },
+        {
+          "description": "Tek ödeme, sürekli Pro",
+          "displayName": "Paya Pro Ömür Boyu",
+          "locale": "tr"
         }
       ],
-      "productID" : "com.paya.pro.lifetime",
-      "referenceName" : "Paya Pro Lifetime",
-      "type" : "NonConsumable"
+      "productID": "com.paya.pro.lifetime",
+      "referenceName": "Paya Pro Lifetime",
+      "type": "NonConsumable"
     }
   ],
-  "settings" : {
-    "_applicationInternalID" : "0",
-    "_developerTeamID" : "XYY5Y3F4W5",
-    "_failTransactionsEnabled" : false,
-    "_lastCheckedDate" : null,
-    "_storeKitErrors" : [
+  "settings": {
+    "_applicationInternalID": "0",
+    "_developerTeamID": "XYY5Y3F4W5",
+    "_failTransactionsEnabled": false,
+    "_lastCheckedDate": null,
+    "_storeKitErrors": [
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Load Products"
+        "current": null,
+        "enabled": false,
+        "name": "Load Products"
       },
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Purchase"
+        "current": null,
+        "enabled": false,
+        "name": "Purchase"
       },
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Verification"
+        "current": null,
+        "enabled": false,
+        "name": "Verification"
       },
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "App Store Sync"
+        "current": null,
+        "enabled": false,
+        "name": "App Store Sync"
       },
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Subscription Status"
+        "current": null,
+        "enabled": false,
+        "name": "Subscription Status"
       },
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "App Transaction"
+        "current": null,
+        "enabled": false,
+        "name": "App Transaction"
       },
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Manage Subscriptions Sheet"
+        "current": null,
+        "enabled": false,
+        "name": "Manage Subscriptions Sheet"
       },
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Refund Request Sheet"
+        "current": null,
+        "enabled": false,
+        "name": "Refund Request Sheet"
       },
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Offer Code Redeem Sheet"
+        "current": null,
+        "enabled": false,
+        "name": "Offer Code Redeem Sheet"
       }
-    ]
-  }
+    ],
+    "_billingGracePeriodEnabled": true
+  },
+  "subscriptionGroups": [
+    {
+      "id": "A1B2C3D4-0000-4000-8000-000000000001",
+      "localizations": [
+        {
+          "description": "Paya Pro",
+          "displayName": "Paya Pro",
+          "locale": "en_US"
+        },
+        {
+          "description": "Paya Pro",
+          "displayName": "Paya Pro",
+          "locale": "az"
+        },
+        {
+          "description": "Paya Pro",
+          "displayName": "Paya Pro",
+          "locale": "tr"
+        }
+      ],
+      "name": "Paya Pro",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "29.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6700000001",
+          "localizations": [
+            {
+              "description": "Full Pro, best value",
+              "displayName": "Paya Pro Yearly",
+              "locale": "en_US"
+            },
+            {
+              "description": "Bütün Pro, ən sərfəli",
+              "displayName": "Paya Pro İllik",
+              "locale": "az"
+            },
+            {
+              "description": "Tüm Pro, en uygun fiyat",
+              "displayName": "Paya Pro Yıllık",
+              "locale": "tr"
+            }
+          ],
+          "productID": "com.paya.pro.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Paya Pro Yearly",
+          "subscriptionGroupID": "A1B2C3D4-0000-4000-8000-000000000001",
+          "type": "RecurringSubscription",
+          "winbackOffers": [],
+          "introductoryOffer": {
+            "internalID": "6700000011",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          }
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "4.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "6700000002",
+          "localizations": [
+            {
+              "description": "Full Pro, billed monthly",
+              "displayName": "Paya Pro Monthly",
+              "locale": "en_US"
+            },
+            {
+              "description": "Bütün Pro, aylıq ödəniş",
+              "displayName": "Paya Pro Aylıq",
+              "locale": "az"
+            },
+            {
+              "description": "Tüm Pro, aylık ödeme",
+              "displayName": "Paya Pro Aylık",
+              "locale": "tr"
+            }
+          ],
+          "productID": "com.paya.pro.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Paya Pro Monthly",
+          "subscriptionGroupID": "A1B2C3D4-0000-4000-8000-000000000001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
+  "nonRenewingSubscriptions": []
 }

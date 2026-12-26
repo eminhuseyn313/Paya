@@ -19,7 +19,7 @@ struct ExerciseSparklineCard: View {
                         Image(systemName: "chart.xyaxis.line")
                             .foregroundColor(Pulse.hydration)
                         Text("Exercise Trends")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                     }
 
@@ -32,10 +32,11 @@ struct ExerciseSparklineCard: View {
                                     }
                                 } label: {
                                     Text(data.shortName)
-                                        .font(.pulse(size: 11, weight: selectedExercise == data.name ? .bold : .medium))
-                                        .foregroundColor(selectedExercise == data.name ? .white : .primary)
+                                        .font(.pulse(size: 13, weight: selectedExercise == data.name ? .bold : .medium))
+                                        .foregroundColor(selectedExercise == data.name ? Pulse.onFill : .primary)
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 5)
+                                        .frame(minHeight: 44)
                                         .background(
                                             selectedExercise == data.name
                                                 ? Pulse.hydration
@@ -52,30 +53,37 @@ struct ExerciseSparklineCard: View {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
                                 Text(selected.name)
-                                    .font(.caption.weight(.semibold))
+                                    .font(.pulse(size: 13, weight: .semibold))
                                 Spacer()
                                 if let trend = selected.trend {
                                     HStack(spacing: 3) {
-                                        Image(systemName: trend >= 0 ? "arrow.up.right" : "arrow.down.right")
-                                            .font(.pulse(size: 9, weight: .bold))
-                                        Text(String(format: "%+.0f%%", trend))
-                                            .font(.pulse(size: 11, weight: .bold))
+                                        if let up = Pulse.positiveDelta(trend) {
+                                            Image(systemName: "arrow.up.right")
+                                                .font(.pulse(size: 13, weight: .bold))
+                                            Text(up)
+                                                .font(.pulse(size: 13, weight: .bold))
+                                        } else {
+                                            Image(systemName: "equal.circle")
+                                                .font(.pulse(size: 13, weight: .bold))
+                                            Text("Steady")
+                                                .font(.pulse(size: 13, weight: .bold))
+                                        }
                                     }
-                                    .foregroundColor(trend >= 0 ? Pulse.positive : Pulse.critical)
+                                    .foregroundColor(trend > 0 ? Pulse.positive : Pulse.textSecondary)
                                 }
                             }
 
                             Chart(selected.points) { point in
                                 LineMark(
                                     x: .value("Date", point.date),
-                                    y: .value("Weight", useLbs ? point.weightKg * 2.20462 : point.weightKg)
+                                    y: .value("Weight", useLbs ? point.weightKg * WeightUnit.lbPerKg : point.weightKg)
                                 )
                                 .foregroundStyle(Pulse.hydration)
                                 .interpolationMethod(.catmullRom)
 
                                 AreaMark(
                                     x: .value("Date", point.date),
-                                    y: .value("Weight", useLbs ? point.weightKg * 2.20462 : point.weightKg)
+                                    y: .value("Weight", useLbs ? point.weightKg * WeightUnit.lbPerKg : point.weightKg)
                                 )
                                 .foregroundStyle(
                                     LinearGradient(
@@ -87,7 +95,7 @@ struct ExerciseSparklineCard: View {
 
                                 PointMark(
                                     x: .value("Date", point.date),
-                                    y: .value("Weight", useLbs ? point.weightKg * 2.20462 : point.weightKg)
+                                    y: .value("Weight", useLbs ? point.weightKg * WeightUnit.lbPerKg : point.weightKg)
                                 )
                                 .foregroundStyle(Pulse.hydration)
                                 .symbolSize(12)
@@ -97,27 +105,27 @@ struct ExerciseSparklineCard: View {
                             .chartXAxis {
                                 AxisMarks(values: .stride(by: .day, count: 7)) {
                                     AxisValueLabel(format: .dateTime.day().month())
-                                        .font(.pulse(size: 8))
+                                        .font(.pulse(.caption))
                                 }
                             }
                             .chartYAxis {
                                 AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) {
                                     AxisValueLabel()
-                                        .font(.pulse(size: 8))
+                                        .font(.pulse(.caption))
                                 }
                             }
 
                             HStack(spacing: 12) {
                                 if let first = selected.points.first, let last = selected.points.last {
-                                    let startW = useLbs ? first.weightKg * 2.20462 : first.weightKg
-                                    let endW = useLbs ? last.weightKg * 2.20462 : last.weightKg
+                                    let startW = useLbs ? first.weightKg * WeightUnit.lbPerKg : first.weightKg
+                                    let endW = useLbs ? last.weightKg * WeightUnit.lbPerKg : last.weightKg
                                     miniStat(
                                         label: "Start",
-                                        value: String(format: "%.0f %@", startW, useLbs ? "lbs" : "kg")
+                                        value: String(format: "%.0f %@", startW, WeightUnit.label(useLbs))
                                     )
                                     miniStat(
                                         label: "Current",
-                                        value: String(format: "%.0f %@", endW, useLbs ? "lbs" : "kg")
+                                        value: String(format: "%.0f %@", endW, WeightUnit.label(useLbs))
                                     )
                                     miniStat(
                                         label: "Sessions",
@@ -137,9 +145,9 @@ struct ExerciseSparklineCard: View {
     private func miniStat(label: String, value: String) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.pulse(size: 12, weight: .bold, design: .rounded))
+                .font(.pulse(size: 13, weight: .bold, design: .rounded))
             Text(label)
-                .font(.pulse(size: 8))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }
@@ -149,9 +157,13 @@ struct ExerciseSparklineCard: View {
 
         for session in sessions.filter(\.isCompleted).sorted(by: { $0.date < $1.date }) {
             for log in session.exercises {
-                let completedSets = log.sets.filter(\.isCompleted)
+                let completedSets = log.sets.filter(\.countsAsWork)
                 guard !completedSets.isEmpty else { continue }
-                let maxWeight = completedSets.map(\.weightKg).max() ?? 0
+                // Assisted lifts get better with LESS help, so chart the smallest help.
+                let weights: [Double] = completedSets.map(\.weightKg)
+                let maxWeight: Double = log.loadProfile.isAssisted
+                    ? (weights.filter { $0 > 0 }.min() ?? 0)
+                    : (weights.max() ?? 0)
                 guard maxWeight > 0 else { continue }
                 exerciseData[log.exerciseName, default: []].append((session.date, maxWeight))
             }

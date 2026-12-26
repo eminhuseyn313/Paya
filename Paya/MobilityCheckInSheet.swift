@@ -48,26 +48,28 @@ struct MobilityCheckInBanner: View {
                         .fill(Pulse.recovery.opacity(0.15))
                         .frame(width: 36, height: 36)
                     Image(systemName: "figure.flexibility")
-                        .font(.subheadline)
+                        .font(.pulse(.bodySm))
                         .foregroundColor(Pulse.recovery)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Quick mobility check")
-                        .font(.caption.weight(.semibold))
+                        .font(.pulse(size: 13, weight: .semibold))
                     Text("10 seconds — shoulders, hips, ankles, before you load them today")
-                        .font(.caption2)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
             .padding(12)
             .background(Pulse.recovery.opacity(0.06))
             .clipShape(RoundedRectangle(cornerRadius: 14))
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(Pulse.recovery.opacity(0.2), lineWidth: 1))
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(PulsePress())
     }
 }
@@ -95,7 +97,7 @@ struct MobilityCheckInSheet: View {
         NavigationStack {
             VStack(spacing: 24) {
                 Text("Try each quick test, then rate how it felt.")
-                    .font(.subheadline)
+                    .font(.pulse(.bodySm))
                     .foregroundColor(Pulse.textTertiary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
@@ -118,8 +120,8 @@ struct MobilityCheckInSheet: View {
                     dismiss()
                 } label: {
                     Text("Save")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(.white)
+                        .font(.pulse(size: 15, weight: .semibold))
+                        .foregroundColor(Pulse.onFill)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(Pulse.recovery)
@@ -144,23 +146,24 @@ struct MobilityCheckInSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: icon).foregroundColor(Pulse.textTertiary)
-                Text(title).font(.subheadline.weight(.semibold))
+                Text(title).font(.pulse(size: 15, weight: .semibold))
             }
             Text(test)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 ForEach(1...3, id: \.self) { score in
                     Button {
                         selection.wrappedValue = score
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        Haptics.light()
                     } label: {
                         Text(labels[score - 1])
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(selection.wrappedValue == score ? .white : .primary)
+                            .font(.pulse(size: 13, weight: .semibold))
+                            .foregroundColor(selection.wrappedValue == score ? Pulse.onFill : .primary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
+                            .frame(minHeight: 44)
                             .background(selection.wrappedValue == score ? Pulse.recovery : Pulse.surfaceElevatedFallback)
                             .clipShape(RoundedRectangle(cornerRadius: 10))
                     }

@@ -14,7 +14,7 @@ import SwiftData
 // data is sparse.
 //
 // On the exact component weights (HRV 40% / RHR 25% / sleep 25% / load 10%
-// / check-in 15%): the baseline-relative (z-score) METHODOLOGY is the
+// / variety 10% / check-in 15%): the baseline-relative (z-score) METHODOLOGY is the
 // well-established part — it's what WHOOP's Recovery score and Oura's
 // Readiness score are both built on, and HRV-as-dominant-signal is
 // consistent with autonomic-nervous-system recovery research (HRV reflects
@@ -99,7 +99,7 @@ enum ReadinessEngine {
             weighted.append((s, 0.40))
             drivers.append(Driver(
                 id: "hrv", label: "HRV", score: s,
-                detail: String(format: "%.0fms · %@", today, trendWord(z: z, higherIsBetter: true))
+                detail: Tr.f("%.0fms · %@", today, trendWord(z: z, higherIsBetter: true))
             ))
         }
 
@@ -109,7 +109,7 @@ enum ReadinessEngine {
             weighted.append((s, 0.25))
             drivers.append(Driver(
                 id: "rhr", label: "Resting HR", score: s,
-                detail: String(format: "%.0fbpm · %@", today, trendWord(z: z, higherIsBetter: false))
+                detail: Tr.f("%.0fbpm · %@", today, trendWord(z: z, higherIsBetter: false))
             ))
         }
 
@@ -121,7 +121,7 @@ enum ReadinessEngine {
             weighted.append((s, 0.25))
             drivers.append(Driver(
                 id: "sleep", label: "Sleep", score: s,
-                detail: String(format: "%.1fh last night", hours)
+                detail: Tr.f("%@ last night", DurationText.hm(hours))
             ))
         }
 
@@ -131,6 +131,17 @@ enum ReadinessEngine {
             drivers.append(Driver(
                 id: "load", label: "Training load", score: loadScore.score,
                 detail: loadScore.detail
+            ))
+        }
+
+        // 6. Training variety this week (Foster monotony, the same number as the
+        // "Variety this week" card) — every day at the same effort leaves no easy
+        // day to recover on (10%). Emin, Dec 24: "Count variety".
+        if let variety = trainingVarietyScore(context: context) {
+            weighted.append((variety.score, 0.10))
+            drivers.append(Driver(
+                id: "variety", label: "Training variety", score: variety.score,
+                detail: variety.detail
             ))
         }
 
@@ -175,8 +186,8 @@ enum ReadinessEngine {
         let isThin = weighted.count < 2 || (minBaseline.map { $0 < 7 } ?? false)
         var earlyNote: String? = nil
         if isThin {
-            earlyNote = "Early estimate · \(weighted.count) signal\(weighted.count == 1 ? "" : "s")"
-                + (minBaseline.map { " · \($0)-day baseline" } ?? "")
+            earlyNote = Tr.f(weighted.count == 1 ? "Early estimate · %lld signal" : "Early estimate · %lld signals", weighted.count)
+                + (minBaseline.map { Tr.f(" · %lld-day normal", $0) } ?? "")
         }
         return Report(
             score: score,
@@ -215,7 +226,7 @@ enum ReadinessEngine {
     private static func sorenessDetail(_ soreness: Int, energy: Int) -> String {
         let sorenessWord = ["", "fresh", "a little tight", "noticeably sore", "quite sore", "very sore"][min(soreness, 5)]
         let energyWord = ["", "drained", "okay", "great"][min(max(energy, 0), 3)]
-        return "Feeling \(sorenessWord) · energy \(energyWord)"
+        return Tr.f("Feeling %@ · energy %@", Tr.t(sorenessWord), Tr.t(energyWord))
     }
 
     /// Synthesizes biometrics + subjective input into short, plain-language
@@ -226,31 +237,31 @@ enum ReadinessEngine {
 
         if hasSymptomFlag, let checkIn {
             let names = checkIn.symptomTags
-                .map { $0.replacingOccurrences(of: "_", with: " ") }
+                .map { Tr.t($0.replacingOccurrences(of: "_", with: " ")) }
                 .joined(separator: ", ")
-            notes.append("You flagged \(names) this morning — today's plan leans on gentler alternatives regardless of what your biometrics show.")
+            notes.append(Tr.f("You flagged %@ this morning — today's plan leans on gentler alternatives regardless of what your biometrics show.", names))
         }
 
         if let hrv = drivers.first(where: { $0.id == "hrv" }), let checkIn {
             if hrv.score < 55 && checkIn.soreness >= 4 {
-                notes.append("Your HRV is below your norm and you're reporting real soreness — both signals agree, this is a genuine recovery day.")
+                notes.append(Tr.t("You feel sore and your body agrees. Today is a good rest day."))
             } else if hrv.score >= 70 && checkIn.soreness >= 4 {
-                notes.append("Your HRV looks normal but you're feeling sore — how you feel matters as much as the numbers, so this still counts.")
+                notes.append(Tr.t("Your body looks fine but you feel sore — how you feel matters as much as the numbers, so this still counts."))
             } else if hrv.score < 55 && checkIn.soreness <= 2 {
-                notes.append("Your HRV is suppressed even though you feel fine — worth going easier today; subjective feel can lag objective recovery.")
+                notes.append(Tr.t("You feel fine, but your body is still catching up. Go a little easier."))
             }
         }
 
         if let load = drivers.first(where: { $0.id == "load" }), load.score < 50 {
-            notes.append("Yesterday's session was harder than your typical week — today's readiness reflects that carry-over fatigue.")
+            notes.append(Tr.t("Yesterday's session was harder than your typical week — today's recovery score reflects that carry-over fatigue."))
         }
 
         if notes.isEmpty {
             switch band {
-            case .primed: notes.append("Everything you've logged — biometrics and how you feel — points the same direction: good day to push.")
-            case .steady: notes.append("Nothing in your data or check-in is flagging concern — a normal training day.")
-            case .caution: notes.append("Something's a little off today — not a red flag, just a reason to ease the intensity slightly.")
-            case .recover: notes.append("Multiple signals are pointing to fatigue — today is better spent recovering than pushing.")
+            case .primed: notes.append(Tr.t("Everything you've logged — biometrics and how you feel — points the same direction: good day to push."))
+            case .steady: notes.append(Tr.t("Nothing in your data or check-in is flagging concern — a normal training day."))
+            case .caution: notes.append(Tr.t("Something's a little off today — not a red flag, just a reason to ease the intensity slightly."))
+            case .recover: notes.append(Tr.t("Multiple signals are pointing to fatigue — today is better spent recovering than pushing."))
             }
         }
 
@@ -285,13 +296,45 @@ enum ReadinessEngine {
             .reduce(0.0) { $0 + ($1.sessionTrimpScore ?? 0) }
 
         if yesterdayTrimp == 0 {
-            return (85, "Rest day yesterday")
+            return (85, Tr.t("Rest day yesterday"))
         }
         guard dailyAvg > 0 else { return nil }
         let ratio = yesterdayTrimp / max(dailyAvg, 1)
         // ratio 1 (typical day) → 70; 2× typical → 50; 3×+ → 30 floor
         let score = min(100, max(30, 90 - ratio * 20))
-        return (score, String(format: "TRIMP %.0f yesterday", yesterdayTrimp))
+        let word = ratio >= 1.4 ? Tr.t("Yesterday's workout was heavier than usual")
+                 : (ratio <= 0.7 ? Tr.t("Yesterday's workout was lighter than usual") : Tr.t("Yesterday's workout was about usual"))
+        return (score, word)
+    }
+
+    /// Same 7 days and the same daily volume as LoadVarietyCard, so the card and the
+    /// score never disagree. Nil with fewer than 3 training days (too little to judge).
+    @MainActor
+    private static func trainingVarietyScore(context: ModelContext) -> (score: Double, detail: String)? {
+        let cal = Calendar.current
+        let pid = ActiveProfile.id
+        let today = cal.startOfDay(for: Date())
+        guard let start = cal.date(byAdding: .day, value: -6, to: today) else { return nil }
+        let desc = FetchDescriptor<TrainingSession>(
+            predicate: #Predicate<TrainingSession> {
+                $0.profileId == pid && $0.isCompleted && $0.date >= start
+            }
+        )
+        guard let sessions = try? context.fetch(desc), !sessions.isEmpty else { return nil }
+        var loads = [Double](repeating: 0, count: 7)
+        for s in sessions {
+            let day = cal.dateComponents([.day], from: start, to: cal.startOfDay(for: s.date)).day ?? -1
+            guard (0..<7).contains(day) else { continue }
+            loads[day] += s.exercises.reduce(0.0) { t, ex in
+                t + ex.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
+            }
+        }
+        guard let r = LoadVarietyEngine.evaluate(dailyLoads: loads) else { return nil }
+        switch r.band {
+        case .varied: return (85, Tr.t("Hard and easy days are mixed"))
+        case .steady: return (65, Tr.t("Your days look quite alike"))
+        case .same:   return (45, Tr.t("Almost every day is the same effort"))
+        }
     }
 
     // MARK: - Copy
@@ -299,9 +342,9 @@ enum ReadinessEngine {
     private static func trendWord(z: Double, higherIsBetter: Bool) -> String {
         let good = higherIsBetter ? z : -z
         switch good {
-        case 0.5...: return "above your norm"
-        case -0.5..<0.5: return "at your norm"
-        default: return "below your norm"
+        case 0.5...: return Tr.t("above your norm")
+        case -0.5..<0.5: return Tr.t("at your norm")
+        default: return Tr.t("below your norm")
         }
     }
 
@@ -309,19 +352,19 @@ enum ReadinessEngine {
         let weakest = drivers.min { $0.score < $1.score }
         switch band {
         case .primed:
-            return "Green light — a good day to push for progression."
+            return Tr.t("Green light — a good day to push for progression.")
         case .steady:
-            return "Train as planned. Nothing is holding you back."
+            return Tr.t("Train as planned. Nothing is holding you back.")
         case .caution:
             if let weakest {
-                return "\(weakest.label) is dragging today — keep the session, drop intensity a notch (RPE −1)."
+                return Tr.f("%@ is dragging today — keep the session, drop intensity a notch (RPE −1).", Tr.t(weakest.label))
             }
-            return "Slightly suppressed — keep the session, drop intensity a notch."
+            return Tr.t("A little below your usual. Keep the session and go slightly easier.")
         case .recover:
             if let weakest {
-                return "\(weakest.label) is well below your norm. Light movement beats a hard session today."
+                return Tr.f("%@ is well below your norm. Light movement beats a hard session today.", Tr.t(weakest.label))
             }
-            return "Your body is asking for a break — light movement only."
+            return Tr.t("Your body is asking for a break — light movement only.")
         }
     }
 }

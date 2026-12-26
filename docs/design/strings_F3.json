@@ -1,0 +1,714 @@
+[
+ {
+  "new": "avg %lld g · %lld/7 days near target",
+  "az": "orta %lld q · %lld/7 gün hədəfə yaxın"
+ },
+ {
+  "new": "Copy yesterday's %lld meals",
+  "az": "Dünənki %lld yeməyi kopyala"
+ },
+ {
+  "new": "Tip: spreading protein over 3-5 meals (about %lld-%lld g each) works well. Your daily total matters most.",
+  "az": "Zülalı 3-5 yeməyə bölmək (hər birində təxminən %lld-%lld q) yaxşı işləyir. Ən vacibi günlük cəmdir."
+ },
+ {
+  "new": "Next meal: about %lld-%lld g protein fits well. %lld g left today.",
+  "az": "Növbəti yemək: təxminən %lld-%lld q zülal uyğundur. Bu gün %lld q qalıb."
+ },
+ {
+  "new": "Above target",
+  "az": "Hədəfdən yuxarı"
+ },
+ {
+  "new": "Average of the %lld day with micronutrient data, vs FDA Daily Values. Food databases often miss micronutrients, so low bars may just mean missing data. Not medical advice.",
+  "az": "Mikroqida məlumatı olan %lld günün orta göstəricisi, FDA gündəlik dəyərlərinə qarşı. Qida bazalarında mikroqidalar tez-tez çatışmır, ona görə aşağı zolaqlar sadəcə çatışmayan məlumat ola bilər. Tibbi məsləhət deyil."
+ },
+ {
+  "new": "Average of the %lld days with micronutrient data, vs FDA Daily Values. Food databases often miss micronutrients, so low bars may just mean missing data. Not medical advice.",
+  "az": "Mikroqida məlumatı olan %lld günün orta göstəricisi, FDA gündəlik dəyərlərinə qarşı. Qida bazalarında mikroqidalar tez-tez çatışmır, ona görə aşağı zolaqlar sadəcə çatışmayan məlumat ola bilər. Tibbi məsləhət deyil."
+ },
+ {
+  "new": "Micronutrients this week",
+  "az": "Bu həftə mikroqidalar"
+ },
+ {
+  "new": "This week",
+  "az": "Bu həftə"
+ },
+ {
+  "new": "Fiber",
+  "az": "Lif"
+ },
+ {
+  "new": "Iron",
+  "az": "Dəmir"
+ },
+ {
+  "new": "Calcium",
+  "az": "Kalsium"
+ },
+ {
+  "new": "Magnesium",
+  "az": "Maqnezium"
+ },
+ {
+  "new": "Zinc",
+  "az": "Sink"
+ },
+ {
+  "new": "Vitamin D",
+  "az": "D vitamini"
+ },
+ {
+  "new": "Potassium",
+  "az": "Kalium"
+ },
+ {
+  "new": "Vitamin C",
+  "az": "C vitamini"
+ },
+ {
+  "new": "Sodium",
+  "az": "Natrium"
+ },
+ {
+  "new": "Protein",
+  "az": "Zülal"
+ },
+ {
+  "new": "Carbs",
+  "az": "Karbohidrat"
+ },
+ {
+  "new": "Fat",
+  "az": "Yağ"
+ },
+ {
+  "new": "Nutrient Balance",
+  "az": "Qida balansı"
+ },
+ {
+  "new": "Log a meal to see your nutrient balance",
+  "az": "Qida balansını görmək üçün yemək əlavə edin"
+ },
+ {
+  "new": "All nutrients on track",
+  "az": "Bütün qida maddələri qaydasındadır"
+ },
+ {
+  "new": "%lld nutrient running low",
+  "az": "%lld qida maddəsi azdır"
+ },
+ {
+  "new": "%lld nutrients running low",
+  "az": "%lld qida maddəsi azdır"
+ },
+ {
+  "new": "Tap to see your nutrient breakdown",
+  "az": "Qida maddələrinin təfərrüatını görmək üçün toxunun"
+ },
+ {
+  "new": "Nutrients",
+  "az": "Qida maddələri"
+ },
+ {
+  "new": "Done",
+  "az": "Hazırdır"
+ },
+ {
+  "new": "Daily Nutrient Balance",
+  "az": "Gündəlik qida balansı"
+ },
+ {
+  "new": "%lld/%lld nutrients at adequate levels",
+  "az": "%lld/%lld qida maddəsi kifayət qədərdir"
+ },
+ {
+  "new": "Good",
+  "az": "Yaxşı"
+ },
+ {
+  "new": "Low",
+  "az": "Aşağı"
+ },
+ {
+  "new": "Very Low",
+  "az": "Çox aşağı"
+ },
+ {
+  "new": "High",
+  "az": "Yüksək"
+ },
+ {
+  "new": "Moderate",
+  "az": "Orta"
+ },
+ {
+  "new": "Very high",
+  "az": "Çox yüksək"
+ },
+ {
+  "new": "YOUR INTAKE VS RDA",
+  "az": "SİZİN QƏBUL VƏ GÜNDƏLİK NORMA"
+ },
+ {
+  "new": "CONSIDER SUPPLEMENTING",
+  "az": "ƏLAVƏ QƏBULU DÜŞÜNÜN"
+ },
+ {
+  "new": "REVIEW YOUR SUPPLEMENTS",
+  "az": "ƏLAVƏLƏRİNİZİ YOXLAYIN"
+ },
+ {
+  "new": "TOP FOOD SOURCES",
+  "az": "ƏSAS QİDA MƏNBƏLƏRİ"
+ },
+ {
+  "new": "DATA SOURCE",
+  "az": "MƏLUMAT MƏNBƏYİ"
+ },
+ {
+  "new": "FROM YOUR FOOD LOG",
+  "az": "QİDA GÜNDƏLİYİNİZDƏN"
+ },
+ {
+  "new": "7-day avg:",
+  "az": "7 günlük orta:"
+ },
+ {
+  "new": "%lld%% of RDA",
+  "az": "Gündəlik normanın %lld%%-i"
+ },
+ {
+  "new": "RDA values from the Institute of Medicine / National Academies \"Dietary Reference Intakes\" (2019 consolidated tables), adjusted for your age (%lld) and sex (%@). Nutrient amounts are AI-estimated from food descriptions — not lab-measured. Use as directional guidance, not clinical data.",
+  "az": "RDA dəyərləri Tibb İnstitutu / Milli Akademiyaların \"Dietary Reference Intakes\" (2019) cədvəllərindən götürülüb, yaşınıza (%lld) və cinsinizə (%@) görə düzəldilib. Qida maddələrinin miqdarı yemək təsvirindən süni intellektlə təxmin edilir, laboratoriya ölçüsü deyil. İstiqamət üçün istifadə edin, klinik məlumat kimi yox."
+ },
+ {
+  "new": "%lld g protein left",
+  "az": "%lld q zülal qalıb"
+ },
+ {
+  "new": "What to Eat Next",
+  "az": "Növbəti nə yemək"
+ },
+ {
+  "new": "Protein target hit for today — nice work.",
+  "az": "Bu gün zülal hədəfinə çatdınız, əla."
+ },
+ {
+  "new": "No matching options for your diet preference right now.",
+  "az": "Pəhriz seçiminizə uyğun variant hazırda yoxdur."
+ },
+ {
+  "new": "%@ · %lld g protein · %lld kcal",
+  "az": "%@ · %lld q zülal · %lld kkal"
+ },
+ {
+  "new": "%lld g protein · %lld kcal",
+  "az": "%lld q zülal · %lld kkal"
+ },
+ {
+  "new": "%lld g protein",
+  "az": "%lld q zülal"
+ },
+ {
+  "new": "%lld kcal",
+  "az": "%lld kkal"
+ },
+ {
+  "new": "Close the gap",
+  "az": "Boşluğu doldur"
+ },
+ {
+  "new": "From your own foods. A guide, not a rule: your daily total matters most.",
+  "az": "Öz yeməklərinizdən. Bələdçidir, qayda deyil: ən vacibi günlük cəmdir."
+ },
+ {
+  "new": "· %lld g fat · %lld g carbs",
+  "az": "· %lld q yağ · %lld q karbohidrat"
+ },
+ {
+  "new": "%lld g protein · %lld kcal per 100 g",
+  "az": "%lld q zülal · 100 q-da %lld kkal"
+ },
+ {
+  "new": "%@ · %lld g protein",
+  "az": "%@ · %lld q zülal"
+ },
+ {
+  "new": "Drinks",
+  "az": "İçkilər"
+ },
+ {
+  "new": "Details",
+  "az": "Təfərrüat"
+ },
+ {
+  "new": "+%lld ml",
+  "az": "+%lld ml"
+ },
+ {
+  "new": "Your saved meals",
+  "az": "Saxladığınız yeməklər"
+ },
+ {
+  "new": "Quick add",
+  "az": "Sürətli əlavə"
+ },
+ {
+  "new": "Log again",
+  "az": "Yenidən əlavə et"
+ },
+ {
+  "new": "Recent",
+  "az": "Son əlavələr"
+ },
+ {
+  "new": "Today's meals",
+  "az": "Bugünkü yeməklər"
+ },
+ {
+  "new": "Describe your meal",
+  "az": "Yeməyinizi təsvir edin"
+ },
+ {
+  "new": "Speak or type what you ate",
+  "az": "Nə yediyinizi deyin və ya yazın"
+ },
+ {
+  "new": "Search the food library",
+  "az": "Qida kitabxanasında axtarın"
+ },
+ {
+  "new": "More",
+  "az": "Daha çox"
+ },
+ {
+  "new": "Calories",
+  "az": "Kalori"
+ },
+ {
+  "new": "Calorie Balance",
+  "az": "Kalori balansı"
+ },
+ {
+  "new": "%lld d streak",
+  "az": "%lld gün ardıcıl"
+ },
+ {
+  "new": "Log food to see your balance",
+  "az": "Balansı görmək üçün qida əlavə edin"
+ },
+ {
+  "new": "eaten",
+  "az": "yeyilib"
+ },
+ {
+  "new": "burned (est.)",
+  "az": "yandırılıb (təxmini)"
+ },
+ {
+  "new": "log food",
+  "az": "qida əlavə edin"
+ },
+ {
+  "new": "over burn",
+  "az": "yandırılandan çox"
+ },
+ {
+  "new": "under burn",
+  "az": "yandırılandan az"
+ },
+ {
+  "new": "Target: 300-700 kcal under your burn",
+  "az": "Hədəf: yandırdığınızdan 300-700 kkal az"
+ },
+ {
+  "new": "Target: 200-500 kcal surplus",
+  "az": "Hədəf: 200-500 kkal artıq"
+ },
+ {
+  "new": "Target: within ±300 kcal of TDEE",
+  "az": "Hədəf: gündəlik sərfdən ±300 kkal daxilində"
+ },
+ {
+  "new": "Target: within ±200 kcal of TDEE",
+  "az": "Hədəf: gündəlik sərfdən ±200 kkal daxilində"
+ },
+ {
+  "new": "No food logged yet",
+  "az": "Hələ qida əlavə edilməyib"
+ },
+ {
+  "new": "On track — within target range",
+  "az": "Yoldasınız — hədəf aralığındadır"
+ },
+ {
+  "new": "Over target — consider lighter next meal",
+  "az": "Hədəfdən çox — növbəti yeməyi yüngül seçin"
+ },
+ {
+  "new": "Slightly over — still close",
+  "az": "Bir az çox — hələ də yaxındır"
+ },
+ {
+  "new": "%lld kcal room left today",
+  "az": "Bu gün %lld kkal yer qalıb"
+ },
+ {
+  "new": "On Target",
+  "az": "Hədəfdə"
+ },
+ {
+  "new": "Off Target",
+  "az": "Hədəfdən kənar"
+ },
+ {
+  "new": "No Food Logged",
+  "az": "Qida əlavə edilməyib"
+ },
+ {
+  "new": "Calories in",
+  "az": "Alınan kalori"
+ },
+ {
+  "new": "Calories out",
+  "az": "Sərf olunan kalori"
+ },
+ {
+  "new": "Day streak",
+  "az": "Ardıcıl gün"
+ },
+ {
+  "new": "Days on target",
+  "az": "Hədəfdə olan günlər"
+ },
+ {
+  "new": "LAST 7 DAYS",
+  "az": "SON 7 GÜN"
+ },
+ {
+  "new": "WHY THIS TARGET",
+  "az": "BU HƏDƏF NİYƏ"
+ },
+ {
+  "new": "Your goal is fat loss. Eating 300-700 kcal/day under your burn targets ~0.5-1% bodyweight loss per week — the evidence-based range that preserves lean mass while losing fat (Helms ER, et al. JISSN 2014).",
+  "az": "Məqsədiniz yağ itirməkdir. Yandırdığınızdan gündə 300-700 kkal az yemək həftədə bədən çəkisinin ~0,5-1%-ni itirməyi hədəfləyir. Bu, yağ itirərkən əzələni qoruyan elmi aralıqdır (Helms ER, et al. JISSN 2014)."
+ },
+ {
+  "new": "Your goal is muscle growth. A moderate surplus of 200-500 kcal/day provides the energy for new tissue synthesis without excessive fat gain (Iraki J, et al. JISSN 2019).",
+  "az": "Məqsədiniz əzələ artımıdır. Gündə 200-500 kkal orta artıq yeni toxuma üçün enerji verir və artıq yağ yığmır (Iraki J, et al. JISSN 2019)."
+ },
+ {
+  "new": "Your goal is strength. Staying within ±300 kcal of expenditure balances performance and body composition — enough fuel for hard sessions without drifting far from weight.",
+  "az": "Məqsədiniz güc artımıdır. Sərfdən ±300 kkal daxilində qalmaq performans və bədən tərkibini tarazlayır: ağır məşqlər üçün kifayət qədər yanacaq, çəkidən çox uzaqlaşmadan."
+ },
+ {
+  "new": "Your goal is maintenance. Staying within ±200 kcal of expenditure keeps weight stable while supporting daily activity and training recovery.",
+  "az": "Məqsədiniz formanı saxlamaqdır. Sərfdən ±200 kkal daxilində qalmaq çəkini sabit saxlayır, gündəlik fəaliyyəti və məşqdən bərpanı dəstəkləyir."
+ },
+ {
+  "new": "of %@",
+  "az": "%@ içindən"
+ },
+ {
+  "new": "Daily target reached",
+  "az": "Gündəlik hədəfə çatıldı"
+ },
+ {
+  "new": "%lld ml remaining",
+  "az": "%lld ml qalıb"
+ },
+ {
+  "new": "What's in %@",
+  "az": "%@ içində nə var"
+ },
+ {
+  "new": "per 250ml",
+  "az": "250 ml üçün"
+ },
+ {
+  "new": "Caffeine",
+  "az": "Kofein"
+ },
+ {
+  "new": "Drink kcal",
+  "az": "İçki kkal"
+ },
+ {
+  "new": "Sugar",
+  "az": "Şəkər"
+ },
+ {
+  "new": "%lld entries",
+  "az": "%lld qeyd"
+ },
+ {
+  "new": "%lld mg caffeine",
+  "az": "%lld mg kofein"
+ },
+ {
+  "new": "%lld g sugar",
+  "az": "%lld q şəkər"
+ },
+ {
+  "new": "WHO recommends keeping added sugar under 25g/day. Your drink sugar alone is %lld g — consider switching to water or unsweetened alternatives.",
+  "az": "ÜST əlavə şəkəri gündə 25 q-dan az saxlamağı tövsiyə edir. Təkcə içkilərdən şəkəriniz %lld q-dır, suya və ya şəkərsiz variantlara keçməyi düşünün."
+ },
+ {
+  "new": "Target met",
+  "az": "Hədəfə çatıldı"
+ },
+ {
+  "new": "Below target",
+  "az": "Hədəfdən aşağı"
+ },
+ {
+  "new": "Water",
+  "az": "Su"
+ },
+ {
+  "new": "Coffee",
+  "az": "Qəhvə"
+ },
+ {
+  "new": "Espresso",
+  "az": "Espresso"
+ },
+ {
+  "new": "Black Tea",
+  "az": "Qara çay"
+ },
+ {
+  "new": "Green Tea",
+  "az": "Yaşıl çay"
+ },
+ {
+  "new": "Energy Drink",
+  "az": "Enerji içkisi"
+ },
+ {
+  "new": "Juice",
+  "az": "Şirə"
+ },
+ {
+  "new": "Milk",
+  "az": "Süd"
+ },
+ {
+  "new": "Soda",
+  "az": "Qazlı içki"
+ },
+ {
+  "new": "Sparkling",
+  "az": "Qazlı su"
+ },
+ {
+  "new": "Protein Shake",
+  "az": "Zülal kokteyli"
+ },
+ {
+  "new": "Other",
+  "az": "Digər"
+ },
+ {
+  "new": "Pure hydration",
+  "az": "Sırf nəmlənmə"
+ },
+ {
+  "new": "0 cal",
+  "az": "0 kkal"
+ },
+ {
+  "new": "%lld ml to go",
+  "az": "%lld ml qalıb"
+ },
+ {
+  "new": "of %@ target",
+  "az": "%@ hədəfdən"
+ },
+ {
+  "new": "Nutrition Trend",
+  "az": "Qidalanma trendi"
+ },
+ {
+  "new": "Metric",
+  "az": "Göstərici"
+ },
+ {
+  "new": "Log meals to see your trend here.",
+  "az": "Trendi görmək üçün yemək əlavə edin."
+ },
+ {
+  "new": "On target",
+  "az": "Hədəfdə"
+ },
+ {
+  "new": "%lld-day avg: %lld kcal",
+  "az": "%lld günlük orta: %lld kkal"
+ },
+ {
+  "new": "%lld-day avg: %lld g protein",
+  "az": "%lld günlük orta: %lld q zülal"
+ },
+ {
+  "new": "Early estimate · %@",
+  "az": "İlkin təxmin · %@"
+ },
+ {
+  "new": "Supplements",
+  "az": "Əlavələr"
+ },
+ {
+  "new": "%lld/%lld today",
+  "az": "bu gün %lld/%lld"
+ },
+ {
+  "new": "%lld d",
+  "az": "%lld gün"
+ },
+ {
+  "new": "No supplements configured — tap the sliders to add.",
+  "az": "Əlavə qurulmayıb. Əlavə etmək üçün sürüşdürücülərə toxunun."
+ },
+ {
+  "new": "Daily, any time",
+  "az": "Hər gün, istənilən vaxt"
+ },
+ {
+  "new": "2-3h before a hard session",
+  "az": "Ağır məşqdən 2-3 saat əvvəl"
+ },
+ {
+  "new": "During training",
+  "az": "Məşq zamanı"
+ },
+ {
+  "new": "Morning, with food",
+  "az": "Səhər, yeməklə"
+ },
+ {
+  "new": "Post-workout",
+  "az": "Məşqdən sonra"
+ },
+ {
+  "new": "Pre-sleep",
+  "az": "Yatmazdan əvvəl"
+ },
+ {
+  "new": "Pre-workout",
+  "az": "Məşqdən əvvəl"
+ },
+ {
+  "new": "With fat meal",
+  "az": "Yağlı yeməklə"
+ },
+ {
+  "new": "With food",
+  "az": "Yeməklə"
+ },
+ {
+  "new": "With largest meal",
+  "az": "Ən böyük yeməklə"
+ },
+ {
+  "new": "Save meal",
+  "az": "Yeməyi saxla"
+ },
+ {
+  "new": "Quick meals",
+  "az": "Sürətli yeməklər"
+ },
+ {
+  "new": "%lld more saved meals",
+  "az": "daha %lld saxlanmış yemək"
+ },
+ {
+  "new": "Breakfast",
+  "az": "Səhər yeməyi"
+ },
+ {
+  "new": "Lunch",
+  "az": "Nahar"
+ },
+ {
+  "new": "Dinner",
+  "az": "Şam yeməyi"
+ },
+ {
+  "new": "Snack",
+  "az": "Qəlyanaltı"
+ },
+ {
+  "new": "1 fillet",
+  "az": "1 parça fileto"
+ },
+ {
+  "new": "3 tbsp",
+  "az": "3 xörək qaşığı"
+ },
+ {
+  "new": "1 bowl",
+  "az": "1 kasa"
+ },
+ {
+  "new": "1 cup plain 2%",
+  "az": "1 stəkan sadə 2%"
+ },
+ {
+  "new": "150g cooked",
+  "az": "150 q bişmiş"
+ },
+ {
+  "new": "1 cup cooked",
+  "az": "1 stəkan bişmiş"
+ },
+ {
+  "new": "100g cooked",
+  "az": "100 q bişmiş"
+ },
+ {
+  "new": "Can worsen inflammation",
+  "az": "İltihabı artıra bilər"
+ },
+ {
+  "new": "Raises blood sugar fast",
+  "az": "Qan şəkərini tez qaldırır"
+ },
+ {
+  "new": "Protein %lld g · Carbs %lld g · Fat %lld g",
+  "az": "Zülal %lld q · Karbohidrat %lld q · Yağ %lld q"
+ },
+ {
+  "new": "%@ · %lld kcal",
+  "az": "%@ · %lld kkal"
+ },
+ {
+  "new": "kcal target",
+  "az": "kkal hədəf"
+ },
+ {
+  "new": " kcal",
+  "az": " kkal"
+ },
+ {
+  "new": "Limit These",
+  "az": "Bunları azaldın"
+ },
+ {
+  "new": "Anti-Inflammatory Foods",
+  "az": "İltihaba qarşı qidalar"
+ },
+ {
+  "new": "Diet Plan",
+  "az": "Pəhriz planı"
+ },
+ {
+  "new": "Meals, macros & anti-inflammatory foods for your goals",
+  "az": "Məqsədləriniz üçün yeməklər, makrolar və iltihaba qarşı qidalar"
+ },
+ {
+  "new": "%lld g to go · %lld kcal left",
+  "az": "%lld q qalıb · %lld kkal qalıb"
+ }
+]

@@ -1,0 +1,107 @@
+[
+ {
+  "old": "Limited biometric history — check back tomorrow for a baseline-relative score.",
+  "new": "Not enough history yet. Check back tomorrow.",
+  "az": "Hələ kifayət qədər tarixçə yoxdur. Sabah yenidən yoxla."
+ },
+ {
+  "old": "Readiness",
+  "new": "Recovery",
+  "az": "Bərpa"
+ },
+ {
+  "old": "Low sleep — reduce intensity",
+  "new": "Short night. Consider a lighter session.",
+  "az": "Qısa yuxu. Daha yüngül məşqi düşün."
+ },
+ {
+  "old": "%.1fh sleep. Drop volume ~20%%.",
+  "new": "%.1fh sleep. About 20%% less volume may help.",
+  "az": "%.1f saat yuxu. Həcmi təxminən 20%% azaltmaq kömək edə bilər."
+ },
+ {
+  "old": "%.0fg deficit yesterday.",
+  "new": "%.0fg short on protein yesterday.",
+  "az": "Dünən zülal %.0f q az oldu."
+ },
+ {
+  "old": "Flare risk %@",
+  "new": "Flare outlook: %@",
+  "az": "Alovlanma proqnozu: %@"
+ },
+ {
+  "old": "Paya can use sleep, heart rate, HRV, and steps. Enable only what you’re comfortable sharing; change access anytime in Apple Health settings.",
+  "new": "Paya can use sleep, heart rate, heart rate variability, and steps. Enable only what you’re comfortable sharing; change access anytime in Apple Health settings.",
+  "az": "Paya yuxu, ürək döyüntüsü, ürək döyüntüsü dəyişkənliyi və addımlardan istifadə edə bilər. Yalnız paylaşmaq istədiklərini aç; girişi istənilən vaxt Apple Health ayarlarında dəyiş."
+ },
+ {
+  "old": "Paya learns your personal baseline over 14 days, then detects deviations that may signal an approaching flare.",
+  "new": "Paya learns what is normal for you over 14 days. Then it can spot changes that may point to a flare.",
+  "az": "Paya 14 gün ərzində sənin üçün nəyin normal olduğunu öyrənir. Sonra alovlanmaya işarə edə bilən dəyişiklikləri görə bilər."
+ },
+ {
+  "old": "This is taking longer than usual. Check your connection — or continue and set up fresh. Your cloud backup stays safe.",
+  "new": "This is taking longer than usual. Check your connection — or continue and set up fresh. Your cloud backup is still there.",
+  "az": "Bu, adi haldan uzun çəkir. Bağlantını yoxla — və ya davam edib yenidən qur. Bulud ehtiyat nüsxən hələ də yerindədir."
+ },
+ {
+  "old": "Generates a one-page summary — flare frequency, sleep/HRV trends, training load, medication adherence, and any strong patterns your data shows — formatted for a rheumatology or GP visit, not a spreadsheet.",
+  "new": "Generates a one-page summary — flare frequency, sleep and heart rate variability trends, training load, medication adherence, and any strong patterns your data shows — formatted for a rheumatology or GP visit, not a spreadsheet.",
+  "az": "Bir səhifəlik xülasə hazırlayır — alovlanma tezliyi, yuxu və ürək döyüntüsü dəyişkənliyi trendləri, məşq yükü, dərman qəbulu və datanın göstərdiyi güclü qanunauyğunluqlar — revmatoloq və ya ailə həkimi qəbulu üçün."
+ },
+ {
+  "old": "Weights are this app's own heuristic, not a published formula.",
+  "new": "Weights are Paya's own estimate, not a published formula.",
+  "az": "Çəkilər Paya-nın öz təxminidir, dərc olunmuş düstur deyil."
+ },
+ {
+  "old": "Fuel Readiness",
+  "new": "Fuel score",
+  "az": "Yanacaq balı"
+ },
+ {
+  "old": "Target 10,000 steps/day for NEAT-driven deficit",
+  "new": "Aim for 10,000 steps a day to burn a little more",
+  "az": "Bir az daha çox yandırmaq üçün gündə 10 000 addım hədəflə"
+ },
+ {
+  "old": "High stress impacts cortisol and recovery. Reduce training volume on high-stress weeks. Walking and breathing exercises are your best tools.",
+  "new": "A stressful week can slow recovery. Consider a lighter week. Walking and slow breathing can help.",
+  "az": "Stressli həftə bərpanı yavaşıda bilər. Daha yüngül həftəni düşün. Gəzinti və yavaş nəfəs kömək edə bilər."
+ },
+ {
+  "old": "High frequency — sleep and nutrition become critical. Deload every 4–6 weeks to prevent overreaching (Halson 2014).",
+  "new": "You train often. Sleep and food matter more. Consider an easier week every 4–6 weeks.",
+  "az": "Tez-tez məşq edirsən. Yuxu və qidalanma daha vacibdir. Hər 4–6 həftədən bir daha yüngül həftəni düşün."
+ },
+ {
+  "old": "Moderate stress. Consider 10 min daily meditation or breathing exercises — research shows HRV improvement within 2 weeks.",
+  "new": "Moderate stress. Consider 10 min daily meditation or breathing exercises — it may help your heart rate variability within 2 weeks.",
+  "az": "Orta stress. Gündə 10 dəqiqə meditasiya və ya nəfəs məşqlərini düşün — 2 həftə ərzində ürək döyüntüsü dəyişkənliyinə kömək edə bilər."
+ },
+ {
+  "old": "Low readiness means Paya suggests lighter weights today.",
+  "new": "A low score means Paya suggests lighter weights today.",
+  "az": "Aşağı bal o deməkdir ki, Paya bu gün daha yüngül çəkilər təklif edir."
+ },
+ {
+  "old": "Big jumps raise the chance of injury.",
+  "new": "Big jumps are linked to more injuries in studies of team sports.",
+  "az": "Komanda idmanı tədqiqatlarında böyük sıçrayışlar daha çox zədə ilə əlaqələndirilir."
+ },
+ {
+  "old": "Primed",
+  "new": "Ready",
+  "az": "Hazır"
+ },
+ {
+  "old": "Failed to connect: %@",
+  "new": "Could not connect: %@",
+  "az": "Qoşulmaq alınmadı: %@"
+ },
+ {
+  "old": "%lld tables failed",
+  "new": "%lld tables could not be restored",
+  "az": "%lld cədvəl bərpa edilə bilmədi"
+ }
+]

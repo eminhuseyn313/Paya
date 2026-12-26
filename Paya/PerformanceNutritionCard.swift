@@ -30,10 +30,10 @@ struct PerformanceNutritionCard: View {
                         Image(systemName: "link.circle.fill")
                             .foregroundColor(Pulse.ai)
                         Text("What's driving your gains?")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text("\(pairs.count) sessions analyzed")
-                            .font(.pulse(size: 8))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -41,7 +41,7 @@ struct PerformanceNutritionCard: View {
                     if let protein = proteinCorrelation {
                         correlationRow(
                             icon: "p.circle.fill",
-                            label: "Protein hit → session volume",
+                            label: Tr.t("Protein hit → session volume"),
                             correlation: protein,
                             color: Pulse.hydration
                         )
@@ -50,7 +50,7 @@ struct PerformanceNutritionCard: View {
                     if let cal = calorieCorrelation {
                         correlationRow(
                             icon: "c.circle.fill",
-                            label: "Calorie hit → session volume",
+                            label: Tr.t("Calorie hit → session volume"),
                             correlation: cal,
                             color: Pulse.nutrition
                         )
@@ -59,7 +59,7 @@ struct PerformanceNutritionCard: View {
                     if let sleep = sleepCorrelation {
                         correlationRow(
                             icon: "moon.fill",
-                            label: "Sleep 7h+ → session volume",
+                            label: Tr.t("Sleep 7h+ → session volume"),
                             correlation: sleep,
                             color: Pulse.ai
                         )
@@ -69,19 +69,19 @@ struct PerformanceNutritionCard: View {
                     if let best = bestDriver {
                         HStack(alignment: .top, spacing: 6) {
                             Image(systemName: "lightbulb.fill")
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.nutrition)
                                 .padding(.top, 1)
                             Text(best)
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
 
                     Text("Based on pairing your nutrition/sleep the day before each training session with that session's total volume. Requires 5+ paired data points.")
-                        .font(.pulse(size: 8))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
             }
@@ -98,13 +98,13 @@ struct PerformanceNutritionCard: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
-                    .font(.pulse(size: 11, weight: .semibold))
+                    .font(.pulse(.caption))
                 HStack(spacing: 4) {
                     Text(correlation.direction)
-                        .font(.pulse(size: 10, weight: .bold))
-                        .foregroundColor(correlation.directionColor)
-                    Text(String(format: "%.0f%% more volume on good days", correlation.percentDiff))
-                        .font(.pulse(size: 9))
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.text(on: correlation.directionColor))
+                    Text(Tr.f("%.0f%% more volume on good days", correlation.percentDiff))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -134,18 +134,18 @@ struct PerformanceNutritionCard: View {
 
         guard let best = results.max(by: { $0.1 < $1.1 }), best.1 > 3 else {
             if results.allSatisfy({ $0.1 < 3 }) && !results.isEmpty {
-                return "No strong correlation yet — your training performance is consistent regardless of nutrition/sleep variations. That's a sign of good habits."
+                return Tr.t("No strong correlation yet — your training performance is consistent regardless of nutrition/sleep variations. That's a sign of good habits.")
             }
             return nil
         }
 
         switch best.0 {
         case "protein":
-            return String(format: "Protein is your biggest performance driver — sessions after hitting your protein target produce %.0f%% more volume. Prioritize protein the day before heavy sessions.", best.1)
+            return Tr.f("Protein is your biggest performance driver — sessions after hitting your protein target produce %.0f%% more volume. Prioritize protein the day before heavy sessions.", best.1)
         case "calorie":
-            return String(format: "Calorie intake matters most — sessions after hitting calorie targets produce %.0f%% more volume. Don't under-eat before training days.", best.1)
+            return Tr.f("Calorie intake matters most — sessions after hitting calorie targets produce %.0f%% more volume. Don't under-eat before training days.", best.1)
         case "sleep":
-            return String(format: "Sleep is your biggest lever — sessions after 7+ hours produce %.0f%% more volume. Protect your sleep before big training days.", best.1)
+            return Tr.f("Sleep is your biggest lever — sessions after 7+ hours produce %.0f%% more volume. Protect your sleep before big training days.", best.1)
         default:
             return nil
         }
@@ -196,7 +196,7 @@ struct PerformanceNutritionCard: View {
             let dayBefore = calendar.date(byAdding: .day, value: -1, to: sessionDay)!
 
             let volume = session.exercises.reduce(0.0) { total, log in
-                total + log.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+                total + log.sets.filter(\.isCompleted).reduce(0.0) { $0 + $1.volumeKg }
             }
             guard volume > 0 else { continue }
 
@@ -237,7 +237,7 @@ struct PerformanceNutritionCard: View {
         return CorrelationResult(
             percentDiff: abs(diff),
             direction: diff > 3 ? "Positive" : diff < -3 ? "Negative" : "Neutral",
-            directionColor: diff > 3 ? Pulse.positive : diff < -3 ? Pulse.critical : .secondary
+            directionColor: diff > 3 ? Pulse.positive : diff < -3 ? Pulse.textSecondary : .secondary
         )
     }
 }

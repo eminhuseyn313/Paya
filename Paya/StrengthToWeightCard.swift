@@ -37,9 +37,9 @@ struct StrengthToWeightCard: View {
                         Text("Strength : Bodyweight")
                             .font(.subheadline.weight(.semibold))
                         Spacer()
-                        let bwDisplay = useLbs ? bw * 2.20462 : bw
-                        Text(String(format: "@ %.0f %@", bwDisplay, useLbs ? "lbs" : "kg"))
-                            .font(.pulse(size: 9, weight: .bold))
+                        let bwDisplay = useLbs ? bw * WeightUnit.lbPerKg : bw
+                        Text(String(format: "@ %.0f %@", bwDisplay, WeightUnit.label(useLbs)))
+                            .font(.pulse(.micro))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -47,10 +47,10 @@ struct StrengthToWeightCard: View {
                         VStack(spacing: 4) {
                             HStack {
                                 Text(ratio.liftName)
-                                    .font(.pulse(size: 11, weight: .semibold))
+                                    .font(.pulse(.caption))
                                 Spacer()
                                 Text(String(format: "%.2fx BW", ratio.ratio))
-                                    .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(ratio.levelColor)
                             }
 
@@ -82,13 +82,13 @@ struct StrengthToWeightCard: View {
                             .frame(height: 10)
 
                             HStack {
-                                let e1rmDisplay = useLbs ? ratio.e1rm * 2.20462 : ratio.e1rm
-                                Text(String(format: "e1RM: %.0f %@", e1rmDisplay, useLbs ? "lbs" : "kg"))
-                                    .font(.pulse(size: 8))
+                                let e1rmDisplay = useLbs ? ratio.e1rm * WeightUnit.lbPerKg : ratio.e1rm
+                                Text(String(format: "e1RM: %.0f %@", e1rmDisplay, WeightUnit.label(useLbs)))
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                 Spacer()
                                 Text(ratio.levelLabel)
-                                    .font(.pulse(size: 8, weight: .bold))
+                                    .font(.pulse(.micro))
                                     .foregroundColor(ratio.levelColor)
                             }
                         }
@@ -102,8 +102,8 @@ struct StrengthToWeightCard: View {
                     }
 
                     Text("Ratios based on population-normed strength standards. e1RM via Epley formula.")
-                        .font(.pulse(size: 8))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
             }
@@ -114,7 +114,7 @@ struct StrengthToWeightCard: View {
     private func levelLegend(color: Color, label: String) -> some View {
         HStack(spacing: 3) {
             Circle().fill(color).frame(width: 5, height: 5)
-            Text(label).font(.pulse(size: 8)).foregroundColor(Pulse.textTertiary)
+            Text(label).font(.pulse(.caption)).foregroundColor(Pulse.textTertiary)
         }
     }
 
@@ -135,7 +135,7 @@ struct StrengthToWeightCard: View {
                     else { continue }
 
                     let best = log.sets.filter(\.isCompleted)
-                        .map { $0.weightKg * (1 + Double($0.reps) / 30.0) }
+                        .map { $0.e1RMKg }
                         .max() ?? 0
                     bestE1RM = max(bestE1RM, best)
                 }

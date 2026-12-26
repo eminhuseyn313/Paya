@@ -19,7 +19,7 @@ struct LastSessionCard: View {
         var vol: Double = 0
         for log in session.exercises {
             for set in log.sets where set.isCompleted {
-                vol += set.weightKg * Double(set.reps)
+                vol += set.volumeKg
             }
         }
         return vol
@@ -48,10 +48,10 @@ struct LastSessionCard: View {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundColor(Pulse.positive)
                 Text("Last Session")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Text(daysAgo)
-                    .font(.caption2.weight(.semibold))
+                    .font(.pulse(size: 13, weight: .semibold))
                     .foregroundColor(Pulse.textTertiary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
@@ -64,11 +64,11 @@ struct LastSessionCard: View {
                 miniMetric(value: "\(exerciseCount)", unit: "exercises", icon: "list.bullet", color: "8B5CF6")
                 miniMetric(value: "\(totalSets)", unit: "sets", icon: "checkmark", color: "059669")
                 if totalVolume > 0 {
-                    let displayVol = appState.profile.prefersLbs ? totalVolume * 2.20462 : totalVolume
-                    let unit = appState.profile.prefersLbs ? "lbs" : "kg"
+                    let displayVol = appState.profile.prefersLbs ? totalVolume * WeightUnit.lbPerKg : totalVolume
+                    let unit = WeightUnit.label(appState.profile.prefersLbs)
                     miniMetric(
-                        value: displayVol >= 1000 ? String(format: "%.1f", displayVol / 1000) : "\(Int(displayVol))",
-                        unit: displayVol >= 1000 ? (appState.profile.prefersLbs ? "klbs" : "tonnes") : unit,
+                        value: VolumeText.number(displayVol),   // "13 079 kq", never "13.1 tonnes" / "klbs"
+                        unit: unit,
                         icon: "scalemass.fill",
                         color: "0891B2"
                     )
@@ -79,7 +79,7 @@ struct LastSessionCard: View {
                 HStack(spacing: 6) {
                     ForEach(topExercises, id: \.self) { name in
                         Text(name)
-                            .font(.pulse(size: 9, weight: .semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
@@ -97,14 +97,14 @@ struct LastSessionCard: View {
         VStack(spacing: 2) {
             HStack(spacing: 3) {
                 Image(systemName: icon)
-                    .font(.pulse(size: 8))
+                    .font(.pulse(.caption))
                     .foregroundColor(Color(hex: color))
                 Text(value)
                     .font(.pulse(size: 15, weight: .bold, design: .rounded))
                     .monospacedDigit()
             }
             Text(unit)
-                .font(.pulse(size: 8))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }

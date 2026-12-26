@@ -32,6 +32,8 @@ struct InsightsHubView: View {
         ScrollView {
             VStack(spacing: 20) {
 
+                if FeatureFlags.externalAI { AIHealthBriefCard() }   // S-04
+
                 // MARK: - Training Analytics
                 insightSection(
                     title: "Training",
@@ -45,6 +47,8 @@ struct InsightsHubView: View {
                     SmartProgramCard()
                     OptimalTrainingWindowCard()
                     if !viewModel.allCompletedSessions.isEmpty {
+                        if FeatureFlags.externalAI { SessionAdvisorCard(sessions: viewModel.allCompletedSessions) }   // S-04
+                        MonthlyProgressCard(sessions: viewModel.allCompletedSessions)
                         MuscleRecoveryStatusCard(sessions: viewModel.allCompletedSessions)
                         TrainingInsightsCard(sessions: viewModel.allCompletedSessions)
                     }
@@ -120,8 +124,7 @@ struct InsightsHubView: View {
         .onAppear {
             viewModel.load(context: modelContext)
             Task {
-                todaysPicture = await PersonalHealthTimelineEngine.build(for: .now, context: modelContext)
-                await viewModel.loadAppleHealthData(context: modelContext, profile: appState.profile)
+                todaysPicture = await viewModel.loadDashboardSnapshot(context: modelContext, profile: appState.profile)
             }
         }
     }
@@ -152,7 +155,7 @@ struct InsightsHubView: View {
                         .foregroundColor(Pulse.textPrimary)
                     Spacer()
                     Image(systemName: isExpanded.wrappedValue ? "chevron.up" : "chevron.down")
-                        .font(.pulse(size: 11, weight: .semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -182,15 +185,15 @@ struct InsightsHubView: View {
                     }
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Exercise Library")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                         Text("800+ exercises with images and instructions")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 .payaCard(padding: 14)
@@ -213,10 +216,10 @@ struct InsightsHubView: View {
                     Image(systemName: AIService.shared.providerIcon)
                         .foregroundColor(Pulse.ai)
                     Text("Weekly Insight")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                     Spacer()
                     Text(AIService.shared.providerName)
-                        .font(.caption2.weight(.semibold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
@@ -225,11 +228,11 @@ struct InsightsHubView: View {
                 }
                 if let insight = vm.weeklyInsight {
                     Text(insight)
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text("AI analysis of your week so far.")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
                 Button {
@@ -237,14 +240,14 @@ struct InsightsHubView: View {
                 } label: {
                     HStack {
                         if vm.isFetchingInsight {
-                            ProgressView().tint(.white)
+                            ProgressView().tint(Pulse.onFill)
                         } else {
                             Image(systemName: "sparkles")
                             Text(vm.weeklyInsight == nil ? "Get insight" : "New insight")
                         }
                     }
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(.white)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.onFill)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
                     .background(Pulse.ai)

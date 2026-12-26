@@ -29,7 +29,7 @@ enum ExperimentEngine {
 
         var summary: String {
             guard isReady else {
-                return "Still gathering data — check back in a few more days."
+                return Tr.t("Still gathering data — check back in a few more days.")
             }
             let direction = isImprovement ? "down" : "up"
             let magnitude = abs(percentChange)

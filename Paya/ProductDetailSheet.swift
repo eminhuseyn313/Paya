@@ -32,7 +32,7 @@ struct ProductDetailSheet: View {
                         .font(.title)
                         .foregroundColor(Pulse.hydration)
                     Text(product.name)
-                        .font(.headline)
+                        .font(.pulse(.headline))
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                 }
@@ -58,8 +58,8 @@ struct ProductDetailSheet: View {
 
                 // Per-100g reference line
                 let ref = product.nutritionFor(grams: 100)
-                Text(String(format: "Per 100g: %.1fg protein · %.0f kcal", ref.protein, ref.calories))
-                    .font(.caption2)
+                Text(String(format: "Per 100g: %.1fg protein · %.0f \(Tr.t("kcal"))", ref.protein, ref.calories))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
 
                 // Portion controls
@@ -82,12 +82,12 @@ struct ProductDetailSheet: View {
 
                 Button {
                     onAdd(product.name, nutrition.protein, nutrition.calories)
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                    Haptics.success()
                     dismiss()
                 } label: {
-                    Text(String(format: "Add %.0fg protein · %.0f kcal", nutrition.protein, nutrition.calories))
-                        .font(.headline.weight(.bold))
-                        .foregroundColor(.white)
+                    Text(String(format: "Add %.0fg protein · %.0f \(Tr.t("kcal"))", nutrition.protein, nutrition.calories))
+                        .font(.pulse(size: 20, weight: .bold))
+                        .foregroundColor(Pulse.onFill)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 15)
                         .background(Pulse.hydration)
@@ -117,10 +117,10 @@ struct GramPresetButton: View {
             withAnimation(.spring(response: 0.25)) {
                 current = grams
             }
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            Haptics.light()
         } label: {
             Text(label)
-                .font(.caption.weight(.semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(abs(current - grams) < 1 ? .white : .primary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 7)
@@ -128,6 +128,8 @@ struct GramPresetButton: View {
                     ? Pulse.hydration
                     : Pulse.surfaceFallback)
                 .clipShape(Capsule())
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
     }
 }

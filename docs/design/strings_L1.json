@@ -1,0 +1,850 @@
+[
+ {
+  "new": "General nutrition guidance",
+  "az": "Ümumi qidalanma tövsiyəsi"
+ },
+ {
+  "new": "Only %lldml so far — aim for %lldml today (%lldml to go).",
+  "az": "Hələlik cəmi %lldml — bu gün %lldml hədəflə (%lldml qalıb)."
+ },
+ {
+  "new": "Log water",
+  "az": "Su əlavə et"
+ },
+ {
+  "new": "You've had %lldmg caffeine — with %@, avoid caffeine after 2 PM for better sleep.",
+  "az": "Bu gün %lldmq kofein qəbul etmisən — %@ olduqda, daha yaxşı yuxu üçün saat 14:00-dan sonra kofeindən uzaq dur."
+ },
+ {
+  "new": "insomnia",
+  "az": "yuxusuzluq"
+ },
+ {
+  "new": "anxiety",
+  "az": "həyəcan"
+ },
+ {
+  "new": "Only %lldg of %lldg so far. Try chicken, eggs, Greek yogurt, or a protein shake to catch up.",
+  "az": "Hələlik %lldq / %lldq. Geri qalmamaq üçün toyuq, yumurta, yunan qatığı və ya protein kokteyli sına."
+ },
+ {
+  "new": "%lldmg sodium so far. With hypertension, aim under 1,500mg/day (DASH guidelines).",
+  "az": "Hələlik %lldmq natrium. Yüksək təzyiq olduqda gündə 1500mq-dan az hədəflə (DASH tövsiyələri)."
+ },
+ {
+  "new": "Only %lld of %lld kcal by evening. Severe deficits impair recovery and performance.",
+  "az": "Axşama qədər cəmi %lld / %lld kkal. Çox böyük kalori çatışmazlığı bərpanı və performansı zəiflədir."
+ },
+ {
+  "new": "You reported %lld/5 soreness. A 20-min walk, stretching, or foam rolling can help more than complete rest.",
+  "az": "Əzələ ağrını %lld/5 qeyd etmisən. 20 dəqiqəlik gəzinti, uzanma və ya foam roller tam istirahətdən daha çox kömək edə bilər."
+ },
+ {
+  "new": "Start workout",
+  "az": "Məşqə başla"
+ },
+ {
+  "new": "%.1fh logged. If training today, reduce intensity — recovery is compromised.",
+  "az": "%.1f saat yuxu qeyd olunub. Bu gün məşq edirsənsə, intensivliyi azalt — bərpa zəifdir."
+ },
+ {
+  "new": "HRV dropped %lld%% from yesterday",
+  "az": "HRV dünənə nisbətən %lld%% azalıb"
+ },
+ {
+  "new": "HRV %lldms vs %lldms yesterday. This can signal stress, poor sleep, or overtraining. Consider lighter training today.",
+  "az": "HRV %lldms, dünən %lldms idi. Bu, stress, pis yuxu və ya həddindən artıq məşq əlaməti ola bilər. Bu gün daha yüngül məşq et."
+ },
+ {
+  "new": "No bowel movement in %lld days",
+  "az": "%lld gündür bağırsaq hərəkəti olmayıb"
+ },
+ {
+  "new": "%lld loose stools in the last 3 days.",
+  "az": "Son 3 gündə %lld dəfə yumşaq nəcis olub."
+ },
+ {
+  "new": " With your condition, consider switching to low-FODMAP foods for a few days.",
+  "az": " Vəziyyətini nəzərə alsaq, bir neçə gün az FODMAP-lı qidalara keçməyi düşün."
+ },
+ {
+  "new": " Track what you ate before each — food triggers are often the cause.",
+  "az": " Hər birindən əvvəl nə yediyini qeyd et — səbəb çox vaxt qida olur."
+ },
+ {
+  "new": "%lld times today is above average. ",
+  "az": "Bu gün %lld dəfə orta göstəricidən çoxdur. "
+ },
+ {
+  "new": "With diabetes, frequent urination can signal high blood sugar — check your levels.",
+  "az": "Diabet olduqda tez-tez sidik ifrazı yüksək qan şəkərinin əlaməti ola bilər — səviyyəni yoxla."
+ },
+ {
+  "new": "This could be from high caffeine, lots of water, or a UTI if accompanied by pain.",
+  "az": "Səbəb çox kofein, çox su və ya ağrı ilə müşayiət olunarsa sidik yolları infeksiyası ola bilər."
+ },
+ {
+  "new": "Iron supplementation is dangerous with %@. Discuss with your hematologist immediately.",
+  "az": "%@ olduqda dəmir əlavələri təhlükəlidir. Dərhal hematoloqunla danış."
+ },
+ {
+  "new": "beta thalassemia (iron overload risk)",
+  "az": "beta talassemiya (dəmir artıqlığı riski)"
+ },
+ {
+  "new": "hemochromatosis",
+  "az": "hemoxromatoz"
+ },
+ {
+  "new": "Only %@ steps today",
+  "az": "Bu gün cəmi %@ addım"
+ },
+ {
+  "new": "Your %lldh daily screen time is high. Blue light after 9 PM can suppress melatonin by 50%% — try Night Shift or put the phone down.",
+  "az": "Gündəlik %lld saat ekran vaxtın çoxdur. Saat 21:00-dan sonra mavi işıq melatonini 50%%-ə qədər azalda bilər — Night Shift-i yandır və ya telefonu yerə qoy."
+ },
+ {
+  "new": "%lld moderate-severe symptoms in the last 7 days. Consider reviewing your diet and sleep — Paya's AI can generate a personalized plan.",
+  "az": "Son 7 gündə %lld orta və ağır simptom olub. Qidalanmanı və yuxunu nəzərdən keçir — Paya-nın süni intellekti sənə fərdi plan hazırlaya bilər."
+ },
+ {
+  "new": "Get AI plan",
+  "az": "Süni intellekt planı al"
+ },
+ {
+  "new": "AM",
+  "az": "AM"
+ },
+ {
+  "new": "PM",
+  "az": "PM"
+ },
+ {
+  "new": "Noise levels",
+  "az": "Səs-küy səviyyəsi"
+ },
+ {
+  "new": "Daylight",
+  "az": "Gün işığı"
+ },
+ {
+  "new": "On days you felt more energized, you'd slept %.1fh the night before, vs %.1fh on low-energy days.",
+  "az": "Özünü daha enerjili hiss etdiyin günlərdən əvvəl %.1f saat yatmısan, enerjin aşağı olan günlərdən əvvəl isə %.1f saat."
+ },
+ {
+  "new": "Your bedtime swung by about %lld minutes night to night this week (averaging %@) — sleep-timing consistency, not just total hours, is its own predictor of recovery.",
+  "az": "Bu həftə yatma vaxtın gecədən-gecəyə təxminən %lld dəqiqə dəyişib (orta %@) — yalnız ümumi yuxu saatı yox, yuxu vaxtının sabitliyi də bərpanın göstəricisidir."
+ },
+ {
+  "new": "Your bedtime was consistent this week (around %@, ±%lldmin) — that regularity itself supports recovery, independent of total sleep hours.",
+  "az": "Bu həftə yatma vaxtın sabit idi (təxminən %@, ±%lldd) — bu müntəzəmlik ümumi yuxu saatından asılı olmayaraq bərpanı dəstəkləyir."
+ },
+ {
+  "new": "You averaged %lld steps on sunnier days vs %lld on overcast ones this week.",
+  "az": "Bu həftə günəşli günlərdə orta hesabla %lld addım atmısan, buludlu günlərdə isə %lld."
+ },
+ {
+  "new": "Meeting-heavy days (4+ events) averaged %lld steps vs %lld on lighter days — worth a walking break between calls.",
+  "az": "Görüşlərlə dolu günlərdə (4+ tədbir) orta hesabla %lld addım atmısan, daha boş günlərdə isə %lld — zənglər arasında gəzinti fasiləsi faydalı olar."
+ },
+ {
+  "new": "You averaged %.1fh of sleep this week — below the 7-9h range most adults need to recover (National Sleep Foundation).",
+  "az": "Bu həftə orta hesabla %.1f saat yatmısan — bu, yetkinlərin çoxunun bərpa üçün ehtiyac duyduğu 7-9 saatdan azdır (National Sleep Foundation)."
+ },
+ {
+  "new": "Log a few more check-ins and this week's patterns will get clearer.",
+  "az": "Bir neçə yoxlama daha qeyd et, bu həftənin tendensiyaları daha aydın olacaq."
+ },
+ {
+  "new": "%@ looks open and sunny — a good window for a walk if your calendar holds.",
+  "az": "Saat %@ boş və günəşli görünür — təqviminə uyğundursa, gəzinti üçün yaxşı fürsətdir."
+ },
+ {
+  "new": "It was sunny for %lldh today and you didn't walk much during any of them — an easy window to add a short walk.",
+  "az": "Bu gün %lld saat günəşli idi və o saatlarda çox gəzməmisən — qısa gəzinti əlavə etmək üçün əlverişli fürsətdir."
+ },
+ {
+  "new": "You moved during %lld of %lld sunny hours today.",
+  "az": "Bu gün %lld günəşli saatdan %lld saatında hərəkət etmisən."
+ },
+ {
+  "new": "Your heart rate ran higher (~%lldbpm) during your busiest calendar hour (%@) — worth noticing if back-to-back meetings are a stress pattern.",
+  "az": "Təqvimdə ən yüklü saatında (%2$@) ürək döyüntün daha yüksək idi (~%1$lldvur/dəq) — ardıcıl görüşlər stress yaradırsa, buna diqqət et."
+ },
+ {
+  "new": "Your last meal was logged at %@ — late eating can push sleep onset later.",
+  "az": "Son yeməyin saat %@-də qeyd olunub — gec yemək yuxuya getməyi gecikdirə bilər."
+ },
+ {
+  "new": "You logged feeling drained this morning — cross-reference against last night's sleep and today's meal timing above.",
+  "az": "Bu səhər özünü bitkin hiss etdiyini qeyd etmisən — bunu dünən gecəki yuxu və yuxarıdakı bugünkü yemək vaxtları ilə müqayisə et."
+ },
+ {
+  "new": "%lldh of elevated ambient noise today (70dB+), including hours close to when you fell asleep — worth checking if that's affecting sleep onset.",
+  "az": "Bu gün %lld saat yüksək ətraf səs-küy (70dB+) olub, o cümlədən yuxuya getdiyin vaxta yaxın saatlar — bunun yuxuya getməyə təsir edib-etmədiyini yoxla."
+ },
+ {
+  "new": "%lldh of elevated ambient noise today (70dB+) — %@.",
+  "az": "Bu gün %lld saat yüksək ətraf səs-küy (70dB+) olub — %@."
+ },
+ {
+  "new": "Nothing stands out today — log a few more days to start seeing real patterns.",
+  "az": "Bu gün diqqət çəkən bir şey yoxdur — real tendensiyaları görmək üçün bir neçə gün daha qeyd et."
+ },
+ {
+  "new": "You logged %@ starting at %@ — scanning what happened in the hours before %@:",
+  "az": "%@ simptomunu saat %@-dən başlayaraq qeyd etmisən — %@ saatından əvvəlki saatlarda nələr olduğuna baxaq:"
+ },
+ {
+  "new": "You flagged %@ today — here's what your data shows that could be related:",
+  "az": "Bu gün %@ qeyd etmisən — məlumatların bununla əlaqəli ola biləcək bunları göstərir:"
+ },
+ {
+  "new": " before onset",
+  "az": " başlanğıcdan əvvəl"
+ },
+ {
+  "new": "Short sleep (~%lldh) — under 7h raises headache risk (Boardman et al. 2020)",
+  "az": "Qısa yuxu (~%lld saat) — 7 saatdan az yuxu baş ağrısı riskini artırır (Boardman et al. 2020)"
+ },
+ {
+  "new": "%lldh without water (%@–%@)%@ — dehydration is the most common modifiable headache trigger (Blau et al. 2004)",
+  "az": "%lld saat susuz (%@–%@)%@ — susuzluq baş ağrısının düzəldilə bilən ən çox yayılmış səbəbidir (Blau et al. 2004)"
+ },
+ {
+  "new": "Very low water intake so far (%lldml)",
+  "az": "Hələlik su qəbulu çox azdır (%lldml)"
+ },
+ {
+  "new": "No meals logged before symptom onset",
+  "az": "Simptom başlamazdan əvvəl heç bir yemək qeyd olunmayıb"
+ },
+ {
+  "new": "No meals logged today",
+  "az": "Bu gün heç bir yemək qeyd olunmayıb"
+ },
+ {
+  "new": "%@ — fasting drops blood glucose, a direct headache trigger",
+  "az": "%@ — ac qalmaq qanda qlükozanı azaldır, bu isə baş ağrısının birbaşa səbəbidir"
+ },
+ {
+  "new": "%lldh gap between meals (%@–%@)%@ — prolonged fasting triggers tension headaches via blood sugar dips",
+  "az": "Yeməklər arasında %lld saat fasilə (%@–%@)%@ — uzun müddət ac qalmaq qan şəkərinin düşməsi ilə gərginlik baş ağrısına səbəb olur"
+ },
+ {
+  "new": " (during %@)",
+  "az": " (%@ zamanı)"
+ },
+ {
+  "new": "an event",
+  "az": "bir tədbir"
+ },
+ {
+  "new": "HR spiked to ~%lldbpm at %@%@ — %lldbpm above your day's average. Stress-driven HR elevation is a recognized tension headache pathway",
+  "az": "Nəbz saat %2$@%3$@ ərzində ~%1$lldvur/dəq-ə qalxıb — günün ortasından %4$lldvur/dəq yüksəkdir. Stress səbəbli nəbz artımı gərginlik baş ağrısının tanınmış yoludur"
+ },
+ {
+  "new": "%lld events packed into %@–%@%@ — sustained screen time and cognitive load compound headache risk",
+  "az": "%2$@–%3$@%4$@ arasında %1$lld tədbir sıxışıb — uzun ekran vaxtı və zehni yük baş ağrısı riskini artırır"
+ },
+ {
+  "new": "%lldh of elevated noise (70dB+) at %@ — sustained noise raises cortisol and muscle tension",
+  "az": "%lld saat yüksək səs-küy (70dB+), saat %@ — davamlı səs-küy kortizolu və əzələ gərginliyini artırır"
+ },
+ {
+  "new": "Temperature swung %lld°C between morning and afternoon — large thermal shifts are a known migraine trigger (Hoffmann et al. 2015)",
+  "az": "Səhərlə günorta arasında temperatur %lld°C dəyişib — böyük temperatur fərqləri miqren səbəbi kimi tanınır (Hoffmann et al. 2015)"
+ },
+ {
+  "new": "No obvious triggers found in today's data — could be cumulative factors from prior days, or something not tracked here (barometric pressure, caffeine withdrawal, screen brightness).",
+  "az": "Bu günün məlumatlarında aydın səbəb tapılmadı — əvvəlki günlərin yığılmış təsiri və ya burada izlənməyən amillər (atmosfer təzyiqi, kofeini kəsmək, ekran parlaqlığı) ola bilər."
+ },
+ {
+  "new": "Meals were clustered within %lldh (%@–%@) — spacing them more evenly can reduce GI load.",
+  "az": "Yeməklər %lld saat ərzində (%@–%@) toplanıb — onları daha bərabər yaymaq həzm sisteminin yükünü azalda bilər."
+ },
+ {
+  "new": "HR rose ~%lldbpm in the 2h after your %@ meal — could indicate a food that's harder to digest (Westerterp 2004)",
+  "az": "Saat %2$@ yeməyindən sonrakı 2 saatda nəbz ~%1$lldvur/dəq artıb — bu, həzmi çətin olan qidaya işarə ola bilər (Westerterp 2004)"
+ },
+ {
+  "new": "Water logged so far: %lldml. Aim for at least 2L across the day, adjusted up for activity and heat.",
+  "az": "Hələlik qeyd olunan su: %lldml. Gün ərzində ən azı 2 litr hədəflə, fəaliyyət və istiyə görə artır."
+ },
+ {
+  "new": "Only ~%lldh of sleep — motivation tracks closely with sleep quality (Pilcher & Huffcutt 1996 meta-analysis).",
+  "az": "Cəmi ~%lld saat yuxu — motivasiya yuxu keyfiyyəti ilə sıx bağlıdır (Pilcher & Huffcutt 1996 meta-analiz)."
+ },
+ {
+  "new": "High soreness (%lld/5) — accumulated fatigue can suppress motivation. Consider a lighter session or active recovery.",
+  "az": "Yüksək əzələ ağrısı (%lld/5) — yığılmış yorğunluq motivasiyanı azalda bilər. Daha yüngül məşq və ya aktiv bərpa et."
+ },
+ {
+  "new": "pain",
+  "az": "ağrı"
+ },
+ {
+  "new": "Soreness at %lld/5 alongside %@ — could be DOMS from recent training or cumulative load.",
+  "az": "%2$@ ilə birlikdə əzələ ağrısı %1$lld/5 — bu, son məşqdən sonrakı gecikmiş əzələ ağrısı (DOMS) və ya yığılmış yük ola bilər."
+ },
+ {
+  "new": "Short sleep (~%lldh) impairs tissue repair — recovery quality drops significantly below 7h (Dattilo et al. 2011)",
+  "az": "Qısa yuxu (~%lld saat) toxumaların bərpasını zəiflədir — 7 saatdan azda bərpa keyfiyyəti xeyli düşür (Dattilo et al. 2011)"
+ },
+ {
+  "new": "Headache",
+  "az": "Baş ağrısı"
+ },
+ {
+  "new": "Feeling unwell",
+  "az": "Özünü pis hiss etmə"
+ },
+ {
+  "new": "Shoulder pain",
+  "az": "Çiyin ağrısı"
+ },
+ {
+  "new": "Wrist pain",
+  "az": "Biləyin ağrısı"
+ },
+ {
+  "new": "Back tightness",
+  "az": "Kürək gərginliyi"
+ },
+ {
+  "new": "Knee pain",
+  "az": "Diz ağrısı"
+ },
+ {
+  "new": "Stomach issues",
+  "az": "Mədə problemləri"
+ },
+ {
+  "new": "Dehydration",
+  "az": "Susuzluq"
+ },
+ {
+  "new": "Low motivation",
+  "az": "Aşağı motivasiya"
+ },
+ {
+  "new": "Traveling",
+  "az": "Səyahət"
+ },
+ {
+  "new": "%lld %@ insight",
+  "az": "%lld %@ qeyd"
+ },
+ {
+  "new": "%lld %@ insights",
+  "az": "%lld %@ qeyd"
+ },
+ {
+  "new": "Info",
+  "az": "Məlumat"
+ },
+ {
+  "new": "Warning",
+  "az": "Xəbərdarlıq"
+ },
+ {
+  "new": "Critical",
+  "az": "Kritik"
+ },
+ {
+  "new": "exercise",
+  "az": "məşq"
+ },
+ {
+  "new": "supplement",
+  "az": "əlavə"
+ },
+ {
+  "new": "sleep",
+  "az": "yuxu"
+ },
+ {
+  "new": "wellbeing",
+  "az": "rifah"
+ },
+ {
+  "new": "Basic Info",
+  "az": "Əsas məlumat"
+ },
+ {
+  "new": "Genetic Factors",
+  "az": "Genetik amillər"
+ },
+ {
+  "new": "Mental Health",
+  "az": "Psixi sağlamlıq"
+ },
+ {
+  "new": "Digestive & Urinary",
+  "az": "Həzm və sidik sistemi"
+ },
+ {
+  "new": "Exercise History",
+  "az": "Məşq tarixçəsi"
+ },
+ {
+  "new": "Goals & Summary",
+  "az": "Məqsədlər və xülasə"
+ },
+ {
+  "new": "Answer what you're comfortable with — every answer makes Paya smarter about what works well for you.",
+  "az": "Rahat olduğun suallara cavab ver — hər cavab Paya-nın sənə nəyin uyğun olduğunu daha yaxşı anlamasına kömək edir."
+ },
+ {
+  "new": "Blood type (optional)",
+  "az": "Qan qrupu (istəyə bağlı)"
+ },
+ {
+  "new": "Lupus (SLE)",
+  "az": "Qurdeşənəyi (SLE)"
+ },
+ {
+  "new": "Polycystic ovary syndrome",
+  "az": "Polikistik yumurtalıq sindromu"
+ },
+ {
+  "new": "Type 1 diabetes",
+  "az": "1-ci tip diabet"
+ },
+ {
+  "new": "Type 2 diabetes",
+  "az": "2-ci tip diabet"
+ },
+ {
+  "new": "Hypertension",
+  "az": "Yüksək qan təzyiqi"
+ },
+ {
+  "new": "Heart failure",
+  "az": "Ürək çatışmazlığı"
+ },
+ {
+  "new": "Atrial fibrillation",
+  "az": "Qulaqcıq fibrilasiyası"
+ },
+ {
+  "new": "Myocarditis",
+  "az": "Miokardit"
+ },
+ {
+  "new": "Asthma",
+  "az": "Astma"
+ },
+ {
+  "new": "Crohn's disease",
+  "az": "Kron xəstəliyi"
+ },
+ {
+  "new": "Celiac disease",
+  "az": "Çölyak xəstəliyi"
+ },
+ {
+  "new": "Irritable bowel syndrome",
+  "az": "Qıcıqlanmış bağırsaq sindromu"
+ },
+ {
+  "new": "GERD / acid reflux",
+  "az": "QERX / turşu reflüksü"
+ },
+ {
+  "new": "Hashimoto's thyroiditis",
+  "az": "Haşimoto tiroiditi"
+ },
+ {
+  "new": "Endometriosis",
+  "az": "Endometrioz"
+ },
+ {
+  "new": "Multiple sclerosis",
+  "az": "Multipl skleroz"
+ },
+ {
+  "new": "Epilepsy",
+  "az": "Epilepsiya"
+ },
+ {
+  "new": "Beta thalassemia",
+  "az": "Beta talassemiya"
+ },
+ {
+  "new": "Sickle cell disease",
+  "az": "Oraqvari hüceyrə xəstəliyi"
+ },
+ {
+  "new": "Chronic kidney disease",
+  "az": "Xroniki böyrək xəstəliyi"
+ },
+ {
+  "new": "Liver disease",
+  "az": "Qaraciyər xəstəliyi"
+ },
+ {
+  "new": "Select all that apply. This shapes your exercise limits, food tips and supplement notes.",
+  "az": "Sənə aid olanların hamısını seç. Bu, məşq məhdudiyyətlərini, qidalanma məsləhətlərini və əlavələr üzrə qeydləri formalaşdırır."
+ },
+ {
+  "new": "Hemochromatosis",
+  "az": "Hemoxromatoz"
+ },
+ {
+  "new": "Factor V Leiden",
+  "az": "Faktor V Leyden"
+ },
+ {
+  "new": "Other clotting disorder",
+  "az": "Digər laxtalanma pozuntusu"
+ },
+ {
+  "new": "G6PD deficiency",
+  "az": "G6PD çatışmazlığı"
+ },
+ {
+  "new": "Familial high cholesterol",
+  "az": "Ailəvi yüksək xolesterin"
+ },
+ {
+  "new": "Marfan syndrome",
+  "az": "Marfan sindromu"
+ },
+ {
+  "new": "Ehlers-Danlos syndrome",
+  "az": "Elers-Danlos sindromu"
+ },
+ {
+  "new": "Cystic fibrosis",
+  "az": "Kistik fibroz"
+ },
+ {
+  "new": "Wilson's disease",
+  "az": "Vilson xəstəliyi"
+ },
+ {
+  "new": "Huntington's disease",
+  "az": "Hantinqton xəstəliyi"
+ },
+ {
+  "new": "Lactose intolerance",
+  "az": "Laktoza dözümsüzlüyü"
+ },
+ {
+  "new": "Gluten sensitivity",
+  "az": "Qlüten həssaslığı"
+ },
+ {
+  "new": "Tree nut allergy",
+  "az": "Qoz-fındıq allergiyası"
+ },
+ {
+  "new": "Peanut allergy",
+  "az": "Yer fıstığı allergiyası"
+ },
+ {
+  "new": "Shellfish allergy",
+  "az": "Dəniz məhsulları allergiyası"
+ },
+ {
+  "new": "Fish allergy",
+  "az": "Balıq allergiyası"
+ },
+ {
+  "new": "Soy allergy",
+  "az": "Soya allergiyası"
+ },
+ {
+  "new": "Egg allergy",
+  "az": "Yumurta allergiyası"
+ },
+ {
+  "new": "Dairy allergy",
+  "az": "Süd məhsulları allergiyası"
+ },
+ {
+  "new": "Sulfite sensitivity",
+  "az": "Sulfit həssaslığı"
+ },
+ {
+  "new": "Histamine intolerance",
+  "az": "Histamin dözümsüzlüyü"
+ },
+ {
+  "new": "Allergic rhinitis",
+  "az": "Allergik rinit"
+ },
+ {
+  "new": "Fish oil / Omega-3",
+  "az": "Balıq yağı / Omeqa-3"
+ },
+ {
+  "new": "Protein powder",
+  "az": "Protein tozu"
+ },
+ {
+  "new": "Probiotics",
+  "az": "Probiotiklər"
+ },
+ {
+  "new": "Collagen",
+  "az": "Kollagen"
+ },
+ {
+  "new": "B-Complex",
+  "az": "B kompleksi"
+ },
+ {
+  "new": "CoQ10",
+  "az": "CoQ10"
+ },
+ {
+  "new": "Ashwagandha",
+  "az": "Aşvaqanda"
+ },
+ {
+  "new": "Melatonin",
+  "az": "Melatonin"
+ },
+ {
+  "new": "Turmeric / Curcumin",
+  "az": "Zerdeçal / Kurkumin"
+ },
+ {
+  "new": "Other supplements",
+  "az": "Digər əlavələr"
+ },
+ {
+  "new": "Daily activity level",
+  "az": "Gündəlik fəaliyyət səviyyəsi"
+ },
+ {
+  "new": "Mostly sitting",
+  "az": "Əsasən oturaq"
+ },
+ {
+  "new": "On my feet / manual work",
+  "az": "Ayaq üstə / əl əməyi"
+ },
+ {
+  "new": "Physically demanding job",
+  "az": "Fiziki cəhətdən ağır iş"
+ },
+ {
+  "new": "Shift / night work",
+  "az": "Növbəli / gecə işi"
+ },
+ {
+  "new": "Smoking status",
+  "az": "Siqaret vəziyyəti"
+ },
+ {
+  "new": "Never smoked",
+  "az": "Heç çəkməmişəm"
+ },
+ {
+  "new": "Former smoker",
+  "az": "Keçmiş siqaret çəkən"
+ },
+ {
+  "new": "Current smoker",
+  "az": "Hazırda siqaret çəkirəm"
+ },
+ {
+  "new": "Alcohol consumption",
+  "az": "Spirtli içki qəbulu"
+ },
+ {
+  "new": "Occasional (1–3/week)",
+  "az": "Ara-sıra (həftədə 1–3)"
+ },
+ {
+  "new": "Moderate (4–7/week)",
+  "az": "Orta (həftədə 4–7)"
+ },
+ {
+  "new": "Heavy (8+/week)",
+  "az": "Çox (həftədə 8+)"
+ },
+ {
+  "new": "Daily screen time",
+  "az": "Gündəlik ekran vaxtı"
+ },
+ {
+  "new": "Insomnia",
+  "az": "Yuxusuzluq"
+ },
+ {
+  "new": "Sleep apnea",
+  "az": "Yuxu apnoesi"
+ },
+ {
+  "new": "Restless leg syndrome",
+  "az": "Narahat ayaqlar sindromu"
+ },
+ {
+  "new": "Narcolepsy",
+  "az": "Narkolepsiya"
+ },
+ {
+  "new": "Delayed sleep phase",
+  "az": "Gecikmiş yuxu fazası"
+ },
+ {
+  "new": "Shift-work sleep disorder",
+  "az": "Növbəli iş yuxu pozuntusu"
+ },
+ {
+  "new": "Depression",
+  "az": "Depressiya"
+ },
+ {
+  "new": "ADHD",
+  "az": "DEHB"
+ },
+ {
+  "new": "Bipolar disorder",
+  "az": "Bipolyar pozuntu"
+ },
+ {
+  "new": "PTSD",
+  "az": "Posttravmatik stress pozuntusu"
+ },
+ {
+  "new": "Eating disorder (current or past)",
+  "az": "Yemək pozuntusu (hazırkı və ya keçmiş)"
+ },
+ {
+  "new": "OCD",
+  "az": "Obsesif-kompulsiv pozuntu"
+ },
+ {
+  "new": "Sleep anxiety",
+  "az": "Yuxu həyəcanı"
+ },
+ {
+  "new": "Frequent bloating",
+  "az": "Tez-tez qarın şişkinliyi"
+ },
+ {
+  "new": "Chronic constipation",
+  "az": "Xroniki qəbizlik"
+ },
+ {
+  "new": "Chronic diarrhea",
+  "az": "Xroniki ishal"
+ },
+ {
+  "new": "Acid reflux",
+  "az": "Turşu reflüksü"
+ },
+ {
+  "new": "Unidentified food sensitivities",
+  "az": "Müəyyən edilməmiş qida həssaslıqları"
+ },
+ {
+  "new": "Recurring UTIs",
+  "az": "Təkrarlanan sidik yolu infeksiyaları"
+ },
+ {
+  "new": "Knee surgery / ACL",
+  "az": "Diz əməliyyatı / ÖÇƏ"
+ },
+ {
+  "new": "ACL reconstruction",
+  "az": "ÖÇƏ bərpası"
+ },
+ {
+  "new": "Shoulder / rotator cuff",
+  "az": "Çiyin / rotator manjet"
+ },
+ {
+  "new": "Spinal / back surgery",
+  "az": "Onurğa / bel əməliyyatı"
+ },
+ {
+  "new": "Hip replacement",
+  "az": "Omba protezi"
+ },
+ {
+  "new": "Hernia repair",
+  "az": "Yırtıq əməliyyatı"
+ },
+ {
+  "new": "Cardiac surgery",
+  "az": "Ürək əməliyyatı"
+ },
+ {
+  "new": "Limited overhead reach",
+  "az": "Əli başdan yuxarı qaldırmaqda məhdudiyyət"
+ },
+ {
+  "new": "Can't squat deep",
+  "az": "Dərin çömbələ bilmirəm"
+ },
+ {
+  "new": "Chronic back pain",
+  "az": "Xroniki bel ağrısı"
+ },
+ {
+  "new": "Weak / limited grip",
+  "az": "Zəif / məhdud tutuş"
+ },
+ {
+  "new": "Balance problems",
+  "az": "Tarazlıq problemləri"
+ },
+ {
+  "new": "Joint hypermobility",
+  "az": "Oynaqların hipermobilliyi"
+ },
+ {
+  "new": "Past surgeries",
+  "az": "Keçmiş əməliyyatlar"
+ },
+ {
+  "new": "Mobility limitations",
+  "az": "Hərəkət məhdudiyyətləri"
+ },
+ {
+  "new": "Lose weight",
+  "az": "Arıqlamaq"
+ },
+ {
+  "new": "Build muscle",
+  "az": "Əzələ qazanmaq"
+ },
+ {
+  "new": "Improve endurance",
+  "az": "Dözümlülüyü artırmaq"
+ },
+ {
+  "new": "Manage chronic pain",
+  "az": "Xroniki ağrını idarə etmək"
+ },
+ {
+  "new": "Have more energy",
+  "az": "Daha çox enerjiyə sahib olmaq"
+ },
+ {
+  "new": "Sleep better",
+  "az": "Daha yaxşı yatmaq"
+ },
+ {
+  "new": "Mental clarity & focus",
+  "az": "Zehni aydınlıq və diqqət"
+ },
+ {
+  "new": "Reduce stress",
+  "az": "Stressi azaltmaq"
+ },
+ {
+  "new": "Improve gut health",
+  "az": "Bağırsaq sağlamlığını yaxşılaşdırmaq"
+ },
+ {
+  "new": "Longevity & healthy aging",
+  "az": "Uzunömürlülük və sağlam qocalma"
+ }
+]

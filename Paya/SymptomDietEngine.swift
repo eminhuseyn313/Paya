@@ -246,7 +246,7 @@ enum SymptomDietEngine {
         if looseDays > 0 { summary += " \(looseDays) loose stool events." }
         if constipatedDays > 0 { summary += " \(constipatedDays) constipation events." }
         if looseDays > 0 || constipatedDays > 0 {
-            summary += " Factor digestive health into food recommendations."
+            summary += Tr.t(" Factor digestive health into food recommendations.")
         }
         return summary
     }

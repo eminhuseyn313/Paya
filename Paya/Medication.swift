@@ -10,11 +10,11 @@ enum MedicationFrequency: String, CaseIterable, Codable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .daily: return "Daily"
-        case .weekly: return "Weekly"
-        case .biweekly: return "Every 2 weeks"
-        case .monthly: return "Monthly"
-        case .asNeeded: return "As needed"
+        case .daily: return Tr.t("Daily")
+        case .weekly: return Tr.t("Weekly")
+        case .biweekly: return Tr.t("Every 2 weeks")
+        case .monthly: return Tr.t("Monthly")
+        case .asNeeded: return Tr.t("As needed")
         }
     }
 
@@ -123,6 +123,7 @@ enum MedicationStore {
         log.profileId = ActiveProfile.id
         context.insert(log)
         try? context.save()
+        LifestyleReminderScheduler.cancelTodaysMedicationReminders(medicationId: medication.id)
     }
 
     static func lastTaken(_ medication: Medication, context: ModelContext) -> Date? {

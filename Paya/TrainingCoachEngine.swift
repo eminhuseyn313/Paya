@@ -32,13 +32,16 @@ enum TrainingCoachEngine {
         for that muscle). \
         5) Keep it to 3-5 short sentences, plain and direct. This appears in \
         a fitness app, not a report.
-        """
+        """ + (NCopy.t("", "az") == "az"
+            ? " 6) Write the whole answer in Azerbaijani (Latin script), plain everyday words, no English terms, units kq and dəq."
+            : "")
 
         let userMessage = buildUserMessage(profile: profile, context: context)
         let result = await AIService.shared.generate(system: system, userMessage: userMessage, apiKey: apiKey, requiresReasoning: true)
         if let result {
             profile.cachedCoachRecommendation = result
             profile.coachRecommendationGeneratedAt = .now
+            UserDefaults.standard.set(NCopy.t("en", "az"), forKey: "coachReviewLang_\(profile.id.uuidString)")   // backlog S5
         }
         return result
     }
@@ -66,11 +69,11 @@ enum TrainingCoachEngine {
         var exerciseBests: [String: (name: String, weight: Double, reps: Int, muscle: String, sessionCount: Int)] = [:]
         for session in sessions {
             for exercise in session.exercises {
-                let completedSets = exercise.sets.filter { $0.isCompleted && $0.weightKg > 0 }
-                guard let best = completedSets.max(by: { ($0.weightKg * (1 + Double($0.reps) / 30.0)) < ($1.weightKg * (1 + Double($1.reps) / 30.0)) }) else { continue }
+                let completedSets = exercise.sets.filter { $0.countsAsWork && $0.weightKg > 0 }
+                guard let best = completedSets.max(by: { ($0.e1RMKg) < ($1.e1RMKg) }) else { continue }
                 let existing = exerciseBests[exercise.exerciseId]
-                let e1rm = best.weightKg * (1 + Double(best.reps) / 30.0)
-                let prevE1rm = existing.map { $0.weight * (1 + Double($0.reps) / 30.0) } ?? 0
+                let e1rm = best.e1RMKg
+                let prevE1rm = existing.map { LoadMath.e1RM(weight: $0.weight, reps: $0.reps) } ?? 0
                 let count = (existing?.sessionCount ?? 0) + 1
                 if e1rm >= prevE1rm {
                     exerciseBests[exercise.exerciseId] = (exercise.exerciseName, best.weightKg, best.reps, exercise.muscleGroup, count)
@@ -83,7 +86,7 @@ enum TrainingCoachEngine {
         if !exerciseBests.isEmpty {
             lines.append("\nRecent best sets:")
             for (_, data) in exerciseBests.sorted(by: { $0.value.sessionCount > $1.value.sessionCount }).prefix(8) {
-                let e1rm = data.weight * (1 + Double(data.reps) / 30.0)
+                let e1rm = LoadMath.e1RM(weight: data.weight, reps: data.reps)
                 lines.append("  \(data.name) (\(data.muscle)): \(String(format: "%.1f", data.weight)) kg × \(data.reps) reps (e1RM \(String(format: "%.0f", e1rm)) kg), done \(data.sessionCount)× in 5 weeks")
             }
         }
@@ -124,7 +127,15 @@ enum TrainingCoachEngine {
     /// from logged volume data — this is what "rebuild my program" actually
     /// acts on, kept separate from anything the AI writes so a program
     /// change is never driven by a hallucinated suggestion.
-    static func suggestedPriorityMuscle(sessions: [TrainingSession]) -> MusclePriority? {
+    /// Backlog S5: a review written in another language (e.g. English before the language rule) is dropped,
+    /// so the next review comes in the app's language. The person taps "Get" again; nothing else changes.
+    static func dropStaleLanguage(_ profile: PersonProfile) {
+        guard profile.cachedCoachRecommendation != nil else { return }
+        let saved = UserDefaults.standard.string(forKey: "coachReviewLang_\(profile.id.uuidString)") ?? "en"
+        if saved != NCopy.t("en", "az") { profile.cachedCoachRecommendation = nil }
+    }
+
+        static func suggestedPriorityMuscle(sessions: [TrainingSession]) -> MusclePriority? {
         let volumes = VolumeLandmarkEngine.weeklyVolume(sessions: sessions)
         let underTrained = volumes
             .filter { $0.zone == .under }

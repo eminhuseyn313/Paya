@@ -110,3 +110,40 @@ enum UserSupplementStore {
         }
     }
 }
+
+/// A supplement typed as food ("whey protein shake") ticks the supplement checklist
+/// instead of being counted as a meal.
+enum SupplementFoodLink {
+    /// Returns the matching checklist name when `food` is one of the user's active supplements.
+    @MainActor
+    static func match(food: String, context: ModelContext) -> String? {
+        let f = food.lowercased()
+        guard f.count >= 3 else { return nil }
+        for s in UserSupplementStore.active(context: context) {
+            let n = s.name.lowercased()
+            if n.count >= 3 && (f.contains(n) || n.contains(f)) { return s.name }
+        }
+        return nil
+    }
+
+    /// Ticks today's checklist for `name` (no meal entry is created here).
+    @MainActor
+    static func tick(_ name: String, context: ModelContext) {
+        let pid = ActiveProfile.id
+        let start = Calendar.current.startOfDay(for: Date())
+        let d = FetchDescriptor<HealthLog>(
+            predicate: #Predicate { $0.profileId == pid && $0.date >= start },
+            sortBy: [SortDescriptor(\.date, order: .reverse)]
+        )
+        let log: HealthLog
+        if let existing = (try? context.fetch(d))?.first {
+            log = existing
+        } else {
+            log = HealthLog()
+            log.profileId = pid
+            context.insert(log)
+        }
+        if !log.supplementsTaken.contains(name) { log.supplementsTaken.append(name) }
+        try? context.save()
+    }
+}

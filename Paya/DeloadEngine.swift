@@ -91,9 +91,9 @@ enum DeloadEngine {
         let due = weeksTrained >= 5
         let reason: String
         if due {
-            reason = "You've trained \(weeksTrained) consecutive weeks. A deload week (~35% lighter) dissipates fatigue so progression can resume — and protects your joints."
+            reason = Tr.f("You've trained %lld consecutive weeks. A deload week (~35%% lighter) dissipates fatigue so progression can resume — and protects your joints.", weeksTrained)
         } else {
-            reason = "\(weeksTrained)/5 weeks into this training block."
+            reason = Tr.f("%lld/5 weeks into this training block.", weeksTrained)
         }
 
         return Suggestion(

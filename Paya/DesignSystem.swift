@@ -88,7 +88,7 @@ extension View {
                     .fill(Pulse.surfaceFallback)
                     .overlay(
                         RoundedRectangle(cornerRadius: PayaRadius.card)
-                            .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                            .stroke(Pulse.ink.opacity(0.06), lineWidth: 0.5)
                     )
             )
     }
@@ -102,7 +102,7 @@ extension View {
                     .fill(Pulse.surfaceElevatedFallback)
                     .overlay(
                         RoundedRectangle(cornerRadius: PayaRadius.card)
-                            .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
+                            .stroke(Pulse.ink.opacity(0.08), lineWidth: 0.5)
                     )
             )
             .shadow(color: .black.opacity(0.2), radius: 12, x: 0, y: 4)
@@ -146,6 +146,7 @@ struct PillPicker<T: Hashable & CaseIterable & RawRepresentable>: View where T.R
                             .foregroundColor(selection == item ? .white : .primary)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 7)
+                            .frame(minHeight: 44)
                             .background(selection == item ? tint : Pulse.surfaceFallback)
                             .clipShape(Capsule())
                     }
@@ -171,7 +172,7 @@ struct SummaryStatCell: View {
         Button(action: { action?() }) {
             VStack(spacing: 5) {
                 Image(systemName: icon)
-                    .font(.pulse(size: 11))
+                    .font(.pulse(.caption))
                     .foregroundColor(color)
                 Text(value)
                     .font(.pulse(size: 18, weight: .bold, design: .rounded))
@@ -181,8 +182,8 @@ struct SummaryStatCell: View {
                     .lineLimit(1)
                     .foregroundColor(.primary)
                 Text(label)
-                    .font(.pulse(size: 10, weight: .medium))
-                    .foregroundColor(.secondary)
+                    .font(.pulse(.caption))
+                    .foregroundColor(Pulse.textSecondary)
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity)
@@ -210,25 +211,26 @@ struct ContextCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Image(systemName: icon)
-                    .font(.pulse(size: 12, weight: .semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(iconColor)
                     .frame(width: 26, height: 26)
                     .background(iconColor.opacity(0.1))
                     .clipShape(RoundedRectangle(cornerRadius: 7))
                 Text(title)
-                    .font(.pulse(size: 14, weight: .semibold))
+                    .font(.pulse(.bodySm))
                 Spacer()
                 if let actionLabel = actionLabel, let action = action {
                     Button(action: action) {
                         Text(actionLabel)
-                            .font(.pulse(size: 11, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(PayaColor.primary)
+                            .frame(minHeight: 44)
                     }
                 }
             }
             Text(body_text)
-                .font(.pulse(size: 13))
-                .foregroundColor(.secondary)
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .payaCard(padding: 14)

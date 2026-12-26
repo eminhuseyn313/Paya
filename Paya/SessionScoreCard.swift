@@ -34,7 +34,7 @@ struct SessionScoreCard: View {
                     Text("Session Score")
                         .font(.subheadline.weight(.semibold))
                     Text(score.grade)
-                        .font(.pulse(size: 11, weight: .bold))
+                        .font(.pulse(.caption))
                         .foregroundColor(score.color)
                 }
 
@@ -42,28 +42,28 @@ struct SessionScoreCard: View {
 
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(session.sessionType)
-                        .font(.pulse(size: 10, weight: .bold))
-                        .foregroundColor(.white)
+                        .font(.pulse(.micro))
+                        .foregroundColor(Pulse.onFill)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
                         .background(score.color)
                         .clipShape(Capsule())
                     Text(dateLabel)
-                        .font(.pulse(size: 9))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
 
             HStack(spacing: 6) {
-                scorePill(label: "Volume", value: score.volumeScore, max: 30)
-                scorePill(label: "Intensity", value: score.intensityScore, max: 25)
-                scorePill(label: "Duration", value: score.durationScore, max: 20)
-                scorePill(label: "Effort", value: score.effortScore, max: 15)
-                scorePill(label: "Cardio", value: score.cardioScore, max: 10)
+                scorePill(label: Tr.t("Volume"), value: score.volumeScore, max: 30)
+                scorePill(label: Tr.t("Intensity"), value: score.intensityScore, max: 25)
+                scorePill(label: Tr.t("Duration"), value: score.durationScore, max: 20)
+                scorePill(label: Tr.t("Effort"), value: score.effortScore, max: 15)
+                scorePill(label: Tr.t("Cardio"), value: score.cardioScore, max: 10)
             }
 
             Text("Composite score from volume (30%), intensity (25%), duration (20%), effort (15%), and cardio (10%). Higher = harder session.")
-                .font(.pulse(size: 9))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .payaCard(padding: 14)
@@ -89,10 +89,10 @@ struct SessionScoreCard: View {
                     .frame(width: 16, height: 28 * CGFloat(value) / CGFloat(max))
             }
             Text("\(value)")
-                .font(.pulse(size: 8, weight: .bold, design: .rounded))
+                .font(.pulse(.micro))
                 .foregroundColor(score.color)
             Text(label)
-                .font(.pulse(size: 6, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -111,7 +111,7 @@ enum SessionScoreEngine {
         }
 
         // Volume component (0-30): total tonnage
-        let totalVolume = completedSets.reduce(0.0) { $0 + $1.weightKg * Double($1.reps) }
+        let totalVolume = completedSets.reduce(0.0) { $0 + $1.volumeKg }
         let volumeScore = min(30, Int(totalVolume / 500))
 
         // Intensity component (0-25): average weight relative to effort
@@ -171,11 +171,11 @@ struct SessionScore {
 
     var grade: String {
         switch total {
-        case 80...: return "Elite Session"
-        case 60..<80: return "Strong Session"
-        case 40..<60: return "Solid Session"
-        case 20..<40: return "Light Session"
-        default: return "Recovery Session"
+        case 80...: return Tr.t("Elite Session")
+        case 60..<80: return Tr.t("Strong Session")
+        case 40..<60: return Tr.t("Solid Session")
+        case 20..<40: return Tr.t("Light Session")
+        default: return Tr.t("Recovery Session")
         }
     }
 

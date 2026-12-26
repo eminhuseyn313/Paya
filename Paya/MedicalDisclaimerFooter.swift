@@ -25,12 +25,12 @@ struct MedicalDisclaimerFooter: View {
     var body: some View {
         HStack(alignment: .top, spacing: 6) {
             Image(systemName: "info.circle")
-                .font(.pulse(size: 10))
-            Text(kind.text)
-                .font(.pulse(size: 10))
+                .font(.pulse(.caption))
+            Text(verbatim: Tr.t(kind.text))
+                .font(.pulse(.caption))
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .foregroundColor(Pulse.textTertiary)
+        .foregroundColor(Pulse.textSecondary)
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
         .accessibilityElement(children: .combine)

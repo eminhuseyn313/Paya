@@ -29,12 +29,12 @@ enum CableAttachment: String, CaseIterable, Identifiable {
     var displayName: String {
         switch self {
         case .rope:        return "Rope"
-        case .straightBar: return "Straight Bar"
-        case .ezBar:       return "EZ Bar"
+        case .straightBar: return Tr.t("Straight Bar")
+        case .ezBar:       return Tr.t("EZ Bar")
         case .vBar:        return "V-Bar"
         case .dHandle:     return "D-Handle"
-        case .wideGripBar: return "Wide Grip Bar"
-        case .ankleStrap:  return "Ankle Strap"
+        case .wideGripBar: return Tr.t("Wide Grip Bar")
+        case .ankleStrap:  return Tr.t("Ankle Strap")
         }
     }
 

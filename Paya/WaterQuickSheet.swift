@@ -50,7 +50,7 @@ struct WaterQuickSheet: View {
                                 .font(.pulse(size: 18, weight: .bold, design: .rounded))
                                 .foregroundColor(Pulse.textPrimary)
                             Text("L")
-                                .font(.pulse(size: 10, weight: .medium))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -62,18 +62,18 @@ struct WaterQuickSheet: View {
                             HStack(spacing: 4) {
                                 Image(systemName: "checkmark.circle.fill")
                                     .foregroundColor(Pulse.positive)
-                                    .font(.pulse(size: 14))
+                                    .font(.pulse(.bodySm))
                                 Text("Target reached!")
-                                    .font(.pulse(size: 14, weight: .semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                                     .foregroundColor(Pulse.positive)
                             }
                         } else {
-                            Text("\(remaining)ml to go")
-                                .font(.pulse(size: 14, weight: .medium))
+                            Text(Tr.f("%lld ml to go", remaining))
+                                .font(.pulse(size: 15, weight: .medium))
                                 .foregroundColor(Pulse.textSecondary)
                         }
-                        Text("of \(String(format: "%.1fL", Double(WaterStore.dailyTargetMl) / 1000.0)) target")
-                            .font(.pulse(size: 12))
+                        Text(Tr.f("of %@ target", String(format: "%.1f L", Double(WaterStore.dailyTargetMl) / 1000.0)))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -91,7 +91,7 @@ struct WaterQuickSheet: View {
                 // MARK: Drink type selector
                 VStack(alignment: .leading, spacing: 8) {
                     Text("OTHER DRINKS")
-                        .font(.pulse(size: 9, weight: .bold))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .tracking(1)
 
@@ -109,8 +109,8 @@ struct WaterQuickSheet: View {
                             let amounts = selectedDrink == .espresso ? [30, 60, 90] : [100, 250, 330]
                             ForEach(amounts, id: \.self) { amount in
                                 Button { add(amount, drinkType: selectedDrink) } label: {
-                                    Text("+\(amount)ml")
-                                        .font(.pulse(size: 12, weight: .bold))
+                                    Text(Tr.f("+%lld ml", amount))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(drinkColor)
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 10)
@@ -133,11 +133,11 @@ struct WaterQuickSheet: View {
                 } label: {
                     HStack {
                         Image(systemName: "list.bullet.below.rectangle")
-                            .font(.pulse(size: 13))
+                            .font(.pulse(.caption))
                         Text("All drinks & details")
-                            .font(.pulse(size: 13, weight: .medium))
+                            .font(.pulse(.caption))
                         Image(systemName: "chevron.right")
-                            .font(.pulse(size: 10, weight: .semibold))
+                            .font(.pulse(.caption))
                     }
                     .foregroundColor(Pulse.textSecondary)
                     .frame(maxWidth: .infinity)
@@ -156,7 +156,7 @@ struct WaterQuickSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Close")) { dismiss() }
                         .fontWeight(.semibold)
                 }
             }
@@ -175,11 +175,11 @@ struct WaterQuickSheet: View {
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: "plus")
-                    .font(.pulse(size: 11, weight: .bold))
+                    .font(.pulse(.caption))
                 Text("\(ml)ml")
-                    .font(.pulse(size: 14, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 15, weight: .bold, design: .rounded))
             }
-            .foregroundColor(.white)
+            .foregroundColor(Pulse.onFill)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .background(Pulse.hydration)
@@ -201,17 +201,19 @@ struct WaterQuickSheet: View {
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: type.icon)
-                    .font(.pulse(size: 10))
-                Text(type.displayName)
-                    .font(.pulse(size: 11, weight: isSelected ? .bold : .medium))
+                    .font(.pulse(.caption))
+                Text(type.localizedName)
+                    .font(.pulse(size: 13, weight: isSelected ? .bold : .medium))
             }
-            .foregroundColor(isSelected ? .white : color)
+            .foregroundColor(isSelected ? Pulse.onFill : color)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(isSelected ? color : color.opacity(0.1))
             .clipShape(Capsule())
             .contentShape(Capsule())
-        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
         .buttonStyle(.plain)
     }
 
@@ -220,7 +222,7 @@ struct WaterQuickSheet: View {
     private func add(_ ml: Int, drinkType: DrinkType) {
         waterMl = WaterStore.addWater(ml, drinkType: drinkType, context: modelContext)
         WatchSessionManager.shared.pushWaterTotal(waterMl)
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
 
         // Bounce animation on ring
         addedAnimation = true

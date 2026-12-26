@@ -65,7 +65,8 @@ enum BiometricSource: String, Codable, CaseIterable {
         if bundle.contains("amazfit") || bundle.contains("zepp") || bundle.contains("huami") {
             return .amazfit
         }
-        if bundle.contains("fitbit") {
+        // Fitbit Air and newer Fitbit devices sync through the Google Health app.
+        if bundle.contains("fitbit") || (bundle.contains("google") && (bundle.contains("health") || bundle.contains("fit"))) {
             return .fitbit
         }
         if bundle.contains("whoop") {
@@ -144,6 +145,11 @@ struct DailySummary: Identifiable {
     var weight: Double? = nil
     var wristTemp: Double? = nil          // °C, overnight sleeping wrist temperature
     var walkingSteadiness: Double? = nil  // % — Apple's gait-stability score
+    // Sleep continuity (from HealthKit awake segments). nil when the source
+    // gives no sleep-stage data, so "no data" is never read as "0 awakenings".
+    var sleepAwakenings: Int? = nil       // count of in-night awake segments
+    var wasoMin: Double? = nil            // wake after sleep onset, minutes
+    var sleepEfficiency: Double? = nil    // asleep / time in bed, 0-100
     var sources: Set<BiometricSource> = []
 }
 
@@ -160,12 +166,18 @@ class BiometricStore {
     var isLoading: Bool = false
     var history: [DailySummary] = []
     var sourcesDetected: Set<BiometricSource> = []
+    /// Which device wrote the newest sample of each signal, and when. Used by the Daily consultant
+    /// ("Your wristband" line). Steps and active energy use the newest raw sample too.
+    struct SignalOrigin { let source: BiometricSource; let lastDate: Date }
+    var signalOrigins: [BiometricType: SignalOrigin] = [:]
 
     // MARK: - Load history from HealthKit
 
     func loadHistory(daysBack: Int = 30) async {
         isLoading = true
         defer { isLoading = false }
+        // Apple Health switched off in Paya: nothing is read, nothing is shown.
+        guard SourcePrefs.appleHealthOn else { history = []; return }
 
         let endDate = Date()
         let startDate = Calendar.current.date(byAdding: .day, value: -daysBack, to: endDate) ?? endDate
@@ -243,70 +255,73 @@ class BiometricStore {
         let steadiness = await steadinessSamples
 
         // Aggregate per day
-        for sample in hr {
+        for sample in SourcePrefs.pick(hr, .restingHR) where SourcePrefs.isOn(sample.source) {
             var s = daySummary(for: sample.date)
             s.restingHR = sample.value
             s.sources.insert(sample.source)
             sourcesDetected.insert(sample.source)
             store(s)
         }
-        for sample in hrv {
+        for sample in SourcePrefs.pick(hrv, .hrv) where SourcePrefs.isOn(sample.source) {
             var s = daySummary(for: sample.date)
             s.hrv = sample.value
             s.sources.insert(sample.source)
             sourcesDetected.insert(sample.source)
             store(s)
         }
-        for sample in resp {
+        for sample in resp where SourcePrefs.isOn(sample.source) {
             var s = daySummary(for: sample.date)
             s.respiratoryRate = sample.value
             s.sources.insert(sample.source)
             sourcesDetected.insert(sample.source)
             store(s)
         }
-        for sample in spo2 {
+        for sample in spo2 where SourcePrefs.isOn(sample.source) {
             var s = daySummary(for: sample.date)
             s.bloodOxygen = sample.value * 100
             s.sources.insert(sample.source)
             sourcesDetected.insert(sample.source)
             store(s)
         }
-        for sample in weight {
+        for sample in SourcePrefs.pick(weight, .weight) where SourcePrefs.isOn(sample.source) {
             var s = daySummary(for: sample.date)
             s.weight = sample.value
             s.sources.insert(sample.source)
             sourcesDetected.insert(sample.source)
             store(s)
         }
-        for (dayStart, stepCount) in aggregateDaily(steps) {
+        for (dayStart, stepCount) in aggregateDaily(SourcePrefs.pick(steps, .steps).filter { SourcePrefs.isOn($0.source) }) {
             var s = summaries[dayStart] ?? DailySummary(date: dayStart)
             s.steps = Int(stepCount)
             store(s)
         }
-        for (dayStart, kcal) in aggregateDaily(energy) {
+        for (dayStart, kcal) in aggregateDaily(SourcePrefs.pick(energy, .activeEnergy).filter { SourcePrefs.isOn($0.source) }) {
             var s = summaries[dayStart] ?? DailySummary(date: dayStart)
             s.activeEnergy = kcal
             store(s)
         }
-        for (dayStart, sleepInfo) in sleep {
+        for (dayStart, sleepInfo) in sleep where sleepInfo.sources.isEmpty || sleepInfo.sources.contains(where: { SourcePrefs.isOn($0) }) {
             var s = summaries[dayStart] ?? DailySummary(date: dayStart)
             s.sleepHours = sleepInfo.total
             s.sleepDeep = sleepInfo.deep
             s.sleepREM = sleepInfo.rem
+            s.sleepAwakenings = sleepInfo.awakenings
+            s.wasoMin = sleepInfo.wasoMin
+            s.sleepEfficiency = sleepInfo.efficiency
             for source in sleepInfo.sources {
                 s.sources.insert(source)
                 sourcesDetected.insert(source)
             }
             store(s)
         }
-        for sample in wristTemp {
+        for sample in wristTemp where SourcePrefs.isOn(sample.source) {
             var s = daySummary(for: sample.date)
             s.wristTemp = sample.value
             s.sources.insert(sample.source)
             sourcesDetected.insert(sample.source)
             store(s)
         }
-        for sample in steadiness {
+        for sample in steadiness where SourcePrefs.isOn(sample.source) {
             var s = daySummary(for: sample.date)
             s.walkingSteadiness = sample.value * 100
             s.sources.insert(sample.source)
@@ -315,6 +330,21 @@ class BiometricStore {
         }
 
         history = Array(summaries.values).sorted { $0.date > $1.date }
+
+        // Newest sample per signal -> which device and when (no readings are kept here).
+        var origins: [BiometricType: SignalOrigin] = [:]
+        func note(_ type: BiometricType, _ xs: [BiometricSample]) {
+            if let m = xs.max(by: { $0.date < $1.date }) { origins[type] = SignalOrigin(source: m.source, lastDate: m.date) }
+        }
+        note(.restingHR, hr); note(.hrv, hrv); note(.respiratoryRate, resp); note(.bloodOxygen, spo2)
+        note(.weight, weight); note(.steps, steps); note(.activeEnergy, energy)
+        note(.wristTemp, wristTemp); note(.walkingSteadiness, steadiness)
+        if let (day, info) = sleep.max(by: { $0.key < $1.key }) {
+            // Prefer a non-phone source when several wrote the same night (a wristband beats the iPhone).
+            let src = info.sources.first { $0 != .iPhone && $0 != .unknown } ?? info.sources.first ?? .unknown
+            origins[.sleepHours] = SignalOrigin(source: src, lastDate: day)
+        }
+        signalOrigins = origins
     }
 
     // MARK: - Fetch quantity samples
@@ -378,7 +408,7 @@ class BiometricStore {
 
     // MARK: - Sleep aggregation
 
-    private func fetchSleepSamples(startDate: Date) async -> [Date: (total: Double, deep: Double?, rem: Double?, sources: Set<BiometricSource>)] {
+    private func fetchSleepSamples(startDate: Date) async -> [Date: (total: Double, deep: Double?, rem: Double?, awakenings: Int?, wasoMin: Double?, efficiency: Double?, sources: Set<BiometricSource>)] {
         guard let sleepType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) else {
             return [:]
         }
@@ -420,6 +450,8 @@ class BiometricStore {
                 var deepByDay: [Date: Double] = [:]
                 var remByDay: [Date: Double] = [:]
                 var sourcesByDay: [Date: Set<BiometricSource>] = [:]
+                var awakeIntervalsByDay: [Date: [(start: Date, end: Date)]] = [:]
+                var hasStagesByDay: Set<Date> = []
 
                 for sample in samples {
                     let hoursDelta = sample.endDate.timeIntervalSince(sample.startDate) / 3600.0
@@ -430,11 +462,16 @@ class BiometricStore {
                     switch sample.value {
                     case HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue,
                          HKCategoryValueSleepAnalysis.asleepCore.rawValue:
+                        if sample.value == HKCategoryValueSleepAnalysis.asleepCore.rawValue { hasStagesByDay.insert(dayStart) }
                         asleepIntervalsByDay[dayStart, default: []].append((sample.startDate, sample.endDate))
+                    case HKCategoryValueSleepAnalysis.awake.rawValue:
+                        awakeIntervalsByDay[dayStart, default: []].append((sample.startDate, sample.endDate))
                     case HKCategoryValueSleepAnalysis.asleepDeep.rawValue:
+                        hasStagesByDay.insert(dayStart)
                         asleepIntervalsByDay[dayStart, default: []].append((sample.startDate, sample.endDate))
                         deepByDay[dayStart, default: 0] += hoursDelta
                     case HKCategoryValueSleepAnalysis.asleepREM.rawValue:
+                        hasStagesByDay.insert(dayStart)
                         asleepIntervalsByDay[dayStart, default: []].append((sample.startDate, sample.endDate))
                         remByDay[dayStart, default: 0] += hoursDelta
                     case HKCategoryValueSleepAnalysis.inBed.rawValue:
@@ -444,17 +481,24 @@ class BiometricStore {
                     }
                 }
 
-                var result: [Date: (total: Double, deep: Double?, rem: Double?, sources: Set<BiometricSource>)] = [:]
+                var result: [Date: (total: Double, deep: Double?, rem: Double?, awakenings: Int?, wasoMin: Double?, efficiency: Double?, sources: Set<BiometricSource>)] = [:]
                 let allDays = Set(asleepIntervalsByDay.keys).union(inBedIntervalsByDay.keys)
                 for day in allDays {
                     let asleep = asleepIntervalsByDay[day] ?? []
                     let totalHours = asleep.isEmpty
                         ? Self.mergedHours(inBedIntervalsByDay[day] ?? [])
                         : Self.mergedHours(asleep)
+                    let cont = Self.sleepContinuity(asleep: asleep,
+                                                    awake: awakeIntervalsByDay[day] ?? [],
+                                                    inBed: inBedIntervalsByDay[day] ?? [],
+                                                    hasStages: hasStagesByDay.contains(day))
                     result[day] = (
                         total: totalHours,
                         deep: deepByDay[day],
                         rem: remByDay[day],
+                        awakenings: cont.awakenings,
+                        wasoMin: cont.wasoMin,
+                        efficiency: cont.efficiency,
                         sources: sourcesByDay[day] ?? []
                     )
                 }
@@ -462,6 +506,46 @@ class BiometricStore {
             }
             healthStore.execute(query)
         }
+    }
+
+    /// Sleep continuity from HealthKit segments. Awakenings / WASO are only
+    /// reported when the night carries sleep-stage data (Watch, iOS 16+ style),
+    /// because without it an absent awake segment means "unknown", not "none".
+    /// Awake segments are counted only inside the first-to-last asleep span, so
+    /// pre-sleep and post-wake time in bed is not WASO. Efficiency = asleep /
+    /// time in bed (merged inBed, else the asleep span), capped at 100.
+    private nonisolated static func sleepContinuity(
+        asleep: [(start: Date, end: Date)], awake: [(start: Date, end: Date)],
+        inBed: [(start: Date, end: Date)], hasStages: Bool
+    ) -> (awakenings: Int?, wasoMin: Double?, efficiency: Double?) {
+        guard let first = asleep.map(\.start).min(), let last = asleep.map(\.end).max(), last > first else {
+            return (nil, nil, nil)
+        }
+        let spanHours = last.timeIntervalSince(first) / 3600.0
+        let asleepHours = mergedHours(asleep)
+        let bedHours = max(mergedHours(inBed), spanHours)
+        let eff = bedHours > 0 ? min(100, asleepHours / bedHours * 100) : nil
+        guard hasStages else { return (nil, nil, eff) }
+        // Clip awake segments to the asleep span, then merge.
+        let clipped = awake.compactMap { a -> (start: Date, end: Date)? in
+            let s = max(a.start, first), e = min(a.end, last)
+            return e > s ? (s, e) : nil
+        }
+        let merged = mergeIntervals(clipped)
+        let waso = merged.reduce(0.0) { $0 + $1.end.timeIntervalSince($1.start) / 60.0 }
+        return (merged.count, waso, eff)
+    }
+
+    private nonisolated static func mergeIntervals(_ intervals: [(start: Date, end: Date)]) -> [(start: Date, end: Date)] {
+        guard !intervals.isEmpty else { return [] }
+        let sorted = intervals.sorted { $0.start < $1.start }
+        var merged: [(start: Date, end: Date)] = [sorted[0]]
+        for i in sorted.dropFirst() {
+            if i.start <= merged[merged.count - 1].end {
+                merged[merged.count - 1].end = max(merged[merged.count - 1].end, i.end)
+            } else { merged.append(i) }
+        }
+        return merged
     }
 
     /// Merges overlapping/adjacent time intervals before summing so two

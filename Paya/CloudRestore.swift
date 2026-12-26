@@ -82,6 +82,7 @@ enum CloudRestore {
         // Training
         let sessions = await run("training_sessions", TrainingSession.self, \.id) { r in
             guard let sType = r.str("session_type") else { return nil }
+            if let v = r.uuid("id"), SessionDedup.removedIds.contains(v) { return nil }   // a copy removed on purpose
             let s = TrainingSession(sessionType: sType)
             if let v = r.uuid("id") { s.id = v }
             s.profileId = r.uuid("profile_id")
@@ -114,6 +115,12 @@ enum CloudRestore {
             if let v = r.int("order_index") { e.orderIndex = v }
             if let v = r.str("muscle_group") { e.muscleGroup = v }
             if let v = r.str("note") { e.note = v }
+            if let v = r.str("equipment_raw") { e.equipmentRaw = v }
+            if let v = r.str("load_entry_raw") { e.loadEntryRaw = v }
+            if let v = r.bool("is_unilateral") { e.isUnilateral = v }
+            if let v = r.double("cable_factor") { e.cableFactor = v }
+            e.cableAttachment = r.str("cable_attachment")
+            e.cablePosition = r.str("cable_position")
             e.session = parent
             return e
         }
@@ -129,13 +136,28 @@ enum CloudRestore {
             s.peakHR = r.int("peak_hr")
             s.avgHR = r.int("avg_hr")
             s.endHR = r.int("end_hr")
+            s.restBeforeSeconds = r.int("rest_before_seconds")
+            s.completedAt = r.date("completed_at")
+            if let v = r.bool("is_warm_up") { s.isWarmUp = v }
+            if let v = r.str("set_type_raw") { s.setTypeRaw = v }
+            if let v = r.int("reps_right") { s.repsRight = v }
+            if let v = r.double("body_kg") { s.bodyKg = v }
             s.exercise = parent
             return s
         }
 
         // Templates & config
+        // Skip rows whose day already exists locally (prevents duplicate days).
+        var haveSessionKeys = Set((try? context.fetch(FetchDescriptor<CustomSession>()))?
+            .map { "\($0.profileId?.uuidString ?? "")|\($0.sessionTypeRaw)" } ?? [])
+        var haveDayKeys = Set((try? context.fetch(FetchDescriptor<TrainingDayConfig>()))?
+            .map { "\($0.profileId?.uuidString ?? "")|\($0.code)" } ?? [])
+
         let customSessions = await run("custom_sessions", CustomSession.self, \.id) { r in
             guard let code = r.str("session_type_raw") else { return nil }
+            let key = "\(r.uuid("profile_id")?.uuidString ?? "")|\(code)"
+            if haveSessionKeys.contains(key) { return nil }
+            haveSessionKeys.insert(key)
             let c = CustomSession(sessionTypeRaw: code)
             if let v = r.uuid("id") { c.id = v }
             c.profileId = r.uuid("profile_id")
@@ -165,6 +187,9 @@ enum CloudRestore {
         }
 
         _ = await run("training_day_configs", TrainingDayConfig.self, \.id) { r in
+            let key = "\(r.uuid("profile_id")?.uuidString ?? "")|\(r.str("code") ?? "")"
+            if haveDayKeys.contains(key) { return nil }
+            haveDayKeys.insert(key)
             let t = TrainingDayConfig(code: r.str("code") ?? "", name: r.str("name") ?? "",
                                       focus: r.str("focus") ?? "", colorHex: r.str("color_hex") ?? "2563EB",
                                       weekday: r.int("weekday") ?? 0, orderIndex: r.int("order_index") ?? 0,
@@ -271,6 +296,7 @@ enum CloudRestore {
                                    isAutoSeeded: r.bool("is_auto_seeded") ?? true)
             if let v = r.uuid("id") { s.id = v }
             s.profileId = r.uuid("profile_id")
+            restoreDoseMeta(r, key: DoseStore.key(s), profileId: s.profileId)   // times, stock, course
             return s
         }
 
@@ -281,6 +307,7 @@ enum CloudRestore {
             if let v = r.str("frequency_raw") { m.frequencyRaw = v }
             if let v = r.bool("is_active") { m.isActive = v }
             m.profileId = r.uuid("profile_id")
+            restoreDoseMeta(r, key: DoseStore.key(m), profileId: m.profileId)   // times, stock, course
             return m
         }
 
@@ -319,6 +346,14 @@ enum CloudRestore {
         var map: [UUID: T] = [:]
         for o in all { map[o[keyPath: id]] = o }
         return map
+    }
+
+    /// dose_meta column (backlog wave 2): the item's dose times, stock and course, as JSON text.
+    /// Missing on servers without the Dec 23 SQL; then nothing happens.
+    private static func restoreDoseMeta(_ r: Row, key: String, profileId: UUID?) {
+        guard let text = r.str("dose_meta"), let data = text.data(using: .utf8),
+              let meta = try? JSONDecoder().decode(DoseMeta.self, from: data) else { return }
+        DoseStore.importMetaIfMissing(meta, key: key, profileId: profileId)
     }
 
     private static func restoreTable<T: PersistentModel>(

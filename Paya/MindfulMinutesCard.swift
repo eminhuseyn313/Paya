@@ -16,7 +16,7 @@ struct MindfulMinutesCard: View {
                 Image(systemName: "brain.head.profile")
                     .foregroundColor(Pulse.ai)
                 Text("Mindful Minutes")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
             }
 
@@ -28,12 +28,12 @@ struct MindfulMinutesCard: View {
                     Text("\(Int(minutes))")
                         .font(.title2.bold())
                     Text("min this week")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             } else {
                 Text("No mindfulness sessions logged this week — Breathe/Mindfulness on your Watch, or any app that writes to Health, will show up here.")
-                    .font(.caption2)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
         }

@@ -34,17 +34,17 @@ struct ProfileSwitcherView: View {
                                 }
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(profile.name)
-                                        .font(.subheadline.weight(.bold))
+                                        .font(.pulse(size: 15, weight: .bold))
                                         .foregroundColor(.primary)
                                     Text(profile.goal.displayName)
-                                        .font(.caption)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(profile.goal.color)
                                 }
                                 Spacer()
                                 if appState.currentProfileId == profile.id {
                                     Text("Active")
-                                        .font(.caption.weight(.bold))
-                                        .foregroundColor(.white)
+                                        .font(.pulse(size: 13, weight: .bold))
+                                        .foregroundColor(Color.white)
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 4)
                                         .background(profile.color)
@@ -54,15 +54,17 @@ struct ProfileSwitcherView: View {
                                     profileToEdit = profile
                                 } label: {
                                     Image(systemName: "pencil")
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                        .frame(width: 32, height: 32)
+                                        .font(.pulse(.caption))
+                                        .foregroundColor(Pulse.textSecondary)
+                                        .frame(width: 44, height: 44)
                                         .background(Pulse.surfaceElevatedFallback)
                                         .clipShape(Circle())
                                 }
                             }
                             .payaCard(padding: 12)
-                        }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                         .buttonStyle(.plain)
                     }
 
@@ -72,9 +74,9 @@ struct ProfileSwitcherView: View {
                         HStack {
                             Image(systemName: "person.badge.plus")
                             Text("Add profile")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                         }
-                        .foregroundColor(Pulse.hydration)
+                        .foregroundColor(Pulse.hydrationText)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
                         .background(Pulse.hydration.opacity(0.1))
@@ -83,8 +85,8 @@ struct ProfileSwitcherView: View {
                     .buttonStyle(PulsePress())
 
                     Text("Data scoping per profile arrives in the next update — right now profiles share training days and logs.")
-                        .font(.caption2)
-                        .foregroundColor(Pulse.textTertiary)
+                        .font(.pulse(.caption))
+                        .foregroundColor(Pulse.textSecondary)
                         .multilineTextAlignment(.center)
 
                     Spacer().frame(height: 20)
@@ -96,7 +98,7 @@ struct ProfileSwitcherView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
+                    Button(Tr.t("Close")) { dismiss() }
                         .fontWeight(.semibold)
                 }
             }
@@ -131,7 +133,7 @@ struct ProfileSwitcherView: View {
     private func select(_ profile: PersonProfile) {
         ProfileStore.setCurrent(profile)
         appState.syncFromPersonProfile(profile)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
         dismiss()
     }
 }
@@ -170,7 +172,7 @@ struct ProfileEditorView: View {
                                     .foregroundColor(profile.color)
                             }
                             .shadow(color: profile.color.opacity(0.2), radius: 16)
-                            Text(profile.name.isEmpty ? "New Profile" : profile.name)
+                            Text(profile.name.isEmpty ? Tr.t("New Profile") : profile.name)
                                 .font(.pulse(size: 20, weight: .bold, design: .rounded))
                                 .foregroundColor(Pulse.textPrimary)
                         }
@@ -179,24 +181,24 @@ struct ProfileEditorView: View {
                         .scaleEffect(hasAppeared ? 1 : 0.9)
 
                         // Basics
-                        PulseEditorSection(title: "Basics", icon: "person.fill", color: Pulse.hydration) {
-                            PulseTextField(label: "Name", text: $profile.name)
-                            PulseStepperRow(label: "Age", value: $profile.age, range: 12...90, unit: "years")
+                        PulseEditorSection(title: Tr.t("Basics"), icon: "person.fill", color: Pulse.hydration) {
+                            PulseTextField(label: Tr.t("Name"), text: $profile.name)
+                            PulseStepperRow(label: Tr.t("Age"), value: $profile.age, range: 12...90, unit: Tr.t("years"))
                                 .onChange(of: profile.age) { _, newAge in
                                     profile.birthYear = Calendar.current.component(.year, from: Date()) - newAge
                                 }
-                            PulsePickerRow(label: "Sex", selection: $profile.sexRaw, options: [("male", "Male"), ("female", "Female")])
+                            PulsePickerRow(label: Tr.t("Sex"), selection: $profile.sexRaw, options: [("male", Tr.t("Male")), ("female", Tr.t("Female"))])
                         }
 
                         // Body
-                        PulseEditorSection(title: "Body", icon: "figure.stand", color: Pulse.recovery) {
-                            PulseNumberRow(label: "Height", value: $profile.heightCm, unit: "cm")
-                            PulseNumberRow(label: "Weight", value: $profile.currentWeightKg, unit: "kg")
-                            PulseNumberRow(label: "Goal weight", value: $profile.bodyWeightGoalKg, unit: "kg")
+                        PulseEditorSection(title: Tr.t("Body"), icon: "figure.stand", color: Pulse.recovery) {
+                            PulseNumberRow(label: Tr.t("Height"), value: $profile.heightCm, unit: "cm")
+                            PulseNumberRow(label: Tr.t("Weight"), value: $profile.currentWeightKg, unit: "kg")
+                            PulseNumberRow(label: Tr.t("Goal weight"), value: $profile.bodyWeightGoalKg, unit: "kg")
                         }
 
                         // Training goal
-                        PulseEditorSection(title: "Training Goal", icon: "target", color: Pulse.energy) {
+                        PulseEditorSection(title: Tr.t("Training Goal"), icon: "target", color: Pulse.energy) {
                             Picker("Goal", selection: Binding(
                                 get: { profile.goal },
                                 set: { profile.goal = $0 }
@@ -218,15 +220,15 @@ struct ProfileEditorView: View {
                                 profile.proteinTargetG = t.proteinG
                                 profile.trainingDayCalories = t.trainingDayCalories
                                 profile.restDayCalories = t.restDayCalories
-                                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                Haptics.medium()
                             } label: {
                                 HStack(spacing: 6) {
                                     Image(systemName: "arrow.triangle.2.circlepath")
-                                        .font(.pulse(size: 11))
+                                        .font(.pulse(.caption))
                                     Text("Recompute targets")
-                                        .font(.pulse(size: 13, weight: .semibold))
+                                        .font(.pulse(.caption))
                                 }
-                                .foregroundColor(Pulse.energy)
+                                .foregroundColor(Pulse.energyText)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 10)
                                 .background(Pulse.energy.opacity(0.1))
@@ -236,10 +238,10 @@ struct ProfileEditorView: View {
                         }
 
                         // Chronic condition
-                        PulseEditorSection(title: "Condition Tracking", icon: "heart.text.clipboard", color: Pulse.vitals) {
+                        PulseEditorSection(title: Tr.t("Condition Tracking"), icon: "heart.text.clipboard", color: Pulse.vitals) {
                             Toggle(isOn: $profile.hasInflammatoryCondition) {
                                 Text("Chronic condition")
-                                    .font(.pulse(size: 14, weight: .medium))
+                                    .font(.pulse(.bodySm))
                                     .foregroundColor(Pulse.textPrimary)
                             }
                             .tint(Pulse.vitals)
@@ -256,17 +258,17 @@ struct ProfileEditorView: View {
                                 .tint(Pulse.vitals)
                             }
 
-                            Text("Enables flare-risk detection and flare-day load reductions — watches HRV, sleep, joint pain across arthritis, lupus, fibromyalgia, ME/CFS, and more.")
-                                .font(.pulse(size: 10))
-                                .foregroundColor(Pulse.textTertiary)
+                            Text("Helps spot when a flare may be more likely and lowers loads on flare days. Watches heart rate variability, sleep, joint pain across arthritis, lupus, fibromyalgia, ME/CFS, and more.")
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                         }
 
                         // Targets summary
-                        PulseEditorSection(title: "Targets", icon: "chart.bar.fill", color: Pulse.nutrition) {
+                        PulseEditorSection(title: Tr.t("Targets"), icon: "chart.bar.fill", color: Pulse.nutrition) {
                             HStack {
-                                PulseTargetPill(label: "Protein", value: "\(Int(profile.proteinTargetG))g", color: Pulse.nutrition)
-                                PulseTargetPill(label: "Train day", value: "\(Int(profile.trainingDayCalories))", color: Pulse.energy)
-                                PulseTargetPill(label: "Rest day", value: "\(Int(profile.restDayCalories))", color: Pulse.recovery)
+                                PulseTargetPill(label: Tr.t("Protein"), value: "\(Int(profile.proteinTargetG))g", color: Pulse.nutrition)
+                                PulseTargetPill(label: Tr.t("Train day"), value: "\(Int(profile.trainingDayCalories))", color: Pulse.energy)
+                                PulseTargetPill(label: Tr.t("Rest day"), value: "\(Int(profile.restDayCalories))", color: Pulse.recovery)
                             }
                         }
 
@@ -310,10 +312,10 @@ private struct PulseEditorSection<Content: View>: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.pulse(size: 11))
+                    .font(.pulse(.caption))
                     .foregroundColor(color)
                 Text(title.uppercased())
-                    .font(.pulse(size: 11, weight: .bold, design: .rounded))
+                    .font(.pulse(size: 13, weight: .bold))
                     .foregroundColor(Pulse.textTertiary)
             }
             content()
@@ -329,11 +331,11 @@ private struct PulseTextField: View {
     var body: some View {
         HStack {
             Text(label)
-                .font(.pulse(size: 14, weight: .medium))
+                .font(.pulse(.bodySm))
                 .foregroundColor(Pulse.textPrimary)
             Spacer()
             TextField(label, text: $text)
-                .font(.pulse(size: 14, weight: .semibold))
+                .font(.pulse(size: 15, weight: .semibold))
                 .foregroundColor(Pulse.textPrimary)
                 .multilineTextAlignment(.trailing)
         }
@@ -348,17 +350,17 @@ private struct PulseNumberRow: View {
     var body: some View {
         HStack {
             Text(label)
-                .font(.pulse(size: 14, weight: .medium))
+                .font(.pulse(.bodySm))
                 .foregroundColor(Pulse.textPrimary)
             Spacer()
             TextField(unit, value: $value, format: .number)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
-                .font(.pulse(size: 14, weight: .bold, design: .rounded).monospacedDigit())
+                .font(.pulse(size: 15, weight: .bold).monospacedDigit())
                 .foregroundColor(Pulse.textPrimary)
                 .frame(width: 70)
             Text(unit)
-                .font(.pulse(size: 12))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
     }
@@ -374,11 +376,11 @@ private struct PulseStepperRow: View {
         Stepper(value: $value, in: range) {
             HStack {
                 Text(label)
-                    .font(.pulse(size: 14, weight: .medium))
+                    .font(.pulse(.bodySm))
                     .foregroundColor(Pulse.textPrimary)
                 Spacer()
                 Text("\(value) \(unit)")
-                    .font(.pulse(size: 14, weight: .bold, design: .rounded).monospacedDigit())
+                    .font(.pulse(size: 15, weight: .bold).monospacedDigit())
                     .foregroundColor(Pulse.textPrimary)
             }
         }
@@ -398,7 +400,7 @@ private struct PulsePickerRow: View {
             }
         } label: {
             Text(label)
-                .font(.pulse(size: 14, weight: .medium))
+                .font(.pulse(.bodySm))
                 .foregroundColor(Pulse.textPrimary)
         }
         .tint(Pulse.hydration)
@@ -416,7 +418,7 @@ private struct PulseTargetPill: View {
                 .font(.pulse(size: 16, weight: .bold, design: .rounded).monospacedDigit())
                 .foregroundColor(color)
             Text(label)
-                .font(.pulse(size: 9, weight: .medium))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
         }
         .frame(maxWidth: .infinity)

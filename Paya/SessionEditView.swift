@@ -30,7 +30,7 @@ struct SessionEditView: View {
     var totalVolume: Double {
         session.exercises.reduce(0.0) { total, ex in
             total + ex.sets.filter { $0.isCompleted }.reduce(0.0) {
-                $0 + ($1.weightKg * Double($1.reps))
+                $0 + $1.volumeKg
             }
         }
     }
@@ -48,6 +48,12 @@ struct SessionEditView: View {
                                             totalVolume: totalVolume
                                         )
 
+                                        // Plain-language read of the session
+                                        SessionVerdictCard(session: session)
+
+                                        // Z7: where the workout's time went (work / rest / idle)
+                                        SessionDensityCard(session: session)
+
                                         // Effort map — which exercises actually drove HR up
                                         SessionIntensityCard(session: session)
                                         BodyHeatmapCard(session: session)
@@ -61,7 +67,7 @@ struct SessionEditView: View {
                                             onSave: {
                                                 session.notes = editedNotes
                                                 try? modelContext.save()
-                                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                                Haptics.light()
                                             }
                                         )
 
@@ -77,13 +83,13 @@ struct SessionEditView: View {
                     // Add exercise button
                     Button {
                         showAddExerciseSheet = true
-                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        Haptics.medium()
                     } label: {
                         HStack(spacing: 10) {
                             Image(systemName: "plus.circle.fill")
                                 .font(.title3)
                             Text("Add Exercise")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                         }
                         .foregroundColor(sessionColor)
                         .frame(maxWidth: .infinity)
@@ -99,7 +105,7 @@ struct SessionEditView: View {
                         HStack(spacing: 10) {
                             Image(systemName: "trash.fill")
                             Text("Delete Session")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                         }
                         .foregroundColor(.red)
                         .frame(maxWidth: .infinity)
@@ -119,7 +125,7 @@ struct SessionEditView: View {
             .navigationTitle("Edit Session")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") {
                         try? modelContext.save()
                         dismiss()
@@ -136,10 +142,15 @@ struct SessionEditView: View {
             .alert("Delete this session?", isPresented: $showDeleteSessionConfirm) {
                 Button("Cancel", role: .cancel) {}
                 Button("Delete", role: .destructive) {
-                    modelContext.delete(session)
-                    try? modelContext.save()
-                    UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                    // Close the sheet first, delete a moment later: screens behind it must not read a
+                    // deleted workout while the sheet is still animating away.
+                    let ctx = modelContext, doomed = session
+                    Haptics.warning()
                     dismiss()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                        ctx.delete(doomed)
+                        try? ctx.save()
+                    }
                 }
             } message: {
                 Text("This session and all its logged sets will be permanently removed.")
@@ -154,6 +165,7 @@ struct SessionEditView: View {
 // MARK: - Session Edit Header
 
 struct SessionEditHeader: View {
+    @Environment(\.modelContext) private var modelContext
     var session: TrainingSession
     var sessionColor: Color
     var totalVolume: Double
@@ -175,17 +187,17 @@ struct SessionEditHeader: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(sessionType?.displayName ?? "Session \(session.sessionType)")
-                        .font(.headline)
+                    Text(verbatim: DayText.name(TrainingDayStore.allSnapshots(context: modelContext).first { $0.code == session.sessionType }?.name ?? "Session \(session.sessionType)"))
+                        .font(.pulse(.headline))
                     Text(session.date.formatted(.dateTime.weekday(.wide).day().month().year()))
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     if session.isFlareDay {
                         HStack(spacing: 4) {
                             Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.pulse(size: 10))
+                                .font(.pulse(.caption))
                             Text("Flare day")
-                                .font(.caption2.weight(.semibold))
+                                .font(.pulse(.caption))
                         }
                         .foregroundColor(Pulse.warning)
                     }
@@ -223,10 +235,10 @@ struct EditStatPill: View {
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: icon)
-                .font(.caption)
+                .font(.pulse(.caption))
                 .foregroundColor(color)
             Text(value)
-                .font(.caption.weight(.bold))
+                .font(.pulse(size: 13, weight: .bold))
                 .foregroundColor(Pulse.textPrimary)
         }
         .padding(.horizontal, 10)
@@ -245,10 +257,10 @@ struct SessionNotesField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Notes")
-                .font(.caption.weight(.semibold))
+                .font(.pulse(.caption))
                 .foregroundColor(Pulse.textTertiary)
             TextField("How did this session feel?", text: $notes, axis: .vertical)
-                .font(.subheadline)
+                .font(.pulse(.bodySm))
                 .padding(10)
                 .background(Pulse.surfaceElevatedFallback)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -292,33 +304,33 @@ struct EditableExerciseCard: View {
                                 .fill(sessionColor.opacity(0.15))
                                 .frame(width: 32, height: 32)
                             Image(systemName: "dumbbell.fill")
-                                .font(.caption)
+                                .font(.pulse(.caption))
                                 .foregroundColor(sessionColor)
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(exerciseLog.exerciseName)
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                                 .multilineTextAlignment(.leading)
                                 .lineLimit(2)
                             HStack(spacing: 4) {
                                 Text("\(exerciseLog.sets.count) sets")
-                                    .font(.caption)
+                                    .font(.pulse(.caption))
                                     .foregroundColor(Pulse.textTertiary)
                                 if let att = exerciseLog.cableAttachment.flatMap({ CableAttachment(rawValue: $0) }) {
                                     Text("· \(att.displayName)")
-                                        .font(.caption)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(sessionColor.opacity(0.8))
                                 }
                                 if let pos = exerciseLog.cablePosition.flatMap({ CablePosition(rawValue: $0) }) {
                                     Text("· \(pos.displayName)")
-                                        .font(.caption)
+                                        .font(.pulse(.caption))
                                         .foregroundColor(sessionColor.opacity(0.8))
                                 }
                             }
                         }
                         Spacer()
                         Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                 }
@@ -328,9 +340,9 @@ struct EditableExerciseCard: View {
                     showDeleteConfirm = true
                 } label: {
                     Image(systemName: "trash")
-                        .font(.caption)
+                        .font(.pulse(.caption))
                         .foregroundColor(.red)
-                        .frame(width: 32, height: 32)
+                        .frame(width: 44, height: 44)
                         .background(Color.red.opacity(0.1))
                         .clipShape(Circle())
                 }
@@ -353,7 +365,7 @@ struct EditableExerciseCard: View {
                             .frame(width: 32, alignment: .center)
                         Color.clear.frame(width: 28)
                     }
-                    .font(.pulse(size: 9, weight: .semibold))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
 
                     ForEach(sortedSets) { setLog in
@@ -363,7 +375,7 @@ struct EditableExerciseCard: View {
                             onDelete: {
                                 modelContext.delete(setLog)
                                 try? modelContext.save()
-                                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                Haptics.medium()
                             }
                         )
                     }
@@ -372,13 +384,15 @@ struct EditableExerciseCard: View {
                         addSet()
                     } label: {
                         Label("Add Set", systemImage: "plus.circle")
-                            .font(.caption.weight(.semibold))
+                            .font(.pulse(.caption))
                             .foregroundColor(sessionColor)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                             .background(sessionColor.opacity(0.08))
                             .clipShape(RoundedRectangle(cornerRadius: 8))
-                    }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
                 }
                 .padding(12)
             }
@@ -390,7 +404,7 @@ struct EditableExerciseCard: View {
             Button("Delete", role: .destructive) {
                 modelContext.delete(exerciseLog)
                 try? modelContext.save()
-                UINotificationFeedbackGenerator().notificationOccurred(.warning)
+                Haptics.warning()
             }
         } message: {
             Text("All sets logged for \(exerciseLog.exerciseName) will be removed.")
@@ -409,7 +423,7 @@ struct EditableExerciseCard: View {
         modelContext.insert(newSet)
         newSet.exercise = exerciseLog
         try? modelContext.save()
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        Haptics.light()
     }
 }
 
@@ -430,14 +444,14 @@ struct EditableSetRow: View {
     var body: some View {
         HStack(spacing: 6) {
             Text("\(setLog.setNumber)")
-                .font(.subheadline.weight(.bold))
+                .font(.pulse(size: 15, weight: .bold))
                 .foregroundColor(Pulse.textTertiary)
                 .frame(width: 24, alignment: .leading)
 
             TextField("0", text: $weightText)
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.center)
-                .font(.subheadline.weight(.semibold))
+                .font(.pulse(size: 15, weight: .semibold))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
                 .background(Pulse.surfaceElevatedFallback)
@@ -453,7 +467,7 @@ struct EditableSetRow: View {
             TextField("0", text: $repsText)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.center)
-                .font(.subheadline.weight(.semibold))
+                .font(.pulse(size: 15, weight: .semibold))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
                 .background(Pulse.surfaceElevatedFallback)
@@ -469,20 +483,20 @@ struct EditableSetRow: View {
             Button {
                 setLog.isCompleted.toggle()
                 try? modelContext.save()
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                Haptics.light()
             } label: {
                 Image(systemName: setLog.isCompleted ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundColor(setLog.isCompleted ? sessionColor : .secondary)
+                    .foregroundColor(setLog.isCompleted ? sessionColor : Pulse.textSecondary)
             }
-            .frame(width: 32)
+            .frame(width: 44, height: 44)
 
             Button(action: onDelete) {
                 Image(systemName: "minus.circle.fill")
-                    .font(.subheadline)
-                    .foregroundColor(.red.opacity(0.7))
+                    .font(.pulse(.bodySm))
+                    .foregroundColor(.red)
             }
-            .frame(width: 28)
+            .frame(width: 44, height: 44)
         }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
@@ -548,7 +562,7 @@ struct AddExerciseToSessionSheet: View {
                     if !availableProgramExercises.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
                             Text("Add from program")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.pulse(size: 15, weight: .semibold))
                                 .padding(.horizontal, 4)
 
                             ForEach(availableProgramExercises) { exercise in
@@ -561,15 +575,15 @@ struct AddExerciseToSessionSheet: View {
                                             .foregroundColor(sessionColor)
                                         VStack(alignment: .leading, spacing: 2) {
                                             Text(exercise.name)
-                                                .font(.subheadline.weight(.semibold))
+                                                .font(.pulse(size: 15, weight: .semibold))
                                                 .foregroundColor(Pulse.textPrimary)
                                             Text("\(exercise.muscleGroup) · \(exercise.sets) sets")
-                                                .font(.caption)
-                                                .foregroundColor(Pulse.textTertiary)
+                                                .font(.pulse(.caption))
+                                                .foregroundColor(Pulse.textSecondary)
                                         }
                                         Spacer()
                                         Image(systemName: "chevron.right")
-                                            .font(.caption)
+                                            .font(.pulse(.caption))
                                             .foregroundColor(Pulse.textTertiary)
                                     }
                                     .payaCard(padding: 12)
@@ -581,7 +595,7 @@ struct AddExerciseToSessionSheet: View {
                     // Custom
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Add custom exercise")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .padding(.horizontal, 4)
 
                         VStack(spacing: 10) {
@@ -592,13 +606,13 @@ struct AddExerciseToSessionSheet: View {
 
                             HStack {
                                 Text("Sets")
-                                    .font(.subheadline)
+                                    .font(.pulse(.bodySm))
                                     .foregroundColor(Pulse.textTertiary)
                                 Spacer()
                                 Stepper("\(initialSets)", value: $initialSets, in: 1...10)
                                     .labelsHidden()
                                 Text("\(initialSets)")
-                                    .font(.subheadline.weight(.bold))
+                                    .font(.pulse(size: 15, weight: .bold))
                                     .frame(width: 28)
                             }
                             .padding(12)
@@ -610,13 +624,13 @@ struct AddExerciseToSessionSheet: View {
                                 dismiss()
                             } label: {
                                 Text("Add Custom Exercise")
-                                    .font(.subheadline.weight(.semibold))
+                                    .font(.pulse(size: 15, weight: .semibold))
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 14)
                                     .background(customName.isEmpty
                                         ? Pulse.surfaceElevatedFallback
                                         : sessionColor)
-                                    .foregroundColor(customName.isEmpty ? .secondary : .white)
+                                    .foregroundColor(customName.isEmpty ? Pulse.textSecondary : .white)
                                     .clipShape(RoundedRectangle(cornerRadius: 12))
                             }
                             .disabled(customName.isEmpty)
@@ -660,7 +674,7 @@ struct AddExerciseToSessionSheet: View {
             set.exercise = log
         }
         try? modelContext.save()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
     }
 
     func addCustomExercise() {
@@ -684,7 +698,7 @@ struct AddExerciseToSessionSheet: View {
             set.exercise = log
         }
         try? modelContext.save()
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        Haptics.success()
     }
     // MARK: - Session Reflection Card
 
@@ -709,11 +723,11 @@ struct AddExerciseToSessionSheet: View {
                               : "text.bubble")
                             .foregroundColor(Pulse.ai)
                         Text(hasReflection ? "Your reflection" : "Add reflection")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                             .foregroundColor(Pulse.textPrimary)
                         Spacer()
                         Image(systemName: hasReflection ? "pencil" : "chevron.right")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
 
@@ -732,11 +746,11 @@ struct AddExerciseToSessionSheet: View {
                             FlowLayout(spacing: 4) {
                                 ForEach(session.reflectionTags, id: \.self) { tagId in
                                     Text(displayLabel(for: tagId))
-                                        .font(.caption2.weight(.semibold))
+                                        .font(.pulse(.caption))
                                         .padding(.horizontal, 8)
                                         .padding(.vertical, 3)
                                         .background(Pulse.ai.opacity(0.12))
-                                        .foregroundColor(Pulse.ai)
+                                        .foregroundColor(Pulse.aiText)
                                         .clipShape(Capsule())
                                 }
                             }
@@ -744,19 +758,21 @@ struct AddExerciseToSessionSheet: View {
 
                         if let notes = session.reflectionNotes, !notes.isEmpty {
                             Text(notes)
-                                .font(.caption)
-                                .foregroundColor(Pulse.textTertiary)
+                                .font(.pulse(.caption))
+                                .foregroundColor(Pulse.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     } else {
                         Text("How did this session feel? Tap to add.")
-                            .font(.caption)
-                            .foregroundColor(Pulse.textTertiary)
+                            .font(.pulse(.caption))
+                            .foregroundColor(Pulse.textSecondary)
                     }
                 }
                 .payaCard(padding: 14)
-            }
+
+.frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+}
             .buttonStyle(PulsePress())
             .sheet(isPresented: $showReflectionSheet) {
                 ReflectionSheet(session: session)
@@ -806,19 +822,19 @@ struct AddExerciseToSessionSheet: View {
             switch rpe {
             case 1...3:  return Pulse.positive
             case 4...6:  return Pulse.warning
-            case 7...8:  return Color(hex: "C2410C")
-            default:     return Pulse.critical
+            case 7...8:  return Pulse.energy
+            default:     return Pulse.energy
             }
         }
 
         var label: String {
             switch rpe {
-            case 1...2:  return "Very easy"
-            case 3...4:  return "Easy"
-            case 5...6:  return "Moderate"
-            case 7...8:  return "Hard"
-            case 9:      return "Very hard"
-            case 10:     return "Max"
+            case 1...2:  return Tr.t("Very easy")
+            case 3...4:  return Tr.t("Easy")
+            case 5...6:  return Tr.t("Moderate")
+            case 7...8:  return Tr.t("Hard")
+            case 9:      return Tr.t("Very hard")
+            case 10:     return Tr.t("Max")
             default:     return ""
             }
         }
@@ -826,11 +842,11 @@ struct AddExerciseToSessionSheet: View {
         var body: some View {
             HStack(spacing: 5) {
                 Text("RPE \(rpe)")
-                    .font(.caption.weight(.bold))
+                    .font(.pulse(size: 13, weight: .bold))
                 Text(label)
-                    .font(.caption)
+                    .font(.pulse(.caption))
             }
-            .foregroundColor(.white)
+            .foregroundColor(Pulse.onFill)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(color)
@@ -853,15 +869,15 @@ struct AddExerciseToSessionSheet: View {
 
         var label: String {
             switch energy {
-            case 1: return "Drained"
-            case 2: return "OK"
-            default: return "Energized"
+            case 1: return Tr.t("Drained")
+            case 2: return Tr.t("OK")
+            default: return Tr.t("Energized")
             }
         }
 
         var color: Color {
             switch energy {
-            case 1: return Pulse.critical
+            case 1: return Pulse.hydration
             case 2: return Pulse.warning
             default: return Pulse.positive
             }
@@ -870,11 +886,11 @@ struct AddExerciseToSessionSheet: View {
         var body: some View {
             HStack(spacing: 4) {
                 Image(systemName: icon)
-                    .font(.caption)
+                    .font(.pulse(.caption))
                 Text(label)
-                    .font(.caption.weight(.semibold))
+                    .font(.pulse(.caption))
             }
-            .foregroundColor(color)
+            .foregroundColor(Pulse.text(on: color))
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(color.opacity(0.12))

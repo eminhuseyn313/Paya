@@ -1,6 +1,10 @@
 import SwiftUI
 import SwiftData
 
+private func historyDurationLabel(_ minutes: Int) -> String {
+    minutes > 0 ? Tr.f("%d min", minutes) : Tr.t("Duration not recorded")
+}
+
 // MARK: - Training Calendar V2
 // Month-based calendar: real dates, day-code colors from your actual
 // training days, month navigation, tap a day to see its sessions.
@@ -34,22 +38,24 @@ struct TrainingCalendarV2: View {
 
             HStack {
                 Text("Training Calendar")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 Button {
                     monthOffset -= 1
                     selectedDate = nil
                 } label: {
                     Image(systemName: "chevron.left")
-                        .font(.caption.weight(.bold))
+                        .font(.pulse(size: 13, weight: .bold))
                         .foregroundColor(Pulse.textTertiary)
-                        .frame(width: 28, height: 28)
-                        .background(Pulse.surfaceElevatedFallback)
-                        .clipShape(Circle())
+                        .frame(width: 44, height: 44)
+                        .background(Pulse.surfaceElevatedFallback, in: Circle())
+                        .contentShape(Circle())
                 }
+                .accessibilityLabel("Previous month")
                 Text(monthTitle)
-                    .font(.caption.weight(.semibold))
-                    .frame(minWidth: 100)
+                    .font(.pulse(.caption))
+                    .lineLimit(1)
+                    .frame(minWidth: 54)
                 Button {
                     if monthOffset < 0 {
                         monthOffset += 1
@@ -57,22 +63,32 @@ struct TrainingCalendarV2: View {
                     }
                 } label: {
                     Image(systemName: "chevron.right")
-                        .font(.caption.weight(.bold))
-                        .foregroundColor(monthOffset < 0 ? .secondary : .secondary.opacity(0.3))
-                        .frame(width: 28, height: 28)
-                        .background(Pulse.surfaceElevatedFallback)
-                        .clipShape(Circle())
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(monthOffset < 0 ? Pulse.textSecondary : Pulse.textDisabled)
+                        .frame(width: 44, height: 44)
+                        .background(Pulse.surfaceElevatedFallback, in: Circle())
+                        .contentShape(Circle())
                 }
+                .accessibilityLabel("Next month")
                 .disabled(monthOffset >= 0)
             }
 
             // Weekday labels
             HStack(spacing: 4) {
-                ForEach(["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], id: \.self) { day in
-                    Text(day)
-                        .font(.pulse(size: 10, weight: .semibold))
+                ForEach([
+                    (abbreviation: "Mo", name: "Monday"),
+                    (abbreviation: "Tu", name: "Tuesday"),
+                    (abbreviation: "We", name: "Wednesday"),
+                    (abbreviation: "Th", name: "Thursday"),
+                    (abbreviation: "Fr", name: "Friday"),
+                    (abbreviation: "Sa", name: "Saturday"),
+                    (abbreviation: "Su", name: "Sunday")
+                ], id: \.abbreviation) { day in
+                    Text(day.abbreviation)
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                         .frame(maxWidth: .infinity)
+                        .accessibilityLabel(Tr.t(day.name))
                 }
             }
 
@@ -102,7 +118,7 @@ struct TrainingCalendarV2: View {
                         .accessibilityValue((sessionsByDay[calendar.startOfDay(for: date)] ?? []).isEmpty ? "No session" : "Session logged")
                         .accessibilityAddTraits((sessionsByDay[calendar.startOfDay(for: date)] ?? []).isEmpty ? [] : .isButton)
                     } else {
-                        Color.clear.frame(height: 38)
+                        Color.clear.frame(height: 44)
                     }
                 }
             }
@@ -119,13 +135,13 @@ struct TrainingCalendarV2: View {
                                 .fill(Color(hex: dayColors[session.sessionType] ?? "6B7280"))
                                 .frame(width: 8, height: 8)
                             Text(session.sessionType)
-                                .font(.caption.weight(.bold))
-                            Text("\(session.durationMinutes) min")
-                                .font(.caption)
+                                .font(.pulse(size: 13, weight: .bold))
+                            Text(historyDurationLabel(session.durationMinutes))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                             Spacer()
                             Text(selected.formatted(.dateTime.day().month()))
-                                .font(.caption2)
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
@@ -136,10 +152,10 @@ struct TrainingCalendarV2: View {
             HStack {
                 let count = sessionsInDisplayedMonth()
                 Image(systemName: "checkmark.circle.fill")
-                    .font(.caption)
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.positive)
-                Text("\(count) session\(count == 1 ? "" : "s") this month")
-                    .font(.caption)
+                Text(verbatim: Tr.f("%lld sessions this month", count))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
                 Spacer()
             }
@@ -233,14 +249,14 @@ struct CalendarDayCell: View {
                       ? Pulse.surfaceElevatedFallback
                       : cellColor.opacity(isSelected ? 1.0 : 0.85))
             Text(dayNumber)
-                .font(.pulse(size: 12, weight: sessions.isEmpty ? .regular : .bold))
+                .font(.pulse(size: 13, weight: sessions.isEmpty ? .regular : .bold))
                 .foregroundColor(
                     sessions.isEmpty
                         ? (isFuture ? .secondary.opacity(0.35) : .secondary)
                         : .white
                 )
         }
-        .frame(height: 38)
+        .frame(height: 44)
         .overlay(
             RoundedRectangle(cornerRadius: 8)
                 .stroke(isToday ? Pulse.warning : .clear, lineWidth: 2)
@@ -259,15 +275,18 @@ struct SessionHistoryCardV2: View {
     @State private var sessions: [TrainingSession] = []
     @State private var dayMap: [String: (name: String, colorHex: String)] = [:]
     @State private var sessionToEdit: TrainingSession? = nil
+    @State private var sessionToShare: TrainingSession? = nil
+    @State private var sessionToReview: TrainingSession? = nil
+    @State private var activityToOpen: TrainingSession? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("Session History")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
-                Text("Tap to edit")
-                    .font(.caption)
+                Text("Tap for summary")
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
@@ -276,10 +295,10 @@ struct SessionHistoryCardV2: View {
                     Spacer()
                     VStack(spacing: 6) {
                         Image(systemName: "clock.arrow.circlepath")
-                            .font(.title2)
+                            .font(.pulse(size: 22))
                             .foregroundColor(Pulse.textTertiary)
                         Text("No sessions completed yet")
-                            .font(.caption)
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                     }
                     Spacer()
@@ -287,8 +306,13 @@ struct SessionHistoryCardV2: View {
                 .padding(.vertical, 20)
             } else {
                 ForEach(sessions, id: \.id) { session in
+                  HStack(spacing: 4) {
                     Button {
-                        sessionToEdit = session
+                        if session.sourceRaw == "appleFitness", session.externalWorkoutId != nil {
+                            activityToOpen = session
+                        } else {
+                            sessionToReview = session
+                        }
                     } label: {
                         HistoryRowV2(
                             session: session,
@@ -297,7 +321,32 @@ struct SessionHistoryCardV2: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(PulsePress())
+                    if session.sourceRaw != "appleFitness" {
+                        Button {
+                            sessionToShare = session
+                        } label: {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundColor(Pulse.textSecondary)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .accessibilityLabel("Share workout")
+                    }
+                  }
                     .contextMenu {
+                        Button {
+                            sessionToShare = session
+                        } label: {
+                            Label("Share workout", systemImage: "square.and.arrow.up")
+                        }
+                        if session.sourceRaw != "appleFitness" {
+                            Button {
+                                sessionToEdit = session
+                            } label: {
+                                Label("Edit session", systemImage: "pencil")
+                            }
+                        }
                         Button(role: .destructive) {
                             delete(session)
                         } label: {
@@ -313,6 +362,20 @@ struct SessionHistoryCardV2: View {
         .payaCard(padding: 16)
         .sheet(item: $sessionToEdit) { session in
             SessionEditView(session: session)
+        }
+        .sheet(item: $sessionToShare) { session in
+            SessionShareSheet(session: session)
+        }
+        .fullScreenCover(item: $sessionToReview) { session in
+            SessionCelebrationView(session: session, mode: .review, onEdit: {
+                sessionToReview = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { sessionToEdit = session }
+            }) {
+                sessionToReview = nil
+            }
+        }
+        .sheet(item: $activityToOpen) { session in
+            ActivityDetailView(session: session)
         }
         .onAppear { reload() }
         .onChange(of: appState.dataRefreshTrigger) { _, _ in reload() }
@@ -338,11 +401,12 @@ struct SessionHistoryCardV2: View {
         modelContext.delete(session)
         try? modelContext.save()
         reload()
-        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        Haptics.warning()
     }
 }
 
 struct HistoryRowV2: View {
+    @Environment(AppState.self) private var appState
     var session: TrainingSession
     var dayInfo: (name: String, colorHex: String)?
 
@@ -351,13 +415,13 @@ struct HistoryRowV2: View {
     }
 
     private var displayName: String {
-        session.sourceRaw == "appleFitness" ? session.sessionType : (dayInfo?.name ?? "Session \(session.sessionType)")
+        session.sourceRaw == "appleFitness" ? session.sessionType : (dayInfo.map { DayText.name($0.name) } ?? Tr.t("Workout"))
     }
 
     private var totalVolume: Double {
         session.exercises.reduce(0.0) { total, ex in
             total + ex.sets.filter { $0.isCompleted }
-                .reduce(0.0) { $0 + ($1.weightKg * Double($1.reps)) }
+                .reduce(0.0) { $0 + $1.volumeKg }
         }
     }
 
@@ -372,8 +436,8 @@ struct HistoryRowV2: View {
                         .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(color)
                 } else {
-                    Text(session.sessionType)
-                        .font(.caption.weight(.bold))
+                    Image(systemName: "dumbbell.fill")
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(color)
                 }
             }
@@ -381,11 +445,13 @@ struct HistoryRowV2: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(displayName)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.pulse(size: 15, weight: .semibold))
                         .foregroundColor(Pulse.textPrimary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     if session.sourceRaw == "appleFitness" {
                         Text("Apple Fitness")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(.caption))
                             .foregroundColor(Pulse.textTertiary)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
@@ -393,34 +459,37 @@ struct HistoryRowV2: View {
                             .clipShape(Capsule())
                     }
                 }
-                Text(session.date.formatted(.dateTime.weekday(.abbreviated).day().month()))
-                    .font(.caption)
+                Text(verbatim: session.date.formatted(.dateTime.day().month(.abbreviated).weekday(.abbreviated)))
+                    .font(.pulse(.caption))
                     .foregroundColor(Pulse.textTertiary)
             }
 
             Spacer()
 
             VStack(alignment: .trailing, spacing: 2) {
-                Text(String(format: "%.0f kg", totalVolume))
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(color)
-                    .monospacedDigit()
+                if session.sourceRaw != "appleFitness" && totalVolume > 0 {
+                    Text(verbatim: String(format: "%.0f %@", appState.profile.prefersLbs ? totalVolume * WeightUnit.lbPerKg : totalVolume, WeightUnit.label(appState.profile.prefersLbs)))
+                        .font(.pulse(size: 13, weight: .bold))
+                        .foregroundColor(Pulse.textPrimary)
+                        .monospacedDigit()
+                }
                 HStack(spacing: 4) {
                     if session.isFlareDay {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.pulse(size: 9))
-                            .foregroundColor(Pulse.warning)
+                        Image(systemName: "flame.fill")
+                            .font(.pulse(size: 13, weight: .semibold))
+                            .foregroundColor(Pulse.energyText)
                     }
-                    Text("\(session.durationMinutes) min")
-                        .font(.caption)
-                        .foregroundColor(Pulse.textTertiary)
+                    Text(historyDurationLabel(session.durationMinutes))
+                        .font(.pulse(size: 13, weight: .regular))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .foregroundColor(Pulse.textSecondary)
                         .monospacedDigit()
                 }
             }
 
             Image(systemName: "chevron.right")
-                .font(.caption)
-                .foregroundColor(.secondary.opacity(0.5))
+                .font(.pulse(.caption))
+                .foregroundColor(Pulse.textTertiary)
         }
         .padding(.vertical, 4)
     }

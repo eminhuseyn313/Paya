@@ -32,11 +32,11 @@ struct WeeklyVolumeTrendCard: View {
                 for s in weekSessions {
                     for ex in s.exercises {
                         for set in ex.sets where set.isCompleted {
-                            vol += set.weightKg * Double(set.reps)
+                            vol += set.volumeKg
                         }
                     }
                 }
-                value = appState.profile.prefersLbs ? vol * 2.20462 : vol
+                value = appState.profile.prefersLbs ? vol * WeightUnit.lbPerKg : vol
             case .sessions:
                 value = Double(weekSessions.count)
             case .sets:
@@ -45,7 +45,11 @@ struct WeeklyVolumeTrendCard: View {
                 })
             }
 
-            let label = weeksAgo == 0 ? "This" : weeksAgo == 1 ? "Last" : "\(weeksAgo)w"
+            // Week-start date ("14 dek"); only every 3rd bar is labelled so nothing overlaps at 390 pt.
+            let f = DateFormatter()
+            f.locale = Locale(identifier: UserDefaults.standard.string(forKey: "paya_language") ?? "en")
+            f.dateFormat = "d MMM"
+            let label = f.string(from: startOfWeek)
             return WeekPoint(label: label, value: value, weeksAgo: weeksAgo)
         }
     }
@@ -65,19 +69,19 @@ struct WeeklyVolumeTrendCard: View {
                 Image(systemName: "chart.bar.fill")
                     .foregroundColor(Pulse.hydration)
                 Text("Weekly Trends")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.pulse(size: 15, weight: .semibold))
                 Spacer()
                 if let trend {
                     HStack(spacing: 3) {
                         Image(systemName: trend >= 0 ? "arrow.up.right" : "arrow.down.right")
-                            .font(.pulse(size: 9, weight: .bold))
+                            .font(.pulse(.caption))
                         Text(String(format: "%+.0f%%", trend))
-                            .font(.pulse(size: 11, weight: .bold))
+                            .font(.pulse(.caption))
                     }
-                    .foregroundColor(trend >= 0 ? Pulse.positive : Pulse.critical)
+                    .foregroundColor(trend >= 0 ? Pulse.positive : Pulse.textSecondary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background((trend >= 0 ? Pulse.positive : Pulse.critical).opacity(0.1))
+                    .background((trend >= 0 ? Pulse.positive : Pulse.textSecondary).opacity(0.1))
                     .clipShape(Capsule())
                 }
             }
@@ -102,32 +106,33 @@ struct WeeklyVolumeTrendCard: View {
                 .cornerRadius(4)
             }
             .chartYAxis {
-                AxisMarks(position: .leading) { value in
+                AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
                     AxisValueLabel {
                         if let v = value.as(Double.self) {
                             Text(formatAxisValue(v))
-                                .font(.pulse(size: 9))
+                                .font(.pulse(.caption))
                                 .foregroundColor(Pulse.textTertiary)
                         }
                     }
                 }
             }
             .chartXAxis {
-                AxisMarks { value in
-                    AxisValueLabel()
-                        .font(.pulse(size: 9))
+                AxisMarks(values: weeklyData.filter { $0.weeksAgo % 3 == 0 }.map(\.label)) { _ in
+                    AxisValueLabel(collisionResolution: .greedy)
+                        .font(.pulse(.caption))
                 }
             }
-            .frame(height: 140)
+            .chartPlotStyle { $0.padding(.top, 6) }
+            .frame(height: 150)
 
             if metric == .volume {
                 HStack {
-                    Text("Total: \(formatVolume(weeklyData.last?.value ?? 0))")
-                        .font(.pulse(size: 10, weight: .semibold))
+                    Text(verbatim: Tr.f("This week: %@", formatVolume(weeklyData.last?.value ?? 0)))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                     Spacer()
-                    Text("8-week avg: \(formatVolume(weeklyData.map(\.value).reduce(0, +) / max(1, Double(weeklyData.filter { $0.value > 0 }.count))))")
-                        .font(.pulse(size: 10))
+                    Text(verbatim: Tr.f("8-week avg: %@", formatVolume(weeklyData.map(\.value).reduce(0, +) / max(1, Double(weeklyData.filter { $0.value > 0 }.count)))))
+                        .font(.pulse(.caption))
                         .foregroundColor(Pulse.textTertiary)
                 }
             }
@@ -141,7 +146,7 @@ struct WeeklyVolumeTrendCard: View {
     }
 
     private func formatVolume(_ v: Double) -> String {
-        let unit = appState.profile.prefersLbs ? "lbs" : "kg"
+        let unit = WeightUnit.label(appState.profile.prefersLbs)
         if v >= 1000 { return String(format: "%.1fk %@", v / 1000, unit) }
         return String(format: "%.0f %@", v, unit)
     }

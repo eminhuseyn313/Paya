@@ -22,10 +22,10 @@ struct PRTimelineCard: View {
                         Image(systemName: "trophy.fill")
                             .foregroundColor(Pulse.warning)
                         Text("PR Timeline")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.pulse(size: 15, weight: .semibold))
                         Spacer()
                         Text("\(events.count) PRs")
-                            .font(.pulse(size: 10, weight: .bold))
+                            .font(.pulse(size: 13, weight: .bold))
                             .foregroundColor(Pulse.warning)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
@@ -50,12 +50,12 @@ struct PRTimelineCard: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack {
                                     Text(event.exerciseName)
-                                        .font(.caption.weight(.semibold))
+                                        .font(.pulse(size: 13, weight: .semibold))
                                         .lineLimit(1)
                                     if event.isRecent {
                                         Text("NEW")
-                                            .font(.pulse(size: 7, weight: .black))
-                                            .foregroundColor(.white)
+                                            .font(.pulse(size: 13, weight: .black))
+                                            .foregroundColor(Pulse.onFill)
                                             .padding(.horizontal, 4)
                                             .padding(.vertical, 1)
                                             .background(Pulse.positive)
@@ -63,17 +63,17 @@ struct PRTimelineCard: View {
                                     }
                                     Spacer()
                                     Text(event.date.formatted(.dateTime.month(.abbreviated).day()))
-                                        .font(.pulse(size: 9))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                                 HStack(spacing: 8) {
-                                    let w = useLbs ? event.weightKg * 2.20462 : event.weightKg
-                                    Text(String(format: "%.0f %@ × %d", w, useLbs ? "lbs" : "kg", event.reps))
-                                        .font(.pulse(size: 11, weight: .semibold, design: .rounded))
+                                    let w = useLbs ? event.weightKg * WeightUnit.lbPerKg : event.weightKg
+                                    Text(String(format: "%.0f %@ × %d", w, WeightUnit.label(useLbs), event.reps))
+                                        .font(.pulse(size: 13, weight: .semibold, design: .rounded))
                                         .foregroundColor(Pulse.warning)
-                                    let e1rm = useLbs ? event.e1RM * 2.20462 : event.e1RM
+                                    let e1rm = useLbs ? event.e1RM * WeightUnit.lbPerKg : event.e1RM
                                     Text(String(format: "e1RM %.0f", e1rm))
-                                        .font(.pulse(size: 10))
+                                        .font(.pulse(.caption))
                                         .foregroundColor(Pulse.textTertiary)
                                 }
                             }
@@ -87,12 +87,13 @@ struct PRTimelineCard: View {
                         } label: {
                             HStack {
                                 Text(showAll ? "Show less" : "Show \(events.count - 5) more")
-                                    .font(.caption.weight(.medium))
+                                    .font(.pulse(.caption))
                                 Image(systemName: showAll ? "chevron.up" : "chevron.down")
-                                    .font(.pulse(size: 9))
+                                    .font(.pulse(.caption))
                             }
                             .foregroundColor(Pulse.warning)
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
                         }
                     }
                 }
@@ -110,8 +111,8 @@ struct PRTimelineCard: View {
 
         for session in sessions.filter(\.isCompleted).sorted(by: { $0.date < $1.date }) {
             for log in session.exercises {
-                for set in log.sets where set.isCompleted && set.weightKg > 0 {
-                    let e1rm = set.weightKg * (1 + Double(set.reps) / 30.0)
+                for set in log.sets where set.countsAsWork && set.weightKg > 0 && !log.loadProfile.isAssisted {
+                    let e1rm = set.e1RMKg
                     if let existing = bestByExercise[log.exerciseName] {
                         if e1rm > existing.e1rm {
                             bestByExercise[log.exerciseName] = (set.weightKg, set.reps, e1rm, session.date)
