@@ -50,7 +50,13 @@ enum DayText {
             let base = String(raw.dropLast(last.count + 1))
             return Tr.t(base) + " " + last
         }
-        return Tr.t(raw)
+        // Dec 26 (Emin's screenshot "Full body A"): a one-letter suffix keeps the letter, the base translates.
+        let whole = Tr.t(raw)
+        if whole == raw, let last = raw.split(separator: " ").last, last.count == 1,
+           last.first?.isUppercase == true, raw.count > 2 {
+            return Tr.t(String(raw.dropLast(2))) + " " + last
+        }
+        return whole
     }
 
     /// First word of the day name for the compact pill ("Session" -> translated).

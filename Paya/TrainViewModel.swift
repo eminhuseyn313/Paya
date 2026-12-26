@@ -1549,6 +1549,18 @@ class TrainViewModel {
 
     // MARK: - Day Switching
 
+    /// Dec 26: Home's "Train anyway" list writes the picked day here; the Train tab opens it once.
+    nonisolated static let openDayKey = "paya_open_day_code"
+
+    /// Opens the day Home asked for, if any (used once, then cleared). Not during a running workout.
+    func openRequestedDay(context: ModelContext) {
+        guard let code = UserDefaults.standard.string(forKey: Self.openDayKey) else { return }
+        UserDefaults.standard.removeObject(forKey: Self.openDayKey)
+        guard !isSessionActive, code != selectedDay.code,
+              let day = availableDays.first(where: { $0.code == code }) else { return }
+        switchDay(to: day, context: context)
+    }
+
     func switchDay(to day: DaySnapshot, context: ModelContext) {
         selectedDay = day
         buildExerciseStates(context: context)

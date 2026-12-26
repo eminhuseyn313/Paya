@@ -17,9 +17,13 @@ struct TrainingBlockCard: View {
     @Environment(AppState.self) private var appState
     @State private var status: PeriodizationEngine.BlockStatus? = nil
     @State private var isRebuilding = false
+    @State private var loaded = false
 
     var body: some View {
-        Group {
+        // Dec 26 (Emin: "Bu məşq bloku boş səhifədir"): the root was an empty Group until `status`
+        // was set, and .onAppear on an empty Group never fires, so the sheet stayed blank forever.
+        // A VStack always exists, so it loads; if there is still nothing, say why in one line.
+        VStack(alignment: .leading, spacing: 0) {
             if let status {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
@@ -72,13 +76,23 @@ struct TrainingBlockCard: View {
                     }
                 }
                 .payaCard(padding: 12)
+            } else if loaded {
+                Text(NCopy.t("Log a few workouts with a plan and your block (week and next phase) shows here.",
+                             "Planla bir neçə məşq qeyd et, blokun (həftə və növbəti mərhələ) burada görünəcək."))
+                    .font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .payaCard(padding: 12)
+            } else {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 80)
             }
         }
-        .onAppear { reload() }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .task { reload() }
     }
 
     private func reload() {
         status = PeriodizationEngine.evaluate(profile: profile, context: modelContext)
+        loaded = true
     }
 
     private func rebuild(to newGoal: TrainingGoal) {

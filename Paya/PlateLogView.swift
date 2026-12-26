@@ -116,6 +116,12 @@ struct PlateLogView: View {
             }
             .frame(width: 220, height: 220)
             .animation(.spring(response: 0.35, dampingFraction: 0.7), value: onPlate)
+            if !chosen.isEmpty {
+                // Dec 26: the plate also says in words what is on it.
+                Text(verbatim: chosen.map { Tr.t($0.name) }.joined(separator: " · "))
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    .multilineTextAlignment(.center).lineLimit(3)
+            }
         }
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 22).fill(Pulse.surfaceFallback))
@@ -135,17 +141,26 @@ struct PlateLogView: View {
     // MARK: Foods
 
     private var foodGrid: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+        // Dec 26 (Emin #8: "sırf şəkillər, eyni şəkillər... ayırd etmək olmur"): every tile now says
+        // what the food is and how much, not only an emoji (many foods share the same emoji).
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
             ForEach(foods) { f in
                 let on = onPlate.contains(f.id)
                 Button { toggle(f.id) } label: {
-                    VStack(spacing: 2) {
-                        Text(verbatim: f.emoji).font(.system(size: 26))
-                        Text(verbatim: "\(Int(f.nutrients.kcal.rounded()))")
-                            .font(.pulse(size: 13, weight: .semibold, design: .rounded))
+                    VStack(spacing: 3) {
+                        Text(verbatim: f.emoji).font(.system(size: 24))
+                        Text(verbatim: Tr.t(f.name))
+                            .font(.pulse(size: 13, weight: .semibold))
+                            .foregroundColor(Pulse.textPrimary)
+                            .lineLimit(2).multilineTextAlignment(.center)
+                            .minimumScaleFactor(0.85)
+                        Text(verbatim: "\(f.amountText) · \(Int(f.nutrients.kcal.rounded()))")
+                            .font(.pulse(size: 13, design: .rounded))
                             .foregroundColor(Pulse.textSecondary)
+                            .lineLimit(1).minimumScaleFactor(0.8)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 68)
+                    .padding(.horizontal, 4).padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, minHeight: 96)
                     .background(RoundedRectangle(cornerRadius: 14)
                         .fill(on ? Pulse.energy.opacity(0.18) : Pulse.surfaceFallback))
                     .overlay(RoundedRectangle(cornerRadius: 14)
@@ -209,7 +224,9 @@ struct PlateLogView: View {
             list.append(PlateFood(id: f.id, name: f.name, emoji: f.emoji, grams: p.grams,
                                   amountText: text, nutrients: f.nutrients(grams: p.grams)))
         }
-        foods = list
+        // Dec 26: the same food saved twice (two keys) showed as two identical tiles.
+        var seen = Set<String>()
+        foods = list.filter { seen.insert($0.name.lowercased()).inserted }
     }
 
     private func log() {

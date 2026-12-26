@@ -25,9 +25,13 @@ struct OfflineCoachCard: View {
 
     @State private var suggestion: CoachSuggestion?
 
+    // Dec 26: an empty Group never fires onAppear/task, so this card never loaded and stayed hidden.
+    // A zero-height placeholder shows until the first load; then the card shows or hides as before.
+    @State var didAppearOnce = false
+
     var body: some View {
         Group {
-        if let s = suggestion {
+        if !didAppearOnce { Color.clear.frame(height: 0) } else if let s = suggestion {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
                     ZStack {
@@ -68,7 +72,7 @@ struct OfflineCoachCard: View {
             .payaCard(padding: 14)
         }
         }
-        .onAppear { evaluate() }
+        .task { try? await Task.sleep(nanoseconds: 150_000_000); guard !Task.isCancelled else { return }; evaluate(); didAppearOnce = true }
     }
 
     // MARK: - Computation

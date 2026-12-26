@@ -11310,7 +11310,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fizioterapevt icazə verməyincə 90°-dən dərin çömbəlmədən və sıçrayışlı hərəkətlərdən çəkin. Budun ön və arxa əzələlərini gücləndirməyə fokuslan."
+            "value" : "Fizioterapevt icazə verməyincə 90°-dən dərin squat və sıçrayışlı hərəkətlər etmə. Budun ön və arxa əzələlərini gücləndirməyə fokuslan."
           }
         }
       }
@@ -11370,7 +11370,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İcazə alana qədər onurğaya ağır yükdən (ştanqla çömbəlmə, deadlift) çəkin. Gövdəni möhkəmləndirən hərəkətlər (McGill-in 3 hərəkəti: curl-up, yan planka, bird-dog) əsasdır."
+            "value" : "İcazə alana qədər onurğaya ağır yük vermə (ştanqla squat, deadlift). Gövdəni möhkəmləndirən hərəkətlər (McGill-in 3 hərəkəti: curl-up, yan planka, bird-dog) əsasdır."
           }
         }
       }
@@ -13176,7 +13176,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bədən çəkisi ilə çömbəlmə"
+            "value" : "Bədən çəkisi ilə squat"
           }
         }
       }
@@ -13188,7 +13188,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bədən çəkisi ilə çömbəlmə"
+            "value" : "Bədən çəkisi ilə squat"
           }
         }
       }
@@ -22310,7 +22310,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kəskinləşmə günü"
+            "value" : "Ağrılı gün"
           }
         }
       }
@@ -22322,7 +22322,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kəskinləşmə günü açıqdır"
+            "value" : "Ağrılı gün açıqdır"
           }
         }
       }
@@ -22333,7 +22333,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kəskinləşmə günü açıqdır"
+            "value" : "Ağrılı gün açıqdır"
           }
         }
       }
@@ -22369,7 +22369,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kəskinləşmə günü təklif olunan çəkiləri 25% azaldır."
+            "value" : "Ağrılı gün təklif olunan çəkiləri 25% azaldır."
           }
         }
       }
@@ -25869,7 +25869,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Əvvəlcə ombadan əyilmə texnikası"
+            "value" : "Əvvəlcə deadlift texnikası"
           }
         }
       }
@@ -25881,7 +25881,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omba əyilmə hərəkəti"
+            "value" : "Deadlift hərəkəti"
           }
         }
       }
@@ -25893,7 +25893,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omba əyilməsi üstünlüklü"
+            "value" : "Deadlift günü"
           }
         }
       }
@@ -25905,7 +25905,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Omba əyilməsi üstünlüklü bütün bədən"
+            "value" : "Bütün bədən · deadlift günü"
           }
         }
       }
@@ -28018,7 +28018,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Girə yellətmə (və ya sürətli çömbəlmələr)"
+            "value" : "Girə yellətmə (və ya sürətli squat)"
           }
         }
       }
@@ -47973,7 +47973,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çömbəlmə ağır"
+            "value" : "Squat (ağır)"
           }
         }
       }
@@ -47985,7 +47985,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çömbəlmə hərəkət modeli"
+            "value" : "Squat hərəkəti"
           }
         }
       }
@@ -47997,7 +47997,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çömbəlmə üstünlüklü"
+            "value" : "Squat günü"
           }
         }
       }
@@ -48009,7 +48009,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çömbəlmə üstünlüklü bütün bədən"
+            "value" : "Bütün bədən · squat günü"
           }
         }
       }
@@ -51524,7 +51524,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Üç tam bədən günü, hər birində BİR əsas ayaq hərəkəti: çömbəlmə günü, ombadan əyilmə günü, təkayaq günü — çömbəlmə və ağır əyilmə heç vaxt eyni gündə olmur. Çətinlik 6-8, orta həcm; qollar və baldırlar həftə boyu növbələşir ki, heç nə unudulmasın. Həftədə 3 tam bədən məşqində əsas olan hərəkət sayı yox, tezlikdir."
+            "value" : "Üç bütün bədən günü, hər birində bir əsas ayaq hərəkəti: squat günü, deadlift günü, tək ayaq günü. Squat və ağır deadlift heç vaxt eyni gündə olmur. Çətinlik 6-8, orta həcm; qollar və baldırlar həftə boyu növbələşir. Həftədə 3 dəfə bütün bədən məşqində əsas olan tezlikdir."
           }
         }
       }
@@ -52087,7 +52087,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kəskinləşmə gününü dəyiş"
+            "value" : "Ağrılı günü dəyiş"
           }
         }
       }
@@ -53548,7 +53548,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kəskinləşmə gününü söndür"
+            "value" : "Ağrılı günü söndür"
           }
         }
       }
@@ -53571,7 +53571,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kəskinləşmə gününü aç"
+            "value" : "Ağrılı günü aç"
           }
         }
       }
@@ -53678,7 +53678,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İki tam bədən məşqi — hər birində BİR əsas ayaq hərəkəti (çömbəlmə və ağır əyilmə heç vaxt eyni gündə olmur), üstəlik itələmə, çəkmə, çiyinlər və gövdə. Sıx həftələr üçün davamlıdır — formada qalmaqda ardıcıllıq intensivlikdən vacibdir."
+            "value" : "İki bütün bədən məşqi: hər birində bir əsas ayaq hərəkəti (squat və ağır deadlift heç vaxt eyni gündə olmur), üstəlik itələmə, çəkmə, çiyinlər və gövdə. Sıx həftələr üçün rahatdır: formada qalmaq üçün ardıcıllıq intensivlikdən vacibdir."
           }
         }
       }
@@ -53855,7 +53855,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tək tərəfli + arxa əzələlər"
+            "value" : "Tək ayaq + arxa əzələlər"
           }
         }
       }
@@ -53867,7 +53867,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tək tərəfli və arxa əzələlər, bütün bədən"
+            "value" : "Bütün bədən · tək ayaq və arxa əzələlər"
           }
         }
       }
@@ -65923,8 +65923,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Kəskinləşmə günü açıqdır"
+            "state" : "translated",
+            "value" : "Ağrılı gün açıqdır"
           }
         }
       }
@@ -70133,8 +70133,8 @@
       "localizations" : {
         "az" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dərin çömbələ bilmirəm"
+            "state" : "translated",
+            "value" : "Dərin squat edə bilmirəm"
           }
         }
       }
@@ -73394,7 +73394,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yüklü çömbəlmə üçün diz və omba hazırlığı"
+            "value" : "Ağır squat üçün diz və omba hazırlığı"
           }
         }
       }
@@ -73424,7 +73424,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Çömbəlmə dərinliyi üçün ombanın daxili/xarici fırlanması"
+            "value" : "Dərin squat üçün ombanın daxili/xarici fırlanması"
           }
         }
       }
@@ -80238,7 +80238,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu gün yüngül keç: gəzinti və ya yüngül dartılma, qoy bədənin özünə gəlsin."
+            "value" : "Bu gün yüngül keç: gəzinti və ya yüngül dartınma, qoy bədənin özünə gəlsin."
           }
         }
       }
@@ -80358,7 +80358,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu gün yüngül hərəkət seç: gəzinti, hərəkətlilik və ya yüngül dartılma."
+            "value" : "Bu gün yüngül hərəkət seç: gəzinti, hərəkətlilik və ya yüngül dartınma."
           }
         }
       }
@@ -81128,7 +81128,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "çömbəlmə hərəkətin"
+            "value" : "squat hərəkətin"
           }
         }
       }
@@ -81138,7 +81138,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "omba əyilmə hərəkətin"
+            "value" : "deadlift hərəkətin"
           }
         }
       }
@@ -85994,7 +85994,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan: bu gün yüngül keç. Yalnız gəzinti və ya dartılma."
+            "value" : "Plan: bu gün yüngül keç. Yalnız gəzinti və ya dartınma."
           }
         }
       }
@@ -87484,7 +87484,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu gün dincəl. Gəzinti və ya dartılma kifayətdir."
+            "value" : "Bu gün dincəl. Gəzinti və ya dartınma kifayətdir."
           }
         }
       }
@@ -97402,7 +97402,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Full body A"
+            "value" : "Bütün bədən A"
           }
         }
       }
@@ -97412,7 +97412,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Full body B"
+            "value" : "Bütün bədən B"
           }
         }
       }
@@ -97422,7 +97422,7 @@
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Full body C"
+            "value" : "Bütün bədən C"
           }
         }
       }
@@ -97818,6 +97818,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rope Pushdown"
+          }
+        }
+      }
+    },
+    "Full body" : {
+      "localizations" : {
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bütün bədən"
           }
         }
       }

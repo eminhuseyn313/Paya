@@ -14,9 +14,13 @@ struct FormGuideButton: View {
     @State private var matched: Exercise? = nil
     @State private var showDetail = false
 
+    // Dec 26: an empty Group never fires onAppear/task, so this card never loaded and stayed hidden.
+    // A zero-height placeholder shows until the first load; then the card shows or hides as before.
+    @State var didAppearOnce = false
+
     var body: some View {
         Group {
-            if let matched = matched {
+            if !didAppearOnce { Color.clear.frame(height: 0) } else if let matched = matched {
                 Button {
                     showDetail = true
                 } label: {
@@ -38,6 +42,7 @@ struct FormGuideButton: View {
             }
         }
         .task(id: exerciseName) {
+            defer { didAppearOnce = true }
             db.loadIfNeeded()
             // Wait briefly for the DB if it's mid-load
             for _ in 0..<20 where !db.isLoaded {

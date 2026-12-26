@@ -40,6 +40,7 @@ struct InviteRewardSheet: View {
     @State private var link: URL?
     @State private var working = false
     @State private var failed = false
+    @State private var failure: String? = nil   // Dec 26: the real cause, not always "check the connection"
 
     private let maxFriends = 5
 
@@ -90,7 +91,7 @@ struct InviteRewardSheet: View {
                             Text(W3.t("Sign in to invite friends")).font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
                         }
                         if failed {
-                            Text(W3.t("Couldn't make the invite. Check the connection.")).font(.pulse(size: 13)).foregroundColor(Pulse.warning)
+                            Text(failure ?? W3.t("Couldn't make the invite. Check the connection.")).font(.pulse(size: 13)).foregroundColor(Pulse.warning)
                         }
                     }
                 }
@@ -139,6 +140,7 @@ struct InviteRewardSheet: View {
     private func invite() async {
         working = true
         failed = false
+        failure = nil
         defer { working = false }
         let svc = CrewService.shared
         do {
@@ -154,6 +156,7 @@ struct InviteRewardSheet: View {
             link = svc.inviteLink(crewId: id, code: code)
             Haptics.success()
         } catch {
+            failure = ServerProblem.text(for: error, action: ("Couldn't make the invite.", "Dəvət alınmadı."))
             failed = true
         }
     }

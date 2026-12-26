@@ -70,9 +70,12 @@ enum VelocityMax {
 
 struct VelocityMaxCard: View {
     @State private var rows: [VelocityMax.Row] = []
+    // Dec 26: an empty Group never fires onAppear/task, so this card never loaded and stayed hidden.
+    // A zero-height placeholder shows until the first load; then the card shows or hides as before.
+    @State var didAppearOnce = false
     var body: some View {
         Group {
-            if !rows.isEmpty {
+            if !didAppearOnce { Color.clear.frame(height: 0) } else if !rows.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Text(NCopy.t("Max from speed", "Sürətdən maksimum"))
@@ -95,7 +98,7 @@ struct VelocityMaxCard: View {
                 .pulseCard(tint: Pulse.energy)
             }
         }
-        .onAppear { rows = VelocityMax.rows() }
+        .task { try? await Task.sleep(nanoseconds: 150_000_000); guard !Task.isCancelled else { return }; rows = VelocityMax.rows(); didAppearOnce = true }
     }
 }
 
@@ -228,9 +231,12 @@ enum SensorTrends {
 
 struct SensorTrendsCard: View {
     @State private var rows: [SensorTrends.Row] = []
+    // Dec 26: an empty Group never fires onAppear/task, so this card never loaded and stayed hidden.
+    // A zero-height placeholder shows until the first load; then the card shows or hides as before.
+    @State var didAppearOnce = false
     var body: some View {
         Group {
-            if !rows.isEmpty {
+            if !didAppearOnce { Color.clear.frame(height: 0) } else if !rows.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(NCopy.t("From your devices", "Cihazlarından"))
                         .font(.pulse(size: 17, weight: .bold)).foregroundColor(Pulse.textPrimary)
@@ -253,7 +259,7 @@ struct SensorTrendsCard: View {
                 .pulseCard(tint: Pulse.recovery)
             }
         }
-        .task { rows = await SensorTrends.load() }
+        .task { rows = await SensorTrends.load(); didAppearOnce = true }
     }
 }
 

@@ -44,9 +44,16 @@ enum AdaptiveStore {
         set { defaults.set(newValue, forKey: personaKey) }
     }
 
+    // Dec 26 (Emin: "donur, smooth deyil"): Home reads the profile ~14 times per redraw; decode once per change.
+    nonisolated(unsafe) private static var cachedData: Data? = nil
+    nonisolated(unsafe) private static var cachedProfile: AdaptiveProfile? = nil
+
     static func loadReal() -> AdaptiveProfile? {
         guard let d = defaults.data(forKey: profileKey) else { return nil }
-        return try? JSONDecoder().decode(AdaptiveProfile.self, from: d)
+        if d == cachedData { return cachedProfile }
+        let p = try? JSONDecoder().decode(AdaptiveProfile.self, from: d)
+        cachedData = d; cachedProfile = p
+        return p
     }
     static func saveReal(_ p: AdaptiveProfile) {
         if let d = try? JSONEncoder().encode(p) { defaults.set(d, forKey: profileKey) }
@@ -72,9 +79,15 @@ enum BehaviourLog {
     static let windowDays = 90
     static var defaults: UserDefaults = .standard
 
+    nonisolated(unsafe) private static var cachedData: Data? = nil
+    nonisolated(unsafe) private static var cachedAll: [BehaviourEvent] = []
+
     static func all() -> [BehaviourEvent] {
         guard let d = defaults.data(forKey: key) else { return [] }
-        return (try? JSONDecoder().decode([BehaviourEvent].self, from: d)) ?? []
+        if d == cachedData { return cachedAll }   // Dec 26: 90 days of events were decoded on every read
+        let list = (try? JSONDecoder().decode([BehaviourEvent].self, from: d)) ?? []
+        cachedData = d; cachedAll = list
+        return list
     }
     static func record(_ kind: String, _ id: String, at: Date = Date()) {
         var list = all()

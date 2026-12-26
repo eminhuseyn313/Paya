@@ -7,9 +7,13 @@ struct LoadVarietyCard: View {
     @Environment(\.modelContext) private var modelContext
     @State private var result: LoadVarietyEngine.Result?
 
+    // Dec 26: an empty Group never fires onAppear/task, so this card never loaded and stayed hidden.
+    // A zero-height placeholder shows until the first load; then the card shows or hides as before.
+    @State var didAppearOnce = false
+
     var body: some View {
         Group {
-            if let r = result {
+            if !didAppearOnce { Color.clear.frame(height: 0) } else if let r = result {
                 let (word, icon, tint, sentence) = style(r.band)
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
@@ -41,7 +45,7 @@ struct LoadVarietyCard: View {
                 .pulseCard(tint: tint)
             }
         }
-        .onAppear(perform: load)
+        .task { try? await Task.sleep(nanoseconds: 150_000_000); guard !Task.isCancelled else { return }; load(); didAppearOnce = true }
     }
 
     private func style(_ b: LoadVarietyEngine.Band) -> (String, String, Color, String) {

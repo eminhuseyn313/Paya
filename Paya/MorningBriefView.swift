@@ -461,7 +461,8 @@ struct MorningBriefView: View {
 
     private var waitingBody: String {
         switch brief.status {
-        case .off: return Tr.t("Turn it on in Settings, Daily health consultant, Morning brief.")
+        case .off: return NCopy.t("A short note each morning, once your sleep reaches Apple Health.",
+                                  "Hər səhər yuxun Apple Health-ə çatanda qısa qeyd.")
         case .waiting(.settling), .waiting(.incomplete): return Tr.t("Give it a few minutes. Your band may still be sending the night.")
         default: return Tr.t("Open your band's app so it can sync to Apple Health. Then check again.")
         }
@@ -474,6 +475,22 @@ struct MorningBriefView: View {
                 .fixedSize(horizontal: false, vertical: true)
             Text(verbatim: waitingBody).font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
+            if brief.status == .off {
+                // Dec 26: one tap here instead of a path through Settings.
+                Button {
+                    MorningBriefPrefs.shared.setOn(true)
+                    Task { checking = true; try? await Task.sleep(nanoseconds: 300_000_000); await open(); checking = false }
+                } label: {
+                    HStack(spacing: 8) {
+                        if checking { ProgressView().tint(Pulse.onFill) }
+                        Text(verbatim: NCopy.t("Turn on morning brief", "Səhər xülasəsini aç")).font(.pulse(size: 17, weight: .semibold))
+                    }
+                    .foregroundColor(Pulse.onFill)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(Pulse.ai, in: Capsule())
+                }
+                .disabled(checking)
+            }
             if brief.status != .off {
                 Button {
                     Task { checking = true; await open(); checking = false }

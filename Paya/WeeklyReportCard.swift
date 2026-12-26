@@ -14,9 +14,13 @@ struct WeeklyReportCard: View {
     @State private var report: WeeklyReport? = nil
     @State private var expanded = false
 
+    // Dec 26: an empty Group never fires onAppear/task, so this card never loaded and stayed hidden.
+    // A zero-height placeholder shows until the first load; then the card shows or hides as before.
+    @State var didAppearOnce = false
+
     var body: some View {
         Group {
-            if let report = report {
+            if !didAppearOnce { Color.clear.frame(height: 0) } else if let report = report {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Image(systemName: "doc.text.fill")
@@ -79,7 +83,7 @@ struct WeeklyReportCard: View {
                 .payaCard(padding: 14)
             }
         }
-        .onAppear { compute() }
+        .task { try? await Task.sleep(nanoseconds: 150_000_000); guard !Task.isCancelled else { return }; compute(); didAppearOnce = true }
     }
 
     private func overallGradeBadge(_ grade: String) -> some View {

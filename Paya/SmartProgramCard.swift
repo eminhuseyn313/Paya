@@ -18,9 +18,13 @@ struct SmartProgramCard: View {
     @State private var isExpanded = false
     @State private var isLoading = true
 
+    // Dec 26: an empty Group never fires onAppear/task, so this card never loaded and stayed hidden.
+    // A zero-height placeholder shows until the first load; then the card shows or hides as before.
+    @State var didAppearOnce = false
+
     var body: some View {
         Group {
-            if !recommendations.isEmpty {
+            if !didAppearOnce { Color.clear.frame(height: 0) } else if !recommendations.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     // Header
                     HStack {
@@ -87,7 +91,7 @@ struct SmartProgramCard: View {
                 .payaCard(padding: 14)
             }
         }
-        .onAppear { compute() }
+        .task { try? await Task.sleep(nanoseconds: 150_000_000); guard !Task.isCancelled else { return }; compute(); didAppearOnce = true }
     }
 
     private func recommendationRow(_ rec: SmartRecommendation, isTop: Bool) -> some View {

@@ -654,6 +654,9 @@ struct PulseTrainView: View {
         .onReceive(NotificationCenter.default.publisher(for: .payaWillBackground)) { _ in
             vm?.persistSession()
         }
+        .onReceive(NotificationCenter.default.publisher(for: .payaOpenTrainDay)) { _ in
+            vm?.openRequestedDay(context: modelContext)
+        }
         .onAppear {
             if vm == nil {
                 let newVM = TrainViewModel(appState: appState)
@@ -664,6 +667,7 @@ struct PulseTrainView: View {
                 }
                 vm = newVM
             }
+            vm?.openRequestedDay(context: modelContext)   // Dec 26: the day picked on Home
             if coachProfile == nil { coachProfile = ProfileStore.current(context: modelContext) }
             hasTodaysMobilityCheckIn = MobilityStore.todaysCheckIn(context: modelContext) != nil
             let viewModel = vm

@@ -11,9 +11,13 @@ struct ExerciseSparklineCard: View {
 
     private var useLbs: Bool { appState.profile.prefersLbs }
 
+    // Dec 26: an empty Group never fires onAppear/task, so this card never loaded and stayed hidden.
+    // A zero-height placeholder shows until the first load; then the card shows or hides as before.
+    @State var didAppearOnce = false
+
     var body: some View {
         Group {
-            if !sparklines.isEmpty {
+            if !didAppearOnce { Color.clear.frame(height: 0) } else if !sparklines.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Image(systemName: "chart.xyaxis.line")
@@ -139,7 +143,7 @@ struct ExerciseSparklineCard: View {
                 .payaCard(padding: 14)
             }
         }
-        .onAppear { buildSparklines() }
+        .task { try? await Task.sleep(nanoseconds: 150_000_000); guard !Task.isCancelled else { return }; buildSparklines(); didAppearOnce = true }
     }
 
     private func miniStat(label: String, value: String) -> some View {

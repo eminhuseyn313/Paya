@@ -4,6 +4,8 @@ extension Notification.Name {
     /// Posted by ContentView when scenePhase enters .background.
     /// PulseTrainView listens for this to persist the active session.
     static let payaWillBackground = Notification.Name("payaWillBackground")
+    /// Dec 26: Home picked a workout day to open in the Train tab (see TrainViewModel.openDayKey).
+    static let payaOpenTrainDay = Notification.Name("payaOpenTrainDay")
 }
 
 // MARK: - Active Session Persistence

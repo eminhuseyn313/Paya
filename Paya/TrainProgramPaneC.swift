@@ -367,7 +367,7 @@ struct TrainProgramPaneC: View {
                     Button(Tr.t("Undo")) {
                         RoadmapApply.undo(context: modelContext)
                         appliedIndex = nil; appliedNote = Tr.t("Undone"); Haptics.light()
-                        vm.buildExerciseStates(context: modelContext)
+                        Task { await Task.yield(); vm.buildExerciseStates(context: modelContext) }   // Dec 26: let the tap finish drawing first
                     }
                     .font(.pulse(size: 13, weight: .semibold)).foregroundColor(Pulse.textSecondary)
                     .frame(minHeight: 44)
@@ -377,7 +377,7 @@ struct TrainProgramPaneC: View {
             Button {
                 if let r = RoadmapApply.apply(p, context: modelContext) {
                     appliedIndex = i; appliedNote = Tr.f("Applied to: %@", r.summary); Haptics.light()
-                    vm.buildExerciseStates(context: modelContext)
+                    Task { await Task.yield(); vm.buildExerciseStates(context: modelContext) }   // Dec 26: let the tap finish drawing first
                 } else {
                     openPriority = i; appliedIndex = nil; appliedNote = nil
                     failureNote = Tr.t("Nothing to change in your plan")

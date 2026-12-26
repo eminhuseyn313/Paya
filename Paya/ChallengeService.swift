@@ -97,7 +97,7 @@ final class ChallengeService {
             await ChallengeAlerts.check(challenges)
             await fetchPhotos()
         } catch {
-            lastError = NCopy.t("Couldn't load your challenges. Check the connection.", "Yarışlar yüklənmədi. İnterneti yoxla.")
+            lastError = ServerProblem.text(for: error, action: ("Couldn't load your challenges.", "Yarışlar yüklənmədi."))
         }
     }
 

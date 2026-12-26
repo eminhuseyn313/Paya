@@ -14,9 +14,13 @@ struct PRTimelineCard: View {
         showAll ? events : Array(events.prefix(5))
     }
 
+    // Dec 26: an empty Group never fires onAppear/task, so this card never loaded and stayed hidden.
+    // A zero-height placeholder shows until the first load; then the card shows or hides as before.
+    @State var didAppearOnce = false
+
     var body: some View {
         Group {
-            if !events.isEmpty {
+            if !didAppearOnce { Color.clear.frame(height: 0) } else if !events.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Image(systemName: "trophy.fill")
@@ -100,7 +104,7 @@ struct PRTimelineCard: View {
                 .payaCard(padding: 14)
             }
         }
-        .onAppear { buildTimeline() }
+        .task { try? await Task.sleep(nanoseconds: 150_000_000); guard !Task.isCancelled else { return }; buildTimeline(); didAppearOnce = true }
     }
 
     private func buildTimeline() {

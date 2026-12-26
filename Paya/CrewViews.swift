@@ -586,7 +586,7 @@ struct CrewStartSheet: View {
                                 let code = try await CrewService.shared.createCrew(myName: name.isEmpty ? defaultName : name, stake: stake)
                                 await CrewService.shared.refresh(context: modelContext)
                                 if let id = CrewService.shared.crew?.id { link = CrewService.shared.inviteLink(crewId: id, code: code) }
-                            } catch { self.error = BW.t("Couldn't start the race. Check the connection.") }
+                            } catch { self.error = ServerProblem.text(for: error, action: ("Couldn't start the race.", "Yarış başlamadı.")) }
                             busy = false
                         }
                     } label: {
@@ -629,7 +629,7 @@ struct CrewInviteSheet: View {
             .task {
                 guard let id = CrewService.shared.crew?.id else { return }
                 do { link = CrewService.shared.inviteLink(crewId: id, code: try await CrewService.shared.newInvite(crewId: id)) }
-                catch { self.error = BW.t("Couldn't make an invite. Check the connection.") }
+                catch { self.error = ServerProblem.text(for: error, action: ("Couldn't make an invite.", "Dəvət alınmadı.")) }
             }
         }
         .presentationDetents([.medium, .large])

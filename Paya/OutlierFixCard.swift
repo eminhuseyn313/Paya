@@ -38,9 +38,13 @@ struct OutlierFixCard: View {
         items = found
     }
 
+    // Dec 26: an empty Group never fires onAppear/task, so this card never loaded and stayed hidden.
+    // A zero-height placeholder shows until the first load; then the card shows or hides as before.
+    @State var didAppearOnce = false
+
     var body: some View {
         Group {
-            if !items.isEmpty {
+            if !didAppearOnce { Color.clear.frame(height: 0) } else if !items.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 8) {
                         Image(systemName: "exclamationmark.triangle.fill").foregroundColor(Pulse.warning)
@@ -90,6 +94,6 @@ struct OutlierFixCard: View {
                 .pulseSurface(padding: 16)
             }
         }
-        .task { scan() }
+        .task { scan(); didAppearOnce = true }
     }
 }

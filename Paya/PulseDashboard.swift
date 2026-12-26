@@ -603,14 +603,22 @@ struct PulseDashboardView: View {
                 HomePrimaryButton(title: Tr.t("Log food"), icon: "fork.knife", tint: Pulse.nutrition) {
                     showFoodQuickPicker = true
                 }
-                // One line instead of "No session planned" + a separate "Train anyway".
-                HomeLinkButton(title: appState.todayState.planLine) { showAdHocPicker = true }
+                // Dec 26 (Emin #6: text and training days were wrong): the plan sentence said "take it easy"
+                // but tapping it opened a list of workouts. Now the sentence is a quiet caption and the
+                // link says what it does.
+                Text(verbatim: appState.todayState.planLine)
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    .multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                HomeLinkButton(title: Tr.t("Train anyway")) { showAdHocPicker = true }
             }
         }
-        .confirmationDialog("Pick a session", isPresented: $showAdHocPicker) {
+        .confirmationDialog(NCopy.t("Which workout?", "Hansı məşq?"), isPresented: $showAdHocPicker, titleVisibility: .visible) {
             let days = TrainingDayStore.allSnapshots(context: modelContext)
             ForEach(days, id: \.code) { d in
-                Button("\(d.name) — \(d.focus)") {
+                Button(DayText.name(d.name) + (d.focus.isEmpty ? "" : " · " + DayText.focus(d.focus))) {
+                    // Dec 26: open the day that was picked (it only switched tabs before).
+                    UserDefaults.standard.set(d.code, forKey: TrainViewModel.openDayKey)
+                    NotificationCenter.default.post(name: .payaOpenTrainDay, object: nil)
                     selectedTab = 1
                 }
             }

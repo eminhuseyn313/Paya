@@ -506,7 +506,7 @@ struct StressCard: View {
                                 message: Tr.t("No data yet. Wear your watch."))
             }
         }
-        .onAppear(perform: load)
+        .onAppear { load() }
     }
 
     @ViewBuilder

@@ -81,8 +81,10 @@ class AIService {
         // built-in text in that language.
         let lang = OnDeviceCoach.currentLanguage
         if isAppleIntelligenceAvailable, OnDeviceCoach.canWrite(lang) {
+            // Dec 26: in Azerbaijani the phone model answers in English (it can't write Azerbaijani yet).
+            let english = OnDeviceCoach.outputLanguage(lang) != lang
             if let result = await generateWithAppleIntelligence(
-                system: system,
+                system: english ? system + "\n\nWrite the whole answer in English." : system,
                 userMessage: userMessage
             ), OnDeviceCoach.looksRight(result, language: lang) {
                 return result

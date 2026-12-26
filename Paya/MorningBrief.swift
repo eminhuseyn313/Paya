@@ -84,6 +84,10 @@ final class MorningBriefPrefs {
     /// Turning the switch on asks for notification permission (only now, never at launch).
     func setOn(_ on: Bool) {
         guard on else { isOn = false; return }
+        // Dec 26 (Emin couldn't turn it on): the brief also needs the daily consultant, which was a
+        // separate, hidden switch. Turning the brief on turns that on too (its built-in notes stay on the
+        // phone; AI feedback stays a separate choice).
+        if !DailyConsultant.shared.isOn { DailyConsultant.shared.isOn = true }
         isOn = true
         Task {
             let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus

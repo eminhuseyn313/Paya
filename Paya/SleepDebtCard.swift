@@ -19,9 +19,13 @@ struct SleepDebtCard: View {
 
     private let targetHours: Double = 8.0  // midpoint of 7-9h recommendation
 
+    // Dec 26: an empty Group never fires onAppear/task, so this card never loaded and stayed hidden.
+    // A zero-height placeholder shows until the first load; then the card shows or hides as before.
+    @State var didAppearOnce = false
+
     var body: some View {
         Group {
-            if loaded {
+            if !didAppearOnce { Color.clear.frame(height: 0) } else if loaded {
                 if recentSleep.count >= 3 {
                     cardView
                 } else {
@@ -29,7 +33,7 @@ struct SleepDebtCard: View {
                 }
             }
         }
-        .onAppear { compute() }
+        .task { try? await Task.sleep(nanoseconds: 150_000_000); guard !Task.isCancelled else { return }; compute(); didAppearOnce = true }
     }
 
     /// Not enough nights with real sleep data — say so instead of showing a debt number.

@@ -26,8 +26,14 @@ enum AICoachFailure {
     }
 
     /// One sentence (reason + what you see instead). Kept for callers that show a plain note.
-    static func note(_ error: Error?) -> String {
-        describe(error).text + " " + Tr.t("Showing your private note.")
+    static func note(_ error: Error?) -> String { withFallbackLine(describe(error).text) }
+
+    /// Dec 26 (Emin's screenshot: "...öz qeydləri göstərilir. Şəxsi qeydin göstərilir."): add the
+    /// "what you see instead" line only when the reason doesn't already say it.
+    static func withFallbackLine(_ reason: String) -> String {
+        let r = reason.lowercased()
+        if r.contains("göstərilir") || r.contains("showing") { return reason }
+        return reason + " " + Tr.t("Showing your private note.")
     }
 }
 
@@ -120,7 +126,7 @@ struct AIFailureBox: View {
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "info.circle.fill").font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.warning)
                     .accessibilityHidden(true)
-                Text(verbatim: failure.text + " " + Tr.t("Showing your private note."))
+                Text(verbatim: AICoachFailure.withFallbackLine(failure.text))
                     .font(.pulse(.bodySm)).foregroundColor(Pulse.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }

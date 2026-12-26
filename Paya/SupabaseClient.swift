@@ -698,17 +698,19 @@ final class SupabaseClient {
             var retry = authorizedRequest(url: url, method: "POST")
             retry.setValue("resolution=merge-duplicates", forHTTPHeaderField: "Prefer")
             retry.httpBody = jsonData
-            let (_, r2) = try await session.data(for: retry)
-            guard let h2 = r2 as? HTTPURLResponse, h2.statusCode < 400 else {
-                throw SyncError.upload("Upsert \(table) failed after refresh")
+            let (d2, r2) = try await session.data(for: retry)
+            guard let h2 = r2 as? HTTPURLResponse else { throw SyncError.networkError }
+            guard h2.statusCode < 400 else {
+                throw SyncError.server(table: table, status: h2.statusCode, code: SyncError.code(in: d2))
             }
             return
         }
 
         if http.statusCode >= 400 {
             // S-21: never show the raw server body to the user.
-            DebugLog.log("sync", "Upsert \(table) failed (\(http.statusCode)) body bytes: \(data.count)")
-            throw SyncError.upload(Tr.t("Sync failed. Please try again later."))
+            let code = SyncError.code(in: data)
+            DebugLog.log("sync", "Upsert \(table) failed (\(http.statusCode)) code \(code ?? "-") body bytes: \(data.count)")
+            throw SyncError.server(table: table, status: http.statusCode, code: code)
         }
     }
 
@@ -729,17 +731,19 @@ final class SupabaseClient {
             var retry = authorizedRequest(url: url, method: "POST")
             retry.setValue("resolution=merge-duplicates", forHTTPHeaderField: "Prefer")
             retry.httpBody = try encoder.encode(rows)
-            let (_, r2) = try await session.data(for: retry)
-            guard let h2 = r2 as? HTTPURLResponse, h2.statusCode < 400 else {
-                throw SyncError.upload("Upsert \(table) failed after refresh")
+            let (d2, r2) = try await session.data(for: retry)
+            guard let h2 = r2 as? HTTPURLResponse else { throw SyncError.networkError }
+            guard h2.statusCode < 400 else {
+                throw SyncError.server(table: table, status: h2.statusCode, code: SyncError.code(in: d2))
             }
             return
         }
 
         if http.statusCode >= 400 {
-            // S-21: never show the raw server body to the user.
-            DebugLog.log("sync", "Upsert \(table) failed (\(http.statusCode)) body bytes: \(data.count)")
-            throw SyncError.upload(Tr.t("Sync failed. Please try again later."))
+            // S-21: never show the raw server body to the user; only its error code is kept.
+            let code = SyncError.code(in: data)
+            DebugLog.log("sync", "Upsert \(table) failed (\(http.statusCode)) code \(code ?? "-") body bytes: \(data.count)")
+            throw SyncError.server(table: table, status: http.statusCode, code: code)
         }
     }
 
@@ -749,8 +753,9 @@ final class SupabaseClient {
         let request = authorizedRequest(url: url, method: "GET")
 
         let (data, response) = try await session.data(for: request)
-        guard let http = response as? HTTPURLResponse, http.statusCode < 400 else {
-            throw SyncError.download("Fetch \(table) failed")
+        guard let http = response as? HTTPURLResponse else { throw SyncError.networkError }
+        guard http.statusCode < 400 else {
+            throw SyncError.server(table: table, status: http.statusCode, code: SyncError.code(in: data))
         }
 
         return try decoder.decode([T].self, from: data)
@@ -770,8 +775,9 @@ final class SupabaseClient {
             retry.httpBody = request.httpBody
             (data, response) = try await session.data(for: retry)
         }
-        guard let http = response as? HTTPURLResponse, http.statusCode < 400 else {
-            throw SyncError.download("RPC \(name) failed")
+        guard let http = response as? HTTPURLResponse else { throw SyncError.networkError }
+        guard http.statusCode < 400 else {
+            throw SyncError.server(table: "rpc/\(name)", status: http.statusCode, code: SyncError.code(in: data))
         }
         let text = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
         return text == "true"
@@ -789,8 +795,9 @@ final class SupabaseClient {
             guard isSignedIn else { throw SyncError.auth("Session expired") }
             (data, response) = try await session.data(for: authorizedRequest(url: url, method: "GET"))
         }
-        guard let http = response as? HTTPURLResponse, http.statusCode < 400 else {
-            throw SyncError.download("Fetch \(table) failed")
+        guard let http = response as? HTTPURLResponse else { throw SyncError.networkError }
+        guard http.statusCode < 400 else {
+            throw SyncError.server(table: table, status: http.statusCode, code: SyncError.code(in: data))
         }
         return (try JSONSerialization.jsonObject(with: data) as? [[String: Any]]) ?? []
     }
@@ -816,11 +823,14 @@ final class SupabaseClient {
 
     // MARK: - Errors
 
-    enum SyncError: LocalizedError {
+    nonisolated enum SyncError: LocalizedError {
         case auth(String)
         case networkError
         case upload(String)
         case download(String)
+        /// Dec 26 (Emin: "internet olsa da yalandan yoxdur deyir"): the server answered, with this
+        /// HTTP status and PostgREST/Postgres code, so the phone is online and the screen must say the real cause.
+        case server(table: String, status: Int, code: String?)
 
         var errorDescription: String? {
             switch self {
@@ -828,7 +838,14 @@ final class SupabaseClient {
             case .networkError: return Tr.t("Network error — check your connection")
             case .upload(let msg): return msg
             case .download(let msg): return msg
+            case .server: return ServerProblem.text(for: self)
             }
+        }
+
+        /// Reads the "code" field of a PostgREST error body (e.g. PGRST205 table missing, 42501 refused).
+        static func code(in data: Data) -> String? {
+            guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+            return obj["code"] as? String
         }
     }
 }

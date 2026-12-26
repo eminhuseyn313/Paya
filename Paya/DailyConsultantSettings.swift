@@ -275,6 +275,9 @@ struct DailyConsultantSettingsRows: View {
 
     var body: some View {
         DailyConsultantSwitch()
+        // Dec 26 (Emin: "səhər xülasəsi tapa bilmirəm"): the Morning brief switch was hidden until the
+        // consultant switch above was on. It now always shows here.
+        MorningBriefSettingsRows()
         if model.isOn {
             HStack {
                 Text("Mode")
@@ -290,7 +293,6 @@ struct DailyConsultantSettingsRows: View {
                     .frame(minHeight: 44)
                     .sheet(isPresented: $showExplainer) { DailyConsultantExplainerSheet() }
             }
-            MorningBriefSettingsRows()
             Toggle("Morning reminder", isOn: Binding(get: { model.reminderOn }, set: { model.setReminder($0) }))
                 .tint(Pulse.positive)
                 .frame(minHeight: 44)

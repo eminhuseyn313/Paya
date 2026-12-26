@@ -233,7 +233,7 @@ final class CrewService {
                                         query: "crew_id=eq.\(membership.crewId.uuidString)&day=eq.\(CrewDay.key(.now))")
             lastError = nil
         } catch {
-            lastError = BW.t("Couldn't load your crew. Check the connection.")
+            lastError = ServerProblem.text(for: error, action: ("Couldn't load your crew.", "Komanda yüklənmədi."))
         }
     }
 

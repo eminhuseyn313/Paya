@@ -63,6 +63,9 @@ enum OnDeviceCoach {
     /// Cheap check that the small model really wrote in the app language (it sometimes answers in English).
     /// Azerbaijani and Turkish text almost always contains their special letters.
     static func looksRight(_ text: String, language: String) -> Bool {
+        // Dec 26 (Emin: "AI ingiliscə olsun amma olsun da"): in a language Apple's model can't write,
+        // the model writes English on purpose, so English is the right answer there.
+        if outputLanguage(language) != language { return true }
         let t = text.lowercased()
         switch language {
         case "az": return t.contains(where: { "əışçğöü".contains($0) })
@@ -78,14 +81,15 @@ enum OnDeviceCoach {
     private static let languageName: [String: String] = ["en": "English", "az": "Azerbaijani", "tr": "Turkish"]
 
     private static func system(language: String) -> String {
-        let lang = languageName[language] ?? "English"
+        let out = outputLanguage(language)
+        let lang = languageName[out] ?? "English"
         return """
         You are a small team of careful wellness coaches: a nutritionist, a strength coach, a sleep and recovery coach, \
         a wellness note that always defers to the person's own doctor, and a habit coach. \
         You only get rounded numbers about one person. Use ONLY those numbers. Never diagnose, never give medical advice, \
         never mention pills or doses. Be warm, short, plain and positive. Never lead with a negative number. \
         Never use the words: lapse, danger, optimal, immediately, overreaching, risk, safe. \
-        If a number is missing, say nothing about it. Write in \(lang).\(language == "az" ? " Cavabı YALNIZ Azərbaycan dilində yaz, ingilis dilində yox." : "")
+        If a number is missing, say nothing about it. Write in \(lang).\(out == "az" ? " Cavabı YALNIZ Azərbaycan dilində yaz, ingilis dilində yox." : "")
         """
     }
 
@@ -98,7 +102,13 @@ enum OnDeviceCoach {
     /// Dec 25 (QA): Apple's on-device model does not support Azerbaijani. Asking it anyway either throws or
     /// writes broken Azerbaijani that can slip past `looksRight`. So for a language the model does not support,
     /// Paya does not ask it at all and every card keeps its own built-in (rule-based) text in that language.
-    static func canWrite(_ language: String) -> Bool { language == "en" || supports(language: language) }
+    static func canWrite(_ language: String) -> Bool { true }
+
+    /// Dec 26 (Emin: "AI ingiliscə olsun amma olsun da"): Apple's model can't write Azerbaijani yet, so in
+    /// Azerbaijani it writes English instead of staying silent. The day Apple adds Azerbaijani, this returns "az".
+    static func outputLanguage(_ language: String) -> String {
+        (language == "en" || supports(language: language)) ? language : "en"
+    }
 
     /// Shown on an AI button in a language Apple's model can't write (today: Azerbaijani).
     static var languageNotSupportedMessage: String {

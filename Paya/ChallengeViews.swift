@@ -351,7 +351,7 @@ struct NewChallengeSheet: View {
                                             target: kind == .relay ? Double(relayDays) : target,
                                             days: length, myName: defaultName, context: modelContext)
         } catch {
-            self.error = NCopy.t("Couldn't start it. Check the connection.", "Başlamadı. İnterneti yoxla.")
+            self.error = ServerProblem.text(for: error, action: ("Couldn't start it.", "Başlamadı."))
         }
     }
 
@@ -431,14 +431,14 @@ struct ChallengeInviteSheet: View {
     let challenge: Challenge
     @Environment(\.dismiss) private var dismiss
     @State private var link: URL? = nil
-    @State private var failed = false
+    @State private var failure: String? = nil
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
                 sportBadge(challenge.sport, size: 56)
                 if let link { ChallengeInviteContent(link: link) }
-                else if failed { Text(NCopy.t("Couldn't make a link. Check the connection.", "Link alınmadı. İnterneti yoxla.")).font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary) }
+                else if let failure { Text(failure).font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary).multilineTextAlignment(.center) }
                 else { ProgressView() }
                 Spacer()
             }
@@ -449,9 +449,12 @@ struct ChallengeInviteSheet: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(NCopy.t("Done", "Hazır")) { dismiss() } } }
         }
         .task {
-            if let code = try? await ChallengeService.shared.newInvite(challengeId: challenge.id) {
+            do {
+                let code = try await ChallengeService.shared.newInvite(challengeId: challenge.id)
                 link = ChallengeService.shared.inviteLink(challengeId: challenge.id, code: code)
-            } else { failed = true }
+            } catch {
+                failure = ServerProblem.text(for: error, action: ("Couldn't make a link.", "Link alınmadı."))
+            }
         }
     }
 }

@@ -491,9 +491,13 @@ struct TidyDaysBanner: View {
     @State private var signature: String? = nil
     @State private var summary = ""
 
+    // Dec 26: an empty Group never fires onAppear/task, so this card never loaded and stayed hidden.
+    // A zero-height placeholder shows until the first load; then the card shows or hides as before.
+    @State var didAppearOnce = false
+
     var body: some View {
         Group {
-            if let sig = signature, !vm.isSessionActive {
+            if !didAppearOnce { Color.clear.frame(height: 0) } else if let sig = signature, !vm.isSessionActive {
                 HStack(spacing: 12) {
                     Image(systemName: "sparkles").foregroundColor(Pulse.energy)
                     VStack(alignment: .leading, spacing: 2) {
@@ -518,7 +522,7 @@ struct TidyDaysBanner: View {
                 .clipShape(RoundedRectangle(cornerRadius: Pulse.Radius.md))
             }
         }
-        .task(id: vm.selectedDay.code) { refresh() }
+        .task(id: vm.selectedDay.code) { refresh(); didAppearOnce = true }
     }
 
     private func refresh() {

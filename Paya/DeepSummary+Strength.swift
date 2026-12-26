@@ -36,7 +36,7 @@ extension DeepSummary {
         case "V. Push": return DeepL10n.t("Overhead push", az: "Şaquli itələmə", tr: "Dikey itme", ru: "Вертикальный жим")
         case "H. Pull": return DeepL10n.t("Horizontal pull", az: "Üfüqi çəkmə", tr: "Yatay çekme", ru: "Горизонтальная тяга")
         case "V. Pull": return DeepL10n.t("Vertical pull", az: "Şaquli çəkmə", tr: "Dikey çekme", ru: "Вертикальная тяга")
-        case "Squat": return DeepL10n.t("Squat", az: "Squat (çömbəlmə)", tr: "Squat", ru: "Присед")
+        case "Squat": return DeepL10n.t("Squat", az: "Squat", tr: "Squat", ru: "Присед")
         case "Hinge": return DeepL10n.t("Hip hinge", az: "Bel bükümü", tr: "Kalça menteşe", ru: "Тяга бёдрами")
         default: return Tr.t(label)
         }

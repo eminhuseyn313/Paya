@@ -60,9 +60,13 @@ struct HiddenProgressCard: View {
     @State private var rows: [HiddenProgress.Row] = []
     @State private var hasWeights = false
 
+    // Dec 26: an empty Group never fires onAppear/task, so this card never loaded and stayed hidden.
+    // A zero-height placeholder shows until the first load; then the card shows or hides as before.
+    @State var didAppearOnce = false
+
     var body: some View {
         Group {
-            if !rows.isEmpty {
+            if !didAppearOnce { Color.clear.frame(height: 0) } else if !rows.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Text(NCopy.t("Same weight, faster", "Eyni çəki, daha sürətli"))
@@ -86,7 +90,9 @@ struct HiddenProgressCard: View {
                 .pulseCard(tint: Pulse.positive)
             }
         }
-        .onAppear {
+        .task {
+            defer { didAppearOnce = true }
+            try? await Task.sleep(nanoseconds: 150_000_000)
             let all = SetEffortHistory.all()
             hasWeights = all.contains { $0.weightKg != nil }
             rows = HiddenProgress.rows(all)
@@ -402,9 +408,13 @@ struct SessionDensityCard: View {
     }
     private func mins(_ s: Double) -> String { NCopy.f("%lld min", "%lld dəq", Int((s / 60).rounded())) }
 
+    // Dec 26: an empty Group never fires onAppear/task, so this card never loaded and stayed hidden.
+    // A zero-height placeholder shows until the first load; then the card shows or hides as before.
+    @State var didAppearOnce = false
+
     var body: some View {
         Group {
-            if let r = result, r.total > 0 {
+            if !didAppearOnce { Color.clear.frame(height: 0) } else if let r = result, r.total > 0 {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         Text(NCopy.t("Where the time went", "Vaxt hara getdi"))
@@ -444,7 +454,7 @@ struct SessionDensityCard: View {
                 .pulseCard(tint: Pulse.energy)
             }
         }
-        .onAppear { result = SessionDensity.compute(session) }
+        .task { try? await Task.sleep(nanoseconds: 150_000_000); guard !Task.isCancelled else { return }; result = SessionDensity.compute(session); didAppearOnce = true }
     }
 
     private func stat(_ label: String, _ s: Double, _ k: SessionDensity.Kind) -> some View {
@@ -518,9 +528,13 @@ struct RunFormCard: View {
     let end: Date
     @State private var metrics: [RunForm.Metric] = []
 
+    // Dec 26: an empty Group never fires onAppear/task, so this card never loaded and stayed hidden.
+    // A zero-height placeholder shows until the first load; then the card shows or hides as before.
+    @State var didAppearOnce = false
+
     var body: some View {
         Group {
-            if !metrics.isEmpty {
+            if !didAppearOnce { Color.clear.frame(height: 0) } else if !metrics.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(NCopy.t("Running form", "Qaçış forması"))
                         .font(.pulse(size: 17, weight: .bold))
@@ -537,7 +551,7 @@ struct RunFormCard: View {
                 .pulseCard(tint: Pulse.recovery)
             }
         }
-        .task { metrics = await RunForm.load(start: start, end: end) }
+        .task { metrics = await RunForm.load(start: start, end: end); didAppearOnce = true }
     }
 
     private func fmt(_ m: RunForm.Metric, _ v: Double) -> String {

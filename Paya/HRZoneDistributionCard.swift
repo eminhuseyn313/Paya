@@ -7,9 +7,13 @@ struct HRZoneDistributionCard: View {
     @State private var zones: [ZoneData] = []
     @State private var totalSamples: Int = 0
 
+    // Dec 26: an empty Group never fires onAppear/task, so this card never loaded and stayed hidden.
+    // A zero-height placeholder shows until the first load; then the card shows or hides as before.
+    @State var didAppearOnce = false
+
     var body: some View {
         Group {
-            if !zones.isEmpty {
+            if !didAppearOnce { Color.clear.frame(height: 0) } else if !zones.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Image(systemName: "heart.circle.fill")
@@ -64,7 +68,7 @@ struct HRZoneDistributionCard: View {
                 .payaCard(padding: 14)
             }
         }
-        .onAppear { compute() }
+        .task { try? await Task.sleep(nanoseconds: 150_000_000); guard !Task.isCancelled else { return }; compute(); didAppearOnce = true }
     }
 
     private func compute() {
