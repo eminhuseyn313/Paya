@@ -117,6 +117,9 @@ class RestTimerManager {
     }
 
     private func scheduleCompletionNotification(in seconds: Int, exerciseName: String) {
+        // Backlog NC 7 A (Emin, Dec 26): when the Paya workout is open on the Watch, only the Watch taps
+        // (it already counts down and taps at 3-2-1-0); the phone stays silent, so you never get two.
+        if WatchSessionManager.shared.isWatchReachable { return }
         let content = UNMutableNotificationContent()
         content.title = NCopy.t("Rest is over", "İstirahət bitdi")
         content.body = NCopy.f("Next set: %@", "Növbəti set: %@", exerciseName)

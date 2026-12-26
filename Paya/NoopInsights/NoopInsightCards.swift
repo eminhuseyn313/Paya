@@ -134,8 +134,8 @@ struct IllnessWatchCard: View {
         c.body = NoopL10n.f("%d signs moved together. Keep today light.", count)
         c.sound = .default
         c.categoryIdentifier = NCopy.viewCategory
-        try? await UNUserNotificationCenter.current()
-            .add(UNNotificationRequest(identifier: "noop.illness.\(Int(today))", content: c, trigger: nil))
+        // Backlog NC 25 B (Emin, Dec 26): as soon as found, but never during sleep (it waits until you wake).
+        await NotifyGate.deliver(c, id: "noop.illness.\(Int(today))", kind: .illness)
     }
 }
 

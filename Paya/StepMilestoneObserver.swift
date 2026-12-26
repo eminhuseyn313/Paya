@@ -80,8 +80,8 @@ enum StepMilestoneObserver {
         content.body = threshold.body
         content.sound = .default
         content.userInfo = ["destination": NotificationDestination.progress.rawValue]
-        let request = UNNotificationRequest(identifier: "bg_\(threshold.id)_\(todayKey(threshold.id))", content: content, trigger: nil)
-        try? await UNUserNotificationCenter.current().add(request)
+        // Backlog NC 2 A (Emin, Dec 26): during a walk or workout it waits and comes when you stop.
+        await NotifyGate.deliver(content, id: "bg_\(threshold.id)_\(todayKey(threshold.id))", kind: .milestone)
     }
 
     // MARK: - Shared dedup format (matches MilestoneEngine exactly)

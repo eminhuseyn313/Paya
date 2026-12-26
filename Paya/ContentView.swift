@@ -168,6 +168,7 @@ struct ContentView: View {
                 refreshWatchPlan()
                 WatchHealthPush.pushMeds(context: modelContext)
                 Task { await InactivityNudge.refresh(profile: appState.profile) }
+                Task { await NotificationEvents.refresh(.foreground) }   // Backlog NC
                 WatchSessionManager.shared.refreshStatus()   // re-check paired / worn state
                 Task {
                     // Refresh the monthly recap count, only if the user already answered the permission prompt.
@@ -180,6 +181,9 @@ struct ContentView: View {
                 HealthMonitor.note("background"); HealthMonitor.setClean(true)
                 // Tell the active session (if any) to persist immediately
                 NotificationCenter.default.post(name: .payaWillBackground, object: nil)
+                // Backlog NC 6/9/15/17: you may have just logged food or supplements: re-check those reminders.
+                NotificationEvents.foodChecks(context: modelContext)
+                LifestyleReminderScheduler.evaluate(profile: appState.profile, context: modelContext)
             default:
                 break
             }

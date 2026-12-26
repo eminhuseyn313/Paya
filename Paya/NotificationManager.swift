@@ -90,7 +90,8 @@ class NotificationManager {
         // completion AFTER the adds below and deleted the freshly scheduled
         // requests (same identifiers), so reminders silently never existed.
         let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
-        let stale = pending.map(\.identifier).filter { $0.hasPrefix(Self.trainingReminderPrefix) }
+        let stale = pending.filter { $0.identifier.hasPrefix(Self.trainingReminderPrefix) && !NotifyGate.isDeferred($0) }.map(\.identifier)
+        let keep = Set(pending.filter { $0.identifier.hasPrefix(Self.trainingReminderPrefix) && NotifyGate.isDeferred($0) }.map(\.identifier))
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: stale)
 
         guard isCategoryEnabled(.training, profile: profile) else { return }
@@ -105,7 +106,16 @@ class NotificationManager {
 
         guard !isQuietHours(hour: hour, minute: minute, profile: profile) else { return }
 
-        for day in TrainingDayStore.allSnapshots(context: context) where (1...7).contains(day.weekday) {
+        // Backlog NC 5 A (Emin, Dec 26): no reminder on a day you already trained or reached the gym.
+        // A weekly repeating alarm can't skip one day, so each day is planned on its own, 4 days ahead,
+        // and planned again every time Paya wakes.
+        let days = TrainingDayStore.allSnapshots(context: context).filter { (1...7).contains($0.weekday) }
+        let today = calendar.startOfDay(for: .now)
+        for offset in 0..<4 {   // 4 days: iOS keeps only 64 planned notifications in all
+            guard let date = calendar.date(byAdding: .day, value: offset, to: today),
+                  let day = days.first(where: { $0.weekday == calendar.component(.weekday, from: date) }) else { continue }
+            if offset == 0, Self.skipTrainingToday(context: context) { continue }
+            guard let fire = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: date), fire > .now else { continue }
             let content = UNMutableNotificationContent()
             content.title = NCopy.f("Today: %@", "Bu gün: %@", day.focus)
             content.body = NCopy.t("Your plan is ready", "Planın hazırdır")
@@ -113,20 +123,15 @@ class NotificationManager {
             content.sound = .default
             content.threadIdentifier = "training"
             content.userInfo = ["destination": NotificationDestination.train.rawValue]
-
-            var trigger = DateComponents()
-            trigger.weekday = day.weekday
-            trigger.hour = hour
-            trigger.minute = minute
-
             let request = UNNotificationRequest(
-                identifier: "\(Self.trainingReminderPrefix)\(day.code)",
+                identifier: "\(Self.trainingReminderPrefix)\(day.code)_\(NotifyGate.stamp(date))",
                 content: content,
-                trigger: UNCalendarNotificationTrigger(dateMatching: trigger, repeats: true)
+                trigger: UNCalendarNotificationTrigger(dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire), repeats: false)
             )
-            try? await UNUserNotificationCenter.current().add(request)
+            if keep.contains(request.identifier) { continue }   // moved by the shared check: stays
+            await NotifyGate.schedule(request, kind: .training)
         }
-        await scheduleFuelNudges(context: context, profile: profile, fallbackHour: hour, fallbackMinute: minute)
+        await scheduleFuelNudges(context: context, profile: profile, fallbackHour: hour, fallbackMinute: minute, keep: keep)
     }
 
     // MARK: Backlog U7 A (Emin, Dec 24): one food nudge 90 min before the usual workout time
@@ -134,8 +139,15 @@ class NotificationManager {
     nonisolated static let fuelEnabledKey = "fuel_nudge_enabled"
     static var fuelEnabled: Bool { UserDefaults.standard.object(forKey: fuelEnabledKey) as? Bool ?? true }
 
+    /// Today needs no training reminder: you trained (Paya or any app), are training now, or reached the gym.
+    static func skipTrainingToday(context: ModelContext) -> Bool {
+        NotifyFacts.trainedToday(context: context)
+            || UserDefaults.standard.bool(forKey: "paya_session_active")
+            || UserDefaults.standard.string(forKey: "gym_arrival_fired_day") == DoseStore.dayKey
+    }
+
     /// The usual start time of the last 10 workouts (median), or the reminder time.
-    private func usualWorkoutStart(context: ModelContext, fallbackHour: Int, fallbackMinute: Int) -> Int {
+    func usualWorkoutStart(context: ModelContext, fallbackHour: Int, fallbackMinute: Int) -> Int {
         let pid = ActiveProfile.id
         var d = FetchDescriptor<TrainingSession>(predicate: #Predicate { $0.profileId == pid && $0.isCompleted },
                                                  sortBy: [SortDescriptor(\.date, order: .reverse)])
@@ -146,14 +158,23 @@ class NotificationManager {
         return mins.sorted()[mins.count / 2]
     }
 
-    private func scheduleFuelNudges(context: ModelContext, profile: UserProfile, fallbackHour: Int, fallbackMinute: Int) async {
+    private func scheduleFuelNudges(context: ModelContext, profile: UserProfile, fallbackHour: Int, fallbackMinute: Int, keep: Set<String> = []) async {
         guard Self.fuelEnabled else { return }
         let start = usualWorkoutStart(context: context, fallbackHour: fallbackHour, fallbackMinute: fallbackMinute)
         let at = start - 90
         guard at >= 6 * 60 else { return }   // no food nudges before 06:00
         guard !isQuietHours(hour: at / 60, minute: at % 60, profile: profile) else { return }
         let startText = String(format: "%02d:%02d", start / 60, start % 60)
-        for day in TrainingDayStore.allSnapshots(context: context) where (1...7).contains(day.weekday) {
+        // Backlog NC 6 A: planned per day (4 ahead) so a day you already ate or trained can be taken back.
+        let calendar = Calendar.current
+        let days = TrainingDayStore.allSnapshots(context: context).filter { (1...7).contains($0.weekday) }
+        let today = calendar.startOfDay(for: .now)
+        for offset in 0..<4 {   // 4 days: iOS keeps only 64 planned notifications in all
+            guard let date = calendar.date(byAdding: .day, value: offset, to: today),
+                  let day = days.first(where: { $0.weekday == calendar.component(.weekday, from: date) }) else { continue }
+            if offset == 0, Self.skipTrainingToday(context: context) { continue }
+            guard let fire = calendar.date(bySettingHour: at / 60, minute: at % 60, second: 0, of: date), fire > .now else { continue }
+            if offset == 0, let meal = NotifyFacts.lastMealLogged(context: context), meal >= fire.addingTimeInterval(-2 * 3600) { continue }
             let content = UNMutableNotificationContent()
             content.title = NCopy.f("Workout at %@", "%@ məşq", startText)
             content.body = NCopy.t("Eat something light now: a banana or yoghurt", "İndi yüngül ye: banan və ya yoqurt")
@@ -161,14 +182,13 @@ class NotificationManager {
             content.sound = .default
             content.threadIdentifier = "training"
             content.userInfo = ["destination": NotificationDestination.nutrition.rawValue]
-            var trigger = DateComponents()
-            trigger.weekday = day.weekday
-            trigger.hour = at / 60
-            trigger.minute = at % 60
-            try? await UNUserNotificationCenter.current().add(UNNotificationRequest(
-                identifier: "\(Self.trainingReminderPrefix)fuel_\(day.code)",
+            let fuelId = "\(Self.trainingReminderPrefix)fuel_\(day.code)_\(NotifyGate.stamp(date))"
+            if keep.contains(fuelId) { continue }
+            await NotifyGate.schedule(UNNotificationRequest(
+                identifier: fuelId,
                 content: content,
-                trigger: UNCalendarNotificationTrigger(dateMatching: trigger, repeats: true)))
+                trigger: UNCalendarNotificationTrigger(dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire), repeats: false)),
+                kind: .fuel)
         }
     }
 
@@ -238,34 +258,26 @@ class NotificationManager {
 
         guard isCategoryEnabled(.flareRisk, profile: profile) else { return }
 
+        // Backlog NC 10 A (Emin, Dec 26): only on a training day, 1 hour before the workout.
+        // Rest days and days you already trained: it stays on the Health tab, no notification.
+        guard TrainingDayStore.today(context: context) != nil, !Self.skipTrainingToday(context: context) else { return }
         let calendar = Calendar.current
-        var target = calendar.dateComponents([.year, .month, .day], from: Date())
-        target.hour = hour
-        target.minute = 0
+        let start = usualWorkoutStart(context: context, fallbackHour: max(hour, calendar.component(.hour, from: profile.reminderTime)),
+                                      fallbackMinute: calendar.component(.minute, from: profile.reminderTime))
+        let at = max(6 * 60, start - 60)
+        guard let targetDate = calendar.date(bySettingHour: at / 60, minute: at % 60, second: 0, of: .now) else { return }
 
-        if let targetDate = calendar.date(from: target), targetDate > Date() {
-            guard !isQuietHours(hour: hour, minute: 0, profile: profile) else { return }
+        if targetDate > Date() {
+            guard !isQuietHours(hour: at / 60, minute: at % 60, profile: profile) else { return }
             let trigger = UNCalendarNotificationTrigger(
-                dateMatching: calendar.dateComponents(
-                    [.year, .month, .day, .hour, .minute],
-                    from: targetDate
-                ),
+                dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: targetDate),
                 repeats: false
             )
-            let request = UNNotificationRequest(
-                identifier: id, content: content, trigger: trigger
-            )
-            try? await UNUserNotificationCenter.current().add(request)
-        } else {
+            await NotifyGate.schedule(UNNotificationRequest(identifier: id, content: content, trigger: trigger), kind: .preFlare)
+        } else if Date().timeIntervalSince(targetDate) < 3 * 3600 {
+            // Past that time but the workout hasn't happened yet: tell now.
             guard !isQuietHoursNow(profile: profile) else { return }
-            // Past 9 AM — deliver in 60 seconds
-            let trigger = UNTimeIntervalNotificationTrigger(
-                timeInterval: 60, repeats: false
-            )
-            let request = UNNotificationRequest(
-                identifier: id, content: content, trigger: trigger
-            )
-            try? await UNUserNotificationCenter.current().add(request)
+            await NotifyGate.deliver(content, id: id, kind: .preFlare, after: 60)
         }
     }
 
@@ -286,20 +298,29 @@ class NotificationManager {
     /// Sunday 6:30 pm, repeating: "your week in review is ready".
     func scheduleWeeklyReview(profile: UserProfile) async {
         let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: ["weekly_review"])
-        guard isCategoryEnabled(.weeklyDigest, profile: profile) else { return }
+        guard isCategoryEnabled(.weeklyDigest, profile: profile) else {
+            center.removePendingNotificationRequests(withIdentifiers: ["weekly_review"])
+            return
+        }
+        // Already planned (one-shot, possibly moved by the shared check): keep it.
+        if let p = await center.pendingNotificationRequests().first(where: { $0.identifier == "weekly_review" }),
+           !(p.trigger?.repeats ?? true) { return }
+        center.removePendingNotificationRequests(withIdentifiers: ["weekly_review"])   // the old repeating one
         let content = UNMutableNotificationContent()
         content.title = NCopy.t("Your week is ready", "Həftən hazırdır")
         content.body = NCopy.t("Training, food and sleep vs last week", "Məşq, qida və yuxu: keçən həftə ilə")
         content.categoryIdentifier = NCopy.viewCategory
         content.sound = .default
         content.userInfo = ["destination": NotificationDestination.home.rawValue]
-        var when = DateComponents()
-        when.weekday = 1   // Sunday
-        when.hour = 18
-        when.minute = 30
-        let trigger = UNCalendarNotificationTrigger(dateMatching: when, repeats: true)
-        try? await center.add(UNNotificationRequest(identifier: "weekly_review", content: content, trigger: trigger))
+        // Backlog NC 13 A (Emin, Dec 26): the ONE week notification. The weekly digest and the consultant's
+        // week summary no longer send their own; both stay inside the app. Planned one Sunday at a time
+        // (not repeating) so it can wait while you train or sleep, like the others.
+        let calendar = Calendar.current
+        guard let next = calendar.nextDate(after: Date(), matching: DateComponents(hour: 18, minute: 30, weekday: 1),
+                                           matchingPolicy: .nextTime) else { return }
+        let trigger = UNCalendarNotificationTrigger(dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: next),
+                                                    repeats: false)
+        await NotifyGate.schedule(UNNotificationRequest(identifier: "weekly_review", content: content, trigger: trigger), kind: .weekly)
     }
 
     /// 1st of the month, ~9:00: "Your <month> recap is ready". A repeating
@@ -310,17 +331,42 @@ class NotificationManager {
     func scheduleMonthlyRecap(profile: UserProfile, context: ModelContext) async {
         let id = "monthly_recap"
         let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [id])
-        guard isCategoryEnabled(.milestone, profile: profile) else { return }
-        guard !isQuietHours(hour: 9, minute: 0, profile: profile) else { return }
-
+        guard isCategoryEnabled(.milestone, profile: profile) else {
+            center.removePendingNotificationRequests(withIdentifiers: [id])
+            return
+        }
         let calendar = Calendar.current
-        // Next "day 1, 09:00" strictly in the future.
-        guard let fireDate = calendar.nextDate(
-            after: Date(),
-            matching: DateComponents(day: 1, hour: 9, minute: 0),
-            matchingPolicy: .nextTime
-        ) else { return }
+        // Backlog NC 14 A (Emin, Dec 26): the 1st of the month, after you wake. On the 1st: today's wake
+        // + 20 min once Health has it; until then your usual wake + 60 min (09:00 without sleep data).
+        let wakeMin = DoseAnchors.usualSleepWindow.map { ($0.wake % 1440) + 60 } ?? 9 * 60
+        let atKey = "nc_monthly_at"   // "yyyyMMdd|time" of the plan for a 1st
+        let todayStamp = NotifyGate.stamp(.now)
+        let stored = UserDefaults.standard.string(forKey: atKey)?.split(separator: "|")
+        let plannedToday: Date? = (stored?.count == 2 && String(stored?[0] ?? "") == todayStamp)
+            ? Double(String(stored?[1] ?? "")).map { Date(timeIntervalSince1970: $0) } : nil
+        let pendingToday = await center.pendingNotificationRequests().first(where: { $0.identifier == id })
+            .flatMap { ($0.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() }
+            .flatMap { calendar.isDateInToday($0) ? $0 : nil }
+        var fireDate: Date
+        if calendar.component(.day, from: .now) == 1, !(plannedToday.map { $0 <= Date() } ?? false) || pendingToday != nil {
+            // The 1st, not shown yet.
+            if let woke = DoseAnchors.wokeToday {
+                fireDate = max(woke.addingTimeInterval(20 * 60), Date().addingTimeInterval(60))
+                if let p = pendingToday, p < fireDate { fireDate = p }   // an earlier (moved) plan stays
+            } else if let p = pendingToday {
+                fireDate = p
+            } else {
+                guard let d = calendar.date(bySettingHour: wakeMin / 60, minute: wakeMin % 60, second: 0, of: .now) else { return }
+                fireDate = d > Date() ? d : Date().addingTimeInterval(60)
+            }
+            UserDefaults.standard.set("\(todayStamp)|\(fireDate.timeIntervalSince1970)", forKey: atKey)
+        } else {
+            guard let first = calendar.nextDate(after: Date(), matching: DateComponents(day: 1, hour: 0, minute: 0), matchingPolicy: .nextTime),
+                  let d = calendar.date(bySettingHour: wakeMin / 60, minute: wakeMin % 60, second: 0, of: first) else { return }
+            fireDate = d
+        }
+        center.removePendingNotificationRequests(withIdentifiers: [id])
+        guard !isQuietHours(hour: calendar.component(.hour, from: fireDate), minute: calendar.component(.minute, from: fireDate), profile: profile) else { return }
         // The month being recapped is the one just before the fire date.
         guard let monthStart = calendar.date(byAdding: .month, value: -1, to: fireDate),
               let recapStart = calendar.dateInterval(of: .month, for: monthStart)?.start,
@@ -356,7 +402,7 @@ class NotificationManager {
             dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate),
             repeats: false
         )
-        try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+        await NotifyGate.schedule(UNNotificationRequest(identifier: id, content: content, trigger: trigger), kind: .monthly)
     }
 
     func scheduleDailyBriefing(
@@ -386,19 +432,9 @@ class NotificationManager {
             context: context
         )
 
-        let calendar = Calendar.current
-        var target = calendar.dateComponents([.year, .month, .day], from: Date())
-        target.hour = hour
-        target.minute = 0
-
-        if let targetDate = calendar.date(from: target), targetDate > Date() {
-            guard !isQuietHours(hour: hour, minute: 0, profile: profile) else { return }
-            let trigger = UNCalendarNotificationTrigger(
-                dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: targetDate),
-                repeats: false
-            )
-            try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
-        }
+        // Backlog NC 12 A (Emin, Dec 26): no separate "Bu gün" notification. The headline goes inside the
+        // one morning notification ("Sabahın xeyir"), which comes after you wake.
+        MorningBundle.setBriefing(headline)
         // Past the target hour: the in-inbox record above still lands (via
         // recordInInbox) so it's visible in the notification center even
         // without a push — unlike pre-flare, this one isn't urgent enough
@@ -497,8 +533,8 @@ class NotificationManager {
         content.threadIdentifier = "postworkout"
         content.userInfo = ["destination": NotificationDestination.nutrition.rawValue]
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 90 * 60, repeats: false)
-        let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
-        UNUserNotificationCenter.current().add(request)
+        // Backlog NC 9 A: taken back once protein is logged after the workout (NotificationEvents.foodChecks).
+        NotifyGate.scheduleSoon(UNNotificationRequest(identifier: id, content: content, trigger: trigger), kind: .refuel)
     }
 }//
 //  NotificationManager.swift

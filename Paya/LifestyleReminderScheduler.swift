@@ -27,6 +27,29 @@ enum LifestyleReminderScheduler {
         let title: String
         let body: String
         let destination: NotificationDestination
+        /// Backlog NC: an exact time for today instead of hour:minute (after a workout, after you wake…).
+        var fireAt: Date? = nil
+        var extraInfo: [String: String] = [:]
+    }
+
+    /// "HH:mm" → today's (or `day`'s) date at that time.
+    private static func at(_ hm: String, on day: Date = .now) -> Date? {
+        let p = hm.split(separator: ":").compactMap { Int($0) }
+        guard p.count == 2 else { return nil }
+        return Calendar.current.date(bySettingHour: p[0], minute: p[1], second: 0, of: day)
+    }
+
+    private static func kind(_ c: NotificationCategory) -> NotifyKind {
+        switch c {
+        case .supplement: return .supplement
+        case .hydration: return .water
+        case .meal: return .protein
+        case .weighIn: return .weighIn
+        case .eyeCare: return .eyes
+        case .circadian: return .light
+        case .medication: return .medicine
+        default: return NotifyKind(name: "other", priority: 30)
+        }
     }
 
     static func evaluate(profile: UserProfile, context: ModelContext) {
@@ -34,22 +57,35 @@ enum LifestyleReminderScheduler {
         let today = calendar.startOfDay(for: Date())
 
         // Supplement — outstanding items in today's stack
-        let supplements = UserSupplementStore.active(context: context)
+        // Backlog NC 15 A (Emin, Dec 26): training day → 30 min after the workout (20:00 until it happens);
+        // rest day → after-workout supplements don't count (unless set to "rest days too").
+        let trained = NotifyFacts.trainedToday(context: context)
+        let trainingDay = trained || TrainingDayStore.today(context: context) != nil
+        let supplements = UserSupplementStore.active(context: context).filter { s in
+            guard !trainingDay, let m = DoseStore.savedMeta(DoseStore.key(s), profileId: ActiveProfile.id) else { return true }
+            return !(m.when.isWorkout && !m.onRestDays)
+        }
         let taken = Set(todaysHealthLog(context: context)?.supplementsTaken ?? [])
         let supplementsOutstanding = !supplements.isEmpty && supplements.contains { !taken.contains($0.name) }
+        var suppAt: Date? = nil
+        if trained, let end = NotifyFacts.lastWorkoutEnd(context: context), end.addingTimeInterval(30 * 60) > Date() {
+            suppAt = end.addingTimeInterval(30 * 60)
+        }
         apply(
             Reminder(
                 category: .supplement, idPrefix: "lifestyle_supp", hour: 20, minute: 0,
                 title: NCopy.t("Supplements 💊", "Qida əlavələri 💊"),
                 body: NCopy.t("Some are still not taken today", "Bu gün bəziləri hələ qəbul olunmayıb"),
-                destination: .nutrition
+                destination: .nutrition, fireAt: suppAt
             ),
             condition: supplementsOutstanding, profile: profile, context: context
         )
 
         // Hydration — behind pace by mid-afternoon
         let waterMl = todaysHealthLog(context: context)?.waterMl ?? 0
-        let waterBehind = Double(waterMl) < Double(WaterStore.dailyTargetMl) * 0.4
+        // Backlog NC 16 A: the main water check comes after a workout or walk (NotificationEvents);
+        // this fixed-time one stays only for days with neither.
+        let waterBehind = Double(waterMl) < Double(WaterStore.dailyTargetMl) * 0.4 && !NotificationEvents.waterSentToday
         apply(
             Reminder(
                 category: .hydration, idPrefix: "lifestyle_water",
@@ -75,9 +111,11 @@ enum LifestyleReminderScheduler {
         } else {
             proteinBehind = true   // nothing logged at all counts as behind
         }
+        // Backlog NC 17 A: 30 min before your usual dinner (from your food log), 18:30 until it is known.
+        let dinner = NotifyFacts.usualDinnerMinutes(context: context).map { $0 - 30 } ?? (18 * 60 + 30)
         apply(
             Reminder(
-                category: .meal, idPrefix: "lifestyle_meal", hour: 18, minute: 30,
+                category: .meal, idPrefix: "lifestyle_meal", hour: dinner / 60, minute: dinner % 60,
                 title: NCopy.t("Protein 🍽️", "Zülal 🍽️"),
                 body: NCopy.t("Under 60% of your target. Add it at dinner", "Hədəfin 60%-dən azdır. Axşam yeməyində tamamla"),
                 destination: .nutrition
@@ -93,13 +131,18 @@ enum LifestyleReminderScheduler {
             sortBy: [SortDescriptor(\.date, order: .reverse)]
         )
         let lastWeighIn = ((try? context.fetch(weightDescriptor)) ?? []).first?.date
-        let weighInDue = (lastWeighIn ?? .distantPast) < weekAgo
+        // Backlog NC 18 A: a weight from another app or scale in Apple Health counts too; comes 15 min after
+        // you wake (your usual wake + 45 min until today's wake is known; 09:00 without sleep data).
+        let weighInDue = (lastWeighIn ?? .distantPast) < weekAgo && (NotifyFacts.lastHealthWeight ?? .distantPast) < weekAgo
+        let usualWake = DoseAnchors.usualSleepWindow.map { $0.wake % 1440 }
+        let weighAt = DoseAnchors.wokeToday?.addingTimeInterval(15 * 60)
+            ?? usualWake.map { Calendar.current.startOfDay(for: .now).addingTimeInterval(Double($0 + 45) * 60) }
         apply(
             Reminder(
                 category: .weighIn, idPrefix: "lifestyle_weigh", hour: 9, minute: 0,
                 title: NCopy.t("Weigh-in ⚖️", "Çəki ⚖️"),
                 body: NCopy.t("A week since the last one. Morning is best", "Sonuncudan bir həftə keçib. Səhər ən yaxşısıdır"),
-                destination: .home
+                destination: .home, fireAt: weighAt
             ),
             condition: weighInDue, profile: profile, context: context
         )
@@ -132,7 +175,9 @@ enum LifestyleReminderScheduler {
             apply(
                 Reminder(
                     category: .eyeCare, idPrefix: "lifestyle_eyecare_\(index)", hour: slot.hour, minute: slot.minute,
-                    title: title, body: body, destination: .health
+                    title: title, body: body, destination: .health,
+                    // Backlog NC 19 A: eye breaks are taken back while you walk, train or drive; drop times stay.
+                    extraInfo: slot.isDropReminder ? ["nc_drops": "1"] : [:]
                 ),
                 condition: true, profile: profile, context: context
             )
@@ -148,6 +193,7 @@ enum LifestyleReminderScheduler {
         // bright light exposure soon after waking is the strongest daily
         // anchor for the sleep/wake rhythm, which is also why Personal
         // Health's retrospective insights flag sunny hours spent indoors.
+        // Backlog NC 20 A: 30 min after you wake; not if your Watch already counted 5+ minutes of daylight.
         apply(
             Reminder(
                 category: .circadian, idPrefix: "lifestyle_circadian",
@@ -155,9 +201,9 @@ enum LifestyleReminderScheduler {
                 minute: LifestyleReminderSettings.morningLightMinute,
                 title: NCopy.t("Morning light ☀️", "Səhər işığı ☀️"),
                 body: NCopy.t("5 minutes outside, better sleep tonight", "5 dəqiqə çölə çıx, gecə yaxşı yatarsan"),
-                destination: .health
+                destination: .health, fireAt: DoseAnchors.wokeToday?.addingTimeInterval(30 * 60)
             ),
-            condition: true, profile: profile, context: context
+            condition: (NotifyFacts.daylightMinutesToday ?? 0) < 5, profile: profile, context: context
         )
 
         // Calorie deficit end-of-day summary
@@ -166,6 +212,10 @@ enum LifestyleReminderScheduler {
         // Medication — one reminder per due-and-not-yet-taken medication,
         // since each can be on its own schedule (unlike the fixed-condition
         // reminders above).
+        // Backlog NC 22 A (Emin, Dec 26): the same morning time as the dose reminders (15 min after you
+        // wake, usual wake otherwise, 09:30 without sleep data); the follow-up 30 min later. Every medicine stays.
+        let medAt = at(DoseAnchors.effective(.morning, "09:30"))
+        let medFollowAt = medAt?.addingTimeInterval(30 * 60)
         for medication in MedicationStore.active(context: context) {
             guard medication.frequency != .asNeeded else { continue }
             let due = MedicationStore.isDueToday(medication, context: context)
@@ -175,7 +225,7 @@ enum LifestyleReminderScheduler {
                     category: .medication, idPrefix: "lifestyle_med_\(medication.id.uuidString)", hour: 9, minute: 30,
                     title: NCopy.f("%@ 💊", "%@ 💊", medication.name),
                     body: NCopy.f("%@ · now", "%@ · indi", medication.dose),
-                    destination: .health
+                    destination: .health, fireAt: medAt
                 ),
                 condition: due, profile: profile, context: context
             )
@@ -186,7 +236,7 @@ enum LifestyleReminderScheduler {
                     category: .medication, idPrefix: "lifestyle_medfollow_\(medication.id.uuidString)", hour: 10, minute: 0,
                     title: NCopy.f("Did you take %@?", "%@ qəbul etdin?", medication.name),
                     body: NCopy.t("Not marked yet", "Hələ qeyd olunmayıb"),
-                    destination: .health
+                    destination: .health, fireAt: medFollowAt
                 ),
                 condition: due, profile: profile, context: context, quietInbox: true
             )
@@ -195,9 +245,11 @@ enum LifestyleReminderScheduler {
             // ran when Home appeared, so a late or skipped open meant no reminder.)
             if medication.frequency == .daily {
                 for offset in 1...2 {
+                    let usual = at(DoseAnchors.effective(.morning, "09:30", on: Calendar.current.date(byAdding: .day, value: offset, to: .now) ?? .now)) ?? .now
+                    let mins = Calendar.current.component(.hour, from: usual) * 60 + Calendar.current.component(.minute, from: usual)
                     apply(
                         Reminder(
-                            category: .medication, idPrefix: "lifestyle_med_\(medication.id.uuidString)", hour: 9, minute: 30,
+                            category: .medication, idPrefix: "lifestyle_med_\(medication.id.uuidString)", hour: mins / 60, minute: mins % 60,
                             title: NCopy.f("%@ 💊", "%@ 💊", medication.name),
                             body: NCopy.f("%@ · now", "%@ · indi", medication.dose),
                             destination: .health
@@ -237,8 +289,11 @@ enum LifestyleReminderScheduler {
         var comps = calendar.dateComponents([.year, .month, .day], from: targetDay)
         comps.hour = reminder.hour
         comps.minute = reminder.minute
-        guard let fireDate = calendar.date(from: comps), fireDate > Date() else { return }
-        guard !NotificationManager.shared.isQuietHours(hour: reminder.hour, minute: reminder.minute, profile: profile) else { return }
+        guard var fireDate = calendar.date(from: comps) else { return }
+        if dayOffset == 0, let exact = reminder.fireAt { fireDate = exact }
+        guard fireDate > Date() else { return }
+        let fireComps = calendar.dateComponents([.hour, .minute], from: fireDate)
+        guard !NotificationManager.shared.isQuietHours(hour: fireComps.hour ?? 0, minute: fireComps.minute ?? 0, profile: profile) else { return }
 
         if !quietInbox {
             NotificationManager.shared.recordInInbox(
@@ -257,7 +312,9 @@ enum LifestyleReminderScheduler {
         content.sound = .default
         content.threadIdentifier = "lifestyle"
         if reminder.category == .medication { content.interruptionLevel = .timeSensitive }
-        content.userInfo = ["destination": reminder.destination.rawValue]
+        var info: [String: String] = ["destination": reminder.destination.rawValue]
+        for (k, v) in reminder.extraInfo { info[k] = v }
+        content.userInfo = info
         if reminder.category == .hydration {
             content.categoryIdentifier = PayaNotificationDelegate.hydrationCategoryId
         } else {
@@ -271,7 +328,14 @@ enum LifestyleReminderScheduler {
             repeats: false
         )
         let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
-        UNUserNotificationCenter.current().add(request)
+        // Backlog NC: through the shared check (daily limit of 6; medicine always comes).
+        let k = kind(reminder.category)
+        Task {
+            // A reminder the shared check moved later stays as it is.
+            if let p = await UNUserNotificationCenter.current().pendingNotificationRequests().first(where: { $0.identifier == id }),
+               NotifyGate.isDeferred(p) { return }
+            await NotifyGate.schedule(request, kind: k)
+        }
     }
 
     // MARK: - Helpers

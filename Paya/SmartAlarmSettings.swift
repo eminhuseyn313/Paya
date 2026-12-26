@@ -95,43 +95,76 @@ enum SmartAlarmScheduler {
     @MainActor
     @discardableResult
     static func apply(_ s: SmartAlarmSettings) async -> Bool {
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [latestId, startId])
         syncToWatch(s)
-        guard s.isOn else { return true }
+        guard s.isOn else { await removeAll(); return true }
 
-        var status = await center.notificationSettings().authorizationStatus
+        var status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
         if status == .notDetermined {
-            _ = try? await center.requestAuthorization(options: [.alert, .sound])
-            status = await center.notificationSettings().authorizationStatus
+            _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
+            status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
         }
         guard status == .authorized || status == .provisional || status == .ephemeral else { return false }
-
-        // Latest time: always.
-        schedule(id: latestId, minutes: s.wakeMinutes,
-                 title: Tr.t("Time to wake up"),
-                 body: Tr.t("Good morning. This is your latest wake-up time."))
-        // Window start: only when the watch is not looking for a light moment.
-        if !s.watchAssist {
-            schedule(id: startId, minutes: s.windowStartMinutes,
-                     title: Tr.t("Your wake-up window is open"),
-                     body: Tr.t("Time to start easing into the day."))
-        }
+        await replan(s)
         return true
     }
 
-    private static func schedule(id: String, minutes: Int, title: String, body: String) {
+    // Backlog NC 27 A (Emin, Dec 26): the last ring is dropped on a morning you are already up.
+    // A repeating alarm can't skip one day, so each morning is planned on its own, 3 days ahead,
+    // and planned again every time Paya wakes.
+    private static let skipKey = "paya.smartalarm.skipDay"
+
+    @MainActor
+    static func replan(_ s: SmartAlarmSettings = .shared) async {
+        await removeAll()
+        guard s.isOn else { return }
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: .now)
+        let skipped = UserDefaults.standard.string(forKey: skipKey)
+        for offset in 0...2 {
+            guard let day = cal.date(byAdding: .day, value: offset, to: today) else { continue }
+            let stamp = NotifyGate.stamp(day)
+            if stamp == skipped { continue }
+            // Latest time: always.
+            schedule(id: latestId + "_" + stamp, at: day.addingTimeInterval(Double(s.wakeMinutes) * 60),
+                     title: Tr.t("Time to wake up"),
+                     body: Tr.t("Good morning. This is your latest wake-up time."))
+            // Window start: only when the watch is not looking for a light moment.
+            if !s.watchAssist {
+                var start = day.addingTimeInterval(Double(s.windowStartMinutes) * 60)
+                if s.windowStartMinutes > s.wakeMinutes { start = start.addingTimeInterval(-24 * 3600) }
+                schedule(id: startId + "_" + stamp, at: start,
+                         title: Tr.t("Your wake-up window is open"),
+                         body: Tr.t("Time to start easing into the day."))
+            }
+        }
+    }
+
+    /// You are already up this morning: today's rings are taken back.
+    @MainActor
+    static func skipToday() {
+        let stamp = NotifyGate.stamp(.now)
+        guard UserDefaults.standard.string(forKey: skipKey) != stamp else { return }
+        UserDefaults.standard.set(stamp, forKey: skipKey)
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [latestId + "_" + stamp, startId + "_" + stamp])
+    }
+
+    @MainActor
+    private static func removeAll() async {
+        let center = UNUserNotificationCenter.current()
+        let ids = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix("paya.smartalarm.") }
+        center.removePendingNotificationRequests(withIdentifiers: ids + [latestId, startId])
+    }
+
+    private static func schedule(id: String, at date: Date, title: String, body: String) {
+        guard date > Date() else { return }
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
         content.sound = .default
         content.interruptionLevel = .timeSensitive
         content.threadIdentifier = "smartalarm"
-        var comps = DateComponents()
-        comps.hour = minutes / 60
-        comps.minute = minutes % 60
-        // Repeats every day at this time until the alarm is switched off.
-        let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: true)
+        let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
     }
 

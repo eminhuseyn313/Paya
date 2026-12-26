@@ -158,6 +158,7 @@ enum ReadinessPrecompute {
     static func backgroundRefresh() async {
         scheduleNext()
         await run()
+        await NotificationEvents.refresh(.background)   // Backlog NC: hourly re-check of planned notifications
     }
 
     /// New HRV, resting heart rate or sleep in Apple Health wakes Paya and refreshes today's Hazırlıq.

@@ -81,7 +81,18 @@ enum InactivityNudge {
         guard !samples.isEmpty else { await cancelAll(); return }
 
         // A "movement" is a step burst of at least 20 steps.
-        let lastMovement = samples.first(where: { $0.steps >= 20 })?.end ?? now.addingTimeInterval(-24 * 3600)
+        var lastMovement = samples.first(where: { $0.steps >= 20 })?.end ?? now.addingTimeInterval(-24 * 3600)
+
+        // Backlog NC 1 A (Emin, Dec 26): "Qalx və gəz" came while he was walking. Watch and Fitbit steps
+        // reach the phone late, so the phone's own motion chip (live) and the Watch's stand hour count too.
+        let s = await NotifyFacts.refresh(force: true)
+        if s.walking || s.running || s.inWorkout || s.driving || s.asleep {
+            await cancelAll()
+            return
+        }
+        if let active = s.lastActiveEnd, active > lastMovement { lastMovement = active }
+        if s.stoodThisHour == true, let hourStart = Calendar.current.dateInterval(of: .hour, for: now)?.start,
+           hourStart > lastMovement { lastMovement = hourStart }
 
         // Moved in the last 10 minutes: clear any nudge still sitting on the lock screen.
         if now.timeIntervalSince(lastMovement) < 10 * 60 {
@@ -108,11 +119,16 @@ enum InactivityNudge {
                 guard let p = resolvedProfile else { return false }
                 let c = Calendar.current.dateComponents([.hour, .minute], from: date)
                 return NotificationManager.shared.isQuietHours(hour: c.hour ?? 0, minute: c.minute ?? 0, profile: p)
-            }
+            },
+            // 1 A: only 15 minutes ahead, one nudge. Planning hours ahead is what made it fire on old data;
+            // if Paya doesn't wake again in time to check, it stays quiet.
+            horizonMinutes: 15,
+            maxCount: 1
         )
 
         await removePending()
         for (index, fire) in fireDates.enumerated() {
+            guard await NotifyFacts.refresh().blocks(.move) == false else { break }
             let content = UNMutableNotificationContent()
             content.title = NCopy.t("Move for 2 minutes", "2 dəqiqə hərəkət")
             content.body = NCopy.t("Stand up and walk a little", "Qalx və bir az gəz")
@@ -122,8 +138,7 @@ enum InactivityNudge {
             content.userInfo = ["destination": NotificationDestination.home.rawValue]
             let seconds = max(60, fire.timeIntervalSinceNow)
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
-            let request = UNNotificationRequest(identifier: "\(idPrefix)\(index)", content: content, trigger: trigger)
-            try? await center.add(request)
+            await NotifyGate.schedule(UNNotificationRequest(identifier: "\(idPrefix)\(index)", content: content, trigger: trigger), kind: .move)
         }
         defaults.set(fireDates.map { $0.timeIntervalSince1970 }, forKey: plannedKey)
     }
@@ -150,6 +165,7 @@ enum InactivityNudge {
         let observer = HKObserverQuery(sampleType: stepsType, predicate: nil) { _, completionHandler, _ in
             Task { @MainActor in
                 if isEnabled { await refresh() }
+                await NotificationEvents.refresh(.background)   // Backlog NC: new steps = a chance to re-check
                 completionHandler()
             }
         }

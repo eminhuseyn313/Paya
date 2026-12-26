@@ -97,6 +97,9 @@ enum WeeklyDigestEngine {
             context: context
         )
 
+        // Backlog NC 13 A (Emin, Dec 26): no separate push. The review is in the app; the one Sunday
+        // "Həftən hazırdır" notification (NotificationManager.scheduleWeeklyReview) points to it.
+        if NotificationManager.shared.isCategoryEnabled(.weeklyDigest, profile: userProfile) { return }
         guard !NotificationManager.shared.isQuietHoursNow(profile: userProfile) else { return }
         let content = UNMutableNotificationContent()
         content.title = NCopy.t("Your week is ready", "Həftən hazırdır")

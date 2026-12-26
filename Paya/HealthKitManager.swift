@@ -111,6 +111,8 @@ class HealthKitManager {
         // app's blocked Family Controls entitlement. Blood pressure stays
         // manual-entry-only until this is safely root-caused.
         types.insert(HKObjectType.workoutType())
+        // Backlog NC 1 A (Dec 26): Apple Watch stand hours, so "Qalx və gəz" knows you already stood up.
+        if let stand = HKObjectType.categoryType(forIdentifier: .appleStandHour) { types.insert(stand) }
         types.formUnion(RunForm.readTypes)   // Z8: stride, ground contact, bounce, power
         types.formUnion(SensorTrends.readTypes)   // N9, N10, N22, N23
         if let effort = HKObjectType.quantityType(forIdentifier: .workoutEffortScore) { types.insert(effort) }   // N12

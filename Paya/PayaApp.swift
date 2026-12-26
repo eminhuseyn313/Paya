@@ -21,6 +21,8 @@ struct PayaApp: App {
         // Owner Dec 25: new HRV / resting HR / sleep in Apple Health refreshes today's Hazırlıq in the
         // background. Registered here (not in .task) so a background wake also has the observers.
         ReadinessPrecompute.startObserving()
+        // Backlog NC (Dec 26): new sleep and workouts in Apple Health wake Paya so notifications fit what you do.
+        NotificationEvents.startObserving()
         // Emin Dec 25: Turkish and Russian removed. Anyone who had picked them goes back to the phone's language
         // (Azerbaijani if the phone is Azerbaijani, otherwise English).
         let d = UserDefaults.standard

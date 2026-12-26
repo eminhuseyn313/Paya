@@ -278,21 +278,11 @@ final class MorningBrief {
         content.userInfo = ["destination": NotificationDestination.home.rawValue]
         // No sound and no badge on purpose.
 
-        let trigger: UNNotificationTrigger
-        if at.timeIntervalSinceNow <= 10 {
-            trigger = UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)
-        } else {
-            let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: at)
-            trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
-        }
-        // One identifier per wake: scheduling again replaces, never duplicates.
-        let id = Self.notificationPrefix + WakeDetector.dayStamp(w)
-        do {
-            try await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
-            return true
-        } catch {
-            return false
-        }
+        // Backlog NC 12 A (Emin, Dec 26): no separate notification. The brief is inside the one morning
+        // notification ("Sabahın xeyir"), planned for this moment.
+        _ = content
+        await MorningBundle.schedule(at: max(at, Date().addingTimeInterval(10)))
+        return true
     }
 
     func cancelPending() {

@@ -51,6 +51,23 @@ enum DoseAnchors {
         }
     }
 
+    // MARK: Backlog NC: the learned sleep window, shared with the notification check
+
+    /// Usual bedtime and wake time (minutes after midnight; bed may be past 24:00), nil until 3 nights are known.
+    static var usualSleepWindow: (bed: Int, wake: Int)? {
+        let d = UserDefaults.standard
+        guard let b = d.string(forKey: bedUsualKey).flatMap({ minutes($0) }), let w = d.string(forKey: wakeUsualKey).flatMap({ minutes($0) }) else { return nil }
+        return (b, w)
+    }
+
+    /// Today's wake time from Apple Health, nil until today's sleep has arrived.
+    static var wokeToday: Date? {
+        guard let s = UserDefaults.standard.string(forKey: wakeTodayKey) else { return nil }
+        let parts = s.split(separator: "|")
+        guard parts.count == 2, parts[0] == Substring(DoseStore.dayKey), let m = minutes(String(parts[1])) else { return nil }
+        return Calendar.current.startOfDay(for: .now).addingTimeInterval(Double(m) * 60)
+    }
+
     /// Learns today's wake time and the usual wake and bed times from the last 14 nights.
     /// Returns true when a learned time changed, so reminders can be rebuilt.
     @discardableResult

@@ -1,5 +1,6 @@
 import SwiftUI
 import HealthKit
+import CoreMotion
 import UserNotifications
 import WatchKit
 
@@ -178,6 +179,10 @@ final class StressBreathNudge {
         if let hr = await latestSample(.heartRate, unit: bpm), let rest = await latestSample(.restingHeartRate, unit: bpm),
            hr.value > rest.value + 15 { return }
 
+        // Backlog NC 26 A (Emin, Dec 26): a drop right after moving is not stress. Not sent if you walked
+        // (300+ steps), trained or were driving in the last 30 minutes.
+        if await movedRecently() { return }
+
         UserDefaults.standard.set(UserDefaults.standard.integer(forKey: countKey) + 1, forKey: countKey)
         let c = UNMutableNotificationContent()
         c.title = NW.t("1 min breathing?")
@@ -205,6 +210,37 @@ final class StressBreathNudge {
                 cont.resume(returning: (x.quantity.doubleValue(for: unit), x.endDate))
             }
             store.execute(q)
+        }
+    }
+
+    private func movedRecently() async -> Bool {
+        let since = Date().addingTimeInterval(-30 * 60)
+        let steps: Double = await withCheckedContinuation { cont in
+            let q = HKStatisticsQuery(quantityType: HKQuantityType(.stepCount),
+                                      quantitySamplePredicate: HKQuery.predicateForSamples(withStart: since, end: Date()),
+                                      options: .cumulativeSum) { _, st, _ in
+                cont.resume(returning: st?.sumQuantity()?.doubleValue(for: .count()) ?? 0)
+            }
+            store.execute(q)
+        }
+        if steps >= 300 { return true }
+        let workout: Bool = await withCheckedContinuation { cont in
+            let q = HKSampleQuery(sampleType: HKObjectType.workoutType(),
+                                  predicate: HKQuery.predicateForSamples(withStart: since, end: nil, options: []),
+                                  limit: 1, sortDescriptors: nil) { _, s, _ in
+                cont.resume(returning: !(s ?? []).isEmpty)
+            }
+            store.execute(q)
+        }
+        if workout { return true }
+        guard CMMotionActivityManager.isActivityAvailable(),
+              CMMotionActivityManager.authorizationStatus() == .authorized else { return false }
+        let manager = CMMotionActivityManager()
+        return await withCheckedContinuation { cont in
+            manager.queryActivityStarting(from: since, to: Date(), to: OperationQueue()) { acts, _ in
+                _ = manager
+                cont.resume(returning: (acts ?? []).contains { $0.automotive && $0.confidence != .low })
+            }
         }
     }
 

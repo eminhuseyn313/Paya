@@ -93,6 +93,14 @@ final class SmartRestCoach {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.overdueNotificationId])
     }
 
+    /// Backlog NC 8 A (Emin, Dec 26): the Watch felt the next set start (reps moving), so "Still resting?"
+    /// and "Ready when you are" are not needed for this rest. The rest timer itself is left alone.
+    func watchSawSetStart() {
+        guard isTracking else { return }
+        nudgeSent = true
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.overdueNotificationId])
+    }
+
     /// "Start next set" tapped: end the rest (if still counting) and stop tracking.
     func userStartedNextSet() {
         if RestTimerManager.shared.isActive {

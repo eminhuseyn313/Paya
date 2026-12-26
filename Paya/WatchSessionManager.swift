@@ -613,6 +613,9 @@ extension WatchSessionManager {
     fileprivate func handleIncomingMessage(_ message: [String: Any]) {
         guard let action = message["action"] as? String else { return }
         switch action {
+        case "setStarted":
+            // Backlog NC 8 A: the Watch felt reps start during the rest.
+            SmartRestCoach.shared.watchSawSetStart()
         case "logSet":
             // Sets can arrive twice (live message + guaranteed-delivery retry);
             // the watch tags each with a unique id so only one is applied.

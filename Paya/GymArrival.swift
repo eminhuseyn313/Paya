@@ -104,18 +104,22 @@ final class GymArrival: NSObject {
         guard isEnabled, d.string(forKey: Self.firedKey) != today else { return }
         let context = SharedModelContainer.shared.mainContext
         let weekday = Calendar.current.component(.weekday, from: .now)
+        // Backlog NC 3 A (Emin, Dec 26): not sent once a workout started — in Paya, on the Watch,
+        // or a run/ride the phone can feel — or one is done today in any app.
+        _ = await NotifyFacts.refresh(force: true)
         guard let day = TrainingDayStore.allSnapshots(context: context).first(where: { $0.weekday == weekday }),
-              !DoseStore.workoutDoneToday(context: context),
+              !NotifyFacts.trainedToday(context: context),
+              !NotifyFacts.now.inWorkout,
               ActiveSessionStore.load() == nil else { return }
         d.set(today, forKey: Self.firedKey)
+        NotificationEvents.cancelTodaysTrainingReminder()   // 5 A: you are at the gym, no reminder needed
         let content = UNMutableNotificationContent()
         content.title = NCopy.t("You're at the gym", "Zaldasan")
         content.body = NCopy.f("Today: %@", "Bu gün: %@", day.focus)
         content.categoryIdentifier = NCopy.startCategory
         content.sound = .default
         content.userInfo = ["destination": NotificationDestination.train.rawValue]
-        try? await UNUserNotificationCenter.current().add(
-            UNNotificationRequest(identifier: "gym_arrival_\(today)", content: content, trigger: nil))
+        await NotifyGate.deliver(content, id: "gym_arrival_\(today)", kind: .gym)
     }
 }
 

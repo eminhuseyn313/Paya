@@ -131,6 +131,12 @@ final class MotionSetDetector {
         let settled = live.repTimes.filter { live.windowSeconds - $0 >= LiveSetCoach.peakSettleSeconds }.count
         if live.confidence >= 0.45 {
             if settled > lastTickedReps, tempoSeconds == 0 { WKInterfaceDevice.current().play(.click) }
+            // Backlog NC 8 A (Emin, Dec 26): 2 reps moving while the rest still counts = the next set started.
+            // The phone then drops "Still resting?" for this rest.
+            if settled >= 2, lastTickedReps < 2, WatchConnectivityManager.shared.restEndDate != nil,
+               WCSession.default.activationState == .activated, WCSession.default.isReachable {
+                WCSession.default.sendMessage(["action": "setStarted"], replyHandler: nil, errorHandler: nil)
+            }
             lastTickedReps = max(lastTickedReps, settled)
             liveRepCount = settled
         }

@@ -2275,6 +2275,8 @@ class TrainViewModel {
         DoseAnchors.workoutStarted(context: SharedModelContainer.shared.mainContext)
         // Backlog U6 A: learn where the gym is from where workouts start (only when turned on).
         GymArrival.shared.workoutStarted()
+        // Backlog NC: no training reminder today, and what is due in the next 2 h waits until you finish.
+        NotificationEvents.workoutStarted()
 
         isSessionActive = true
         isSessionPaused = false
@@ -3015,6 +3017,8 @@ class TrainViewModel {
         FocusModeManager.shared.disableShield()
         // Backlog T5 A: after-workout supplements and medicines get a reminder 5 min from now.
         DoseAnchors.workoutFinished(context: context)
+        // Backlog NC: 1 held notification now, supplements 30 min after (15 A), water if low (16 A).
+        Task { await NotificationEvents.workoutEnded(context: SharedModelContainer.shared.mainContext) }
 
         // HealthKit can lag a few seconds behind the end of a watch workout: re-pull the
         // full window and upgrade the saved numbers if coverage improved.

@@ -75,7 +75,8 @@ final class AirQualityLocationMonitor: NSObject {
         ) else { return }
         guard aqi >= alertThreshold else { return }
         guard shouldAlert(for: location) else { return }
-
+        // Backlog NC 4 B (Emin, Dec 26): only while you are walking or running outside. Otherwise it waits
+        // (up to 6 h) and comes the next time Paya sees you moving; the shared check also holds it in sleep.
         recordAlert(location: location)
 
         let content = UNMutableNotificationContent()
@@ -85,12 +86,7 @@ final class AirQualityLocationMonitor: NSObject {
         content.sound = .default
         content.userInfo = ["destination": NotificationDestination.health.rawValue]
 
-        let request = UNNotificationRequest(
-            identifier: "aqi_location_alert_\(UUID().uuidString)",
-            content: content,
-            trigger: nil // deliver immediately
-        )
-        try? await UNUserNotificationCenter.current().add(request)
+        await NotifyGate.deliver(content, id: "aqi_location_alert_\(DoseStore.dayKey)", kind: .air)
     }
 
     private func shouldAlert(for location: CLLocation) -> Bool {

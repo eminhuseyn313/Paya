@@ -117,12 +117,16 @@ final class DailyConsultant {
     func syncNotifications() {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [Self.morningID, Self.weeklyID])
+        // Backlog NC 12 A (Emin, Dec 26): the daily feedback is inside the one morning notification
+        // ("Sabahın xeyir"), which comes after you wake. The reminder switch and time still decide it.
+        Task { await MorningBundle.schedule(at: nil) }
         guard isOn else { return }
-        if reminderOn {
-            var c = DateComponents(); c.hour = reminderMinutes / 60; c.minute = reminderMinutes % 60
-            schedule(id: Self.morningID, comps: c, body: Tr.t("Your daily feedback is ready."))
-        }
-        if weeklyOn {
+        // Backlog NC 13 A: one week notification. When "Weekly review" is on, that one carries the
+        // consultant's week too; otherwise this one is the week notification.
+        let weeklyReviewOn = NotificationEvents.storedProfile().map {
+            NotificationManager.shared.isCategoryEnabled(.weeklyDigest, profile: $0)
+        } ?? false
+        if weeklyOn, !weeklyReviewOn {
             var c = DateComponents(); c.weekday = 1; c.hour = 18; c.minute = 0   // Sunday evening
             schedule(id: Self.weeklyID, comps: c, body: Tr.t("Your week in short is ready."))
         }

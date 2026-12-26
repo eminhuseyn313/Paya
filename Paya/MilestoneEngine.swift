@@ -180,12 +180,9 @@ enum MilestoneEngine {
         content.sound = .default
         content.userInfo = ["destination": NotificationDestination.progress.rawValue]
 
-        let request = UNNotificationRequest(
-            identifier: "milestone_\(milestone.id)_\(UUID().uuidString)",
-            content: content,
-            trigger: UNTimeIntervalNotificationTrigger(timeInterval: 2, repeats: false)
-        )
-        UNUserNotificationCenter.current().add(request)
+        // Backlog NC 2 A: during a walk or workout it waits and comes when you stop (one id a day per milestone).
+        let id = "milestone_\(milestone.id)_\(todayKey(milestone.id))"
+        Task { await NotifyGate.deliver(content, id: id, kind: .milestone, after: 2) }
     }
 
     // MARK: - Helpers

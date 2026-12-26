@@ -599,7 +599,12 @@ enum DoseReminders {
         syncTask?.cancel()
         syncTask = Task {
             let c = UNUserNotificationCenter.current()
-            let old = await c.pendingNotificationRequests().map(\.identifier)
+            let planIds = Set(plan.map(\.identifier))
+            let old = await c.pendingNotificationRequests()
+                // Backlog NC: a reminder the shared check moved later (you were driving or asleep) stays,
+                // unless the new plan has the same reminder.
+                .filter { !NotifyGate.isDeferred($0) || planIds.contains($0.identifier) }
+                .map(\.identifier)
                 .filter { $0.hasPrefix("dose_") && !$0.hasSuffix("_refill") && !$0.hasSuffix("_event") }   // workout reminders (T5) stay   // also clears the old repeating ones
             guard !Task.isCancelled else { return }
             c.removePendingNotificationRequests(withIdentifiers: old)
@@ -662,7 +667,9 @@ enum DoseReminders {
                 if !it.meta.takenOn(day) { continue }   // Dec 25: weekdays
                 for t in it.meta.doseTimes {
                     let slotId = "\(it.key)@\(t)"
-                    guard let at = DoseStore.date(of: DoseAnchors.effective(it.meta.when, t, on: day), on: day) else { continue }
+                    guard let planned = DoseStore.date(of: DoseAnchors.effective(it.meta.when, t, on: day), on: day) else { continue }
+                    // Backlog NC 21 A (Emin, Dec 26): a dose time inside your usual sleep comes when you wake. Never dropped.
+                    let at = NotifyFacts.outOfSleep(planned)
                     if offset == 0, let st = todaySlots.first(where: { $0.id == slotId })?.state, st == .taken || st == .skipped { continue }
                     if at > .now {
                         let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: at)
@@ -673,7 +680,10 @@ enum DoseReminders {
                     // U8 A: important medicine → back every 10 minutes, 3 times, then quiet.
                     if it.meta.important {
                         for n in 1...3 {
-                            guard let again = cal.date(byAdding: .minute, value: 10 * n, to: at), again > .now else { continue }
+                            // Backlog NC 24 B: the 3 repeats wait while you sleep and come when you wake.
+                            guard let raw = cal.date(byAdding: .minute, value: 10 * n, to: at) else { continue }
+                            let again = NotifyFacts.outOfSleep(raw, extra: 10 * n)
+                            guard again > .now else { continue }
                             let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: again)
                             out.append(UNNotificationRequest(identifier: "dose_\(slotId)_\(dayKey)_tap\(n)",
                                                              content: content(name: it.name, dose: it.dose, slotId: slotId,
@@ -682,7 +692,7 @@ enum DoseReminders {
                         }
                     }
                     // T5 A: missed → one more reminder an hour later, then quiet.
-                    else if let again = cal.date(byAdding: .hour, value: 1, to: at), again > .now {
+                    else if let raw = cal.date(byAdding: .hour, value: 1, to: at), case let again = NotifyFacts.outOfSleep(raw, extra: 60), again > .now {
                         let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: again)
                         out.append(UNNotificationRequest(identifier: "dose_\(slotId)_\(dayKey)_again",
                                                          content: content(name: it.name, dose: it.dose, slotId: slotId,
@@ -758,7 +768,7 @@ enum DoseReminders {
         c.removePendingNotificationRequests(withIdentifiers: [id])
         guard let left = meta.daysLeft, left > meta.refillLeadDays else { return }
         guard let when = Calendar.current.date(byAdding: .day, value: left - meta.refillLeadDays, to: Calendar.current.startOfDay(for: .now))?
-            .addingTimeInterval(10 * 3600) else { return }
+            .addingTimeInterval(19.5 * 3600) else { return }   // Backlog NC 23 A: in the evening (was 10:00)
         let content = UNMutableNotificationContent()
         content.title = NCopy.f("%@ is running out", "%@ bitir", name)
         content.body = NCopy.f("%lld days left", "%lld günlük qalıb", meta.refillLeadDays)
