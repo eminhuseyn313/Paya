@@ -71,6 +71,9 @@ struct CrewHomeCard: View {
         Group {
             if !service.isSignedIn {
                 emptyCard(text: BW.t("Sign in to race a friend"), button: nil)
+            } else if service.crew == nil && !service.hasLoadedOnce {
+                // Dec 27: first open with nothing saved yet: a quiet loading card, never "Invite a friend" by mistake.
+                loadingCard
             } else if service.crew == nil {
                 emptyCard(text: BW.t("30 days, who trains more"), button: BW.t("Invite a friend")) { showStart = true }
             } else if service.people.count < 2 {
@@ -81,10 +84,20 @@ struct CrewHomeCard: View {
                 boardCard
             }
         }
+        // Dec 27: a small spinner while the saved numbers are being updated from the server.
+        .overlay(alignment: .topTrailing) {
+            if service.loading && service.crew != nil {
+                ProgressView().controlSize(.small).tint(Pulse.textSecondary)
+                    .padding(14)
+                    .accessibilityLabel(Text(verbatim: NCopy.t("Updating", "Yenilənir")))
+            }
+        }
+        .onAppear { service.loadCacheIfNeeded() }
         .task {
+            // Dec 27: numbers first, then the pictures (the picture work used to delay the first server call).
+            await service.refresh(context: modelContext)
             myPicture = myCrewPicture(modelContext)
             myPortrait = myPicture.flatMap { CrewPhotoStore.portrait($0) }
-            await service.refresh(context: modelContext)
             // Backlog GG: the same invite link also carries group-challenge invites; those open the challenge join sheet.
             pendingJoin = await ChallengeService.shared.routeInvite(CrewInviteInbox.take())
             await CrewPhotoStore.shared.sync(myPicture: myPicture)    // BF2: my photo for my crew (only if switched on)
@@ -107,6 +120,18 @@ struct CrewHomeCard: View {
     }
 
     // Empty / waiting
+    private var loadingCard: some View {
+        HStack(spacing: 10) {
+            ProgressView().tint(Pulse.textSecondary)
+            Text(verbatim: NCopy.t("Loading Gym Duo…", "Gym Duo yüklənir…"))
+                .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+            Spacer()
+        }
+        .frame(maxWidth: .infinity, minHeight: 72)
+        .padding(.horizontal, 16)
+        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Pulse.surfaceFallback))
+    }
+
     private func emptyCard(text: String, button: String?, action: (() -> Void)? = nil) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
@@ -427,7 +452,7 @@ struct CrewDetailView: View {
             .confirmationDialog(BW.t("Leave the race?"), isPresented: $confirmLeave, titleVisibility: .visible) {
                 Button(BW.t("Leave"), role: .destructive) { Task { await service.leave(context: modelContext); dismiss() } }
             }
-            .refreshable { await service.refresh(context: modelContext) }
+            .refreshable { await service.refresh(context: modelContext, force: true) }
         }
     }
 
@@ -584,7 +609,7 @@ struct CrewStartSheet: View {
                         Task {
                             do {
                                 let code = try await CrewService.shared.createCrew(myName: name.isEmpty ? defaultName : name, stake: stake)
-                                await CrewService.shared.refresh(context: modelContext)
+                                await CrewService.shared.refresh(context: modelContext, force: true)
                                 if let id = CrewService.shared.crew?.id { link = CrewService.shared.inviteLink(crewId: id, code: code) }
                             } catch { self.error = ServerProblem.text(for: error, action: ("Couldn't start the race.", "Yarış başlamadı.")) }
                             busy = false

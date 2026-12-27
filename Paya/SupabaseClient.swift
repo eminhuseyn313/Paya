@@ -633,7 +633,20 @@ final class SupabaseClient {
         Task { @MainActor in await PurchaseManager.shared.refreshRole() }
     }
 
+    /// Dec 27: one token refresh at a time. Gym Duo now reads several tables side by side; with an expired
+    /// token each read would refresh at once, and the server only accepts a refresh token once, so the
+    /// second refresh could sign the person out. Everyone waits for the same refresh instead.
+    private var refreshing: Task<Void, Never>? = nil
+
     private func refreshAccessToken() async {
+        if let running = refreshing { await running.value; return }
+        let t = Task { await self.refreshAccessTokenNow() }
+        refreshing = t
+        await t.value
+        refreshing = nil
+    }
+
+    private func refreshAccessTokenNow() async {
         guard let refresh = refreshToken, !refresh.isEmpty else {
             signOut()
             return
@@ -752,7 +765,14 @@ final class SupabaseClient {
         guard let url = URL(string: urlStr) else { throw SyncError.networkError }
         let request = authorizedRequest(url: url, method: "GET")
 
-        let (data, response) = try await session.data(for: request)
+        var (data, response) = try await session.data(for: request)
+        // Dec 27: an expired token (about once an hour) made the first Gym Duo load fail until something
+        // else refreshed it. Refresh once and try again, like the other calls here do.
+        if let http = response as? HTTPURLResponse, http.statusCode == 401 {
+            await refreshAccessToken()
+            guard isSignedIn else { throw SyncError.auth("Session expired") }
+            (data, response) = try await session.data(for: authorizedRequest(url: url, method: "GET"))
+        }
         guard let http = response as? HTTPURLResponse else { throw SyncError.networkError }
         guard http.statusCode < 400 else {
             throw SyncError.server(table: table, status: http.statusCode, code: SyncError.code(in: data))

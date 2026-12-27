@@ -150,7 +150,7 @@ struct InviteRewardSheet: View {
                 code = try await svc.newInvite(crewId: c.id)
             } else {
                 code = try await svc.createCrew(myName: appState.profile.name, stake: nil)
-                await svc.refresh(context: modelContext)
+                await svc.refresh(context: modelContext, force: true)
             }
             guard let id = svc.crew?.id else { failed = true; return }
             link = svc.inviteLink(crewId: id, code: code)

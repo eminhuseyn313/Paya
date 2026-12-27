@@ -186,55 +186,165 @@ final class CrewService {
 
     // MARK: Load
 
-    func refresh(context: ModelContext) async {
-        guard let uid = api.userId, api.isSignedIn else { crew = nil; people = []; return }
+    /// Dec 27 (Emin: "It takes a time to load Gym Duo information, the actual one"). Before, the card showed
+    /// "Invite a friend" until 8 server calls had run one after another, and my own upload ran first.
+    /// Now: the last good copy shows at once (saved on the phone), the calls run side by side, the upload
+    /// runs after the screen is filled, and two cards asking at the same time share one refresh.
+    /// True once a saved copy or a server answer is in, so the card never shows "Invite a friend" while loading.
+    private(set) var hasLoadedOnce = false
+    private var inflight: Task<Void, Never>? = nil
+    private var lastSuccess: Date? = nil
+    private var olderFetchedFor: String? = nil
+    private var olderRows: [CrewDailyRow] = []
+
+    func refresh(context: ModelContext, force: Bool = false) async {
+        guard api.userId != nil, api.isSignedIn else { crew = nil; people = []; hasLoadedOnce = true; return }
+        loadCacheIfNeeded()
+        if let running = inflight {
+            await running.value
+            if !force { return }
+        }
+        if !force, let last = lastSuccess, Date().timeIntervalSince(last) < 20 { return }
+        let task = Task { await self.load(context: context) }
+        inflight = task
+        await task.value
+        inflight = nil
+    }
+
+    private func load(context: ModelContext) async {
+        guard let uid = api.userId else { return }
         loading = true
-        defer { loading = false }
+        defer { loading = false; hasLoadedOnce = true }
         do {
             let mine = try await api.fetch(table: "crew_members", type: CrewMemberRow.self,
                                            query: "user_id=eq.\(uid.uuidString)&left_at=is.null&order=joined_at.desc&limit=1")
-            guard let membership = mine.first else { crew = nil; people = []; claps = []; myDisplayName = nil; return }
+            guard let membership = mine.first else {
+                crew = nil; people = []; claps = []; myDisplayName = nil
+                lastSuccess = .now; saveCache(uid: uid)
+                return
+            }
             myShareVolume = membership.shareVolume
             myShareSets = membership.shareSets
             myDisplayName = membership.displayName
-            // Uploading my days must not stop me from seeing the crew (it retries on the next refresh).
-            try? await pushMyDays(context: context)
-            crew = try await api.fetch(table: "crews", type: CrewRow.self, query: "id=eq.\(membership.crewId.uuidString)").first
+            let crewId = membership.crewId.uuidString
+            // Side by side: the crew, its members, my blocks and today's claps.
+            async let crewRows = api.fetch(table: "crews", type: CrewRow.self, query: "id=eq.\(crewId)")
+            async let memberRows = api.fetch(table: "crew_members", type: CrewMemberRow.self,
+                                             query: "crew_id=eq.\(crewId)&left_at=is.null&order=joined_at.asc")
+            async let blockRows = api.fetch(table: "crew_blocks", type: CrewBlockRow.self, query: "blocker=eq.\(uid.uuidString)")
+            async let clapRows = api.fetch(table: "crew_claps", type: CrewClapRow.self,
+                                           query: "crew_id=eq.\(crewId)&day=eq.\(CrewDay.key(.now))")
+            var c = (try await crewRows).first
+            let members = try await memberRows
+            let blocked = Set((try await blockRows).map(\.blocked))
+            let todaysClaps = try await clapRows
             // When the 30 days are over, the next 30-day round starts by itself (Emin's pick A, Dec 23).
             // Any member's phone may do this; both write the same dates, so it is safe if two do.
-            if var c = crew, let next = Self.nextRound(startsOn: c.startsOn, endsOn: c.endsOn) {
-                c.startsOn = next.start
-                c.endsOn = next.end
-                crew = c
-                try? await api.upsert(table: "crews", rows: [c])
+            if var cc = c, let next = Self.nextRound(startsOn: cc.startsOn, endsOn: cc.endsOn) {
+                cc.startsOn = next.start
+                cc.endsOn = next.end
+                c = cc
+                let up = cc
+                Task { try? await self.api.upsert(table: "crews", rows: [up]) }
             }
-            let members = try await api.fetch(table: "crew_members", type: CrewMemberRow.self,
-                                              query: "crew_id=eq.\(membership.crewId.uuidString)&left_at=is.null&order=joined_at.asc")
-            let blocks = try await api.fetch(table: "crew_blocks", type: CrewBlockRow.self, query: "blocker=eq.\(uid.uuidString)")
-            let blocked = Set(blocks.map(\.blocked))
             let visible = members.filter { !blocked.contains($0.userId) }
             let ids = visible.map { $0.userId.uuidString }.joined(separator: ",")
             let since = CrewDay.key(Calendar.current.date(byAdding: .day, value: -400, to: .now) ?? .now)
             let daily = ids.isEmpty ? [] : try await api.fetch(table: "crew_daily", type: CrewDailyRow.self,
                                                                 query: "user_id=in.(\(ids))&day=gte.\(since)")
-            // Wave 7 · 1A "All": older history, trained days only (keeps the answer small).
-            let older = ids.isEmpty ? [] : ((try? await api.fetch(table: "crew_daily", type: CrewDailyRow.self,
-                                                                   query: "user_id=in.(\(ids))&day=lt.\(since)&trained=is.true&order=day.desc")) ?? [])
-            let allRows = daily + older
-            people = visible.enumerated().map { i, m in
-                let rows = allRows.filter { $0.userId == m.userId }
-                return CrewPerson(id: m.userId, name: m.displayName, isMe: m.userId == uid,
-                                  colorHex: m.userId == uid ? Self.colors[0] : Self.colors[(i % (Self.colors.count - 1)) + 1],
-                                  days: Dictionary(rows.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a }))
-            }
-            // Me first, then by join order.
-            people.sort { $0.isMe && !$1.isMe }
-            claps = try await api.fetch(table: "crew_claps", type: CrewClapRow.self,
-                                        query: "crew_id=eq.\(membership.crewId.uuidString)&day=eq.\(CrewDay.key(.now))")
+            crew = c
+            claps = todaysClaps
+            people = Self.build(visible, rows: daily + olderRows.filter { r in visible.contains { $0.userId == r.userId } }, uid: uid)
             lastError = nil
+            lastSuccess = .now
+            saveCache(uid: uid)
+
+            // After the screen has the numbers: my upload (it retries next time if it fails), then my own
+            // rows again so today's workout shows; and the old history (Wave 7 · 1A "All") once per day.
+            let me = uid
+            Task {
+                if (try? await self.pushMyDays(context: context)) != nil,
+                   let fresh = try? await self.api.fetch(table: "crew_daily", type: CrewDailyRow.self,
+                                                         query: "user_id=eq.\(me.uuidString)&day=gte.\(since)"),
+                   let i = self.people.firstIndex(where: { $0.isMe }) {
+                    var p = self.people[i]
+                    for r in fresh { p.days[r.day] = r }
+                    self.people[i] = p
+                    self.saveCache(uid: me)
+                }
+                let dayKey = CrewDay.key(.now) + ids
+                if self.olderFetchedFor != dayKey, !ids.isEmpty,
+                   let older = try? await self.api.fetch(table: "crew_daily", type: CrewDailyRow.self,
+                                                         query: "user_id=in.(\(ids))&day=lt.\(since)&trained=is.true&order=day.desc") {
+                    self.olderFetchedFor = dayKey
+                    self.olderRows = older
+                    self.people = self.people.map { person in
+                        var p = person
+                        for r in older where r.userId == p.id && p.days[r.day] == nil { p.days[r.day] = r }
+                        return p
+                    }
+                    self.saveCache(uid: me)
+                }
+            }
         } catch {
+            // A saved copy stays on screen; the line says why it could not be updated.
             lastError = ServerProblem.text(for: error, action: ("Couldn't load your crew.", "Komanda yüklənmədi."))
         }
+    }
+
+    private static func build(_ visible: [CrewMemberRow], rows: [CrewDailyRow], uid: UUID) -> [CrewPerson] {
+        var byUser: [UUID: [String: CrewDailyRow]] = [:]
+        for r in rows { byUser[r.userId, default: [:]][r.day] = byUser[r.userId]?[r.day] ?? r }
+        var out = visible.enumerated().map { i, m in
+            CrewPerson(id: m.userId, name: m.displayName, isMe: m.userId == uid,
+                       colorHex: m.userId == uid ? colors[0] : colors[(i % (colors.count - 1)) + 1],
+                       days: byUser[m.userId] ?? [:])
+        }
+        // Me first, then by join order.
+        out.sort { $0.isMe && !$1.isMe }
+        return out
+    }
+
+    // MARK: Saved copy on the phone (shown at once next time)
+
+    private struct Cache: Codable {
+        struct Person: Codable { var id: UUID; var name: String; var isMe: Bool; var colorHex: String; var days: [CrewDailyRow] }
+        var uid: UUID
+        var crew: CrewRow?
+        var people: [Person]
+        var claps: [CrewClapRow]
+        var shareVolume: Bool
+        var shareSets: Bool
+        var displayName: String?
+    }
+    private var cacheTried = false
+    private static var cacheURL: URL? {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("gym-duo-cache.json")
+    }
+
+    /// Shows the saved copy at once (call on appear, before the server answers).
+    func loadCacheIfNeeded() {
+        guard !cacheTried else { return }
+        cacheTried = true
+        guard crew == nil, people.isEmpty, let uid = api.userId, let url = Self.cacheURL,
+              let data = try? Data(contentsOf: url),   // preflight-ok: one small file (a few KB), read once per launch
+              let c = try? JSONDecoder().decode(Cache.self, from: data), c.uid == uid else { return }
+        crew = c.crew
+        people = c.people.map { CrewPerson(id: $0.id, name: $0.name, isMe: $0.isMe, colorHex: $0.colorHex,
+                                           days: Dictionary($0.days.map { ($0.day, $0) }, uniquingKeysWith: { a, _ in a })) }
+        claps = c.claps.filter { $0.day == CrewDay.key(.now) }
+        myShareVolume = c.shareVolume
+        myShareSets = c.shareSets
+        myDisplayName = c.displayName
+        hasLoadedOnce = true
+    }
+
+    private func saveCache(uid: UUID) {
+        let c = Cache(uid: uid, crew: crew,
+                      people: people.map { .init(id: $0.id, name: $0.name, isMe: $0.isMe, colorHex: $0.colorHex, days: Array($0.days.values)) },
+                      claps: claps, shareVolume: myShareVolume, shareSets: myShareSets, displayName: myDisplayName)
+        guard let url = Self.cacheURL, let data = try? JSONEncoder().encode(c) else { return }
+        Task.detached(priority: .utility) { try? data.write(to: url, options: .atomic) }
     }
 
     // MARK: Upload my last 35 days (only summaries)
@@ -318,7 +428,7 @@ final class CrewService {
             old.leftAt = .now
             try? await api.upsert(table: "crew_members", rows: [old])
         }
-        await refresh(context: context)
+        await refresh(context: context, force: true)
     }
 
     // MARK: Settings, claps, stake, block, report, leave
@@ -331,7 +441,7 @@ final class CrewService {
         myShareVolume = volume
         myShareSets = sets
         try? await api.upsert(table: "crew_members", rows: [row])
-        await refresh(context: context)
+        await refresh(context: context, force: true)
     }
 
     func setStake(_ text: String?) async {
@@ -361,7 +471,7 @@ final class CrewService {
     func block(_ person: CrewPerson, context: ModelContext) async {
         guard let uid = api.userId else { return }
         try? await api.upsert(table: "crew_blocks", rows: [CrewBlockRow(blocker: uid, blocked: person.id)])
-        await refresh(context: context)
+        await refresh(context: context, force: true)
     }
 
     func report(_ person: CrewPerson, reason: String?) async {

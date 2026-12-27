@@ -63,20 +63,26 @@ final class ChallengeService {
             for m in mine { myNames[m.challengeId] = m.displayName }
             let ids = mine.map { $0.challengeId.uuidString }.joined(separator: ",")
             let rows = try await api.fetch(table: "challenges", type: ChallengeRow.self, query: "id=in.(\(ids))")
+            // Dec 27 (Gym Duo slow to show the real numbers): the reads that don't depend on my upload run
+            // side by side with it; only the daily numbers wait for my days to go up (so today's are in).
+            let batonSince = CrewDay.key(Calendar.current.date(byAdding: .day, value: -14, to: .now) ?? .now)
+            async let memberRows = api.fetch(table: "challenge_members", type: ChallengeMemberRow.self,
+                                             query: "challenge_id=in.(\(ids))&left_at=is.null&order=joined_at.asc")
+            async let blockRows = api.fetch(table: "crew_blocks", type: CrewBlockRow.self, query: "blocker=eq.\(uid.uuidString)")
+            async let clapRows = api.fetch(table: "challenge_claps", type: ChallengeClapRow.self,
+                                           query: "challenge_id=in.(\(ids))&day=eq.\(CrewDay.key(.now))")
+            async let batonRows = api.fetch(table: "challenge_baton", type: ChallengeBatonRow.self,
+                                            query: "challenge_id=in.(\(ids))&day=gte.\(batonSince)")
             // My days go up first, so everyone (me included) sees today's numbers.
             await pushMyDays(rows: rows, memberships: mine, context: context)
-            let members = try await api.fetch(table: "challenge_members", type: ChallengeMemberRow.self,
-                                              query: "challenge_id=in.(\(ids))&left_at=is.null&order=joined_at.asc")
-            let blocks = (try? await api.fetch(table: "crew_blocks", type: CrewBlockRow.self, query: "blocker=eq.\(uid.uuidString)")) ?? []
+            let members = try await memberRows
+            let blocks = (try? await blockRows) ?? []
             let blocked = Set(blocks.map(\.blocked))
             let since = rows.map(\.startsOn).min() ?? CrewDay.key(.now)
             let daily = try await api.fetch(table: "challenge_daily", type: ChallengeDailyRow.self,
                                             query: "challenge_id=in.(\(ids))&day=gte.\(since)")
-            let claps = (try? await api.fetch(table: "challenge_claps", type: ChallengeClapRow.self,
-                                              query: "challenge_id=in.(\(ids))&day=eq.\(CrewDay.key(.now))")) ?? []
-            let batonSince = CrewDay.key(Calendar.current.date(byAdding: .day, value: -14, to: .now) ?? .now)
-            let batons = (try? await api.fetch(table: "challenge_baton", type: ChallengeBatonRow.self,
-                                               query: "challenge_id=in.(\(ids))&day=gte.\(batonSince)")) ?? []
+            let claps = (try? await clapRows) ?? []
+            let batons = (try? await batonRows) ?? []
             challenges = rows.map { row in
                 let list = members.filter { $0.challengeId == row.id && !blocked.contains($0.userId) }
                 let people: [ChallengePerson] = list.enumerated().map { i, m in
