@@ -187,6 +187,9 @@ class HealthViewModel {
         }
         todaysLog?.supplementsTaken = Array(supplementsTakenToday)
         save(context: context)
+        // Dec 27 (Emin: "I got notification of the supplement that I took"): a tick here didn't touch the
+        // reminders, so today's reminder still came. Rebuild them (a ticked dose gets none today).
+        DoseReminders.syncAll(context: context)
     }
 
     private func save(context: ModelContext) {

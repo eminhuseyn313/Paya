@@ -690,7 +690,8 @@ struct WeekShareSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { dismiss() } } }
         }
-        .preferredColorScheme(.dark)   // share poster: stays dark in light mode too
+        // Dec 27 (Emin: "şəkil kimi paylaş ... gets dark mode"): this sheet forced the whole screen dark.
+        // The poster image keeps its own dark look (WeekSharePoster sets it); the sheet follows the app.
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .task { render(.story); render(.square) }

@@ -45,6 +45,7 @@ final class LiveActivityManager {
         let previous = pendingUpdate
         pendingUpdate = Task {
             await previous?.value
+            guard !Task.isCancelled else { return }   // Dec 27: ended meanwhile
             await activity.update(.init(state: state, staleDate: nil))
         }
     }
@@ -52,12 +53,28 @@ final class LiveActivityManager {
     private var pendingUpdate: Task<Void, Never>?
     private var lastFailure: Date?
 
+    /// Dec 27 (Emin: "I cancelled session but in lock screen it shows it"): only the activity this run of the
+    /// app started was ended. One left over from before the app was closed (or a second one started after a
+    /// restart) stayed on the lock screen. Now every Paya workout activity is ended, and a queued update is dropped.
     func end() {
-        guard let activity else { return }
-        let finalState = activity.content.state
-        Task {
-            await activity.end(.init(state: finalState, staleDate: nil), dismissalPolicy: .immediate)
-        }
+        pendingUpdate?.cancel()
+        pendingUpdate = nil
+        let mine = activity
         self.activity = nil
+        Task {
+            if let mine {
+                await mine.end(.init(state: mine.content.state, staleDate: nil), dismissalPolicy: .immediate)
+            }
+            for a in Activity<PayaSessionActivityAttributes>.activities {
+                await a.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+    }
+
+    /// At launch: no workout to resume means any workout activity on the lock screen is left over. End it.
+    func endLeftoversIfNoSession() {
+        guard !ActiveSessionStore.hasPendingSession, activity == nil else { return }
+        guard !Activity<PayaSessionActivityAttributes>.activities.isEmpty else { return }
+        end()
     }
 }

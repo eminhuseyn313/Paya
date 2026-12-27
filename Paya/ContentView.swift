@@ -157,6 +157,7 @@ struct ContentView: View {
             switch newPhase {
             case .active:
                 HealthMonitor.setClean(false); HealthMonitor.note("active")
+                LiveActivityManager.shared.endLeftoversIfNoSession()   // Dec 27: a cancelled workout stayed on the lock screen
                 applyPendingIntentNavigation()
                 refreshCheckup()   // cheap when nothing changed (once a day / new workout)
                 AppleEffortSync.run(context: modelContext)   // N12: effort into Apple Fitness (once per session)

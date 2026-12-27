@@ -922,7 +922,9 @@ struct ManualLogSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 12) {
-                    LabeledField(label: Tr.t("Meal name"), text: $vm.mealName)
+                    // Dec 27 (screenshot): "Meal" prefilled in English, and "Yeməyin adı" + "Nə yedin" asked the
+                    // same thing. The first is now the meal of the day (picked by the clock), as chips.
+                    mealSlotPicker
                     LabeledField(label: Tr.t("What you ate"), text: $vm.mealFood)
                     LabeledField(label: Tr.t("Protein (g)"), text: $vm.mealProtein, keyboard: .decimalPad)
                     LabeledField(label: Tr.t("Calories"), text: $vm.mealCalories, keyboard: .numberPad)
@@ -953,7 +955,30 @@ struct ManualLogSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
+        .onAppear { if vm.mealName.isEmpty || vm.mealName == "Meal" { vm.mealName = Self.slotNow } }
+    }
+
+    private static let slots = ["Breakfast", "Lunch", "Dinner", "Snack"]
+    private static var slotNow: String {
+        let h = Calendar.current.component(.hour, from: .now)
+        return h < 11 ? "Breakfast" : h < 16 ? "Lunch" : h < 22 ? "Dinner" : "Snack"
+    }
+
+    private var mealSlotPicker: some View {
+        HStack(spacing: 8) {
+            ForEach(Self.slots, id: \.self) { slot in
+                let on = vm.mealName == slot
+                Button { vm.mealName = slot; Haptics.select() } label: {
+                    Text(Tr.t(slot)).font(.pulse(size: 14, weight: .semibold))
+                        .foregroundColor(on ? Pulse.onFill : Pulse.textPrimary)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(on ? Pulse.nutrition : Pulse.surfaceElevatedFallback))
+                }
+                .buttonStyle(.plain)
+            }
+        }
     }
 }
 

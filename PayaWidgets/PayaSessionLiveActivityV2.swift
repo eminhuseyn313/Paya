@@ -102,9 +102,10 @@ private struct LockSetView: View {
                     }
                 }
                 Spacer(minLength: 4)
-                Text(state.setLabel)
-                    .font(.system(size: 12, weight: .bold))
-                    .padding(.horizontal, 8).padding(.vertical, 3)
+                Text(shortSet(state.setLabel))
+                    .font(.system(size: 13, weight: .bold).monospacedDigit())
+                    .lineLimit(1).fixedSize()
+                    .padding(.horizontal, 7).padding(.vertical, 2)
                     .background(Color.white.opacity(0.12), in: Capsule())
             }
             if let end = state.restEndDate {
@@ -113,8 +114,8 @@ private struct LockSetView: View {
                     NextSetControls(state: state)
                     Spacer(minLength: 0)
                 }
-                RestButtons(tint: tint)
-                EffortLockChip(state: state)   // backlog wave 5 · 1B
+                // Dec 27: effort sits in the buttons row (was its own row and spilled off the card).
+                RestButtons(tint: tint, state: state)
             } else {
                 SteppersRow(state: state, compact: false)
                 LogSetButton(tint: tint, height: 40)
@@ -172,16 +173,20 @@ private struct NextSetControls: View {
 
 private struct RestButtons: View {
     let tint: Color
+    var state: PayaSessionActivityAttributes.ContentState? = nil
     var body: some View {
         HStack(spacing: 8) {
+            if let state, state.effortRaw != nil {
+                EffortLockChip(state: state, compact: true)   // backlog wave 5 · 1B
+            }
             Button(intent: AddRestTimeIntent(seconds: 15)) {
                 Text(LAText.t("+15 s")).font(.system(size: 15, weight: .semibold))
-                    .frame(maxWidth: .infinity, minHeight: 34)
+                    .frame(maxWidth: .infinity, minHeight: 32)
             }
             .buttonStyle(.bordered).tint(.white)
             Button(intent: SkipRestIntent()) {
                 Text(LAText.t("Skip")).font(.system(size: 15, weight: .bold))
-                    .frame(maxWidth: .infinity, minHeight: 34)
+                    .frame(maxWidth: .infinity, minHeight: 32)
             }
             .buttonStyle(.borderedProminent).tint(tint)
         }

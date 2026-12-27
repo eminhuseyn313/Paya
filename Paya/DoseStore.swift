@@ -594,6 +594,18 @@ enum DoseReminders {
 
     private static var syncTask: Task<Void, Never>? = nil
 
+    /// Dec 27: a dose time inside your usual sleep. Evening and night doses (17:00 or later) come 30 minutes
+    /// before your usual bedtime the same evening; earlier ones come when you wake (Backlog NC 21 A).
+    static func awakeTime(_ planned: Date) -> Date {
+        guard NotifyFacts.inSleepWindow(planned), let w = DoseAnchors.usualSleepWindow else { return planned }
+        let cal = Calendar.current
+        let hour = cal.component(.hour, from: planned)
+        guard hour >= 17 else { return NotifyFacts.outOfSleep(planned) }
+        let bed = w.bed % 1440
+        let before = max(17 * 60, bed - 30)
+        return cal.startOfDay(for: planned).addingTimeInterval(Double(before) * 60)
+    }
+
     static func syncAll(context: ModelContext) {
         let plan = buildPlan(context: context)
         syncTask?.cancel()
@@ -669,7 +681,7 @@ enum DoseReminders {
                     let slotId = "\(it.key)@\(t)"
                     guard let planned = DoseStore.date(of: DoseAnchors.effective(it.meta.when, t, on: day), on: day) else { continue }
                     // Backlog NC 21 A (Emin, Dec 26): a dose time inside your usual sleep comes when you wake. Never dropped.
-                    let at = NotifyFacts.outOfSleep(planned)
+                    let at = DoseReminders.awakeTime(planned)
                     if offset == 0, let st = todaySlots.first(where: { $0.id == slotId })?.state, st == .taken || st == .skipped { continue }
                     if at > .now {
                         let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: at)
@@ -682,8 +694,8 @@ enum DoseReminders {
                         for n in 1...3 {
                             // Backlog NC 24 B: the 3 repeats wait while you sleep and come when you wake.
                             guard let raw = cal.date(byAdding: .minute, value: 10 * n, to: at) else { continue }
-                            let again = NotifyFacts.outOfSleep(raw, extra: 10 * n)
-                            guard again > .now else { continue }
+                            // Dec 27: a repeat that would fall in your sleep is dropped, never moved to the morning.
+                            guard !NotifyFacts.inSleepWindow(raw), case let again = raw, again > .now else { continue }
                             let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: again)
                             out.append(UNNotificationRequest(identifier: "dose_\(slotId)_\(dayKey)_tap\(n)",
                                                              content: content(name: it.name, dose: it.dose, slotId: slotId,
@@ -692,7 +704,11 @@ enum DoseReminders {
                         }
                     }
                     // T5 A: missed → one more reminder an hour later, then quiet.
-                    else if let raw = cal.date(byAdding: .hour, value: 1, to: at), case let again = NotifyFacts.outOfSleep(raw, extra: 60), again > .now {
+                    // Dec 27 (Emin: collagen is for night but the reminder came in the morning): the
+                    // "not marked yet" follow-up an hour after an evening dose fell in sleep and moved to the
+                    // next morning. Now it is dropped when it would fall in sleep.
+                    else if let raw = cal.date(byAdding: .hour, value: 1, to: at), !NotifyFacts.inSleepWindow(raw),
+                            case let again = raw, again > .now {
                         let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: again)
                         out.append(UNNotificationRequest(identifier: "dose_\(slotId)_\(dayKey)_again",
                                                          content: content(name: it.name, dose: it.dose, slotId: slotId,

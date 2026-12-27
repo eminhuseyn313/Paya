@@ -145,5 +145,6 @@ enum SupplementFoodLink {
         }
         if !log.supplementsTaken.contains(name) { log.supplementsTaken.append(name) }
         try? context.save()
+        DoseReminders.syncAll(context: context)   // Dec 27: a ticked dose gets no reminder today
     }
 }

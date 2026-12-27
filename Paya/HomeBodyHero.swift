@@ -16,6 +16,8 @@ struct HomeBodyHero: View {
     var footer: AnyView? = nil
     /// Bərpa proqnozu: hours ahead (0...48) the body is shown at in Recovery mode.
     @State private var forecastHours: Double = 0
+    /// Dec 27: the body breathes only for 6 s after Home opens or the view changes.
+    @State private var pulseOn = true
     /// Front/back 3D turn angle (own render).
     @State private var turn: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -370,13 +372,19 @@ struct HomeBodyHero: View {
             ZStack(alignment: .topTrailing) {
                 ZStack {
                     if ownArt { depthLight }
+                    // Dec 27 (Emin: "qarın geri qalır button 10-15 saniyə latency ilə işləyir"): the body redrew
+                    // 8 times a second for as long as any muscle was recovering (almost always), which kept the
+                    // main thread busy and made taps wait. Now it breathes for 6 s after Home opens or the view
+                    // changes, then stays still; colours are worked out once per redraw, not per frame.
+                    let frameColors = colors, frameWeak = weak, framePulsing = pulsing, frameLevels = levels
+                    let animate = !framePulsing.isEmpty && !reduceMotion && scenePhase == .active && picked == nil && pulseOn
                     ZStack {
                         // A · Canlı bədən: recovering muscles pulse slowly (paused with Reduce Motion).
-                        TimelineView(.animation(minimumInterval: 1.0 / 8.0, paused: pulsing.isEmpty || reduceMotion || scenePhase != .active)) { tl in
-                            let wave = 0.72 + 0.28 * (0.5 + 0.5 * sin(tl.date.timeIntervalSinceReferenceDate * 2.4))
-                            BodyFigure(isFront: front, regionColors: colors, fillOpacity: 0.85, height: figureH,
-                                       onTapRegion: { r in picked = r; Haptics.select() }, art: .own, weakRegions: weak,
-                                       regionLevels: pulsedLevels(wave))
+                        TimelineView(.animation(minimumInterval: 1.0 / 8.0, paused: !animate)) { tl in
+                            let wave = animate ? 0.72 + 0.28 * (0.5 + 0.5 * sin(tl.date.timeIntervalSinceReferenceDate * 2.4)) : 1.0
+                            BodyFigure(isFront: front, regionColors: frameColors, fillOpacity: 0.85, height: figureH,
+                                       onTapRegion: { r in picked = r; Haptics.select() }, art: .own, weakRegions: frameWeak,
+                                       regionLevels: Self.pulse(frameLevels, framePulsing, wave))
                                 .shadow(color: ownArt ? Color(hex: "60A5FA").opacity(0.18) : .clear, radius: 12)
                         }
                         if !BodyModel3D.isAvailable { chips }
@@ -460,9 +468,21 @@ struct HomeBodyHero: View {
         .sheet(item: $picked) { r in HomeMuscleSheet(region: r, sets: weekSets[r] ?? 0, recovery: recovery(r),
                                                      last: lastWorked[r], low: goodLow, high: goodHigh,
                                                      hoursLeft: hoursToRecovered(r)) }
+        .task(id: mode) {
+            pulseOn = true
+            try? await Task.sleep(nanoseconds: 6_000_000_000)
+            pulseOn = false
+        }
     }
 
     /// Glow levels with the slow pulse applied to the muscles in `pulsing`.
+    static func pulse(_ levels: [BodyRegion: Double], _ p: Set<BodyRegion>, _ wave: Double) -> [BodyRegion: Double] {
+        guard !p.isEmpty, wave < 1 else { return levels }
+        var out = levels
+        for r in p { out[r] = (out[r] ?? 1) * wave }
+        return out
+    }
+
     private func pulsedLevels(_ wave: Double) -> [BodyRegion: Double] {
         let p = pulsing
         guard !p.isEmpty, !reduceMotion else { return levels }

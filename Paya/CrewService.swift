@@ -243,9 +243,16 @@ final class CrewService {
         guard let uid = api.userId else { return }
         let pid = ActiveProfile.id
         let start = Calendar.current.date(byAdding: .day, value: -35, to: Calendar.current.startOfDay(for: .now)) ?? .now
-        let sessions = (try? context.fetch(FetchDescriptor<TrainingSession>(
+        var sessions = (try? context.fetch(FetchDescriptor<TrainingSession>(
             predicate: #Predicate<TrainingSession> { $0.profileId == pid && $0.date >= start && $0.isCompleted },
             sortBy: [SortDescriptor(\.date)]))) ?? []
+        // Dec 27 (Emin: "Gym duo data disappears, my wife and me data disappeared"): with no profile id saved
+        // the filter above matches nothing. Then read all completed workouts on this phone instead.
+        if sessions.isEmpty && pid == nil {
+            sessions = (try? context.fetch(FetchDescriptor<TrainingSession>(
+                predicate: #Predicate<TrainingSession> { $0.date >= start && $0.isCompleted },
+                sortBy: [SortDescriptor(\.date)]))) ?? []
+        }
         var byDay: [String: [TrainingSession]] = [:]
         for s in sessions { byDay[CrewDay.key(s.date), default: []].append(s) }
         let rows: [CrewDailyRow] = CrewDay.range(from: start, to: .now).map { day in
@@ -261,7 +268,13 @@ final class CrewService {
                                 sessionName: last.map { String($0.sessionType.prefix(40)) },
                                 sessionAt: last?.date)
         }
-        try await api.upsert(table: "crew_daily", rows: rows)
+        // Dec 27 (same report): this used to send all 35 days, including "not trained" for every day the
+        // phone found nothing. One empty read (wrong profile, store still opening) then wiped the trained
+        // days on the server for the whole crew to see. Now only trained days are sent: a day the server
+        // already has as trained is never turned back into "not trained" by this phone.
+        let trainedRows = rows.filter(\.trained)
+        guard !trainedRows.isEmpty else { return }
+        try await api.upsert(table: "crew_daily", rows: trainedRows)
     }
 
     // MARK: Create, invite, join

@@ -34,8 +34,32 @@ struct EffortLockChip: View {
     ]
     private func t(_ k: String) -> String { Self.words[k]?[LAText.lang] ?? Self.words[k]?["en"] ?? k }
 
+    /// Dec 27 (Emin: "Lock screen ui fitting"): the separate effort row pushed "Ağır idi" past the bottom
+    /// of the lock-screen card. Compact = one small pill in the rest-buttons row; tapping it corrects it.
+    var compact = false
+
     var body: some View {
-        if let raw = state.effortRaw {
+        if compact, let raw = state.effortRaw {
+            let corrected = raw.hasSuffix("*")
+            let level = raw.replacingOccurrences(of: "*", with: "")
+            let color: Color = level == "hard" ? Color(red: 0.97, green: 0.44, blue: 0.44)
+                : level == "ok" ? Color(red: 0.98, green: 0.75, blue: 0.14) : Color(red: 0.29, green: 0.87, blue: 0.5)
+            let pill = HStack(spacing: 3) {
+                Text(verbatim: t(level)).font(.system(size: 13, weight: .bold)).lineLimit(1)
+                if !corrected { Image(systemName: "arrow.left.arrow.right").font(.system(size: 10, weight: .bold)) }
+            }
+            .foregroundColor(color)
+            .padding(.horizontal, 8)
+            .frame(minHeight: 32)
+            .background(color.opacity(0.16), in: Capsule())
+            if corrected {
+                pill
+            } else {
+                Button(intent: CorrectEffortIntent()) { pill }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(verbatim: level == "easy" ? t("It was hard") : t("It was easy")))
+            }
+        } else if let raw = state.effortRaw {
             let corrected = raw.hasSuffix("*")
             let level = raw.replacingOccurrences(of: "*", with: "")
             let color: Color = level == "hard" ? Color(red: 0.97, green: 0.44, blue: 0.44)
