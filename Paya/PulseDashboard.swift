@@ -715,8 +715,8 @@ struct PulseDashboardView: View {
             VStack(spacing: 8) {
                 if adaptiveProfile.isLearning(now: .now) {
                     HStack(spacing: 6) {
-                        Image(systemName: "brain.head.profile").font(.pulse(size: 12))
-                        Text(verbatim: Tr.t("Paya is learning")).font(.pulse(size: 12, weight: .semibold))
+                        Image(systemName: "brain.head.profile").font(.pulse(size: 13))
+                        Text(verbatim: Tr.t("Paya is learning")).font(.pulse(size: 13, weight: .semibold))
                     }
                     .foregroundColor(Pulse.ai)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)

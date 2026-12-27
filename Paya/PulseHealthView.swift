@@ -904,6 +904,9 @@ struct PulseHealthView: View {
             TrainLinkRow(icon: "applewatch", tint: Color(hex: "60A5FA"), title: Tr.t("Devices and reminders"),
                          value: HSDevices.count > 0 ? "\(HSDevices.count)" : nil) { eSheet = .devices }
             TrainLinkRow(icon: "person.2.fill", tint: Pulse.textSecondary, title: Tr.t("Experts, questions and your week")) { eSheet = .experts }
+            // Dec 27 (Emin's pick 2 B): "Harada olduğun" = you compared with people your age, from cards Paya already has.
+            TrainLinkRow(icon: "chart.bar.xaxis", tint: Pulse.positive,
+                         title: NCopy.t("Where you stand", "Harada olduğun")) { eSheet = .standing }
         }
     }
 
@@ -930,6 +933,12 @@ struct PulseHealthView: View {
             HSSheet(title: Tr.t("Devices and reminders")) { devicesContent }
         case .experts:
             HSSheet(title: Tr.t("Experts, questions and your week")) { expertsContent }
+        case .standing:
+            NutritionCardSheet(title: NCopy.t("Compared with your age", "Yaşıdlarınla müqayisə")) {
+                FitnessAgeCard()
+                BiologicalAgeCard()
+                VO2MaxCard()
+            }
         case .advice:
             NutritionCardSheet(title: Tr.t("Today's advice")) {
                 Text(verbatim: appState.todayState.call.sentence)
@@ -1340,7 +1349,7 @@ struct PulseHealthView: View {
 
 /// Sheets of Sağlamlıq E.
 enum HealthESheet: String, Identifiable {
-    case sleep, stress, vitals, movement, body, condition, devices, experts, advice
+    case sleep, stress, vitals, movement, body, condition, devices, experts, advice, standing
     var id: String { rawValue }
 }
 

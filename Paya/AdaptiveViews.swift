@@ -566,12 +566,39 @@ private struct KnowsBar: View {
 
 struct AdaptiveWhyLine: View {
     let text: String
+    // Dec 27 (Emin's pick 1 B): a small "Niyə?" chip under the card; the reason opens on tap
+    // (it was a 2-line paragraph that was always shown). Nothing is removed: the same text, one tap away.
+    @State private var open = false
+
     var body: some View {
-        Text(verbatim: Tr.t("Why am I seeing this?") + " " + rt(text))
-            .font(.pulse(size: 13)).foregroundColor(Pulse.textTertiary)   // Dec 27 expert pass: 13 pt minimum
-            .lineLimit(2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 4)
+        VStack(alignment: .trailing, spacing: 4) {
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) { open.toggle() }
+                Haptics.select()
+            } label: {
+                HStack(spacing: 4) {
+                    Text(verbatim: NCopy.t("Why?", "Niyə?"))
+                    Image(systemName: open ? "chevron.up" : "chevron.down").font(.pulse(size: 11, weight: .bold))
+                }
+                .font(.pulse(size: 13, weight: .semibold))
+                .foregroundColor(Pulse.textSecondary)
+                .padding(.horizontal, 12).frame(minHeight: 30)
+                .background(Capsule().fill(Pulse.ink.opacity(0.07)))
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(verbatim: Tr.t("Why am I seeing this?")))
+            if open {
+                Text(verbatim: rt(text))
+                    .font(.pulse(size: 13)).foregroundColor(Pulse.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.horizontal, 4)
     }
 }
 

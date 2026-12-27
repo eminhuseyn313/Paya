@@ -82,6 +82,25 @@ struct ProfileSettingsPage: View {
 
     var body: some View {
         SPage {
+            // Dec 27 (Emin's pick 3 A): one number on top (weight now → goal), the list stays below.
+            if let current, current.currentWeightKg > 0 {
+                SCard {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(verbatim: SFormat.dec(current.currentWeightKg))
+                            .font(.pulse(size: 40, weight: .heavy, design: .rounded)).monospacedDigit()
+                            .foregroundColor(Pulse.textPrimary)
+                        Text(verbatim: Tr.t("kg")).font(.pulse(size: 17, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                        Spacer()
+                        if current.bodyWeightGoalKg > 0 {
+                            Text(verbatim: NCopy.t("goal ", "hədəf ") + SFormat.dec(current.bodyWeightGoalKg))
+                                .font(.pulse(size: 15, weight: .semibold)).foregroundColor(Pulse.textSecondary)
+                        }
+                    }
+                    Text(verbatim: current.goal.displayName)
+                        .font(.pulse(size: 15)).foregroundColor(Pulse.textSecondary)
+                }
+            }
+
             // Second profile back (Emin, Dec 24 "All three"): two people on one phone, beside separate accounts.
             SGroup(label: Tr.t("Profiles")) {
                 ForEach(profiles, id: \.id) { p in
