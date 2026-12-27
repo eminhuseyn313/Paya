@@ -92,7 +92,7 @@ struct SessionShareSheet: View {
             }
             .sheet(isPresented: $showGrid) { gridSheet }
         }
-        .preferredColorScheme(.dark)   // share poster: stays dark in light mode too
+        .environment(\.colorScheme, .dark)   // Dec 27: poster sheet stays dark, but no longer flips the rest of the app (was preferredColorScheme)
         .task {
             tone = ShareTone(rawValue: toneRaw) ?? .deadpan
             render()
@@ -234,7 +234,7 @@ struct SessionShareSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button(Tr.t("Close")) { showGrid = false } } }
         }
-        .preferredColorScheme(.dark)   // share poster: stays dark in light mode too
+        .environment(\.colorScheme, .dark)   // Dec 27: poster sheet stays dark, but no longer flips the rest of the app (was preferredColorScheme)
     }
 
     // MARK: - Rendering

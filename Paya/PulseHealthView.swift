@@ -1305,11 +1305,16 @@ struct PulseHealthView: View {
         let doseLogs = (try? modelContext.fetch(FetchDescriptor<MedicationDoseLog>(
             predicate: #Predicate<MedicationDoseLog> { $0.profileId == pid }
         ))) ?? []
+        // Dec 27 (freezes): this chain runs on the main thread (SwiftData models can't leave it safely yet).
+        // Giving the screen a turn between the heavy steps keeps taps and scrolling answering.
+        try? await Task.sleep(nanoseconds: 16_000_000)   // one frame
         let assessment = (appState.flareEngineEnabled && AdaptiveStore.flareAllowed(isFlareDay: appState.isFlareDay))
             ? FlareDetectionEngine.shared.assess(biometrics: store, healthLogs: healthLogs, recentSessions: recentSessions, medications: medications, medicationDoseLogs: doseLogs)
             : nil
         let forecast = assessment.flatMap { FlareForecastEngine.forecast(biometrics: store, todayAssessment: $0) }
+        try? await Task.sleep(nanoseconds: 16_000_000)   // one frame
         let wellness = await WellnessCorrelationEngine.analyzeToday(context: modelContext)
+        try? await Task.sleep(nanoseconds: 16_000_000)   // one frame
         // Same rule Home uses, so the two tabs can never give opposite advice.
         appState.publishToday(flare: TodayState.isFlare(assessment: assessment, forecast: forecast,
                                                          enabled: appState.flareEngineEnabled && AdaptiveStore.flareAllowed(isFlareDay: appState.isFlareDay)))
