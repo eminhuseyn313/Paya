@@ -691,11 +691,28 @@ struct CrewJoinSheet: View {
                 Button {
                     busy = true
                     Task {
+                        let myName = name.isEmpty ? defaultName : name
                         do {
-                            try await CrewService.shared.join(crewId: crewId, code: code, myName: name.isEmpty ? defaultName : name, context: modelContext)
+                            try await CrewService.shared.join(crewId: crewId, code: code, myName: myName, context: modelContext)
                             CrewInviteInbox.clear()
                             dismiss()
-                        } catch { self.error = BW.t("This invite didn't work. It may be old or the race is full.") }
+                        } catch {
+                            // Dec 27 (Şöşü): the link may be a group challenge (walk, run…) that reached this
+                            // duel sheet. Join it as a challenge before saying anything failed.
+                            if await ChallengeService.shared.isChallengeInvite(id: crewId, code: code) {
+                                do {
+                                    try await ChallengeService.shared.join(challengeId: crewId, code: code.uppercased(), myName: myName, context: modelContext)
+                                    CrewInviteInbox.clear()
+                                    dismiss()
+                                } catch {
+                                    self.error = ServerProblem.text(for: error, action: ("Couldn't join the challenge.", "Yarışa qoşulmaq alınmadı."))
+                                }
+                            } else if ServerProblem.kind(of: error) == .other {
+                                self.error = BW.t("This invite didn't work. It may be old or the race is full.")
+                            } else {
+                                self.error = ServerProblem.text(for: error, action: ("Couldn't join.", "Qoşulmaq alınmadı."))
+                            }
+                        }
                         busy = false
                     }
                 } label: {

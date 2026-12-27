@@ -198,12 +198,21 @@ final class ChallengeService {
     func routeInvite(_ invite: (crewId: UUID, code: String)?) async -> (crewId: UUID, code: String)? {
         guard let invite else { return nil }
         guard isSignedIn else { return invite }
-        let isChallenge = (try? await api.rpcBool("challenge_invite_ok",
-                                                  params: ["c": invite.crewId.uuidString, "k": invite.code.uppercased()])) ?? false
-        guard isChallenge else { return invite }
+        // Dec 27 (Şöşü's phone: a walk challenge opened the Gym Duo duel sheet and failed): one failed
+        // check used to mean "it's a duel". Now it asks twice before deciding.
+        guard await isChallengeInvite(id: invite.crewId, code: invite.code) else { return invite }
         CrewInviteInbox.clear()
         pendingJoin = (invite.crewId, invite.code.uppercased())
         return nil
+    }
+
+    /// True when this id + code is a live group-challenge invite. Retries once after a short wait,
+    /// so a slow first call after opening the link doesn't send a challenge invite to the duel sheet.
+    func isChallengeInvite(id: UUID, code: String) async -> Bool {
+        let params = ["c": id.uuidString, "k": code.uppercased()]
+        if let ok = try? await api.rpcBool("challenge_invite_ok", params: params) { return ok }
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        return (try? await api.rpcBool("challenge_invite_ok", params: params)) ?? false
     }
 
     func join(challengeId: UUID, code: String, myName: String, context: ModelContext) async throws {

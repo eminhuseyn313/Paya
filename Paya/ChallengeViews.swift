@@ -486,7 +486,10 @@ struct ChallengeJoinSheet: View {
                         try await ChallengeService.shared.join(challengeId: challengeId, code: code, myName: defaultName, context: modelContext)
                         dismiss()
                     } catch {
-                        self.error = NCopy.t("This invite is no longer valid. Ask for a new link.", "Bu dəvət artıq keçərli deyil. Yeni link istə.")
+                        // Dec 27: say the real cause; "no longer valid" only when the server gave no other reason.
+                        self.error = ServerProblem.kind(of: error) == .other
+                            ? NCopy.t("This invite is no longer valid. Ask for a new link.", "Bu dəvət artıq keçərli deyil. Yeni link istə.")
+                            : ServerProblem.text(for: error, action: ("Couldn't join.", "Qoşulmaq alınmadı."))
                     }
                 }
             } label: {
